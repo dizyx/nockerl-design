@@ -1,6 +1,5 @@
-// Behavior tests for #3800: NockerlFacetedBackground must read
-// prefers-reduced-motion ITSELF, follow it live, and treat the `reduced` prop as
-// a one-way override.
+// Behavior tests: NockerlFacetedBackground must read prefers-reduced-motion
+// ITSELF, follow it live, and treat the `reduced` prop as a one-way override.
 //
 // The bug: the header comment promised the freeze was "observed live", but the
 // component only looked at `reduced`, which defaults to false. A site that did
