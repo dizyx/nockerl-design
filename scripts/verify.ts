@@ -145,7 +145,7 @@ check('swift easing.standard', swift.includes('NockerlBezier(x1: 0.2, y1: 0, x2:
 check('css --motion-duration-base', cssVar(':root', '--motion-duration-base'), '200ms');
 check('css --motion-easing-standard', cssVar(':root', '--motion-easing-standard'), 'cubic-bezier(0.2, 0, 0, 1)');
 
-console.log('--- Layout grid + density (status: review) ---');
+console.log('--- Layout grid + density ---');
 check('css --grid-container-lg', cssVar(':root', '--grid-container-lg'), '1024px');
 check('css --grid-gutter (alias {space.5})', cssVar(':root', '--grid-gutter'), '20px');
 check('css --density-row-height-compact', cssVar(':root', '--density-row-height-compact'), '32px');

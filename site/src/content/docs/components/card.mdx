@@ -1,7 +1,7 @@
 ---
 title: Card
 description: The Nockerl card, the elevated surface that lifts off the canvas.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import CardDemo from '../../../components/demos/CardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <CardDemo client:visible />
@@ -160,8 +160,7 @@ parameters below are those tokens; a wrapper view is the planned reconciliation.
 </DocTabs>
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The spec is approved; these are the real divergences between the shipped platforms,
-tracked in the [Review queue](/review-queue/):
+These are the real divergences between the shipped platforms:
 
 - **Card radius:** the token `radius.card` is **16px** (unified across platforms), but Compose
   hardcodes `NockerlCardRadius` = **18dp** and Swift `NockerlTheme.cardRadius` = **14pt**.

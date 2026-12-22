@@ -1,15 +1,15 @@
 # Nockerl Design: Compose (Android)
 
-The Kotlin/Jetpack-Compose side of the Nockerl design system, published to **GitHub Packages
-Maven**. Source of truth: **dizyx/nockerl-design**. Clients consume it as a versioned
-dependency and never re-invent the tokens/theme.
+The Kotlin/Jetpack-Compose side of the Nockerl design system, published to **Maven Central**.
+Source of truth: **dizyx/nockerl-design**. Clients consume it as a versioned dependency and
+never re-invent the tokens/theme.
 
 ## Modules
 
 | Coordinate | What |
 |---|---|
 | `com.dizyx.nockerl:design-tokens` | The token + theme layer: `NockerlColors` + palettes, `ThemeMode` / `LocalNockerlColors`, `NockerlTheme` (Activity-safe), `NockerlTypography` (**Outfit**, thin-forward), `NockerlShapes` (**card = 16**), and the "lit from above" material (`NockerlElevation`, `nockerlShadow`, `nockerlLitSurface`, `NockerlSurface`, `NockerlCard`). The Outfit variable font is bundled in the library. |
-| `com.dizyx.nockerl:design-components` | The component layer (**shipped in 0.5.0**): `NockerlButton` (the fill-ladder button family), `NockerlIconButton`, `NockerlChip`, and their shared control internals. This layer depends on `design-tokens`. Since Phases 3 and 4: `NockerlBottomSheet` + `NockerlSheetGrip`, `NockerlSegmented`, `NockerlSettingsRow`, the `NockerlListItem` grammar, and `Modifier.longPressPop`. |
+| `com.dizyx.nockerl:design-components` | The component layer: buttons and controls (`NockerlButton`, `NockerlIconButton`, `NockerlChip`, `NockerlSegmented`, `NockerlFab`), inputs and form rows (`NockerlTextField`, `NockerlSelect`, `NockerlCombobox`, `NockerlCheckbox`, `NockerlFormSection`, `NockerlSettingsRow`), surfaces and sheets (`NockerlBottomSheet`, `NockerlDialog`, `NockerlAccordion`, the `NockerlListItemRow` grammar), navigation and app chrome (`NockerlAppShell`, `NockerlTopBar`, `NockerlTabs`, `NockerlNavSurface`), feedback (`NockerlBanner`, `NockerlCallout`, `NockerlToast`, `NockerlStatusDot`), and the agent and chat surfaces (`NockerlChatInput`, `NockerlAgentWidget`, `NockerlApprovalSheet`, `NockerlRecordingHud`). Plus `Modifier.longPressPop`. This layer depends on `design-tokens`. |
 | `:nockerl-design-gallery` *(never published)* | The maintained Showkase gallery + the Roborazzi golden rail (galleries live with the libraries). Every shipped component has a curated `@ShowkaseComposable` entry; the screenshot test renders each entry to a version-controlled golden PNG in dark + light (headless, no emulator). |
 
 ## The visual-regression rail (goldens)
@@ -26,55 +26,35 @@ Diff artifacts from a failed verify land under `build/outputs/roborazzi/compare/
 tracked tree. The gallery module is dev tooling only: it may use `material-icons-extended`;
 the published modules must not.
 
-## Consuming it (auth is required, even for reads)
+## Consuming it
 
-GitHub Packages Maven requires authentication **even to resolve/read** an artifact. There is
-no anonymous read, and Gradle cannot route through the credential store proxy. Every consumer (CI and
-local dev machines) needs a **read-only Personal Access Token** with the **`read:packages`**
-scope.
+Both artifacts are on **Maven Central**, so there is nothing to authenticate and no
+repository to add beyond the one your project almost certainly already declares. No account,
+no token.
 
-### 1. Put the credentials outside the repo
-
-Add to `~/.gradle/gradle.properties` (never commit a token):
-
-```properties
-gpr.user=<your-github-username>
-gpr.key=<a-PAT-with-read:packages>
-```
-
-In CI, the Actions `GITHUB_TOKEN` already has `packages: read`. Read `GITHUB_ACTOR` /
-`GITHUB_TOKEN` from the environment instead of the properties file.
-
-### 2. Add the repository (consumer `settings.gradle.kts`)
+### 1. Make sure Maven Central is in the repository list
 
 ```kotlin
+// consumer settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven {
-            name = "NockerlDesignGitHubPackages"
-            url = uri("https://maven.pkg.github.com/dizyx/nockerl-design")
-            credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
-            }
-        }
     }
 }
 ```
 
-### 3. Depend on it
+### 2. Depend on it
 
 ```kotlin
 // consumer module build.gradle.kts
 dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:0.6.0")
-    implementation("com.dizyx.nockerl:design-components:0.6.0")   // optional: the button family
+    implementation("com.dizyx.nockerl:design-tokens:2.2.0")
+    implementation("com.dizyx.nockerl:design-components:2.2.0")   // optional: the component layer
 }
 ```
 
-### 4. Theme the app
+### 3. Theme the app
 
 ```kotlin
 import com.dizyx.nockerl.design.tokens.NockerlTheme
@@ -92,7 +72,7 @@ The bundled Outfit font ships inside the library (no font wiring needed). `Nocke
 **Activity-safe** (it no-ops the system-bar sync outside an Activity), so it works in
 `@Preview` and non-Activity hosts.
 
-### 5. Use the components
+### 4. Use the components
 
 `design-components` builds on the theme. Call the components inside `NockerlTheme`:
 

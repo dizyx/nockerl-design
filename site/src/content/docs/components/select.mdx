@@ -1,7 +1,7 @@
 ---
 title: Select / dropdown
 description: The plainest picker. Choose one value from a fixed list.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import SelectDemo from '../../../components/demos/SelectDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <SelectDemo client:visible />
@@ -207,7 +207,7 @@ submenus).
 </DocCallout>
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The spec is in review; these are the real divergences between the shipped platforms:
+These are the real divergences between the shipped platforms:
 
 - **Selected-row check** *(settled)*: a **trailing check** on the selected row is the shared
   expression. The web package stamps it and the Swift idiom here uses

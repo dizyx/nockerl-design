@@ -1,7 +1,7 @@
 ---
 title: List
 description: The list container, covering sections, hairline dividers, density, grouped-card vs full-bleed, and list-level selection.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import ListDemo from '../../../components/demos/ListDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <DocCallout tone="tip" title="Experimental: row zebra, not ratified">
 An opt-in **zebra** wash tones alternating rows (even rows `on-card` @ 4%, odd rows plain)
@@ -198,7 +198,7 @@ with a `SectionTitle` header and a per-row bottom hairline. These are the buildi
 <DocCallout tone="warning" title="Cross-platform drift (list container vs list item)">
 This page documents the **container** that arranges rows; the individual row (leading mark,
 primary/secondary text, trailing slot, the selected-row look) is [List item](/components/list-item/).
-The real divergences between the shipped platforms, tracked in the [Review queue](/review-queue/):
+The real divergences between the shipped platforms:
 
 - **No list wrapper anywhere:** every platform hand-assembles the container. Compose configures a
   raw `LazyColumn` per identity, Voice wraps a `LazyVStack` in a card inline. A `List` / `NockerlList`

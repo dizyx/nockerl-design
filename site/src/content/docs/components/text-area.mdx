@@ -1,7 +1,7 @@
 ---
 title: Text area
 description: The Nockerl multi-line text area, a recessed input well with a character counter.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import TextAreaDemo from '../../../components/demos/TextAreaDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <TextAreaDemo client:visible />
@@ -148,7 +148,7 @@ views** (no bundled slots yet).
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
 The recessed-well spec is the target; these are the real divergences between the shipped
-platforms, tracked in the [Review queue](/review-queue/):
+platforms:
 
 - **No single shared component:** each platform reaches the area by its own route. Web exposes
   `NockerlTextArea` from `@dizyx/nockerl-react`; Voice has the shared

@@ -1,7 +1,7 @@
 ---
 title: Segmented control
 description: A connected single-track view/mode switch, equal segments with one sliding cyan outline on the active peer.
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android]
 ---
@@ -13,7 +13,7 @@ import SegmentedControlDemo from '../../../components/demos/SegmentedControlDemo
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <SegmentedControlDemo client:visible />
@@ -62,7 +62,7 @@ export function TaskViewSwitch() {
 
 ```kotlin
 // Android (Jetpack Compose). PUBLISHED: com.dizyx.nockerl.design.components.NockerlSegmented
-// (com.dizyx.nockerl.design on GitHub Packages Maven). One muted track; the ACTIVE
+// (com.dizyx.nockerl.design on Maven Central). One muted track; the ACTIVE
 // segment still carries a cyan FILL here, where the ratified expression is the sliding
 // OUTLINE (border + ink, see the drift note); the rest stay transparent + muted.
 // Pass Modifier.fillMaxWidth() for a full-width control.

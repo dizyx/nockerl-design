@@ -84,7 +84,7 @@
         "slug": "components/slider"
       },
       {
-        "label": "Stepper / number input",
+        "label": "Stepper",
         "slug": "components/stepper"
       },
       {
@@ -94,10 +94,6 @@
       {
         "label": "Time picker",
         "slug": "components/time-picker"
-      },
-      {
-        "label": "Date range picker",
-        "slug": "components/date-range-picker"
       },
       {
         "label": "File upload / dropzone",
@@ -368,6 +364,18 @@
       {
         "label": "Tool-call card",
         "slug": "components/tool-call-card"
+      },
+      {
+        "label": "Spawn cards",
+        "slug": "components/spawn-cards"
+      },
+      {
+        "label": "Agent widget",
+        "slug": "components/agent-widget"
+      },
+      {
+        "label": "Transcript panel",
+        "slug": "components/transcript-panel"
       },
       {
         "label": "Faceted background",

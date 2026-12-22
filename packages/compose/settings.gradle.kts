@@ -1,6 +1,6 @@
 // Nockerl Design: Compose (Android) library builds.
 // Greenfield Gradle project. Publishes the Kotlin/Compose
-// side of the design system to GitHub Packages Maven; the app is client #1.
+// side of the design system to Maven Central; the app is client #1.
 // Versions mirror android-native's matrix (gradle/libs.versions.toml) so extracted
 // code compiles unchanged: AGP 9.1.0 (built-in Kotlin, NO kotlin-android plugin),
 // Kotlin 2.3.20, Gradle 9.3.1, Compose BOM 2026.02.01.

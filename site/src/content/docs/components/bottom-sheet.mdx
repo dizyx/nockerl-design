@@ -1,7 +1,7 @@
 ---
 title: Bottom sheet
 description: A drag-handle panel that rises from the bottom edge for focused, modal tasks.
-status: review
+status: approved
 platforms: [web, android]
 nativePublished: [android]
 ---
@@ -13,7 +13,7 @@ import BottomSheetDemo from '../../../components/demos/BottomSheetDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <BottomSheetDemo client:visible />
@@ -59,7 +59,7 @@ export function SessionOptions({ open, stage, onDismiss }: SheetProps) {
 
 ```kotlin
 // Android: Jetpack Compose. PUBLISHED: com.dizyx.nockerl.design.components.NockerlBottomSheet
-// (com.dizyx.nockerl.design on GitHub Packages Maven) wraps Material3 ModalBottomSheet:
+// (com.dizyx.nockerl.design on Maven Central) wraps Material3 ModalBottomSheet:
 // a cardAlt → canvasAlt gradient ground, a palette scrim, and NockerlSheetGrip (the drag
 // handle hosted inside the body, dragHandle = null).
 //

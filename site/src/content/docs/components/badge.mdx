@@ -1,7 +1,7 @@
 ---
 title: Badge
 description: A passive count, dot, or compact status indicator that anchors to a host or stands alone.
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android, swift]
 ---
@@ -13,7 +13,7 @@ import BadgeDemo from '../../../components/demos/BadgeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <BadgeDemo client:visible />
@@ -49,7 +49,7 @@ export function InboxBell({ unread }: { unread: number }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package com.dizyx.nockerl.design.components (GitHub Packages Maven).
+// Android: the published Compose package com.dizyx.nockerl.design.components (Maven Central).
 // A first-class NockerlBadge wrapper: count pill, bare dot (NockerlBadgeDot), and tonal label pill.
 // Anchor to a host with a plain Box overlay at the call site (the library ships the badge, not a BadgedBox).
 import com.dizyx.nockerl.design.components.NockerlBadge

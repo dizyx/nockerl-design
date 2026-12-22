@@ -40,6 +40,11 @@ const SITES: Array<{ file: string; re: RegExp; label: string }> = [
   { file: 'README.md', re: /(\.package\(url: "https:\/\/github\.com\/dizyx\/nockerl-design\.git", from: ")[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'README Swift pin' },
   { file: 'README.md', re: /(implementation\("com\.dizyx\.nockerl:design-tokens:)[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'README Maven tokens pin' },
   { file: 'README.md', re: /(implementation\("com\.dizyx\.nockerl:design-components:)[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'README Maven components pin' },
+  // ── packages/compose/README.md: the Maven pins an Android consumer copies. These sat at
+  //    0.6.0 while the artifacts shipped 2.2.0, which is the same drift this script exists
+  //    to stop, so they belong here rather than in hand-written prose. ──
+  { file: 'packages/compose/README.md', re: /(implementation\("com\.dizyx\.nockerl:design-tokens:)[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'compose README tokens pin' },
+  { file: 'packages/compose/README.md', re: /(implementation\("com\.dizyx\.nockerl:design-components:)[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'compose README components pin' },
   // ── installation.mdx: the "currently X" line, the version-line line, the two Maven
   //    hard-pins (a consumer copying these gets exact-version artifacts), and the Swift pin ──
   { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(currently `)[0-9]+\.[0-9]+\.[0-9]+(`)/, label: 'installation "currently"' },

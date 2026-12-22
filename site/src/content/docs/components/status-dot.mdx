@@ -1,7 +1,7 @@
 ---
 title: Status dot
 description: A small semantic state dot for online/idle/busy/offline and success/warning/error/info, with an optional label and a live pulse.
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android, swift]
 ---
@@ -13,7 +13,7 @@ import StatusDotDemo from '../../../components/demos/StatusDotDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <StatusDotDemo client:visible />
@@ -52,7 +52,7 @@ import { NockerlStatusDot } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package com.dizyx.nockerl.design.components (GitHub Packages Maven).
+// Android: the published Compose package com.dizyx.nockerl.design.components (Maven Central).
 // A first-class NockerlStatusDot with two hue ladders: the semantic status ladder, and a raw
 // palette color (the session-dot idiom; pass a dot token, never a literal). Pulse fades alpha.
 import com.dizyx.nockerl.design.components.NockerlStatusDot

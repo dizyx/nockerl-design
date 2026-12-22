@@ -1,7 +1,7 @@
 ---
 title: Empty state
 description: The centered, full-region zero-data placeholder with icon, title, description, and optional action.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import EmptyStateDemo from '../../../components/demos/EmptyStateDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <EmptyStateDemo client:visible />
@@ -181,7 +181,7 @@ title/description; the actions/label come from view-builder closures.
 </DocTabs>
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The web spec is in review; the shipped platforms diverge on the empty-state primitive:
+The shipped platforms diverge on the empty-state primitive:
 
 - **No shared component.** Android hand-rolls a centered `Column` per screen (no
   `NockerlEmptyState` yet); Voice uses the **system** `ContentUnavailableView`;

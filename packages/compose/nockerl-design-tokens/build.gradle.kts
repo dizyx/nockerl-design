@@ -2,7 +2,7 @@
 // Contents: the generated NockerlTokens.kt (Style Dictionary → scripts/build.ts) plus a
 // hand-written semantic layer (NockerlColors/palettes, ThemeMode, LocalNockerlColors,
 // NockerlTheme, NockerlTypography [Outfit], NockerlShapes [card=16], elevation material).
-// Published to GitHub Packages Maven as com.dizyx.nockerl:design-tokens.
+// Published to Maven Central as com.dizyx.nockerl:design-tokens.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)

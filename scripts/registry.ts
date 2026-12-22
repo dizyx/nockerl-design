@@ -27,7 +27,7 @@ export const TIER: Record<string, number> = {
   // brand primitives (shared, already reused)
   NockerlLogo: 1, NockerlLockup: 1,
   // docs infrastructure
-  Example: 5, PropsTable: 5, StatusBadge: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5,
+  Example: 5, PropsTable: 5, StatusBadge: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5, ComponentIndex: 5,
   // tier 1: primitives
   Icon: 1, Surface: 1, Field: 1, StatusDisc: 1, Well: 1, ProgressTrack: 1,
   Button: 1, IconButton: 1, Link: 1, Chip: 1, Badge: 1, Avatar: 1, StatusDot: 1, Spinner: 1,

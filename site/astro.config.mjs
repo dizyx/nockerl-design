@@ -19,6 +19,12 @@ export default defineConfig({
   site: 'https://design.nockerl.ai',
   // Local dev host; build emits a static site under dist/.
   server: { host: 'localhost', port: 4321 },
+
+  // Retired pages. The deploy uploads files and never removes any, so a page that is simply
+  // deleted stays live at its old address.
+  redirects: {
+    '/components/date-range-picker/': '/components/date-picker/',
+  },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines). See docs/audit-2-runtime.md.
   devToolbar: { enabled: false },
@@ -110,6 +116,8 @@ export default defineConfig({
             { label: 'Color', slug: 'foundations/color' },
             { label: 'Typography', slug: 'foundations/typography' },
             { label: 'Spacing', slug: 'foundations/spacing' },
+            { label: 'Density', slug: 'foundations/density' },
+            { label: 'Layout grids', slug: 'foundations/layout-grids' },
             { label: 'Radius', slug: 'foundations/radius' },
             { label: 'Elevation & depth', slug: 'foundations/elevation-and-depth' },
             { label: 'Motion', slug: 'foundations/motion' },
@@ -130,10 +138,6 @@ export default defineConfig({
         {
           label: 'Composition contracts',
           link: '/composition/',
-        },
-        {
-          label: 'Review queue',
-          link: '/review-queue/',
         },
       ],
     }),
