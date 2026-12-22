@@ -29,12 +29,10 @@ updates:
           - minor
           - patch
     ignore:
-      # Held at the 5 line on purpose. From 6.0.0 this action's caching moved into a
-      # closed-source component covered by Gradle's own Terms of Use, and taking it would
-      # mean accepting those terms inside an MIT-licensed public repository. 5.0.2 runs on
-      # Node 24 like everything else and stays fully open, so there is nothing to gain.
-      # This can come off if that component is published under an open licence, or if the
-      # action lets the build opt out of it. Not when 6 merely stops being the newest.
+      # Held below 6 because an automatic bump would take closed-source code. From 6.0.0 this
+      # action caches through a proprietary component under Gradle's own Terms of Use, and that
+      # component is the default. Since 6.1.0 there is an open-source alternative, so moving up
+      # is possible, but only by hand and with `cache-provider: basic` set in the same change.
       - dependency-name: gradle/actions/setup-gradle
         update-types: ["version-update:semver-major"]
 
@@ -52,28 +50,30 @@ updates:
           - minor
           - patch
     ignore:
-      # TypeScript 7 is the native rewrite, and it does not keep the compiler API that this
-      # repository's own tooling is built on. scripts/compose-graph.ts, which backs the
-      # composition contract gate, dies on it with "undefined is not an object (evaluating
-      # 'ts.ScriptTarget.Latest')", and scripts/extract-props.ts reads the same API to
-      # regenerate the props tables. This comes off when both scripts are ported to whatever
-      # API 7 exposes, not when 7 becomes the default.
+      # TypeScript 7 needs three things first:
+      #   1. scripts/compose-graph.ts and scripts/extract-props.ts ported. Both are built on the
+      #      compiler API, which the 7 package no longer exports.
+      #   2. Support in `astro check`, which stops with "does not currently support TypeScript
+      #      7.0".
+      #   3. Support in typescript-eslint, which stops with "does not support TS 7.0". Tracked
+      #      in https://github.com/typescript-eslint/typescript-eslint/issues/10940.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
-      # Starlight 0.43 starts loading its markdown pipeline during prerender, and the build
-      # fails with "Cannot find module '@bruits/satteri-linux-x64-gnu'". That package is a
-      # platform-specific native binary which Bun's installer does not put on disk, and the
-      # dependency is already in the tree today: 0.41 simply never reaches the code path.
-      # This comes off when Bun materialises that binary, or when the pipeline stops
-      # requiring a native build.
+      # From 0.42, Starlight breaks the site build with "Cannot find module
+      # '@bruits/satteri-linux-x64-gnu'". Its Steps, Tabs and FileTree components now use a
+      # library with a native binary, and the build bundles that library into the page that uses
+      # it. The binary is installed, but Bun keeps it out of the top level of node_modules, so
+      # the bundled copy cannot find it.
       #
-      # Pinned by version range rather than by update type on purpose. Starlight is still
-      # 0.x, so semver reads 0.41 to 0.43 as a MINOR step, not a major one. An ignore keyed
-      # on version-update:semver-major would let it straight through, and so would the
-      # minor-and-patch grouping above, which is why the range is explicit.
+      # This comes off once it can. Setting `publicHoistPattern = ["@bruits/*"]` under [install]
+      # in bunfig.toml is enough for 0.43.4 to build every page. What is left is to make that
+      # upgrade and compare the pages.
+      #
+      # This one is a version range because Starlight is still 0.x. Dependabot counts 0.41 to
+      # 0.42 as a minor update, so a rule for major updates would let it through.
       - dependency-name: "@astrojs/starlight"
-        versions: [">=0.43"]
+        versions: [">=0.42"]
 
 # Gradle is deliberately absent. The Android library versions here are not independent:
 # they have to move in step with the dashboard's Android app, because both consume the same
