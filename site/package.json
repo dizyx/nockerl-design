@@ -39,7 +39,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-astro": "^2.1.1",
     "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^0.14.1",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
   }
 }
