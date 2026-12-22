@@ -1,5 +1,5 @@
 // Atomic site publish. `astro build` rewrites its output dir IN PLACE, so a preview server
-// reading `dist/` mid-build serves a PARTIAL snapshot (the 404s the design lead's review hit). The fix:
+// reading `dist/` mid-build serves a PARTIAL snapshot (and 404s for pages not written yet). The fix:
 // astro builds to a fresh `dist-next/` (via `--outDir`), then this script swaps it into `dist/`
 // with two back-to-back renames. The served `dist/` is only ever a COMPLETE snapshot. The swap
 // window shrinks from the seconds-long in-place rewrite to a pair of rename() syscalls.

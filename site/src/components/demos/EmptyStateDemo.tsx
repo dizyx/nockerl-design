@@ -223,7 +223,7 @@ export default function EmptyStateDemo() {
       <p className="nk-es-demo__lbl">Variants: each owns an empty content region, centered on both axes</p>
       <div className="nk-es-demo__grid">
         {/* 1 · FIRST-RUN onboarding, the same conversation glyph as "Start a conversation"
-            (one canonical message-bubble across empty states; #2586a), balanced/centered. */}
+            (one canonical message-bubble across empty states), balanced/centered. */}
         <NockerlSurface className="nk-es-region">
           <RegionHeader title="Sessions" />
           <EmptyState

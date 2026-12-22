@@ -1,6 +1,6 @@
 // NockerlRecordingHUD: the floating "Nockerl is listening" pill on Swift, aligned
-// VALUE-EXACT to the web canon (site RecordingHudDemo.tsx) per the design lead's
-// ruling: "look just like the web version, but in Swift." Twin of the Compose
+// VALUE-EXACT to the web canon (site RecordingHudDemo.tsx), so it
+// looks just like the web version. Twin of the Compose
 // NockerlRecordingHud.
 //
 // ANATOMY (left → right, showBrand default true):

@@ -83,11 +83,11 @@ final class V1170SelectionWeightTests: XCTestCase {
         }
     }
 
-    /// The shipped stance is the BAKED-IN RECOMMENDATION pending the design lead's visual confirm.
+    /// The shipped stance is the recommended one.
     /// Asserted as equality, not membership: `CursorStance` has exactly two cases, so
     /// `shipped == .inkOnly || shipped == .inkAndWeight` is unfalsifiable and would let the
     /// stance flip silently. Pinning the exact value is what makes flipping it a conscious,
-    /// reviewed edit. If the reviewer picks A, this test is the line you change on purpose.
+    /// reviewed edit. To change the stance, change this line on purpose.
     func testShippedStanceIsTheRecommendedOne() {
         XCTAssertEqual(NockerlHudStyleDrawer.cursorStance, .inkAndWeight)
     }
@@ -97,8 +97,8 @@ final class V1170SelectionWeightTests: XCTestCase {
     /// so the cursor contributes nothing once the row is already selected: it is invisible,
     /// and the row is indistinguishable from "selected, cursor elsewhere".
     ///
-    /// This test PINS that collapse rather than endorsing it. It is the open question in the
-    ///  preview. If the design lead rules the cursor must stay locatable on the selected row,
+    /// This test PINS that collapse rather than endorsing it. It is an open question. If the
+    /// cursor should stay locatable on the selected row,
     /// this is the assertion that fails and tells you where to fix it.
     func testCursorCollapsesIntoSelectionOnTheSameRow() {
         for stance in [NockerlHudStyleDrawer.CursorStance.inkOnly, .inkAndWeight] {

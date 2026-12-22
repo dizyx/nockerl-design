@@ -100,7 +100,7 @@ export const NOCKERL_TOAST_STYLES = `
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   box-shadow: 0 var(--space-4) var(--elevation-sheet) -10px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent), var(--nk-surface-sheen);
 }
-/*  (the design lead ruled TEXT IS KING): the top row is the leading disc + the FULL-WIDTH
+/* TEXT IS KING: the top row is the leading disc + the FULL-WIDTH
    message; the close X floats in the corner (out of flow) so the message reads wide, and any
    action drops to an OPT-IN second row. No shadow change (already the L4 sheet drop). */
 .nk-to__row { display: flex; align-items: flex-start; gap: var(--space-3); }

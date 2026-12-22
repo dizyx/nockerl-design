@@ -2,7 +2,7 @@
  * AppShellDemo: the live, interactive Nockerl app-shell island for the web.
  *
  * The app shell is the top-level layout scaffold: a top bar, a nav region
- * (a sidebar OR an icon rail; bottom nav is retired, #2596c), and a content region,
+ * (a sidebar OR an icon rail; bottom nav is retired), and a content region,
  * all over one pinned, gently ANIMATED geometric facet field that shows behind the
  * content. It is the web synthesis of the two shipped shells:
  *   • Android (compact), in core/ui/MainScaffold.kt: a Box whose base layer is a
@@ -39,18 +39,18 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import NockerlLockup from '../NockerlLockup';
 import { NockerlAvatar, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
-// #2596c (ratified): the compact / bottom-navigation mode is KILLED (bottom nav is dead per
-// ). The shell has TWO nav layouts only: expanded sidebar or icon rail.
+// The shell has TWO nav layouts only: expanded sidebar or icon rail. There is no compact,
+// bottom-navigation mode.
 export type ShellLayout = 'expanded' | 'rail';
 // The nav SURFACE is one of two ratified opacity options: solid (opaque chrome, matches
 // the top bar) or translucent (the §5 sidebar-translucency carve-out, where the FacetedBackground
 // whispers through for the Nockerl-voice look). Token/prop-driven; the demo toggles between them.
 export type ShellNavSurface = 'solid' | 'translucent';
 
-// #2596d: the ratified PLATFORM PRESETS (the design lead's product guidance): Android = a top bar
+// The PLATFORM PRESETS: Android = a top bar
 // (which owns the brand) + a compact nav rail; Voice = the left nav ONLY, no title bar; web =
-// the mix (top bar + expanded nav). #2632a: web keeps the brand (icon + "Nockerl Dashboard") in
-// the TOP BAR (the toolbar) + a hamburger to rail/expand the nav. #2596b: the brand appears
+// the mix (top bar + expanded nav). Web keeps the brand (icon + "Nockerl Dashboard") in
+// the TOP BAR (the toolbar) + a hamburger to rail/expand the nav. The brand appears
 // exactly ONCE, never duplicated between the top bar and the left nav. Each preset carries
 // a default nav SURFACE (Voice + web = translucent-facet-through; Android = solid).
 export type ShellPreset = 'web' | 'android' | 'voice';
@@ -79,7 +79,7 @@ const ITasks = <NockerlIcon path="M9 6h11M9 12h11M9 18h11M4.5 6 5 6.5 6 5M4.5 12
 const IFiles = <NockerlIcon path="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" strokeWidth={1.8} />;
 const ICluster = <NockerlIcon path="M12 4v4m0 8v4m8-8h-4M8 12H4m12.2-5.2-2.8 2.8M8.6 13.4l-2.8 2.8m11.4 0-2.8-2.8M8.6 10.6 5.8 7.8" strokeWidth={1.8} />;
 const IBell = <NockerlIcon path="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0" strokeWidth={1.8} />;
-const IMenu = <NockerlIcon path="M4 6h16M4 12h16M4 18h16" strokeWidth={1.8} />;   /* #2632c: hamburger (rail/expand the nav) */
+const IMenu = <NockerlIcon path="M4 6h16M4 12h16M4 18h16" strokeWidth={1.8} />;   /* hamburger (rail/expand the nav) */
 
 const DESTINATIONS: ShellDestination[] = [
   { id: 'chat', label: 'Chat', icon: IChat, dot: 'streaming' },
@@ -178,7 +178,7 @@ const STYLES = `
 `;
 
 // The brand is the shared <NockerlLockup> (mark + thin "Nockerl" + cyan product word), built
-// inline in the render and placed exactly ONCE per surface (#2596b): the nav for web/Voice, the
+// inline in the render and placed exactly ONCE per surface: the nav for web/Voice, the
 // top bar for Android. In the rail its wordmark hides (mark-only). Product word is parametric.
 
 /**
@@ -202,7 +202,7 @@ export function AppShell({
   navSurface: ShellNavSurface;
   selected: string;
   onSelect: (id: string) => void;
-  /** Optional. Renders a hamburger in the web top bar that rails/expands the nav (#2632c). */
+  /** Optional. Renders a hamburger in the web top bar that rails/expands the nav. */
   onToggleLayout?: () => void;
   destinations?: ShellDestination[];
 }) {
@@ -257,7 +257,7 @@ export function AppShell({
       <div className="nk-as__grid">
         {cfg.topBar && (
           <header className="nk-as__topbar">
-            {/* #2632c: web gets a hamburger furthest-left (next to the brand) to rail/expand the
+            {/* Web gets a hamburger furthest-left (next to the brand) to rail/expand the
                 nav. Scoped to web so Android's near-perfect top bar is untouched. */}
             {onToggleLayout && preset === 'web' && (
               <NockerlIconButton
@@ -266,7 +266,7 @@ export function AppShell({
                 onClick={onToggleLayout}
               />
             )}
-            {/* the brand sits in the top bar for Android + web (#2632a: web keeps icon + "Nockerl
+            {/* the brand sits in the top bar for Android + web (web keeps icon + "Nockerl
                 Dashboard" in the toolbar); Voice has no top bar and lets the left nav own the brand. */}
             {cfg.brandInTopBar
               ? <span className="nk-as__brand">{brand}</span>

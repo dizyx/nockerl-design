@@ -75,7 +75,7 @@ export interface StatCardProps {
    */
   tint?: StatTint;
   /**
-   * EXPERIMENTAL (not ratified canon; the design lead is evaluating). A subtle,
+   * EXPERIMENTAL: it may change or go away. A subtle,
    * THEME-FOLLOWING surface gradient (a gentle diagonal between two neutral surface
    * levels, NOT the loud `featured` cyan). Default `false` = the flat `card-surface1`
    * fill, byte-identical. Ignored on `featured` (which owns the fill).
@@ -134,7 +134,7 @@ const STYLES = `
    row, so headline numbers share a baseline even when only some tiles have a leading icon. */
 .nk-sc__head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--space-10); }
 .nk-sc--compact .nk-sc__head { gap: var(--space-2); min-height: var(--space-8); }
-/*  (the design lead ruled): the icon is a NEUTRAL glyph on a HAIRLINE PLATE (unfilled + a neutral
+/* The icon is a NEUTRAL glyph on a HAIRLINE PLATE (unfilled + a neutral
    hairline), not a cyan-soft fill on every tile - honours "we rarely fill" + "cyan is earned/
    scarce" (the accent chip was against both). The FEATURED tile keeps its inverse cyan chip. */
 .nk-sc__chip {

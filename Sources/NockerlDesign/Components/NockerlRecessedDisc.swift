@@ -70,8 +70,8 @@ extension View {
 /// ``NockerlStatCard`` (`.inset`) resolve identical fills/borders and can't drift.
 enum NockerlRecessedDiscTone {
     /// The BRAND (cyan) fill alpha: v1.12.1 TONED to **0.13** (`accentPrimary` @ 0.13,
-    /// ~19% below the old `accentPrimarySoft` ≈ 0.16). the design lead: the cyan cloud-card read
-    /// "slightly too much"; this tones BOTH the InsetIcon `.brand` disc AND the StatCard
+    /// ~19% below the old `accentPrimarySoft` ≈ 0.16). The cyan cloud card read as
+    /// slightly too much, so this tones BOTH the InsetIcon `.brand` disc AND the StatCard
     /// `.inset` accent (Transcription cloud card) in lockstep.
     static let brandFillAlpha: Double = 0.13
     /// The brand border: `accentPrimary` @ 0.24.

@@ -414,10 +414,10 @@ export default function SkeletonDemo() {
           {loaded ? (
             <div className="nk-ld-card">
               <div className="nk-sk-hrow">
-                <span className="nk-ld-avatar">PM</span>
+                <span className="nk-ld-avatar">AL</span>
                 <span className="nk-ld-row__text">
-                  <p className="nk-ld-row__p">the design lead</p>
-                  <p className="nk-ld-row__s">Head of Software Engineering</p>
+                  <p className="nk-ld-row__p">Ada Lovelace</p>
+                  <p className="nk-ld-row__s">Analytical Engine team</p>
                 </span>
               </div>
               <p className="nk-ld-body" style={{ color: 'var(--color-on-card)' }}>

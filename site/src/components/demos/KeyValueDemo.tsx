@@ -277,8 +277,8 @@ export default function KeyValueDemo() {
               </KeyValueRow>
               <KeyValueRow label="Owner">
                 <span className="nk-kv__person">
-                  <span className="nk-kv__avatar" aria-hidden="true">PM</span>
-                  the design lead
+                  <span className="nk-kv__avatar" aria-hidden="true">AL</span>
+                  Ada Lovelace
                 </span>
               </KeyValueRow>
               <KeyValueRow label="Created">Jun 27, 2026 · 09:14</KeyValueRow>

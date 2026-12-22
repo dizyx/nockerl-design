@@ -10,7 +10,7 @@
 //     default, neutral the `.inset` default; a `danger` error-count reads red, a `success`
 //     uptime green (color-as-info, law §10). Status hue rides the glyph, never a plate.
 //   - the anatomy STACKS (head row: icon + label / value row below), the grid rule.
-//   - the value is the OUTFIT brand font at display size (the design lead: mono is for
+//   - the value is the OUTFIT brand font at display size (mono is for
 //     code only, Outfit for stat values); the delta figure is de-mono'd to Outfit too.
 //   - the card is the flat `NockerlCard` chrome (surface1 + catch-light + hairline + the L2
 //     neutral shadow). No gradient.

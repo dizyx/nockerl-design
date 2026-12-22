@@ -196,7 +196,7 @@ export default function StatusDotDemo() {
         <div className="nk-sd-demo__row">
           <div className="nk-sd-demo__cell">
             <span className="nk-sd-anchor" role="img" aria-label="Ada Lovelace, online">
-              <span className="nk-sd-tile" aria-hidden="true">PM</span>
+              <span className="nk-sd-tile" aria-hidden="true">AL</span>
               <span className="nk-sd-anchor__dot">
                 <NockerlStatusDot status="success" size="md" surface="var(--color-canvas)" />
               </span>
