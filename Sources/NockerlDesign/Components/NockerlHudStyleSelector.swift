@@ -222,7 +222,7 @@ struct NockerlHudStyleDrawer: View {
             // and the focus effect is DISABLED so no key-window 'faint light square' ring
             // frames the open drawer. The nav highlight is CYAN INK off `highlightedID`
             // (v1.17.0/ dropped the inset neutral border), NOT a SwiftUI focus ring.
-            if #available(macOS 14.0, *) {
+            if #available(macOS 14.0, iOS 17.0, *) {
                 panel.focusEffectDisabled()
             } else {
                 panel

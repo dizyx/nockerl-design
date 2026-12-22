@@ -138,7 +138,6 @@ NockerlSlider("Top-P (nucleus)", value: $topP, in: 0...1, step: 0.01)
 `NockerlSlider` wraps the native `Slider` over a `Binding<Double>` and snaps to
 `step`. The `label` is required (persistent above the track + the a11y name). State
 (`isEnabled`, focus) comes from the environment via `.disabled(_:)`, not a parameter.
-Unavailable on tvOS (SwiftUI ships no `Slider` there).
 
 <PropsTable
   nameLabel="Parameter"

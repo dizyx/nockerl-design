@@ -44,3 +44,12 @@ jobs:
             -scheme NockerlDesign \
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/dd"
+
+      # Package.swift supports iOS as well, and every step above builds for macOS only.
+      - name: Build for iOS
+        run: |
+          xcodebuild build \
+            -scheme NockerlDesign \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd-ios" \
+            CODE_SIGNING_ALLOWED=NO
