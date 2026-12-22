@@ -1,13 +1,14 @@
 ---
 title: Containers & surfaces
 description: The planes content sits on (what lifts, what recedes, and the elevation ladder).
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
+import ComponentIndex from '../../../components/ComponentIndex.astro';
 import StatusBadge from '../../../components/StatusBadge.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 The **planes** content lives on. Every surface either **lifts** off the ground or
 **recedes** into it. One consistent light source decides which.
@@ -38,15 +39,4 @@ Depth is ordered, not arbitrary. Pick a tier, don't tune a shadow by hand:
 
 ## Components
 
-| Component | Status |
-| --- | --- |
-| [Card](/components/card/) | ⚠ in review |
-| [Panel / well](/components/panel/) | ▢ queued |
-| [Bottom sheet](/components/bottom-sheet/) | ▢ queued |
-| [Dialog / modal](/components/dialog/) | ▢ queued |
-| [Popover](/components/popover/) | ▢ queued |
-| [Tooltip](/components/tooltip/) | ▢ queued |
-| [Accordion / expander](/components/accordion/) | ▢ queued |
-| [Drawer / side panel](/components/drawer/) | ▢ queued |
-| [Divider](/components/divider/) | ▢ queued |
-| [App shell / scaffold](/components/app-shell/) | ▢ queued |
+<ComponentIndex group="Containers & surfaces" />

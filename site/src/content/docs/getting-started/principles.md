@@ -1,7 +1,7 @@
 ---
 title: Principles
 description: The opinionated point of view behind every Nockerl design decision.
-status: review
+status: approved
 ---
 
 These are the working principles other sessions consult for "how should we approach this

@@ -1,7 +1,7 @@
 ---
 title: Toast / snackbar
 description: A transient floating notification that appears in a corner, stacks, and auto-dismisses on a timer, with an optional action and close.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import ToastDemo from '../../../components/demos/ToastDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ToastDemo client:visible />
@@ -210,8 +210,7 @@ Three feedback surfaces, three jobs. Don't reach for the wrong one:
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
 **Web ships `NockerlToast`** (@dizyx/nockerl-react). The Kotlin and Swift tabs document
 the **proposed** native shape, designed from the laws plus the transient-message
-vocabulary the apps already use. The divergences to reconcile when they land, tracked in
-the [Review queue](/review-queue/):
+vocabulary the apps already use. The divergences to reconcile when they land:
 
 - **Precedent differs sharply:** Voice has a real transient floating overlay
   (`RecordingHUD`, a non-activating `NSPanel` that auto-hides via `scheduleHide`,

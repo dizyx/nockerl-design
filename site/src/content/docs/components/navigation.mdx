@@ -1,13 +1,14 @@
 ---
 title: Navigation
 description: Components that move the user between views, wayfinding with an always-visible current state.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
+import ComponentIndex from '../../../components/ComponentIndex.astro';
 import StatusBadge from '../../../components/StatusBadge.astro';
 
-<StatusBadge status="draft" />
+<StatusBadge status="approved" />
 
 Components that **move the user between views**. Good navigation answers two questions at a
 glance: *where am I* and *where can I go*.
@@ -34,14 +35,4 @@ Brand is unified; the *pattern* is native to each surface:
 
 ## Components
 
-| Component | Status |
-| --- | --- |
-| [Top bar / app bar](/components/top-bar/) | ▢ queued |
-| Bottom navigation | ⊘ deprecated, dropped along with compact mode |
-| [Tabs](/components/tabs/) | ▢ queued |
-| [Breadcrumbs](/components/breadcrumbs/) | ▢ queued |
-| [Sidebar / nav rail](/components/sidebar/) | ▢ queued |
-| [Menu / context menu](/components/menu/) | ▢ queued |
-| [Pagination](/components/pagination/) | ▢ queued |
-| [Wizard / process steps](/components/wizard/) | ▢ queued |
-| [Command palette](/components/command-palette/) | ▢ queued |
+<ComponentIndex group="Navigation" />

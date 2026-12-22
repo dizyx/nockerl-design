@@ -1,7 +1,7 @@
 ---
 title: Info block / callout
 description: A persistent, in-content emphasis aside (note / tip / important / warning / caution / quote) embedded in the prose.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import CalloutDemo from '../../../components/demos/CalloutDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <CalloutDemo client:visible />
@@ -169,7 +169,7 @@ list rather than as a description of one shared API. The callout stays deliberat
 (drop shadow + catch-light + status wash + an X + an action, reacting to app
 state); a callout is a *recessed, persistent editorial aside* (an inset tonal well
 + a filled tone disc + prose, part of the document flow, no dismiss). The
-divergences to reconcile when it lands, tracked in the [Review queue](/review-queue/):
+divergences to reconcile when it lands:
 
 - **Source patterns differ:** Android has the inline `ThinkingSegment` (italic + muted
   prose) and the `ToolSegment` (a tonal inset + hairline), but neither is a reusable aside.
