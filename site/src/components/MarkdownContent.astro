@@ -23,7 +23,7 @@ const isComponentPage = id.startsWith('components/');
 const NATIVE = ['android', 'swift'] as const;
 const tabLabel = (p: string) => (p === 'android' ? 'Kotlin' : 'Swift');
 const pkgLabel = (p: string) =>
-  p === 'android' ? 'com.dizyx.nockerl.design (GitHub Packages Maven)' : 'the NockerlDesign SwiftPM package';
+  p === 'android' ? 'com.dizyx.nockerl.design (Maven Central)' : 'the NockerlDesign SwiftPM package';
 const joinLabels = (ps: readonly string[]) => ps.map(tabLabel).join(' and ');
 
 const nativeCovered = isComponentPage ? NATIVE.filter((p) => platforms.includes(p)) : [];
