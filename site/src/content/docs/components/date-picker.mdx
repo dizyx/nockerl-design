@@ -157,7 +157,7 @@ Both pickers wrap SwiftUI's own `DatePicker`.
     { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen date.' },
     { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>.date</code>, <code>.hourAndMinute</code> or both. For a time on its own, see the <a href="/components/time-picker/">time picker</a>.' },
     { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: "First day of the week, from 0 for Sunday to 6 for Saturday. <code>nil</code> follows the device's locale." },
-    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: '<code>.text</code> shows a field to type into. <code>.wheel</code> shows wheels on iOS. Everything else shows the calendar.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: '<code>.text</code> shows a field to type into on macOS, and a button that opens the calendar on iOS. <code>.wheel</code> shows wheels on iOS. Everything else shows the calendar.' },
     { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step when picking a time.' },
     { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
     { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },

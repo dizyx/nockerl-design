@@ -127,7 +127,7 @@ There is no popover on Kotlin yet. For a short explanation behind a small "i",
 <Fragment slot="swift">
 
 There is no popover of ours on Swift. `.popover(isPresented:arrowEdge:content:)` is the system's: a click
-outside or Escape closes it. For a short explanation behind a small "i",
+outside or Escape closes it. On an iPhone it opens as a sheet. For a short explanation behind a small "i",
 [`NockerlInfoTip`](/components/tooltip/) is ready to use.
 
 </Fragment>
@@ -144,5 +144,5 @@ Four anchored/floating siblings. Pick by content and modality:
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships `NockerlPopover`, with an arrow that points at what opened it.
 - **Kotlin:** has none. Material's `DropdownMenu` comes closest and has no arrow.
-- **Swift:** uses the system's popover, which has an arrow on macOS.
+- **Swift:** uses the system's popover. It has an arrow on macOS, and opens as a sheet on an iPhone.
 </DocCallout>

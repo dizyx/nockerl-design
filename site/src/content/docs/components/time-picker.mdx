@@ -139,7 +139,7 @@ There is no separate time picker on Swift. Pass `.hourAndMinute` to the
     { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen moment. Only its hour and minute change.' },
     { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>[.hourAndMinute]</code> for a time on its own.' },
     { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: 'Only matters when a date is shown.' },
-    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: "<code>.text</code> shows a field to type into. <code>.wheel</code> shows wheels on iOS. Everything else uses the platform's default." },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: "<code>.text</code> shows a field to type into on macOS, and a button that opens the picker on iOS. <code>.wheel</code> shows wheels on iOS. Everything else uses the platform's default." },
     { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step.' },
     { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
     { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },

@@ -120,7 +120,7 @@ NockerlInfoTip(
 ```swift
 import NockerlDesign
 
-// A short hint for a button with only an icon. This is the system's own tooltip on our button.
+// A short hint for a button with only an icon. This is the system's own tooltip, so only macOS shows it.
 NockerlIconButton(systemName: "doc.on.doc", label: "Copy link") { copyLink() }
     .help("Copy link")
 
@@ -181,8 +181,9 @@ ship is the info tip:
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlTooltip` on Swift. The system's `.help(_:)` does the job, as shown above. The delay
-and the look are up to macOS. What we ship is the info tip:
+There is no `NockerlTooltip` on Swift. On macOS the system's `.help(_:)` does the job, as shown above,
+and decides the delay and the look. On iOS nothing appears, and only VoiceOver uses the text. What we
+ship is the info tip:
 
 <PropsTable
   of="NockerlInfoTip"
@@ -194,7 +195,8 @@ and the look are up to macOS. What we ship is the info tip:
   ]}
 />
 
-`NockerlInfoTipPanel` is the open panel on its own, for when you place it yourself.
+On an iPhone the info tip opens as a sheet. `NockerlInfoTipPanel` is the open panel on its own, for
+when you place it yourself.
 
 </Fragment>
 </DocTabs>
@@ -204,7 +206,8 @@ A tooltip is a short hint you cannot click into. When the hint needs a button or
 use a [popover](/components/popover/).
 
 - **Web:** ships `NockerlTooltip`, which opens on pointing and on keyboard focus.
-- **Kotlin and Swift:** use the platform's own tooltip. Kotlin also opens it with a long press.
+- **Kotlin and Swift:** use the platform's own tooltip. Kotlin also opens it with a long press. iOS has
+  none.
 - **The info tip:** ships on Kotlin and Swift as `NockerlInfoTip`. Web has none.
 - **The name of the button:** a tooltip does not replace it. Always give a button with only an icon its
   accessible name as well.
