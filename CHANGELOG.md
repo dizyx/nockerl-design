@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.2.1
 
-Fixes only. Nothing to change in your code.
+Released 2026-12-22. Fixes only. Nothing to change in your code.
 
 ### React
 
