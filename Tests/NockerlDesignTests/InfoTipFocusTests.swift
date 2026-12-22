@@ -3,17 +3,17 @@ import XCTest
 
 @testable import NockerlDesign
 
-/// #2973: NockerlInfoTip must not take a window's INITIAL keyboard focus, while
-/// staying reachable by keyboard.
+/// NockerlInfoTip must not take a window's INITIAL keyboard focus, while staying
+/// reachable by keyboard.
 ///
-/// What these tests can and cannot do: CI here is the compiler, with no renderer
-/// and no window, so initial focus itself is NOT observable from this target.
-/// These assertions pin the part that is checkable without a window, which is the
-/// call-site contract: Nockerl Voice has eight tips across five files, and the fix
-/// must not ask any of them to change. The behaviour itself (window opens with the
-/// tip unfocused and no ring, including when the primary action is disabled; Tab
-/// still reaches it; Space opens and Escape closes) is verified against a real
-/// window on macOS, which is where a focus ring exists at all.
+/// Scope of THIS file: the call-site contract only, which is what can be checked
+/// without a window. Nockerl Voice has eight tips across five files and the fix
+/// must not ask any of them to change. These assertions would all pass with the
+/// focus fix deleted, and that is deliberate: they guard the API, not the
+/// behaviour.
+///
+/// The behaviour itself is asserted in `InfoTipFocusWindowTests`, which builds a
+/// real `NSWindow` and reads the first responder back.
 final class InfoTipFocusTests: XCTestCase {
 
     /// Every call shape Voice uses still compiles unchanged.

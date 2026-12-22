@@ -1,0 +1,42 @@
+# Dependabot watches the GitHub Actions pinned by the workflows and the Bun dependencies of
+# the whole workspace, and opens monthly pull requests for both.
+#
+# Updates are grouped into one pull request per ecosystem on purpose. Ungrouped, a month of
+# updates arrives as a dozen separate branches that each need their own CI run, review and
+# merge, and the predictable outcome is that none of them gets looked at. One grouped pull
+# request per ecosystem is small enough to read and cheap enough to run.
+#
+# Monthly rather than weekly for the same reason: this repository has four workflows and a
+# release that publishes to three registries, so the cost of a batch is a real CI bill, and
+# nothing here moves fast enough to need a weekly cadence.
+version: 2
+updates:
+  # The workflows themselves. Every action is pinned to a commit SHA, which is exactly the
+  # case where a human cannot see that an update exists: a SHA carries no version to compare.
+  # Dependabot reads the version comment beside each pin and rewrites both, so the pin stays
+  # verifiable without going stale.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # One entry covers the whole workspace: the build scripts, every gate, the React package
+  # and the docs site. They all resolve through the root lockfile, so there is one place to
+  # update and one set of versions that CI, the publish build and every developer agree on.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      bun:
+        patterns: ["*"]
+
+# Gradle is deliberately absent. The Android library versions here are not independent:
+# they have to move in step with the dashboard's Android app, because both consume the same
+# Compose and Kotlin lines and a split between them breaks the consumer rather than this
+# repository. Dependabot would open a pull request the moment a new Compose release lands,
+# which is the wrong trigger. That upgrade is tracked separately and done as one deliberate
+# change across both repositories.
