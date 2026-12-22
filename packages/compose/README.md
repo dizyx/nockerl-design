@@ -110,5 +110,5 @@ there are **no hardcoded design values** in the module.
 
 ---
 
-Private / internal: see the repo-root [`LICENSE`](../../LICENSE). No open-source or
-redistributable license is offered for this Maven artifact.
+MIT, see the repo-root [`LICENSE`](../../LICENSE). The bundled Outfit typeface is licensed
+separately under the [SIL Open Font License 1.1](nockerl-design-tokens/src/third_party/OFL.txt).
