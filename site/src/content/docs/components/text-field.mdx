@@ -1,7 +1,7 @@
 ---
 title: Text field
 description: The Nockerl single-line text field, a recessed input well.
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android]
 ---
@@ -13,7 +13,7 @@ import TextFieldDemo from '../../../components/demos/TextFieldDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <TextFieldDemo client:visible />
@@ -160,7 +160,7 @@ too.
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
 The recessed-well spec is the target; these are the real divergences between the shipped
-platforms, tracked in the [Review queue](/review-queue/):
+platforms:
 
 - **Shared component:** the Kotlin tab documents `NockerlTextField`
   (`com.dizyx.nockerl.design.components`), the extracted recessed-well field. The Swift tab

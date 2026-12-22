@@ -1,0 +1,42 @@
+---
+// ComponentIndex lists the pages in one menu group, each with its own description.
+//
+// Both columns are read at build time. Which pages exist comes from the menu, and what each
+// one is comes from the page itself. The overviews used to carry hand-typed tables with a
+// status column, and those still called finished components "queued" months after they shipped.
+import { getEntry } from 'astro:content';
+import componentsNav from '../components-nav.json';
+
+interface Props {
+  /** The menu group's label, exactly as components-nav.json spells it. */
+  group: string;
+}
+
+const { group } = Astro.props;
+const section = componentsNav.find((entry) => entry.label === group);
+if (!section) throw new Error(`ComponentIndex: there is no menu group called "${group}"`);
+
+const pages = await Promise.all(
+  section.items
+    .filter((item) => item.label !== 'Overview')
+    .map(async ({ label, slug }) => {
+      const page = await getEntry('docs', slug);
+      if (!page) throw new Error(`ComponentIndex: the menu lists "${slug}", which is not a page`);
+      return { label, href: `/${slug}/`, description: page.data.description };
+    }),
+);
+---
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>What it is</th></tr>
+  </thead>
+  <tbody>
+    {pages.map((page) => (
+      <tr>
+        <td><a href={page.href}>{page.label}</a></td>
+        <td>{page.description}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

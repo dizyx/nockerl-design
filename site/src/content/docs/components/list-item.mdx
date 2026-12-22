@@ -1,7 +1,7 @@
 ---
 title: List item
 description: A single row in a list (leading slot, primary + supporting text, trailing value or control).
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android]
 ---
@@ -13,7 +13,7 @@ import ListItemDemo from '../../../components/demos/ListItemDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ListItemDemo client:visible />
@@ -208,8 +208,7 @@ building blocks the shipped `HistoryView` row uses. Tracked as a conformance ite
 </DocTabs>
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The grammar is shared; these are the real divergences between the shipped platforms, tracked
-in the [Review queue](/review-queue/):
+The grammar is shared; these are the real divergences between the shipped platforms:
 
 - **No Swift component:** Voice builds rows **inline** in each view (`HistoryView.row(_:)`);
   there is no `NockerlListItemRow` equivalent. Status, spacing, and the leading mark are

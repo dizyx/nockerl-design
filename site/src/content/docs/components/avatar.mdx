@@ -1,7 +1,7 @@
 ---
 title: Avatar
 description: A person or session's identity, with image, initials fallback, presence, and stacks.
-status: review
+status: approved
 platforms: [web, android, swift]
 nativePublished: [android]
 ---
@@ -13,7 +13,7 @@ import AvatarDemo from '../../../components/demos/AvatarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <AvatarDemo client:visible />
@@ -134,8 +134,7 @@ come from the view modifiers rather than a flat parameter list.
 </DocTabs>
 
 <DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The look is approved off the shipped Android avatar; the rest is designed here and
-awaits sign-off:
+The look comes from the shipped Android avatar, and the rest was designed here:
 
 - **Component vs. inline:** Android now **ships** `NockerlAvatar`
   (`com.dizyx.nockerl.design.components`), the published wrapper that folds the raw

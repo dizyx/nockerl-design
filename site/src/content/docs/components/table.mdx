@@ -1,7 +1,7 @@
 ---
 title: Table / data grid
 description: The multi-column data grid, with sortable headers, typed cell alignment, row selection, a sticky header, hairline rows, a footer summary, and loading / empty states.
-status: review
+status: approved
 platforms: [web, android, swift]
 ---
 
@@ -12,7 +12,7 @@ import TableDemo from '../../../components/demos/TableDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="review" />
+<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <TableDemo client:visible />
@@ -236,7 +236,7 @@ bound `Set`. State comes from the bindings, so there are no Nockerl-specific par
 <DocCallout tone="warning" title="Cross-platform drift (table vs list vs key-value)">
 This page is the multi-**column** grid. The single-column sectioned collection is
 [List](/components/list/); one record's label→value fields are [Key-value](/components/key-value/).
-The real divergences between the shipped platforms, tracked in the [Review queue](/review-queue/):
+The real divergences between the shipped platforms:
 
 - **No true grid idiom on mobile.** The mobile pattern is **column-ish weighted rows** rather
   than a `DataTable` (Compose `Row { Modifier.weight(1f) }`, Voice `LazyVGrid` of cards), with
