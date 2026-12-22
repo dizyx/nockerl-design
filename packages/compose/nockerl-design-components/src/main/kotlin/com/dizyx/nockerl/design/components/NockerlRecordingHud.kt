@@ -46,8 +46,8 @@ import kotlin.math.ln
 
 /**
  * The **recording HUD**: the floating "Nockerl is listening" pill, aligned
- * VALUE-EXACT to the web canon (site RecordingHudDemo.tsx) per the design lead's
- * ruling: "look just like the web version." Twin of the Swift NockerlRecordingHUD.
+ * VALUE-EXACT to the web canon (site RecordingHudDemo.tsx), so it
+ * looks just like the web version. Twin of the Swift NockerlRecordingHUD.
  *
  * **Anatomy** (left → right, [showBrand] default true): `[ NockerlLogo (16) ] → [
  * gray vertical divider ] → [ CONTENT that morphs per [phase] ] → [ optional ghost

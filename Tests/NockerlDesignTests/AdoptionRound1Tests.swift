@@ -83,7 +83,7 @@ extension AdoptionRound1Tests {
     }
 }
 
-// MARK: NockerlToggle (adoption wave 2)
+// MARK: NockerlToggle
 
 extension AdoptionRound1Tests {
     func testToggleInstantiatesEveryShape() {

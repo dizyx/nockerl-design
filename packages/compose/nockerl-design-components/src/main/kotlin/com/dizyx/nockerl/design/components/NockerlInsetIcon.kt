@@ -19,7 +19,7 @@ import com.dizyx.nockerl.design.tokens.nockerlInsetTaper
 /**
  * The **inset icon** is the ratified INFORMATIONAL icon treatment: a glyph
  * that SINKS into a recessed disc well ("fields sink") rather
- * than sitting on a raised filled-circle, per the design lead's "super classy" direction,
+ * than sitting on a raised filled-circle,
  * first shipped on the EmptyState mark and now the canon for any purely
  * informational icon (EmptyState, Banner marks, panel-header cogs).
  *

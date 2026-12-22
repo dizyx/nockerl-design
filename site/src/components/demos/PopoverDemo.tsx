@@ -73,7 +73,7 @@ const STYLES = `
 
 /* the TRIGGERS are all real primitives now: the labelled (Rename / Filter) + icon (Invite)
    openers are NockerlButton / NockerlIconButton, and the avatar identity-chip trigger is the NockerlAvatar
-   primitive (a pressable "PM" face). Each owns its resting / hover / press / focus recipe,
+   primitive (a pressable "AL" face). Each owns its resting / hover / press / focus recipe,
    so no bespoke trigger chrome lives here. */
 /* the Filter trigger's active-count badge shares the panel filter-row count style (also defined in NOCKERL_POPOVER_STYLES); kept here so it is styled when no popover is open */
 .nk-pp-check__count { flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
@@ -142,9 +142,9 @@ export default function PopoverDemo() {
       return (
         <>
           <div className="nk-pp-id">
-            <span className="nk-pp-id__face" aria-hidden="true">PM</span>
+            <span className="nk-pp-id__face" aria-hidden="true">AL</span>
             <span className="nk-pp-id__name">
-              <strong id={titleId}>the design lead</strong>
+              <strong id={titleId}>Ada Lovelace</strong>
               <span>Owner · dizyx</span>
             </span>
           </div>
@@ -247,7 +247,7 @@ export default function PopoverDemo() {
       <div className="nk-pp-stage nk-demo-overlay-stage" ref={stageRef}>
         <div className="nk-pp-anchors">
           {/* top-left: a tappable avatar identity chip -> profile card (prefers BOTTOM, arrow
-              points up). The trigger is the real NockerlAvatar primitive (a pressable "PM" avatar face
+              points up). The trigger is the real NockerlAvatar primitive (a pressable "AL" avatar face
               that IS a <button>): it forwards onClick (WITH the event, so the popover anchors to
               e.currentTarget), onKeyDown, and aria-haspopup / aria-expanded straight through to
               its <button>, so all a11y + the toggle handler + the keyboard model are preserved. */}

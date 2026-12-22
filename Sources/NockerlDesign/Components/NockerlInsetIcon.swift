@@ -1,6 +1,6 @@
 // NockerlInsetIcon: the ratified INFORMATIONAL icon treatment. A glyph that
 // SINKS into a recessed disc well ("fields sink") rather than
-// sitting on a raised filled-circle, per the design lead's "super classy" direction, first on
+// sitting on a raised filled-circle, first on
 // the EmptyState mark and now canon for any purely informational icon.
 //
 // NEVER clickable: flat/plain + filled-circle icons signal interactive;

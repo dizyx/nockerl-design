@@ -110,7 +110,7 @@ const BODY: Record<string, { kicker: string; head: string; sub: string }> = {
   chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Designing the sidebar to the token-reactive standard.' },
   tasks: { kicker: 'Needs attention · 3 open', head: 'Tasks', sub: 'Expand the item in the rail to reach the nested sub-views.' },
   'tasks-mine': { kicker: 'Tasks · assigned to me', head: 'Assigned to me', sub: 'A nested sub-item: selection lives at the leaf, not the parent.' },
-  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Awaiting the design lead’s sign-off to approved.' },
+  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Finished work waiting for a second pair of eyes.' },
   'tasks-done': { kicker: 'Tasks · done', head: 'Done', sub: 'Shipped to the per-platform packages.' },
   files: { kicker: 'Working tree · 12 changed', head: 'Files', sub: 'A neutral trailing count chip: mono, never the warm attention tone.' },
   cluster: { kicker: 'Idle · 4 nodes online', head: 'Compute Cluster', sub: 'Tensor parallel across the local fabric.' },
@@ -340,9 +340,9 @@ export function Sidebar({
 
       <div className="nk-sb__foot">
         <div className="nk-sb__profile">
-          <span className="nk-sb__avatar" aria-hidden="true">PM</span>
+          <span className="nk-sb__avatar" aria-hidden="true">AL</span>
           <span className="nk-sb__profmeta">
-            <span className="nk-sb__profname">the design lead M.</span>
+            <span className="nk-sb__profname">Ada L.</span>
             <span className="nk-sb__profrole">dizyx workspace</span>
           </span>
           <NockerlNavItem

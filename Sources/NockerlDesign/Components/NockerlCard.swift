@@ -13,7 +13,7 @@
 //
 // Selectable variant (v1.9.0): pass `selected` for the selectable-canvas-card treatment.
 // The neutral hairline is replaced by a thin `accentPrimary` edge (law §6: a shape on the
-// card plane, not a halo/stripe). NO fill wash (the design lead's ruling: a soft wash reads
+// card plane, not a halo/stripe). NO fill wash (a soft wash reads
 // poorly on white cards); selection reads via the accent border + the app's radio dot +
 // the accent title ink (tinted at the call site).
 //
@@ -72,8 +72,8 @@ public struct NockerlCard<Content: View>: View {
     ///   - elevation: the ladder rung (defaults to ``NockerlCardElevation/level2``).
     ///   - selected: the SELECTABLE-card variant (v1.9.0). When `true`, the neutral
     ///     `cardHairline` border is replaced by a thin `accentPrimary` edge (law §6: a
-    ///     shape on the card plane, never a rail/stripe). NO fill wash (the design lead's ruling:
-    ///     a soft wash reads poorly on white cards); selection reads via the accent
+    ///     shape on the card plane, never a rail/stripe). NO fill wash (a
+    ///     soft wash reads poorly on white cards); selection reads via the accent
     ///     border + the app's radio dot + the accent title ink. Tint the active name ink
     ///     to `accentPrimary` at the call site; you already hold `selected` there (the
     ///     NavRow ink pattern). Default `false` = the ratified neutral card (byte-identical).

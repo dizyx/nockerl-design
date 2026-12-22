@@ -970,7 +970,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "TOKEN mode: render the chip as a NON-interactive &lt;span&gt; container (NOT a &lt;button&gt;), so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect trigger &lt;button&gt;) without nesting a real &lt;button&gt; (the React #418 nested-button hydration bug fixed in Wave 1). The removable x stays its own span[role=button] control (a span, never a nested &lt;button&gt;). A token is a static tag + a remove, not a toggle, so <code>selected</code> / <code>onClick</code> / <code>aria-pressed</code> do not apply in this mode."
+          "description": "TOKEN mode: render the chip as a NON-interactive &lt;span&gt; container (NOT a &lt;button&gt;), so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect trigger &lt;button&gt;) without nesting a real &lt;button&gt; (the React #418 nested-button hydration bug). The removable x stays its own span[role=button] control (a span, never a nested &lt;button&gt;). A token is a static tag + a remove, not a toggle, so <code>selected</code> / <code>onClick</code> / <code>aria-pressed</code> do not apply in this mode."
         }
       ]
     },

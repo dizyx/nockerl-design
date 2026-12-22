@@ -1,11 +1,11 @@
 // NockerlHudStyleSelector: the opt-in, keyboard-first EXPAND-UP style drawer for the
-// recording HUD (spec: hud-selector-drawer-spec.md, the design lead  + Q4 to Q6). Additive:
+// recording HUD. Additive:
 // a consumer passes `styleSelector:` to `NockerlRecordingHUD`; omit it (default `nil`)
 // and the base HUD is BYTE-IDENTICAL (G1/G2: the drawer view is never constructed).
 //
 // Law compliance: §2 (the `border.width.floating` cyan edge on the panel CONTAINER, because
-// the drawer floats over content; its ROWS take the thin `border.width.selection` instead, per
-// : the signature border rides the container only, never every child), §4 (the drawer
+// the drawer floats over content; its ROWS take the thin `border.width.selection` instead:
+// the signature border rides the container only, never every child), §4 (the drawer
 // is a 12px control-radius PANEL, not a pill), §5 (solid `chromeSurface`, no frost), §6
 // (the selected row reads by OUTLINE: accent border + accent ink + trailing check, NO
 // wash), §7 (open/close animate height+opacity; the chevron rotates; the cursor's ink
@@ -163,7 +163,7 @@ struct NockerlHudStyleDrawer: View {
     }
 
     /// The shipped stance. Defaults to the recommendation (cyan + one `.medium` step);
-    /// flip to `.inkOnly` if the design lead prefers the purer, fully-interpolatable cursor.
+    /// flip to `.inkOnly` for the purer, fully-interpolatable cursor.
     static let cursorStance: CursorStance = .inkAndWeight
 
     var body: some View {
@@ -242,7 +242,7 @@ struct NockerlHudStyleDrawer: View {
     /// NOTE the last row: under the shipped `.inkAndWeight` stance the cursor is INVISIBLE
     /// once it lands on the selected row (both terms are `isSelected || isHighlighted`), and
     /// that is the state the drawer OPENS in. Pinned by `testCursorCollapsesIntoSelectionOnTheSameRow`
-    /// and rendered as the third column of the preview, open for the design lead's ruling.
+    /// and rendered as the third column of the preview.
     ///
     /// Arrowing moves INK; committing moves the BOX. Before v1.17.0 the keyboard cursor drew
     /// a second inset neutral border, so a selected row + an arrowed-over row put TWO competing
