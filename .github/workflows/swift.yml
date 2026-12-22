@@ -17,7 +17,8 @@ jobs:
   build-test:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # Pinned to a commit SHA rather than a tag, which a repository owner can move.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Swift toolchain
         run: swift --version
       - name: Build

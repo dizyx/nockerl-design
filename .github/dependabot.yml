@@ -1,0 +1,50 @@
+# Dependabot keeps the supply chain moving on its own.
+#
+# This exists because the repository sat untouched from August to December 2026 and
+# collected 93 known advisories in the meantime. None of them was reachable from outside,
+# and the two published npm packages have no dependencies at all, so consumers inherited
+# none of it. The problem was that nobody found out until somebody went looking. Monthly
+# pull requests mean the number stays near zero instead of being rediscovered.
+#
+# Grouped into one pull request per ecosystem on purpose. Ungrouped, a month of updates
+# arrives as a dozen separate branches that each need CI, review and a merge, and the
+# predictable outcome is that none of them gets looked at.
+version: 2
+updates:
+  # The workflows themselves. Every action here is pinned to a commit SHA, which is exactly
+  # the case where a human cannot see that an update exists: a SHA carries no version to
+  # compare. Dependabot reads the version comment beside each pin and rewrites both, so the
+  # pin stays verifiable without going stale.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Root workspace: the build scripts, every gate, and the React package.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      bun:
+        patterns: ["*"]
+
+  # The docs site resolves separately. It is listed in the root workspaces field but keeps
+  # its own lockfile, so a root-only entry would never see Astro, Starlight or their trees.
+  - package-ecosystem: bun
+    directory: /site
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ["*"]
+
+# Gradle is deliberately absent. The Android library versions here are not independent:
+# they have to move in step with the dashboard's Android app, because both consume the same
+# Compose and Kotlin lines and a split between them breaks the consumer rather than this
+# repository. Dependabot would open a pull request the moment a new Compose release lands,
+# which is the wrong trigger. That upgrade is tracked separately and done as one deliberate
+# change across both repositories.
