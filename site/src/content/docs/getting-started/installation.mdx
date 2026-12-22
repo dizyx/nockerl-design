@@ -213,6 +213,10 @@ components.
   URL. SPM resolves it straight from GitHub, no separate registry and no authentication: the
   repository is public.
 
+  It supports **macOS 12** and **iOS 15** or later. macOS is where it is designed, tested and
+  used every day, in Nockerl Voice. iOS builds and is checked on every change, but no iPhone app
+  uses it yet, so expect rougher edges there.
+
   ```swift title="Package.swift"
   dependencies: [
     .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.2.0")

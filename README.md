@@ -20,7 +20,7 @@ Design tokens and components for Web, Android, and Swift.
 
 ## Install
 
-**Swift (SwiftPM)** resolves straight from this repo, no auth needed:
+**Swift (SwiftPM)** resolves straight from this repo, no auth needed. macOS 12 and iOS 15 or later:
 
 ```swift
 .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.2.0")

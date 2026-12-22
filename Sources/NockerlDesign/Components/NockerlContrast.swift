@@ -83,7 +83,7 @@ enum NockerlContrast {
         var g: CGFloat = 0
         var b: CGFloat = 0
         var a: CGFloat = 0
-        guard UIColor(color).getRed(&r, &g, &b, &a) else { return nil }
+        guard UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a) else { return nil }
         return (Double(r), Double(g), Double(b), Double(a))
         #else
         return nil
