@@ -370,7 +370,9 @@ public struct NockerlRecordingHUD: View {
         case .transcribing:
             HStack(spacing: NockerlSpace.space2) {
                 ProgressView()
+                    #if !os(watchOS)
                     .controlSize(.small)
+                    #endif
                     .tint(palette.accentPrimary)
                 statusWord(transcribingLabel, palette: palette)
             }

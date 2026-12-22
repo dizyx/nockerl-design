@@ -132,8 +132,11 @@ public struct NockerlSearchField: View {
             }
         }
         .contentShape(shape)
-        // Tapping anywhere in the well focuses the query (not just the glyph).
+        // Tapping anywhere in the well focuses the query (not just the glyph). Nothing is
+        // tapped on tvOS, where the remote moves focus.
+        #if !os(tvOS)
         .onTapGesture { focused = true }
+        #endif
         .opacity(isEnabled ? 1 : 0.55)
         .animation(.nockerlStandard(NockerlMotionDuration.fast), value: focused)
     }

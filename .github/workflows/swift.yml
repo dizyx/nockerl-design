@@ -44,3 +44,27 @@ jobs:
             -scheme NockerlDesign \
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/dd"
+
+      # Package.swift says the package supports these too, so each one has to compile. Every
+      # step above builds for macOS only. All of them are tried before the step fails, so one
+      # run names every platform that is broken.
+      - name: Build for the other platforms Package.swift lists
+        run: |
+          broken=""
+          for platform in iOS tvOS watchOS; do
+            echo "::group::$platform"
+            if ! xcodebuild build \
+              -scheme NockerlDesign \
+              -destination "generic/platform=$platform" \
+              -derivedDataPath "$RUNNER_TEMP/dd-$platform" \
+              CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/$platform.log" 2>&1; then
+              broken="$broken $platform"
+              grep -E "error:" "$RUNNER_TEMP/$platform.log" | sort -u | head -60
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$broken" ]; then
+            echo "::error::the package does not build for:$broken"
+            exit 1
+          fi
+          echo "builds for iOS, tvOS and watchOS"

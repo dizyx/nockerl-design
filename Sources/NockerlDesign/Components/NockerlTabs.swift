@@ -189,18 +189,21 @@ public struct NockerlTabs<Panel: View>: View {
 
     // MARK: - Tablist (+ keyboard)
 
-    /// The tablist wrapped in the full keyboard model (macOS 14+ where `onKeyPress` exists;
-    /// pointer-only below). Mirrors ``NockerlSelect``: arrows MOVE + auto-activate, Home/End
+    /// The tablist wrapped in the full keyboard model (from macOS 14 and iOS 17, where
+    /// `onKeyPress` exists; pointer and touch only below, and on watchOS). Mirrors ``NockerlSelect``: arrows MOVE + auto-activate, Home/End
     /// jump, typeahead first-letter, Delete closes. The whole tablist is one focus scope.
     @ViewBuilder
     private func keyboardTablist(_ palette: NockerlPalette) -> some View {
         let list = tablist(palette)
-            .focusable()
+            .nockerlFocusable()
             .focused($tablistFocused)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
 
-        if #available(macOS 14.0, *) {
+        #if os(watchOS)
+        list
+        #else
+        if #available(macOS 14.0, iOS 17.0, tvOS 17.0, *) {
             list
                 // v1.15.1: suppress macOS's default focus ring around the whole tab row; focus
                 // reads via the cyan sliding underline + the selected label (the roving model).
@@ -219,6 +222,7 @@ public struct NockerlTabs<Panel: View>: View {
         } else {
             list
         }
+        #endif
     }
 
     @ViewBuilder

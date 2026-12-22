@@ -213,7 +213,7 @@ public struct NockerlSelect: View {
             // The native popover supplies the lift + rounding + arrow; we fill its content
             // edge-to-edge with the brand card surface so the ROWS read as our design.
             .background(palette.cardSurface1)
-            .focusable()
+            .nockerlFocusable()
             .focused($listFocused)
             .onAppear {
                 active = max(0, navigable.firstIndex { $0.value == selection } ?? 0)
@@ -221,8 +221,12 @@ public struct NockerlSelect: View {
                 scroll(proxy)
             }
 
-            // Full keyboard model on macOS 14+ (where onKeyPress exists); mouse-only below.
-            if #available(macOS 14.0, *) {
+            // Full keyboard model from macOS 14 and iOS 17, where onKeyPress exists. Pointer and
+            // touch only below that, and on watchOS, which has no onKeyPress.
+            #if os(watchOS)
+            list
+            #else
+            if #available(macOS 14.0, iOS 17.0, tvOS 17.0, *) {
                 list
                     .onKeyPress(.downArrow) { move(1); scroll(proxy); return .handled }
                     .onKeyPress(.upArrow) { move(-1); scroll(proxy); return .handled }
@@ -235,6 +239,7 @@ public struct NockerlSelect: View {
             } else {
                 list
             }
+            #endif
         }
         .accessibilityAddTraits(.isModal)
     }
