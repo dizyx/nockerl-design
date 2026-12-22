@@ -14,13 +14,6 @@ export const collections = {
         status: z.enum(['draft', 'review', 'approved']).default('draft'),
         // Which platforms this spec covers. Empty = cross-cutting / not platform-bound.
         platforms: z.array(z.enum(['web', 'android', 'swift'])).default([]),
-        // Native platforms whose Kotlin / Swift tab now shows the REAL PUBLISHED package
-        // API (com.dizyx.nockerl.design.* on Maven / the NockerlDesign SwiftPM package) -
-        // NOT the canonical-app reference. MarkdownContent shows the app-reference caveat
-        // ONLY for native platforms in `platforms` that are NOT listed here. Per-platform
-        // because the published sets differ (e.g. Swift ships NockerlSlider/Tree; Kotlin ships
-        // NockerlAvatar/NockerlTextField).
-        nativePublished: z.array(z.enum(['android', 'swift'])).default([]),
       }),
     }),
   }),
