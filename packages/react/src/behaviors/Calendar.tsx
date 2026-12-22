@@ -249,7 +249,7 @@ export const NockerlCalendar = forwardRef<HTMLDivElement, NockerlCalendarProps>(
     const from = cells[curFocus];
     if (!from) return;
     const k = e.key;
-    let target: Day | null = null;
+    let target: Day;
     if (k === 'ArrowLeft') target = addDays(from, -1);
     else if (k === 'ArrowRight') target = addDays(from, 1);
     else if (k === 'ArrowUp') target = addDays(from, -7);

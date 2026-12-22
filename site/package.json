@@ -31,15 +31,15 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/parser": "^8.77.0",
-    "astro-eslint-parser": "^2.1.0",
-    "eslint": "^9.39.5",
-    "eslint-plugin-astro": "^2.1.1",
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
     "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^0.14.1",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
   }
 }
