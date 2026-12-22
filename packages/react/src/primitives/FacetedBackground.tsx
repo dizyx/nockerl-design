@@ -28,7 +28,12 @@
  *   • Tonal, not glowing: per-channel luminance add keeps facets neutral; no
  *     glow, no colored shadow, no neon (law 1).
  *   • prefers-reduced-motion: auto-freezes to a single composed static frame
- *     (law 6 / a11y). Reduced-motion is observed live; no user toggle.
+ *     (law 6 / a11y). The component reads the media query ITSELF and follows it
+ *     live, so a consumer gets the freeze without knowing the prop exists. The
+ *     `reduced` prop only ever adds to that: it can force the still frame, and
+ *     passing false cannot start the motion for somebody who asked for none.
+ *     No user toggle. Still does not mean stale: the frame repaints when the theme,
+ *     the size or the pixel density changes under it.
  *
  * TOKEN-ONLY COLOR (docs/demo-token-contract.md): the canvas reads the LIVE
  * computed values of --color-surface-facet-base (the facet ground) and --color-canvas-edge
@@ -40,14 +45,22 @@
  * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
  * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
-import { forwardRef, useCallback, useEffect, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * When true, freezes to a single composed static frame
-   * (prefers-reduced-motion). Resolved by the consumer; not a user-facing control.
+   * Force the single composed static frame.
+   *
+   * You do NOT need to pass this to honour the system setting: the component
+   * reads `prefers-reduced-motion` itself and follows it live. It exists for the
+   * cases the media query cannot see, like a host-level "reduce motion" switch,
+   * a print or screenshot pass, or a page that wants the field still regardless.
+   *
+   * ONE WAY ONLY. `true` freezes the field. `false` does not start it moving for
+   * somebody whose system asked for reduced motion: the two are OR-ed, never
+   * overridden, so a default-valued prop cannot animate at an unwilling viewer.
    */
   reduced?: boolean;
   /**
@@ -165,6 +178,98 @@ function readColor(el: Element, name: string): [number, number, number, number] 
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+// ─── prefers-reduced-motion, read live ────────────────────────────────────────
+// Every other component in the system freezes through a CSS
+// `@media (prefers-reduced-motion: reduce)` block, which is the right tool for a
+// CSS transition. This field is painted by requestAnimationFrame onto a canvas,
+// and CSS cannot stop a rAF loop, so the preference has to be read in JS.
+//
+// `useSyncExternalStore` is doing two jobs here: it subscribes to the media
+// query so a change applies LIVE (no remount, no reload), and its third argument
+// gives server rendering a defined answer instead of touching `window`.
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function mediaQuery(query: string): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+  return window.matchMedia(query);
+}
+
+function subscribeToReducedMotion(onChange: () => void): () => void {
+  const mq = mediaQuery(REDUCED_MOTION_QUERY);
+  if (!mq) return () => {};
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
+const getReducedMotionSnapshot = (): boolean => mediaQuery(REDUCED_MOTION_QUERY)?.matches ?? false;
+
+// Server render: there is no media query to ask, and guessing `true` would ship
+// a frozen field to everyone. Report "no preference" so the server markup matches
+// a fresh client, and let the first client commit correct it for anyone who did
+// ask for reduced motion. The canvas paints on the client regardless, so this
+// costs nothing visually.
+const getReducedMotionServerSnapshot = (): boolean => false;
+
+/** Live `prefers-reduced-motion`, safe to call during server rendering. */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
+}
+
+// ─── Keeping a STILL frame current ────────────────────────────────────────────
+// `paint` reads three things off the page: the token colors, the canvas size and
+// the pixel density. The moving field reads them again on every frame, so nobody
+// has to tell it about a change. A still frame has no next frame. Unless each of
+// the three can wake it, it keeps showing the light theme on a page that went
+// dark, or a single stretched pixel in a panel that was hidden when it mounted.
+const THEME_ATTRIBUTES = ['class', 'data-theme'];
+const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+
+/** Calls `repaint` when anything a still frame was painted from changes. Returns the cleanup. */
+function watchPaintInputs(canvas: HTMLCanvasElement, repaint: () => void): () => void {
+  // COLORS. The dark tokens switch on `data-theme` and on a `.dark` class that can
+  // sit on any ancestor, so the whole chain is watched. This listens for the switch
+  // itself, never for a CSS transition: sites often turn transitions off for reduced
+  // motion, and the people who asked for that are the ones looking at this frame.
+  const themes = new MutationObserver(onChange);
+  const watchAncestors = (): void => {
+    themes.disconnect();
+    for (let el: Element | null = canvas; el; el = el.parentElement) {
+      themes.observe(el, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+    }
+  };
+  // The tokens themselves ignore the system scheme, but a consumer's CSS may not.
+  const scheme = mediaQuery(DARK_SCHEME_QUERY);
+
+  // SIZE and DENSITY. A window resize event is not enough: a sidebar collapsing or a
+  // panel opening resizes the canvas and leaves the window alone.
+  const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(onChange) : null;
+
+  function onChange(): void {
+    // A modal's container is often attached after its children mount, so the chain
+    // seen at mount can stop short of <html>. The attach arrives here as a resize.
+    watchAncestors();
+    repaint();
+  }
+
+  watchAncestors();
+  scheme?.addEventListener('change', onChange);
+  try {
+    // This box also reports density on its own, like a window dragged to another screen.
+    sizes?.observe(canvas, { box: 'device-pixel-content-box' });
+  } catch {
+    sizes?.observe(canvas); // WebKit has no such box and throws. Layout changes still arrive.
+  }
+  return () => {
+    themes.disconnect();
+    sizes?.disconnect();
+    scheme?.removeEventListener('change', onChange);
+  };
+}
+
 // All visual values are tokens; literals remain only for pure geometry (canvas
 // sizing, dot size, blur radius, transition curves).
 export const NOCKERL_FACETED_BACKGROUND_STYLES = `
@@ -186,9 +291,10 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
 
 /**
  * NockerlFacetedBackground: the signature surface itself. A token-colored canvas that
- * paints the canonical low-poly field and (unless reduced) drifts a diagonal
- * tone-wave across it. There are no visual props: the look is fixed by the
- * constants above. Children render ON the surface to prove legibility.
+ * paints the canonical low-poly field and drifts a diagonal tone-wave across it,
+ * unless the viewer asks for reduced motion (read live from the media query) or
+ * the `reduced` prop forces the still frame. There are no visual props: the look
+ * is fixed by the constants above. Children render ON the surface to prove legibility.
  *
  * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
  * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
@@ -202,6 +308,10 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const systemReduced = usePrefersReducedMotion();
+  // OR, never override: the prop can freeze the field, but it cannot un-freeze it
+  // for somebody whose system asked for reduced motion.
+  const freeze = reduced || systemReduced;
   // Cached triangulation, keyed by size. Only the per-facet tone is animated per frame, so the
   // mesh geometry is STATIC and we build it ONCE per size (like Compose drawWithCache / SwiftUI
   // Canvas). Rebuilding it every frame starves the loop and makes the tone STEP.
@@ -261,11 +371,14 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
   }, []);
 
   useEffect(() => {
-    if (reduced) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (freeze) {
       // Static composed frame: phase = π/2 (the wave at +amplitude) reads as a
       // pleasant lit diagonal, the "frozen signature frame".
-      paint(Math.PI / 2);
-      return;
+      const paintStill = (): void => paint(Math.PI / 2);
+      paintStill();
+      return watchPaintInputs(canvas, paintStill);
     }
     let start: number | null = null;
     const loop = (now: number): void => {
@@ -281,7 +394,7 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       window.removeEventListener('resize', onResize);
     };
-  }, [reduced, paint]);
+  }, [freeze, paint]);
 
   return (
     <div {...rest} ref={ref} className={['nk-fb-surface', bare ? 'nk-fb--bare' : null, className].filter(Boolean).join(' ')}>

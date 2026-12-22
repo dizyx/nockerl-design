@@ -1411,7 +1411,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "When true, freezes to a single composed static frame (prefers-reduced-motion). Resolved by the consumer; not a user-facing control."
+          "description": "Force the single composed static frame. You do NOT need to pass this to honour the system setting: the component reads <code>prefers-reduced-motion</code> itself and follows it live. It exists for the cases the media query cannot see, like a host-level \"reduce motion\" switch, a print or screenshot pass, or a page that wants the field still regardless. ONE WAY ONLY. <code>true</code> freezes the field. <code>false</code> does not start it moving for somebody whose system asked for reduced motion: the two are OR-ed, never overridden, so a default-valued prop cannot animate at an unwilling viewer."
         },
         {
           "name": "bare",
