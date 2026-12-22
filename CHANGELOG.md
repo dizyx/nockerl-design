@@ -4,11 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.2.1
 
-Two fixes. Nothing to change in your code.
+Three fixes. Nothing to change in your code.
 
 ### React
 
 - The option rows of `NockerlSelect` now hydrate when they are rendered on a server. Before, React discarded the server markup for the whole tree and rebuilt it in the browser, with error #418 in the console. The same goes for `NockerlListboxOption` used on its own.
+- `NockerlFacetedBackground` follows the system's reduced motion setting by itself, also when it changes while the page is open. You no longer have to pass `reduced` for that. `reduced` can still stop the motion for everybody, but `reduced={false}` no longer overrides somebody who asked for less motion.
 
 ### Swift
 
