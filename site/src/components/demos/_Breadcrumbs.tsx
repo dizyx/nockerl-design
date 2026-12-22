@@ -226,7 +226,7 @@ function OverflowMenu({ hidden, onPick }: { hidden: Crumb[]; onPick: (label: str
 
   const onMenuKey = (e: KeyboardEvent, idx: number) => {
     const n = hidden.length;
-    let to = -1;
+    let to: number;
     if (e.key === 'ArrowDown') to = (idx + 1) % n;
     else if (e.key === 'ArrowUp') to = (idx - 1 + n) % n;
     else if (e.key === 'Home') to = 0;

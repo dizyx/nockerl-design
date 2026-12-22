@@ -108,7 +108,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
 }, ref) {
   const go = (p: number) => onChange(Math.min(Math.max(p, 1), pageCount));
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    let to = -1;
+    let to: number;
     if (e.key === 'ArrowLeft') to = page - 1;
     else if (e.key === 'ArrowRight') to = page + 1;
     else if (e.key === 'Home') to = 1;

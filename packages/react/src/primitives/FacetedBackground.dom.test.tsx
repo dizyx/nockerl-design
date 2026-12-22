@@ -141,19 +141,19 @@ function installPage(): void {
 
   proto.getBoundingClientRect = () => ({ ...box }) as DOMRect;
   proto.getContext = function getContext(this: HTMLCanvasElement) {
-    const canvas = this;
     const nothing = (): void => {};
-    return {
+    const context = {
       fillStyle: '',
       setTransform: nothing, beginPath: nothing, moveTo: nothing, lineTo: nothing,
       closePath: nothing, fill: nothing, stroke: nothing,
       // Only the ground is a rect, so this is called exactly once per paint.
-      fillRect: function fillRect(this: { fillStyle: string }) {
-        const rgb = this.fillStyle.match(/[\d.]+/g)!.map((v) => Math.round(Number(v)));
+      fillRect: (): void => {
+        const rgb = context.fillStyle.match(/[\d.]+/g)!.map((v) => Math.round(Number(v)));
         const ground = `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-        paints.push({ ground, size: `${canvas.width}x${canvas.height}` });
+        paints.push({ ground, size: `${this.width}x${this.height}` });
       },
     };
+    return context;
   } as unknown as typeof proto.getContext;
 
   globalThis.getComputedStyle = ((el: Element) => ({
