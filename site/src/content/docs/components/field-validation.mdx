@@ -24,9 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; this is the intended API,
-// not yet exported from @dizyx/nockerl-react (promotion tracked). The message + icon + border are one
-// bundled status layer on the field: error/warning/success/neutral, never color alone.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet. NockerlTextField already
+// has errorText and status. This adds the rest around any field.
 
 export function SessionForm() {
   const [email, setEmail] = useState('');
@@ -57,31 +56,15 @@ export function SessionForm() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped validation path is the M3
-// OutlinedTextField error state: isError + a supportingText line in colorScheme.error
-// (see auth.ui.LoginScreen / chat.ui.SessionCreationSheet). Required / warning /
-// success / counter are NOT yet extracted on Android; see the drift note below.
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import com.nockerl.app.core.theme.NockerlControlShape
+import com.dizyx.nockerl.design.components.NockerlTextField
 
-OutlinedTextField(
+NockerlTextField(
     value = email,
-    onValueChange = { email = it; viewModel.clearError() },
-    label = { Text("Notify email") },
-    singleLine = true,
-    isError = emailError != null,
-    supportingText = {
-        // bodySmall line under the field; colorScheme.error when isError = true.
-        Text(emailError ?: "We send run summaries here.")
-    },
+    onValueChange = { email = it },
+    label = "Notify email",
+    helperText = "We send run summaries here.",
+    errorText = emailError,          // anything but null replaces the hint and turns the field red
     modifier = Modifier.fillMaxWidth(),
-    shape = NockerlControlShape, // the 12dp control radius token
-    colors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary, // brand cyan
-        errorBorderColor = MaterialTheme.colorScheme.error,     // status red
-    ),
 )
 ```
 
@@ -89,25 +72,25 @@ OutlinedTextField(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). Voice carries the richest validation vocabulary: a
-// status message is a sibling caption Text in NockerlTheme.error / .warning / .success
-// with an SF Symbol, never color alone (SettingsView API-key SUCCESS row;
-// OnboardingView ERROR / WARNING captions). There is no bundled message slot yet.
-TextField("you@example.com", text: $email)
-    .textFieldStyle(.plain)
-    .foregroundStyle(NockerlTheme.onSurface)
-    .nockerlFieldBackground()   // canvasAlt inset well + hairline, rounded rect
+import NockerlDesign
 
-// The validation message sits directly under the field as a sibling:
-if let error {                              // ERROR
-    Label(error, systemImage: "exclamationmark.triangle.fill")
-        .font(.caption).foregroundStyle(NockerlTheme.error)
-} else if valid {                           // SUCCESS
-    Label("We can reach you here.", systemImage: "checkmark.circle.fill")
-        .font(.caption).foregroundStyle(NockerlTheme.success)
-} else {                                    // HELPER (neutral)
-    Text("We send run summaries here.")
-        .font(.caption).foregroundStyle(NockerlTheme.onSurfaceMuted)
+@Environment(\.colorScheme) private var colorScheme
+
+VStack(alignment: .leading, spacing: NockerlSpace.space1) {
+    Text("Notify email").nockerlType(.labelMedium)
+
+    TextField("you@example.com", text: $email)
+        .textFieldStyle(.plain)
+        .nockerlFieldWell()
+
+    // The message is a view of your own. Color is never enough, so it has an icon and words too.
+    if let emailError {
+        Label(emailError, systemImage: "exclamationmark.triangle.fill")
+            .nockerlType(.bodySmall)
+            .foregroundStyle(NockerlPalette.resolve(colorScheme).statusError)
+    } else {
+        NockerlHint("We send run summaries here.")
+    }
 }
 ```
 
@@ -138,59 +121,33 @@ if let error {                              // ERROR
 </Fragment>
 <Fragment slot="kotlin">
 
-Compose validates through the M3 `OutlinedTextField` **error state**. Only the
-error path ships today: `isError` flips the border + `supportingText` to
-`colorScheme.error`. Required indicators, the warning / success tones, the counter,
-and a multi-rule checklist are **not yet extracted** on Android (drift below).
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'isError', type: 'Boolean', default: 'false', description: 'Renders the error treatment: error-colored border, label, and <code>supportingText</code>.' },
-    { name: 'supportingText', type: '@Composable (() -> Unit)?', default: 'null', description: 'The helper / error line under the field, a <code>bodySmall</code> <code>Text</code>. Tints to <code>colorScheme.error</code> while <code>isError</code>.' },
-    { name: 'colors', type: 'TextFieldColors', default: 'OutlinedTextFieldDefaults.colors(…)', description: 'Set <code>errorBorderColor = colorScheme.error</code> (status red) and <code>focusedBorderColor = colorScheme.primary</code> (brand cyan).' },
-    { name: 'value / onValueChange', type: 'String / (String) -> Unit', required: true, description: 'Current text and the edit callback. Clear the error here (<code>viewModel.clearError()</code>) so the message updates live.' },
-    { name: 'label', type: '@Composable (() -> Unit)?', default: 'null', description: 'Floating label slot; pass <code>{ Text("Notify email") }</code>.' },
-    { name: 'shape', type: 'Shape', default: 'NockerlControlShape', description: 'The 12dp control radius token, shared with every field.' },
-  ]}
-/>
+The hint and the error are part of [`NockerlTextField`](/components/text-field/): `helperText` and
+`errorText`. There is no warning or success state on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI has **no bundled message slot**. The field chrome is the
-`.nockerlFieldBackground()` modifier; the validation message is a **sibling**
-`Text` / `Label` below it, tinted by a `NockerlTheme` status color and paired with
-an SF Symbol so it is never color alone.
+The field and its message are separate views on Swift. `.nockerlFieldWell()` draws the field, and
+`NockerlHint` is the quiet line under it:
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlHint"
+  nameLabel="Parameter"
   rows={[
-    { name: 'NockerlTheme.error', type: 'Color', description: 'The error tone (<code>#EF5350</code> dark). Use on the message <code>Text</code> + an <code>exclamationmark.triangle.fill</code> symbol, as in OnboardingView’s denied caption.' },
-    { name: 'NockerlTheme.warning', type: 'Color', description: 'The warning tone (<code>#FFC107</code>). A caution note under the field (OnboardingView uses <code>.foregroundStyle(.orange)</code> for this).' },
-    { name: 'NockerlTheme.success', type: 'Color', description: 'The success tone (<code>#4CAF50</code> dark). Paired with <code>checkmark.circle.fill</code>, as in the SettingsView “API key saved” confirmation.' },
-    { name: 'NockerlTheme.onSurfaceMuted', type: 'Color', description: 'The neutral helper line (<code>.font(.caption)</code>), the resting supporting text.' },
-    { name: '.nockerlFieldBackground()', type: 'ViewModifier', description: 'The recessed input well the message attaches to: <code>canvasAlt</code> inset + hairline, rounded rectangle.' },
+    { name: 'text', type: 'String', required: true, description: 'The text. Passed without a label.' },
   ]}
 />
+
+For an error, a warning or a success, use a `Label` in `statusError`, `statusWarning` or
+`statusSuccess` from the palette.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The bundled status layer (one `status` + `message` + glyph, four tones) is the
-target; these are the real divergences between the shipped platforms:
-
-- **Vocabulary coverage:** Voice ships all four tones (helper / error / warning /
-  success, each a caption + SF Symbol). Android ships **error only** (M3 `isError` +
-  `supportingText`). Web bundles all four as `status`. Warning + success + the
-  required indicator are owed on Android.
-- **No shared component:** the validation message is hand-assembled per screen:
-  Android repeats `supportingText` inline; Voice repeats a sibling `Text`. An
-  extracted `ValidatedField` is owed on Android + web (it follows the text-field
-  drift, since there is no `NockerlTextField` yet either).
-- **Counter + multi-rule list:** designed here (and shown live in the demo); neither
-  app ships a character counter or a rule checklist yet.
-- **Required indicator:** the `*` mark is web-only so far; Android marks required in
-  copy ("required" in the label string), Voice not at all.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** `NockerlTextField` has `errorText`, and `status` with `statusText` for a warning or a success.
+  The separate `ValidatedField` on this page is a spec with a live demo.
+- **Kotlin:** `NockerlTextField` has `errorText` and `helperText`.
+- **Swift:** the message is a view of your own under the field.
+- **Required marks, a character counter and a list of rules:** only on web.
 </DocCallout>

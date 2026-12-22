@@ -24,9 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.
-// NockerlSwitch ships in the package; see the drift note for the per-platform status.)
 import { NockerlSwitch } from '@dizyx/nockerl-react';
 
 export function SettingsRows() {
@@ -47,20 +44,13 @@ export function SettingsRows() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). Material3 Switch, brand-tinted ON via
-// SwitchDefaults.colors(checkedTrackColor = accentPrimary). Pair with
-// NockerlSettingsRow as the row's trailingContent. (core/ui/AvatarSettingsSheet.kt)
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import com.nockerl.app.core.theme.LocalNockerlColors
+// There is no NockerlToggle on Kotlin. Use Material's switch in our cyan.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Switch(
     checked = pushEnabled,
-    onCheckedChange = viewModel::setPushEnabled,
-    enabled = true,
-    colors = SwitchDefaults.colors(
-        checkedTrackColor = LocalNockerlColors.current.accentPrimary,
-    ),
+    onCheckedChange = { pushEnabled = it },
+    colors = SwitchDefaults.colors(checkedTrackColor = LocalNockerlColors.current.accentPrimary),
 )
 ```
 
@@ -68,22 +58,16 @@ Switch(
 <Fragment slot="swift">
 
 ```swift
-// macOS / iOS SwiftUI, from the NockerlDesign package: the ratified
-// switch drawn to the web canon. Recessed-well OFF track, static cyan gradient
-// ON layer that CROSS-FADES in by opacity, a lifted thumb that slides and
-// squashes on press. Interpolatable props only; jumps under reduced motion.
 import NockerlDesign
 
-// The native Toggle keeps its label/keyboard/a11y; the style draws the control:
-Toggle("Launch at login", isOn: $launchAtLogin)
-    .toggleStyle(.nockerl)
+NockerlToggle("Launch at login", isOn: $launchAtLogin)
 
-// Bare control (a SettingsCard row already carries the text):
+// Without a visible label, for a row that already has the text.
 NockerlToggle(isOn: $launchAtLogin, accessibilityLabel: "Launch at login")
 
-// Dense rows:
+// Or as a style, on a toggle you already have.
 Toggle("Notifications", isOn: $notify)
-    .toggleStyle(.nockerl(size: .sm))
+    .toggleStyle(.nockerl)
 ```
 
 </Fragment>
@@ -99,45 +83,31 @@ Toggle("Notifications", isOn: $notify)
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'checked', type: 'Boolean', required: true, description: 'Whether the switch is on.' },
-    { name: 'onCheckedChange', type: '((Boolean) -> Unit)?', required: true, description: 'Invoked with the new value. Pass <code>null</code> to render a read-only switch.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. The switch is usually the <code>trailingContent</code> of a <code>NockerlSettingsRow</code>.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the switch dims (alpha) and stops responding.' },
-    { name: 'colors', type: 'SwitchColors', default: 'SwitchDefaults.colors()', description: 'Brand override: <code>checkedTrackColor = accentPrimary</code> so the ON track is the cyan anchor.' },
-    { name: 'thumbContent', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional glyph inside the thumb (e.g. a check when on).' },
-  ]}
-/>
+There is no switch of ours on Kotlin. Material's `Switch` takes `checked`, `onCheckedChange`, `enabled`
+and `colors`. For a whole settings row, put it in a [`NockerlSettingsRow`](/components/form-layout/).
 
 </Fragment>
 <Fragment slot="swift">
 
-`NockerlToggleStyle` draws the ratified switch on the native `Toggle`
-(which keeps the switch role, value, and keyboard toggling). `NockerlToggle` is
-the convenience wrapper. Loading is web-only for now (async settings confirm has
-no native case yet).
-
 <PropsTable
+  of="NockerlToggle"
   nameLabel="Parameter"
   rows={[
-    { name: '.toggleStyle(.nockerl)', type: 'ToggleStyle', description: 'The ratified switch: recessed-well OFF track, static cyan gradient ON layer (opacity cross-fade, so the fill never hard-cuts), lifted sliding thumb, press squash.' },
-    { name: 'size', type: 'NockerlToggleSize', default: '.md', description: '<code>.md</code> 44×26 / 20pt thumb (the system scale) · <code>.sm</code> 36×22 / 16pt, via <code>.nockerl(size: .sm)</code>.' },
-    { name: 'NockerlToggle(_:isOn:size:accessibilityLabel:)', type: 'View', description: 'Wrapper: labeled row, or the BARE control when the label is <code>nil</code> (<code>labelsHidden</code> + your <code>accessibilityLabel</code>; the host row carries the text).' },
-    { name: '.disabled(_:)', type: 'modifier', description: 'OFF dims the whole control to 55% (clearly seen, never invisible); ON halves the cyan layer and drops the thumb lift; those are the canon&rsquo;s two disabled reads.' },
-    { name: 'reduced motion', type: 'behavior', description: 'Slide + cross-fade jump straight to the end state under <code>accessibilityReduceMotion</code>.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'The visible label. <code>nil</code> shows the switch alone. Passed without a label.' },
+    { name: 'isOn', type: 'Binding<Bool>', required: true, description: 'Whether it is on.' },
+    { name: 'size', type: 'NockerlToggleSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a dense row.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name, for a switch without a visible label.' },
   ]}
 />
+
+Use SwiftUI's own `.disabled(_:)` to turn the switch off.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Track shape:** web draws a **recessed well** that lifts to a static
-  cyan gradient; Compose + SwiftUI use the **stock platform track** (only the ON
-  color is themed). The catch-light / inset-well treatment is still owed a
-  custom Compose track.
-- **Loading:** only web models a `loading` state (async settings write). Compose
-  and SwiftUI gate this at the call site (no in-thumb spinner).
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlSwitch`, and is the only one with `loading` and a `description`.
+- **Swift:** ships `NockerlToggle`, and `.nockerl` as a style for SwiftUI's own `Toggle`. It has the same
+  look as the web switch.
+- **Kotlin:** has none of its own. Material's switch keeps its own shape.
 </DocCallout>

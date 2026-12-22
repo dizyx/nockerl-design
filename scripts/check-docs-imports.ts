@@ -18,6 +18,7 @@
 import { Glob } from 'bun';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { componentOf, webClaims } from './docs-pages.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const BARREL = join(ROOT, 'packages/react/src/index.ts');
@@ -85,6 +86,17 @@ for (const rel of files) {
   }
 }
 
+// ── OWN gate: a page about something we export has to show it, and not deny it. ──
+// The patterns above need the component's name next to the denial. A comment such as "not yet
+// exported from @dizyx/nockerl-react" has none, and the Menu page said exactly that above an
+// import of NockerlMenu. On a component's own page, a denial without a name is about it.
+const own: string[] = [];
+for (const rel of files) {
+  const slug = /^components\/([\w-]+)\.mdx$/.exec(rel)?.[1];
+  const name = slug && componentOf(slug);
+  if (name && exported.has(name)) own.push(...webClaims(readFileSync(join(DOCS, rel), 'utf8'), name).map((claim) => `${rel}: ${claim}`));
+}
+
 console.log(`docs-imports · ${files.length} doc pages · barrel exports ${exported.size} names`);
 let failed = false;
 if (violations.length) {
@@ -105,6 +117,11 @@ if (reverse.length) {
       'honest (the web component ships; scope any "not shipped" to the NATIVE platform that lacks it), or\n' +
       'if the claim is genuinely native-only put it inside the ```kotlin / ```swift tab.',
   );
+}
+if (own.length) {
+  failed = true;
+  console.log(`\n✗ ${own.length} page(s) that are wrong about their own component on the web:`);
+  for (const claim of own) console.log(`  ${claim}`);
 }
 if (failed) process.exit(1);
 console.log('✓ docs-imports passed: every documented import is real, and no exported component is denied.');

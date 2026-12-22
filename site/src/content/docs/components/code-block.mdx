@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 export function FileViewer({ source }: { source: string }) {
   return (
@@ -48,8 +47,7 @@ export function FileViewer({ source }: { source: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The dedicated viewer body lives in
-// com.nockerl.app.files.ui; the diff variant in com.nockerl.app.chat.ui.
+// There is no NockerlCodeBlock on Kotlin yet. This is how our own app shows a file.
 import com.nockerl.app.files.ui.FileViewerContent
 import com.nockerl.app.files.ui.LanguageBadge
 import com.nockerl.app.chat.domain.computeDiff
@@ -72,28 +70,17 @@ val diffLines = computeDiff(old = before, new = after)   // List<DiffLine>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI, from the NockerlDesign SwiftPM package. `NockerlCodeBlock` is a
-// RECESSED monospace well (code sinks into the page, law §2): an optional filename
-// header that also hosts the copy button, an optional line-number gutter, and
-// horizontal scrolling. Lines NEVER wrap unless `wrap` is set. Replaces Voice's raw
-// `.monospaced` Text. The `code` argument is the first positional.
 import NockerlDesign
 
 NockerlCodeBlock(
-    source,                       // the source text, rendered verbatim
-    filename: "backoff.swift",    // header title + copy button; omit → no header
+    source,
+    filename: "Backoff.swift",
+    language: "swift",
     showLineNumbers: true
 )
 
-// No filename → the well renders without a header (copy still appears where the
-// platform has a pasteboard).
-NockerlCodeBlock(snippet)
-
-// Soft-wrap long lines instead of scrolling horizontally.
+// Long lines scroll sideways. This wraps them instead.
 NockerlCodeBlock(longLine, wrap: true)
-
-// Syntax highlighting, highlight-lines, and the unified-diff mode are documented
-// web/Android-first follow-ups, not in NockerlDesign yet.
 ```
 
 </Fragment>
@@ -137,39 +124,26 @@ NockerlCodeBlock(longLine, wrap: true)
 </Fragment>
 <Fragment slot="swift">
 
-`NockerlCodeBlock` is the recessed well: a filename header (which also hosts the copy
-button), an optional line-number gutter, and horizontal scroll. It renders the
-platform `.monospaced` design (the Swift token build emits no mono type role yet;
-see drift). The `code` argument is the first positional.
-
 <PropsTable
+  of="NockerlCodeBlock"
   nameLabel="Parameter"
   rows={[
-    { name: 'code', type: 'String', required: true, description: 'First positional arg: the source text, rendered verbatim in the mono well.' },
-    { name: 'filename', type: 'String?', default: 'nil', description: 'Header title (e.g. <code>"backoff.swift"</code>). The header also hosts the copy button; omit → no header (copy still shows where the platform has a pasteboard).' },
-    { name: 'showLineNumbers', type: 'Bool', default: 'false', description: 'Render the muted, right-aligned line-number gutter.' },
-    { name: 'wrap', type: 'Bool', default: 'false', description: 'Soft-wrap long lines instead of scrolling horizontally (horizontal scroll is the default idiom).' },
+    { name: 'code', type: 'String', required: true, description: 'The code, shown exactly as it is. Passed without a label.' },
+    { name: 'filename', type: 'String?', default: 'nil', description: 'Shown in a header above the code.' },
+    { name: 'language', type: 'String?', default: 'nil', description: 'Shown in the header as a small badge without color.' },
+    { name: 'showLineNumbers', type: 'Bool', default: 'false', description: 'Shows line numbers.' },
+    { name: 'wrap', type: 'Bool', default: 'false', description: '<code>true</code> wraps long lines. <code>false</code> lets them scroll sideways.' },
   ]}
 />
+
+The header also has a copy button. The code is set in the system's monospaced font.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-These are the real divergences:
-
-- **Swift now ships the well.** `NockerlCodeBlock` (NockerlDesign) provides the recessed
-  well, filename header, copy, line-number gutter, and horizontal scroll, replacing
-  Voice's raw `.monospaced` `Text`. Syntax highlighting, highlight-lines, and diff are
-  **not** in it yet (web/Android-first follow-ups).
-- **Mono font token:** the ratified code face is **Space Mono**, but the Swift token build
-  emits no mono type role and the package bundles no fonts, so `NockerlCodeBlock` renders
-  the **platform** `.monospaced` design. Emitting + bundling the mono token is the flagged
-  follow-up.
-- **Syntax highlighting:** the Android file viewer is **plain monospace** (highlighting
-  deferred), and `NockerlCodeBlock` is too; only the markdown renderer + this web demo tint
-  syntax. The well + chrome are identical either way. Pick one policy.
-- **Language pill:** `NockerlCodeBlock` takes **no** `language` (no pill), and there is also no
-  `file-type.swift` token. Add both when the language affordance lands on Swift.
-- **Diff** ships on **Android** (`DiffView`) and is specified for web; **Swift** has none.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** `CodeBlock` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
+- **Swift:** ships `NockerlCodeBlock`, without colored syntax, highlighted lines or a diff view.
+- **Kotlin:** has none yet.
+- **Font:** the web spec uses Space Mono. `NockerlCodeBlock` uses the system's monospaced font.
 </DocCallout>

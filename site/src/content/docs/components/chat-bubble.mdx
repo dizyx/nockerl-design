@@ -24,10 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the intended @dizyx/nockerl-react API (not yet exported; promotion tracked),
-// modeled on the shipped Compose bubble container.) The bubble is the PRIMITIVE
-// that holds one message; AgentMessage composes its header + body ON it.
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The bubble holds one
+// message. AgentMessage puts its header and body on it.
 
 export function Thread() {
   return (
@@ -53,29 +51,26 @@ export function Thread() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped bubble container is
-// com.nockerl.app.chat.ui.MessageBubble; its surface = NockerlCard + the
-// rememberBubbleShape tail. role drives alignment (USER = trailing/right cyan
-// gradient, ASSISTANT = leading/left cardAlt plane, SYSTEM = a centered divider).
-import com.nockerl.app.chat.ui.MessageBubble
-import com.nockerl.app.core.theme.BubbleTail
-import com.nockerl.app.core.theme.rememberBubbleShape
+// There is no chat bubble in the package yet. Our bubble shape and card make one.
+import com.dizyx.nockerl.design.tokens.BubbleTail
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.rememberBubbleShape
 
-// One bubble per message. The list collapses the header on a same-speaker run
-// (showHeader = !isContinuation) and caps the width at the phone bubble cap.
-MessageBubble(
-    message = message,                       // role → alignment + surface; carries blocks
-    showHeader = !isContinuation,            // grouping: collapse on a consecutive same-sender turn
-    accentColor = Color.Unspecified,         // Unspecified → the default cyan userCard gradient
-    bubbleMaxWidth = layout.bubbleMaxWidth,  // 320.dp phone cap; wider on tablets
-)
+val colors = LocalNockerlColors.current
 
-// The bubble silhouette itself. The tail corner points at the speaker:
-val shape = rememberBubbleShape(
-    tail = if (isUser) BubbleTail.TOP_RIGHT else BubbleTail.TOP_LEFT,
-    radius = 20.dp,        // radius.bubble
-    tailRadius = 6.dp,     // radius.bubble-tail
-)
+// The small corner points at whoever is speaking.
+NockerlCard(
+    modifier = Modifier.widthIn(max = 320.dp),
+    shape = rememberBubbleShape(tail = if (message.isMine) BubbleTail.TOP_RIGHT else BubbleTail.TOP_LEFT),
+    color = if (message.isMine) colors.userCard else colors.cardAlt,
+) {
+    Text(
+        text = message.text,
+        color = if (message.isMine) colors.onUserCard else colors.onCard,
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+    )
+}
 ```
 
 </Fragment>
@@ -123,16 +118,9 @@ ChatBubble(role: .system) { Text("Context compacted") }
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'message', type: 'ChatMessage', required: true, description: 'The message model: <code>role</code> drives alignment + surface (<code>USER</code> cyan gradient / <code>ASSISTANT</code> cardAlt plane / <code>SYSTEM</code> centered divider) and carries the body blocks.' },
-    { name: 'showHeader', type: 'Boolean', default: 'true', description: 'Grouping control. The list passes <code>!isContinuation</code> so a consecutive same-sender bubble collapses its header and reads as part of the run.' },
-    { name: 'accentColor', type: 'Color', default: 'Color.Unspecified', description: 'Optional override for the user bubble fill. <code>Unspecified</code> → the default cyan <code>userCard2 → userCard</code> gradient.' },
-    { name: 'bubbleMaxWidth', type: 'Dp', default: '320.dp', description: 'Upper bound on bubble width (<code>widthIn(max=)</code>). Phone cap by default; the list passes a wider value on tablets.' },
-    { name: 'rememberBubbleShape(tail, radius, tailRadius)', type: 'RoundedCornerShape', description: 'The bubble silhouette. <code>tail</code> = <code>TOP_RIGHT</code> (user) / <code>TOP_LEFT</code> (assistant); <code>radius</code> default <code>20.dp</code>, <code>tailRadius</code> default <code>6.dp</code>.' },
-  ]}
-/>
+There is no chat bubble in the package yet. `rememberBubbleShape` takes the `tail` (`TOP_LEFT` or
+`TOP_RIGHT`) and two corner sizes, `radius` and `tailRadius`. For a reply that failed, use
+[`NockerlFailedTurn`](/components/transcript-panel/).
 
 </Fragment>
 <Fragment slot="swift">

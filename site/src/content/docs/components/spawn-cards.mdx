@@ -31,6 +31,10 @@ the pulse (reduced motion, deterministic snapshots).
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlSpawnBlockCard
+import com.dizyx.nockerl.design.components.NockerlSpawnChildCard
+import com.dizyx.nockerl.design.components.NockerlSpawnStatus
+
 NockerlSpawnBlockCard(
     title = "Research sweep",
     subtitle = "3 agents · large-2",
@@ -50,6 +54,8 @@ NockerlSpawnBlockCard(
 <Fragment slot="swift">
 
 ```swift
+import NockerlDesign
+
 NockerlSpawnBlockCard(
     title: "Research sweep",
     status: .running,
@@ -68,36 +74,73 @@ NockerlSpawnBlockCard(
 </Fragment>
 </DocTabs>
 
-## Props
+## Parameters
 
-### NockerlSpawnBlockCard
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
 
 <PropsTable
-  nameLabel="Prop"
+  of="NockerlSpawnBlockCard"
+  nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', description: "The spawn block's name." },
-    { name: 'status', type: 'NockerlSpawnStatus', description: "<code>RUNNING</code> / <code>SUCCESS</code> / <code>ERROR</code>, drives the chip." },
-    { name: 'subtitle', type: 'String?', default: 'null', description: "Supporting line (model, task id)." },
-    { name: 'elapsed', type: 'String?', default: 'null', description: "Elapsed label in the chip." },
-    { name: 'animate', type: 'Boolean', default: 'true', description: "<code>false</code> freezes the RUNNING pulse." },
-    { name: 'children', type: 'slot', default: 'none', description: "Spawned-children slot (stack child cards)." },
+    { name: 'title', type: 'String', required: true, description: 'The name of the block, such as the task the agents work on.' },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>RUNNING</code>, <code>SUCCESS</code> or <code>ERROR</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'subtitle', type: 'String?', default: 'null', description: 'A line under the title.' },
+    { name: 'elapsed', type: 'String?', default: 'null', description: 'Elapsed time, shown in the status chip.' },
+    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse on a running block.' },
+    { name: 'statusLabel', type: 'String?', default: 'null', description: 'Replaces the text in the chip, for example to translate it.' },
+    { name: 'children', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The agents it started, one <code>NockerlSpawnChildCard</code> each.' },
   ]}
 />
 
-### NockerlSpawnChildCard
-
 <PropsTable
-  nameLabel="Prop"
+  of="NockerlSpawnChildCard"
+  nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', description: "The child agent's name." },
-    { name: 'status', type: 'NockerlSpawnStatus', description: "The child's lifecycle state." },
-    { name: 'model', type: 'String?', default: 'null', description: "Mono model badge text." },
-    { name: 'elapsed', type: 'String?', default: 'null', description: "Trailing muted elapsed label." },
-    { name: 'animate', type: 'Boolean', default: 'true', description: "<code>false</code> freezes the RUNNING pulse." },
+    { name: 'name', type: 'String', required: true, description: "The agent's name." },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state of this agent.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'model', type: 'String?', default: 'null', description: 'Model name, shown as a small monospaced badge.' },
+    { name: 'elapsed', type: 'String?', default: 'null', description: 'Elapsed time, at the end of the row.' },
+    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse on a running agent.' },
   ]}
 />
 
-<DocCallout tone="note" title="Web">
-  The react half rides the adoption lane: the dashboard's spawn UI adopts these as the
-  canon shape (dashboard implementation was research input only).
+</Fragment>
+<Fragment slot="swift">
+
+A second `NockerlSpawnBlockCard` initializer leaves out `children`:
+
+<PropsTable
+  of="NockerlSpawnBlockCard"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'title', type: 'String', required: true, description: 'The name of the block, such as the task the agents work on.' },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>.running</code>, <code>.success</code> or <code>.error</code>.' },
+    { name: 'subtitle', type: 'String?', default: 'nil', description: 'A line under the title.' },
+    { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, shown in the status chip.' },
+    { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse on a running block.' },
+    { name: 'statusLabel', type: 'String?', default: 'nil', description: 'Replaces the text in the chip, for example to translate it.' },
+    { name: 'children', type: '() -> Children', required: true, description: 'The agents it started, one <code>NockerlSpawnChildCard</code> each.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlSpawnChildCard"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: "The agent's name." },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state of this agent.' },
+    { name: 'model', type: 'String?', default: 'nil', description: 'Model name, shown as a small monospaced badge.' },
+    { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, at the end of the row.' },
+    { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse on a running agent.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+These cards ship for Kotlin and Swift. There is no web version yet.
 </DocCallout>

@@ -36,9 +36,8 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  *   **Tabs navigate between views; the segmented control selects an option**:
  *   the underline-in-enclosure keeps that distinction legible.
  *
- * Per the ruling, SwiftUI keeps its native tab idiom (system `TabView` /
- * segmented `Picker`, laws §9/§12). There is no Swift enclosed-tabs port, since
- * "enclosed tabs" is not an Apple pattern; a Swift surface uses the platform tab.
+ * Swift ships the same component, enclosed form included. There it can also hold
+ * the content of each tab, which here stays with the caller.
  *
  * @param tabs the tab labels, in order.
  * @param selectedIndex the active tab.

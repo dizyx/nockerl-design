@@ -24,13 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// NockerlTooltip is HEADLESS: it owns the open delay + the anchor → flip → clamp → beak
-// engine, and hands a render-prop back {{ stageRef, triggerProps, tip }}. You mount
-// your OWN triggers inside a contained stage (stageRef) and wire each via
-// triggerProps(cfg); the tip floats as the LAST child INSIDE the stage. Each hint is
-// non-interactive (text only); for a panel you tab into, use NockerlPopover instead.
+// It draws no button of its own: spread triggerProps on yours, and put tip inside the stage. A tip
+// is only text. For a panel you can click into, use NockerlPopover.
 import { NockerlTooltip, NockerlIconButton, NockerlIcon } from '@dizyx/nockerl-react';
 
 // Glyphs are inline SVG nodes (the NockerlIcon registry only carries a few named paths, so
@@ -99,54 +94,41 @@ export function SessionToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose, Material 3 (BOM 2026.02.01). The plain tooltip is the
-// intended path: a high-contrast PlainTooltip in a TooltipBox, shown on long-press
-// (touch) and on hover/focus (pointer + keyboard). NOTE: not yet adopted in-app;
-// icon-only actions name themselves via `contentDescription` today (see drift).
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
+import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.components.NockerlInfoTip
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun CopyAction(onClick: -> Unit) {
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text("Copy link") } },
-        state = rememberTooltipState(),
-    ) {
-        NockerlIconButton(
-            icon = Icons.Filled.ContentCopy,
-            contentDescription = "Copy link",
-            onClick = onClick,
-        )
-    }
+// A short hint for a button with only an icon. This is Material's tooltip around our button: a long
+// press shows it on a phone, pointing or focusing does with a mouse and keyboard.
+TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+    tooltip = { PlainTooltip { Text("Copy link") } },
+    state = rememberTooltipState(),
+) {
+    NockerlIconButton(icon = Icons.Filled.ContentCopy, contentDescription = "Copy link", onClick = ::copyLink)
 }
+
+// For more than a few words, use an info tip: a small "i" that opens an explanation.
+NockerlInfoTip(
+    title = "Weekly digest",
+    text = "A summary of every session, sent on Monday morning.",
+)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). The native `.help(_:)` modifier IS the macOS
-// tooltip: a brief hint shown on hover after the system delay (~2s), no styling
-// hooks. Applied to icon-only buttons and form controls, where the same string
-// also serves as the accessibility label. (For an instant, themed panel, use InfoTip.)
-Button(action: copyLink) {
-    Image(systemName: "doc.on.doc")
-}
-.buttonStyle(.borderless)
-.help("Copy link")
+import NockerlDesign
 
-// On the Nockerl icon button it is a first-class parameter:
-NockerlIconButton(systemName: "square.and.arrow.up", help: "Share session") {
-    share()
-}
+// A short hint for a button with only an icon. This is the system's own tooltip on our button.
+NockerlIconButton(systemName: "doc.on.doc", label: "Copy link") { copyLink() }
+    .help("Copy link")
 
-// Any control takes it, and a longer hint wraps automatically:
-Toggle("Input Monitoring", isOn: $monitoring)
-    .help("Needed for Input Monitoring to take effect.")
+// For more than a few words, use an info tip: a small "i" that opens an explanation.
+NockerlInfoTip(
+    title: "Weekly digest",
+    text: "A summary of every session, sent on Monday morning."
+)
 ```
 
 </Fragment>
@@ -180,55 +162,50 @@ Each trigger declares its own hint via `triggerProps(cfg: TooltipConfig)`:
 </Fragment>
 <Fragment slot="kotlin">
 
-`PlainTooltip` is shown inside a `TooltipBox`; the trigger is its `content`. The
-position provider, the state (delay/persistence), and the surface colors come from
-`TooltipDefaults`, so a hint is assembled from those parts rather than configured
-through one tooltip parameter.
+There is no `NockerlTooltip` on Kotlin. Material's `TooltipBox` does the job, as shown above. What we
+ship is the info tip:
 
 <PropsTable
+  of="NockerlInfoTip"
   nameLabel="Parameter"
   rows={[
-    { name: 'positionProvider', type: 'PopupPositionProvider', required: true, description: 'Where the tip anchors. Use <code>TooltipDefaults.rememberPlainTooltipPositionProvider()</code> (above the anchor, flips/clamps to the window).' },
-    { name: 'tooltip', type: '@Composable TooltipScope.() -> Unit', required: true, description: 'The tip content: a <code>PlainTooltip { Text(…) }</code> for a brief hint. Keep it text only.' },
-    { name: 'state', type: 'TooltipState', required: true, description: 'From <code>rememberTooltipState()</code>. Drives show/dismiss; <code>isPersistent = false</code> auto-dismisses on the next interaction.' },
-    { name: 'enableUserInput', type: 'Boolean', default: 'true', description: 'Whether long-press / hover gestures trigger the tip (vs. showing it programmatically only).' },
-    { name: 'caretSize', type: 'DpSize', default: 'TooltipDefaults.caretSize', description: 'The arrow/beak size on <code>PlainTooltip</code>. <code>DpSize.Unspecified</code> hides the beak.' },
-    { name: 'containerColor', type: 'Color', default: 'inverseSurface', description: 'Tip surface on <code>PlainTooltip</code>, high-contrast/inverted (the Nockerl theme maps it to <code>onCanvas</code>); content uses <code>inverseOnSurface</code> → <code>canvas</code>.' },
+    { name: 'text', type: 'String', required: true, description: 'The explanation.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier for the small "i" button.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'A short heading above the explanation.' },
+    { name: 'contentDescription', type: 'String', default: '"More information"', description: 'The accessible name of the button.' },
   ]}
 />
+
+`NockerlInfoTipPanel` is the open panel on its own, for when you place it yourself.
 
 </Fragment>
 <Fragment slot="swift">
 
-The macOS tooltip is the native `.help(_:)` view modifier, a single string. The
-~2s open delay, the dark high-contrast surface, and positioning are all
-system-owned; there are no styling or timing parameters.
+There is no `NockerlTooltip` on Swift. The system's `.help(_:)` does the job, as shown above. The delay
+and the look are up to macOS. What we ship is the info tip:
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlInfoTip"
+  nameLabel="Parameter"
   rows={[
-    { name: '.help(_:)', type: 'View modifier', description: 'The hint text (a <code>Text</code> / <code>LocalizedStringKey</code>). Shown on hover after the system delay; also read by VoiceOver. The only knob.' },
-    { name: 'help (param)', type: 'String', description: 'On <code>NockerlIconButton</code>, a first-class <code>help</code> parameter forwarded to <code>.help(_:)</code> to name the icon-only action.' },
+    { name: 'title', type: 'String?', default: 'nil', description: 'A short heading above the explanation.' },
+    { name: 'text', type: 'String', required: true, description: 'The explanation.' },
+    { name: 'accessibilityName', type: 'String', default: '"More information"', description: 'The accessible name of the small "i" button.' },
   ]}
 />
+
+`NockerlInfoTipPanel` is the open panel on its own, for when you place it yourself.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Tooltip vs. Popover (and cross-platform drift)">
-A **tooltip** is a brief, non-interactive *hint* shown on hover/focus after a
-delay; you cannot click into it. A **[popover](/components/popover/)** is a
-rich, anchored *panel* you tab into (it holds text, fields, actions). When a hint
-needs a control or more than a sentence, reach for the popover. Voice's `InfoTip`
-is exactly that: an instant, themed popover used *because* the native `.help()`
-tooltip has a fixed ~2s delay and no styling.
+<DocCallout tone="note" title="Where the platforms differ">
+A tooltip is a short hint you cannot click into. When the hint needs a button or more than a sentence,
+use a [popover](/components/popover/).
 
-- **Trigger & delay:** web shows on hover **and** keyboard focus (configurable
-  delay); macOS `.help()` is hover-only with a fixed **~2s** system delay; Compose
-  `PlainTooltip` adds long-press for touch.
-- **Surface:** web + Compose render an **inverted/high-contrast** bubble (the one
-  place a surface flips); macOS uses the system tooltip surface (not themeable).
-- **Adoption** *(ratified)*: **`TooltipBox`** is the confirmed path for icon-only Android
-  actions (persistent-label a11y). Until a surface adopts it, `contentDescription` is what
-  names an icon-only action.
+- **Web:** ships `NockerlTooltip`, which opens on pointing and on keyboard focus.
+- **Kotlin and Swift:** use the platform's own tooltip. Kotlin also opens it with a long press.
+- **The info tip:** ships on Kotlin and Swift as `NockerlInfoTip`. Web has none.
+- **The name of the button:** a tooltip does not replace it. Always give a button with only an icon its
+  accessible name as well.
 </DocCallout>

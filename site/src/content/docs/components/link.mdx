@@ -24,9 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// A link is a true <a>: text emphasis (cyan accent + underline), inline or standalone.
 import { NockerlLink } from '@dizyx/nockerl-react';
 
 export function Footnotes() {
@@ -47,28 +44,21 @@ export function Footnotes() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). There is no bespoke NockerlLink composable
-// yet: chat/ui/MarkdownContent.kt renders links through the markdown renderer, which
-// styles them via Compose's TextLinkStyles + LinkAnnotation + UriHandler. This is that
-// underlying primitive, bound to the single cyan brand accent + an underline.
-import androidx.compose.material3.Text
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
+// There is no NockerlLink on Kotlin. This is Compose's own link in our cyan.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-val accent = NockerlTheme.colors.accentPrimary   // brand cyan, the only link color
 val linkStyles = TextLinkStyles(
-    style = SpanStyle(color = accent, textDecoration = TextDecoration.Underline),
+    style = SpanStyle(
+        color = LocalNockerlColors.current.accentPrimary,
+        textDecoration = TextDecoration.Underline,
+    ),
 )
 
 Text(
     buildAnnotatedString {
         append("Open the ")
-        withLink(LinkAnnotation.Url(url = "https://nockerl.dizyx.com", styles = linkStyles)) {
-            append("docs site")   // UriHandler from the environment opens the URL
+        withLink(LinkAnnotation.Url("https://design.nockerl.ai", linkStyles)) {
+            append("docs site")
         }
     },
 )
@@ -78,19 +68,17 @@ Text(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (intended). Nockerl Voice ships no link component today (it opens
-// system URLs via NSWorkspace and tints with NockerlTheme.accent); this is the
-// intended link treatment: SwiftUI Link / markdown Text, the accent as tint.
-import SwiftUI
+// There is no NockerlLink on Swift. This is SwiftUI's own link in our cyan.
+import NockerlDesign
 
-// Standalone link.
-Link("Open the docs site", destination: URL(string: "https://nockerl.dizyx.com")!)
-    .tint(NockerlTheme.accent)            // brand cyan, the only link color
-    .underline()
+@Environment(\.colorScheme) private var colorScheme
 
-// Inline links inside prose come free from markdown; the tint sets the link color.
-Text("Start in the [session console](nockerl://sessions) or read the [tokens](https://github.com/dizyx).")
-    .tint(NockerlTheme.accent)
+Link("Open the docs site", destination: URL(string: "https://design.nockerl.ai")!)
+    .tint(NockerlPalette.resolve(colorScheme).accentPrimary)
+
+// A link inside a sentence is written in markdown.
+Text("Read the [docs](https://design.nockerl.ai) first.")
+    .tint(NockerlPalette.resolve(colorScheme).accentPrimary)
 ```
 
 </Fragment>
@@ -122,33 +110,13 @@ Text("Start in the [session console](nockerl://sessions) or read the [tokens](ht
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI renders links with the standard `Link` view or markdown inside `Text`; the
-link color comes from the environment `tint`. There is no shipped Nockerl link
-component. These are the intended bindings.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'Link(_:destination:)', type: 'View', description: 'Standalone link to a <code>URL</code>. Activates via click and full keyboard focus.' },
-    { name: '.tint(_:)', type: 'Color', description: 'The link color. Bound to <code>NockerlTheme.accent</code> (brand cyan), the only link color.' },
-    { name: '.underline()', type: 'Text', description: 'The underline affordance on standalone links (markdown links carry it automatically).' },
-    { name: 'Text("[label](url)")', type: 'View', description: 'Inline links inside prose via markdown; the inherited <code>tint</code> colors them.' },
-    { name: 'environment(\\.openURL)', type: 'OpenURLAction', description: 'Optional override of how a tapped link opens (custom routing instead of the system handler).' },
-  ]}
-/>
+There is no link of ours on Swift. SwiftUI's `Link` and a markdown link in a `Text` both take their color
+from `.tint(_:)`.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The treatment is unified (cyan accent + underline); the implementations differ:
-
-- **No shared link component yet.** Web documents the intended `@dizyx/nockerl-react`
-  `Link`; **Android** has no `NockerlLink`, so links are markdown-rendered via
-  `TextLinkStyles` / `LinkAnnotation`; **Swift/Voice** ships no link at all (it opens
-  system URLs via `NSWorkspace`). All three should converge on one link spec.
-- **Underline default.** Web + Swift underline at rest; the renderer's `TextLinkStyles`
-  on Android should pin `TextDecoration.Underline` so links never read as plain accent text.
-- **Link color token.** Bind every platform to the single accent (`accent.primary`), with no
-  per-platform link hue.
+<DocCallout tone="note" title="Where the platforms differ">
+Only web ships a link, `NockerlLink`. On Kotlin and Swift use the platform's own, in the accent color.
+It is the only color a link may have.
 </DocCallout>

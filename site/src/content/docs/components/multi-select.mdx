@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 const LABELS = [
   { value: 'bug', label: 'bug', secondary: 'Defect to fix', status: 'error' },
@@ -56,70 +55,55 @@ export function LabelPicker() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). No reusable NockerlMultiSelect ships yet;
-// the multi-select pattern is checkbox rows bound to a MutableSet<String>, exactly
-// as in chat/ui/AskUserQuestionSheet.kt. The brand checkbox + chip vocabulary:
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import com.nockerl.app.core.ui.NockerlChip
-import com.nockerl.app.core.theme.LocalNockerlColors
+// There is no multi-select on Kotlin. Put it together from our chips and checkboxes.
+import androidx.compose.ui.state.ToggleableState
+import com.dizyx.nockerl.design.components.NockerlCheckbox
+import com.dizyx.nockerl.design.components.NockerlChip
 
-val selected = remember { mutableStateMapOf<Int, MutableSet<String>>() }
-val chosen = selected.getOrPut(index) { mutableSetOf() }
+var selected by remember { mutableStateOf(setOf("bug")) }
 
-// Each option is a Row that owns the click; the Checkbox is decorative
-// (onCheckedChange = null) and tinted to the brand accent.
-Row(
-    modifier = Modifier.fillMaxWidth().clickable {
-        if (chosen.contains(option.label)) chosen.remove(option.label)
-        else chosen.add(option.label)
-        selected[index] = chosen   // trigger recomposition
-    },
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Checkbox(
-        checked = chosen.contains(option.label),
-        onCheckedChange = null,
-        colors = CheckboxDefaults.colors(checkedColor = LocalNockerlColors.current.accentPrimary),
-    )
-    Text(option.label)
+// What is chosen.
+FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    selected.forEach { label ->
+        NockerlChip(text = label, onClick = {}, onRemove = { selected = selected - label })
+    }
 }
 
-// Chosen values surface as removable chips (the token row):
-NockerlChip(text = "bug", onClick = { chosen.remove("bug") }, selected = true)
+// What can be chosen.
+labels.forEach { label ->
+    NockerlCheckbox(
+        state = ToggleableState(label in selected),
+        onStateChange = { selected = if (label in selected) selected - label else selected + label },
+        label = label,
+    )
+}
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. No formal multi-select ships; it composes the shipped Chip +
-// FlowLayout token field with a checkmark option list (NockerlVoice/UI/
-// SettingsComponents.swift + the checkmark idiom). This is the intended assembly.
-@State private var selected: Set<String> = ["bug", "feature"]
+// There is no multi-select on Swift. Put it together from our chips and checkboxes.
+import NockerlDesign
 
-// The trigger field: chosen values as removable token chips, wrapped by FlowLayout.
-FlowLayout(spacing: 6) {
-    ForEach(Array(selected), id: \.self) { value in
-        Chip(text: value) { selected.remove(value) }   // cyan capsule + ✕
+@State private var selected: Set<String> = ["bug"]
+
+// What is chosen. NockerlFlowLayout wraps onto the next line. It needs macOS 13 or iOS 16.
+NockerlFlowLayout {
+    ForEach(selected.sorted(), id: \.self) { label in
+        NockerlChip(label, onRemove: { selected.remove(label) }) {}
     }
 }
 
-// The dropdown: checkable option rows (selection = a cyan checkmark, never a glow).
-ForEach(options, id: \.value) { option in
-    Button {
-        if selected.contains(option.value) { selected.remove(option.value) }
-        else { selected.insert(option.value) }
-    } label: {
-        HStack {
-            Text(option.label)
-            Spacer()
-            if selected.contains(option.value) {
-                Image(systemName: "checkmark").foregroundStyle(NockerlTheme.accent)
-            }
-        }
-    }
-    .buttonStyle(.plain)
+// What can be chosen.
+ForEach(labels, id: \.self) { label in
+    NockerlCheckbox(
+        state: selected.contains(label) ? .on : .off,
+        onChange: { next in
+            if next == .on { selected.insert(label) } else { selected.remove(label) }
+        },
+        label: label
+    )
 }
 ```
 
@@ -151,39 +135,14 @@ ForEach(options, id: \.value) { option in
 </Fragment>
 <Fragment slot="kotlin">
 
-No reusable `NockerlMultiSelect` composable ships yet. The pattern below is the real
-multi-select in `chat/ui/AskUserQuestionSheet.kt`; the parameters are the primitives
-it composes (Material3 `Checkbox` + `NockerlChip`).
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'selections', type: 'MutableMap<Int, MutableSet<String>>', required: true, description: 'The selected set per question. Toggling a row adds/removes the option from its <code>MutableSet</code>.' },
-    { name: 'checked', type: 'Boolean', required: true, description: '<code>Checkbox</code> arg: whether this option is in the set. The parent <code>Row</code> owns the click.' },
-    { name: 'onCheckedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Passed <code>null</code> so the box is decorative; the surrounding <code>Row.clickable</code> mutates the set.' },
-    { name: 'colors', type: 'CheckboxColors', default: 'checkedColor = accentPrimary', description: 'Brand override via <code>CheckboxDefaults.colors</code>. The checked fill is the cyan accent.' },
-    { name: 'text', type: 'String', required: true, description: '<code>NockerlChip</code> arg: a chosen value rendered as a removable token.' },
-    { name: 'selected', type: 'Boolean', default: 'false', description: '<code>NockerlChip</code> arg: a chosen token renders selected (solid cyan).' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: '<code>NockerlChip</code> arg: remove the value from the set.' },
-  ]}
-/>
+There is no multi-select on Kotlin yet. The parts are on their own pages: [chip](/components/chip/) and
+[checkbox](/components/checkbox/).
 
 </Fragment>
 <Fragment slot="swift">
 
-No formal multi-select ships. It composes the shipped `Chip` + `FlowLayout` (the token
-field) with a `checkmark` option list. State is a `Set<String>` toggled per row.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'Set<String>', type: '@State', description: 'The selection model. Insert / remove on each row tap; the source of truth for chips + checkmarks.' },
-    { name: 'Chip(text:onRemove:)', type: 'View', description: 'A chosen value as a removable token: cyan capsule (logoMid → accentDark gradient) + an <code>xmark</code> button.' },
-    { name: 'FlowLayout(spacing:)', type: 'Layout', description: 'Wraps the chosen-value chips across lines inside the trigger field.' },
-    { name: 'Image(systemName: "checkmark")', type: 'View', description: 'The selected mark on an option row, tinted <code>NockerlTheme.accent</code> (#0CC0DF). Selection is never a glow.' },
-    { name: 'SegmentedSelector', type: 'View', description: 'Ships for <em>single</em> selection; stands in where the choice is mutually exclusive, not a set.' },
-  ]}
-/>
+There is no multi-select on Swift yet. The parts are on their own pages: [chip](/components/chip/) and
+[checkbox](/components/checkbox/).
 
 </Fragment>
 </DocTabs>
@@ -198,13 +157,9 @@ optional `max`. Reach for the Combobox when finding the item is the hard part; r
 multi-select when managing the chosen set is.
 </DocCallout>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **No shipped component on Android or Swift.** Web is the only platform with an intended
-  `MultiSelect` component. Android ships the pattern (checkbox rows + `MutableSet<String>`
-  in `AskUserQuestionSheet.kt`); Swift composes `Chip` + `FlowLayout` + a `checkmark` list.
-  Both should graduate to a reusable `NockerlMultiSelect`.
-- **Selected mark differs.** Web/Android fill a **checkbox** (cyan tick); Swift uses a
-  trailing **`checkmark` glyph**. One selected-state expression should win.
-- **Bulk actions + count summary + `max`** exist only in the web spec so far. Android’s
-  sheet and Swift’s assembly have no select-all / clear-all header or count mode yet.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet. On web `MultiSelect` is a spec with a live demo. On Kotlin and
+Swift, put it together from our chips and checkboxes, as shown above.
+
+- **Select all, a count and a limit:** only in the web spec.
 </DocCallout>

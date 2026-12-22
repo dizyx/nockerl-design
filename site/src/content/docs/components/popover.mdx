@@ -24,27 +24,34 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// A popover is a NON-MODAL anchored panel of free-form content: not a menu,
-// not a tooltip, not a dialog.
-import { NockerlPopover } from '@dizyx/nockerl-react';
+import { useRef, useState } from 'react';
+import { NockerlAvatar, NockerlButton, NockerlPopover, type NockerlPopoverHandle } from '@dizyx/nockerl-react';
 
-export function SessionHeader() {
+export function ProfileButton() {
+  const boundaryRef = useRef<HTMLDivElement>(null);   // the panel never leaves this element
+  const popover = useRef<NockerlPopoverHandle>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+
   return (
-    <NockerlPopover
-      placement="bottom"
-      arrow
-      trigger={<button aria-label="Profile">AL</button>}
-    >
-      {({ close }) => (
-        <>
-          <h3 className="title">Ada Lovelace</h3>
-          <p className="muted">Owner · dizyx</p>
-          <button onClick={close}>View full profile</button>
-        </>
-      )}
-    </NockerlPopover>
+    <div ref={boundaryRef} style={{ position: 'relative' }}>
+      <NockerlAvatar
+        name="Ada Lovelace"
+        aria-haspopup="dialog"
+        aria-expanded={openId === 'profile'}
+        onClick={(e) => popover.current?.open('profile', 'bottom', e.currentTarget, false)}
+      />
+      <NockerlPopover
+        boundaryRef={boundaryRef}
+        handleRef={popover}
+        onOpenChange={setOpenId}
+        renderContent={(id, titleId) => (
+          <>
+            <h3 id={titleId}>Ada Lovelace</h3>
+            <NockerlButton text="View full profile" size="sm" onClick={() => popover.current?.close()} />
+          </>
+        )}
+      />
+    </div>
   );
 }
 ```
@@ -53,26 +60,26 @@ export function SessionHeader() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. NO NockerlPopover ships yet; this is the INTENDED
-// API, built on Material 3 Popup + the reserved tier-3 popover surface
-// (NockerlSurface, NockerlElevation.Level3, NockerlPanelShape). See the drift note.
-@Composable
-fun NockerlPopover(
-    expanded: Boolean,
-    onDismissRequest: -> Unit,
-    anchorEdge: PopoverEdge = PopoverEdge.Bottom,
-    arrow: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    if (!expanded) return
-    Popup(onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true)) {
-        NockerlSurface(
-            shape = NockerlPanelShape,
-            gradient = nockerlSurfaceGradient(),     // cardSurface2 → cardSurface1
-            elevation = NockerlElevation.Level3,      // reserved for popovers
-            border = LocalNockerlColors.current.cardHairline,
-        ) {
-            Column(Modifier.padding(16.dp), content = content)
+// There is no popover on Kotlin. Material's dropdown menu holds any content, and our surface colors it.
+import com.dizyx.nockerl.design.components.NockerlAvatar
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+
+var open by remember { mutableStateOf(false) }
+
+Box {
+    NockerlAvatar(name = "Ada Lovelace", modifier = Modifier.clickable { open = true })
+    DropdownMenu(
+        expanded = open,
+        onDismissRequest = { open = false },
+        shape = NockerlPanelShape,
+        containerColor = LocalNockerlColors.current.cardSurface2,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text("Ada Lovelace", style = MaterialTheme.typography.titleSmall)
+            NockerlButton("View full profile", onClick = { open = false }, variant = NockerlButtonVariant.GHOST)
         }
     }
 }
@@ -82,23 +89,19 @@ fun NockerlPopover(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). NockerlVoice/UI/SettingsComponents.swift `InfoTip`
-// uses the native `.popover` with an arrow edge, themed to the palette.
-@State private var show = false
+// There is no popover of ours on Swift. This is the system's, with our type and spacing inside.
+import NockerlDesign
 
-Button { show.toggle() } label: {
-    Image(systemName: "info.circle")
-}
-.popover(isPresented: $show, arrowEdge: .bottom) {
-    VStack(alignment: .leading, spacing: 8) {
-        Text("Ada Lovelace").font(.system(size: 14, weight: .semibold))
-        Text("Owner · dizyx").foregroundStyle(NockerlTheme.onSurfaceMuted)
-        Button("View full profile") { show = false }
+@State private var open = false
+
+NockerlIconButton(systemName: "person.crop.circle", label: "Profile") { open.toggle() }
+    .popover(isPresented: $open, arrowEdge: .bottom) {
+        VStack(alignment: .leading, spacing: NockerlSpace.space2) {
+            Text("Ada Lovelace").nockerlType(.titleSmall)
+            NockerlButton("View full profile", variant: .ghost) { open = false }
+        }
+        .padding(NockerlSpace.space4)
     }
-    .padding(12)
-    .frame(width: 250, alignment: .leading)
-    .background(NockerlTheme.card2)
-}
 ```
 
 </Fragment>
@@ -109,49 +112,23 @@ Button { show.toggle() } label: {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'trigger', type: 'ReactNode', required: true, description: 'The anchor element. Gets <code>aria-haspopup="dialog"</code> + <code>aria-expanded</code>; opens on click / <code>Enter</code> / <code>Space</code>.' },
-    { name: 'children', type: 'ReactNode | (ctx: { close }) => ReactNode', required: true, description: 'The free-form panel content (title, body, fields, actions). The render-prop form receives <code>close()</code>.' },
-    { name: 'placement', type: "'top' | 'bottom' | 'left' | 'right'", default: "'bottom'", description: 'Preferred side of the trigger. Flips to the opposite side and clamps on-screen if it would overflow.' },
-    { name: 'arrow', type: 'boolean', default: 'true', description: 'Show the directional beak. The beak wears the panel surface + hairline and stays centered on the trigger edge.' },
-    { name: 'open', type: 'boolean', description: 'Controlled open state. Omit for the uncontrolled (internal) state.' },
-    { name: 'onOpenChange', type: '(open: boolean) => void', description: 'Fires on open / close (trigger, <code>Esc</code>, outside click). Pair with <code>open</code> for controlled use.' },
-    { name: 'offset', type: 'number', default: '12', description: 'Gap in px between the trigger and the panel (leaves room for the beak).' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlPopover" />
+
+Open it through `handleRef`: `open(id, side, element, viaKeyboard)`, and `close()`. The `id` lets one
+popover serve several buttons, because `renderContent` gets it back.
 
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the popover is shown. The host owns this state (e.g. <code>remember { mutableStateOf(false) }</code>).' },
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Invoked on an outside tap / back press. The host sets <code>expanded = false</code>.' },
-    { name: 'anchorEdge', type: 'PopoverEdge', default: 'Bottom', description: 'Preferred edge relative to the anchor (<code>Top · Bottom · Start · End</code>); the underlying <code>Popup</code> aligns + flips to fit.' },
-    { name: 'arrow', type: 'Boolean', default: 'true', description: 'Draw the beak on <code>anchorEdge</code>, filled with the panel surface + hairline.' },
-    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The free-form panel content, laid out in a padded <code>Column</code> on the tier-3 <code>NockerlSurface</code>.' },
-  ]}
-/>
+There is no popover on Kotlin yet. For a short explanation behind a small "i",
+[`NockerlInfoTip`](/components/tooltip/) is ready to use.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the popover as the native `.popover` view modifier driven by a
-`Bool`/`Item` binding. The panel is themed by styling the content (padding,
-`NockerlTheme.card2` background); there is no separate Nockerl wrapper type.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'isPresented', type: 'Binding<Bool>', description: 'Drives visibility. The trigger toggles it; the system clears it on an outside click / <code>Esc</code>.' },
-    { name: 'arrowEdge', type: 'Edge', description: 'The edge the beak points from (<code>.top · .bottom · .leading · .trailing</code>). macOS draws the native beak.' },
-    { name: 'content', type: '() -> View', description: 'The free-form panel content. Theme it: <code>.padding(12)</code>, <code>.frame(width:)</code>, <code>.background(NockerlTheme.card2)</code>, <code>.foregroundStyle(NockerlTheme.onSurface)</code>.' },
-    { name: '.presentationCompactAdaptation', type: 'modifier', description: 'On compact width, force <code>.popover</code> instead of an auto sheet so it stays an anchored panel.' },
-  ]}
-/>
+There is no popover of ours on Swift. `.popover(isPresented:arrowEdge:content:)` is the system's: a click
+outside or Escape closes it. For a short explanation behind a small "i",
+[`NockerlInfoTip`](/components/tooltip/) is ready to use.
 
 </Fragment>
 </DocTabs>
@@ -164,8 +141,8 @@ Four anchored/floating siblings. Pick by content and modality:
 - **[Dialog](/components/dialog/)** is **modal and centered**: it dims the ground and traps focus until resolved, and is *not* anchored to a trigger.
 </DocCallout>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Android has no shipped popover.** `NockerlSurface.kt` reserves tier-3 elevation for "popovers", but no `NockerlPopover` exists yet; the Kotlin sample is the intended API on Material `Popup` (`RichTooltip` / `TooltipBox` are the nearest stock substrate). Drift until built.
-- **Beak:** web + macOS draw a beak; the intended Android `Popup` would need a custom one (Material `Popup` has none).
-- **Width:** macOS `InfoTip` fixes `width: 250`; web sizes per content. Tokenize a shared popover width when Android lands.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlPopover`, with an arrow that points at what opened it.
+- **Kotlin:** has none. Material's `DropdownMenu` comes closest and has no arrow.
+- **Swift:** uses the system's popover, which has an arrow on macOS.
 </DocCallout>

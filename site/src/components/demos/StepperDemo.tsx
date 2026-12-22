@@ -75,7 +75,7 @@ const V_STEPS: Step[] = [
 
 const ERR_STEPS: Step[] = [
   { label: 'Credentials', description: 'Credential scope confirmed' },
-  { label: 'Allowlist scope', description: 'github-token-dizyx' },
+  { label: 'Allowlist scope', description: 'Two repositories' },
   { label: 'Push to remote' },
   { label: 'Verify CI' },
 ];

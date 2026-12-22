@@ -72,40 +72,26 @@ export function FormattingToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). The canonical action strip is a Row of grouped controls
-// on the chrome surface, composed from the com.nockerl.app.core.ui primitives
-// (NockerlIconButton PLAIN + a vertical divider + a DropdownMenu overflow) rather than
-// a single NockerlToolbar component. Mirrors ChatInputBar.
-import com.nockerl.app.core.ui.NockerlIconButton
-import com.nockerl.app.core.theme.LocalNockerlColors
+// There is no toolbar on Kotlin. It is a row of our icon buttons.
+import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
 
-@Composable
-fun FormattingToolbar(state: EditorState) {
-    val chrome = LocalNockerlColors.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier
-            .background(chrome.chromeSurface, NockerlControlShape)
-            .padding(4.dp),
-    ) {
-        // A pressed toggle reuses the segmented active look: a cyan outline + cyan glyph.
-        NockerlIconButton(Icons.Default.FormatBold, "Bold", onClick = state::toggleBold,
-            tint = if (state.bold) chrome.accentPrimary else chrome.onChrome)
-        NockerlIconButton(Icons.Default.FormatItalic, "Italic", onClick = state::toggleItalic,
-            tint = if (state.italic) chrome.accentPrimary else chrome.onChrome)
+val colors = LocalNockerlColors.current
 
-        VerticalDivider(Modifier.height(20.dp), color = chrome.divider)   // a full-height separator
-
-        NockerlIconButton(Icons.Default.FormatListBulleted, "List", onClick = state::toggleList)
-        var overflow by remember { mutableStateOf(false) }
-        Box {
-            NockerlIconButton(Icons.Default.MoreVert, "More actions", onClick = { overflow = true })
-            DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                DropdownMenuItem(text = { Text("Insert image") }, onClick = state::insertImage)
-            }
-        }
-    }
+Row(
+    modifier = Modifier.background(colors.chromeSurface, NockerlControlShape).padding(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(2.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    NockerlIconButton(
+        icon = Icons.Filled.FormatBold,
+        contentDescription = "Bold",
+        onClick = { bold = !bold },
+        tint = if (bold) colors.accentPrimary else colors.onChrome,   // cyan while it is on
+    )
+    VerticalDivider(Modifier.height(20.dp), color = colors.divider)
+    NockerlIconButton(Icons.Filled.MoreVert, contentDescription = "More actions", onClick = ::openMenu)
 }
 ```
 
@@ -133,7 +119,7 @@ fun FormattingToolbar(state: EditorState) {
     }
     ToolbarItemGroup(placement: .primaryAction) {
         Button("New", systemImage: "plus") { createSession() }
-            .buttonStyle(.nockerlPrimary)
+            .buttonStyle(.borderedProminent)
         Menu {                                   // the overflow ⋯
             Button("Insert image", systemImage: "photo") { insertImage() }
         } label: { Label("More actions", systemImage: "ellipsis") }
@@ -166,19 +152,7 @@ fun FormattingToolbar(state: EditorState) {
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Applied to the action <code>Row</code>. Set the <code>chromeSurface</code> background + <code>NockerlControlShape</code> + padding here.' },
-    { name: 'horizontalArrangement', type: 'Arrangement.Horizontal', default: 'spacedBy(2.dp)', description: 'Gap between controls within a group. Groups are split by a <code>VerticalDivider</code>.' },
-    { name: 'verticalAlignment', type: 'Alignment.Vertical', default: 'CenterVertically', description: 'Controls are vertically centered and equal-height on the strip.' },
-    { name: 'NockerlIconButton.icon', type: 'ImageVector', required: true, description: 'The action glyph. The toolbar action unit (<code>PLAIN</code> idiom, a 12px-control tappable glyph).' },
-    { name: 'NockerlIconButton.contentDescription', type: 'String?', required: true, description: 'Accessibility label; icon-only actions must name themselves.' },
-    { name: 'NockerlIconButton.tint', type: 'Color', default: 'onChrome', description: 'Glyph color. A pressed toggle passes <code>accentPrimary</code> (the segmented active look).' },
-    { name: 'VerticalDivider.color', type: 'Color', default: 'colors.divider', description: 'The full-height separator hairline between groups (<code>Modifier.height(20.dp)</code>).' },
-    { name: 'DropdownMenu', type: '@Composable', description: 'The overflow ⋯, anchored off a trailing <code>MoreVert</code> icon button, holding the folded-away actions.' },
-  ]}
-/>
+There is no toolbar on Kotlin yet. The buttons are on the [icon button](/components/icon-button/) page.
 
 </Fragment>
 <Fragment slot="swift">

@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 export function SessionActivity() {
   return (
@@ -46,15 +45,8 @@ export function SessionActivity() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. On Android the chronological event feed IS the agent
-// transcript. This is the intended API, designed from AgentTranscriptPanel +
-// AgentTranscriptSegments.groupSegments() (a time-ordered run of events) +
-// NotificationRow's formatTimeAgo. See drift.
-import com.nockerl.app.core.ui.NockerlTimeline
-import com.nockerl.app.core.ui.TimelineEvent
-import com.nockerl.app.core.ui.EventStatus
-
-NockerlTimeline(
+// A proposal. There is no timeline on Kotlin yet.
+Timeline(
     events = listOf(
         TimelineEvent("e1", title = "Session completed", description = "done · 1m 48s · 18.2k tok",
             time = "just now", status = EventStatus.SUCCESS),
@@ -73,10 +65,8 @@ NockerlTimeline(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. The nearest canonical-app surface is HistorySection (a
-// reverse-chronological list of timestamped rows) in NockerlVoice/UI/HistoryView.swift.
-// This is the intended API. See the drift note.
-NockerlTimeline(events: [
+// A proposal. There is no timeline on Swift yet.
+Timeline(events: [
     .init(id: "e1", title: "Session completed", description: "done · 1m 48s · 18.2k tok",
           time: "just now", status: .success),
     .init(id: "e2", title: "Error: read_file timed out", description: "ETIMEDOUT after 30s",
@@ -145,20 +135,11 @@ alone: the node also carries a glyph (a check on done, a close on error) and a c
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Timeline is the **chronological event feed** (each node is a *moment in time*: timestamp +
-what happened), distinct from the [Stepper](/components/stepper/) (a *forward process* with
-done/current/upcoming flow state) and the [List](/components/list/) (plain rows). These are the
-real divergences:
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
+tabs are proposals.
 
-- **Designed, not extracted.** The look + API are drawn from the event-sequence surfaces
-  the apps already have: Android's `AgentTranscriptPanel` + `AgentTranscriptSegments` (a
-  time-ordered run of `session_init` / `tool_use` / `done` / `error` events) and `NotificationRow`
-  (`formatTimeAgo`); Swift's `HistorySection` (a reverse-chronological timestamped list). The
-  `NockerlTimeline` symbols above are the **intended** components to extract.
-- **Relative time:** the demo uses Android's `formatTimeAgo` ramp (`just now · 2m · 1h · 3d · 1w ·
-  1mo`); Swift's `HistorySection` renders an absolute `month().day().hour().minute()` instead. One
-  format (relative gutter + absolute `<time>` tooltip) should win.
-- **Two-sided + load-earlier:** web-original here; the apps' feeds are single-sided and paginate via
-  scroll. Track before adopting on Android/Swift.
+A timeline shows what happened, and when. The [stepper](/components/stepper/) shows where somebody is in
+a process, and for the messages of an agent there is the
+[transcript panel](/components/transcript-panel/).
 </DocCallout>

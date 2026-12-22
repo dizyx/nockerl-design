@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlButton } from '@dizyx/nockerl-react';
 
 export function SessionToolbar() {
@@ -90,54 +88,45 @@ NockerlButton("Delete", variant: .destructive) { confirmDelete() }
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'Visible label. Rendered with <code>NockerlControlTextStyle</code>.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Invoked on click. No-op while <code>enabled = false</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. Pass <code>Modifier.fillMaxWidth()</code> for a block button.' },
-    { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'Fill ladder: <code>PRIMARY · SECONDARY · TERTIARY · GHOST · DESTRUCTIVE</code>.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the button is dimmed (alpha) and non-interactive.' },
-    { name: 'contentPadding', type: 'PaddingValues', default: 'horizontal 18.dp, vertical 11.dp', description: 'Inner padding around the content row.' },
-    { name: 'maxLines', type: 'Int', default: 'Int.MAX_VALUE', description: 'Label lines before ellipsis. Pass <code>1</code> for a width-capped, single-line button.' },
-    { name: 'leadingContent', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional content (typically an <code>Icon</code>) before the label; receives the variant content color via <code>LocalContentColor</code>.' },
+    { name: 'text', type: 'String', required: true, description: 'The label. It is shown in capitals.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a button as wide as its container.' },
+    { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'From strongest to quietest: <code>PRIMARY · SECONDARY · TERTIARY · GHOST</code>, and <code>DESTRUCTIVE</code>.' },
+    { name: 'size', type: 'NockerlButtonSize', default: 'MD', description: '<code>SM · MD · LG</code>.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
+    { name: 'contentPadding', type: 'PaddingValues', default: 'size.padding', description: 'Padding inside the button. By default it follows <code>size</code>.' },
+    { name: 'maxLines', type: 'Int', default: 'MAX_VALUE', description: 'How many lines the label may take before it is cut off.' },
+    { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the label, usually an icon.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The published `NockerlButton` is a self-contained `View`: `NockerlButton(_ text:, variant:, action:)`.
-The label is auto-uppercased (buttons are the only uppercase in the type system). State
-(`isEnabled`, `isPressed`) flows from the SwiftUI environment. Honor `.disabled(_:)` for the
-dimmed, non-interactive state; there are no explicit state parameters.
-
 <PropsTable
+  of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The label (the leading unlabeled argument). Rendered uppercased, weight <code>.light</code>, tracked −0.03em.' },
-    { name: 'variant', type: 'NockerlButtonVariant', default: '.primary', description: 'Fill ladder: <code>.primary · .secondary · .tertiary · .ghost · .destructive</code>. Primary is a vertical cyan catch-light gradient; tertiary is the outlined cyan step; all share <code>NockerlRadius.control</code> (12pt).' },
-    { name: 'action', type: '() -> Void', required: true, description: 'The trailing closure, invoked on tap.' },
+    { name: 'text', type: 'String', required: true, description: 'The label. It is shown in capitals. Passed without a label.' },
+    { name: 'variant', type: 'NockerlButtonVariant', default: '.primary', description: 'From strongest to quietest: <code>.primary · .secondary · .tertiary · .ghost</code>, and <code>.destructive</code>.' },
+    { name: 'size', type: 'NockerlButtonSize', default: '.md', description: '<code>.sm · .md · .lg</code>.' },
+    { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
   ]}
 />
+
+Use SwiftUI's own `.disabled(_:)` to turn a button off.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Cross-platform parity (published packages)">
-The published **Compose** (`com.dizyx.nockerl.design.components`) and **Swift**
-(`NockerlDesign`) packages now share one API, and the earlier drift is resolved:
+<DocCallout tone="note" title="Where the platforms differ">
+The five variants and the three sizes are the same everywhere.
 
-- **Full ladder on both.** Swift ships all five variants (`.primary` … `.destructive`),
-  **including `.tertiary`**. The old "4 vs 5" gap is closed.
-- **Control radius is tokenized.** Swift consumes `NockerlRadius.control` (**12pt**) for the
-  fill, border, and hit shape; the hardcoded 10pt is gone.
-
-Remaining, intentional expression differences:
-
-- **Primary fill:** Swift paints a **vertical catch-light gradient**
-  (`accentPrimaryHi → accentPrimary`) and Compose a **solid** `accentPrimary`. Both are
-  static fills (no tween). Web mirrors the subtle vertical catch-light. This is a deliberate
-  per-platform expression, not a token drift.
-- **Sizing:** web exposes `size` (sm/md/lg); Compose uses `contentPadding`; Swift is a fixed
-  content padding + 40pt min height. Same visual weight, different knob per platform.
+- **Icon:** `leadingIcon` and `trailingIcon` on web, `leadingContent` on Kotlin. Swift has none yet.
+- **Loading:** only web has `loading`.
+- **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
+- **The primary fill:** a soft gradient on web and Swift, one solid color on Kotlin.
 </DocCallout>

@@ -24,22 +24,21 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 const commands = [
   { id: 'new-session', label: 'New session', hint: 'Start a fresh session',
     group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'], run: createSession },
   { id: 'go-inbox', label: 'Go to Inbox', hint: '3 unread', group: 'Navigation',
-    icon: 'inbox', shortcut: ['G', 'I'], run: => navigate('/inbox') },
+    icon: 'inbox', shortcut: ['G', 'I'], run: () => navigate('/inbox') },
   { id: 'recent-design', label: 'nockerl-design · docs', group: 'Recent',
-    icon: 'doc', run: => openSession('design') },
+    icon: 'doc', run: () => openSession('design') },
 ];
 
 export function App() {
   const [open, setOpen] = useState(false);
   // ⌘K / Ctrl-K toggles the palette from anywhere.
-  useHotkey('mod+k', => setOpen((v) => !v));
+  useHotkey('mod+k', () => setOpen((v) => !v));
 
   return (
     <CommandPalette
@@ -57,13 +56,9 @@ export function App() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. No physical ⌘K; the launcher is a modal that
-// reuses NockerlBottomSheet (the shipped elevated-over-scrim idiom). Opened
-// from the GlobalTopBar search affordance. (Intended API; see drift note.)
-import com.nockerl.app.core.ui.NockerlCommandPalette
-import com.nockerl.app.core.ui.CommandGroup
-
-NockerlCommandPalette(
+// A proposal. There is no command palette on Kotlin yet. A phone has no ⌘K, so it opens from a search
+// button, in a bottom sheet.
+CommandPalette(
     visible = uiState.paletteOpen,
     onDismissRequest = viewModel::closePalette,
     query = uiState.query,
@@ -83,9 +78,7 @@ NockerlCommandPalette(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. The trigger is a real .keyboardShortcut("k", modifiers: .command)
-// (the same modifier Voice uses for ⌘D / ⌘Q in MenuBarContent.swift). The sheet
-// floats over a scrim; rows surface their per-row shortcut as monospaced hints.
+// A proposal. There is no command palette on Swift yet.
 struct RootView: View {
     @State private var paletteOpen = false
     @State private var query = ""
@@ -98,7 +91,7 @@ struct RootView: View {
                     .hidden()
             )
             .sheet(isPresented: $paletteOpen) {
-                NockerlCommandPalette(
+                CommandPalette(
                     query: $query,
                     commands: commands,        // filtered + grouped (Actions / Navigation / Recent)
                     placeholder: "Type a command or search…",
@@ -139,9 +132,9 @@ struct RootView: View {
     { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Invoked on scrim tap, back gesture, or system dismiss.' },
     { name: 'query', type: 'String', required: true, description: 'Current search text (recessed well). Pair with <code>onQueryChange</code> for live filtering.' },
     { name: 'onQueryChange', type: '(String) -> Unit', required: true, description: 'Emits on each keystroke from a connected keyboard or IME.' },
-    { name: 'commands', type: 'List<NockerlCommand>', required: true, description: 'Filtered + bucketed entries: <code>id, label, hint?, group, icon, shortcut?, enabled</code>.' },
+    { name: 'commands', type: 'List<Command>', required: true, description: 'Filtered + bucketed entries: <code>id, label, hint?, group, icon, shortcut?, enabled</code>.' },
     { name: 'groupOrder', type: 'List<CommandGroup>', default: 'ACTIONS, NAVIGATION, RECENT', description: 'Section order; a quiet header precedes each non-empty bucket.' },
-    { name: 'onRun', type: '(NockerlCommand) -> Unit', required: true, description: 'Invoked on row tap: ripple + haptic. No-op for a disabled row.' },
+    { name: 'onRun', type: '(Command) -> Unit', required: true, description: 'Invoked on row tap: ripple + haptic. No-op for a disabled row.' },
     { name: 'placeholder', type: 'String', default: '"Search…"', description: 'Search-field placeholder for the recessed well.' },
   ]}
 />
@@ -149,32 +142,26 @@ struct RootView: View {
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the palette as a `View` presented in a `.sheet`; the ⌘K trigger is a
-standard `.keyboardShortcut("k", modifiers: .command)`. State lives in `@State`
-bindings; there is no explicit `open` parameter on the view itself.
+There is no command palette on Swift yet. These are the parameters we propose. The view goes in a
+`.sheet`, and `.keyboardShortcut("k", modifiers: .command)` opens it.
 
 <PropsTable
   nameLabel="Style"
   rows={[
     { name: 'query', type: 'Binding<String>', description: 'Two-way bound search text in the recessed field. Filters via <code>localizedCaseInsensitiveContains</code> (the HistoryView idiom).' },
-    { name: 'commands', type: '[NockerlCommand]', description: 'Filtered + grouped entries (<code>id, label, hint?, group, icon, shortcut?, isEnabled</code>); per-row <code>shortcut</code> renders as monospaced kbd hints.' },
+    { name: 'commands', type: '[Command]', description: 'Filtered + grouped entries (<code>id, label, hint?, group, icon, shortcut?, isEnabled</code>); per-row <code>shortcut</code> renders as monospaced kbd hints.' },
     { name: 'placeholder', type: 'String', description: 'Search-field prompt. The field carries a leading magnifier glyph.' },
-    { name: 'onRun', type: '(NockerlCommand) -> Void', description: 'Closure run when a row is chosen (click or ↵). Dismiss the sheet inside it.' },
+    { name: 'onRun', type: '(Command) -> Void', description: 'Closure run when a row is chosen (click or ↵). Dismiss the sheet inside it.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The palette is a **first-class surface on web + macOS** and an **adapted idiom on Android**:
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
+tabs are proposals.
 
-- **No shipped Android palette.** The nearest live idiom is the modal **bottom sheet**
-  (`NockerlBottomSheet` / `SessionSwitcherSheet`). The Compose API above is **intended**,
-  not yet shipped. It reuses the sheet for the elevated-over-scrim launcher.
-- **Trigger differs by platform.** macOS uses a real `⌘K` (`.keyboardShortcut`); web mirrors
-  it with `⌘K` / `Ctrl-K`; **Android has no physical hotkey**: the launcher opens from the
-  `GlobalTopBar` search affordance, and per-row shortcut hints are decorative there.
-- **Presentation differs.** Web + macOS float a **top-centered panel** over a scrim; Android
-  presents the same content **bottom-anchored** as a sheet (the platform-native modal).
+- **Opening it:** ⌘K on macOS, ⌘K or Ctrl+K on web, a search button on a phone.
+- **Where it appears:** at the top of the window on web and macOS, in a bottom sheet on a phone.
 </DocCallout>

@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 import { useState } from 'react';
 
 export function VerifyStep({ onVerified }: { onVerified: (code: string) => void }) {
@@ -55,34 +54,24 @@ export function VerifyStep({ onVerified }: { onVerified: (code: string) => void 
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. NO formal OTP component ships yet; this is the real
-// building-block idiom (the LoginScreen auto-advance pattern), pending a packaged
-// NockerlOtpInput. Each cell is an OutlinedTextField(maxLength 1) at the shared
-// NockerlControlShape; KeyboardOptions(imeAction = Next) + focusManager.moveFocus
-// drive auto-advance, exactly as the email -> password step does today.
-val focusManager = LocalFocusManager.current
-var code by remember { mutableStateOf("") }
+// There is no code input on Kotlin yet. One field for each digit, with our field shape, comes close.
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
+
+val focus = LocalFocusManager.current
+val digits = remember { mutableStateListOf("", "", "", "", "", "") }
 
 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    repeat(6) { i ->
+    digits.forEachIndexed { index, digit ->
         OutlinedTextField(
-            value = code.getOrNull(i)?.toString() ?: "",
-            onValueChange = { raw ->
-                val digit = raw.filter(Char::isDigit).take(1)
-                code = code.toMutableList().also { while (it.size <= i) it.add(' '); it[i] = digit.firstOrNull() ?: ' ' }.joinToString("").trim()
-                if (digit.isNotEmpty()) focusManager.moveFocus(FocusDirection.Next) // auto-advance
+            value = digit,
+            onValueChange = { typed ->
+                digits[index] = typed.filter(Char::isDigit).takeLast(1)
+                if (digits[index].isNotEmpty()) focus.moveFocus(FocusDirection.Next)
             },
-            singleLine = true,
-            shape = NockerlControlShape, // the shared 12dp control radius
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.NumberPassword,
-                imeAction = if (i == 5) ImeAction.Done else ImeAction.Next,
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                errorBorderColor = MaterialTheme.colorScheme.error,
-            ),
             modifier = Modifier.width(48.dp),
+            singleLine = true,
+            shape = NockerlControlShape,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         )
     }
 }
@@ -92,11 +81,8 @@ Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI. NOT IMPLEMENTED in Nockerl Voice: no verification-code or
-// device-pairing UI ships today. This is the intended NockerlOtpInput API,
-// designed from the field + validation vocabulary; treat it as a proposal until
-// the Voice package ships it. (See the drift note below.)
-NockerlOtpInput(
+// A proposal. There is no code input on Swift yet.
+OtpInput(
     code: $code,
     length: 6,
     groupLabel: "Verification code",
@@ -137,28 +123,12 @@ NockerlOtpInput(
 </Fragment>
 <Fragment slot="kotlin">
 
-No packaged `NockerlOtpInput` ships yet. These are the parameters of the real
-building block (`OutlinedTextField` per cell) that the idiom above composes, plus the
-state a future component would own.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'value', type: 'String', required: true, description: 'The single character for this cell (<code>code.getOrNull(i)</code>).' },
-    { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Per-cell change; filter to one digit and <code>focusManager.moveFocus(Next)</code> to auto-advance.' },
-    { name: 'shape', type: 'Shape', default: 'NockerlControlShape', description: 'The shared 12dp control radius. Read the token, never a raw <code>RoundedCornerShape(n)</code>.' },
-    { name: 'keyboardOptions', type: 'KeyboardOptions', default: 'NumberPassword + Next', description: 'Numeric keypad; <code>imeAction = Next</code> on all but the last cell (<code>Done</code>).' },
-    { name: 'isError', type: 'Boolean', default: 'false', description: 'Recolors the border via <code>colorScheme.error</code> + drives the supporting caption.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the cell is dimmed (alpha) and non-interactive.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier.width(48.dp)', description: 'Per-cell width so the row stays evenly spaced.' },
-  ]}
-/>
+There is no code input on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-Not implemented in Nockerl Voice. This is the **proposed** `NockerlOtpInput` API,
-designed from the field + validation vocabulary, not a shipped signature.
+There is no code input on Swift yet. These are the parameters we propose.
 
 <PropsTable
   nameLabel="Style"
@@ -175,21 +145,8 @@ designed from the field + validation vocabulary, not a shipped signature.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The web demo is the reference; this component is **designed originally** from the
-recessed-well field + the validation message vocabulary, because neither shipped app
-has a formal OTP / segmented-code input yet:
-
-- **Android:** no `NockerlOtpInput`; the closest real code entry is `LoginScreen`'s
-  `OutlinedTextField` with `imeAction = Next` + `focusManager.moveFocus` (the
-  auto-advance idiom the Kotlin sample reuses). The only "pairing" is `FlicPairingFlow`
-  (BLE button, no digit entry).
-- **Swift / Voice:** **not implemented at all**: no verification-code or
-  device-pairing UI ships. The Swift API above is a proposal, not a shipped signature.
-- **Mono digit:** the cell glyph uses `font.family.mono` so a code reads as code. The
-  apps don't yet expose a mono **type role** (Android `Type.kt` is all one sans family).
-  Promote one when a platform implements this.
-- **One implementation needs to win:** when Android/Voice build this, the segmented
-  layout, paste-to-fill, and backspace-to-previous model defined here should be the
-  shared contract rather than a per-platform re-derivation.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
+tabs are proposals with the same behavior: the cursor moves on by itself, a pasted code fills every
+field, and Backspace goes back one.
 </DocCallout>

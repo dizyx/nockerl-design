@@ -38,9 +38,8 @@ the right idiom.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// A FAB FLOATS above content, pinned to a corner, so give it a positioned parent.
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet. It floats above the
+// content, so its parent needs a position.
 
 export function SessionFeed() {
   return (
@@ -71,62 +70,44 @@ export function SessionFeed() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped Nockerl FAB is a corner-pinned
-// CircleShape Surface lifted at NockerlElevation.Level3 (the floating-chrome tier),
-// e.g. the scroll-to-bottom FAB in chat/ui/ChatScreen.kt. Standard M3 FAB builders
-// also accept the Nockerl shadow/colors via Modifier + containerColor.
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.LargeFloatingActionButton
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.foundation.shape.CircleShape
-import com.nockerl.app.core.theme.NockerlElevation
-import com.nockerl.app.core.theme.nockerlShadow
+import com.dizyx.nockerl.design.components.NockerlExtendedFab
+import com.dizyx.nockerl.design.components.NockerlFab
+import com.dizyx.nockerl.design.components.NockerlFabAction
+import com.dizyx.nockerl.design.components.NockerlFabMenu
 
-// Round (icon-only), a solid accent circle in the prominent-action slot.
-FloatingActionButton(
-    onClick = viewModel::createSession,
-    shape = CircleShape,
-    containerColor = colors.accentPrimary,
-    contentColor = colors.onAccent,
-    modifier = Modifier.nockerlShadow(NockerlElevation.Level3, CircleShape),
-) { Icon(Icons.Default.Edit, contentDescription = "New session") }
+// A round button with an icon, so it needs a name in words.
+NockerlFab(icon = Icons.Filled.Edit, contentDescription = "New session", onClick = ::createSession)
 
-// Extended, with icon + label for the headline action (control radius, not a pill).
-ExtendedFloatingActionButton(
-    onClick = viewModel::createTask,
-    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-    text = { Text("New task") },
+// The same button with a visible label.
+NockerlExtendedFab(text = "New task", icon = Icons.Filled.Add, onClick = ::createTask)
+
+// A button that opens a short stack of actions.
+NockerlFabMenu(
+    icon = Icons.Filled.Add,
+    contentDescription = "Create",
+    actions = listOf(
+        NockerlFabAction(Icons.Filled.Edit, "Session", ::createSession),
+        NockerlFabAction(Icons.Filled.Check, "Task", ::createTask),
+    ),
+    expanded = expanded,
+    onExpandedChange = { expanded = it },
 )
-
-// Sizes: small (40) and large (72) flank the standard (56).
-SmallFloatingActionButton(onClick = ::fork) { Icon(Icons.Default.CallSplit, null) }
-LargeFloatingActionButton(onClick = ::fork) { Icon(Icons.Default.CallSplit, null) }
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. Nockerl Voice ships no literal FAB; its closest equivalent is
-// the circular record / primary affordance. This is the INTENDED Nockerl style,
-// a corner-pinned circular primary applied as a ButtonStyle, overlaid on content.
-// (See the drift note below.)
+// There is no NockerlFab on Swift. The closest thing we ship is a filled icon button, which you pin
+// to the corner yourself.
+import NockerlDesign
+
 ZStack(alignment: .bottomTrailing) {
-    sessionFeed
-
-    Button(action: createSession) {
-        Image(systemName: "square.and.pencil")
+    SessionFeed()
+    NockerlIconButton(systemName: "square.and.pencil", label: "New session", style: .filledCircle) {
+        createSession()
     }
-    .buttonStyle(.nockerlFab)          // solid accent circle, Level3 shadow + catch-light
-    .padding(16)
-
-    // Extended, with icon + label for the headline action.
-    Button(action: createTask) {
-        Label("New task", systemImage: "plus")
-    }
-    .buttonStyle(.nockerlFabExtended)  // control radius, not a pill
-    .padding(16)
+    .padding(NockerlSpace.space4)
 }
 ```
 
@@ -156,49 +137,60 @@ ZStack(alignment: .bottomTrailing) {
 </Fragment>
 <Fragment slot="kotlin">
 
+Every button is a solid cyan surface that floats at elevation level 3. Place it with a
+`Scaffold`, or align it to a corner.
+
 <PropsTable
+  of="NockerlFab"
   nameLabel="Parameter"
   rows={[
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Invoked on tap.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Pass <code>Modifier.nockerlShadow(NockerlElevation.Level3, CircleShape)</code> for the floating lift, and align it to a corner in the parent.' },
-    { name: 'shape', type: 'Shape', default: 'FAB default', description: 'Use <code>CircleShape</code> for the round FAB; the extended builder uses the control radius.' },
-    { name: 'containerColor', type: 'Color', default: 'theme', description: 'Fill. The Nockerl prominent slot uses <code>colors.accentPrimary</code>.' },
-    { name: 'contentColor', type: 'Color', default: 'theme', description: 'Icon / label color. Pair the accent fill with <code>colors.onAccent</code>.' },
-    { name: 'content', type: '@Composable -> Unit', required: true, description: 'The icon (round) or, on <code>ExtendedFloatingActionButton</code>, supplied via the <code>icon</code> + <code>text</code> slots.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'The accessible name. A button with only an icon needs one.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
+    { name: 'size', type: 'NockerlFabSize', default: 'STANDARD', description: '<code>SMALL</code>, <code>STANDARD</code> or <code>LARGE</code> (40, 56 and 72 dp).' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button, stops it from responding and removes its shadow.' },
   ]}
 />
 
-Builders: `FloatingActionButton` (standard), `SmallFloatingActionButton` (40),
-`LargeFloatingActionButton` (72), `ExtendedFloatingActionButton` (icon + label).
+<PropsTable
+  of="NockerlExtendedFab"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'The visible label. It is also the accessible name.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'An icon before the label.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button, stops it from responding and removes its shadow.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFabMenu"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon of the button that opens the menu.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'The accessible name of that button.' },
+    { name: 'actions', type: 'List<NockerlFabAction>', required: true, description: 'The actions, from top to bottom. Each <code>NockerlFabAction</code> has an <code>icon</code>, a <code>label</code> and an <code>onClick</code>.' },
+    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the actions are showing.' },
+    { name: 'onExpandedChange', type: '(Boolean) -> Unit', required: true, description: 'Called when the button is tapped, with the state it asks for.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
+  ]}
+/>
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the FAB as a `ButtonStyle` applied to a standard `Button`, overlaid
-on content with `ZStack(alignment: .bottomTrailing)`. State (`isEnabled`, `isPressed`)
-comes from the environment + the style `Configuration`. There are no state parameters.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.nockerlFab', type: 'ButtonStyle', description: 'Solid accent circle, on-accent glyph, Level3 neutral shadow + top catch-light. Pressed → ~0.92 brightness + slight scale; disabled → card surface + muted glyph, lift removed. <em>Intended, not yet shipped in Voice.</em>' },
-    { name: '.nockerlFabExtended', type: 'ButtonStyle', description: 'Icon + label at the control radius (not a pill); otherwise identical fill / lift / states to <code>.nockerlFab</code>. <em>Intended, not yet shipped.</em>' },
-  ]}
-/>
+There is no floating action button on Swift. See [icon button](/components/icon-button/) for the
+parameters of the button above.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Fill** *(resolved)*: the FAB fill is a **solid accent cyan**
-  circle. The tonal and outline treatments are retired. The shipped Android FAB (today a tonal
-  `surfaceContainerHighest` circle with a cyan outline + icon) conforms to the solid accent.
-- **No FAB wrapper:** Android has no `NockerlFab`, so call sites compose
-  `Surface(CircleShape)` + `nockerlShadow(Level3)` by hand, or the M3 builders. A
-  wrapper should be added so the lift + accent are not re-derived per screen.
-- **Swift:** Nockerl Voice ships **no FAB**. Its circular **record** affordance
-  (`RecordingHUD.swift`) is the nearest relative. `.nockerlFab` / `.nockerlFabExtended`
-  are the intended styles, not yet implemented.
-- **Sizes:** web exposes `size` (small/standard/large); Compose uses distinct builders;
-  Swift is fixed.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** ships `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`.
+- **Swift:** has none of them.
+- **The action menu:** on web each action is an icon button with a label chip beside it. On Kotlin
+  each action is one pill that holds both.
 </DocCallout>

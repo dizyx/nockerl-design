@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlSegmentedControl } from '@dizyx/nockerl-react';
 
 export function TaskViewSwitch() {
@@ -60,19 +58,12 @@ export function TaskViewSwitch() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). PUBLISHED: com.dizyx.nockerl.design.components.NockerlSegmented
-// (com.dizyx.nockerl.design on Maven Central). One muted track; the ACTIVE
-// segment still carries a cyan FILL here, where the ratified expression is the sliding
-// OUTLINE (border + ink, see the drift note); the rest stay transparent + muted.
-// Pass Modifier.fillMaxWidth() for a full-width control.
 import com.dizyx.nockerl.design.components.NockerlSegmented
-
-enum class TaskView(val display: String) { LIST("List"), GRID("Grid"), BOARD("Board") }
 
 var view by remember { mutableStateOf(TaskView.LIST) }
 
 NockerlSegmented(
-    options = TaskView.entries.toList(),
+    options = TaskView.entries,
     selected = view,
     onSelect = { view = it },
     label = { it.display },
@@ -84,24 +75,16 @@ NockerlSegmented(
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI (canonical). Nockerl Voice consumes the published NockerlSegmented
-// (see its Appearance row in NockerlVoice/UI/AppSettingsView.swift). The active option
-// is a cyan OUTLINE (the 1pt @0.45 selection weight), not a fill; equal-width segments
-// sit on a flat neutral hairline track with zero fill.
+import NockerlDesign
+
+@State private var view = TaskView.list
+
 NockerlSegmented(
     options: TaskView.allCases,
     selected: view,
     label: { $0.label },
     onSelect: { view = $0 }
 )
-
-// System stand-in (more segments / native feel), the platform segmented picker:
-Picker("Task view", selection: $view) {
-    ForEach(TaskView.allCases) { view in
-        Text(view.label).tag(view)
-    }
-}
-.pickerStyle(.segmented)
 ```
 
 </Fragment>
@@ -118,64 +101,49 @@ Picker("Task view", selection: $view) {
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlSegmented"
   nameLabel="Parameter"
   rows={[
-    { name: 'options', type: 'List<T>', required: true, description: 'The segments, in order (typically an <code>enum</code>). Each gets an equal-weight share of the track.' },
-    { name: 'selected', type: 'T', required: true, description: 'The currently-active option. The published Compose control still marks its segment with a cyan fill; the ratified expression is the sliding outline (see the drift note).' },
-    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Invoked with the tapped option. No-op while <code>enabled = false</code>.' },
-    { name: 'label', type: '(T) -> String', required: true, description: 'Maps an option to its display string (e.g. <code>{ it.display }</code>).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Pass <code>Modifier.fillMaxWidth()</code> for a full-width control.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the whole control is dimmed (alpha) and non-interactive.' },
+    { name: 'options', type: 'List<T>', required: true, description: 'The segments, in order. Usually the entries of an <code>enum</code>.' },
+    { name: 'selected', type: 'T', required: true, description: 'The active option.' },
+    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the option that was tapped.' },
+    { name: 'label', type: '(T) -> String', required: true, description: 'Turns an option into its text.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a control as wide as its container.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the whole control and stops it from responding.' },
+    { name: 'segmentIcon', type: '((T) -> ImageVector?)?', default: 'null', description: 'An icon before the text of a segment.' },
+    { name: 'segmentEnabled', type: '(T) -> Boolean', default: '{ true }', description: 'Turns single segments off.' },
+    { name: 'size', type: 'NockerlSegmentedSize', default: 'MD', description: '<code>MD</code>, or <code>SM</code> for a tight settings row.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the control as the published `NockerlSegmented`, which Nockerl Voice
-consumes, or a system `Picker(.segmented)` as a stand-in. Selection is passed as a value
-with an `onSelect` callback rather than a two-way binding.
-
 <PropsTable
+  of="NockerlSegmented"
   nameLabel="Parameter"
   rows={[
-    { name: 'options', type: '[T]', required: true, description: 'The segments (<code>T: Hashable</code>), rendered left-to-right as equal-width segments.' },
-    { name: 'selected', type: 'T', required: true, description: 'The active option. Its segment gets a cyan <strong>outline</strong> at the selection weight (<code>border.width.selection</code> @ <code>border.opacity.selection</code>), not a fill.' },
-    { name: 'label', type: '(T) -> String', required: true, description: 'Maps an option to its visible text (e.g. <code>{ $0.label }</code>).' },
-    { name: 'icon', type: '((T) -> String?)?', default: 'nil', description: 'Optional SF Symbol name per segment, leading the label.' },
-    { name: 'segmentEnabled', type: '(T) -> Bool', default: '{ _ in true }', description: 'Per-segment enablement. A disabled segment dims but stays legible.' },
-    { name: 'size', type: 'NockerlSegmentedSize', default: '.md', description: 'Segment height, padding, and type role.' },
-    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Fired with the chosen option. The caller owns the state.' },
+    { name: 'options', type: '[T]', required: true, description: 'The segments, in order. Usually all cases of an <code>enum</code>.' },
+    { name: 'selected', type: 'T', required: true, description: 'The active option.' },
+    { name: 'label', type: '(T) -> String', required: true, description: 'Turns an option into its text.' },
+    { name: 'icon', type: '((T) -> String?)?', default: 'nil', description: 'Name of an SF Symbol before the text of a segment.' },
+    { name: 'segmentEnabled', type: '(T) -> Bool', default: '{ _ in true }', description: 'Turns single segments off.' },
+    { name: 'size', type: 'NockerlSegmentedSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a tight settings row.' },
+    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Called with the option that was clicked. You keep the state.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Segmented control is the **connected, single-track view/mode switch**, distinct
-from its neighbours: [tabs](/components/tabs/) navigate **page/section content**
-(each tab owns a tabpanel; `role="tablist"`), whereas a segmented control just
-flips a small set of mutually-exclusive **views/modes** with no associated panels
-(`role="radiogroup"`). A [radio group](/components/radio-group/) is the same
-single-choice intent but **looser and labelled**: separate rows that can carry
-descriptions; reach for it for 4+ rich choices, and for the segmented control for
-**2 to 5 compact peers**.
+<DocCallout tone="note" title="Where the platforms differ">
+Use a segmented control to switch between two and five views of the same thing. When each choice has
+its own page of content, use [tabs](/components/tabs/). When options need a description, use a
+[radio group](/components/radio-group/).
 
-Real divergences between the shipped platforms:
-
-- **Active-segment treatment** *(ratified)*: the selected segment is the **sliding cyan
-  outline**, accent border + accent ink with no wash, per design laws §6 and §7, which name
-  the filled cyan pill as the former treatment. The Swift idiom on this page already draws
-  that outline at the selection weight (`border.width.selection` @ `border.opacity.selection`);
-  the published Compose control still fills its active segment, so Android is the platform
-  that converges here.
-- **The slide.** Settled alongside it: the marker **animates transform + width, never the
-  fill**, wherever the control is ours. Compose already slides its indicator; the Swift idiom
-  cuts straight to the new stroke and adopts the slide.
-- **Track surface** *(ratified)*: the track is a **flat neutral hairline container with zero
-  fill**, on the 12px control radius with a 2px inset, grouping the segments as connected
-  peers. It carries no recessed inset-shade, because with the active segment reading by
-  outline there is no fill for a well to sit under. Swift and web both draw this. Compose
-  still uses a `cardAlt2` well, which converges when Android does.
+- **The active segment:** web and Swift draw a cyan outline. Kotlin still fills it with solid cyan. The
+  outline is the one we want everywhere.
+- **The track:** a thin outline on web and Swift, a recessed track on Kotlin.
+- **Movement:** the marker slides to the new segment everywhere. Its color never fades from one state to
+  the other.
 </DocCallout>

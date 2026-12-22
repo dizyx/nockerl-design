@@ -38,8 +38,7 @@ nav fix propagates here automatically. Two rules are ratified:
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 export function App() {
   const [section, setSection] = useState('chat');
@@ -68,46 +67,39 @@ export function App() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). com.nockerl.app.core.ui.MainScaffold
-// The shell is a Box: a PINNED ChatFeedBackground at the base, a stacked top
-// chrome (GlobalTopBar -> ProjectRow -> SessionChipsBar -> TopChromeBoundary)
-// that casts one soft shadow, then the transparent content (ChatScreen).
-import com.nockerl.app.core.ui.MainScaffold
+import com.dizyx.nockerl.design.components.NockerlAppShell
 
-// Hosted by the auth-gated NavHost once authenticated:
-NavHost(navController, startDestination = NockerlRoutes.MAIN) {
-    composable(NockerlRoutes.MAIN) { MainScaffold() }
+NockerlAppShell(
+    nav = {
+        destinations.forEach { destination ->
+            NavigationDrawerItem(
+                label = { Text(destination.label) },
+                selected = destination == current,
+                onClick = { current = destination },
+            )
+        }
+    },
+    topBarTitle = "Sessions",      // null leaves the top bar out
+    product = "Voice",             // the shell puts the lockup above your rows
+    animateBackground = !reduceMotion,
+) {
+    SessionList()
 }
-
-// MainScaffold composes the regions itself:
-//   GlobalTopBar(onAvatarClick, onInboxClick, onClusterClick, unreadCount, hasUnseen)
-//   ProjectRow(projectName, isWorkspaceScoped, onOpenPicker, onOpenFiles, onOpenTasks)
-//   TopChromeBoundary(collapsed = headerCollapsed, onCollapsedChange = { … })  // cyan line + grab handle
-//   ChatScreen(modifier = Modifier.weight(1f))                                  // transparent content
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). NockerlVoice/UI/DashboardView.swift
-// A ZStack: one full-window FacetBackground under EVERYTHING, a translucent
-// floating sidebar, and the selected page full-bleed over the same field.
-// No title bar (.windowStyle(.hiddenTitleBar) on the scene).
-struct DashboardView: View {
-    @ObservedObject private var router = DashboardRouter.shared
+// There is no app shell on Swift. Put the faceted background behind a sidebar and your content.
+import NockerlDesign
 
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            FacetBackground().ignoresSafeArea()          // pinned geometric ground
-            HStack(spacing: 0) {
-                sidebar                                   // brand + nav items + settings
-                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .ignoresSafeArea(.container, edges: .top)     // flow under the traffic lights
-        }
-        .frame(minWidth: 860, minHeight: 580)
-        .tint(NockerlTheme.accent)
+ZStack {
+    NockerlFacetedBackground().ignoresSafeArea()
+
+    HStack(spacing: 0) {
+        AppSidebar()               // built from NockerlNavRow, as the sidebar page shows
+        PageContent().frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 ```
@@ -137,54 +129,37 @@ struct DashboardView: View {
 </Fragment>
 <Fragment slot="kotlin">
 
-`MainScaffold()` takes only a `modifier`; it composes the regions internally and
-hoists their view-models. The real parameters live on the region composables it
-calls. Here are the most load-bearing ones:
-
 <PropsTable
+  of="NockerlAppShell"
   nameLabel="Parameter"
   rows={[
-    { name: 'MainScaffold.modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier; applies <code>fillMaxSize()</code> + <code>statusBarsPadding()</code> internally. State (header collapse, sheets) is held inside.' },
-    { name: 'GlobalTopBar.onAvatarClick / onInboxClick / onClusterClick', type: '() -> Unit', default: '{}', description: 'Top-bar actions that open the settings / inbox / cluster sheets.' },
-    { name: 'GlobalTopBar.unreadCount', type: 'Int', default: '0', description: 'Inbox badge count (orange agent-family token); falls back to a dot via <code>hasUnseen</code>.' },
-    { name: 'ProjectRow.onOpenPicker / onOpenFiles / onOpenTasks', type: '() -> Unit', required: true, description: 'Project selector + Files / Tasks buttons → their bottom sheets.' },
-    { name: 'TopChromeBoundary.collapsed', type: 'Boolean', required: true, description: 'Whether the project + session rows are collapsed up under the title bar.' },
-    { name: 'TopChromeBoundary.onCollapsedChange', type: '(Boolean) -> Unit', required: true, description: 'Drag/tap the cyan boundary handle to collapse/expand the header chrome.' },
+    { name: 'nav', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows of the sidebar. The shell puts the Nockerl lockup above them.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The shell normally fills the window.' },
+    { name: 'layout', type: 'NockerlAppShellLayout', default: 'EXPANDED', description: '<code>EXPANDED</code> for a full sidebar, <code>RAIL</code> for a narrow one. There is no bottom bar, on purpose.' },
+    { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. <code>null</code> leaves the top bar out.' },
+    { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the top bar.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The cyan product word of the lockup.' },
+    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still, for people who asked for reduced motion.' },
+    { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background show through the sidebar. <code>SOLID</code> does not.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page itself, on top of the faceted background.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-`DashboardView` is a self-contained scene root with no parameters: it reads the
-shared `DashboardRouter` + `SettingsStore`. The shape is the configurable surface:
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'FacetBackground()', type: 'View', description: 'The pinned full-window geometric field (<code>.ignoresSafeArea()</code>), the animated ground under everything.' },
-    { name: 'sidebar', type: 'View (216pt)', description: 'Translucent floating panel (<code>canvas @ 0.3</code>, no material) so the field reads through: brand at top, nav rows, settings pinned to bottom.' },
-    { name: 'SidebarRow(section, isSelected, action)', type: 'View', description: 'One nav row. Selected → cyan label + cyan <code>@0.16</code> fill + cyan <code>@0.45</code> border; hover → onSurface <code>@0.06</code>.' },
-    { name: 'detail', type: 'View', description: 'The selected page, full-bleed over the same field (switched on <code>router.section</code>).' },
-    { name: 'router.section', type: 'DashboardSection', description: 'Active destination. Drives both the selected row and which detail pane shows.' },
-  ]}
-/>
+There is no app shell on Swift. The parts are on their own pages: the
+[faceted background](/components/faceted-background/) and the [sidebar](/components/sidebar/).
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-All three shells share one anatomy (a top region, a nav region, and a content
-region over the pinned animated facet field), but the form genuinely diverges:
+<DocCallout tone="note" title="Where the platforms differ">
+Everywhere the shell is a navigation area and a content area on top of the
+[faceted background](/components/faceted-background/).
 
-- **Nav placement:** Android stacks nav as **top chrome** (project + session rows
-  that collapse under the title bar); Voice + web use a **left sidebar / rail**.
-  Bottom navigation is retired: every shell is a sidebar or an icon rail.
-- **Top bar:** Android centers the logo with avatar/cluster/bell around it; Voice
-  has **no title bar at all** (the brand sits in the sidebar under the traffic
-  lights). Web carries a title + trailing actions.
-- **Boundary:** Android draws a **1.5dp cyan line + drag handle** between chrome
-  and content; Voice/web separate regions with a hairline only.
-- **The facet field is unified:** the same low-poly triangle mesh + ~18s
-  diagonal tone-wave on all three (`ChatFeedBackground.kt` / `FacetBackground.swift`).
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** ships `NockerlAppShell`. It is built from `NockerlNavSurface`, `NockerlTopBar` and
+  `NockerlFacetedBackground`, which you can also use on their own.
+- **Swift:** has no shell. Build it from the parts, as shown above.
 </DocCallout>

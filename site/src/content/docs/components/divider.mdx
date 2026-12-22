@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlDivider } from '@dizyx/nockerl-react';
 
 export function SettingsGroup() {
@@ -54,56 +52,44 @@ export function SettingsGroup() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). Material 3 HorizontalDivider / VerticalDivider,
-// colored from the NockerlColors tokens (com.nockerl.app.core.theme).
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.VerticalDivider
-import com.nockerl.app.core.theme.LocalNockerlColors
+// There is no NockerlDivider on Kotlin. Use Material's, in our colors.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 val colors = LocalNockerlColors.current
 
-// Full-bleed standard rule (MainScaffold).
-HorizontalDivider(thickness = 1.dp, color = colors.divider)
+HorizontalDivider(color = colors.divider)
 
-// Inset rule: indent to clear the row's text column (FlicTargetPickerSheet).
-HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = colors.altHairline)
+// Indented, to line up with the text of a row.
+HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = colors.divider)
 
-// Vertical rule between inline items.
-VerticalDivider(thickness = 1.dp, color = colors.divider, modifier = Modifier.height(22.dp))
+// Between two things on one line.
+VerticalDivider(modifier = Modifier.height(22.dp), color = colors.divider)
 
-// The signature cyan boundary line, full-width 1.5dp accentPrimary (TopChromeBoundary).
-Box(Modifier.fillMaxWidth().height(1.5.dp).background(colors.accentPrimary))
-
-// Labeled divider: two weighted rules around a centered label (SystemMessageDivider).
-Row(verticalAlignment = Alignment.CenterVertically) {
-    Box(Modifier.weight(1f).height(1.dp).background(colors.statusWarning.copy(alpha = 0.3f)))
-    Text("Session reset", style = MaterialTheme.typography.labelSmall, color = colors.statusWarning,
-        modifier = Modifier.padding(horizontal = 12.dp))
-    Box(Modifier.weight(1f).height(1.dp).background(colors.statusWarning.copy(alpha = 0.3f)))
-}
+// The cyan line of the brand.
+HorizontalDivider(thickness = 1.5.dp, color = colors.accentPrimary)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). NockerlVoice/UI uses a hairline Rectangle filled with
-// the NockerlTheme.hairline / .divider / .accent tokens (NockerlTheme.swift).
+// There is no NockerlDivider on Swift. Draw a thin rectangle in our colors.
+import NockerlDesign
 
-// Horizontal rule, full-bleed (SettingsView / HistoryView).
-Rectangle().fill(NockerlTheme.hairline).frame(height: 1)
+@Environment(\.colorScheme) private var colorScheme
 
-// Inset rule: pad the rule, not the rows.
-Rectangle().fill(NockerlTheme.hairline).frame(height: 1).padding(.horizontal, 20)
+let palette = NockerlPalette.resolve(colorScheme)
 
-// Vertical rule between inline items (RecordingHUD pill / DashboardView sidebar).
-Rectangle().fill(NockerlTheme.divider).frame(width: 1, height: 22)
+Rectangle().fill(palette.divider).frame(height: NockerlSpace.spacePx)
 
-// The signature cyan boundary line, the brand-carrying rule.
-Rectangle().fill(NockerlTheme.accent).frame(height: 1.5)
+// Indented, to line up with the text of a row.
+Rectangle().fill(palette.divider).frame(height: NockerlSpace.spacePx).padding(.horizontal, 20)
 
-// System-supplied separator for menus / lists (MenuBarContent, OnboardingView).
-Divider()
+// Between two things on one line.
+Rectangle().fill(palette.divider).frame(width: NockerlSpace.spacePx, height: 22)
+
+// The cyan line of the brand.
+Rectangle().fill(palette.accentPrimary).frame(height: 1.5)
 ```
 
 </Fragment>
@@ -119,49 +105,19 @@ Divider()
 </Fragment>
 <Fragment slot="kotlin">
 
-Compose ships Material 3's `HorizontalDivider` / `VerticalDivider`; Nockerl supplies the
-**color token** (`colors.divider` / `altHairline`) and, for the signature line + labeled
-variants, a thin `Box` / `Row`. There is no single wrapper component yet.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. Use <code>Modifier.padding(horizontal = …)</code> for an inset rule.' },
-    { name: 'thickness', type: 'Dp', default: 'DividerDefaults.Thickness (1.dp)', description: 'Hairline weight. The signature cyan boundary line uses <strong>1.5.dp</strong>.' },
-    { name: 'color', type: 'Color', default: 'DividerDefaults.color', description: 'Pass a Nockerl token: <code>colors.divider</code>, <code>colors.altHairline</code>, or <code>colors.accentPrimary</code> for the signature line.' },
-  ]}
-/>
+There is no divider of ours on Kotlin. Material's `HorizontalDivider` and `VerticalDivider` take a
+`modifier`, a `thickness` and a `color`. The colors come from `LocalNockerlColors`.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI has no parameterized divider component; Nockerl draws a `Rectangle` filled with a
-theme token and sized to the hairline. The native `Divider()` is used only inside menus and
-`Form`-style lists where the system separator is expected.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'Rectangle().fill(NockerlTheme.hairline)', type: 'View', description: 'Standard hairline (white @ 8% on dark). Size with <code>.frame(height: 1)</code> or <code>.frame(width: 1)</code>.' },
-    { name: 'Rectangle().fill(NockerlTheme.divider)', type: 'View', description: 'Slightly stronger rule (white @ 12% on dark), used for vertical separators between inline items.' },
-    { name: 'Rectangle().fill(NockerlTheme.accent)', type: 'View', description: 'The cyan signature boundary line. Size with <code>.frame(height: 1.5)</code>.' },
-    { name: 'Divider()', type: 'View', description: 'System separator: menus (<code>MenuBarContent</code>) and onboarding lists only.' },
-  ]}
-/>
+There is no divider of ours on Swift. SwiftUI's own `Divider()` is right inside a menu or a system list,
+where the system decides the color.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The hairline tone and the signature cyan line agree; the wrapping does not:
-
-- **No shared component.** Web exposes one `Divider` (orientation + tone + label); Compose
-  uses Material's `HorizontalDivider`/`VerticalDivider` + a hand-rolled `Box` for the
-  signature line and labeled variants; Swift draws a `Rectangle`. The labeled/section and
-  accent variants should land as one wrapper per platform.
-- **Token naming.** The standard rule is `divider`; the *alt-plane* rule is `altHairline`
-  (Compose) / `hairline` (Swift). Both apps also reach for `outlineVariant` (Material) at
-  ~50% alpha in places. That should resolve to the `divider` token.
-- **Signature line weight is a literal.** Both apps hardcode the cyan boundary at
-  **1.5dp/1.5pt**; it should become a token (`divider.signature`) alongside the standard 1.
+<DocCallout tone="note" title="Where the platforms differ">
+Only web ships a divider, `NockerlDivider`, with a direction, a tone and a label. On Kotlin and Swift
+the line is so little code that you draw it yourself, as shown above.
 </DocCallout>

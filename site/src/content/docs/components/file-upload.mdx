@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 export function AttachPanel() {
   return (
@@ -44,24 +43,17 @@ export function AttachPanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android Jetpack Compose (canonical). The shipped app attaches IMAGES only via
-// the system photo picker; there is no dropzone / size / per-file progress yet.
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+// There is no drop zone on Kotlin: a phone has a picker instead. This one is Android's own.
+import com.dizyx.nockerl.design.components.NockerlIconButton
 
 val picker = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 8),
-) { uris -> viewModel.attach(uris) }
+) { uris -> attach(uris) }
 
 NockerlIconButton(
     icon = Icons.Filled.AttachFile,
-    contentDescription = "Attach",
-    onClick = {
-        picker.launch(
-            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-        )
-    },
+    contentDescription = "Attach pictures",
+    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
 )
 ```
 

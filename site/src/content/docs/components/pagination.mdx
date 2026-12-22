@@ -24,11 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// NockerlPagination owns ONLY the control row (prev + windowed cells + next). The rows-per-page
-// selector and the "showing X to Y of Z" summary stay with the consumer. They speak the
-// limit/offset/total vocabulary the apps' list endpoints already return.
+// This is only the row of pages. The page size and the "1 to 20 of 95" text are yours.
 import { NockerlPagination } from '@dizyx/nockerl-react';
 
 export function TaskListFooter({ total }: { total: number }) {
@@ -51,28 +47,21 @@ export function TaskListFooter({ total }: { total: number }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The native lists DON'T use numbered
-// pages: NockerlApiTasks.fetchTasks pages with limit/offset and returns a total
-// (TaskListResponse), and the UI appends pages as you scroll. This is the real
-// "load more" idiom. Numbered pagination is a web/dashboard pattern (see drift).
-suspend fun NockerlApiClient.fetchTasks(
-    workspaceSlug: String? = null,
-    projectSlug: String? = null,
-    status: String? = null,
-    limit: Int = 500,   // page size (server cap)
-    offset: Int = 0,    // (page - 1) * limit
-    sortBy: String = "updatedAt",
-    sortOrder: String = "desc",
-): ApiResult<TaskListResponse>            // -> data: List<…>, total: Int
+// There are no page numbers on Kotlin. A list on a phone loads more as you go.
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
 
-// Append-on-demand ("load more") in the list ViewModel:
-fun loadMore() {
-    val next = uiState.value.items.size            // current offset
-    if (next >= uiState.value.total) return        // reached the end
-    viewModelScope.launch {
-        val res = taskRepository.fetchTasks(offset = next, limit = PAGE)
-        if (res is ApiResult.Success) _uiState.update {
-            it.copy(items = it.items + res.data, total = res.total)
+LazyColumn {
+    items(tasks) { task -> Text(task.title, Modifier.padding(16.dp)) }
+
+    if (tasks.size < total) {
+        item {
+            NockerlButton(
+                text = "Load more",
+                onClick = ::loadMore,
+                variant = NockerlButtonVariant.TERTIARY,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            )
         }
     }
 }
@@ -113,21 +102,8 @@ struct HistorySection: View {
 </Fragment>
 <Fragment slot="kotlin">
 
-Compose ships **offset paging + load-more**, not a numbered control. These are the
-real `fetchTasks` paging parameters; a numbered bar would be new work (see drift).
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'limit', type: 'Int', default: '500', description: 'Page size. The number of rows fetched per request (server cap is 500).' },
-    { name: 'offset', type: 'Int', default: '0', description: 'Rows to skip: <code>(page - 1) * limit</code> for an equivalent page cursor.' },
-    { name: 'status', type: 'String?', default: 'null', description: 'Server-side filter (single or comma-separated) so paging never drops active rows behind the cap.' },
-    { name: 'sortBy', type: 'String', default: '"updatedAt"', description: 'Sort key applied before paging, so page boundaries are stable.' },
-    { name: 'sortOrder', type: 'String', default: '"desc"', description: 'Sort direction (<code>asc</code> / <code>desc</code>).' },
-    { name: 'TaskListResponse.data', type: 'List&lt;…&gt;', description: 'The page of rows. Appended to the list on "load more".' },
-    { name: 'TaskListResponse.total', type: 'Int', description: 'Total matching rows. Compared against the loaded count to know when the end is reached.' },
-  ]}
-/>
+There is no pagination on Kotlin, and page numbers do not suit a phone. Load the next part when somebody
+reaches the end, or asks for it.
 
 </Fragment>
 <Fragment slot="swift">
@@ -147,16 +123,7 @@ lazily on scroll. These are the knobs that exist, listed honestly (see drift).
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Numbered pagination is a **web/dashboard pattern**. Neither shipped app has it,
-so the numbered control is designed originally here from the laws + the button
-vocabulary (current page = the button-primary cyan selected fill).
-
-- **Android:** offset paging (`limit` / `offset` + `total`) with **load-more /
-  append-on-scroll**: no page numbers, no prev/next, no "of N" jump.
-- **Swift (Voice):** an in-memory `@Query` in a `LazyVStack`. **Lazy scroll
-  only**, no `limit`/`offset`, no total cursor.
-- The web `total` / `pageSize` map cleanly onto the apps' `total` / `limit`; only
-  the **numbered + page-size UI** is web-specific. A shared "load more" control is
-  the closest cross-platform primitive.
+<DocCallout tone="note" title="Where the platforms differ">
+Page numbers are for a table on a large screen, so only web ships `NockerlPagination`. On Kotlin and
+Swift, let the list load more as somebody scrolls.
 </DocCallout>

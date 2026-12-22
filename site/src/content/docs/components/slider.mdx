@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlSlider, NockerlRangeSlider } from '@dizyx/nockerl-react';
 
 export function SamplingControls() {
@@ -52,23 +50,22 @@ export function SamplingControls() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). androidx.compose.material3.Slider.
-// Shipped in chat/ui/SamplingAdvancedSettings.kt for the per-session sampling knobs.
-// `steps` is the count of stops BETWEEN the endpoints: ((max - min) / step) - 1.
+// There is no NockerlSlider on Kotlin. Material's slider takes its cyan from NockerlTheme.
 Slider(
-    value = temperature,                          // 1.0, the universal Qwen default
-    onValueChange = { next -> temperature = snapToStep(next, spec) },
-    valueRange = 0.1f..2.0f,                       // Temperature (Sampling.kt)
-    steps = computeSliderSteps(spec),             // ((2.0 - 0.1) / 0.05) - 1 = 37
-    enabled = enabled,
+    value = temperature,
+    onValueChange = { temperature = it },
+    valueRange = 0.1f..2.0f,
+    steps = 37,                       // the stops between the two ends: (2.0 - 0.1) / 0.05 - 1
 )
 
-// Two-thumb range (Material RangeSlider), designed here; not yet shipped in-app.
+// Two thumbs, for a range.
 RangeSlider(
     value = low..high,
-    onValueChange = { range -> low = range.start; high = range.endInclusive },
+    onValueChange = {
+        low = it.start
+        high = it.endInclusive
+    },
     valueRange = 0f..100f,
-    steps = 19,                                    // ((100 - 0) / 5) - 1
 )
 ```
 
@@ -76,32 +73,19 @@ RangeSlider(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI, from the NockerlDesign SwiftPM package. `NockerlSlider` WRAPS the
-// native `Slider` (macOS pointer feel, keyboard/VoiceOver come from the system) and
-// brands it: cyan `accentPrimary` tint + a persistent, REQUIRED Nockerl-typography
-// label (never placeholder-as-label, law §14). The label is the first argument.
 import NockerlDesign
 
-// Continuous by default; pass `step:` for a stepped slider. Real Local Engine sampling
-// range (Sampling.kt): Temperature 0.1 to 2.0 step 0.05.
 NockerlSlider("Temperature", value: $temperature, in: 0.1...2.0, step: 0.05)
 
-// Stepped slider with optional end captions (plain strings, not view builders).
+// With a caption at each end.
 NockerlSlider(
     "Render quality",
     value: $quality,
     in: 0...6,
     step: 1,
-    minimumLabel: "0",
-    maximumLabel: "6"
+    minimumLabel: "Fast",
+    maximumLabel: "Best"
 )
-
-// Disable via the standard SwiftUI path.
-NockerlSlider("Top-P (nucleus)", value: $topP, in: 0...1, step: 0.01)
-    .disabled(!enabled)
-
-// Two-thumb range: SwiftUI has no native range Slider, so this page carries it as a
-// documented follow-up rather than an API (compose two bound thumbs over one track).
 ```
 
 </Fragment>
@@ -135,33 +119,27 @@ NockerlSlider("Top-P (nucleus)", value: $topP, in: 0...1, step: 0.01)
 </Fragment>
 <Fragment slot="swift">
 
-`NockerlSlider` wraps the native `Slider` over a `Binding<Double>` and snaps to
-`step`. The `label` is required (persistent above the track + the a11y name). State
-(`isEnabled`, focus) comes from the environment via `.disabled(_:)`, not a parameter.
-
 <PropsTable
+  of="NockerlSlider"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'First positional arg: the persistent label above the track and the a11y name. Empty is a runtime assert (placeholder-as-label banned, law §14).' },
-    { name: 'value', type: 'Binding<Double>', required: true, description: 'Two-way binding to the value.' },
-    { name: 'in', type: 'ClosedRange<Double>', default: '0...1', description: 'Bounds, e.g. <code>0.1...2.0</code> for Temperature.' },
-    { name: 'step', type: 'Double?', default: 'nil', description: 'Snap granularity. <code>nil</code> = continuous.' },
-    { name: 'minimumLabel', type: 'String?', default: 'nil', description: 'Optional caption at the track start (e.g. <code>"0.1"</code>).' },
-    { name: 'maximumLabel', type: 'String?', default: 'nil', description: 'Optional caption at the track end (e.g. <code>"2.0"</code>).' },
-    { name: '.disabled(_:)', type: 'ViewModifier', description: 'Inert + dimmed; the standard SwiftUI disable path.' },
+    { name: 'label', type: 'String', required: true, description: 'The visible label above the track, and the accessible name. Passed without a label.' },
+    { name: 'value', type: 'Binding<Double>', required: true, description: 'The value.' },
+    { name: 'bounds', type: 'ClosedRange<Double>', default: '0...1', description: 'The range, written as <code>in:</code>.' },
+    { name: 'step', type: 'Double?', default: 'nil', description: 'The size of one step. <code>nil</code> means it moves freely.' },
+    { name: 'minimumLabel', type: 'String?', default: 'nil', description: 'A caption at the start of the track.' },
+    { name: 'maximumLabel', type: 'String?', default: 'nil', description: 'A caption at the end of the track.' },
   ]}
 />
+
+Use SwiftUI's own `.disabled(_:)` to turn the slider off.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The single-thumb slider has a settled shape on every platform: the Swift tab documents
-the `NockerlSlider` wrapper from NockerlDesign, and the Kotlin tab the Material `Slider`
-used for the sampling knobs. The two-thumb range is where the platforms still diverge.
-
-- **Range slider:** the two-thumb range is the least settled surface on this page. The Kotlin tab composes Material's `RangeSlider` for the shape rather than mirroring a screen, and the Swift tab carries it as a follow-up (SwiftUI has no native range `Slider`). The value bubble and explicit tick marks are also designed originally here.
-- **Swift look:** `NockerlSlider` wraps the native `Slider` and tints it cyan (`accentPrimary`) with a persistent Nockerl label; the recessed-well / lifted catch-light disc treatment is still the target the platforms should converge on.
-- **Temperature range:** the real `SAMPLING_KNOB_SPECS` (`Sampling.kt`) uses **0.1 to 2.0 step 0.05**, not the rounder "0 to 2 step 0.1"; the demo + code use the **shipped** values.
-- **Look:** Android uses Material's default thumb/track; the recessed well + lifted catch-light disc is the Nockerl treatment the platforms should converge on.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlSlider`, with a recessed track, ticks and a unit.
+- **Swift:** ships `NockerlSlider`, which is the system's own slider with our label and cyan.
+- **Kotlin:** has none of its own. Material's slider takes its colors from the theme.
+- **Two thumbs:** Material's `RangeSlider` on Kotlin. SwiftUI has no such control.
 </DocCallout>

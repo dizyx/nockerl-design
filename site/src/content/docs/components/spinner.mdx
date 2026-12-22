@@ -24,10 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// The spinner is the INDETERMINATE CIRCULAR loader: no value, no %, no track
-// number. For a determinate ring use the NockerlGauge (shape="ring").
+// For waiting without a known length. When you know it, use NockerlGauge with shape="ring".
 import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
 
 // Sizes. Stroke scales with the diameter. role="status" + aria-label baked in.
@@ -86,27 +83,17 @@ CircularProgressIndicator(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (Nockerl Voice). The indeterminate circular loader is a plain
-// ProgressView() tinted to the brand accent, shipped in the RecordingHUD beside
-// a "Transcribing…" label. (A DETERMINATE ring is ProgressView(value:) with
-// .progressViewStyle(.circular), which lives on the progress-bar page.)
-import SwiftUI
+// There is no spinner of ours on Swift. Use the system's, in our cyan.
+import NockerlDesign
 
-// Beside a label (the shipped form).
-HStack(spacing: 10) {
+@Environment(\.colorScheme) private var colorScheme
+
+HStack(spacing: NockerlSpace.space2) {
     ProgressView()
         .controlSize(.small)
-        .tint(NockerlTheme.accent)
-    Text("Transcribing…")
-        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
-        .foregroundStyle(NockerlTheme.onSurface)
+        .tint(NockerlPalette.resolve(colorScheme).accentPrimary)
+    Text("Transcribing…").nockerlType(.bodySmall)
 }
-
-// Centered in a region.
-ProgressView()
-    .controlSize(.large)
-    .tint(NockerlTheme.accent)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
 ```
 
 </Fragment>
@@ -143,37 +130,16 @@ not a bespoke composable: size + stroke are passed at each call site.
 </Fragment>
 <Fragment slot="swift">
 
-The Swift idiom here is a plain `ProgressView()` (no value) tinted to the accent, which
-is the indeterminate circular loader. State is implicit (it always animates); there are
-no explicit parameters beyond the view modifiers below.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'ProgressView()', type: 'View', description: 'The indeterminate spinner: no <code>value</code>. (Pass a <code>value</code> + <code>.progressViewStyle(.circular)</code> only for the determinate ring, which is the progress bar.)' },
-    { name: '.controlSize', type: 'ControlSize', default: '.regular', description: 'Diameter step: <code>.small</code> (beside a label, as in the RecordingHUD), <code>.regular</code>, or <code>.large</code> when centered.' },
-    { name: '.tint', type: 'Color', default: 'NockerlTheme.accent', description: 'The arc color, the brand cyan accent.' },
-  ]}
-/>
+There is no spinner of ours on Swift. `ProgressView()` without a value is the system's, and
+`.controlSize(_:)` makes it larger or smaller.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The **spinner** is the indeterminate *circular* loader for unknown-length work,
-distinct from its neighbours: the [progress bar](/components/progress-bar/) owns
-determinate / indeterminate **linear** progress *and* the **determinate ring** (it
-intentionally left circular-indeterminate to the spinner); the
-[context gauge](/components/context-gauge/) is the threshold-banded budget meter;
-and the [skeleton](/components/skeleton/) is a content-shaped placeholder. The
-spinner has **no value, no %, and no track number**.
+<DocCallout tone="note" title="Where the platforms differ">
+A spinner is for waiting without a known length. When you know it, use a
+[progress bar](/components/progress-bar/).
 
-- **Android (canonical):** the spinner documented here is Material's
-  `CircularProgressIndicator` rather than a bespoke composable; size + stroke are set
-  per call site (12.dp/1.5.dp inline, 20 to 24.dp/2.dp in buttons, larger when centered).
-- **Swift:** the small, label-paired `ProgressView()` is the form the Swift tab
-  mirrors; the centered/overlay and in-button variants are designed here from the laws
-  plus the Android treatment.
-- **Track:** the apps ship a **trackless** arc (transparent track); the web `track`
-  prop is an opt-in recessed ring, off by default to match.
+Only web ships one, `NockerlSpinner`. On Kotlin use Material's `CircularProgressIndicator`, which takes
+its cyan from `NockerlTheme`. On Swift use the system's.
 </DocCallout>

@@ -1,23 +1,17 @@
 # tokens/
 
-Layered design tokens. Authored once, composed per platform by the build.
+The design tokens, written once and built for every platform.
 
 ```
-core/        # global primitives + brand: shared by ALL platforms (cyan ramp, neutrals, type, base scales)
-semantic/    # intent tokens referencing core; carries light/dark; shared elevation + radius/motion intent
-platform/
-  web/       # web-only deltas (rem/px, Tailwind/shadcn mapping, glass)
-  android/   # Compose deltas (dp, Material 3 mapping, chamfer shapes)
-  mac/       # SwiftUI/AppKit deltas (later, Voice)
+core/        the raw values: the color ramps, dimensions, type and motion
+semantic/    what those values are for, in light and dark, with shared sizes such as radius and elevation
+platform/    what one platform does differently, in web/, android/ or swift/
 ```
 
-**Build composition (Style Dictionary, via Bun):** `core → semantic → platform/<target>`.
-A later layer overrides only what it names; everything else falls through. So brand
-color, logos, and type are identical everywhere, while e.g. the web-4px vs Android-18dp
-radius is an explicit, reviewable platform delta (not drift).
+`bun run build` stacks the layers in that order and writes CSS, Kotlin and Swift. A later layer replaces
+only the tokens it names, and everything else falls through. So colors, type and corner sizes are the
+same everywhere, unless a file under `platform/` says otherwise. Today one does: the size of the cut
+corner, which only Compose has.
 
-Full explanation + the "what is global vs platform-specific" rules: **`../docs/token-hierarchy.md`**.
-
-> The flat placeholder files currently here (`color.json`, `radius.json`, …) migrate
-> into `core/` + `semantic/` during the token-extraction task. The folder structure
-> above is the ratified target.
+To change a value everywhere, edit `core/` or `semantic/`. To change it on one platform, add a file for it
+under `platform/`.

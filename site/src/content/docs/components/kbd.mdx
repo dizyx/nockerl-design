@@ -65,19 +65,13 @@ Press <NockerlKbd>Tab</NockerlKbd> to move focus.
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. There is NO Nockerl keycap component on Compose yet (see the
-// drift note): shortcut hints today are plain monospace Text, not a dimensional key. This is
-// the closest existing idiom, pending a real NockerlKbd wrapper.
-import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontFamily
-import com.nockerl.app.core.theme.LocalNockerlColors
-
-val colors = LocalNockerlColors.current
+// There is no keycap on Kotlin. A shortcut is muted text in a monospaced font.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Text(
-    "⌘K",
+    text = "⌘K",
     fontFamily = FontFamily.Monospace,
-    color = colors.onCardMuted,   // muted mono legend, no raised keycap surface yet
+    color = LocalNockerlColors.current.onCardMuted,
 )
 ```
 
@@ -85,14 +79,16 @@ Text(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. Voice has NO keycap view (see the drift note); shortcuts are declared with
-// the native .keyboardShortcut modifier (which draws no visible key), and any inline hint is a
-// monospaced Text. This is the closest existing idiom, pending a real NockerlKbd.
-Text("⌘K")
-    .font(.system(.footnote, design: .monospaced))
-    .foregroundStyle(NockerlTheme.onCardMuted)
+// There is no keycap on Swift. A shortcut is muted text in a monospaced font.
+import NockerlDesign
 
-// The actual shortcut is bound (invisibly) on the control:
+@Environment(\.colorScheme) private var colorScheme
+
+Text("⌘K")
+    .font(.nockerlMono(size: NockerlFontSize.size12))
+    .foregroundStyle(NockerlPalette.resolve(colorScheme).onCardMuted)
+
+// The shortcut itself belongs on the button. It draws nothing.
 Button("Search commands") { openPalette() }
     .keyboardShortcut("k", modifiers: .command)
 ```
@@ -110,26 +106,16 @@ Button("Search commands") { openPalette() }
 </Fragment>
 <Fragment slot="kotlin">
 
-No Compose component. Shortcut hints are plain `Text(fontFamily = FontFamily.Monospace)` today.
-A real `NockerlKbd` keycap (the raised surface + catch-light + depress) still needs designing.
+There is no keycap on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-No SwiftUI component. Shortcuts are bound with the native `.keyboardShortcut` modifier and any
-inline hint is a monospaced `Text`. A real `NockerlKbd` keycap still needs designing.
+There is no keycap on Swift yet. `.keyboardShortcut` makes the shortcut work, and draws nothing.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Kbd is **web-only today**, an honest coverage gap:
-
-- **No native keycap.** Only web ships a dimensional `Kbd`. Compose renders shortcut hints as
-  plain monospace `Text`; Voice declares shortcuts with the invisible `.keyboardShortcut` modifier
-  and shows at most a monospaced `Text`. A native `NockerlKbd` (the raised surface + top
-  catch-light + neutral bottom weight + `:active` depress) needs designing for both.
-- **Where it is used on web.** The command palette (trigger chord + per-row hints + the footer /
-  esc caps), and the Menu / Tooltip / Popover shortcut legends all now compose this one primitive
-  instead of hand-rolled flat mono chips, so a keycap-look change is one edit, not many.
+<DocCallout tone="note" title="Where the platforms differ">
+Only web ships a keycap, `NockerlKbd`. On Kotlin and Swift a shortcut is plain monospaced text.
 </DocCallout>

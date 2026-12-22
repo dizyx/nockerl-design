@@ -24,8 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. This is the spec plus the live demo above.
-// It is not yet exported from @dizyx/nockerl-react.
+// `Sidebar` is a spec with a live demo. The package exports its parts: `NockerlNavSurface`, the
+// panel, and `NockerlNavItem`, one row.
 
 export function Shell() {
   const [section, setSection] = useState('chat');
@@ -58,92 +58,54 @@ export function Shell() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). There is NO side rail on Android: the persistent nav
-// lives as TOP CHROME inside com.nockerl.app.core.ui.MainScaffold (project + session
-// rows that collapse under the title bar), not a vertical sidebar. The honest
-// equivalent of the sidebar's section + selected-row vocabulary is that chrome:
-import com.nockerl.app.core.ui.ProjectRow
-import com.nockerl.app.core.ui.TopChromeBoundary
-import com.nockerl.app.chat.ui.SessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlLockup
+import com.dizyx.nockerl.design.components.NockerlNavSurface
+import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
 
-// Inside MainScaffold's stacked top chrome:
-ProjectRow(
-    projectName = state.projectName,
-    isWorkspaceScoped = state.isWorkspaceScoped,
-    onOpenPicker = viewModel::openProjectPicker,   // the "sections" entry point
-    onOpenFiles = viewModel::openFiles,
-    onOpenTasks = viewModel::openTasks,
-)
-SessionChipsBar(/* horizontally-scrollable destinations; selected = cyan chip */)
-TopChromeBoundary(                                 // 1.5dp cyan line + grab handle
-    collapsed = headerCollapsed,
-    onCollapsedChange = { headerCollapsed = it },  // collapse, but UP, not to a rail
-)
-// A vertical NavigationRail / PermanentNavigationDrawer is not used today; see drift.
+// The panel ships. The rows in it do not yet, so these are Material's.
+NockerlNavSurface {
+    NockerlLockup(modifier = Modifier.padding(16.dp))
+    destinations.forEach { destination ->
+        NavigationDrawerItem(
+            label = { Text(destination.label) },
+            selected = destination == current,
+            onClick = { current = destination },
+        )
+    }
+}
+
+// The same panel as a drawer, over a dimmed app.
+if (drawerOpen) {
+    NockerlNavSurface(mode = NockerlNavSurfaceMode.OVERLAY, onScrimClick = { drawerOpen = false }) {
+        NockerlLockup(modifier = Modifier.padding(16.dp))
+    }
+}
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI. The ROW ships as `NockerlNavRow`, built to the NockerlNavItem canon.
-// The sidebar SHELL stays app-side (a translucent panel reading the app's router) until
-// a Swift nav-surface ships. Voice's hand-rolled SidebarRow has been retired.
-//
-// Scope: this sidebar belongs to one window, not to the app. Voice is menu-bar-first, so
-// closing the window leaves a native status-item menu as the always-on navigation. That
-// menu is a macOS affordance the framework deliberately does not model.
 import NockerlDesign
 
-// Width is a token, never a literal. `containerXs` resolves to 216pt.
-private let sidebarWidth: CGFloat = NockerlSize.containerXs
+// The row ships. The panel around it does not yet, so this is a plain stack.
+VStack(alignment: .leading, spacing: NockerlSpace.space05) {
+    NockerlLockup(product: "Voice")
+        .padding(NockerlSpace.space4)
 
-// The palette resolves per color scheme rather than reading a global.
-private var palette: NockerlPalette { NockerlPalette.resolve(effectiveScheme) }
-
-private var sidebar: some View {
-    VStack(alignment: .leading, spacing: 3) {
-        // The brand slot is the packaged lockup at its default mark height, never the
-        // mark plus a separate text run.
-        HStack(spacing: 0) {
-            NockerlLockup(product: "Voice")
-            Spacer(minLength: 0)
+    ForEach(destinations) { destination in
+        NockerlNavRow(destination.title, selected: destination == current) {
+            current = destination
+        } icon: {
+            Image(systemName: destination.symbol)
         }
-        .padding(.horizontal, 16)
-        // macOS only: the window hides its title bar, so the brand clears the traffic
-        // lights that float over the top-left corner. The web inherits none of this.
-        .padding(.top, 50)
-        .padding(.bottom, 16)
-
-        ForEach(AppSection.navItems) { section in
-            NockerlNavRow(section.title, selected: router.section == section) {
-                router.section = section
-            } icon: {
-                Image(systemName: section.icon)
-            }
-            .padding(.horizontal, NockerlSpace.space2)  // padding rides the row, not the stack
-        }
-        Spacer(minLength: 0)
-        // Settings is a peer destination held out of the main list and pinned, not a
-        // separate footer vocabulary: same row component, same selected treatment.
-        NockerlNavRow(AppSection.settings.title, selected: router.section == .settings) {
-            router.section = .settings
-        } icon: { Image(systemName: AppSection.settings.icon) }
-            .padding(.horizontal, NockerlSpace.space2)
-            .padding(.bottom, 14)
     }
-    .frame(width: sidebarWidth, alignment: .leading)
-    .background(palette.canvas.opacity(0.3))            // translucent: the facet field reads through
-    .overlay(alignment: .trailing) { Rectangle().fill(palette.cardHairline).frame(width: 1) }
-}
-```
 
-**Why the panel is translucent.** One background owns the whole window, and the sidebar is
-a translucent plane floating on top of it rather than an opaque panel with its own fill.
-That is the transferable principle. Voice keeps the tint at `canvas` opacity `0.3` and
-deliberately declined the heavier `surface.translucency.sidebar` token, which would thicken
-the veil until the faceted field stopped reading through. The hidden title bar and the
-traffic-light clearance above are macOS-only staging for that same effect.
+    Spacer()
+}
+.padding(.horizontal, NockerlSpace.space2)
+.frame(width: NockerlSize.containerXs)
+```
 
 </Fragment>
 </DocTabs>
@@ -171,93 +133,47 @@ traffic-light clearance above are macOS-only staging for that same effect.
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no Android sidebar component. The persistent nav is **top chrome** composed
-inside `MainScaffold`; these are the real load-bearing parameters of that chrome (the
-honest equivalent of the sidebar's sections + selected-row + collapse).
-
 <PropsTable
+  of="NockerlNavSurface"
   nameLabel="Parameter"
   rows={[
-    { name: 'ProjectRow.projectName', type: 'String', required: true, description: 'The active project, the chrome counterpart of the sidebar brand / section header.' },
-    { name: 'ProjectRow.onOpenPicker', type: '() -> Unit', required: true, description: 'Opens the project picker sheet, the entry point to switch the nav scope.' },
-    { name: 'ProjectRow.onOpenFiles / onOpenTasks', type: '() -> Unit', required: true, description: 'Destination buttons (Files / Tasks) → their bottom sheets (the nav items).' },
-    { name: 'SessionChipsBar', type: '@Composable', description: 'Horizontally-scrollable session destinations; the selected chip reads cyan (the selected-row equivalent).' },
-    { name: 'TopChromeBoundary.collapsed', type: 'Boolean', required: true, description: 'Whether the project + session rows collapse UP under the title bar, not into a vertical rail.' },
-    { name: 'TopChromeBoundary.onCollapsedChange', type: '(Boolean) -> Unit', required: true, description: 'Drag / tap the 1.5dp cyan boundary handle to collapse / expand the chrome.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The panel is as tall as the space you give it.' },
+    { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>INLINE</code> stays beside the content. <code>OVERLAY</code> is a drawer over a dimmed app.' },
+    { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
+    { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
+    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the faceted background show through. <code>SOLID</code> does not.' },
+    { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app behind a drawer.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows, with anything above and below them.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The ROW ships as `NockerlNavRow`. The sidebar SHELL stays app-side (a translucent panel
-reading the app's router).
-
-**The state ladder.** `NockerlNavRow` carries **no wash on any state**, which is the
-ratified "state by outline, not fill" position:
-
-- **Rest:** `onChromeMuted` ink at **light** weight, no border.
-- **Hover** (unselected only): the ink raises to `onChrome` and a **neutral gray `divider`
-  hairline** border appears. Never cyan, because cyan is reserved for selection.
-- **Selected:** a thin `accentPrimary` border at **45%**, accent ink, and a **medium**
-  label weight. The leading icon stays, and there is no left rail and no stripe.
-
-Weight is a selection signal here, so the resting weight is light and only the selected row
-steps up. It steps up to medium and no further: the type ramp caps at 500, so `semibold` is
-out of bounds.
-
-Row metrics are the canon's: min-height 40, padding 12/8/8, radius `control`. Press feedback
-is a 0.985 scale, a transform rather than a fill change.
-
 <PropsTable
+  of="NockerlNavRow"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'The destination name, also the row&rsquo;s accessible name.' },
-    { name: 'selected', type: 'Bool', default: 'false', description: 'Active destination (law §6): a thin accent border at <code>@0.45</code> + accent ink + a <strong>medium</strong> label weight, and <strong>no wash</strong>. The icon <strong>stays</strong> (never a check swap). Never a left rail and never a stripe.' },
-    { name: 'action', type: '() -> Void', required: true, description: 'Whole-row tap: the row is ONE button with one accessible name.' },
-    { name: 'icon', type: '@ViewBuilder', description: 'Leading glyph slot (an SF Symbol <code>Image</code> or any view) in the canonical 20pt slot, tinted with the row&rsquo;s ink. Omit for a label-only row (no phantom slot).' },
-    { name: 'focus (macOS only)', type: 'behavior', description: 'Rows leave the focus chain (<code>focusable(false)</code> + <code>focusEffectDisabled</code>, macOS 14+). This is a macOS accommodation, not a cross-platform stance: Full Keyboard Access is off by default there, so a mouse-driven sidebar loses nothing. <strong>It must never be carried to the web</strong>, where it would put primary navigation out of reach of keyboard and assistive-technology users and fail law §14. The Swift sidebar also implements no arrow-key traversal; the keyboard route on macOS is the menu bar.' },
+    { name: 'label', type: 'String', required: true, description: 'The name of the destination. Passed without a label.' },
+    { name: 'selected', type: 'Bool', default: 'false', description: 'Whether this is the current destination.' },
+    { name: 'action', type: '() -> Void', required: true, description: 'Called when the row is clicked. The whole row is one button.' },
+    { name: 'icon', type: '() -> Icon', required: true, description: 'An icon before the name. Leave it out for a row of text only.' },
   ]}
 />
+
+A row never gets a colored fill. Under the pointer it brightens and gets a gray edge. Selected, it gets
+a thin cyan edge, cyan text and medium weight. On macOS the rows stay out of the Tab order, on purpose.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift">
-The **sidebar** is the persistent, in-layout nav column, the **`inline` role of the ONE
-nav-surface**: `NockerlNavSurface` (= `NockerlDrawer`) is a single edge-anchored surface with
-`mode: inline | overlay`. `inline` is this persistent rail; `overlay` is the
-[drawer](/components/drawer/) (a scrim panel that opens / closes). [App shell](/components/app-shell/)
-composes ONE nav-surface, not two. The sidebar never floats over content and never dims it. Its
-rail chrome (grouped sections, collapse-to-rail, footer) is the reference `inline` nav content,
-and the shell-level convergence lands with App shell.
+<DocCallout tone="note" title="Where the platforms differ">
+A sidebar stays in the layout and never covers the content. The [drawer](/components/drawer/) is the
+same panel sliding over it, and the [app shell](/components/app-shell/) puts everything together.
 
-Platforms are allowed to diverge while the migration runs. What follows is the honest state
-today, not a defect list.
-
-- **Selection reads by outline on every platform.** Accent border, accent ink, and the
-  leading icon, with **no wash**, no left rail, and no stripe (law §6). Both the Swift row
-  and the web row now carry it; the soft cyan wash the web once used is gone.
-- **Hover on an already-selected row differs on purpose.** Swift answers nothing: on macOS a
-  selected sidebar row is inert under the pointer, Voice ships that, and it is approved. The
-  web brightens the row's existing cyan edge to full strength instead, because a pointer-first
-  surface that answers nothing on hover reads as disabled. It reuses the channel selection
-  already owns rather than adding a wash, so law §6 still holds, and a border colour is
-  interpolatable, so law §7 does too. This is the platform behaviour honoured per law §9, not
-  drift: the learning transfers, the macOS habit does not.
-- **Android has no side rail.** Voice and web use a vertical sidebar; Android's persistent
-  nav is **top chrome** (project + session rows that collapse *up* under the title bar).
-  A `NavigationRail` / `PermanentNavigationDrawer` is not used today.
-- **Collapse:** web collapses to an **icon-only rail** (with tooltips). The Swift panel is
-  a fixed `containerXs` width with no rail, and Android collapses the chrome **upward**,
-  not sideways. Collapse is framework-original and has not shipped on Swift.
-- **Grouped sections, sub-items, counts, and the profile footer are framework-original.**
-  None has shipped on Swift, whose sidebar is a flat list of five destinations. They are
-  kept here as the reference web pattern, not reported as harvested from a shipping app.
-- **Scope differs.** The Swift sidebar belongs to one window, not to the app: Voice is
-  menu-bar-first, and a native status-item menu remains after the window closes. That menu
-  is a macOS affordance the framework does not model, and the web has no equivalent.
-- **Keyboard support does not transfer.** The Swift rows leave the focus chain and have no
-  arrow-key traversal, which is defensible on macOS and prohibited on the web. See the
-  Swift `focus` row above.
+- **The panel:** ships on web and Kotlin as `NockerlNavSurface`. Swift has none.
+- **A row:** ships on web as `NockerlNavItem` and on Swift as `NockerlNavRow`. Kotlin has none.
+- **Pointing at the selected row:** web brightens its cyan edge. Swift does nothing, as is usual on macOS.
+- **Keyboard:** on web every row can be reached with the keyboard. On macOS the rows cannot.
+- **Collapsing to icons, sections, counts and a footer:** only in the web spec.
 </DocCallout>

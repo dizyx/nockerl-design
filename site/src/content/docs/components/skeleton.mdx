@@ -24,8 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
 
 // Mimic the FOOTPRINT of what is loading, so nothing shifts when data lands.
 // A skeleton is NOT a spinner and NOT a progress bar; it has the content's shape.
@@ -54,58 +53,30 @@ function SessionList({ loading, sessions }: Props) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). This is the INTENDED core/ui skeleton, designed from the
-// laws rather than transcribed from a screen: it is meant to succeed the centered
-// CircularProgressIndicator that loading regions fall back to. The shimmer is a
-// Modifier that draws a travelling token highlight over a recessed placeholder.
-import com.nockerl.app.core.ui.skeleton
+// There is no skeleton on Kotlin. Draw boxes in the shape of what is coming.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
-@Composable
-fun SessionRowSkeleton(modifier: Modifier = Modifier) {
-    val colors = LocalNockerlColors.current
-    Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).skeleton())          // avatar
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.fillMaxWidth(0.7f).height(12.dp).clip(NockerlProgressTrackShape).skeleton())
-            Box(Modifier.fillMaxWidth(0.44f).height(12.dp).clip(NockerlProgressTrackShape).skeleton())  // shorter
-        }
-        Box(Modifier.width(32.dp).height(12.dp).clip(NockerlProgressTrackShape).skeleton())  // trailing
+val placeholder = LocalNockerlColors.current.cardSurface3
+
+Row(
+    modifier = Modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Loading session" },
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Box(Modifier.size(28.dp).background(placeholder, CircleShape))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth(0.7f).height(12.dp).background(placeholder, NockerlProgressTrackShape))
+        Box(Modifier.fillMaxWidth(0.4f).height(12.dp).background(placeholder, NockerlProgressTrackShape))
     }
 }
-
-// Modifier.skeleton() = recessed surface + the travelling shimmer; honors the
-// motion accessibility setting (freezes to a static placeholder).
-fun Modifier.skeleton(motion: SkeletonMotion = SkeletonMotion.Shimmer): Modifier
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. The idiom documented here leans on the system primitive rather than
-// a bespoke type: .redacted(reason: .placeholder) greeks real views into placeholder
-// bars at the EXACT footprint, which is the SwiftUI-honest skeleton. Drive it with
-// the load state.
-struct SessionRow: View {
-    let session: Session
-    var body: some View {
-        HStack(spacing: 12) {
-            Circle().fill(NockerlTheme.cardSurface3).frame(width: 28, height: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(session.title).font(.nockerl(size: NockerlFontSize.size14, weight: .medium))
-                Text(session.subtitle).font(.nockerl(size: NockerlFontSize.size12)).foregroundStyle(NockerlTheme.onSurfaceMuted)
-            }
-            Spacer()
-            Text(session.age).font(.nockerl(size: NockerlFontSize.size12)).foregroundStyle(NockerlTheme.onSurfaceMuted)
-        }
-    }
-}
-
-// Same row, greeked while loading: the layout is identical, so nothing jumps.
+// There is no skeleton on Swift. SwiftUI turns any view into its own placeholder, at its exact size.
 SessionRow(session: placeholder)
     .redacted(reason: .placeholder)
     .accessibilityLabel("Loading session")
@@ -136,52 +107,22 @@ The skeletons are presentational (<code>aria-hidden</code>). Wrap the loading re
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'Modifier.skeleton', type: 'Modifier', description: "The placeholder treatment: fills the modified box with a recessed surface (<code>cardSurface1</code> mixed toward the canvas) and draws the travelling shimmer over it. Apply after <code>.clip(shape)</code> so the silhouette matches." },
-    { name: 'motion', type: 'SkeletonMotion', default: 'Shimmer', description: "<code>Shimmer</code> (travelling highlight, animated via <code>rememberInfiniteTransition</code> on a translation) or <code>Pulse</code> (animated alpha). Resolves to a static placeholder when <code>Settings.Global.ANIMATOR_DURATION_SCALE</code> is 0." },
-    { name: 'shape', type: 'Shape', default: 'NockerlProgressTrackShape', description: "Clip applied to the box before <code>.skeleton()</code>, e.g. <code>CircleShape</code> for an avatar, <code>NockerlCardShape</code> for a thumb, the 2.dp track shape for text lines." },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: "Standard sizing/layout modifier on the composed row skeleton (e.g. <code>heightIn(min = 56.dp)</code> to clear the 48dp target)." },
-  ]}
-/>
+There is no skeleton on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-The Swift idiom documented here is the **system** redaction API rather than a bespoke
-type. Apply `.redacted(reason: .placeholder)` to the *real* view while data is loading;
-SwiftUI greeks it into placeholder bars at the same footprint.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.redacted(reason:)', type: 'ViewModifier', description: "Renders the view as placeholder content. Pass <code>.placeholder</code> for the skeleton treatment; the view keeps its exact size so the layout doesn't shift." },
-    { name: '.unredacted()', type: 'ViewModifier', description: "Opts a child view out of an ancestor's redaction (e.g. keep a leading icon visible while text is greeked)." },
-    { name: 'redactionReasons', type: 'EnvironmentValues', description: "Read in <code>@Environment(\\.redactionReasons)</code> to branch behaviour while redacted, e.g. skip a network image or supply placeholder text." },
-    { name: '.accessibilityLabel', type: 'ViewModifier', description: "Give the redacted region a single label (\"Loading…\") so VoiceOver announces the loading state rather than greeked content." },
-  ]}
-/>
+There is no skeleton on Swift, and you hardly need one. Put `.redacted(reason: .placeholder)` on the real
+view while it loads. `.unredacted()` keeps a part of it visible.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Skeleton is the **content-shaped** loader, distinct from its three feedback
-siblings: the **spinner** (an indeterminate circular loader with no footprint), the
-**progress-bar** (determinate/indeterminate progress against a known total), and the
-**empty-state** (a *resolved* zero-data result). Reach for a skeleton only when you
-know the shape of what's arriving and want the layout to stay put.
+<DocCallout tone="note" title="Where the platforms differ">
+Use a skeleton when you know the shape of what is coming. For waiting without a shape, use a
+[spinner](/components/spinner/). For a known length, use a [progress bar](/components/progress-bar/).
 
-- **Designed, not transcribed.** The system above is drawn **originally** from the
-  laws rather than lifted off a native screen, and the loading regions it is meant to
-  replace fall back to a circular indicator. Promoting it to a real `core/ui`
-  `Modifier.skeleton()` is the open work.
-- **The Swift primitive is system redaction.** `.redacted(reason: .placeholder)`
-  greeks the real view, so the footprint is automatically exact, but it does **not**
-  shimmer. Android/web add the travelling highlight; Swift's placeholder is static
-  unless a custom overlay is added. One shimmer expression needs to win.
-- **Block radius.** Web/Compose match each block's radius to the component it
-  replaces (avatar pill, thumb card, line track); Swift's redaction inherits the
-  view's own shape. Behaviour converges; the source differs.
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** draw it yourself, as shown above.
+- **Swift:** the system does it, without the moving highlight of the web spec.
 </DocCallout>

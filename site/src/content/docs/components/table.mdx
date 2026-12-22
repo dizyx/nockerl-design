@@ -88,49 +88,21 @@ export function SessionsTable({ rows, sort, selected, onSort, onSelect }: Sessio
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). This documents the hand-assembled grid idiom
-// rather than a NockerlDataTable component: tabular data is a Row of weighted COLUMNS
-// inside a LazyColumn, with mono numeric cells and HorizontalDivider hairlines (the
-// ClusterSheet idiom). Sorting is state the caller owns; the header row carries the
-// clickable sort affordance.
+// There is no table on Kotlin. It is rows with columns of a fixed share, and numbers on the right.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-@Composable
-fun SessionTable(rows: List<Session>, sort: SortState, onSort: (SortKey) -> Unit) {
-    val colors = LocalNockerlColors.current
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // Header row is the strong band; each sortable column is a clickable label + arrow.
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SortHeader("Session", SortKey.NAME, sort, onSort, Modifier.weight(1f))        // text-left
-            SortHeader("Tokens", SortKey.TOKENS, sort, onSort, Modifier.weight(0.5f), end = true) // numeric → right
-            SortHeader("Cost", SortKey.COST, sort, onSort, Modifier.weight(0.4f), end = true)
+LazyColumn {
+    itemsIndexed(sessions, key = { _, session -> session.id }) { index, session ->
+        Row(Modifier.fillMaxWidth().clickable { open(session) }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(session.name, Modifier.weight(1f), maxLines = 1)
+            Text(
+                text = session.tokens,
+                modifier = Modifier.weight(0.5f),
+                fontFamily = FontFamily.Monospace,   // digits of equal width line up
+                textAlign = TextAlign.End,
+            )
         }
-        HorizontalDivider(thickness = 1.dp, color = colors.divider)
-
-        // Body: one Row of weighted cells per record; numeric cells are Monospace + right-aligned.
-        LazyColumn {
-            itemsIndexed(rows, key = { _, r -> r.id }) { i, r ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { /* select */ }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(r.name, style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1, modifier = Modifier.weight(1f))                      // text-left
-                    Text(r.tokens.format(), style = MaterialTheme.typography.labelMedium,
-                        fontFamily = FontFamily.Monospace, textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.5f))                                  // numeric → right + mono
-                    Text("$${r.cost}", style = MaterialTheme.typography.labelMedium,
-                        fontFamily = FontFamily.Monospace, textAlign = TextAlign.End,
-                        modifier = Modifier.weight(0.4f))
-                }
-                if (i < rows.lastIndex) HorizontalDivider(thickness = 1.dp, color = colors.divider)
-            }
-        }
+        if (index < sessions.lastIndex) HorizontalDivider(color = LocalNockerlColors.current.divider)
     }
 }
 ```
@@ -151,7 +123,6 @@ struct SessionsTable: View {
         Table(sortedRows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("Session", value: \.name) { row in
                 Label(row.name, systemImage: "circle.fill")     // leading status dot + name
-                    .foregroundStyle(NockerlTheme.onSurface)
             }
             TableColumn("Status", value: \.status.rank) { row in StatusPill(row.status) }
             TableColumn("Tokens", value: \.tokens) { row in
@@ -195,22 +166,8 @@ and reports sort intent via `onSortChange`.
 </Fragment>
 <Fragment slot="kotlin">
 
-The Kotlin tab documents the **hand-assembled grid idiom** rather than the parameter list of a
-single `NockerlDataTable`: a header `Row`, weighted column cells, and `HorizontalDivider`
-hairlines (the `ClusterSheet` idiom). These are the building blocks you compose.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'Row + Modifier.weight(f)', type: '@Composable', description: 'A table row is a <code>Row</code> of cells; each cell\'s <code>Modifier.weight(f)</code> is its column width. The header is the same Row with strong-band background.' },
-    { name: 'textAlign', type: 'TextAlign', default: 'TextAlign.Start', description: '<code>TextAlign.End</code> right-aligns a numeric cell (and its header) inside its weighted column.' },
-    { name: 'fontFamily', type: 'FontFamily', default: 'default', description: '<code>FontFamily.Monospace</code> on numeric / id / metric cells so figures line up, following the in-app convention (LiveModelRow, NodeCard).' },
-    { name: 'sort (caller state)', type: 'SortState', description: 'Sorting is caller-owned state; the header cell is <code>clickable</code> and shows an arrow. The body is rendered from the pre-sorted list (<code>rows.sortedBy { … }</code>).' },
-    { name: 'clickable { }', type: 'Modifier', description: 'Row selection / activation: the whole row is one target; a selected row gets an accent border + accent ink + a trailing check, with no wash and never a left stripe (Law 6).' },
-    { name: 'HorizontalDivider', type: '@Composable', default: 'thickness = 1.dp', description: 'The hairline BETWEEN rows (<code>color = colors.divider</code>). Cyan (1.5dp) is reserved for the chrome boundary, never a row rule.' },
-    { name: 'LazyColumn', type: '@Composable', description: 'The scrolling body. A sticky header uses <code>stickyHeader { }</code> (intended; see drift).' },
-  ]}
-/>
+There is no table on Kotlin, and a phone rarely has room for one. Give each column a share with
+`Modifier.weight`, and set numbers in a monospaced font on the right.
 
 </Fragment>
 <Fragment slot="swift">

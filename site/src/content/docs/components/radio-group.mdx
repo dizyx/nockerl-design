@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlRadioGroup } from '@dizyx/nockerl-react';
 
 export function EngineChoice() {
@@ -52,35 +50,25 @@ export function EngineChoice() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). Material3 RadioButton, brand-themed.
-// The M3 radio-row idiom: the PARENT Row owns the click via Modifier.selectable
-// with Role.RadioButton, so the whole label is one a11y unit; the child
-// RadioButton takes onClick = null. (chat/ui/SessionEngineSupport.kt)
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
+// There is no NockerlRadio on Kotlin. Use Material's radio button in our accent color.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Column(Modifier.selectableGroup()) {
     engines.forEach { engine ->
-        val selected = engine == selectedEngine
         Row(
-            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .selectable(
-                    selected = selected,
-                    onClick = { onEngineChange(engine) },
+                    selected = engine == selected,
+                    onClick = { selected = engine },
                     role = Role.RadioButton,
                 ),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             RadioButton(
-                selected = selected,
-                onClick = null,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = LocalNockerlColors.current.accentPrimary,
-                ),
+                selected = engine == selected,
+                onClick = null,   // the row handles the tap, so row and button are one control
+                colors = RadioButtonDefaults.colors(selectedColor = LocalNockerlColors.current.accentPrimary),
             )
             Text(engine.label, style = MaterialTheme.typography.bodyMedium)
         }
@@ -92,25 +80,21 @@ Column(Modifier.selectableGroup()) {
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). Nockerl Voice consumes the published NockerlRadio for a
-// single choice inside a list row (see NockerlVoice/UI/StylesView.swift). The ring plus
-// centered dot is the same circle-and-dot the other platforms draw. Where the choice is
-// a short set of peers instead, Voice reaches for NockerlSegmented, and the platform
-// Picker(.inline / .segmented) is the system stand-in. See the drift note below.
+import NockerlDesign
+
+// One radio per option. The group is yours: write the choice in onSelect.
 NockerlRadio(
     selected: engine == .cloud,
     onSelect: { engine = .cloud },
     label: "Cloud",
     description: "Runs on the hosted engine"
 )
-
-// Native alternative for long lists, an inline Picker (chosen row = checkmark):
-Picker("Session engine", selection: $engine) {
-    ForEach(SessionEngine.allCases) { engine in
-        Text(engine.label).tag(engine)
-    }
-}
-.pickerStyle(.inline)
+NockerlRadio(
+    selected: engine == .local,
+    onSelect: { engine = .local },
+    label: "Local",
+    description: "Runs on this Mac"
+)
 ```
 
 </Fragment>
@@ -126,60 +110,34 @@ Picker("Session engine", selection: $engine) {
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'selected', type: 'Boolean', required: true, description: 'Whether <strong>this</strong> option is the chosen one. Drives the centered dot.' },
-    { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Pass <code>null</code> on the <code>RadioButton</code>. The parent <code>Modifier.selectable</code> owns the click so the whole row is one a11y unit.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the option is dimmed (alpha) and non-interactive.' },
-    { name: 'colors', type: 'RadioButtonColors', default: 'RadioButtonDefaults.colors()', description: 'Brand override: <code>selectedColor = accentPrimary</code>, matching Switch/Checkbox.' },
-    { name: 'Modifier.selectable', type: 'selected, onClick, role', description: 'On the parent row: <code>role = Role.RadioButton</code> + the group wrapped in <code>Modifier.selectableGroup()</code> for roving focus + single-choice semantics.' },
-    { name: 'interactionSource', type: 'MutableInteractionSource', default: 'remembered', description: 'Source for the ripple/press interactions (Android ripple, not hover).' },
-  ]}
-/>
+There is no `NockerlRadio` on Kotlin. Put `Modifier.selectableGroup()` on the column and
+`Modifier.selectable(…, role = Role.RadioButton)` on each row, and pass `null` as the button's
+`onClick`. The whole row is then one control, and a screen reader knows that the rows belong together.
 
 </Fragment>
 <Fragment slot="swift">
 
-The Swift tab documents the published `NockerlRadio`, which Nockerl Voice consumes for a
-single choice inside a list row. Each radio owns its own selected state, so a group is
-built by rendering one per option and writing the choice in `onSelect`.
-
 <PropsTable
+  of="NockerlRadio"
   nameLabel="Parameter"
   rows={[
-    { name: 'selected', type: 'Bool', required: true, description: 'Whether this option is the chosen one. Draws the ring with a centered dot; unselected is the bare ring.' },
-    { name: 'onSelect', type: '(() -> Void)?', default: 'nil', description: 'Fired when the row is chosen. Omit for a presentational radio inside an already-tappable row.' },
-    { name: 'label', type: 'String?', default: 'nil', description: 'Visible text beside the ring. Pass <code>nil</code> when the surrounding row already carries the name.' },
-    { name: 'description', type: 'String?', default: 'nil', description: 'Optional secondary line under the label, in the muted ink.' },
-    { name: 'enabled', type: 'Bool', default: 'true', description: 'Disabled dims the row but keeps it legible, and it stops firing <code>onSelect</code>.' },
+    { name: 'selected', type: 'Bool', required: true, description: 'Whether this option is the chosen one.' },
+    { name: 'onSelect', type: '(() -> Void)?', default: 'nil', description: 'Called when the option is chosen. Leave it out inside a row that is already clickable.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'Text beside the circle. Leave it out when the row already shows it.' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A smaller line under the label.' },
+    { name: 'enabled', type: 'Bool', default: 'true', description: '<code>false</code> dims the option and stops it from responding.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Radio group is the **mutually-exclusive single choice**, distinct from its
-selection-control siblings: a [checkbox](/components/checkbox/) is **multi-select**
-(box + tick, with a tri-state *mixed*), a [switch](/components/switch/) is an
-instant **on/off setting** (track + thumb), and a
-[segmented control](/components/segmented-control/) is single choice for a **small,
-flat set** of peers (no per-option description). Reach for a radio group when
-options need labels **and** descriptions, or for 4+ choices.
+<DocCallout tone="note" title="Where the platforms differ">
+Use a radio group when somebody picks exactly one option and the options need a description. For any
+number of options, use a [checkbox](/components/checkbox/). For two to five short ones, use a
+[segmented control](/components/segmented-control/).
 
-Real divergences between the shipped platforms:
-
-- **All three platforms draw the circle and dot.** Voice consumes the published
-  `NockerlRadio`, so macOS is no longer the odd one out; where the choice is a short set
-  of peers it reaches for `NockerlSegmented` instead, and a long list still falls back to
-  a `Menu` or `Picker` with a checkmark. The web demo's **radio cards** and the
-  **error/required** group are designed here first, so this page is their spec rather
-  than a report on either app.
-- **Selection treatment.** Compose/web: a circle with a centered cyan **dot**.
-  Swift: a cyan **outline** on the chosen segment. One single-choice expression
-  per platform: unified, but the marks differ by platform idiom.
-- **Roving focus.** Web uses roving `tabindex` (one tab stop, Arrow keys move +
-  select); Compose gets this free from `Modifier.selectableGroup()`; Swift’s
-  segmented buttons are individually focusable.
+- **Web:** `NockerlRadioGroup` is the whole group, with arrow keys, a card variant and `invalid`.
+- **Swift:** `NockerlRadio` is one option. You build the group.
+- **Kotlin:** has no radio of its own.
 </DocCallout>

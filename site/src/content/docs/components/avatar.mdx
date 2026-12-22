@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlAvatar, NockerlAvatarStack } from '@dizyx/nockerl-react';
 
 export function SessionHeader() {
@@ -47,40 +45,44 @@ export function SessionHeader() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. PUBLISHED: com.dizyx.nockerl.design.components.NockerlAvatar
-// (com.dizyx.nockerl.design on Maven Central). A clipped disc with a strict
-// fallback ladder: pass a painter, or fall back to initials(name) on the soft accent
-// wash. presence is an optional palette-dot color, notched into the host surface.
 import com.dizyx.nockerl.design.components.NockerlAvatar
 import com.dizyx.nockerl.design.components.NockerlAvatarSize
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 NockerlAvatar(
     name = "Ada Lovelace",
-    painter = painterResource(R.drawable.avatar_user),  // null → initials("AM")
+    painter = painterResource(R.drawable.avatar_ada),        // null falls back to the initials, "AL"
     size = NockerlAvatarSize.MD,
-    presence = LocalNockerlColors.current.dotActive,        // palette dot; fold state into a11y
-    presenceRing = LocalNockerlColors.current.cardSurface1, // match the host surface
-    contentDescription = "Ada Lovelace, active",                 // never color alone (law §13)
+    presence = LocalNockerlColors.current.dotActive,
+    presenceRing = LocalNockerlColors.current.cardSurface1,  // match the surface behind the avatar
+    contentDescription = "Ada Lovelace, active",             // say the state in words, not only in color
 )
 
-NockerlAvatar(name = "Alex Rivera", size = NockerlAvatarSize.MD)  // initials fallback ("AR")
-NockerlAvatar(name = "", size = NockerlAvatarSize.SM)             // blank → "?" placeholder
+NockerlAvatar(name = "Alex Rivera", size = NockerlAvatarSize.MD)  // initials, "AR"
+NockerlAvatar(name = "")                                          // no name, "?"
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical look). Nockerl Voice ships NO avatar component yet;
-// the disc + presence dot follow the app's own vocabulary (a clipped Circle, and
-// PulsingDot from UI/RecordingHUD.swift for the streaming state).
-NockerlAvatar(name: "Ada Lovelace", image: user.photo)   // image → initials → icon
-    .avatarSize(.md)
-    .presence(.active)
+import NockerlDesign
 
-NockerlAvatar(name: "Alex Rivera").avatarSize(.md)             // initials fallback
+@Environment(\.colorScheme) private var colorScheme
 
-NockerlAvatarStack(people: members, max: 4).avatarSize(.sm)    // overlap + "+N"
+let palette = NockerlPalette.resolve(colorScheme)
+
+NockerlAvatar(
+    name: "Ada Lovelace",
+    image: Image("avatar-ada"),                  // nil falls back to the initials, "AL"
+    size: .md,
+    presence: palette.dotActive,
+    presenceRing: palette.cardSurface1,          // match the surface behind the avatar
+    accessibilityName: "Ada Lovelace, active"    // say the state in words, not only in color
+)
+
+NockerlAvatar(name: "Alex Rivera", size: .md)    // initials, "AR"
+NockerlAvatar(name: "")                          // no name, "?"
 ```
 
 </Fragment>
@@ -99,54 +101,46 @@ NockerlAvatarStack(people: members, max: 4).avatarSize(.sm)    // overlap + "+N"
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlAvatar"
   nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', required: true, description: 'The person/session name. Drives the initials ("Ada Lovelace" → "AL") and the default accessible name. A blank name renders the <code>"?"</code> placeholder glyph.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier (placement, extra sizing).' },
-    { name: 'painter', type: 'Painter?', default: 'null', description: 'Optional avatar image, drawn cropped to the silhouette. <code>null</code> → initials(<code>name</code>) on the soft accent wash. Takes a <code>Painter</code> (e.g. <code>painterResource(…)</code> or a Coil painter), with no image-loader dependency.' },
-    { name: 'size', type: 'NockerlAvatarSize', default: 'SM', description: 'Diameter ramp <code>XS · SM · MD · LG · XL</code> (24 / 32 / 40 / 48 / 64 dp).' },
-    { name: 'shape', type: 'Shape', default: 'CircleShape', description: 'Silhouette. <code>CircleShape</code> (shipped); the rounded-square variant is a proposed alternative.' },
-    { name: 'presence', type: 'Color?', default: 'null', description: 'Optional presence-dot color (a <code>dot*</code> palette token), bottom-right, notched into the host surface. Decorative: fold the state into <code>contentDescription</code>, never color alone (law §13).' },
-    { name: 'presenceRing', type: 'Color', default: 'cardSurface1', description: 'The notch-ring color. Match the HOST surface the avatar sits on so the dot reads anchored, not floating.' },
-    { name: 'contentDescription', type: 'String?', default: 'null', description: 'Accessible name; defaults to <code>name</code>.' },
+    { name: 'name', type: 'String', required: true, description: 'The person or session name. It gives the initials ("Ada Lovelace" becomes "AL") and the default accessible name. A blank name shows a "?".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'painter', type: 'Painter?', default: 'null', description: 'The image, cropped to the shape. <code>null</code> shows the initials. It is a <code>Painter</code>, so the library does not depend on an image loader: pass <code>painterResource(…)</code> or a Coil painter.' },
+    { name: 'size', type: 'NockerlAvatarSize', default: 'SM', description: 'Diameter: <code>XS · SM · MD · LG · XL</code> (24, 32, 40, 48 and 64 dp).' },
+    { name: 'shape', type: 'Shape', default: 'CircleShape', description: 'The outline. Any Compose <code>Shape</code> works.' },
+    { name: 'presence', type: 'Color?', default: 'null', description: 'Color of the presence dot, bottom right, from the <code>dot*</code> palette tokens. <code>null</code> draws no dot. The dot is decoration, so put the state into <code>contentDescription</code> as well.' },
+    { name: 'presenceRing', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'Color of the ring around the dot. Match the surface the avatar sits on, so the dot reads as cut out of it.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'The accessible name. <code>null</code> uses <code>name</code>.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the avatar as a `View` plus chained modifiers; presence and size
-come from the view modifiers rather than a flat parameter list.
-
 <PropsTable
-  nameLabel="Style"
+  of="NockerlAvatar"
+  nameLabel="Parameter"
   rows={[
-    { name: 'NockerlAvatar(name:image:)', type: 'View', description: 'The disc. Resolves <code>image</code> → initials(<code>name</code>) → person icon, clipped to a Circle with a top catch-light + hairline ring.' },
-    { name: '.avatarSize(_:)', type: 'AvatarSize', description: 'Diameter ramp <code>.xs .sm .md .lg .xl</code> (24 / 32 / 40 / 48 / 64 pt).' },
-    { name: '.avatarShape(_:)', type: 'AvatarShape', description: '<code>.circle</code> (default) or <code>.rounded</code> (control radius).' },
-    { name: '.presence(_:)', type: 'Presence', description: 'Bottom-right status dot in a surface-colored notch; <code>.streaming</code> reuses <code>PulsingDot</code>. Status colors only.' },
-    { name: 'NockerlAvatarStack(people:max:)', type: 'View', description: 'Overlapping group; appends a <code>+N</code> overflow chip past <code>max</code>.' },
+    { name: 'name', type: 'String', required: true, description: 'The person or session name. It gives the initials ("Ada Lovelace" becomes "AL") and the default accessible name. A blank name shows a "?".' },
+    { name: 'image', type: 'Image?', default: 'nil', description: 'The image, cropped to a circle. <code>nil</code> shows the initials.' },
+    { name: 'size', type: 'NockerlAvatarSize', default: '.sm', description: 'Diameter: <code>.xs · .sm · .md · .lg · .xl</code> (24, 32, 40, 48 and 64 pt).' },
+    { name: 'presence', type: 'Color?', default: 'nil', description: 'Color of the presence dot, bottom right, from the <code>dot*</code> palette tokens. <code>nil</code> draws no dot. The dot is decoration, so put the state into <code>accessibilityName</code> as well.' },
+    { name: 'presenceRing', type: 'Color?', default: 'nil', description: 'Color of the ring around the dot. Match the surface the avatar sits on. <code>nil</code> uses <code>cardSurface1</code>.' },
+    { name: 'accessibilityName', type: 'String?', default: 'nil', description: 'The accessible name. <code>nil</code> uses <code>name</code>.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The look comes from the shipped Android avatar, and the rest was designed here:
-
-- **Component vs. inline:** Android now **ships** `NockerlAvatar`
-  (`com.dizyx.nockerl.design.components`), the published wrapper that folds the raw
-  `Image().clip(CircleShape)` pattern (`GlobalTopBar` + `AvatarSettingsSheet`) into one
-  disc with the ratified size ramp + `image → initials` ladder. Voice ships none; the
-  Swift API above is intended.
-- **Fallbacks:** the published Kotlin avatar covers **image → initials** (a blank name
-  renders the `"?"` placeholder). A dedicated **person-icon** fallback is not yet
-  shipped; it's still a proposed rung across all platforms.
-- **Presence & stacks:** the published Kotlin avatar takes an optional bottom-right
-  presence dot (a palette-dot color, notched into the host surface). The overlapping
-  `+N` **stack** is still designed-only: there is **no `NockerlAvatarStack`** on any
-  platform yet.
-- **Shape:** only `circle` is shipped (the published Kotlin default). `rounded` is
-  proposed.
+<DocCallout tone="note" title="Where the platforms differ">
+- **No name:** web falls back to a person icon. Kotlin and Swift show a "?".
+- **Default size:** `md` on web, `SM` on Kotlin and Swift.
+- **Shape:** web takes `circle` or `rounded`, Kotlin takes any `Shape`, and Swift is always a circle.
+- **Presence:** web takes a state such as `active` or `idle`. Kotlin and Swift take a palette
+  color, so the state only reaches a screen reader if you put it into the accessible name.
+- **Clicking:** the web avatar becomes a button when you pass `onClick`. On Kotlin and Swift, wrap it
+  in a button of your own.
+- **Stacks:** only web has `NockerlAvatarStack`.
 </DocCallout>

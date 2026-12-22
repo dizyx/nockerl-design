@@ -24,9 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; this is the
-// canonical API the published @dizyx/nockerl-react package is intended to expose. It unifies
-// the shipped idioms: a count/dot overlay (Compose BadgedBox) + a tonal status pill.)
 import { NockerlBadge } from '@dizyx/nockerl-react';
 
 export function InboxBell({ unread }: { unread: number }) {
@@ -48,40 +45,38 @@ export function InboxBell({ unread }: { unread: number }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package com.dizyx.nockerl.design.components (Maven Central).
-// A first-class NockerlBadge wrapper: count pill, bare dot (NockerlBadgeDot), and tonal label pill.
-// Anchor to a host with a plain Box overlay at the call site (the library ships the badge, not a BadgedBox).
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeDot
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBadgeVariant
+import com.dizyx.nockerl.design.components.NockerlLanguageBadge
 
+// On top of an icon. The badge does not position itself, so put both in a Box.
 Box(contentAlignment = Alignment.TopEnd) {
     Icon(Icons.Filled.Notifications, contentDescription = "Inbox")
     when {
-        // count pill: "99+" past 99, contrast-picked label. Defaults to the agent (orange) tone.
         unreadCount > 0 -> NockerlBadge(count = unreadCount, contentDescription = "$unreadCount unread")
-        // bare dot for unseen-but-uncounted activity (accessible name REQUIRED)
         hasUnseen -> NockerlBadgeDot(contentDescription = "Unseen activity")
     }
 }
 
-// inline tonal status pill, a label pill naming a state (SOFT = hue @ 15% wash + full-hue label)
-NockerlBadge(text = "Research", tone = NockerlBadgeTone.WARNING, variant = NockerlBadgeVariant.SOFT)
+// A label that names a state.
+NockerlBadge(text = "Research", tone = NockerlBadgeTone.WARNING)
+NockerlBadge(text = "CI", tone = NockerlBadgeTone.SUCCESS, variant = NockerlBadgeVariant.SOLID)
+
+// The language of a piece of code. It has no color, because a language is not a status.
+NockerlLanguageBadge("Kotlin")
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// SwiftUI: the published NockerlDesign SwiftPM package. A first-class NockerlBadge with the
-// full set: count pill, bare dot (the .dot factory), and tonal label pill (soft / solid).
-// Anchor to a host with .overlay(alignment: .topTrailing).
 import NockerlDesign
 
+// On top of an icon.
 Image(systemName: "bell")
     .overlay(alignment: .topTrailing) {
-        // count pill: "99+" past 99; bare dot at zero. Defaults to the agent (orange) tone.
         if unread > 0 {
             NockerlBadge(count: unread, label: "\(unread) unread")
         } else {
@@ -89,9 +84,12 @@ Image(systemName: "bell")
         }
     }
 
-// standalone tonal status pills (passive, named for assistive tech)
-NockerlBadge("Research", tone: .warning, variant: .soft)
+// A label that names a state.
+NockerlBadge("Research", tone: .warning)
 NockerlBadge("CI", tone: .success, variant: .solid)
+
+// The language of a piece of code. It has no color, because a language is not a status.
+NockerlBadge.language("Swift")
 ```
 
 </Fragment>
@@ -126,47 +124,83 @@ Voice.
 </Fragment>
 <Fragment slot="kotlin">
 
-The published `NockerlBadge` ships as a first-class wrapper with three forms; tones map onto
-semantic palette slots via `NockerlBadgeTone` (never a raw hue).
+A badge with a count:
 
 <PropsTable
+  of="NockerlBadge"
   nameLabel="Parameter"
   rows={[
-    { name: 'NockerlBadge(count, tone, contentDescription)', type: 'Int, NockerlBadgeTone, String?', required: true, description: 'The count pill: solid tone fill, contrast-picked label, capped <code>"99+"</code>. <code>tone</code> defaults to <code>AGENT</code>; <code>contentDescription</code> defaults to the count text.' },
-    { name: 'NockerlBadge(text, tone, variant)', type: 'String, NockerlBadgeTone, NockerlBadgeVariant', required: true, description: 'The tonal label pill. <code>variant</code>: <code>SOFT</code> (the default, a hue @ 0.15 wash + full-hue label) or <code>SOLID</code> (tone fill + contrast ink).' },
-    { name: 'NockerlBadgeDot(contentDescription, tone)', type: 'String, NockerlBadgeTone', required: true, description: 'The bare 8dp disc for unseen-but-uncounted activity. Accessible name is <strong>required, non-empty</strong>; <code>tone</code> defaults to <code>AGENT</code>.' },
-    { name: 'NockerlBadgeTone', type: 'enum', description: 'Semantic hue ladder: <code>ACCENT · SUCCESS · WARNING · DANGER · INFO · AGENT</code>.' },
+    { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'The color: <code>ACCENT · NEUTRAL · SUCCESS · WARNING · DANGER · INFO · AGENT</code>.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says, such as "3 unread". <code>null</code> reads the number.' },
+  ]}
+/>
+
+A badge with text:
+
+<PropsTable
+  of="NockerlBadge"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'The text. It is also the accessible name.' },
+    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'The color, from the same list.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'variant', type: 'NockerlBadgeVariant', default: 'SOFT', description: '<code>SOFT</code> for a light wash, <code>SOLID</code> for a full fill.' },
+    { name: 'mono', type: 'Boolean', default: 'false', description: '<code>true</code> sets the text in a monospaced font, for a version or a file type.' },
+  ]}
+/>
+
+A plain dot:
+
+<PropsTable
+  of="NockerlBadgeDot"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader says. A dot has no text, so it needs this.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'The color, from the same list.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The published `NockerlBadge` ships the full set on the same `NockerlBadgeTone` ladder as
-Compose: count pill, bare dot, and tonal label pill (soft / solid). It is a passive `View`;
-anchor it with `.overlay(alignment: .topTrailing)`.
+A badge with a count:
 
 <PropsTable
+  of="NockerlBadge"
   nameLabel="Parameter"
   rows={[
-    { name: 'NockerlBadge(count:tone:label:)', type: 'Int, NockerlBadgeTone, String?', required: true, description: 'The count pill: solid tone fill, contrast-picked label, capped <code>"99+"</code>. <code>tone</code> defaults to <code>.agent</code>; <code>label</code> defaults to the count text.' },
-    { name: 'NockerlBadge(_:tone:variant:)', type: 'String, NockerlBadgeTone, NockerlBadgeVariant', required: true, description: 'The tonal label pill. <code>variant</code>: <code>.soft</code> (the default, a hue @ 0.15 wash + full-hue label), <code>.solid</code> (tone fill + contrast ink), or <code>.outline</code> (a 1pt tone stroke on a transparent fill + full-hue label, the Button-outline grammar; the lightest form for dense rows. Swift-first: react/compose parity tracked).' },
-    { name: 'NockerlBadge.dot(tone:label:)', type: 'NockerlBadgeTone, String', required: true, description: 'The bare 8pt disc. Accessible <code>label</code> is <strong>required, non-empty</strong>; <code>tone</code> defaults to <code>.agent</code>.' },
-    { name: 'NockerlBadgeTone', type: 'enum', description: 'Semantic hue ladder: <code>.accent · .success · .warning · .danger · .info · .agent</code>.' },
+    { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: '.danger', description: 'The color: <code>.accent · .success · .warning · .danger · .info · .agent</code>, or your own with <code>.custom</code>.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'What VoiceOver reads, such as "3 unread". <code>nil</code> reads the number.' },
   ]}
 />
+
+A badge with text:
+
+<PropsTable
+  of="NockerlBadge"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'The text. It is also the accessible name. Passed without a label.' },
+    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'The color, from the same list.' },
+    { name: 'variant', type: 'NockerlBadgeVariant', default: '.soft', description: '<code>.soft</code> for a light wash, <code>.solid</code> for a full fill.' },
+    { name: 'mono', type: 'Bool', default: 'false', description: '<code>true</code> sets the text in a monospaced font, for a version or a file type.' },
+  ]}
+/>
+
+`NockerlBadge.dot(tone:label:)` is a plain dot. It has no text, so its label is required.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (one open item)">
-The published **Compose** (`com.dizyx.nockerl.design.components`) and **Swift**
-(`NockerlDesign`) packages now both ship a first-class `NockerlBadge` with the **full set**:
-count pill, bare dot, and tonal label pill (soft / solid) on the same `NockerlBadgeTone`
-ladder. The earlier coverage gap and "no shared wrapper" drift are resolved. What remains:
-
-- **Default count hue** *(resolved)*: the unread-count badge hue
-  is **danger-red**; the orange agent-family token was a categorical misuse. The web demo already
-  defaults the inbox to danger-red; both native packages (today defaulting the count / dot to the
-  `.agent` / `AGENT` orange) conform.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Default look:** on web a badge is solid and cyan until you say otherwise. On Kotlin and Swift a count
+  is red, and a text badge is soft and needs a `tone`.
+- **The dot:** `dot` on web, `NockerlBadgeDot` on Kotlin, `NockerlBadge.dot(…)` on Swift.
+- **The language badge:** `NockerlLanguageBadge` on web and Kotlin, `NockerlBadge.language(…)` on Swift.
+- **Position:** only web can place itself on a corner, with `anchored`.
+- **Limit and size:** only web has `max` and `size`.
 </DocCallout>

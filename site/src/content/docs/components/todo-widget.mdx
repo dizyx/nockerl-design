@@ -52,13 +52,56 @@ import { NockerlTodoWidget } from '@dizyx/nockerl-react';
 ```
 
 </Fragment>
-</DocTabs>
+<Fragment slot="kotlin">
 
-<DocCallout tone="note" title="Android">
-This page documents the web card. On Compose the mirror is the same plan card rendered
-inside the agent transcript, under the same header, glyph and meter rules.
-</DocCallout>
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTodoItem
+import com.dizyx.nockerl.design.components.NockerlTodoState
+import com.dizyx.nockerl.design.components.NockerlTodoWidget
+
+NockerlTodoWidget(
+    title = "Refactor retry logic",
+    items = listOf(
+        NockerlTodoItem("Read the failing test", NockerlTodoState.DONE),
+        NockerlTodoItem("Extract shared retry logic", NockerlTodoState.RUNNING),
+        NockerlTodoItem("Add unit tests", NockerlTodoState.PENDING),
+        NockerlTodoItem("Run the gates", NockerlTodoState.BLOCKED, detail = "waiting for a decision"),
+    ),
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+</Fragment>
+</DocTabs>
 
 ## Parameters
 
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
 <PropsTable nameLabel="Prop" component="NockerlTodoWidget" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlTodoWidget"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'items', type: 'List<NockerlTodoItem>', required: true, description: 'The steps, in order. Each <code>NockerlTodoItem</code> has a <code>label</code>, a <code>state</code> and an optional <code>detail</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'The heading of the card.' },
+    { name: 'headerTrailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end of the header.' },
+    { name: 'stateDescription', type: '(NockerlTodoState) -> String', default: '::nockerlTodoStateDescription', description: 'What a screen reader says for each state.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+The card ships on web and Kotlin. There is no Swift version yet.
+
+- **Title:** "Plan" by default on web. On Kotlin there is none until you pass one.
+- **Something in the header:** `headerAccessory` on web, `headerTrailing` on Kotlin.
+</DocCallout>

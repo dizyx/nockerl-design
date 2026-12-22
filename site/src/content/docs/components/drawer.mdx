@@ -24,12 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-// NockerlDrawer + NockerlNavSurface are the SAME component: the ONE edge-anchored
-// nav / panel surface. OVERLAY mode composes the shipped NockerlOverlay primitive (scrim +
-// focus-trap + Esc); INLINE omits it (no scrim; shift the app aside so it stays live) for
-// the persistent nav-rail / sidebar role. Nav rows are the real NockerlNavItem primitive.
+// NockerlDrawer and NockerlNavSurface are the same component: a panel over the page, or beside it.
 import { NockerlDrawer, NockerlNavItem, NockerlButton } from '@dizyx/nockerl-react';
 
 export function Workspace({ stage }: { stage: HTMLElement | null }) {
@@ -147,7 +142,7 @@ NavigationSplitView(columnVisibility: $columns) {
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the whole drawer container.' },
     { name: 'gesturesEnabled', type: 'Boolean', default: 'true', description: 'Whether the edge swipe + scrim drag can open/close the drawer.' },
     { name: 'scrimColor', type: 'Color', default: 'DrawerDefaults.scrimColor', description: 'The modal scrim tint over the content. (Resolve to <code>color.scrim</code>.)' },
-    { name: 'content', type: '@Composable -> Unit', required: true, description: 'The main screen behind/beside the drawer (the trailing lambda).' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The main screen behind/beside the drawer (the trailing lambda).' },
     { name: 'selected', type: 'Boolean', required: true, description: '<code>NavigationDrawerItem</code>: the selected row gets the cyan container + indicator.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: '<code>NavigationDrawerItem</code>: row activation (usually navigates, then closes the drawer).' },
   ]}
