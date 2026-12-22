@@ -33,19 +33,19 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@eslint/js": "9.39.4",
-    "@happy-dom/global-registrator": "^20.10.6",
-    "@types/bun": "^1.3.14",
-    "eslint": "9.39.4",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "happy-dom": "^20",
-    "pixelmatch": "^7.2.0",
+    "@eslint/js": "10.0.1",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@types/bun": "^1.5.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "happy-dom": "^21",
+    "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "react": "^19",
     "react-dom": "^19",
-    "style-dictionary": "^4",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "8.62.1"
+    "style-dictionary": "^5",
+    "typescript": "^7.1.2",
+    "typescript-eslint": "8.76.0"
   },
   "license": "MIT"
 }
