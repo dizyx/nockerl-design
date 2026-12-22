@@ -26,7 +26,7 @@ packages/*/dist/
 # Astro build cache + output
 .astro/
 site/dist/
-# Atomic-publish staging dirs (#2531): astro builds into dist-next/, then swap-dist.mjs renames it
+# Atomic-publish staging dirs : astro builds into dist-next/, then swap-dist.mjs renames it
 # into dist/ so the preview server never serves a partial build. dist-prev/ is the old snapshot,
 # dropped after the swap. Both are transient.
 site/dist-next/

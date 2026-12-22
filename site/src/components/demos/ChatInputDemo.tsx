@@ -42,7 +42,7 @@ function makeTile(index: number): NockerlAttachment {
   return { src: 'data:image/svg+xml,' + encodeURIComponent(svg), alt: 'Screenshot ' + String(index + 1) };
 }
 
-// The wide-proof stage widths: the design lead's real device extremes (Pixel Fold
+// The wide-proof stage widths: real device extremes (Pixel Fold
 // folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
 const WIDE_STAGES = [
   { label: 'Folded · 360', width: 360 },
@@ -80,7 +80,7 @@ const STYLES = `
    (the published API owns the alignment); the demo dock just positions it. */
 /* ── the WIDE-STAGE PROOF: three fixed-width chat columns (folded 360 ·
    unfolded 840 · wide 1040 = --size-chat-column-max) in a scrollable strip, proving the
-   caps the design lead's Pixel Fold / tablet exercise: bubbles clamp to min(82%, bubbleMax) and
+   caps on a foldable and a tablet: bubbles clamp to min(82%, bubbleMax) and
    the input pill clamps to bubbleMax CENTERED, so content never stretches edge-to-edge. ── */
 .nk-cid__widestrip { display: flex; gap: var(--space-4); align-items: flex-start;
   overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }

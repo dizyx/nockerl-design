@@ -82,7 +82,7 @@ def build(product, out_dir, plate=PLATE_DARK, variant='on-dark'):
 
 if __name__ == '__main__':
     product = sys.argv[1] if len(sys.argv) > 1 else 'voice'
-    out = sys.argv[2] if len(sys.argv) > 2 else f'/home/mclenithan/{product}-AppIcon.appiconset'
+    out = sys.argv[2] if len(sys.argv) > 2 else f'{product}-AppIcon.appiconset'
     imgs = build(product, out)
     print(f'{product}: {len(imgs)} images + Contents.json -> {out}')
     for f in sorted(os.listdir(out)):

@@ -31,12 +31,12 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  *
  * - **Image**: pass a [painter] (the library takes a [Painter], never an image
  *   loader dependency. Hand it `painterResource(...)` or a Coil painter).
- * - **Initials**: derived from [name] ("Ada Lovelace" → "PM") on the soft
+ * - **Initials**: derived from [name] ("Ada Lovelace" → "AL") on the soft
  *   accent wash; a blank name renders the "?" placeholder glyph.
  * - **Presence**: an optional bottom-right dot ([presence], pass a palette dot
  *   token), notched into the host surface via a [presenceRing] ring so the dot
  *   reads anchored, not floating. The dot is decorative here. Fold the state
- *   into [contentDescription] ("the design lead, active"), never color alone (law §13).
+ *   into [contentDescription] ("Ada Lovelace, active"), never color alone (law §13).
  *
  * @param name the person/session name (drives initials + the default a11y name).
  * @param modifier outer modifier.
@@ -149,7 +149,7 @@ enum class NockerlAvatarSize(
 
 /**
  * Derive avatar initials: first letter of the first + last whitespace-separated
- * tokens, uppercased ("Ada Lovelace" → "PM"; "Nockerl" → "N"); a blank name
+ * tokens, uppercased ("Ada Lovelace" → "AL"; "Nockerl" → "N"); a blank name
  * falls back to the "?" placeholder glyph.
  */
 internal fun nockerlAvatarInitials(name: String): String {

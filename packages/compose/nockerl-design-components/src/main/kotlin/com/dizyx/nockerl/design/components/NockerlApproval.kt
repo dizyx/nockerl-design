@@ -18,8 +18,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
  * The **approval content** anatomy is the host-agnostic approval
- * body, a 1:1 mirror of the react `NockerlApprovalContent` (builder-1 owns the
- * anatomy; this is the compose implementation of the SAME contract):
+ * body, a 1:1 mirror of the react `NockerlApprovalContent` (the Compose
+ * implementation of the SAME contract):
  *
  * `title?` (only for header-less hosts) → `preview` → `options` → `riskNote`
  * → `actions?`: pure content, NO overlay/scrim/chrome. Sheet hosts omit

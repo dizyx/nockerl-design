@@ -140,7 +140,7 @@ export const NOCKERL_BANNER_STYLES = `
    dismiss is a plain <NockerlIconButton>, both composed from the primitive layer. */
 .nk-bn__tail { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--space-1);
   margin-top: calc(-1 * var(--space-1)); }
-/*  (the design lead ruled): the action wears a SUBTLE NEUTRAL OUTLINE so it reads as a real
+/* The action wears a SUBTLE NEUTRAL OUTLINE so it reads as a real
    affordance, not a disabled/cancel caps readout - the outline-subtle token keeps it quiet and
    intent-agnostic (never competes with the banner's status color); the border firms on hover. */
 .nk-bn__action.nk-btn { border-color: var(--color-outline-subtle); }

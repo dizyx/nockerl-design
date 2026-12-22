@@ -13,7 +13,7 @@
  *     via the primitive's transition (interpolatable, never a hard cut) and reverts after ~2s;
  *   - aria-label flips Copy -> Copied for assistive tech.
  *
- * Not a package export (Tier promotion is a the design lead call); demo-shared like _ScrollToBottom.
+ * Not a package export; demo-shared like _ScrollToBottom.
  */
 import { useEffect, useRef, useState } from 'react';
 import { NockerlIcon, NockerlIconButton } from '@dizyx/nockerl-react';

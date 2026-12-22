@@ -144,7 +144,7 @@ export const STYLES = `
 .nk-hud__resulttext { font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-16); color: var(--color-on-chrome); white-space: nowrap; }
 /* the result DISMISS: after the ~1.8s success beat the pill shoots straight DOWN and fades
-   (the design lead's final-review motion; constant height, width already shrunk to check+word). This
+   (constant height, width already shrunk to check+word). This
    is MOTION, so it is eyeball-gated on the live build, never the pixel gate (VRT captures stills). */
 .nk-hud--dismissing { animation: nk-hud-dropout .34s ease-in forwards; }
 @keyframes nk-hud-dropout { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(160%); } }
@@ -408,7 +408,7 @@ export default function RecordingHudDemo() {
   const clearSeq = (): void => { seqRef.current.forEach((id) => window.clearTimeout(id)); seqRef.current = []; };
   const restart = (): void => { clearSeq(); setDismissing(false); setElapsed(0); setPhase('recording'); };
   useEffect(() => () => { seqRef.current.forEach((id) => window.clearTimeout(id)); }, []);
-  // Stop drives the REAL end-to-end beat the design lead reviews: transcribing → result (Pasted /
+  // Stop drives the REAL end-to-end beat: transcribing → result (Pasted /
   // Copied per the toggle) → hold 1.8s (Voice's timing) → shoot down → back to idle. It is
   // user-triggered, so VRT (which only ever captures the default 'recording' mount) never
   // sees the motion. The phase picker still selects any phase statically for close review.

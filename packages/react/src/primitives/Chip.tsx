@@ -48,7 +48,7 @@ export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
    * TOKEN mode: render the chip as a NON-interactive <span> container (NOT a <button>),
    * so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect
    * trigger <button>) without nesting a real <button> (the React #418 nested-button
-   * hydration bug fixed in Wave 1). The removable x stays its own span[role=button]
+   * hydration bug). The removable x stays its own span[role=button]
    * control (a span, never a nested <button>). A token is a static tag + a remove, not a
    * toggle, so `selected` / `onClick` / `aria-pressed` do not apply in this mode.
    */
