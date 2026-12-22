@@ -24,6 +24,7 @@ name: Publish @dizyx packages (npm tokens + react, maven design-tokens)
 #   1. On a tag push, EACH package's package.json version MUST equal the tag; else that job fails.
 #   2. "version already published" is a FAILURE, not a tolerated no-op, unless a manual
 #      run explicitly sets allow_existing=true (for an intentional idempotent re-run).
+#   3. A version with no notes or no release date in CHANGELOG.md publishes nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -78,6 +79,12 @@ jobs:
           fi
           [ "$FAIL" -eq 0 ] || exit 1
           echo "::notice::version line OK - all 5 manifests at $ROOT${GITHUB_REF_NAME:+ (ref $GITHUB_REF_NAME)}"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: The version has dated release notes
+        run: bun scripts/changelog.ts "$(node -p "require('./package.json').version")"
 
   publish-tokens:
     needs: verify-version-line
@@ -481,3 +488,42 @@ jobs:
           fi
           ./gradlew :nockerl-design-components:publishAndReleaseToMavenCentral --no-daemon --no-configuration-cache --console=plain
           echo "::notice::PUBLISHED com.dizyx.nockerl:design-components:${{ steps.ver.outputs.pkg }} to Maven Central. Allow 10 to 30 minutes to appear on repo1.maven.org and a few hours to show in search."
+
+  # Publishes the notes in CHANGELOG.md as GitHub Releases, after everything above has shipped.
+  # It covers every version that has a tag and skips the ones that already have a Release, so a
+  # second run changes nothing. This is the only job that can write to the repository.
+  publish-release-notes:
+    needs: [publish-tokens, publish-react, publish-compose, publish-components]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # for the tags, which decide what counts as released
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Publish the notes of every released version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          versions="$(bun scripts/changelog.ts)"
+          newest="$(git tag --list 'v*' | sort -V | tail -1)"
+          for version in $versions; do
+            tag="v$version"
+            if ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+              echo "::notice::$tag is not tagged yet, so its notes are not published."
+              continue
+            fi
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "$tag already has a Release."
+              continue
+            fi
+            bun scripts/changelog.ts "$version" > "$RUNNER_TEMP/notes.md"
+            # Without --latest, GitHub gives the "Latest" label to whichever one is created last.
+            if [ "$tag" = "$newest" ]; then latest=true; else latest=false; fi
+            gh release create "$tag" --verify-tag --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
+            echo "::notice::Published the notes for $tag."
+          done

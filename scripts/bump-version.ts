@@ -10,11 +10,11 @@
  * script writes every site at once and refuses a malformed version.
  *
  *   bun run bump 0.7.0     # set every manifest + doc anchor to 0.7.0
- *   bun run bump           # no arg: print each site's version + whether they agree (a check)
+ *   bun run bump           # no arg, a check: every site agrees, and CHANGELOG.md has dated notes
  *
- * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag (see
- * CONTRIBUTING.md → Release runbook). The release workflow fails if a tag's version does not
- * equal every manifest, so this script is the way to keep the tag publishable.
+ * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag. The release
+ * workflow fails if a tag's version does not equal every manifest or has no dated notes, so
+ * this script is the way to keep the tag publishable.
  *
  * DOC ANCHORS vs HISTORICAL MILESTONES: only anchors that state "the current version is X"
  * or hard-pin a consumer install to X are patched. Historical milestone refs ("Components
@@ -25,6 +25,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { problemWith, readChangelog } from './changelog';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -78,7 +79,14 @@ if (!target) {
   for (const r of rows) console.log(`  ${r.label.padEnd(width)}  ${r.version}`);
   const unique = new Set(rows.map((r) => r.version));
   if (unique.size === 1) {
-    console.log(`\n✓ one version line: all ${rows.length} manifests at ${[...unique][0]}`);
+    const current = [...unique][0]!;
+    console.log(`\n✓ one version line: all ${rows.length} manifests at ${current}`);
+    const problem = problemWith(current, readChangelog());
+    if (problem) {
+      console.log(problem);
+      process.exit(1);
+    }
+    console.log(`✓ CHANGELOG.md has notes and a release date for ${current}`);
     process.exit(0);
   }
   console.log(`\n✗ version DRIFT (${unique.size} distinct versions): ${[...unique].join(', ')}`);
@@ -106,4 +114,4 @@ for (const s of SITES) {
 }
 
 console.log(`✓ set ${changed.length}/${SITES.length} manifests to ${target}${changed.length ? `: ${changed.join(', ')}` : ' (already current)'}`);
-console.log('Next: update CHANGELOG.md, commit, then create the vX.Y.Z tag (CONTRIBUTING.md → Release runbook).');
+console.log('Next: update CHANGELOG.md, commit, then create the vX.Y.Z tag.');
