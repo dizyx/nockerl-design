@@ -383,7 +383,7 @@ async function main(): Promise<void> {
 
   // Mirror the generated Kotlin into the committed Compose module source (same lockstep
   // pattern). build/android/ stays the round-trip target `verify` reads; the module gets
-  // the tracked copy it publishes to GitHub Packages Maven.
+  // the tracked copy it publishes to Maven Central.
   await copyFile(out('android/NockerlTokens.kt'), composeTokens('NockerlTokens.kt'));
 
   // Mirror the product marks into the package's asset catalog. Same lockstep reasoning as

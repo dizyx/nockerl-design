@@ -17,7 +17,7 @@ lockstep from the same `vX.Y.Z` tag.
 | Platform | Tokens | Components | Registry |
 |---|---|---|---|
 | **Web** | `@dizyx/nockerl-tokens` | `@dizyx/nockerl-react` | npm (public) |
-| **Android** | `com.dizyx.nockerl:design-tokens` | `com.dizyx.nockerl:design-components` | GitHub Packages (Maven) |
+| **Android** | `com.dizyx.nockerl:design-tokens` | `com.dizyx.nockerl:design-components` | Maven Central |
 | **Swift** | `NockerlDesign` (tokens) | `NockerlDesign` (views) | Swift Package Manager (git tag) |
 
 ## Web
@@ -162,30 +162,18 @@ components.
 <DocTabs surface={false}>
   <Fragment slot="kotlin">
 
-  **Status: available.** Two Maven artifacts on **GitHub Packages**: `design-tokens` (the
+  **Status: available.** Two Maven artifacts on **Maven Central**: `design-tokens` (the
   `NockerlTheme` + palettes + typography + shapes, with the Outfit variable font bundled in)
-  and `design-components` (the `NockerlButton` family). Unlike the npm packages, GitHub
-  Packages Maven requires a `read:packages` token **even to read a public artifact**, so
-  every consumer has to authenticate.
-
-  ```properties title="~/.gradle/gradle.properties (never commit a token)"
-  gpr.user=<your-github-username>
-  gpr.key=<a-PAT-with-read:packages>
-  ```
+  and `design-components` (the component layer: around 50 composables covering buttons and
+  controls, inputs and form rows, surfaces and sheets, navigation and app chrome, feedback,
+  and the agent and chat surfaces). Both resolve from **`mavenCentral()`**, like any other
+  public dependency: no account, no token, no extra repository.
 
   ```kotlin title="settings.gradle.kts"
   dependencyResolutionManagement {
     repositories {
       google()
       mavenCentral()
-      maven {
-        name = "NockerlDesignGitHubPackages"
-        url = uri("https://maven.pkg.github.com/dizyx/nockerl-design")
-        credentials {
-          username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-          password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
-        }
-      }
     }
   }
   ```
