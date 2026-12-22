@@ -1,95 +1,74 @@
 # Changelog
 
-Every artifact in this project ships on one version line. The npm packages
-(`@dizyx/nockerl-tokens`, `@dizyx/nockerl-react`), the Maven Central artifacts
-(`com.dizyx.nockerl:design-tokens`, `com.dizyx.nockerl:design-components`) and the Swift
-package all carry the same version, so a single entry below covers all of them unless it
-says otherwise.
-
-Each section is published as a GitHub Release when its tag is pushed, so you can read these
-notes from the Releases page as well as here.
-
-Patch and minor versions are drop in. A major version signals a rename or a changed token
-value you should look at before upgrading.
+What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
 ## 2.2.1
 
-Not yet released.
+Two fixes. Nothing to change in your code.
 
-A patch release with no API changes. Upgrading is drop in and nothing is required of you.
+### React
 
-**Fixed**
+- The option rows of `NockerlSelect` now hydrate when they are rendered on a server. Before, React discarded the server markup for the whole tree and rebuilt it in the browser, with error #418 in the console. The same goes for `NockerlListboxOption` used on its own.
 
-- `NockerlSelect` rendered on a server no longer breaks hydration. The option rows produced
-  different markup on the server and on the client, so a server-rendered page using the
-  component logged a hydration mismatch and could discard the list on the first client
-  render. If you render with Astro, Next.js or any other server-side setup, this is the fix
-  worth upgrading for.
-- `NockerlInfoTip` no longer takes the initial focus when a window opens. Opening a view that
-  contained an info tip moved focus into the tip rather than leaving it where the user
-  expected, which also meant a screen reader announced the tip before the content it belongs
-  to.
+### Swift
 
-**Documentation**
+- On macOS, `NockerlInfoTip` no longer takes a window's first focus. When it was the first control, the window opened with a focus ring around its small icon. You can still reach it with the keyboard like any other button.
 
-- The component pages now state what actually ships on each platform rather than implying
-  parity, and the Kotlin and Swift tabs say plainly what they are showing.
-- Android consumers are pointed at Maven Central rather than at a setup that needed a token.
+### Android
+
+- No code changes.
 
 ## 2.2.0
 
-Released 2026-08-06.
+Released 2026-08-06. New in the Swift package. Nothing to change in your code.
 
-**Added**
+### Swift
 
-- The product marks ship inside the Swift package, as an asset catalog. Swift consumers no
-  longer have to vendor the artwork separately to render a lockup or a HUD.
-- The leading mark in the HUD and the brand lockup is substitutable, so a product can supply
-  its own mark instead of the default.
+- The product marks ship with the package. `NockerlProductMark(.nockerl)` is a ready-made view, and `NockerlProduct.nockerl.image` is the plain image. Both follow light and dark mode.
+- `NockerlRecordingHUD` and `NockerlLockup` accept a `mark:`, so you can show your own mark instead of the Nockerl one. Existing calls compile unchanged.
+- The marks load in apps built with Xcode or `xcodebuild`. They are missing after a plain `swift build`, which does not compile asset catalogs.
 
-**Changed**
+### React and Android
 
-- Maven Central releases now happen from the tag, with no manual step in the portal. This
-  does not change the artifacts, but it does mean an Android release lands at the same time
-  as the npm one rather than whenever somebody finished the upload.
+- No code changes.
 
 ## 2.1.1
 
-Released 2026-08-05. **npm only.** The Maven Central artifacts were unchanged, so there is
-no 2.1.1 there; Android consumers go from 2.1.0 to 2.2.0.
+Released 2026-08-05. A fix for the React package.
 
-**Fixed**
+### React
 
-- `@dizyx/nockerl-react` can be loaded by Node, not only by Bun. The published package
-  failed to import under Node, which broke any consumer whose build or test runner is Node
-  based, including server-side rendering, Jest and most Next.js setups. If you tried
-  `@dizyx/nockerl-react` at 2.1.0 and it would not import, this is why, and this release
-  fixes it. The packaged tarballs are now imported under Node as part of the release, so it
-  cannot regress silently.
+- Node can import `@dizyx/nockerl-react`. In 2.1.0 it could not, so server rendering in Astro and Next.js, tests in Vitest and Jest, and plain Node scripts all failed. Bundlers and Bun were not affected.
+
+### Android
+
+- There is no 2.1.1 on Maven Central. It has no code changes for Android, so go from 2.1.0 straight to 2.2.0.
+
+### Swift
+
+- No code changes.
 
 ## 2.1.0
 
-Released 2026-08-05. The first version published to a public registry: before this, the
-version line existed but nothing was downloadable.
+Released 2026-08-05. The packages are on npm and Maven Central, so installing them no longer needs a GitHub token.
 
-**Added**
+### What you have to do
 
-- `@dizyx/nockerl-tokens` and `@dizyx/nockerl-react` published to npm, with provenance
-  attested to the source commit.
-- `com.dizyx.nockerl:design-tokens` and `com.dizyx.nockerl:design-components` published to
-  Maven Central.
-- Callout and banner components.
-- Platform icon ladders, and a corrected application icon set that is full bleed and centred.
+- **React and web tokens:** remove the `@dizyx:registry=https://npm.pkg.github.com` line and its token from your `.npmrc`. While that line is there, npm keeps looking in the old registry, which does not have this version.
+- **Android:** remove the GitHub Packages repository and its credentials from `settings.gradle.kts`, and keep `mavenCentral()`. The coordinates are the same.
 
-**Changed**
+### React
 
-- Selected states are drawn with an outline rather than a fill. If you relied on the previous
-  selection fill, selected rows, tabs and navigation items will look different after
-  upgrading. Nothing is renamed and no API changed, so this needs no code change, but it is a
-  visible difference and the one thing in this release worth looking at.
+- New components: `NockerlCallout` and `NockerlBanner`.
+- Selected and pressed states are drawn as a cyan outline instead of a tinted fill. This applies to list rows, select options, table and tree rows, radio cards, navigation items, the segmented control, buttons and icon buttons. No API changed, but they look different.
+- Hovering a navigation item shows a gray outline instead of a fill.
+
+### Tokens, Android and Swift
+
+- No token values changed, and there are no code changes for Android or Swift.
 
 ## 2.0.0
 
-Tagged 2026-08-02. **Never published to a registry.** The tag exists and the version line was
-set, but no npm or Maven Central artifact was ever released at 2.0.0, so there is nothing to
-upgrade from. The first installable version is 2.1.0.
+Released 2026-08-02. The first version in this public repository.
+
+It is not on npm or Maven Central. React and Android start at 2.1.0. Swift Package Manager installs from the git tag, so 2.0.0 works there.

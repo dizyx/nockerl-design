@@ -10,11 +10,11 @@
  * script writes every site at once and refuses a malformed version.
  *
  *   bun run bump 0.7.0     # set every manifest + doc anchor to 0.7.0
- *   bun run bump           # no arg: print each site's version + whether they agree (a check)
+ *   bun run bump           # no arg, a check: every site agrees, and CHANGELOG.md has notes for it
  *
- * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag (see
- * CONTRIBUTING.md → Release runbook). The release workflow fails if a tag's version does not
- * equal every manifest, so this script is the way to keep the tag publishable.
+ * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag. The release
+ * workflow fails if a tag's version does not equal every manifest or has no notes, so this
+ * script is the way to keep the tag publishable.
  *
  * DOC ANCHORS vs HISTORICAL MILESTONES: only anchors that state "the current version is X"
  * or hard-pin a consumer install to X are patched. Historical milestone refs ("Components
@@ -25,6 +25,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { missingNotes, readChangelog } from './changelog';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -69,28 +70,6 @@ const versionIn = (rel: string, re: RegExp): string => {
   return v ? v[0] : '(not found)';
 };
 
-/**
- * CHANGELOG.md is a promise the docs already make: the Installation page tells a consumer to
- * read it before upgrading and the Principles page says a token edit arrives with an entry.
- * A file nobody checks is exactly how that promise went unkept for four releases, so the
- * check below refuses a version that has no section rather than trusting anyone to remember.
- * The release workflow publishes each section as that version's GitHub Release, so a missing
- * section is also a missing set of release notes, not just a missing file.
- *
- * One `## <version>` heading per release, no `v` prefix, newest first.
- */
-const CHANGELOG = 'CHANGELOG.md';
-const CHANGELOG_HEADING = /^##\s+(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\s*$/gm;
-const changelogVersions = (): string[] | null => {
-  let src: string;
-  try {
-    src = read(CHANGELOG);
-  } catch {
-    return null; // absent entirely, which the caller reports differently from "no section"
-  }
-  return [...src.matchAll(CHANGELOG_HEADING)].map((m) => m[1]!);
-};
-
 const target = process.argv[2];
 
 if (!target) {
@@ -99,31 +78,19 @@ if (!target) {
   const width = Math.max(...rows.map((r) => r.label.length));
   for (const r of rows) console.log(`  ${r.label.padEnd(width)}  ${r.version}`);
   const unique = new Set(rows.map((r) => r.version));
-  if (unique.size !== 1) {
-    console.log(`\n✗ version DRIFT (${unique.size} distinct versions): ${[...unique].join(', ')}`);
-    console.log('  Run `bun run bump <version>` to realign every manifest.');
-    process.exit(1);
+  if (unique.size === 1) {
+    const current = [...unique][0]!;
+    console.log(`\n✓ one version line: all ${rows.length} manifests at ${current}`);
+    if (!readChangelog().get(current)) {
+      console.log(missingNotes(current));
+      process.exit(1);
+    }
+    console.log(`✓ CHANGELOG.md has notes for ${current}`);
+    process.exit(0);
   }
-
-  const current = [...unique][0]!;
-  console.log(`\n✓ one version line: all ${rows.length} manifests at ${current}`);
-
-  const versions = changelogVersions();
-  if (versions === null) {
-    console.log(`\n✗ ${CHANGELOG} does not exist.`);
-    console.log('  The Installation page tells consumers to read it before upgrading, so it has to be there.');
-    process.exit(1);
-  }
-  if (!versions.includes(current)) {
-    console.log(`\n✗ ${CHANGELOG} has no section for ${current}.`);
-    console.log(`  It documents ${versions.length ? versions.join(', ') : 'nothing'}.`);
-    console.log(`  Add a "## ${current}" section saying what changed for somebody upgrading, and whether`);
-    console.log('  they have to do anything. The release publishes that section as the GitHub Release,');
-    console.log('  so without it the release ships no notes.');
-    process.exit(1);
-  }
-  console.log(`✓ ${CHANGELOG} has a section for ${current} (documents ${versions.length} version${versions.length === 1 ? '' : 's'})`);
-  process.exit(0);
+  console.log(`\n✗ version DRIFT (${unique.size} distinct versions): ${[...unique].join(', ')}`);
+  console.log('  Run `bun run bump <version>` to realign every manifest.');
+  process.exit(1);
 }
 
 if (!SEMVER.test(target)) {
@@ -146,4 +113,4 @@ for (const s of SITES) {
 }
 
 console.log(`✓ set ${changed.length}/${SITES.length} manifests to ${target}${changed.length ? `: ${changed.join(', ')}` : ' (already current)'}`);
-console.log('Next: update CHANGELOG.md, commit, then create the vX.Y.Z tag (CONTRIBUTING.md → Release runbook).');
+console.log('Next: update CHANGELOG.md, commit, then create the vX.Y.Z tag.');
