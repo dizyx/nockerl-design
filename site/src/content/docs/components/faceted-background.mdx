@@ -118,6 +118,51 @@ from `NockerlTheme.facetBaseDark` / `facetBaseLight`.
 </Fragment>
 </DocTabs>
 
+## Reduced motion
+
+The tone-wave is motion, so it answers to `prefers-reduced-motion`. **On web you get
+that for free.** The React component reads the media query itself and follows it
+live, so a viewer who asks their system for reduced motion sees the frozen
+signature frame, and a viewer who changes the setting while the page is open sees
+the field stop or start without a reload. Nothing is required at the call site:
+
+```tsx
+// Already correct for someone who asked for reduced motion.
+<NockerlFacetedBackground />
+```
+
+The `reduced` prop is an **additional** way to force the still frame, for the cases
+a media query cannot see: a host-level "reduce motion" switch, a print or
+screenshot pass, or a page that simply wants the field still.
+
+It is deliberately **one way**. `reduced` is OR-ed with the system preference, never
+substituted for it, so `reduced={false}` cannot start the motion for somebody who
+asked for none:
+
+| system preference | `reduced` prop | result |
+|---|---|---|
+| no preference | omitted | animates |
+| no preference | `false` | animates |
+| no preference | `true` | **frozen** |
+| reduce | omitted | **frozen** |
+| reduce | `false` | **frozen** (the prop cannot override a person's setting) |
+| reduce | `true` | **frozen** |
+
+Server rendering is safe: with no `window` to ask, the component reports "no
+preference" so the server markup matches a fresh client, and the first client
+commit freezes the field for anyone who did ask.
+
+<DocCallout tone="note" title="Where each platform resolves this">
+**Swift already does the same thing:** `NockerlFacetedBackground` reads
+`@Environment(\.accessibilityReduceMotion)` and pauses its `TimelineView`, so a
+SwiftUI caller needs nothing either.
+
+**Compose still leaves it to the caller.** `NockerlFacetedBackground` takes
+`animate: Boolean = true`, documented "for reduced-motion hosts", so an Android
+host that never passes `animate = false` animates at everyone. Tracked separately;
+the web change does not fix it.
+</DocCallout>
+
 <DocCallout tone="warning" title="Cross-platform drift (this surface lives natively in Voice + Android)">
 The faceted field is **canonical on Android** (`ChatFeedBackground.kt`, behind the
 chat feed) and a faithful **Swift port** in Voice (`FacetBackground.swift`). Web is
