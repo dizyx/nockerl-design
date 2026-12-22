@@ -91,7 +91,7 @@ import NockerlDesign
 // What is chosen. NockerlFlowLayout wraps onto the next line. It needs macOS 13 or iOS 16.
 NockerlFlowLayout {
     ForEach(selected.sorted(), id: \.self) { label in
-        NockerlChip(label, onRemove: { selected.remove(label) }) {}
+        NockerlChip(label, action: {}, onRemove: { selected.remove(label) })
     }
 }
 

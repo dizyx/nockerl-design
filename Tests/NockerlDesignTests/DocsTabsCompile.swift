@@ -292,7 +292,7 @@ private struct Doc_chip_1: View {
         NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
         // Something you can take away again. The ✕ is its own button.
-        NockerlChip("design-system", onRemove: { removeTag() }) { openTag() }
+        NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
     }
 }
 
@@ -712,7 +712,7 @@ private struct Doc_multi_select_1: View {
         // What is chosen. NockerlFlowLayout wraps onto the next line. It needs macOS 13 or iOS 16.
         NockerlFlowLayout {
             ForEach(selected.sorted(), id: \.self) { label in
-                NockerlChip(label, onRemove: { selected.remove(label) }) {}
+                NockerlChip(label, action: {}, onRemove: { selected.remove(label) })
             }
         }
 
