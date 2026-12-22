@@ -32,7 +32,8 @@
  *     live, so a consumer gets the freeze without knowing the prop exists. The
  *     `reduced` prop only ever adds to that: it can force the still frame, and
  *     passing false cannot start the motion for somebody who asked for none.
- *     No user toggle.
+ *     No user toggle. Still does not mean stale: the frame repaints when the theme,
+ *     the size or the pixel density changes under it.
  *
  * TOKEN-ONLY COLOR (docs/demo-token-contract.md): the canvas reads the LIVE
  * computed values of --color-surface-facet-base (the facet ground) and --color-canvas-edge
@@ -188,19 +189,19 @@ const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 // gives server rendering a defined answer instead of touching `window`.
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-function reducedMotionQuery(): MediaQueryList | null {
+function mediaQuery(query: string): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
-  return window.matchMedia(REDUCED_MOTION_QUERY);
+  return window.matchMedia(query);
 }
 
 function subscribeToReducedMotion(onChange: () => void): () => void {
-  const mq = reducedMotionQuery();
+  const mq = mediaQuery(REDUCED_MOTION_QUERY);
   if (!mq) return () => {};
   mq.addEventListener('change', onChange);
   return () => mq.removeEventListener('change', onChange);
 }
 
-const getReducedMotionSnapshot = (): boolean => reducedMotionQuery()?.matches ?? false;
+const getReducedMotionSnapshot = (): boolean => mediaQuery(REDUCED_MOTION_QUERY)?.matches ?? false;
 
 // Server render: there is no media query to ask, and guessing `true` would ship
 // a frozen field to everyone. Report "no preference" so the server markup matches
@@ -216,6 +217,57 @@ function usePrefersReducedMotion(): boolean {
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot,
   );
+}
+
+// ─── Keeping a STILL frame current ────────────────────────────────────────────
+// `paint` reads three things off the page: the token colors, the canvas size and
+// the pixel density. The moving field reads them again on every frame, so nobody
+// has to tell it about a change. A still frame has no next frame. Unless each of
+// the three can wake it, it keeps showing the light theme on a page that went
+// dark, or a single stretched pixel in a panel that was hidden when it mounted.
+const THEME_ATTRIBUTES = ['class', 'data-theme'];
+const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+
+/** Calls `repaint` when anything a still frame was painted from changes. Returns the cleanup. */
+function watchPaintInputs(canvas: HTMLCanvasElement, repaint: () => void): () => void {
+  // COLORS. The dark tokens switch on `data-theme` and on a `.dark` class that can
+  // sit on any ancestor, so the whole chain is watched. This listens for the switch
+  // itself, never for a CSS transition: sites often turn transitions off for reduced
+  // motion, and the people who asked for that are the ones looking at this frame.
+  const themes = new MutationObserver(onChange);
+  const watchAncestors = (): void => {
+    themes.disconnect();
+    for (let el: Element | null = canvas; el; el = el.parentElement) {
+      themes.observe(el, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+    }
+  };
+  // The tokens themselves ignore the system scheme, but a consumer's CSS may not.
+  const scheme = mediaQuery(DARK_SCHEME_QUERY);
+
+  // SIZE and DENSITY. A window resize event is not enough: a sidebar collapsing or a
+  // panel opening resizes the canvas and leaves the window alone.
+  const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(onChange) : null;
+
+  function onChange(): void {
+    // A modal's container is often attached after its children mount, so the chain
+    // seen at mount can stop short of <html>. The attach arrives here as a resize.
+    watchAncestors();
+    repaint();
+  }
+
+  watchAncestors();
+  scheme?.addEventListener('change', onChange);
+  try {
+    // This box also reports density on its own, like a window dragged to another screen.
+    sizes?.observe(canvas, { box: 'device-pixel-content-box' });
+  } catch {
+    sizes?.observe(canvas); // WebKit has no such box and throws. Layout changes still arrive.
+  }
+  return () => {
+    themes.disconnect();
+    sizes?.disconnect();
+    scheme?.removeEventListener('change', onChange);
+  };
 }
 
 // All visual values are tokens; literals remain only for pure geometry (canvas
@@ -319,17 +371,14 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
   }, []);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     if (freeze) {
       // Static composed frame: phase = π/2 (the wave at +amplitude) reads as a
       // pleasant lit diagonal, the "frozen signature frame".
       const paintStill = (): void => paint(Math.PI / 2);
       paintStill();
-      // The still frame still has to track size. While the freeze depended on a
-      // prop that defaulted to false this path was almost never taken, so a
-      // resize left a stretched canvas; now that it is what anyone asking for
-      // reduced motion actually gets, it has to repaint like the moving path does.
-      window.addEventListener('resize', paintStill);
-      return () => window.removeEventListener('resize', paintStill);
+      return watchPaintInputs(canvas, paintStill);
     }
     let start: number | null = null;
     const loop = (now: number): void => {

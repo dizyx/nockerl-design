@@ -148,6 +148,9 @@ asked for none:
 | reduce | `false` | **frozen** (the prop cannot override a person's setting) |
 | reduce | `true` | **frozen** |
 
+Still does not mean stale. The frozen frame repaints when the theme switches, when the
+surface changes size, and when a panel that was hidden at mount is shown.
+
 Server rendering is safe: with no `window` to ask, the component reports "no
 preference" so the server markup matches a fresh client, and the first client
 commit freezes the field for anyone who did ask.
@@ -159,8 +162,7 @@ SwiftUI caller needs nothing either.
 
 **Compose still leaves it to the caller.** `NockerlFacetedBackground` takes
 `animate: Boolean = true`, documented "for reduced-motion hosts", so an Android
-host that never passes `animate = false` animates at everyone. Tracked separately;
-the web change does not fix it.
+host that never passes `animate = false` animates at everyone.
 </DocCallout>
 
 <DocCallout tone="warning" title="Cross-platform drift (this surface lives natively in Voice + Android)">
