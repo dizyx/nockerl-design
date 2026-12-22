@@ -10,11 +10,11 @@
  * script writes every site at once and refuses a malformed version.
  *
  *   bun run bump 0.7.0     # set every manifest + doc anchor to 0.7.0
- *   bun run bump           # no arg, a check: every site agrees, and CHANGELOG.md has notes for it
+ *   bun run bump           # no arg, a check: every site agrees, and CHANGELOG.md has dated notes
  *
  * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag. The release
- * workflow fails if a tag's version does not equal every manifest or has no notes, so this
- * script is the way to keep the tag publishable.
+ * workflow fails if a tag's version does not equal every manifest or has no dated notes, so
+ * this script is the way to keep the tag publishable.
  *
  * DOC ANCHORS vs HISTORICAL MILESTONES: only anchors that state "the current version is X"
  * or hard-pin a consumer install to X are patched. Historical milestone refs ("Components
@@ -25,7 +25,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { missingNotes, readChangelog } from './changelog';
+import { problemWith, readChangelog } from './changelog';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -81,11 +81,12 @@ if (!target) {
   if (unique.size === 1) {
     const current = [...unique][0]!;
     console.log(`\n✓ one version line: all ${rows.length} manifests at ${current}`);
-    if (!readChangelog().get(current)) {
-      console.log(missingNotes(current));
+    const problem = problemWith(current, readChangelog());
+    if (problem) {
+      console.log(problem);
       process.exit(1);
     }
-    console.log(`✓ CHANGELOG.md has notes for ${current}`);
+    console.log(`✓ CHANGELOG.md has notes and a release date for ${current}`);
     process.exit(0);
   }
   console.log(`\n✗ version DRIFT (${unique.size} distinct versions): ${[...unique].join(', ')}`);

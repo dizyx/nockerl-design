@@ -4,20 +4,21 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.2.1
 
-Three fixes. Nothing to change in your code.
+Fixes only. Nothing to change in your code.
 
 ### React
 
-- The option rows of `NockerlSelect` now hydrate when they are rendered on a server. Before, React discarded the server markup for the whole tree and rebuilt it in the browser, with error #418 in the console. The same goes for `NockerlListboxOption` used on its own.
+- `NockerlListboxOption` no longer breaks hydration when it is rendered on a server. Before, React discarded the server markup for the whole tree and rebuilt it in the browser, with error #418 in the console. This only affected pages that place the option row directly.
 - `NockerlFacetedBackground` follows the system's reduced motion setting by itself, also when it changes while the page is open. You no longer have to pass `reduced` for that. `reduced` can still stop the motion for everybody, but `reduced={false}` no longer overrides somebody who asked for less motion.
 
 ### Swift
 
+- The package builds for iOS 15 and later. It was listed as supported before, but it did not compile. tvOS and watchOS are no longer listed, because they never compiled either.
 - On macOS, `NockerlInfoTip` no longer takes a window's first focus. When it was the first control, the window opened with a focus ring around its small icon. You can still reach it with the keyboard like any other button.
 
 ### Android
 
-- No code changes.
+- The install instructions now use Maven Central, where the packages have been since 2.1.0. You need no GitHub token for it. There are no code changes.
 
 ## 2.2.0
 
@@ -35,15 +36,11 @@ Released 2026-08-06. New in the Swift package. Nothing to change in your code.
 
 ## 2.1.1
 
-Released 2026-08-05. A fix for the React package.
+Released 2026-08-05, on npm and for Swift only. There is no 2.1.1 on Maven Central, so on Android go from 2.1.0 straight to 2.2.0.
 
 ### React
 
 - Node can import `@dizyx/nockerl-react`. In 2.1.0 it could not, so server rendering in Astro and Next.js, tests in Vitest and Jest, and plain Node scripts all failed. Bundlers and Bun were not affected.
-
-### Android
-
-- There is no 2.1.1 on Maven Central. It has no code changes for Android, so go from 2.1.0 straight to 2.2.0.
 
 ### Swift
 
@@ -70,6 +67,6 @@ Released 2026-08-05. The packages are on npm and Maven Central, so installing th
 
 ## 2.0.0
 
-Released 2026-08-02. The first version in this public repository.
+Released 2026-08-02, as a Git tag only. The first version in this public repository.
 
-It is not on npm or Maven Central. React and Android start at 2.1.0. Swift Package Manager installs from the git tag, so 2.0.0 works there.
+Swift can use it, because Swift Package Manager installs from the tag. It was never on npm or Maven Central, so React and Android start at 2.1.0.

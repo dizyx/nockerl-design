@@ -24,7 +24,7 @@ name: Publish @dizyx packages (npm tokens + react, maven design-tokens)
 #   1. On a tag push, EACH package's package.json version MUST equal the tag; else that job fails.
 #   2. "version already published" is a FAILURE, not a tolerated no-op, unless a manual
 #      run explicitly sets allow_existing=true (for an intentional idempotent re-run).
-#   3. A version with no notes in CHANGELOG.md publishes nothing.
+#   3. A version with no notes or no release date in CHANGELOG.md publishes nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -83,7 +83,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - name: The version has release notes
+      - name: The version has dated release notes
         run: bun scripts/changelog.ts "$(node -p "require('./package.json').version")"
 
   publish-tokens:
