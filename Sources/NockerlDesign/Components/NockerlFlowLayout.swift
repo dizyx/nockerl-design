@@ -11,7 +11,7 @@ import SwiftUI
 
 /// A leading-aligned wrapping flow: children lay out left-to-right and wrap to
 /// a new line when the width is exhausted (the chip-wall container).
-@available(macOS 13.0, iOS 16.0, *)
+@available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
 public struct NockerlFlowLayout: Layout {
     private let spacing: CGFloat
     private let lineSpacing: CGFloat
