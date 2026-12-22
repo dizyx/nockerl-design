@@ -54,7 +54,7 @@ jobs:
   verify-version-line:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: All 5 manifests on one version line (== the tag, when tagged)
         run: |
           set -u
@@ -87,20 +87,34 @@ jobs:
       # The whole credential story for this job. No registry token exists to steal.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
 
-      # Node 22.14 and npm 11.5.1 are the floors for trusted publishing, and the npm that
-      # ships inside a Node release lags its own releases, so the upgrade is not redundant.
+      # Node 22.14 and npm 11.5.1 are the floors for trusted publishing. Node 24 clears both
+      # on its own, which is why the step below checks rather than installs.
       # registry-url pins the resolver to the public registry now that publishConfig is gone.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-      - name: Ensure npm is new enough to speak OIDC
+      # This job can publish our packages, so it installs nothing it does not need. It used
+      # to run `npm install -g npm@latest` here, which pulled an unpinned package off the
+      # network into a job holding publish rights, and `latest` has since moved to a new
+      # major. Node 24 already bundles an npm well past the 11.5.1 that trusted publishing
+      # needs, so the install was never buying anything. Assert the floor instead and fail
+      # loudly if a runner image ever drops below it.
+      - name: npm must be new enough to speak OIDC
         run: |
-          npm install -g npm@latest
-          echo "npm $(npm --version) on node $(node --version)"
+          set -euo pipefail
+          need=11.5.1
+          have="$(npm --version)"
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -1)" != "$need" ]; then
+            echo "::error::npm $have is below $need, so trusted publishing cannot authenticate. The runner image used to carry a new enough npm; pin an explicit version here if that has changed."
+            exit 1
+          fi
+          echo "npm $have on node $(node --version)"
 
       - name: This must be the repo named in package.json, or provenance is refused
         working-directory: packages/tokens
@@ -117,7 +131,7 @@ jobs:
 
       - name: Build + verify + pack tokens
         run: |
-          bun install
+          bun install --frozen-lockfile
           bun run build
           bun run verify
           bun run pack:tokens
@@ -178,17 +192,31 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-      - name: Ensure npm is new enough to speak OIDC
+      # This job can publish our packages, so it installs nothing it does not need. It used
+      # to run `npm install -g npm@latest` here, which pulled an unpinned package off the
+      # network into a job holding publish rights, and `latest` has since moved to a new
+      # major. Node 24 already bundles an npm well past the 11.5.1 that trusted publishing
+      # needs, so the install was never buying anything. Assert the floor instead and fail
+      # loudly if a runner image ever drops below it.
+      - name: npm must be new enough to speak OIDC
         run: |
-          npm install -g npm@latest
-          echo "npm $(npm --version) on node $(node --version)"
+          set -euo pipefail
+          need=11.5.1
+          have="$(npm --version)"
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -1)" != "$need" ]; then
+            echo "::error::npm $have is below $need, so trusted publishing cannot authenticate. The runner image used to carry a new enough npm; pin an explicit version here if that has changed."
+            exit 1
+          fi
+          echo "npm $have on node $(node --version)"
 
       - name: This must be the repo named in package.json, or provenance is refused
         working-directory: packages/react
@@ -202,7 +230,7 @@ jobs:
 
       - name: Install (workspace) + build @dizyx/nockerl-react (tsc -> dist)
         run: |
-          bun install
+          bun install --frozen-lockfile
           cd packages/react
           bun run build
 
@@ -263,17 +291,19 @@ jobs:
       # off GitHub Packages rather than being left behind unused.
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Regenerate tokens + build the AAR (never publish a stale token layer)
         run: |
-          bun install
+          bun install --frozen-lockfile
           bun run build   # regenerates + syncs packages/compose/.../NockerlTokens.kt from the DTCG source
           cd packages/compose
           ./gradlew :nockerl-design-tokens:assembleRelease --no-daemon --console=plain
@@ -361,17 +391,19 @@ jobs:
       # off GitHub Packages rather than being left behind unused.
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Regenerate tokens + build the AAR (design-components depends on design-tokens)
         run: |
-          bun install
+          bun install --frozen-lockfile
           bun run build   # regenerates + syncs packages/compose/.../NockerlTokens.kt from the DTCG source
           cd packages/compose
           ./gradlew :nockerl-design-components:assembleRelease --no-daemon --console=plain
