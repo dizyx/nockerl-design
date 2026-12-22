@@ -9,22 +9,29 @@ import XCTest
 //
 // The sibling file pins the call-site API and would pass with the fix deleted.
 // This one would not: it hosts the component in a window, lets AppKit choose a
-// first responder, and reads the choice back.
+// first responder, and reads the choice back. No renderer and no key window are
+// needed to ask who the first responder is.
 //
-// On KEYBOARD NAVIGATION ON versus OFF. `NSApplication.isFullKeyboardAccessEnabled`
-// is read from session state, not from NSUserDefaults, so it cannot be overridden
-// for one process (passing `-AppleKeyboardUIMode 0` in the argument domain moves
-// the default but leaves the AppKit flag alone, which was measured rather than
-// assumed). Rather than write a machine-wide setting, these tests assert PARITY
-// against an ordinary plain-styled Button placed in the same window: whatever
-// this machine's setting is, the tip must take exactly as many Tab stops as a
-// normal button, no more. That is the property at risk, and it holds in both
-// settings by construction once it holds in one.
+// WHY EVERY TAB ASSERTION IS RELATIVE TO A PLAIN BUTTON.
+// Whether ordinary buttons take focus at all depends on the host. With Full
+// Keyboard Access on, buttons are Tab stops. With it off, which is the macOS
+// default and how a CI runner comes, they are not, and neither focus nor Tab
+// moves anything. `NSApplication.isFullKeyboardAccessEnabled` is read from
+// session state rather than NSUserDefaults, so it cannot be overridden for one
+// process and these tests cannot pick which world they run in.
+//
+// So they calibrate: a plain `Button` goes in the same window, and the tip is
+// required to match it. That is the property that actually matters, in both
+// worlds at once. When buttons are focusable the tip must be reachable; when
+// they are not, the tip must be unreachable too. Either way it must never take
+// MORE Tab stops than the button it is, which is exactly what regressed when an
+// earlier version of this fix asked for `focusable(true)`: a view built against
+// the macOS 14 SDK or later that does so is focusable always, and the tip then
+// held two consecutive stops per lap against a plain button's one.
 
 /// Where SwiftUI's focus lands, readable from a test.
 final class FocusBox: ObservableObject {
     @Published var focus: InfoTipFocusWindowTests.Field?
-    var tabStops: [String] = []
 }
 
 @MainActor
@@ -44,6 +51,8 @@ final class InfoTipFocusWindowTests: XCTestCase {
         case primaryFirst
         /// The tip beside a plain Button, for Tab-stop parity.
         case parity
+        /// A lone plain Button, used to calibrate what this host does at all.
+        case plainButtonOnly
     }
 
     // ───────────────────────────────────────────────────────────── harness
@@ -59,13 +68,15 @@ final class InfoTipFocusWindowTests: XCTestCase {
                     Button("Continue") {}.focused($focus, equals: .primary)
                 }
 
-                HStack(spacing: 6) {
-                    Text("Mic access")
-                    NockerlInfoTip(title: "Why", text: "Needs the microphone.")
-                        .focused($focus, equals: .tip)
+                if shape != .plainButtonOnly {
+                    HStack(spacing: 6) {
+                        Text("Mic access")
+                        NockerlInfoTip(title: "Why", text: "Needs the microphone.")
+                            .focused($focus, equals: .tip)
+                    }
                 }
 
-                if shape == .parity {
+                if shape == .parity || shape == .plainButtonOnly {
                     Button("Reference") {}
                         .buttonStyle(.plain)
                         .focused($focus, equals: .reference)
@@ -76,7 +87,7 @@ final class InfoTipFocusWindowTests: XCTestCase {
                     Button("Continue") {}.focused($focus, equals: .primary)
                 case .tipFirstPrimaryDisabled:
                     Button("Continue") {}.disabled(true).focused($focus, equals: .primary)
-                case .tipOnly, .primaryFirst, .parity:
+                case .tipOnly, .primaryFirst, .parity, .plainButtonOnly:
                     EmptyView()
                 }
             }
@@ -86,27 +97,27 @@ final class InfoTipFocusWindowTests: XCTestCase {
         }
     }
 
-    private var window: NSWindow?
+    private var windows: [NSWindow] = []
     private var box = FocusBox()
 
     override func setUp() {
         super.setUp()
-        // Instantiate the app object so the focus machinery exists. Not run().
-        _ = NSApplication.shared
+        _ = NSApplication.shared   // instantiate, do not run
         box = FocusBox()
     }
 
     override func tearDown() {
-        window?.orderOut(nil)
-        window = nil
+        for w in windows { w.orderOut(nil) }
+        windows = []
         super.tearDown()
     }
 
     /// Build the window and let SwiftUI commit. `deferKey` reproduces a window
     /// whose content appears well before it becomes key, which is how a SwiftUI
-    /// `Window` scene opened with `openWindow` behaves: a fix that rejoined the
-    /// key view loop too early would be caught here and not by the simple case.
-    private func makeWindow(_ shape: Shape, deferKey: Bool = false) throws -> NSWindow {
+    /// `Window` scene opened with `openWindow` behaves. A fix that rejoined the
+    /// key view loop too early would be caught there and not by the simple case.
+    @discardableResult
+    private func makeWindow(_ shape: Shape, deferKey: Bool = false) -> NSWindow {
         let hosting = NSHostingView(rootView: Harness(shape: shape, box: box))
         hosting.frame = NSRect(x: 0, y: 0, width: 320, height: 200)
 
@@ -117,11 +128,7 @@ final class InfoTipFocusWindowTests: XCTestCase {
             defer: false
         )
         w.contentView = hosting
-        window = w
-
-        guard w.contentView != nil else {
-            throw XCTSkip("no window server available in this test host")
-        }
+        windows.append(w)
 
         if deferKey {
             w.orderBack(nil)
@@ -142,7 +149,6 @@ final class InfoTipFocusWindowTests: XCTestCase {
         }
     }
 
-    /// One Tab press. AppKit's key view loop is what the Tab key drives.
     private func pressTab(_ w: NSWindow) {
         w.selectNextKeyView(nil)
         settle(0.25)
@@ -153,79 +159,92 @@ final class InfoTipFocusWindowTests: XCTestCase {
         return fr == nil || fr === w
     }
 
-    // ───────────────────────────────────────────────── the reported defect
+    /// Does this host give an ordinary plain Button the initial focus? Measured,
+    /// not assumed, because the answer differs between a desktop session with
+    /// Full Keyboard Access on and a CI runner with it off.
+    private func hostFocusesPlainButtons() -> Bool {
+        let probeBox = FocusBox()
+        let saved = box
+        box = probeBox
+        defer { box = saved }
+        makeWindow(.plainButtonOnly)
+        let result = probeBox.focus == .reference
+        return result
+    }
 
-    func testTipDoesNotTakeInitialFocusWhenItIsFirst() throws {
-        let w = try makeWindow(.tipFirstPrimaryEnabled)
+    // ───────────────────────────────────────────── the invariants, always
+
+    func testTipDoesNotTakeInitialFocusWhenItIsFirst() {
+        let focusesButtons = hostFocusesPlainButtons()
+        box = FocusBox()
+        makeWindow(.tipFirstPrimaryEnabled)
+
         XCTAssertNotEqual(box.focus, .tip, "the info tip took the window's initial focus")
-        XCTAssertEqual(box.focus, .primary, "initial focus belongs to the primary action")
+        if focusesButtons {
+            XCTAssertEqual(box.focus, .primary, "initial focus belongs to the primary action")
+        } else {
+            XCTAssertNil(box.focus, "this host focuses no buttons, so nothing should be focused")
+        }
     }
 
     /// The case a consumer cannot fix with .defaultFocus: a disabled control
     /// cannot take focus, so the tip was the fallback. Nothing may be focused.
-    func testNothingTakesFocusWhenThePrimaryActionIsDisabled() throws {
-        let w = try makeWindow(.tipFirstPrimaryDisabled)
+    func testNothingTakesFocusWhenThePrimaryActionIsDisabled() {
+        let w = makeWindow(.tipFirstPrimaryDisabled)
         XCTAssertNotEqual(box.focus, .tip, "the info tip took focus as the fallback")
         XCTAssertNil(box.focus)
         XCTAssertTrue(nothingIsFocused(w), "no first responder means no ring can be drawn")
     }
 
-    func testNothingTakesFocusWhenTheTipIsTheOnlyControl() throws {
-        let w = try makeWindow(.tipOnly)
+    func testNothingTakesFocusWhenTheTipIsTheOnlyControl() {
+        let w = makeWindow(.tipOnly)
         XCTAssertNotEqual(box.focus, .tip)
         XCTAssertTrue(nothingIsFocused(w))
     }
 
     /// The window whose content appears before it becomes key.
-    func testTipDoesNotTakeInitialFocusWhenTheWindowBecomesKeyLate() throws {
-        _ = try makeWindow(.tipFirstPrimaryEnabled, deferKey: true)
+    func testTipDoesNotTakeInitialFocusWhenTheWindowBecomesKeyLate() {
+        let focusesButtons = hostFocusesPlainButtons()
+        box = FocusBox()
+        makeWindow(.tipFirstPrimaryEnabled, deferKey: true)
+
         XCTAssertNotEqual(box.focus, .tip, "the tip rejoined before the window chose a responder")
-        XCTAssertEqual(box.focus, .primary)
+        if focusesButtons {
+            XCTAssertEqual(box.focus, .primary)
+        }
     }
 
-    func testNothingTakesFocusWhenKeyIsLateAndThePrimaryIsDisabled() throws {
-        let w = try makeWindow(.tipFirstPrimaryDisabled, deferKey: true)
+    func testNothingTakesFocusWhenKeyIsLateAndThePrimaryIsDisabled() {
+        let w = makeWindow(.tipFirstPrimaryDisabled, deferKey: true)
         XCTAssertNotEqual(box.focus, .tip)
         XCTAssertTrue(nothingIsFocused(w))
     }
 
-    // ───────────────────────────────────────── what must NOT change
-
     /// Already correct before the fix, and must stay that way.
-    func testPrimaryFirstIsUnchanged() throws {
-        _ = try makeWindow(.primaryFirst)
-        XCTAssertEqual(box.focus, .primary)
-    }
+    func testPrimaryFirstIsUnchanged() {
+        let focusesButtons = hostFocusesPlainButtons()
+        box = FocusBox()
+        makeWindow(.primaryFirst)
 
-    /// The tip is still operable from the keyboard: Tab reaches it.
-    func testTabStillReachesTheTip() throws {
-        let w = try makeWindow(.tipFirstPrimaryEnabled)
-        var reached = false
-        for _ in 0..<6 {
-            pressTab(w)
-            if box.focus == .tip { reached = true; break }
+        XCTAssertNotEqual(box.focus, .tip)
+        if focusesButtons {
+            XCTAssertEqual(box.focus, .primary)
         }
-        XCTAssertTrue(reached, "Tab can no longer reach the info tip")
     }
 
-    /// Even when it is the only control, so the keyboard route to the popover
-    /// survives in the window shape that has nothing else to focus.
-    func testTabReachesTheTipWhenItIsTheOnlyControl() throws {
-        let w = try makeWindow(.tipOnly)
-        var reached = false
-        for _ in 0..<6 {
-            pressTab(w)
-            if box.focus == .tip { reached = true; break }
-        }
-        XCTAssertTrue(reached)
-    }
+    // ──────────────────────────────────── parity with an ordinary button
 
-    /// PARITY: the tip must take exactly as many Tab stops as an ordinary plain
-    /// Button in the same window. Asking for focusable(true) instead of handing
-    /// the behaviour back gave the tip TWO consecutive stops per lap against the
-    /// reference button's one, which is the over-focusable regression this pins.
-    func testTipTakesNoMoreTabStopsThanAPlainButton() throws {
-        let w = try makeWindow(.parity)
+    /// The whole Tab story in one assertion, correct whether or not this host
+    /// puts buttons in the tab ring:
+    ///
+    ///   - buttons focusable: the tip must be reachable, so the keyboard route
+    ///     to the popover survives
+    ///   - buttons not focusable: the tip must be unreachable too, exactly as on
+    ///     main, rather than becoming a Tab stop for everybody
+    ///
+    /// and in both cases it must take no MORE stops than the reference button.
+    func testTipTakesExactlyAsManyTabStopsAsAPlainButton() {
+        let w = makeWindow(.parity)
         var stops: [Field?] = []
         for _ in 0..<6 {
             pressTab(w)
@@ -234,11 +253,45 @@ final class InfoTipFocusWindowTests: XCTestCase {
         let tipStops = stops.filter { $0 == .tip }.count
         let referenceStops = stops.filter { $0 == .reference }.count
 
-        XCTAssertGreaterThan(referenceStops, 0, "the reference button was never reached, so there is nothing to compare")
         XCTAssertEqual(
             tipStops, referenceStops,
-            "the tip takes \(tipStops) Tab stops against a plain button's \(referenceStops): it is more focusable than the button it is"
+            "the tip takes \(tipStops) Tab stops against a plain button's \(referenceStops): "
+            + "it is not as focusable as the button it is"
         )
+
+        if referenceStops == 0 {
+            // Full Keyboard Access is off in this host: nothing is a Tab stop,
+            // and the tip must not be an exception.
+            XCTAssertEqual(tipStops, 0, "the tip is a Tab stop where plain buttons are not")
+        }
+    }
+
+    /// When this host does focus buttons, Tab must actually land on the tip, so
+    /// the keyboard route to the popover content is really there.
+    func testTabReachesTheTipWhereButtonsAreFocusableAtAll() throws {
+        try XCTSkipUnless(
+            hostFocusesPlainButtons(),
+            "this host puts no button in the tab ring, so there is no Tab order to walk"
+        )
+        box = FocusBox()
+        let w = makeWindow(.tipOnly)
+        var reached = false
+        for _ in 0..<6 {
+            pressTab(w)
+            if box.focus == .tip { reached = true; break }
+        }
+        XCTAssertTrue(reached, "Tab can no longer reach the info tip")
+    }
+
+    /// Records what this host actually does, so a green run says which of the
+    /// two worlds it proved rather than leaving it to be inferred.
+    func testRecordTheHostFocusEnvironment() {
+        let focusesButtons = hostFocusesPlainButtons()
+        print(
+            "[focus-env] fullKeyboardAccess=\(NSApp.isFullKeyboardAccessEnabled) "
+            + "plainButtonTakesInitialFocus=\(focusesButtons)"
+        )
+        XCTAssertTrue(true)
     }
 }
 #endif

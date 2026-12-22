@@ -1,69 +1,65 @@
 ---
 /**
- * MarkdownContent override: appends an HONEST per-platform authenticity note to every
- * component page that declares an android/swift platform, driven by two frontmatter fields:
- *   platforms:        which platforms the page covers.
- *   nativePublished:  the native platforms whose Kotlin/Swift tab shows the REAL PUBLISHED
- *                     package (com.dizyx.nockerl.design on Maven / the NockerlDesign SwiftPM
- *                     package), not the canonical-app reference.
+ * MarkdownContent override: ends each component page with a note saying whether its Kotlin
+ * and Swift tabs show the package you can install or reference code.
  *
- * A native platform in `platforms` but NOT in `nativePublished` still shows canonical-app
- * reference (mirrors the shipped Android/Voice app, not compiled here) -> the caveat note.
- * A native platform in `nativePublished` shows the real published API -> a positive note.
- * The published sets differ per platform, so this is computed per-platform, not per-page.
+ * It reads the page itself. A tab that imports our package shows our package, and a tab that
+ * does not is reference code. This used to be a list kept by hand in each page's frontmatter,
+ * and tabs that had moved to the published API went on saying they were not compiled here.
+ * A page with no Kotlin or Swift tab, like a section overview, gets no note.
  */
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 
 const route = Astro.locals.starlightRoute;
-const platforms = (route?.entry?.data?.platforms ?? []) as readonly string[];
-const nativePublished = (route?.entry?.data?.nativePublished ?? []) as readonly string[];
 const id = String(route?.id ?? route?.entry?.id ?? '');
-const isComponentPage = id.startsWith('components/');
+const body = id.startsWith('components/') ? String(route?.entry?.body ?? '') : '';
 
-const NATIVE = ['android', 'swift'] as const;
-const tabLabel = (p: string) => (p === 'android' ? 'Kotlin' : 'Swift');
-const pkgLabel = (p: string) =>
-  p === 'android' ? 'com.dizyx.nockerl.design (Maven Central)' : 'the NockerlDesign SwiftPM package';
-const joinLabels = (ps: readonly string[]) => ps.map(tabLabel).join(' and ');
+const NATIVE = [
+  { slot: 'kotlin', label: 'Kotlin', imports: /import com\.dizyx\.nockerl\.design\./, pkg: 'design-components', from: 'on Maven Central' },
+  { slot: 'swift', label: 'Swift', imports: /import NockerlDesign\b/, pkg: 'NockerlDesign', from: 'through Swift Package Manager' },
+] as const;
 
-const nativeCovered = isComponentPage ? NATIVE.filter((p) => platforms.includes(p)) : [];
-const published = nativeCovered.filter((p) => nativePublished.includes(p));
-const appRef = nativeCovered.filter((p) => !nativePublished.includes(p));
+const tabs = NATIVE.flatMap((native) => {
+  const code = [...body.matchAll(new RegExp(`<Fragment slot="${native.slot}">([\\s\\S]*?)</Fragment>`, 'g'))]
+    .map((match) => match[1])
+    .join('\n');
+  return code ? [{ ...native, published: native.imports.test(code) }] : [];
+});
+const published = tabs.filter((tab) => tab.published);
+const reference = tabs.filter((tab) => !tab.published);
 
-const pubTabs = `${joinLabels(published)} ${published.length > 1 ? 'tabs' : 'tab'}`;
-const pubPkgs = published.map(pkgLabel).join(' / ');
-const refTabs = `${joinLabels(appRef)} ${appRef.length > 1 ? 'tabs' : 'tab'}`;
+const nameTabs = (list: typeof tabs) =>
+  `${list.map((tab) => tab.label).join(' and ')} ${list.length > 1 ? 'tabs' : 'tab'}`;
 ---
 
-{/* Notes render AFTER the content (a footer, not stacked above the "in review" badge). */}
+{/* The note renders after the content, as a footer. */}
 <Default><slot /></Default>
 {
   published.length > 0 && (
     <aside aria-label="Note" class="starlight-aside starlight-aside--tip nk-native-ref">
-      <p class="starlight-aside__title" aria-hidden="true">{pubTabs} = the published package API</p>
+      <p class="starlight-aside__title" aria-hidden="true">{nameTabs(published)}: the published package</p>
       <div class="starlight-aside__content">
         <p>
-          The <strong>{pubTabs}</strong> on this page {published.length > 1 ? 'show' : 'shows'} the{' '}
-          <strong>real published package</strong> API ({pubPkgs}) - not canonical-app reference. The
-          design <strong>tokens</strong> are generated and real, and the{' '}
-          <strong>Web (TypeScript)</strong> example runs live on this page.
+          The <strong>{nameTabs(published)}</strong> on this page {published.length > 1 ? 'use' : 'uses'} the
+          package you install:{' '}
+          {published.map((tab, index) => (
+            <Fragment>{index > 0 && ', and '}<code>{tab.pkg}</code> {tab.from}</Fragment>
+          ))}.
         </p>
       </div>
     </aside>
   )
 }
 {
-  appRef.length > 0 && (
+  reference.length > 0 && (
     <aside aria-label="Note" class="starlight-aside starlight-aside--note nk-native-ref">
-      <p class="starlight-aside__title" aria-hidden="true">{refTabs} = canonical-app API reference</p>
+      <p class="starlight-aside__title" aria-hidden="true">{nameTabs(reference)}: reference code</p>
       <div class="starlight-aside__content">
         <p>
-          The <strong>{refTabs}</strong> on this page {appRef.length > 1 ? 'are' : 'is'}{' '}
-          <strong>canonical-app API reference</strong>: they mirror (or, where the page says so,
-          propose) the shipped Android and Nockerl Voice app code, and are{' '}
-          <strong>not compiled or verified in this repo</strong>. The design{' '}
-          <strong>tokens</strong> ARE generated and real; the <strong>Web (TypeScript)</strong>{' '}
-          example runs live on this page.
+          The <strong>{nameTabs(reference)}</strong> on this page {reference.length > 1 ? 'show' : 'shows'} how
+          one of our apps builds this, or how we plan to. {reference.length > 1 ? 'They are' : 'It is'} not the
+          published package's API, and {reference.length > 1 ? 'they are' : 'it is'} not compiled or checked in
+          this repo.
         </p>
       </div>
     </aside>

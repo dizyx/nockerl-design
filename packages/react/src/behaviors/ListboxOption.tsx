@@ -154,8 +154,8 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
    --nk-nest-cap: calc(<container radius> - <inset to the row>); rows fall back to their own
    control radius, so nothing changes in non-clipping hosts. Corner-DISJOINT from the run
    modifiers above (these set only the container-touching OUTER corners; runs zero JOINING
-   corners), so ordering never fights. Typed nth-child(1 of S): components inject <style>
-   as a LAST sibling (the house style-last rule), so bare :last-child never matches a row. */
+   corners), so ordering never fights. Typed nth-child(1 of S): components inject their
+   styles as a LAST sibling (the house style-last rule), so bare :last-child never matches a row. */
 .nk-opt:nth-child(1 of .nk-opt) { border-start-start-radius: var(--nk-nest-cap, var(--radius-control)); border-start-end-radius: var(--nk-nest-cap, var(--radius-control)); }
 .nk-opt:nth-last-child(1 of .nk-opt) { border-end-start-radius: var(--nk-nest-cap, var(--radius-control)); border-end-end-radius: var(--nk-nest-cap, var(--radius-control)); }
 .nk-opt--disabled { opacity: .5; cursor: not-allowed; }
