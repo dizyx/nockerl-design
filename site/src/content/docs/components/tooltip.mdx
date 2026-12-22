@@ -24,12 +24,14 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// It draws no button of its own: spread triggerProps on yours, and put tip inside the stage. A tip
-// is only text. For a panel you can click into, use NockerlPopover.
+// It draws no button of its own: spread triggerProps on
+// yours, and put tip inside the stage. A tip is only text. For a
+// panel you can click into, use NockerlPopover.
 import { NockerlTooltip, NockerlIconButton, NockerlIcon } from '@dizyx/nockerl-react';
 
-// Glyphs are inline SVG nodes (the NockerlIcon registry only carries a few named paths, so
-// pass a bespoke `path`/children for the rest).
+// Glyphs are inline SVG nodes (the NockerlIcon registry only
+// carries a few named paths, so pass a bespoke `path`/children
+// for the rest).
 const CopyIcon = <NockerlIcon><path d="M9 9h11v11H9z" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></NockerlIcon>;
 const StarIcon = <NockerlIcon path="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z" />;
 const InfoIcon = <NockerlIcon><path d="M12 16v-4" /><path d="M12 8h.01" /><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" /></NockerlIcon>;
@@ -37,12 +39,14 @@ const TrashIcon = <NockerlIcon><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2
 
 export function SessionToolbar() {
   return (
-    // `place` forces a side (or 'auto' = each trigger's own); `delayMs` is the open delay.
+    // `place` forces a side (or 'auto' = each trigger's own);
+    // `delayMs` is the open delay.
     <NockerlTooltip place="auto" delayMs={600}>
       {({ stageRef, triggerProps, tip }) => (
-        // The contained STAGE: every tip floats INSIDE here, clamped to it (never the page).
+        // The contained STAGE: every tip floats INSIDE here,
+        // clamped to it (never the page).
         <div className="toolbar" ref={stageRef} style={{ position: 'relative' }}>
-          {/* NockerlIcon-only buttons are the canonical use. The tip NAMES the action. Each
+          {/* Buttons with only an icon are the canonical use. The tip NAMES the action. Each
               trigger declares its own hint via triggerProps({{ key, text, side, ... }}). */}
           <NockerlIconButton
             icon={CopyIcon}
@@ -97,8 +101,9 @@ export function SessionToolbar() {
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlInfoTip
 
-// A short hint for a button with only an icon. This is Material's tooltip around our button: a long
-// press shows it on a phone, pointing or focusing does with a mouse and keyboard.
+// A short hint for a button with only an icon. This is Material's
+// tooltip around our button: a long press shows it on a phone,
+// pointing or focusing does with a mouse and keyboard.
 TooltipBox(
     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
     tooltip = { PlainTooltip { Text("Copy link") } },
@@ -107,7 +112,8 @@ TooltipBox(
     NockerlIconButton(icon = Icons.Filled.ContentCopy, contentDescription = "Copy link", onClick = ::copyLink)
 }
 
-// For more than a few words, use an info tip: a small "i" that opens an explanation.
+// For more than a few words, use an info tip: a small "i" that
+// opens an explanation.
 NockerlInfoTip(
     title = "Weekly digest",
     text = "A summary of every session, sent on Monday morning.",
@@ -120,11 +126,13 @@ NockerlInfoTip(
 ```swift
 import NockerlDesign
 
-// A short hint for a button with only an icon. This is the system's own tooltip, so only macOS shows it.
+// A short hint for a button with only an icon. This is the
+// system's own tooltip, so only macOS shows it.
 NockerlIconButton(systemName: "doc.on.doc", label: "Copy link") { copyLink() }
     .help("Copy link")
 
-// For more than a few words, use an info tip: a small "i" that opens an explanation.
+// For more than a few words, use an info tip: a small "i" that
+// opens an explanation.
 NockerlInfoTip(
     title: "Weekly digest",
     text: "A summary of every session, sent on Monday morning."

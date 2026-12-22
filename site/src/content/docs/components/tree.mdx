@@ -24,11 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlTree ships from
-// @dizyx/nockerl-react: the recursive rows, depth indent + guide-line rails,
-// disclosure chevrons, single-select as an accent border + cyan ink (law §6:
-// state by outline, no wash) OR multi-select tri-state checkboxes (parent↔child
-// propagation), and the full WAI-ARIA tree keyboard pattern are all in the package.
+// Web: React, consuming @dizyx/nockerl-tokens. NockerlTree
+// ships from @dizyx/nockerl-react: the recursive rows, depth
+// indent + guide-line rails, disclosure chevrons, single-select
+// as an accent border + cyan ink (law §6: state by outline, no
+// wash) OR multi-select tri-state checkboxes (parent↔child
+// propagation), and the full WAI-ARIA tree keyboard pattern are
+// all in the package.
 import { useState } from 'react';
 import { NockerlTree, type NockerlTreeNode } from '@dizyx/nockerl-react';
 
@@ -65,31 +67,24 @@ export function FileTree() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The recursive FileTreeNode is flattened
-// depth-first (respecting expand/collapse) into FlatFileNode rows in a LazyColumn;
-// FileTreeRow draws the depth*20 indent, the chevron, and the file-type icon.
-// com.nockerl.app.files.*: FileTreeNode / FlatFileNode / FileTreeRow / FileTreeViewModel
-import com.nockerl.app.files.domain.FlatFileNode
-import com.nockerl.app.files.ui.FileTreeRow
-
+// A proposal, taken from our own Android app. There is no
+// tree on Kotlin yet. The nested folders become one flat list of
+// rows. FileTreeRow draws the indent, the arrow and the icon.
 @Composable
 fun FileTree(
-    nodes: List<FlatFileNode>,           // viewModel.uiState.flatNodes
-    onToggleFolder: (String) -> Unit,    // viewModel::toggleFolder (path)
-    onOpenFile: (String) -> Unit,        // viewModel::openFile (path)
+    nodes: List<FlatFileNode>,           // only the rows that are open right now
+    onToggleFolder: (String) -> Unit,
+    onOpenFile: (String) -> Unit,
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(nodes, key = { it.id }) { node ->
             FileTreeRow(
-                node = node,             // carries depth, isFolder, isExpanded, gitStatus, modifiedChildCount
+                node = node,             // its depth, whether it is a folder, whether it is open
                 onClick = { if (node.isFolder) onToggleFolder(node.id) else onOpenFile(node.id) },
             )
         }
     }
 }
-
-// A task subtree reuses the same idea with EpicListRow + ChildListRow
-// (chevron is its own hit area; a "done/total" subtask badge rides the accent).
 ```
 
 </Fragment>
@@ -133,9 +128,9 @@ root folders on first load to match the canonical behaviour. A `NockerlTreeNode`
   nameLabel="Parameter"
   rows={[
     { name: 'node', type: 'FlatFileNode', required: true, description: 'One flattened row: <code>id</code>, <code>name</code>, <code>isFolder</code>, <code>depth</code> (indent = <code>depth * 20</code>), <code>isExpanded</code>, <code>hasChildren</code>, <code>gitStatus</code>, <code>modifiedChildCount</code>.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Row tap: toggle the folder (<code>FileTreeViewModel.toggleFolder</code>) or open the file (<code>openFile</code>).' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps the row. Open or close the folder, or open the file.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the row.' },
-    { name: 'horizontalScrollState', type: 'ScrollState?', default: 'null', description: 'When set, the row sizes to its content and pans with one shared state (the Files sheet 2D scroll) so deep nesting / long names overflow instead of truncating.' },
+    { name: 'horizontalScrollState', type: 'ScrollState?', default: 'null', description: 'Give every row the same one, and the whole tree scrolls sideways instead of cutting off long names.' },
     { name: 'minRowWidth', type: 'Dp', default: '0.dp', description: 'Minimum content width in scrollable mode, sized to the viewport so short rows stay fully tappable.' },
   ]}
 />
@@ -177,5 +172,5 @@ Use a tree when things are nested to any depth. For a few sections that open and
 
 - **Web:** ships `NockerlTree`, with single selection or checkboxes. You keep the set of open folders.
 - **Swift:** ships `NockerlTree`, with single selection. The system keeps track of open folders.
-- **Kotlin:** has none yet. The tab shows how our own app builds one.
+- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
 </DocCallout>

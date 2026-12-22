@@ -35,8 +35,6 @@ For a chord, render several caps side by side in a tight flex row.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlKbd is a shipped leaf primitive in the
-// published @dizyx/nockerl-react package (it is web-only today; see the drift note).
 import { NockerlKbd } from '@dizyx/nockerl-react';
 
 export function ShortcutLegend() {
@@ -56,8 +54,9 @@ export function ShortcutLegend() {
 // A single key inline in prose (it sits on the text baseline).
 Press <NockerlKbd>Tab</NockerlKbd> to move focus.
 
-// Riding a NockerlButton's trailingIcon slot (the command-palette trigger). The slot is a fixed
-// 1em box, so release it to size to content when it hosts a chord, then the caps sit neatly.
+// Riding a NockerlButton's trailingIcon slot (the command-palette
+// trigger). The slot is a fixed 1em box, so release it to size to
+// content when it hosts a chord, then the caps sit neatly.
 <NockerlButton text="Search commands" variant="secondary" trailingIcon={<NockerlKbd>⌘</NockerlKbd>} />
 ```
 
@@ -65,7 +64,8 @@ Press <NockerlKbd>Tab</NockerlKbd> to move focus.
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no keycap on Kotlin. A shortcut is muted text in a monospaced font.
+// There is no keycap on Kotlin. A shortcut is muted text in
+// a monospaced font.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Text(
@@ -79,7 +79,8 @@ Text(
 <Fragment slot="swift">
 
 ```swift
-// There is no keycap on Swift. A shortcut is muted text in a monospaced font.
+// There is no keycap on Swift. A shortcut is muted text in
+// a monospaced font.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme

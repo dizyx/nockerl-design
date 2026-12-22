@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The calendar inside it is
-// published, as NockerlCalendar.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The calendar inside it is published, as
+// NockerlCalendar.
 
 export function ScheduleForm() {
   const [due, setDue] = useState<Date | null>(null);
@@ -53,7 +54,8 @@ export function ScheduleForm() {
 import com.dizyx.nockerl.design.components.NockerlDatePicker
 import com.dizyx.nockerl.design.components.NockerlDateRangePicker
 
-// Dates are milliseconds at midnight UTC, as everywhere in Material 3.
+// Dates are milliseconds at midnight UTC, as everywhere in
+// Material 3.
 NockerlDatePicker(
     selectedDateMillis = dueDate,
     onDateSelected = { dueDate = it },

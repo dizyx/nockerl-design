@@ -1,6 +1,6 @@
 ---
 title: Sidebar / nav rail
-description: The persistent, in-layout Nockerl navigation column. Nav items, active state, and a pinned footer ship today; sections, the collapsible rail, and nested sub-items are the framework-original web pattern.
+description: The navigation column that stays beside the content, with its rows, its sections, and a footer.
 status: approved
 platforms: [web, swift]
 ---
@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// `Sidebar` is a spec with a live demo. The package exports its parts: `NockerlNavSurface`, the
-// panel, and `NockerlNavItem`, one row.
+// `Sidebar` is a spec with a live demo. The package exports
+// its parts: `NockerlNavSurface`, the panel, and
+// `NockerlNavItem`, one row.
 
 export function Shell() {
   const [section, setSection] = useState('chat');
@@ -62,7 +63,8 @@ import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlNavSurface
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
 
-// The panel ships. The rows in it do not yet, so these are Material's.
+// The panel ships. The rows in it do not yet, so these are
+// Material's.
 NockerlNavSurface {
     NockerlLockup(modifier = Modifier.padding(16.dp))
     destinations.forEach { destination ->
@@ -74,9 +76,14 @@ NockerlNavSurface {
     }
 }
 
-// The same panel as a drawer, over a dimmed app.
+// The same panel as a drawer. It dims only its own space, so it
+// fills the screen.
 if (drawerOpen) {
-    NockerlNavSurface(mode = NockerlNavSurfaceMode.OVERLAY, onScrimClick = { drawerOpen = false }) {
+    NockerlNavSurface(
+        modifier = Modifier.fillMaxSize(),
+        mode = NockerlNavSurfaceMode.OVERLAY,
+        onScrimClick = { drawerOpen = false },
+    ) {
         NockerlLockup(modifier = Modifier.padding(16.dp))
     }
 }
@@ -88,7 +95,8 @@ if (drawerOpen) {
 ```swift
 import NockerlDesign
 
-// The row ships. The panel around it does not yet, so this is a plain stack.
+// The row ships. The panel around it does not yet, so this is a
+// plain stack.
 VStack(alignment: .leading, spacing: NockerlSpace.space05) {
     NockerlLockup(product: "Voice")
         .padding(NockerlSpace.space4)
@@ -137,7 +145,7 @@ VStack(alignment: .leading, spacing: NockerlSpace.space05) {
   of="NockerlNavSurface"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The panel is as tall as the space you give it.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The panel is as tall as the space you give it. A drawer dims only that space, so give it <code>Modifier.fillMaxSize()</code>.' },
     { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>INLINE</code> stays beside the content. <code>OVERLAY</code> is a drawer over a dimmed app.' },
     { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
     { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
@@ -175,5 +183,7 @@ same panel sliding over it, and the [app shell](/components/app-shell/) puts eve
 - **A row:** ships on web as `NockerlNavItem` and on Swift as `NockerlNavRow`. Kotlin has none.
 - **Pointing at the selected row:** web brightens its cyan edge. Swift does nothing, as is usual on macOS.
 - **Keyboard:** on web every row can be reached with the keyboard. On macOS the rows cannot.
-- **Collapsing to icons, sections, counts and a footer:** only in the web spec.
+- **What a row can show:** a name and an icon everywhere. On web also a count, a status dot, nested rows, or
+  only its icon.
+- **Sections, and a button that folds the sidebar down to icons:** only in the web spec.
 </DocCallout>

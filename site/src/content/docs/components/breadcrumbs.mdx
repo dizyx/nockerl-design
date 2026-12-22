@@ -32,9 +32,10 @@ can use back-navigation or a tree instead, prefer that.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Breadcrumbs are a web-leaning
-// pattern (neither shipped app has one), so this is the intended API, not yet
-// exported from @dizyx/nockerl-react (promotion tracked).
+// Web: React, consuming @dizyx/nockerl-tokens. Breadcrumbs
+// are a web-leaning pattern (neither shipped app has one), so
+// this is the intended API, not yet exported from
+// @dizyx/nockerl-react (promotion tracked).
 
 export function FilePathTrail() {
   return (
@@ -57,7 +58,8 @@ export function FilePathTrail() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There are no breadcrumbs on Kotlin. A phone shows where you are and one way back.
+// There are no breadcrumbs on Kotlin. A phone shows where
+// you are and one way back.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 
 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,15 +76,14 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. There is NO breadcrumb component in Nockerl Voice: hierarchy
-// is shown with `navigationTitle` + the system back button, and disclosure rows
-// use `chevron.right` (SettingsView.swift). Documented honestly, with no invented API.
+// There are no breadcrumbs on Swift. The system shows the
+// title of the page and the way back.
 NavigationStack {
     FileTreeView(node: project.root)
-        .navigationTitle(project.name)          // the current level's title
+        .navigationTitle(project.name)
         .navigationDestination(for: FileNode.self) { node in
             FileViewer(node: node)
-                .navigationTitle(node.name)     // back button auto-shows the parent
+                .navigationTitle(node.name)     // the back button names the page before
         }
 }
 ```
@@ -115,15 +116,15 @@ on a small screen.
 </Fragment>
 <Fragment slot="swift">
 
-No breadcrumb component ships in Nockerl Voice. `NavigationStack` supplies the
-title + system back that stand in for a trail. Flagged as drift below.
+There are no breadcrumbs on Swift. `NavigationStack`, from macOS 13 and iOS 16, shows the title of the page
+and the way back.
 
 <PropsTable
   nameLabel="Style"
   rows={[
     { name: '.navigationTitle', type: 'View modifier', description: 'Sets the current level’s title; pushing a destination auto-shows a back button labeled with the parent.' },
     { name: '.navigationDestination', type: 'View modifier', description: 'Declares the child view for a value, driving the push/pop hierarchy in place of a horizontal trail.' },
-    { name: 'chevron.right', type: 'SF Symbol', description: 'The disclosure glyph on a navigable row (SettingsView.swift), the closest the app gets to a crumb separator.' },
+
   ]}
 />
 

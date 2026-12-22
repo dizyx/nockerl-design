@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. A change is a warm status
-// color with an arrow, never color alone.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. A change is a warm status color with an arrow,
+// never color alone.
 
 export function DashboardCluster() {
   return (
@@ -50,7 +51,8 @@ export function DashboardCluster() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlStatCard on Kotlin yet. Our card with two lines of text comes close.
+// There is no NockerlStatCard on Kotlin yet. Our card with
+// two lines of text comes close.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
@@ -84,7 +86,8 @@ NockerlStatCard(
     Image(systemName: "bolt")
 }
 
-// More is not always better. For a cost, up is the bad direction, and only the color changes.
+// More is not always better. For a cost, up is the bad direction,
+// and only the color changes.
 NockerlStatCard(
     label: "Cost · 7d",
     value: "$184",
@@ -145,11 +148,14 @@ A second initializer leaves out the icon:
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Stat card vs. chart vs. context-gauge, and cross-platform drift">
-- **Pick the right component.** **Stat card** is the *single-KPI tile* (one number + label + optional delta/sparkline). For a full plot (line/area/bar, multi-series, axes, a usage donut) use [Chart / sparkline](/components/chart/). For the live token-budget meter use [Context gauge](/components/context-gauge/). The tile *borrows* the chart's sparkline + `formatTokenCount` vocabulary, but it is not a chart.
-- **What ships.** Swift ships `NockerlStatCard`. On web it is a spec with a live demo, and Kotlin has none yet.
-- **Delta / trend leads on web.** The trend chip is designed here from the laws (**warm status color + a direction glyph, never color alone**) and is the intended `@dizyx/nockerl-react` API. The Kotlin and Swift tabs document tiles built without it, so the delta is the clearest place the platforms have yet to meet.
-- **Same idea, two builds.** Voice `StatCard` = an **accent icon chip + big bold mono number + muted label** (the comfortable tile here). Android `StatTile` = a **compact** mono tile (small inline icon + label, value + trailing sparkline). The web tile unifies both as `size`.
-- **Radius drift.** Voice hardcodes **10pt**, Android **6dp**; the tile here uses `radius.card` (**16**). The native tiles should consume `radius.card`.
-- **Count format.** Android `formatTokenCount` is integer (`1M` / `42K`); Voice's header uses one decimal (`8.4k`). One compact-number policy needs to win.
+<DocCallout tone="note" title="Where the platforms differ">
+A stat card shows one number. For a whole plot use a [chart](/components/chart/), and for how much of a limit
+is used the [context gauge](/components/context-gauge/).
+
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Swift:** ships `NockerlStatCard`.
+- **Kotlin:** has none yet. The tab comes close with our card.
+- **The change since last time:** in the web spec and on Swift, as `delta`. It is a color with an arrow, never
+  a color alone.
+- **A small line chart and `tone="featured"`:** only in the web spec.
 </DocCallout>

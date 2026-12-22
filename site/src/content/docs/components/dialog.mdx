@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Enter confirms, Escape cancels, and focus stays inside while it is open.
+// Enter confirms, Escape cancels, and focus stays inside
+// while it is open.
 import { NockerlDialog } from '@dizyx/nockerl-react';
 
 export function DeleteSessionDialog({ open, name, stage, onCancel, onDelete }: Props) {
@@ -75,7 +76,8 @@ if (confirmDelete) {
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlDialog on Swift. Use SwiftUI's own dialogs, which look right on each device.
+// There is no NockerlDialog on Swift. Use SwiftUI's own
+// dialogs, which look right on each device.
 import NockerlDesign
 
 NockerlButton("Clear all", variant: .destructive) { confirmsClear = true }

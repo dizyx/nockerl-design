@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function FileViewer({ source }: { source: string }) {
   return (
@@ -39,7 +40,8 @@ export function FileViewer({ source }: { source: string }) {
   );
 }
 
-// Unified-diff mode: added/removed lines get a warm wash + a +/- gutter.
+// Unified-diff mode: added/removed lines get a warm wash + a +/-
+// gutter.
 <CodeBlock filename="backoff.kt" language="kotlin" diff oldCode={before} code={after} />;
 ```
 
@@ -47,23 +49,32 @@ export function FileViewer({ source }: { source: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlCodeBlock on Kotlin yet. This is how our own app shows a file.
-import com.nockerl.app.files.ui.FileViewerContent
-import com.nockerl.app.files.ui.LanguageBadge
-import com.nockerl.app.chat.domain.computeDiff
+// There is no code block on Kotlin yet. The badge and the
+// copy button ship, and these lines do the rest.
+import com.dizyx.nockerl.design.components.NockerlCopyButton
+import com.dizyx.nockerl.design.components.NockerlLanguageBadge
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
 
-// Header chrome (filename + language pill) is supplied by the surrounding sheet:
-LanguageBadge(language = "TypeScript")
-
-// The recessed, 2D-scrollable monospace well (line-number gutter; lines never wrap):
-FileViewerContent(
-    content = state.viewerContent,   // FileContent(content, language, isBinary, error)
-    isLoading = state.isViewerLoading,
-    modifier = Modifier.fillMaxSize(),
-)
-
-// Unified diff for an Edit/Write (red/green lines, +/- gutter, copy of the new content):
-val diffLines = computeDiff(old = before, new = after)   // List<DiffLine>
+NockerlCard {
+    Column {
+        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Backoff.kt", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+            NockerlLanguageBadge("Kotlin")
+            NockerlCopyButton(onCopy = ::copySource)
+        }
+        Text(
+            text = source,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(LocalNockerlColors.current.canvasAlt)
+                .horizontalScroll(rememberScrollState())
+                .padding(16.dp),
+            fontFamily = FontFamily.Monospace,
+            softWrap = false,   // long lines scroll sideways
+        )
+    }
+}
 ```
 
 </Fragment>
@@ -109,17 +120,8 @@ NockerlCodeBlock(longLine, wrap: true)
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'content', type: 'FileContent?', required: true, description: '<code>FileContent(content, language, isBinary, error)</code>. Drives the well + its empty / binary / error states.' },
-    { name: 'isLoading', type: 'Boolean', required: true, description: 'Shows a centered progress indicator while the file is fetched.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Applied to the content root. Pass <code>Modifier.fillMaxSize()</code> for a full viewer.' },
-    { name: 'language', type: 'String', description: '<code>LanguageBadge(language)</code>, the cyan-soft pill beside the filename in the sheet top bar.' },
-    { name: 'diffLines', type: 'List&lt;DiffLine&gt;', description: '<code>DiffView</code> input from <code>computeDiff(old, new)</code>; each <code>DiffLine(type, text, lineNumber)</code> is ADDED / REMOVED / UNCHANGED.' },
-    { name: 'newContent', type: 'String', description: 'The resulting content the <code>DiffView</code> copy button writes to the clipboard.' },
-  ]}
-/>
+There is no code block on Kotlin yet. Its parts are on the pages for the [badge](/components/badge/) and the
+[icon button](/components/icon-button/).
 
 </Fragment>
 <Fragment slot="swift">
@@ -144,6 +146,6 @@ The header also has a copy button. The code is set in the system's monospaced fo
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** `CodeBlock` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
 - **Swift:** ships `NockerlCodeBlock`, without colored syntax, highlighted lines or a diff view.
-- **Kotlin:** has none yet.
+- **Kotlin:** has none yet, but ships the language badge and the copy button for it.
 - **Font:** the web spec uses Space Mono. `NockerlCodeBlock` uses the system's monospaced font.
 </DocCallout>

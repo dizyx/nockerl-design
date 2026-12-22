@@ -41,7 +41,8 @@ export function EngineChoice() {
   );
 }
 
-// Radio cards: same control, variant="card" + orientation="horizontal".
+// Radio cards: same control, variant="card" +
+// orientation="horizontal".
 <NockerlRadioGroup label="Default model" variant="card" orientation="horizontal"
   value={model} onChange={setModel} options={MODELS} />
 ```
@@ -50,7 +51,8 @@ export function EngineChoice() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlRadio on Kotlin. Use Material's radio button in our accent color.
+// There is no NockerlRadio on Kotlin. Use Material's radio
+// button in our accent color.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Column(Modifier.selectableGroup()) {
@@ -82,7 +84,8 @@ Column(Modifier.selectableGroup()) {
 ```swift
 import NockerlDesign
 
-// One radio per option. The group is yours: write the choice in onSelect.
+// One radio per option. The group is yours: write the choice in
+// onSelect.
 NockerlRadio(
     selected: engine == .cloud,
     onSelect: { engine = .cloud },

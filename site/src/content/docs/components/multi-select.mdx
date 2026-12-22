@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 const LABELS = [
   { value: 'bug', label: 'bug', secondary: 'Defect to fix', status: 'error' },
@@ -55,7 +56,8 @@ export function LabelPicker() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no multi-select on Kotlin. Put it together from our chips and checkboxes.
+// There is no multi-select on Kotlin. Put it together from
+// our chips and checkboxes.
 import androidx.compose.ui.state.ToggleableState
 import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlChip
@@ -83,12 +85,14 @@ labels.forEach { label ->
 <Fragment slot="swift">
 
 ```swift
-// There is no multi-select on Swift. Put it together from our chips and checkboxes.
+// There is no multi-select on Swift. Put it together from
+// our chips and checkboxes.
 import NockerlDesign
 
 @State private var selected: Set<String> = ["bug"]
 
-// What is chosen. NockerlFlowLayout wraps onto the next line. It needs macOS 13 or iOS 16.
+// What is chosen. NockerlFlowLayout wraps onto the next line. It
+// needs macOS 13 or iOS 16.
 NockerlFlowLayout {
     ForEach(selected.sorted(), id: \.self) { label in
         NockerlChip(label, action: {}, onRemove: { selected.remove(label) })

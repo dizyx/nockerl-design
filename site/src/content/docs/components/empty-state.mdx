@@ -24,11 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 import { NockerlButton } from '@dizyx/nockerl-react';
 import { Inbox, Plus, RotateCcw } from 'lucide-react';
 
-// First-run onboarding: the brand mark + a primary call-to-action.
+// First-run onboarding: the brand mark + a primary
+// call-to-action.
 <EmptyState
   icon={<Plus />}
   tone="brand"
@@ -37,7 +39,8 @@ import { Inbox, Plus, RotateCcw } from 'lucide-react';
   actions={<NockerlButton text="Create session" variant="primary" onClick={createSession} />}
 />;
 
-// No search results: a hint + a recover action (title switches on the query).
+// No search results: a hint + a recover action (title switches on
+// the query).
 <EmptyState
   icon={<Inbox />}
   title={query ? 'No matches' : 'No results'}

@@ -34,7 +34,7 @@ Three things make it read as the signature it is:
   (ink on the chrome on-tokens, accent caret), deliberately **not** a recessed
   [`TextArea`](/components/text-area/) well (a well-in-a-pill would be a box-in-a-box).
   It grows to five lines, then scrolls.
-- **The send↔mic morph (the one  refinement).** The trailing 48px accent circle is a
+- **The send↔mic morph (the one refinement).** The trailing 48px accent circle is a
   single toggle: SEND when there's text, MIC when empty, long-press to flip manually. The
   glyph **cross-fades + scales** (0.6 → 1) on the fast/standard motion tokens. One
   legible morph on interpolatable props (§4), never a same-color hard swap. Frozen under
@@ -54,8 +54,9 @@ Three things make it read as the signature it is:
 <Fragment slot="typescript">
 
 ```tsx
-// Web: @dizyx/nockerl-react. Controlled value; the action circle auto-picks
-// send (text present) or mic (empty); Enter sends, Shift+Enter breaks the line.
+// Web: @dizyx/nockerl-react. Controlled value; the action
+// circle auto-picks send (text present) or mic (empty); Enter
+// sends, Shift+Enter breaks the line.
 import { NockerlChatInput } from '@dizyx/nockerl-react';
 
 export function Composer({ onSend, onMic, onAttach }: ComposerProps) {
@@ -169,7 +170,8 @@ import { NockerlAttachmentPopover } from '@dizyx/nockerl-react';
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlAttachmentPopover
 
-// NockerlChatInput shows this by itself when you pass it attachments. This is for using it alone.
+// NockerlChatInput shows this by itself when you pass it
+// attachments. This is for using it alone.
 NockerlAttachmentPopover(
     attachments = pendingPainters,
     onRemove = { viewModel.removeAttachment(it) },

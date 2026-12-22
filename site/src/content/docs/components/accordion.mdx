@@ -24,11 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 import { useState } from 'react';
 
 export function SessionAdvanced() {
-  // Single-open: opening one closes the rest (Voice `expandedID` semantics).
+  // Single-open: opening one closes the rest (Voice `expandedID`
+  // semantics).
   const [open, setOpen] = useState<string | null>('sampling');
   return (
     <Accordion mode="single" value={open} onValueChange={setOpen}>

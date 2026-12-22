@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The bubble holds one
-// message. AgentMessage puts its header and body on it.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The bubble holds one message. AgentMessage puts
+// its header and body on it.
 
 export function Thread() {
   return (
@@ -51,7 +52,8 @@ export function Thread() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no chat bubble in the package yet. Our bubble shape and card make one.
+// There is no chat bubble in the package yet. Our bubble
+// shape and card make one.
 import com.dizyx.nockerl.design.tokens.BubbleTail
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
@@ -77,18 +79,17 @@ NockerlCard(
 <Fragment slot="swift">
 
 ```swift
-// macOS (SwiftUI). NOT YET IMPLEMENTED: Nockerl Voice is a dictation/transcription
-// surface and ships no chat thread, so there is no bubble primitive on macOS. This
-// is the INTENDED API, derived from the laws + the Voice material (NockerlTheme,
-// the lifted card) so the bubble matches Android when a chat surface lands.
+// A proposal. There is no chat bubble on Swift yet.
 ChatBubble(role: .agent) { Text("Routing through the credential store.") }
 ChatBubble(role: .user) { Text("Perfect, ship it.") }
 
-// a same-sender run: tail only on the edge bubbles
+// Several in a row from the same side. Only the outer ones keep
+// their small corner.
 ChatBubble(role: .agent, group: .first) { Text("Reading the reconnect loop.") }
 ChatBubble(role: .agent, group: .last)  { Text("Re-running the SSE tests.") }
 
-// own-message delivery lane + a centered system bubble
+// Whether your message arrived, and a line from the system in the
+// middle.
 ChatBubble(role: .user, delivery: .sent, timestamp: "10:25 AM") { Text("Use backoff.") }
 ChatBubble(role: .system) { Text("Context compacted") }
 ```
@@ -125,11 +126,6 @@ There is no chat bubble in the package yet. `rememberBubbleShape` takes the `tai
 </Fragment>
 <Fragment slot="swift">
 
-Not yet implemented. Nockerl Voice is a dictation/transcription surface with no
-chat thread, so no bubble primitive ships on macOS. The signature below is the
-**intended** SwiftUI API (a `ViewBuilder` content closure), derived from the laws
-+ the shipped Compose bubble container.
-
 <PropsTable
   nameLabel="Parameter"
   rows={[
@@ -144,26 +140,13 @@ chat thread, so no bubble primitive ships on macOS. The signature below is the
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Primitive vs. composition:** this is the bubble *container* (shape · tail ·
-  role alignment · grouping · delivery/selection). The full assistant turn
-  (identity header, markdown, tool-call panels, streaming) is
-  [Agent message](/components/agent-message/), composed **on** this bubble. Tool
-  panels and markdown are documented there, not here; note the bottom-of-chat
-  **streaming indicator** there is **design-only** (documented, not shipped in the
-  products).
-- **Swift:** no chat surface ships yet; Voice is transcription-only. The Swift
-  API above is intended, not implemented.
-- **Bubble radius:** Compose `MessageBubble` hardcodes the shape at **18.dp** /
-  **6.dp**, while `bubbleShape` (and the web demo) default to the token **20** /
-  **6** (`radius.bubble` / `radius.bubble-tail`). The bubble call-site should
-  consume the token.
-- **Grouping seams** *(resolved)*: the **web grouping
-  model wins**: interior speaker-side corners of a same-sender run square off, one tail
-  per run. Compose (today collapses only the header, keeping every bubble's full tail)
-  conforms.
-- **Delivery receipts** *(resolved)*: the sending / sent / failed lane + the
-  **in-thread failed bubble** built on the **Banner inline-alert grammar** (inset status
-  disc + whisper-red border + lifted neutral surface + Retry) is the ratified model. Android
-  moves stream errors off the floating status pill and per-bubble.
+<DocCallout tone="note" title="Where the platforms differ">
+The bubble holds one message. The [agent message](/components/agent-message/) puts a header, tool calls and
+markdown into it.
+
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** ships the shape, `rememberBubbleShape`. The tab uses it on our card.
+- **Swift:** the tab is a proposal.
+- **A message that failed:** Kotlin and Swift ship `NockerlFailedTurn`, on the
+  [transcript panel](/components/transcript-panel/) page.
 </DocCallout>

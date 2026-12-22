@@ -30,14 +30,16 @@ hairlines / selection / hover). **Experimental**: under evaluation, not canon.
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The list is the container.
-// Its rows are published, as NockerlListItem.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The list is the container. Its rows are
+// published, as NockerlListItem.
 import { NockerlListItem } from '@dizyx/nockerl-react';
 
 export function SessionList({ groups, activeId, onSelect, density }: SessionListProps) {
   return (
-    // variant: 'card' = lifted, inset grouped card · 'plain' = full-bleed (the dense tree)
-    // selection: 'single' = listbox + arrow-key roving · 'multi' = leading checkboxes
+    // variant: 'card' is a lifted card, 'plain' fills the width.
+    // selection: 'single' picks one row with the arrow keys, and
+    // 'multi' puts a checkbox before every row.
     <List variant="card" density={density} selection="single" aria-label="Sessions">
       {groups.map((g) => (
         <ListSection key={g.key} label={g.label} count={g.items.length} sticky>
@@ -63,7 +65,8 @@ export function SessionList({ groups, activeId, onSelect, density }: SessionList
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no list component on Kotlin. Put our rows in a LazyColumn.
+// There is no list component on Kotlin. Put our rows in a
+// LazyColumn.
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
 import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -90,7 +93,8 @@ LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
 <Fragment slot="swift">
 
 ```swift
-// There is no list component on Swift. Put the rows in one card, under a group header.
+// There is no list component on Swift. Put the rows in one
+// card, under a group header.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme

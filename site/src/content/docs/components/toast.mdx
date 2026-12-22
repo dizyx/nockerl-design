@@ -24,15 +24,18 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlToast ships from
-// @dizyx/nockerl-react: ONE transient floating card. The solid lifted surface,
-// the leading filled status disc whose ring drains as the countdown, hover/focus
-// pause, and Esc-to-dismiss are all in the package. NockerlToast is the single
-// toast; the app owns the corner viewport + the stack (spawn / remove / cap).
+// Web: React, consuming @dizyx/nockerl-tokens. NockerlToast
+// ships from @dizyx/nockerl-react: ONE transient floating card.
+// The solid lifted surface, the leading filled status disc whose
+// ring drains as the countdown, hover/focus pause, and
+// Esc-to-dismiss are all in the package. NockerlToast is the
+// single toast; the app owns the corner viewport + the stack
+// (spawn / remove / cap).
 import { useCallback, useRef, useState } from 'react';
 import { NockerlToast, type NockerlToastProps } from '@dizyx/nockerl-react';
 
-// The queued DATA (the toast fields minus the render-time callbacks) plus an id.
+// The queued DATA (the toast fields minus the render-time
+// callbacks) plus an id.
 type ToastData = Omit<NockerlToastProps, 'onClose' | 'onAction'>;
 interface Queued extends ToastData {
   id: number;
@@ -89,7 +92,8 @@ import com.dizyx.nockerl.design.components.NockerlAlertIntent
 import com.dizyx.nockerl.design.components.NockerlToast
 import com.dizyx.nockerl.design.components.NockerlToastDuration
 
-// NockerlToast is the card. Showing it, timing it and taking it away is up to you.
+// NockerlToast is the card. Showing it, timing it and taking it
+// away is up to you.
 Box(Modifier.fillMaxSize()) {
     if (showsToast) {
         LaunchedEffect(Unit) {
@@ -115,7 +119,8 @@ Box(Modifier.fillMaxSize()) {
 ```swift
 import NockerlDesign
 
-// NockerlToast is the card. Showing it, timing it and taking it away is up to you.
+// NockerlToast is the card. Showing it, timing it and taking it
+// away is up to you.
 ZStack(alignment: .bottomTrailing) {
     PageContent()
 

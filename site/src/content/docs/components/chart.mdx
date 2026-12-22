@@ -24,10 +24,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Series colors are tokens: brand cyan
-// (var(--color-accent-primary)) for the primary, the categorical ramp for the rest.
-// Axes/grid bind to border + muted tokens; nothing is hardcoded. The selectable legend
-// and card chrome stay in the CONSUMER; the chart primitives own only the plot.
+// Web: React, consuming @dizyx/nockerl-tokens. Series
+// colors are tokens: brand cyan (var(--color-accent-primary)) for
+// the primary, the categorical ramp for the rest. Axes/grid bind
+// to border + muted tokens; nothing is hardcoded. The selectable
+// legend and card chrome stay in the CONSUMER; the chart
+// primitives own only the plot.
 import { NockerlLineChart, NockerlBarChart, NockerlSparkline, NockerlGauge } from '@dizyx/nockerl-react';
 
 export function UsagePanel() {
@@ -69,7 +71,8 @@ export function UsagePanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no chart in the package yet. This is a small line drawn on a Canvas.
+// There is no chart in the package yet. This is a small
+// line drawn on a Canvas.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 @Composable
@@ -95,7 +98,8 @@ fun Sparkline(data: List<Float>, modifier: Modifier = Modifier) {
 <Fragment slot="swift">
 
 ```swift
-// There is no chart of ours on Swift. Use Swift Charts in our colors. It needs macOS 13 or iOS 16.
+// There is no chart of ours on Swift. Use Swift Charts in
+// our colors. It needs macOS 13 or iOS 16.
 import Charts
 import NockerlDesign
 

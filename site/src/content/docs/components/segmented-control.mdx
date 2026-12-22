@@ -45,7 +45,8 @@ export function TaskViewSwitch() {
   );
 }
 
-// NockerlIcon-only, compact: pass `icon` + `title` (the accessible name) and no `label`.
+// Only icons, for a small space: pass `icon` + `title` (the
+// accessible name) and no `label`.
 <NockerlSegmentedControl label="Appearance" size="sm" value={theme} onChange={setTheme}
   segments={[
     { value: 'light', icon: 'sun', title: 'Light' },

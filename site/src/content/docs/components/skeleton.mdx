@@ -24,10 +24,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
-// Mimic the FOOTPRINT of what is loading, so nothing shifts when data lands.
-// A skeleton is NOT a spinner and NOT a progress bar; it has the content's shape.
+// Mimic the FOOTPRINT of what is loading, so nothing shifts when
+// data lands. A skeleton is NOT a spinner and NOT a progress bar;
+// it has the content's shape.
 function SessionList({ loading, sessions }: Props) {
   if (loading) {
     return (
@@ -41,8 +43,9 @@ function SessionList({ loading, sessions }: Props) {
   return <>{sessions.map((s) => <SessionRow key={s.id} {...s} />)}</>;
 }
 
-// Primitive shapes compose any skeleton. `motion="pulse"` swaps the sweep for a
-// calm opacity pulse; both freeze under prefers-reduced-motion.
+// Primitive shapes compose any skeleton. `motion="pulse"` swaps
+// the sweep for a calm opacity pulse; both freeze under
+// prefers-reduced-motion.
 <Skeleton shape="avatar" size={28} />
 <Skeleton shape="thumb" radius="card" />
 <SkeletonText lines={3} />            {/* the last line renders shorter */}
@@ -53,7 +56,8 @@ function SessionList({ loading, sessions }: Props) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no skeleton on Kotlin. Draw boxes in the shape of what is coming.
+// There is no skeleton on Kotlin. Draw boxes in the shape
+// of what is coming.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -76,7 +80,8 @@ Row(
 <Fragment slot="swift">
 
 ```swift
-// There is no skeleton on Swift. SwiftUI turns any view into its own placeholder, at its exact size.
+// There is no skeleton on Swift. SwiftUI turns any view
+// into its own placeholder, at its exact size.
 SessionRow(session: placeholder)
     .redacted(reason: .placeholder)
     .accessibilityLabel("Loading session")

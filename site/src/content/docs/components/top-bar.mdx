@@ -24,11 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 import { NockerlIconButton, NockerlAvatar, NockerlIcon } from '@dizyx/nockerl-react';
 
-// Glyphs are inline SVG nodes: `icon` takes a ReactNode, not an icon name. The
-// NockerlIcon registry carries only a few named paths, so pass a bespoke path for the rest.
+// Glyphs are inline SVG nodes: `icon` takes a ReactNode, not an
+// icon name. The NockerlIcon registry carries only a few named
+// paths, so pass a bespoke path for the rest.
 const SearchIcon = <NockerlIcon><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></NockerlIcon>;
 const BackIcon = <NockerlIcon><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></NockerlIcon>;
 
@@ -51,7 +53,8 @@ export function AppHeader() {
   );
 }
 
-// A sub-screen header: a leading back button + title instead of the brand.
+// A sub-screen header: a leading back button + title instead of
+// the brand.
 <TopBar leading={<NockerlIconButton icon={BackIcon} label="Back" onClick={goBack} />} title="Session settings" />
 ```
 
@@ -70,7 +73,8 @@ NockerlTopBar(
     modifier = Modifier.fillMaxWidth(),
 )
 
-// Without a sidebar on screen, the bar carries the brand instead of a title.
+// Without a sidebar on screen, the bar carries the brand instead
+// of a title.
 NockerlTopBar(showBrand = true, product = "Voice", modifier = Modifier.fillMaxWidth())
 ```
 
@@ -78,8 +82,8 @@ NockerlTopBar(showBrand = true, product = "Voice", modifier = Modifier.fillMaxWi
 <Fragment slot="swift">
 
 ```swift
-// There is no top bar on Swift. A Mac app of ours has no title bar: the brand sits at the top of the
-// sidebar.
+// There is no top bar on Swift. A Mac app of ours has no
+// title bar: the brand sits at the top of the sidebar.
 import NockerlDesign
 
 NockerlLockup(product: "Voice", size: 22)

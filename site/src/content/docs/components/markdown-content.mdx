@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. It renders a markdown
-// string as prose, with our headings, code and links.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. It renders a markdown string as prose, with our
+// headings, code and links.
 
 export function AssistantMessage({ markdown }: { markdown: string }) {
   return (
@@ -42,11 +43,9 @@ export function AssistantMessage({ markdown }: { markdown: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose, canonical). chat/ui/MarkdownContent.kt wraps the
-// mikepenz multiplatform-markdown-renderer with the Nockerl type ramp + colors.
-// StreamingMarkdownContent renders LIVE markdown flash-free during SSE streaming.
-import com.nockerl.app.chat.ui.StreamingMarkdownContent
-
+// A proposal, taken from our own Android app. There is no
+// markdown component on Kotlin yet. Finished blocks are read once
+// and then stay, so nothing flickers while an answer comes in.
 StreamingMarkdownContent(
     text = block.text,
     isStreaming = isStreaming,
@@ -54,7 +53,8 @@ StreamingMarkdownContent(
     textColor = if (isUser) colors.onUserCard else colors.onCardAlt,
 )
 
-// The shared styling, applied by MarkdownBody to both the streaming + final paths:
+// Inside is the library multiplatform-markdown-renderer, with our
+// text styles and colors.
 Markdown(
     rememberMarkdownState(content = text, immediate = true),   // synchronous parse, no empty frame
     colors = markdownColor(
@@ -80,8 +80,9 @@ Markdown(
 <Fragment slot="swift">
 
 ```swift
-// There is no markdown view on Swift. SwiftUI reads simple markdown by itself: bold, italics, code and
-// links, but no headings or lists.
+// There is no markdown view on Swift. SwiftUI reads simple
+// markdown by itself: bold, italics, code and links, but no
+// headings or lists.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -138,6 +139,6 @@ There is no markdown view on Swift yet.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web it is a spec with a live demo, on Kotlin the tab shows
-our own app, and on Swift simple markdown works with SwiftUI alone.
+No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin tab is a
+proposal, taken from our own app. On Swift, simple markdown works with SwiftUI alone.
 </DocCallout>

@@ -33,7 +33,8 @@ it lands here as a Panel extension, never a fork.
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function Inspector() {
   return (
@@ -49,12 +50,14 @@ export function Inspector() {
   );
 }
 
-// Collapsible: the header chevron toggles the body (aria-expanded).
+// Collapsible: the header chevron toggles the body
+// (aria-expanded).
 <Panel title="Context window" collapsible defaultOpen>
   <UsageMeter />
 </Panel>
 
-// Split pane: two panels + a draggable, keyboard-operable resize handle.
+// Split pane: two panels + a draggable, keyboard-operable resize
+// handle.
 <PanelGroup direction="horizontal">
   <Panel title="Explorer" minSize={25} defaultSize={46}><Tree /></Panel>
   <PanelResizeHandle />
@@ -66,7 +69,8 @@ export function Inspector() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlPanel on Kotlin. A panel is a card with the tighter panel shape.
+// There is no NockerlPanel on Kotlin. A panel is a card
+// with the tighter panel shape.
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
@@ -97,7 +101,8 @@ NockerlCard(
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlPanel on Swift. A panel is our surface with a header and a body.
+// There is no NockerlPanel on Swift. A panel is our surface
+// with a header and a body.
 import NockerlDesign
 
 VStack(alignment: .leading, spacing: NockerlSpace.space3) {

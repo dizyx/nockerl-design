@@ -39,7 +39,8 @@ The hover **⋯** is therefore not an odd extra affordance; it is simply how a *
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function MessageBubble({ message }: { message: Message }) {
   return (
@@ -94,9 +95,8 @@ Box {
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). NockerlVoice/UI/HistoryView.swift uses the system
-// .contextMenu, which lifts the row over the system dim and shows the actions.
-// role: .destructive renders Delete in the platform danger style.
+// There is no press-and-hold effect of ours on Swift. The
+// system's context menu brings its own.
 TranscriptionRow(record: record)
     .contextMenu {
         Button { copy(record) } label: { Label("Copy", systemImage: "doc.on.doc") }

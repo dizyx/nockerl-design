@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function AttachPanel() {
   return (
@@ -43,7 +44,8 @@ export function AttachPanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no drop zone on Kotlin: a phone has a picker instead. This one is Android's own.
+// There is no drop zone on Kotlin: a phone has a picker
+// instead. This one is Android's own.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 
 val picker = rememberLauncherForActivityResult(
@@ -61,12 +63,12 @@ NockerlIconButton(
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI (canonical). Nockerl Voice ships NO file affordance today; this
-// is the intended native API (the standard .fileImporter + a drop destination).
+// There is no file upload of ours on Swift. These are the
+// system's file picker and drop target.
 .fileImporter(
     isPresented: $showImporter,
     allowedContentTypes: [.plainText, .json, .yaml, .image],
-    allowsMultipleSelection: true,
+    allowsMultipleSelection: true
 ) { result in
     if case .success(let urls) = result { uploader.add(urls) }
 }
@@ -99,10 +101,8 @@ NockerlIconButton(
 </Fragment>
 <Fragment slot="kotlin">
 
-The shipped app uses the platform photo picker (`PickMultipleVisualMedia`), an
-**image-only attach**, not a file dropzone. The parameters below are that
-launcher's real surface; the dropzone / size / per-file progress are web-only for
-now (see the drift note).
+This is Android's own photo picker, for pictures and videos. For other files, use `OpenMultipleDocuments` as
+the contract.
 
 <PropsTable
   nameLabel="Parameter"
@@ -117,8 +117,8 @@ now (see the drift note).
 </Fragment>
 <Fragment slot="swift">
 
-Not shipped in Nockerl Voice. The table is the intended native API: SwiftUI's
-`.fileImporter` plus a `.dropDestination` on the recessed dropzone surface.
+There is no file upload of ours on Swift. `.fileImporter` opens the system's file picker, and
+`.dropDestination`, from macOS 13 and iOS 16, takes files that are dropped.
 
 <PropsTable
   nameLabel="Style"
@@ -134,17 +134,13 @@ Not shipped in Nockerl Voice. The table is the intended native API: SwiftUI's
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The dropzone, file list, per-file progress, and success / error / rejected states
-are **web-only** today, designed originally from the laws + the Button / TextField
-/ progress vocabulary, since the apps don't ship them:
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet.
 
-- **Android** attaches **images only** through the system photo picker
-  (`PickMultipleVisualMedia`) and shows dismissable thumbnail chips (an X in the
-  error color). No generic files, no size, no drag-drop, no per-file progress.
-- **Voice (macOS)** ships **no** file affordance at all; the Swift code/params
-  above are the intended `.fileImporter` + `.dropDestination` API.
-- The signature **dropzone** reuses the recessed-well + dashed-border look from the
-  text field; the **progress bar** reuses the gauge track; **browse/upload** reuse
-  the button ladder, so when the apps adopt it, it already matches.
+- **Web:** a spec with a live demo: the drop zone, the list of files, the progress and the errors.
+- **Kotlin:** Android's photo picker, behind one of our icon buttons.
+- **Swift:** the system's file picker and drop target. Our [progress bar](/components/progress-bar/) can show
+  how far an upload is.
+- **Pictures in a chat:** web and Kotlin ship `NockerlAttachmentPopover`, which shows the ones already chosen.
+  It is on the [chat input](/components/chat-input/) page.
 </DocCallout>

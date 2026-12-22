@@ -24,10 +24,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// For waiting without a known length. When you know it, use NockerlGauge with shape="ring".
+// For waiting without a known length. When you know it, use
+// NockerlGauge with shape="ring".
 import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
 
-// Sizes. Stroke scales with the diameter. role="status" + aria-label baked in.
+// Sizes. Stroke scales with the diameter. role="status" +
+// aria-label baked in.
 <NockerlSpinner size="md" label="Loading" />
 
 // Beside a label (the most common form).
@@ -40,9 +42,10 @@ import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
   <NockerlSpinner size="lg" label="Loading file" />
 </div>
 
-// In a button, the NockerlButton primitive owns its OWN loading spinner (on-accent tinted)
-// and holds its width. Pass `loading` + an optional `loadingText`; do NOT nest a
-// NockerlSpinner inside it (NockerlButton takes `text`, not children).
+// In a button, the NockerlButton primitive owns its OWN loading
+// spinner (on-accent tinted) and holds its width. Pass `loading`
+// + an optional `loadingText`; do NOT nest a NockerlSpinner
+// inside it (NockerlButton takes `text`, not children).
 <NockerlButton text="Save" loading loadingText="Saving…" />
 ```
 
@@ -50,28 +53,19 @@ import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The spinner IS Material 3's
-// CircularProgressIndicator (indeterminate overload, no `progress` lambda),
-// used app-wide: 12dp/stroke 1.5dp inline-in-cards, 20 to 24dp/stroke 2dp for
-// in-button + scrollback, larger when centered. Color defaults to the cyan
-// accent (colorScheme.primary); pass `color = accent` in cards and
-// `color = LocalContentColor.current` inside a button so it matches the label.
+// There is no spinner of ours on Kotlin. Material's takes
+// its cyan from NockerlTheme.
 import androidx.compose.material3.CircularProgressIndicator
 
-// Inline in a tool card, small and accent-tinted (ToolAdapterCards).
-CircularProgressIndicator(
-    modifier = Modifier.size(12.dp),
-    strokeWidth = 1.5.dp,
-    color = colors.accentPrimary,
-)
+// Small, inside a card.
+CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp)
 
-// Centered in a region. Wrap in a Box(contentAlignment = Center) (FileViewer).
+// In the middle of an empty area.
 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
 }
 
-// In a button, supplied as leadingContent while loading, tinted to the
-// button's own content color so it reads on the fill (LoginScreen).
+// In a button, in the color of the button's text.
 CircularProgressIndicator(
     modifier = Modifier.size(20.dp),
     strokeWidth = 2.dp,
@@ -83,7 +77,8 @@ CircularProgressIndicator(
 <Fragment slot="swift">
 
 ```swift
-// There is no spinner of ours on Swift. Use the system's, in our cyan.
+// There is no spinner of ours on Swift. Use the system's,
+// in our cyan.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -113,17 +108,16 @@ pulse, never an infinite fast spin.
 </Fragment>
 <Fragment slot="kotlin">
 
-The Compose spinner documented here is Material 3 `CircularProgressIndicator` (the
-**indeterminate** overload; omit the `progress` lambda) styled to the Nockerl accent,
-not a bespoke composable: size + stroke are passed at each call site.
+There is no spinner of ours on Kotlin. This is Material's `CircularProgressIndicator`, without its
+`progress` parameter.
 
 <PropsTable
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Sizing. Convention: <code>Modifier.size(12.dp)</code> inline, <code>20.dp</code> to <code>24.dp</code> in buttons / scrollback, larger when centered.' },
     { name: 'color', type: 'Color', default: 'colorScheme.primary', description: 'Arc color, the brand cyan accent by default. Use <code>colors.accentPrimary</code> in cards, <code>LocalContentColor.current</code> inside a button.' },
-    { name: 'strokeWidth', type: 'Dp', default: '4.dp', description: 'Arc thickness. The app uses <code>1.5.dp</code> at 12.dp and <code>2.dp</code> at 18 to 24.dp. Keep stroke proportional to size.' },
-    { name: 'trackColor', type: 'Color', default: 'transparent (app)', description: 'The recessed track behind the arc. The Nockerl usage leaves it trackless (transparent); set it for a visible ring.' },
+    { name: 'strokeWidth', type: 'Dp', default: '4.dp', description: 'How thick the arc is. Use <code>1.5.dp</code> at 12 dp and <code>2.dp</code> at 18 to 24 dp.' },
+    { name: 'trackColor', type: 'Color', default: 'transparent', description: 'The ring behind the arc. We leave it invisible.' },
   ]}
 />
 

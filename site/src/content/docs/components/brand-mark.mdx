@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The mark follows
-// currentColor, so it recolors with the theme. Only the product word of the lockup is cyan.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The mark follows currentColor, so it recolors
+// with the theme. Only the product word of the lockup is cyan.
 
 export function TopBar() {
   return (
@@ -36,7 +37,8 @@ export function TopBar() {
   );
 }
 
-// Mark only (favicon / chip), and a knockout sitting ON a cyan fill:
+// Mark only (favicon / chip), and a knockout sitting ON a cyan
+// fill:
 <BrandMark lockup="mark" tone="mono" size={20} title="Nockerl" />
 <div className="cta cta--cyan"><BrandMark lockup="stacked" tone="knockout" size={40} /></div>
 ```
@@ -49,10 +51,12 @@ import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlLogo
 import com.dizyx.nockerl.design.components.NockerlLogoTone
 
-// The mark with the wordmark beside it. The product word is optional, and the only cyan part.
+// The mark with the wordmark beside it. The product word is
+// optional, and the only cyan part.
 NockerlLockup(product = "Voice")
 
-// The mark on its own. It follows the theme unless you force a tone.
+// The mark on its own. It follows the theme unless you force a
+// tone.
 NockerlLogo(size = 20.dp)
 NockerlLogo(size = 20.dp, tone = NockerlLogoTone.ON_DARK)   // on a surface that is always dark
 ```
@@ -63,10 +67,12 @@ NockerlLogo(size = 20.dp, tone = NockerlLogoTone.ON_DARK)   // on a surface that
 ```swift
 import NockerlDesign
 
-// The mark with the wordmark beside it. The product word is optional, and the only cyan part.
+// The mark with the wordmark beside it. The product word is
+// optional, and the only cyan part.
 NockerlLockup(product: "Voice")
 
-// The mark on its own. It follows the theme unless you force a tone.
+// The mark on its own. It follows the theme unless you force a
+// tone.
 NockerlLogo(size: 20)
 NockerlLogo(size: 20, tone: .onDark)                 // on a surface that is always dark
 
@@ -169,7 +175,7 @@ Every platform draws the same three overlapping peaks in shades of gray, light o
 light. The mark itself is never cyan: only the product word of the lockup is.
 
 - **Web:** `BrandMark` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
-  Kotlin and Swift ship `NockerlLogo` and `NockerlLockup`.
+- **Kotlin and Swift:** ship `NockerlLogo` and `NockerlLockup`.
 - **Product marks and the menu bar image:** only on Swift.
 - **Wordmark:** "Nockerl" is set in the brand font everywhere. There is no wordmark image to download.
 </DocCallout>

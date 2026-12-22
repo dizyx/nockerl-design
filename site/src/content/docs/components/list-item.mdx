@@ -72,7 +72,8 @@ import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
 import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// The row adds no padding, background or click of its own. Those go on the modifier.
+// The row adds no padding, background or click of its own. Those
+// go on the modifier.
 NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
@@ -113,7 +114,8 @@ NockerlListItemRow(
 <Fragment slot="swift">
 
 ```swift
-// There is no list row component on Swift. Build the row from a plain button and our tokens.
+// There is no list row component on Swift. Build the row
+// from a plain button and our tokens.
 import NockerlDesign
 
 HStack(spacing: NockerlSpace.space2) {
@@ -129,7 +131,8 @@ HStack(spacing: NockerlSpace.space2) {
     }
     .buttonStyle(.plain)
 
-    // A control in the row is its own button, beside the row's button and not inside it.
+    // A control in the row is its own button, beside the row's
+    // button and not inside it.
     NockerlIconButton(systemName: "trash", label: "Delete", tint: .destructive) { delete(record) }
 }
 .padding(.horizontal, NockerlSpace.space4)

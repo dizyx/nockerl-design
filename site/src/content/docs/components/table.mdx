@@ -37,15 +37,17 @@ footer total sits under, and aligned to, its own column (the label left, the num
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlTable ships from
-// @dizyx/nockerl-react: the typed columns, sortable headers, checkbox selection
-// (select-all + per-row), sticky header, footer summary, and loading / empty
-// states are all in the package. v1 ships columns · sort · sticky · selection ·
-// empty · loading · density · footer; row virtualization + inline cell editing
-// are a later slice. (For a single-column sectioned list use NockerlListItem; for
-// one record's fields use Key-value.) NockerlTable is CONTROLLED. The caller
-// sorts `rows` (and paginates with NockerlPagination); each column's render(row)
-// supplies the cell content.
+// Web: React, consuming @dizyx/nockerl-tokens. NockerlTable
+// ships from @dizyx/nockerl-react: the typed columns, sortable
+// headers, checkbox selection (select-all + per-row), sticky
+// header, footer summary, and loading / empty states are all in
+// the package. v1 ships columns · sort · sticky · selection ·
+// empty · loading · density · footer; row virtualization + inline
+// cell editing are a later slice. (For a single-column sectioned
+// list use NockerlListItem; for one record's fields use
+// Key-value.) NockerlTable is CONTROLLED. The caller sorts `rows`
+// (and paginates with NockerlPagination); each column's
+// render(row) supplies the cell content.
 import { useState } from 'react';
 import { NockerlTable, type NockerlTableSort } from '@dizyx/nockerl-react';
 
@@ -59,8 +61,10 @@ export function SessionsTable({ rows, sort, selected, onSort, onSelect }: Sessio
           render: (r) => <NameCell status={r.status} label={r.name} /> },
         { key: 'status', header: 'Status', align: 'center', sortable: true,   // chips/badges → center
           render: (r) => <StatusPill status={r.status} /> },
-        // The alignment CANON: text left (default), numbers right (align: 'end'), chips center
-        // (align: 'center'); a mono column right-aligns by default. mono renders tabular figures.
+        // The alignment CANON: text left (default), numbers right
+        // (align: 'end'), chips center (align: 'center'); a mono
+        // column right-aligns by default. mono renders tabular
+        // figures.
         { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true,
           render: (r) => r.tokens.toLocaleString() },
         { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true,
@@ -88,7 +92,8 @@ export function SessionsTable({ rows, sort, selected, onSort, onSelect }: Sessio
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no table on Kotlin. It is rows with columns of a fixed share, and numbers on the right.
+// There is no table on Kotlin. It is rows with columns of a
+// fixed share, and numbers on the right.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 LazyColumn {
@@ -111,9 +116,8 @@ LazyColumn {
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). AppKit-backed `Table` is the real multi-column grid:
-// `TableColumn`s, click-to-sort via `sortOrder` + `KeyPathComparator`, and a numeric
-// column using `.monospacedDigit()`. Selection binds to a Set of row ids.
+// There is no table of ours on Swift. This is SwiftUI's
+// own. A click on a header changes sortOrder.
 struct SessionsTable: View {
     let rows: [Session]
     @State private var selection = Set<Session.ID>()
@@ -140,7 +144,8 @@ struct SessionsTable: View {
         }
     }
 
-    // `Table` re-sorts when a header is clicked; apply the comparator to the data.
+    // `Table` re-sorts when a header is clicked; apply the
+    // comparator to the data.
     private var sortedRows: [Session] { rows.sorted(using: sortOrder) }
 }
 ```
@@ -172,16 +177,15 @@ There is no table on Kotlin, and a phone rarely has room for one. Give each colu
 </Fragment>
 <Fragment slot="swift">
 
-macOS SwiftUI ships a **real `Table`** (AppKit-backed). You declare `TableColumn`s with a
-sort `value:` key path; `Table` drives click-to-sort through `sortOrder` + selection through a
-bound `Set`. State comes from the bindings, so there are no Nockerl-specific parameters.
+There is no table of ours on Swift. SwiftUI's `Table`, from macOS 12 and iOS 16, has columns, sorting and
+selection. On an iPhone it hides the headers and every column but the first.
 
 <PropsTable
   nameLabel="Style"
   rows={[
     { name: 'Table(_, selection:, sortOrder:)', type: 'View', description: 'The grid. <code>selection</code> binds to a <code>Set&lt;ID&gt;</code> (multi-select); <code>sortOrder</code> binds to the comparator array that drives header sorting.' },
     { name: 'TableColumn(_, value:)', type: 'TableColumn', description: 'One column. <code>value:</code> is a <code>KeyPathComparator</code> key path; supplying it makes the header sortable (the click + arrow are built in).' },
-    { name: '.monospacedDigit()', type: 'Modifier', description: 'Tabular figures on numeric cells so columns line up, following the in-app convention (HomeSection, RecordingHUD).' },
+    { name: '.monospacedDigit()', type: 'Modifier', description: 'Digits of equal width, so numbers line up.' },
     { name: '.frame(maxWidth: .infinity, alignment: .trailing)', type: 'Modifier', description: 'Right-aligns a numeric cell within its column.' },
     { name: 'sorted(using: sortOrder)', type: 'Method', description: 'Apply the bound comparator to the data so the body reflects the header sort.' },
   ]}
@@ -190,25 +194,13 @@ bound `Set`. State comes from the bindings, so there are no Nockerl-specific par
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (table vs list vs key-value)">
-This page is the multi-**column** grid. The single-column sectioned collection is
-[List](/components/list/); one record's label→value fields are [Key-value](/components/key-value/).
-The real divergences between the shipped platforms:
+<DocCallout tone="note" title="Where the platforms differ">
+This is the grid with several columns. For one column use a [list](/components/list/), and for the fields of
+one record use [key-value](/components/key-value/).
 
-- **No true grid idiom on mobile.** The mobile pattern is **column-ish weighted rows** rather
-  than a `DataTable` (Compose `Row { Modifier.weight(1f) }`, Voice `LazyVGrid` of cards), with
-  mono numeric cells + hairline rules. macOS SwiftUI is the one platform whose framework hands
-  you a real `Table` (`TableColumn` + `KeyPathComparator`). The web grid was designed
-  ORIGINALLY here from the laws + the shared checkbox / divider / pagination / mono vocabulary
-  and now **ships** as `NockerlTable` in `@dizyx/nockerl-react` (v1, with virtualization + inline
-  cell editing a later slice).
-- **Column-header sorting** is a web/macOS affordance; Compose's lists today are pre-sorted by
-  the caller (`sortedBy { it.name.lowercase() }`) with no clickable header arrow. A reusable
-  sort header for Compose is the open extraction item.
-- **Sticky header:** the web grid and the SwiftUI `Table` keep the header pinned; Compose has
-  `stickyHeader` but no shipped screen uses it yet, so canonizing it is open.
-- **Row selection** *(ratified)*: the one selection model is an **accent border + accent ink +
-  the trailing check**, with **no wash** and never a left stripe (Law 6). The web grid pairs it
-  with a checkbox column; macOS uses the native `Table` selection highlight; Compose carries it
-  on the per-row `clickable` target.
+- **Web:** ships `NockerlTable`, with sorting, selection, a header that stays in view and a footer.
+- **Kotlin:** has none. The tab gives each column a share of the row.
+- **Swift:** uses SwiftUI's `Table`. On an iPhone it shows only the first column.
+- **A selected row:** gets a cyan edge and its checkbox on web, never a colored fill. SwiftUI's table uses
+  the system's own highlight.
 </DocCallout>

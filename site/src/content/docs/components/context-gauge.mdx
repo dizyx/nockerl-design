@@ -24,11 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. The gauge inside it is
-// published, as NockerlGauge.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The gauge inside it is published, as
+// NockerlGauge.
 
-// Linear bar + ring share one threshold model (0.60 / 0.85) and the same
-// formatTokenCount readout ("82K / 200K · 41%"). Cyan = healthy, warm = status.
+// Linear bar + ring share one threshold model (0.60 / 0.85) and
+// the same formatTokenCount readout ("82K / 200K · 41%"). Cyan =
+// healthy, warm = status.
 export function SessionContext({ tokens, contextWindow }: ContextState) {
   return (
     <>
@@ -38,8 +40,9 @@ export function SessionContext({ tokens, contextWindow }: ContextState) {
   );
 }
 
-// Compact inline form for a session chips bar. An unmanaged (Cloud Agent)
-// session passes used={null} → a faint empty track, never a faked fill.
+// Compact inline form for a session chips bar. An unmanaged
+// (Cloud Agent) session passes used={null} → a faint empty track,
+// never a faked fill.
 <ContextGauge form="chip" used={null} total={contextWindow} label="docs" />
 ```
 
@@ -47,44 +50,38 @@ export function SessionContext({ tokens, contextWindow }: ContextState) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The gauge ships as the per-chip context
-// line under each session keycap: com.nockerl.app.chat.ui.SessionChipsBar.
-// Thresholds live in that file as CONTEXT_LOW_THRESHOLD (0.60f) /
-// CONTEXT_HIGH_THRESHOLD (0.85f): cyan (< .60, the harness accent) → yellow
-// (< .85) → red (>= .85) over a faint canvasEdge track. NO number, just the line.
-SessionChipsBar(
-    sessions = sessions,
-    activeSessionSlug = activeSlug,
-    onSessionSelect = viewModel::selectSession,
-    onCreateSession = viewModel::createSession,
-    // … long-press menu callbacks …
-    streamStates = streamStates,
-    // per-slug usage ratio (0..1). A slug ABSENT from the map = no data →
-    // empty track (shouldShowContextGauge gates this to managed sessions only).
-    contextRatios = contextRatios,
-    engineAccent = harnessAccent,
+// There is no context gauge on Kotlin yet. Material's bar
+// with our colors and the same limits makes one.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
+
+val colors = LocalNockerlColors.current
+val ratio = used.toFloat() / total
+
+LinearProgressIndicator(
+    progress = { ratio },
+    modifier = Modifier.fillMaxWidth().height(3.dp).clip(NockerlProgressTrackShape),
+    color = when {
+        ratio < 0.60f -> colors.accentPrimary
+        ratio < 0.85f -> colors.statusWarning
+        else -> colors.statusError
+    },
+    trackColor = colors.canvasEdge,
 )
 
-// The numeric readout is composed from the gateway's ContextUsage:
-// utilizationPercent = totalTokens / contextWindow * 100  (SessionConfig.kt),
-// formatted with formatTokenCount (ChatUtils.kt): "${used}K / ${total}K · $pct%".
-val pct = contextUsage.utilizationPercent.toInt()
-val line = "${formatTokenCount(contextUsage.totalTokens)} / " +
-    "${formatTokenCount(contextUsage.contextWindow)} · $pct%"
+// Color alone is not enough, so the numbers go next to it:
+// 82K / 200K · 41%
+Text("${used / 1000}K / ${total / 1000}K · ${(ratio * 100).toInt()}%", color = colors.onCardMuted)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (Nockerl Voice). NOT YET SHIPPED. Voice has no context gauge
-// (it surfaces no token budget today). This is the intended API, designed from
-// the laws + the Android thresholds; see the drift note below.
+// A proposal. There is no context gauge on Swift yet. The
+// limits are the same: 60% and 85%.
 ContextGauge(used: state.tokens, total: state.contextWindow, form: .bar)
 ContextGauge(used: state.tokens, total: state.contextWindow, form: .ring)
-
-// Same band model as Android: < 0.60 accent (healthy) · < 0.85 .warning ·
-// >= 0.85 .error. Readout uses the shared formatTokenCount → "82K / 200K · 41%".
 ```
 
 </Fragment>
@@ -110,27 +107,10 @@ ContextGauge(used: state.tokens, total: state.contextWindow, form: .ring)
 </Fragment>
 <Fragment slot="kotlin">
 
-The gauge is not a standalone composable: it is the **context line** rendered
-inside `SessionChipsBar`. These are the relevant `SessionChipsBar` parameters; the
-thresholds + colors are file-level constants in the same file.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'sessions', type: 'List<SubSession>', required: true, description: 'The sub-sessions rendered as keycap chips; each carries its own context line.' },
-    { name: 'activeSessionSlug', type: 'String', required: true, description: 'The selected sub-session slug (drives the lifted/brighter keycap).' },
-    { name: 'contextRatios', type: 'Map<String, Float>', default: 'emptyMap()', description: 'Per-slug usage fraction (0..1). A slug <strong>absent</strong> from the map has no data → empty track (never faked).' },
-    { name: 'engineAccent', type: 'Color?', default: 'null', description: 'Accent used for the LOW (healthy) band, the harness accent. Falls back to <code>accentPrimary</code> (cyan).' },
-    { name: 'streamStates', type: 'Map<String, StreamState>', default: 'emptyMap()', description: 'Per-slug stream state for the leading status dot (unrelated to the context line).' },
-  ]}
-/>
+There is no context gauge on Kotlin yet. The limits are the ones web uses: amber from 60%, red from 85%.
 
 </Fragment>
 <Fragment slot="swift">
-
-Not shipped in Nockerl Voice. This is the **intended** SwiftUI API (a `View`
-initialized with the usage figures), designed from the laws + the Android
-thresholds so it round-trips with the other platforms when it lands.
 
 <PropsTable
   nameLabel="Style"
@@ -144,8 +124,12 @@ thresholds so it round-trips with the other platforms when it lands.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Swift:** Nockerl Voice has **no context gauge** today (no token budget surfaced). The Swift API above is intended, not shipped.
-- **Token formatting:** Android `formatTokenCount` is **integer-only** (`1M`, `42K`, `512`); there is no `1.2M` decimal form anywhere in the source, so the readout shows `82K / 200K · 41%`, never `82.0K`. The web demo mirrors this exactly.
-- **Numeric readout:** Android draws the chip line with **no number** (just the colored line); the `used / total · pct%` readout lives above the chat input, not on the chip. The web bar/ring forms surface the figure inline.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships the whole gauge yet.
+
+- **Web:** a spec with a live demo. The gauge inside it is exported, as `NockerlGauge`, and so are the
+  limits, as `GAUGE_LOW` and `GAUGE_HIGH`.
+- **Kotlin:** the tab builds the bar from Material's and our colors.
+- **Swift:** the tab is a proposal.
+- **Numbers:** whole thousands on every platform, so `82K / 200K · 41%` and never `82.0K`.
 </DocCallout>

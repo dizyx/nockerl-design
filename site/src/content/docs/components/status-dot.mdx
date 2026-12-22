@@ -34,12 +34,14 @@ import { NockerlStatusDot } from '@dizyx/nockerl-react';
 <NockerlStatusDot status="error" label="Busy" />
 <NockerlStatusDot status="neutral" label="Offline" />
 
-// live: opacity pulse for streaming/recording, an expanding ping ring for "connected"
+// live: opacity pulse for streaming/recording, an expanding ping
+// ring for "connected"
 <NockerlStatusDot status="info" label="Streaming…" pulse ariaLabel="Streaming" />
 <NockerlStatusDot status="error" pulse ping ariaLabel="Recording" />
 
-// anchored to a host corner (the avatar-presence + session-chip idiom); pass the
-// host surface so the dot sits in a matching notch, and outline for a quieter state
+// anchored to a host corner (the avatar-presence + session-chip
+// idiom); pass the host surface so the dot sits in a matching
+// notch, and outline for a quieter state
 <NockerlStatusDot status="success" surface="var(--color-card-surface1)" ariaLabel="Online" />
 <NockerlStatusDot status="info" outline ariaLabel="Idle" />
 ```
@@ -60,7 +62,8 @@ NockerlStatusDot(status = NockerlStatusDotStatus.NEUTRAL, size = NockerlStatusDo
 // Something is happening right now.
 NockerlStatusDot(status = NockerlStatusDotStatus.INFO, contentDescription = "Streaming", pulse = true)
 
-// A color of your own from the tokens. It has no name, so you have to give it one.
+// A color of your own from the tokens. It has no name, so you
+// have to give it one.
 NockerlStatusDot(color = LocalNockerlColors.current.dotUnread, contentDescription = "Unread")
 ```
 
@@ -80,7 +83,8 @@ NockerlStatusDot(status: .neutral, label: "Offline", size: .quiet)
 // Something is happening right now.
 NockerlStatusDot(status: .info, label: "Streaming", pulse: true)
 
-// A color of your own from the tokens. It has no name, so you have to give it one.
+// A color of your own from the tokens. It has no name, so you
+// have to give it one.
 NockerlStatusDot(color: NockerlPalette.resolve(colorScheme).dotUnread, label: "Unread")
 ```
 

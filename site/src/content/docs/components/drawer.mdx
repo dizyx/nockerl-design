@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// NockerlDrawer and NockerlNavSurface are the same component: a panel over the page, or beside it.
+// NockerlDrawer and NockerlNavSurface are the same
+// component: a panel over the page, or beside it.
 import { NockerlDrawer, NockerlNavItem, NockerlButton } from '@dizyx/nockerl-react';
 
 export function Workspace({ stage }: { stage: HTMLElement | null }) {
@@ -62,39 +63,46 @@ export function Workspace({ stage }: { stage: HTMLElement | null }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose Material 3 (canonical drawer primitives).
-// LEFT navigation drawer: ModalNavigationDrawer over a scrim.
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.DrawerValue
+import com.dizyx.nockerl.design.components.NockerlLockup
+import com.dizyx.nockerl.design.components.NockerlNavSurface
+import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
+import com.dizyx.nockerl.design.components.NockerlNavSurfaceSide
 
-val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+Box {
+    Chat()
 
-ModalNavigationDrawer(
-    drawerState = drawerState,
-    drawerContent = {
-        ModalDrawerSheet {
-            Text("Nockerl", Modifier.padding(16.dp))
-            NavigationDrawerItem(
-                label = { Text("Chat") },
-                icon = { Icon(Icons.Outlined.Chat, contentDescription = null) },
-                selected = section == Section.Chat,
-                onClick = { scope.launch { drawerState.close() }; goChat() },
-            )
-            NavigationDrawerItem(
-                label = { Text("Tasks") },
-                badge = { Text("3") },
-                selected = section == Section.Tasks,
-                onClick = { goTasks() },
-            )
+    // A menu on the left, over a dimmed app. It dims only its own
+    // space, so it fills the screen. The rows in it are
+    // Material's.
+    if (menuOpen) {
+        NockerlNavSurface(
+            modifier = Modifier.fillMaxSize(),
+            mode = NockerlNavSurfaceMode.OVERLAY,
+            onScrimClick = { menuOpen = false },
+        ) {
+            NockerlLockup(modifier = Modifier.padding(16.dp))
+            destinations.forEach { destination ->
+                NavigationDrawerItem(
+                    label = { Text(destination.label) },
+                    selected = destination == current,
+                    onClick = {
+                        current = destination
+                        menuOpen = false
+                    },
+                )
+            }
         }
-    },
-) {
-    // Main content. A DismissibleNavigationDrawer is the inline/push variant
-    // (no scrim); a PermanentNavigationDrawer is the always-open rail.
-    ChatScreen()
+    }
+}
+
+// Details on the right, beside the content.
+Row {
+    Chat(modifier = Modifier.weight(1f))
+    if (detailsOpen) {
+        NockerlNavSurface(side = NockerlNavSurfaceSide.RIGHT, width = 320.dp) {
+            SessionDetails(session)
+        }
+    }
 }
 ```
 
@@ -102,8 +110,8 @@ ModalNavigationDrawer(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical drawer primitives).
-// LEFT navigation drawer: NavigationSplitView (collapsible sidebar + detail).
+// There is no drawer of ours on Swift. These are the
+// system's. On the left, a sidebar that can be hidden.
 NavigationSplitView(columnVisibility: $columns) {
     List(selection: $section) {
         Label("Chat", systemImage: "bubble.left.and.bubble.right")
@@ -113,7 +121,7 @@ NavigationSplitView(columnVisibility: $columns) {
     .navigationTitle("Nockerl")
 } detail: {
     ChatView()
-        // RIGHT inspector / detail drawer: the .inspector modifier (macOS 14+).
+        // On the right, details. This needs macOS 14 or iOS 17.
         .inspector(isPresented: $showInspector) {
             SessionInspectorView(session: active)
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
@@ -135,57 +143,48 @@ NavigationSplitView(columnVisibility: $columns) {
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlNavSurface"
   nameLabel="Parameter"
   rows={[
-    { name: 'drawerState', type: 'DrawerState', default: 'rememberDrawerState(Closed)', description: 'Open/closed state. <code>DrawerValue.Open</code> / <code>Closed</code>; animate via <code>drawerState.open()</code> / <code>close()</code>.' },
-    { name: 'drawerContent', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The sheet content, typically a <code>ModalDrawerSheet</code> wrapping <code>NavigationDrawerItem</code>s.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the whole drawer container.' },
-    { name: 'gesturesEnabled', type: 'Boolean', default: 'true', description: 'Whether the edge swipe + scrim drag can open/close the drawer.' },
-    { name: 'scrimColor', type: 'Color', default: 'DrawerDefaults.scrimColor', description: 'The modal scrim tint over the content. (Resolve to <code>color.scrim</code>.)' },
-    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The main screen behind/beside the drawer (the trailing lambda).' },
-    { name: 'selected', type: 'Boolean', required: true, description: '<code>NavigationDrawerItem</code>: the selected row gets the cyan container + indicator.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: '<code>NavigationDrawerItem</code>: row activation (usually navigates, then closes the drawer).' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. A drawer dims only the space it has, so give it <code>Modifier.fillMaxSize()</code>.' },
+    { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>OVERLAY</code> is a drawer over a dimmed app. <code>INLINE</code> stays beside the content.' },
+    { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
+    { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
+    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the faceted background show through. <code>SOLID</code> does not.' },
+    { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app. Close the drawer here.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'What is in the panel, from top to bottom.' },
   ]}
 />
+
+The panel appears at once, without an animation. It does not handle the back button, and it sets no text
+color: use `onChrome` from `LocalNockerlColors` for text of your own.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI has no single "Drawer" view; the edge-anchored panel is built from two
-standard primitives: `NavigationSplitView` (the collapsible left sidebar) and the
-`.inspector` modifier (the right detail drawer, macOS 14+). State comes from the
-bindings below.
+There is no drawer of ours on Swift. The system has two views for it: `NavigationSplitView` for the left,
+from macOS 13 and iOS 16, and the `.inspector` modifier for the right, from macOS 14 and iOS 17.
 
 <PropsTable
   nameLabel="Style"
   rows={[
-    { name: 'NavigationSplitView', type: 'View', description: 'The left navigation drawer: a sidebar column + a detail column. The sidebar collapses to an overlay on compact widths.' },
+    { name: 'NavigationSplitView', type: 'View', description: 'The panel on the left, with the content beside it. In a narrow window the panel lies over the content.' },
     { name: 'columnVisibility', type: 'Binding<NavigationSplitViewVisibility>', description: 'Drives the sidebar: <code>.all</code> (open) / <code>.detailOnly</code> (collapsed) / <code>.automatic</code>.' },
-    { name: '.inspector(isPresented:)', type: 'ViewModifier', description: 'The right inspector / detail drawer (macOS 14+). <code>isPresented</code> is a <code>Binding&lt;Bool&gt;</code> that slides it in from the trailing edge.' },
+    { name: '.inspector(isPresented:)', type: 'ViewModifier', description: 'The panel on the right. <code>isPresented</code> is a <code>Binding&lt;Bool&gt;</code> that slides it in.' },
     { name: '.inspectorColumnWidth', type: 'ViewModifier', description: 'Sets the inspector’s <code>min</code> / <code>ideal</code> / <code>max</code> width.' },
-    { name: '.navigationTitle', type: 'ViewModifier', description: 'The drawer/region accessible name, shown at the top of the sidebar.' },
+    { name: '.navigationTitle', type: 'ViewModifier', description: 'The name of the panel, shown at its top.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Distinct from its catalog siblings: **bottom-sheet** rises from the bottom edge,
-**dialog** is a centered card, and **app-shell / sidebar** are the *permanent* rail.
-A drawer is the *overlay* (or push panel) anchored to a vertical edge. The shipped
-apps don't yet use a true overlay drawer. These are the real divergences:
+<DocCallout tone="note" title="Where the platforms differ">
+A drawer slides over the content or pushes it aside. When the same panel always stays, it is a
+[sidebar](/components/sidebar/). A panel from the bottom is a [bottom sheet](/components/bottom-sheet/).
 
-- **Android** ships on Material 3 (the `ModalNavigationDrawer` API above is
-  available), but currently presents navigation as a **bottom sheet**
-  (`AvatarSettingsSheet`, raised from the avatar), **not** a left nav drawer. The
-  Compose code is the intended drawer; the live app is a sheet.
-- **Voice** deliberately **hand-rolls** its left sidebar (a translucent floating
-  panel over the facet background) rather than using `NavigationSplitView`, because
-  the native split view paints an opaque material the in-app background can't show
-  through. It has **no right inspector** yet. The Swift code documents the standard
-  primitives; Voice's sidebar is a custom view.
-- **Selection treatment:** Voice's selected row is `accent @ 16%` fill + `accent @
-  45%` border (mirrored in the web demo). Compose's `NavigationDrawerItem` uses
-  Material's own selected container. One selection expression needs to win.
+- **Web:** ships `NockerlDrawer`, with a title, a close button, a footer and a sliding motion.
+- **Kotlin:** ships the panel alone, as `NockerlNavSurface`. The title, the footer and a way to close it are
+  up to you.
+- **Swift:** has none. Use the system's `NavigationSplitView` and `.inspector`.
 </DocCallout>

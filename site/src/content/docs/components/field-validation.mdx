@@ -24,8 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not export it yet. NockerlTextField already
-// has errorText and status. This adds the rest around any field.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. NockerlTextField already has errorText and
+// status. This adds the rest around any field.
 
 export function SessionForm() {
   const [email, setEmail] = useState('');
@@ -83,7 +84,8 @@ VStack(alignment: .leading, spacing: NockerlSpace.space1) {
         .textFieldStyle(.plain)
         .nockerlFieldWell()
 
-    // The message is a view of your own. Color is never enough, so it has an icon and words too.
+    // The message is a view of your own. Color is never enough,
+    // so it has an icon and words too.
     if let emailError {
         Label(emailError, systemImage: "exclamationmark.triangle.fill")
             .nockerlType(.bodySmall)

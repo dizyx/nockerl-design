@@ -24,19 +24,20 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. A toolbar SLOTS the shipped primitives
-// (NockerlIconButton / NockerlButton / NockerlDivider / NockerlSegmentedControl) inside a
-// role="toolbar" container that owns the roving tabindex, rather than adding a bespoke
-// Toolbar*NockerlButton family.
-// Toggles use the primitives' `pressed` prop (cyan selection ring + cyan glyph, aria-pressed).
+// The parts ship, the toolbar around them does not yet.
+// `Toolbar` is the one in the live demo: an element with
+// role="toolbar" that moves the focus with the arrow keys. A
+// button that stays on uses `pressed`.
 import { NockerlIconButton, NockerlButton, NockerlDivider, NockerlSegmentedControl } from '@dizyx/nockerl-react';
 
 export function FormattingToolbar() {
   const [marks, setMarks] = useState({ bold: true, italic: false });
   const [view, setView] = useState('split');
-  // reg / tab / onKey come from the toolbar container's roving-tabindex hook: each
-  // child registers its DOM node (NockerlIconButton/NockerlButton forward the ref), is the sole tab
-  // stop when tab === idx, and forwards Arrow/Home/End to the container. See ToolbarDemo.
+  // reg / tab / onKey come from the toolbar container's
+  // roving-tabindex hook: each child registers its DOM node
+  // (NockerlIconButton/NockerlButton forward the ref), is the
+  // sole tab stop when tab === idx, and forwards Arrow/Home/End
+  // to the container. See ToolbarDemo.
   return (
     <Toolbar label="Text formatting">
       {({ reg, tab, onKey }) => (
@@ -50,8 +51,7 @@ export function FormattingToolbar() {
               onClick={() => setMarks((m) => ({ ...m, italic: !m.italic }))} />
           </span>
           <NockerlDivider orientation="vertical" />
-          {/* a mutually-exclusive group → the real NockerlSegmentedControl (single-select). NockerlIcon
-              keys come from SEGMENT_ICONS: split · list · unified · grid · board · sun · moon · auto. */}
+          {/* One of several. The names of the icons come from SEGMENT_ICONS. */}
           <NockerlSegmentedControl label="View" value={view} onChange={setView} size="sm"
             segments={[{ value: 'split', icon: 'split' }, { value: 'list', icon: 'list' }, { value: 'grid', icon: 'grid' }]} />
           <NockerlDivider orientation="vertical" />
@@ -72,7 +72,8 @@ export function FormattingToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no toolbar on Kotlin. It is a row of our icon buttons.
+// There is no toolbar on Kotlin. It is a row of our icon
+// buttons.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
@@ -99,10 +100,8 @@ Row(
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI. The idiomatic API is the native .toolbar modifier with
-// ToolbarItemGroup; a Menu in the trailing group is the overflow. (Drift: the
-// shipped Voice app is a menu-bar utility and uses a custom HStack command bar,
-// RecordingHUD, instead of .toolbar, so this is the intended idiom, not shipped.)
+// There is no toolbar of ours on Swift. This is the
+// system's, with a menu for what does not fit.
 .toolbar {
     ToolbarItemGroup(placement: .principal) {
         Toggle(isOn: $bold) { Label("Bold", systemImage: "bold") }
@@ -157,9 +156,7 @@ There is no toolbar on Kotlin yet. The buttons are on the [icon button](/compone
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI builds the toolbar declaratively with the native `.toolbar` modifier rather than
-a single Nockerl `Toolbar` view. Groups are `ToolbarItemGroup`, separators are `Divider()`,
-toggles are `Toggle`, and the overflow is a `Menu`. State comes from `@State`/`@Binding`.
+There is no toolbar of ours on Swift. The system's `.toolbar` takes groups, toggles, dividers and menus.
 
 <PropsTable
   nameLabel="Style"
@@ -176,17 +173,14 @@ toggles are `Toggle`, and the overflow is a `Menu`. State comes from `@State`/`@
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **One strip composed from primitives:** the toolbar is deliberately not a bespoke
-  `ToolbarButton`/`ToolbarToggle`/`ToolbarSeparator` family. Every platform composes the strip
-  from the shipped vocabulary: web slots `IconButton` / `Button` (with `pressed` for toggles) /
-  `Divider` / `SegmentedControl` into a `role="toolbar"` container that owns the roving tabindex;
-  Compose uses `NockerlIconButton` + a divider + a `DropdownMenu`. Swift uses the native `.toolbar`.
-- **Swift `.toolbar` is the documented idiom, not the one in the app:** the Nockerl macOS app
-  (Voice) is a menu-bar utility and uses a custom `HStack` command bar (the `RecordingHUD` pill:
-  brand anchor + `Rectangle().fill(divider)` separator + controls on `chromeSurface`).
-- **Toolbar vs. top-bar:** this is a generic, reusable *action* strip (formatting / editor /
-  selection actions), distinct from [top-bar](/components/top-bar/), the app's global header
-  chrome (title + navigation). They look similar (both chrome) but solve different jobs; don't
-  use one for the other.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships a toolbar as one component. It is a row of parts, and those do ship.
+
+- **Web:** [icon buttons](/components/icon-button/), [buttons](/components/button/),
+  [dividers](/components/divider/) and the [segmented control](/components/segmented-control/), in an
+  element with `role="toolbar"`.
+- **Kotlin:** icon buttons on a strip in the color of the app's frame.
+- **Swift:** the system's `.toolbar`.
+- **Toolbar or top bar:** a toolbar has actions for what is on the screen. The
+  [top bar](/components/top-bar/) has the title and the navigation of the whole app.
 </DocCallout>

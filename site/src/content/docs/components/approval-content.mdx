@@ -76,7 +76,8 @@ Per the component-vs-view rule, the three console approval moments are
 ```tsx
 import { NockerlApprovalActions, NockerlApprovalContent, NockerlBottomSheet } from '@dizyx/nockerl-react';
 
-// SHEET host: title on the sheet, actions PINNED in the footer slot.
+// SHEET host: title on the sheet, actions PINNED in the footer
+// slot.
 <NockerlBottomSheet
   open={open}
   onDismiss={deny}
@@ -88,7 +89,8 @@ import { NockerlApprovalActions, NockerlApprovalContent, NockerlBottomSheet } fr
   <NockerlApprovalContent preview={<CommandWell cmd="rm -rf build/" />} riskNote={<RiskBanner />} />
 </NockerlBottomSheet>
 
-// INLINE PANEL host: the content carries its own title row + inline actions.
+// INLINE PANEL host: the content carries its own title row +
+// inline actions.
 <NockerlApprovalContent
   title="Release timing"
   subtitle="The agent needs a decision to continue"
@@ -107,7 +109,8 @@ import com.dizyx.nockerl.design.components.NockerlApprovalContent
 import com.dizyx.nockerl.design.components.NockerlApprovalSheet
 import com.dizyx.nockerl.design.components.NockerlBanner
 
-// In a sheet. The title is on the sheet, and the buttons stay in view at the bottom.
+// In a sheet. The title is on the sheet, and the buttons stay in
+// view at the bottom.
 NockerlApprovalSheet(
     onDismissRequest = ::deny,     // also what the cancel button does
     title = "Approve shell command",

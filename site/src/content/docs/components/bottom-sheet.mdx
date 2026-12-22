@@ -32,8 +32,8 @@ Compose guidance below).
 <Fragment slot="typescript">
 
 ```tsx
-// There is no close button unless you pass showClose: the grip, a tap outside and Escape all close
-// it.
+// There is no close button unless you pass showClose: the
+// grip, a tap outside and Escape all close it.
 import { NockerlBottomSheet, NockerlListItem } from '@dizyx/nockerl-react';
 
 export function SessionOptions({ open, stage, onDismiss }: SheetProps) {
@@ -57,7 +57,8 @@ import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlSheetFooter
 import com.dizyx.nockerl.design.components.NockerlSheetHeader
 
-// The sheet draws its own grip. There is no ✕: swiping down, tapping outside and going back all close it.
+// The sheet draws its own grip. There is no ✕: swiping down,
+// tapping outside and going back all close it.
 NockerlBottomSheet(onDismissRequest = onDismiss) {
     NockerlSheetHeader(title = "Session", subheading = "nockerl-design · docs")
 
@@ -75,23 +76,21 @@ NockerlBottomSheet(onDismissRequest = onDismiss) {
 </Fragment>
 </DocTabs>
 
-macOS/Swift has no bottom-sheet idiom (use a popover / sheet there), so this component targets **web + Android only**.
+It ships for web and Kotlin. On an iPhone, SwiftUI's own sheet does the same job, and macOS has no such idea.
 
 ## Session-management views (configs, not components)
 
 Per the component-vs-view rule, the session
 sheets are **pure configurations** of this sheet + shipped parts; none of them is a
-new component. Native cites them as `NockerlBottomSheet` call-sites already
-(`AvatarSettingsSheet`, `SamplingAdvancedSettings`); the settings form in the demo
-above is exactly this shape:
+new component. The settings form in the demo above is exactly this shape:
 
 | View | Sheet body composes | Notes |
 |------|--------------------|-------|
 | **Session create / edit** | [`TextField`](/components/text-field/) (name) + [`Select`](/components/select/) (harness/model) + [`Switch`](/components/switch/) rows + [`SegmentedControl`](/components/segmented-control/) | the demo's settings form, with a full-width confirm |
-| **Session switcher / picker** | [`ListItem`](/components/list-item/) rows (selection = the ratified wash + check, never a rail) | rename / delete / fork confirms hand off to [`Dialog`](/components/dialog/) |
+| **Session switcher / picker** | [`ListItem`](/components/list-item/) rows (a selected row has a cyan edge and a check) | rename / delete / fork confirms hand off to [`Dialog`](/components/dialog/) |
 | **Override controls** | [Form layout](/components/form-layout/) sections over the same field primitives | per-session provider overrides |
-| **Streaming target** | [`RadioGroup`](/components/radio-group/) or `ListItem` selection | one target, wash + check |
-| **Sampling advanced** | [`Slider`](/components/slider/) + `RangeSlider` + [`Stepper`](/components/stepper/) + `Switch` | the native `SamplingAdvancedSettings` call-site |
+| **Streaming target** | [`RadioGroup`](/components/radio-group/) or `ListItem` selection | one target, marked with a cyan edge and a check |
+| **Sampling advanced** | [`Slider`](/components/slider/) + `RangeSlider` + [`Stepper`](/components/stepper/) + `Switch` | several fine settings together |
 
 Approval moments inside a sheet use the [Approval content](/components/approval-content/)
 anatomy. Its CTA row pins in this sheet's `footer` slot.
@@ -152,7 +151,8 @@ And the footer, which holds the buttons:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Swift:** has no bottom sheet. macOS has no such idea: use a window, a popover or SwiftUI's own sheet.
+- **Swift:** has none. On an iPhone SwiftUI's own `.sheet` is one, and `.presentationDetents` sets its height,
+  from iOS 16. macOS has no such idea: use a window or a popover.
 - **Height:** web has `detent`. Kotlin takes the Material `sheetState`.
 - **Header and footer:** web has `title`, `subtitle` and `footer` props. On Kotlin they are parts you put
   in the content.

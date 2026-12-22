@@ -36,7 +36,8 @@ export function InboxBell({ unread }: { unread: number }) {
   );
 }
 
-// standalone status pills (passive, so name them for assistive tech)
+// standalone status pills (passive, so name them for assistive
+// tech)
 <NockerlBadge label="research" tone="warning" variant="soft" />
 <NockerlBadge count={12} tone="accent" ariaLabel="12 items" />
 ```
@@ -51,7 +52,8 @@ import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBadgeVariant
 import com.dizyx.nockerl.design.components.NockerlLanguageBadge
 
-// On top of an icon. The badge does not position itself, so put both in a Box.
+// On top of an icon. The badge does not position itself, so put
+// both in a Box.
 Box(contentAlignment = Alignment.TopEnd) {
     Icon(Icons.Filled.Notifications, contentDescription = "Inbox")
     when {
@@ -64,7 +66,8 @@ Box(contentAlignment = Alignment.TopEnd) {
 NockerlBadge(text = "Research", tone = NockerlBadgeTone.WARNING)
 NockerlBadge(text = "CI", tone = NockerlBadgeTone.SUCCESS, variant = NockerlBadgeVariant.SOLID)
 
-// The language of a piece of code. It has no color, because a language is not a status.
+// The language of a piece of code. It has no color, because a
+// language is not a status.
 NockerlLanguageBadge("Kotlin")
 ```
 
@@ -88,7 +91,8 @@ Image(systemName: "bell")
 NockerlBadge("Research", tone: .warning)
 NockerlBadge("CI", tone: .success, variant: .solid)
 
-// The language of a piece of code. It has no color, because a language is not a status.
+// The language of a piece of code. It has no color, because a
+// language is not a status.
 NockerlBadge.language("Swift")
 ```
 

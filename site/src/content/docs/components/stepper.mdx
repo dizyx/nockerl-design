@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// It only shows where somebody is. The content and the buttons are yours.
+// It only shows where somebody is. The content and the
+// buttons are yours.
 import { NockerlStepper } from '@dizyx/nockerl-react';
 
 export function SetupTracker({ step, onJump }: { step: number; onJump: (i: number) => void }) {
@@ -43,7 +44,8 @@ export function SetupTracker({ step, onJump }: { step: number; onJump: (i: numbe
   );
 }
 
-// Vertical, with descriptions and an error stop (color + icon + text, never color alone):
+// Vertical, with descriptions and an error stop (color + icon +
+// text, never color alone):
 <NockerlStepper
   current={2}
   errorAt={2}
@@ -77,7 +79,8 @@ NockerlStepper(
     modifier = Modifier.fillMaxWidth(),
 )
 
-// Vertical, with a line under each step. The current step has failed.
+// Vertical, with a line under each step. The current step has
+// failed.
 NockerlStepper(
     steps = listOf(
         NockerlStep("Credentials", description = "Access confirmed"),
@@ -107,7 +110,8 @@ NockerlStepper(
     onStepClick: { step = $0 }     // only finished steps can be clicked
 )
 
-// Vertical, with a line under each step. The current step has failed.
+// Vertical, with a line under each step. The current step has
+// failed.
 NockerlStepper(
     steps: [
         NockerlStep("Credentials", description: "Access confirmed"),

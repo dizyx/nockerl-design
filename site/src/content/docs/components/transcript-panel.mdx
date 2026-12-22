@@ -20,9 +20,9 @@ The **composition shell** for agent and chat feeds. A row can be anything: a
 [tool-call card](/components/tool-call-card/), a [spawn card](/components/spawn-cards/) or a failed
 turn. The shell owns what the rows can't:
 
-- **Virtualization.** Rows are keyed on a stable id (never an index). On Compose the
-  `listState` parameter is the hook point (observe, restore, page); on Swift the
-  `ScrollViewReader` proxy plays that role.
+- **Virtualization.** Rows are keyed on a stable id (never an index). On Kotlin the
+  `listState` parameter is the hook point (observe, restore, page). Swift has none
+  yet.
 - **Day markers.** A hairline-flanked muted label wherever consecutive items cross a
   UTC day boundary; `dayLabel` formats it.
 - **Auto-follow.** New items keep the panel pinned while the reader is AT the bottom;

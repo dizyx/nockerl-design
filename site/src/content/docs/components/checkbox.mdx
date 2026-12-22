@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// checked can be 'mixed', for a box that stands for several others.
+// checked can be 'mixed', for a box that stands for several
+// others.
 import { NockerlCheckbox } from '@dizyx/nockerl-react';
 
 export function ScopePicker() {
@@ -61,7 +62,8 @@ NockerlCheckbox(
     label = "Accept the terms of service",
 )
 
-// A parent box that stands for all, none or some of its children. Tapping "some" selects all.
+// A parent box that stands for all, none or some of its children.
+// Tapping "some" selects all.
 NockerlCheckbox(
     state = parentState,
     onStateChange = { setAll(it == ToggleableState.On) },
@@ -69,7 +71,8 @@ NockerlCheckbox(
     description = "Repos, issues and pull requests",
 )
 
-// In a row that is already tappable, pass null and let the row handle it.
+// In a row that is already tappable, pass null and let the row
+// handle it.
 NockerlCheckbox(state = ToggleableState(option.selected), onStateChange = null)
 ```
 
@@ -85,7 +88,8 @@ NockerlCheckbox(
     label: "Accept the terms of service"
 )
 
-// A parent box that stands for all, none or some of its children. Clicking "some" selects all.
+// A parent box that stands for all, none or some of its children.
+// Clicking "some" selects all.
 NockerlCheckbox(
     state: parentState,
     onChange: { setAll($0 == .on) },
@@ -93,7 +97,8 @@ NockerlCheckbox(
     description: "Repos, issues and pull requests"
 )
 
-// In a row that is already clickable, leave onChange out and let the row handle it.
+// In a row that is already clickable, leave onChange out and let
+// the row handle it.
 NockerlCheckbox(state: option.isSelected ? .on : .off)
 ```
 

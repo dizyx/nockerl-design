@@ -24,18 +24,20 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Progress ships as THREE primitives
-// from @dizyx/nockerl-react, and the live demo above runs on all three. There is no
-// single `ProgressBar` wrapper: the label and the % readout are the caller's row, so
-// the accessible name rides in on `aria-label`.
+// Web: React, consuming @dizyx/nockerl-tokens. Progress
+// ships as THREE primitives from @dizyx/nockerl-react, and the
+// live demo above runs on all three. There is no single
+// `ProgressBar` wrapper: the label and the % readout are the
+// caller's row, so the accessible name rides in on `aria-label`.
 import {
   NockerlCircularProgress,
   NockerlProgressSegments,
   NockerlProgressTrack,
 } from '@dizyx/nockerl-react';
 
-// Determinate: a value 0 to 100 drives the cyan fill width. The track is the GENERAL
-// progress primitive: plain cyan, NO threshold banding (that is the ContextGauge).
+// Determinate: a value 0 to 100 drives the cyan fill width. The
+// track is the GENERAL progress primitive: plain cyan, NO
+// threshold banding (that is the ContextGauge).
 <NockerlProgressTrack
   value={64}
   size="thick"
@@ -46,7 +48,8 @@ import {
   aria-valuemax={100}
 />
 
-// Indeterminate: omit `value` for work of unknown length (a sliding segment).
+// Indeterminate: omit `value` for work of unknown length (a
+// sliding segment).
 <NockerlProgressTrack indeterminate role="progressbar" aria-label="Connecting to gateway" aria-busy="true" />
 
 // Buffer: a lighter secondary track behind the primary fill.
@@ -55,12 +58,14 @@ import {
 // Segmented / stepped: discrete cells, `filled` of `total`.
 <NockerlProgressSegments total={5} filled={3} role="progressbar" aria-label="Deploy pipeline" />
 
-// Completion + failure. Color is never the only signal (icon + text follow).
+// Completion + failure. Color is never the only signal (icon +
+// text follow).
 <NockerlProgressTrack value={100} tone="success" role="progressbar" aria-label="Snapshot uploaded" />
 <NockerlProgressTrack value={80} tone="error" role="progressbar" aria-label="Build artifacts" />
 
-// Determinate ring with a center % (indeterminate circular = the NockerlSpinner).
-// The ring owns its own accessible name, so `label` is required here.
+// Determinate ring with a center % (indeterminate circular = the
+// NockerlSpinner). The ring owns its own accessible name, so
+// `label` is required here.
 <NockerlCircularProgress value={64} label="Export" showValue />
 ```
 
@@ -68,7 +73,8 @@ import {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlProgressBar on Kotlin. Use Material's bar with our shape and colors.
+// There is no NockerlProgressBar on Kotlin. Use Material's
+// bar with our shape and colors.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -167,7 +173,7 @@ There is no progress bar of ours on Kotlin. `NockerlProgressTrackShape` gives Ma
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-A progress bar is plain cyan, however full it is. For a limit that turns amber and red as it fills up,
+A progress bar keeps its color, however full it is. For a limit that turns amber and red as it fills up,
 use the [context gauge](/components/context-gauge/). For waiting without a length in a round shape, use
 the [spinner](/components/spinner/).
 

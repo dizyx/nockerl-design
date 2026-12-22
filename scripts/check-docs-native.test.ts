@@ -1,6 +1,6 @@
 // The docs gate itself. Each case is a kind of mistake the component pages really had.
 import { expect, test } from 'bun:test';
-import { checkDenials, checkNames, checkPage, checkTable, componentsIn, tablesOf } from './check-docs-native.ts';
+import { checkDenials, checkNames, checkNotes, checkPage, checkTable, componentsIn, tablesOf } from './check-docs-native.ts';
 import { webClaims } from './docs-pages.ts';
 import { readKotlin, readSwift, type NativeApi } from './native-api.ts';
 
@@ -90,7 +90,7 @@ test('pages: we ship it, and the tab hand-builds it or is not there at all', () 
 });
 
 test('pages: a component we do not ship may describe the platform instead', () => {
-  const page = tab('swift', "```swift\nChart(data) { }\n```\n" + table("{ name: '.chartXAxis', type: 'modifier', description: '' }", ''));
+  const page = tab('swift', "```swift\n// There is no chart of ours on Swift.\nChart(data) { }\n```\n" + table("{ name: '.chartXAxis', type: 'modifier', description: '' }", ''));
   expect(checkPage('chart', page, 'swift', swift)).toEqual([]);
   const ghost = page.replace("type: 'modifier'", "type: '(NockerlPoint) -> Void'");
   expect(checkPage('chart', ghost, 'swift', swift)).toEqual(['a parameter table names NockerlPoint, which does not exist']);
@@ -100,6 +100,25 @@ test('denials: saying something does not exist has to be true', () => {
   expect(checkDenials('There is no `NockerlBanner` on Kotlin yet.', kotlin)).toEqual(['says there is no NockerlBanner, and there is']);
   expect(checkDenials('// Android has no\n// NockerlBanner, so compose it by hand', kotlin)).toEqual(['says there is no NockerlBanner, and there is']);
   expect(checkDenials('There is no `NockerlFab` on Kotlin.', kotlin)).toEqual([]);
+});
+
+test('notes: a line about one platform has to be true there', () => {
+  const note = (...lines: string[]): string => `<DocCallout tone="note" title="Where the platforms differ">\n${lines.join('\n')}\n</DocCallout>`;
+  const honest = note('- **Web:** ships `NockerlMenu`.', '- **Kotlin and Swift:** ship `NockerlBanner`,', '  with `NockerlAlertIntent`.');
+  expect(checkNotes('banner', honest, 'kotlin', kotlin)).toEqual([]);
+  expect(checkNotes('menu', note('- **Swift:** ships', '  `NockerlMenu`.', '- **Kotlin:** has none.'), 'swift', swift)).toEqual(['the note about Swift names NockerlMenu, which does not exist there']);
+  expect(checkNotes('menu', note('- **Swift:** ships `NockerlMenu`.', '- **Kotlin:** has none.'), 'kotlin', kotlin)).toEqual([]);
+  expect(checkNotes('banner', note('- **Kotlin:** has none yet.'), 'kotlin', kotlin)).toEqual(['the note says Kotlin has none, and we ship NockerlBanner']);
+});
+
+test('reference: a tab that is not our package says so, and shows nothing private', () => {
+  const page = (code: string): string => tab('swift', `\`\`\`swift\n${code}\n\`\`\``);
+  const silent = ['the tab does not use our package, and its first line does not say so. Start it with "// There is no …" or "// A proposal"'];
+  expect(checkPage('menu', page('// There is no menu of ours on Swift. This is the system\'s.\nMenu { }'), 'swift', swift)).toEqual([]);
+  expect(checkPage('menu', page('// A proposal. There is no menu on Swift yet.\nMenu { }'), 'swift', swift)).toEqual([]);
+  expect(checkPage('menu', page('// macOS: SwiftUI (canonical).\nMenu { }'), 'swift', swift)).toEqual(silent);
+  expect(checkPage('menu', page('Menu { }\n// There is no menu of ours on Swift.'), 'swift', swift)).toEqual(silent);
+  expect(checkNames('// com.nockerl.app is only mentioned here\nimport com.nockerl.app.ui.MenuRow\nMenuRow()', 'kotlin', kotlin)).toEqual(['imports com.nockerl.app.ui.MenuRow, which is private code of ours']);
 });
 
 test('components: composables and views count, helpers and data do not', () => {

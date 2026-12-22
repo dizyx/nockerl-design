@@ -50,7 +50,8 @@ export function SamplingControls() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlSlider on Kotlin. Material's slider takes its cyan from NockerlTheme.
+// There is no NockerlSlider on Kotlin. Material's slider
+// takes its cyan from NockerlTheme.
 Slider(
     value = temperature,
     onValueChange = { temperature = it },
@@ -141,5 +142,6 @@ Use SwiftUI's own `.disabled(_:)` to turn the slider off.
 - **Web:** ships `NockerlSlider`, with a recessed track, ticks and a unit.
 - **Swift:** ships `NockerlSlider`, which is the system's own slider with our label and cyan.
 - **Kotlin:** has none of its own. Material's slider takes its colors from the theme.
-- **Two thumbs:** Material's `RangeSlider` on Kotlin. SwiftUI has no such control.
+- **Two thumbs:** `NockerlRangeSlider` on web, Material's `RangeSlider` on Kotlin. SwiftUI has no such
+  control.
 </DocCallout>

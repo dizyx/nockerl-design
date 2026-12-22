@@ -79,7 +79,8 @@ export function SessionActions() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlMenu on Kotlin. This is Material's menu, opened by our icon button.
+// There is no NockerlMenu on Kotlin. This is Material's
+// menu, opened by our icon button.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 
 var expanded by remember { mutableStateOf(false) }
@@ -107,7 +108,8 @@ Box {
             onClick = { expanded = false; onFork() },
         )
         HorizontalDivider()
-        // Checked row → trailing Check; toggling keeps the menu open.
+        // Checked row → trailing Check; toggling keeps the menu
+        // open.
         DropdownMenuItem(
             text = { Text("Wrap lines") },
             leadingIcon = { Icon(Icons.Outlined.WrapText, contentDescription = null) },
@@ -131,7 +133,8 @@ Box {
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlMenu on Swift. This is SwiftUI's own menu.
+// There is no NockerlMenu on Swift. This is SwiftUI's own
+// menu.
 Menu {
     Button { rename() } label: { Label("Rename", systemImage: "pencil") }
         .keyboardShortcut("r", modifiers: .command)
@@ -139,7 +142,8 @@ Menu {
     Button { fork() } label: { Label("Fork", systemImage: "arrow.triangle.branch") }
 
     Section("View") {
-        // A checked row = a leading checkmark; unchecked = plain text.
+        // A checked row = a leading checkmark; unchecked = plain
+        // text.
         Button { wrapLines.toggle() } label: {
             if wrapLines { Label("Wrap lines", systemImage: "checkmark") }
             else { Text("Wrap lines") }

@@ -5,7 +5,7 @@
  * A component page ends with a note saying whether its Kotlin and Swift tabs show the package
  * you can install. The note believes the tab: if the tab imports our package, it is the
  * package. This gate makes sure the tab deserves that, and that a page cannot go on describing
- * a time before we shipped the component. It checks four things against the source:
+ * a time before we shipped the component. It checks six things against the source:
  *
  *   NAMES     The `Nockerl` prefix means that something exists. Every such name in a tab has to,
  *             with every `Name.member` and every argument label. It also has to be imported, or
@@ -17,6 +17,11 @@
  *             lists exactly that declaration's parameters, with its types and defaults.
  *   DENIALS   "There is no NockerlFab on Swift" has to be true. It stops being true the day we
  *             ship one, and then the page has to change.
+ *   NOTES     A line that starts with "**Swift:**" is about Swift. What it names has to exist
+ *             there, and it cannot say "has none" on the page of something we do ship there.
+ *   REFERENCE A tab that does not use our package says so in its first line, because the note at
+ *             the end of the page is a long way down. It cannot import our private code either:
+ *             nobody else has it.
  *
  * It compares names, not types, so it does not replace compiling a snippet. check-docs-imports.ts
  * does the same job for the web tab, whose tables are generated from the React types.
@@ -44,6 +49,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   'chat-input': { kotlin: ['NockerlAttachmentPopover'] },
   'cluster-grid': { kotlin: ['NockerlNodeCell'] },
   'date-picker': { kotlin: ['NockerlDateRangePicker'], swift: ['NockerlDateRangePicker'] },
+  drawer: { kotlin: ['NockerlNavSurface'] },
   'empty-state': { kotlin: ['NockerlInsetIcon'], swift: ['NockerlInsetIcon'] },
   fab: { kotlin: ['NockerlExtendedFab', 'NockerlFabMenu'] },
   'field-validation': { swift: ['NockerlHint'] },
@@ -69,6 +75,8 @@ const IMPORT: Record<Lang, RegExp> = {
   kotlin: /^\s*import\s+com\.dizyx\.nockerl\.design\./m,
   swift: /^\s*import\s+NockerlDesign\b/m,
 };
+/** How a tab that is not our package has to start. */
+const REFERENCE = /^\s*\/\/ (?:A proposal|There (?:is|are) no)\b/;
 const LANGS: Lang[] = ['kotlin', 'swift'];
 const NAME = /\b(?:Local)?Nockerl[A-Z]\w*|\bnockerl[A-Z]\w*/g;
 
@@ -126,6 +134,7 @@ export function checkNames(code: string, lang: Lang, api: NativeApi): string[] {
       else if (entry.pkg !== pkg) wrong.push(`imports ${name} from ${pkg}, but it lives in ${entry.pkg}`);
     }
   }
+  for (const m of text.matchAll(/^\s*import\s+(com\.nockerl\.[\w.]+)/gm)) wrong.push(`imports ${m[1]}, which is private code of ours`);
   const body = text.replace(/^\s*import\s.*$/gm, (line) => ' '.repeat(line.length));
   for (const [name] of body.matchAll(NAME)) {
     if (name === 'NockerlDesign') continue;
@@ -196,6 +205,21 @@ export function checkDenials(fragment: string, api: NativeApi): string[] {
   return [...text.matchAll(/\bno\s+`?(Nockerl[A-Z]\w*)`?/gi)].filter((m) => api.has(m[1]!)).map((m) => `says there is no ${m[1]}, and there is`);
 }
 
+/** NOTES: what a page says about one platform in the list under its tabs, and is not true there. */
+export function checkNotes(slug: string, page: string, lang: Lang, api: NativeApi): string[] {
+  const wrong: string[] = [];
+  const shipped = shownOn(slug, lang, api).map((e) => e.name);
+  for (const [, note] of page.matchAll(/<DocCallout\b[^>]*>([\s\S]*?)<\/DocCallout>/g)) {
+    for (const [, label, rest] of note!.matchAll(/^- \*\*((?:Web|Kotlin|Swift)(?: and (?:Kotlin|Swift))?):\*\*((?:.*\n?)(?:^[ \t]+\S.*\n?)*)/gm)) {
+      if (!new RegExp(`\\b${lang}\\b`, 'i').test(label!)) continue;
+      const text = rest!.replace(/\s+/g, ' ').trim();
+      for (const [, name] of text.matchAll(/`(Nockerl[A-Z]\w*)/g)) if (!api.has(name!)) wrong.push(`the note about ${label} names ${name}, which does not exist there`);
+      if (/^ha(?:s|ve) none\b/.test(text) && shipped.length) wrong.push(`the note says ${label} has none, and we ship ${shipped.join(' and ')}`);
+    }
+  }
+  return [...new Set(wrong)];
+}
+
 /** All of it for one page and one platform. */
 export function checkPage(slug: string, page: string, lang: Lang, api: NativeApi): string[] {
   const code = codeOf(page, lang);
@@ -203,7 +227,8 @@ export function checkPage(slug: string, page: string, lang: Lang, api: NativeApi
   const published = code.filter((c) => IMPORT[lang].test(c));
   const tables = tablesOf(page, lang);
   const wrong = code.flatMap((c) => checkNames(c, lang, api));
-  wrong.push(...fragments(page, lang).flatMap((f) => checkDenials(f, api)));
+  wrong.push(...fragments(page, lang).flatMap((f) => checkDenials(f, api)), ...checkNotes(slug, page, lang, api));
+  if (code.length && !published.length && !about.length && !REFERENCE.test(code[0]!)) wrong.push('the tab does not use our package, and its first line does not say so. Start it with "// There is no …" or "// A proposal"');
   for (const e of about) {
     if (!code.length) wrong.push(`we ship ${e.name}, and the page has no ${lang} tab`);
     else if (!published.some((c) => new RegExp(`\\b${e.name}\\b`).test(mask(c)))) wrong.push(`we ship ${e.name}, and the ${lang} tab does not show it from the package`);

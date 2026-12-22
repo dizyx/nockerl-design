@@ -24,10 +24,11 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: SHIPPED in @dizyx/nockerl-react, promoted from this page's canon.
-// NockerlSessionChipsBar floats a scroll-fading cluster of keycaps OVER content,
-// distinct from the inline NockerlChip. Positioning is HOST-owned (place it
-// absolutely over the feed, top or bottom, exactly like native).
+// Web: SHIPPED in @dizyx/nockerl-react, promoted from this
+// page's canon. NockerlSessionChipsBar floats a scroll-fading
+// cluster of keycaps OVER content, distinct from the inline
+// NockerlChip. Positioning is HOST-owned (place it absolutely
+// over the feed, top or bottom, exactly like native).
 import { NockerlContextChip, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
 
 <NockerlSessionChipsBar ariaLabel="Sessions" onAdd={createSession}>
@@ -45,7 +46,8 @@ import { NockerlContextChip, NockerlSessionChip, NockerlSessionChipsBar } from '
   ))}
 </NockerlSessionChipsBar>
 
-// The same pill, read-only, for an inline strip (the Context gauge right rail):
+// The same pill, read-only, for an inline strip (the Context
+// gauge right rail):
 <NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
 ```
 
@@ -53,11 +55,11 @@ import { NockerlContextChip, NockerlSessionChip, NockerlSessionChipsBar } from '
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). com.nockerl.app.chat.ui.SessionChipsBar
-// The shipped floating-pills surface: a flat, horizontally-scrollable LazyRow of filled
-// session keycaps + a trailing cyan "+" CTA, floating over the chat feed (NO surrounding
-// pill, NO border). Each keycap carries a status dot, engine glyph, name, and an under-cap
-// context line; the active keycap takes a brighter chromeActive fill at a HIGHER elevation.
+// A proposal, taken from our own Android app. There is no
+// row of session chips on Kotlin yet. The chips float over the
+// chat and scroll sideways, with a cyan plus at the end. Each has
+// a status dot, a name and a thin line that shows how full its
+// context is. The selected chip is brighter and higher.
 SessionChipsBar(
     sessions = subSessions,
     activeSessionSlug = activeSlug,
@@ -68,21 +70,18 @@ SessionChipsBar(
     onClearContextSession = viewModel::clearContext,
     onDeleteSession = viewModel::delete,
     onForkSession = viewModel::fork,
-    streamStates = streamStates,          // per-slug StreamState → the status dots
-    contextRatios = contextRatios,        // per-slug 0..1 → the under-cap context line
-    engineAccent = engineAccent,          // harness accent for the LOW (healthy) band
+    streamStates = streamStates,          // the status dots
+    contextRatios = contextRatios,        // the thin lines, from 0 to 1
+    engineAccent = engineAccent,          // color of a line that is still short
 )
-
-// The floating scroll-to-bottom FAB lives in ChatScreen.kt: a circular Surface
-// (CircleShape) on chromeSurface with an engine-accent border, lifted at
-// NockerlElevation.Level3, shown only while the feed is scrolled up.
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// There is no row of floating pills on Swift. The one pill that floats is the recording HUD.
+// There is no row of floating pills on Swift. The one pill
+// that floats is the recording HUD.
 import NockerlDesign
 
 NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
@@ -135,6 +134,6 @@ There is no row of floating pills on Swift. The parameters of the pill above are
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships the row of session chips as `NockerlSessionChipsBar`.
-- **Kotlin:** has none in the package yet. The tab shows the one in our own app.
+- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
 - **Swift:** has no such row.
 </DocCallout>
