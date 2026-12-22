@@ -481,3 +481,86 @@ jobs:
           fi
           ./gradlew :nockerl-design-components:publishAndReleaseToMavenCentral --no-daemon --no-configuration-cache --console=plain
           echo "::notice::PUBLISHED com.dizyx.nockerl:design-components:${{ steps.ver.outputs.pkg }} to Maven Central. Allow 10 to 30 minutes to appear on repo1.maven.org and a few hours to show in search."
+
+  # The notes. Everything above ships artifacts; without this, a consumer upgrading from 2.1
+  # to 2.2 has nothing to read, which is what happened for four releases while the docs told
+  # them to read a changelog that did not exist.
+  #
+  # This runs LAST and only if all four publishes succeeded, because a release note for
+  # artifacts that failed to ship is a lie. It is also the only job here with write access to
+  # the repository, which is why the permission sits on the job rather than at the top of the
+  # file: the four jobs holding registry credentials and the signing key stay read-only.
+  #
+  # It walks every version in CHANGELOG.md rather than just the one being released. A version
+  # that has a tag but no GitHub Release yet gets one created from its section, so the
+  # backfill of the versions released before this existed needs no separate step, and a
+  # second run changes nothing because a version that already has a Release is skipped. That
+  # also makes it safe on a manual re-run with allow_existing, where nothing ships at all.
+  #
+  # It has to be the workflow that does this. Sessions cannot create a GitHub Release through
+  # the credential proxy, so a human or an agent doing it by hand is exactly the manual step
+  # that gets forgotten.
+  publish-release-notes:
+    needs: [publish-tokens, publish-react, publish-compose, publish-components]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Tags are the whole input to the loop below: a section is only published once its
+          # version has been tagged. The default shallow checkout fetches none of them.
+          fetch-depth: 0
+
+      - name: Publish each tagged changelog section as a GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ ! -f CHANGELOG.md ]; then
+            echo "::error::CHANGELOG.md does not exist, so there are no notes to publish. \`bun run bump\` checks for it on every pull request, so this should have been caught before the tag."
+            exit 1
+          fi
+
+          # One "## <version>" heading per release, no v prefix.
+          versions="$(sed -n 's/^## \([0-9][0-9.]*\(-[0-9A-Za-z.-]*\)\?\)[[:space:]]*$/\1/p' CHANGELOG.md)"
+          if [ -z "$versions" ]; then
+            echo "::error::CHANGELOG.md has no version headings. Expected lines of the form '## 2.2.0'."
+            exit 1
+          fi
+
+          created=0; skipped=0; untagged=0
+          for v in $versions; do
+            tag="v$v"
+
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "::notice::$v has no $tag tag yet, so it is not released. Skipping."
+              untagged=$((untagged + 1))
+              continue
+            fi
+
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "::notice::$tag already has a GitHub Release. Leaving it alone."
+              skipped=$((skipped + 1))
+              continue
+            fi
+
+            # Everything between this version's heading and the next one.
+            awk -v want="## $v" '
+              $0 == want { inside = 1; next }
+              /^## / { inside = 0 }
+              inside { print }
+            ' CHANGELOG.md > /tmp/notes.md
+
+            if [ ! -s /tmp/notes.md ]; then
+              echo "::error::$v has a heading in CHANGELOG.md but no content under it. A Release with an empty body is worse than none."
+              exit 1
+            fi
+
+            gh release create "$tag" --title "$tag" --notes-file /tmp/notes.md --verify-tag
+            echo "::notice::created the GitHub Release for $tag"
+            created=$((created + 1))
+          done
+
+          echo "::notice::release notes: $created created, $skipped already present, $untagged not yet tagged."
