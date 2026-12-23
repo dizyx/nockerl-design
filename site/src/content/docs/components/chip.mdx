@@ -78,7 +78,7 @@ NockerlChip("Sessions", selected: active == .sessions) { active = .sessions }
 NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
 // Something you can take away again. The ✕ is its own button.
-NockerlChip("design-system", onRemove: { removeTag() }, action: { openTag() })
+NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
 ```
 
 </Fragment>

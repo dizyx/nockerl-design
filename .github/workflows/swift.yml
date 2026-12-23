@@ -62,3 +62,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/dd-ios" \
             CODE_SIGNING_ALLOWED=NO
+      - name: "Trial: the same examples for an iPhone"
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          MOD="$RUNNER_TEMP/dd-ios/Build/Products/Debug-iphoneos"
+          ls "$MOD"
+          swiftc -typecheck -wmo -suppress-warnings -module-name DocsExamples -sdk "$SDK" -target arm64-apple-ios15.0 -I "$MOD" .build/examples/*.swift

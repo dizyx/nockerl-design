@@ -58,7 +58,7 @@ NockerlBanner(
     intent = NockerlAlertIntent.WARNING,
     title = "Local model unreachable",
     actionLabel = "Retry",
-    onAction = viewModel::tryAgain,
+    onAction = viewModel::retry,
     onDismiss = viewModel::dismissBanner,   // leave it out and there is no ✕
     modifier = Modifier.fillMaxWidth(),
 )
