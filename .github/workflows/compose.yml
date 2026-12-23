@@ -74,6 +74,36 @@ jobs:
       - name: Component contract tests (JVM)
         run: ./gradlew :nockerl-design-components:testDebugUnitTest --stacktrace
 
+      # The screenshot tests run on an Android runtime of 190 MB. Robolectric downloads it from
+      # Maven Central in the middle of the tests and does not try again, so one refused download
+      # fails every single test. It comes from the cache instead. The Robolectric version is in
+      # the key, because each version needs a runtime of its own.
+      - name: Read the Robolectric version
+        id: robolectric
+        run: |
+          version=$(sed -n 's/^robolectric = "\(.*\)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the Android runtime
+        id: android-runtime
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-${{ steps.robolectric.outputs.version }}
+
+      # Nothing in the cache yet. A small test makes Robolectric download the runtime it wants,
+      # and here a refused download gets two more tries.
+      - name: Download the Android runtime
+        if: steps.android-runtime.outputs.cache-hit != 'true'
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :nockerl-design-gallery:testDebugUnitTest --tests '*NavSurfaceTest*' && exit 0
+            echo "::warning::Attempt $attempt to download the Android runtime failed."
+            sleep 30
+          done
+          exit 1
+
       # Renders every Showkase gallery entry (dark + light) via Robolectric and
       # fails on any diff vs the committed goldens. This is the visual-regression gate.
       - name: Verify Roborazzi gallery (visual regression gate)
