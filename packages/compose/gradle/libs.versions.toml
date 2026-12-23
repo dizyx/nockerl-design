@@ -1,9 +1,14 @@
 # Version catalog: the subset of android-native's matrix that the design-system
-# library modules need. Kept in lockstep with android-native/gradle/libs.versions.toml
-# so extracted components compile unchanged. NO hilt/room/ktor/icons-extended here:
-# Bucket-A design code is DI-free and takes icons as ImageVector params (inventory §4).
+# library modules need. Kept in lockstep with android-native/gradle/libs.versions.toml,
+# apart from Kotlin, so extracted components compile unchanged. NO hilt/room/ktor/
+# icons-extended here: Bucket-A design code is DI-free and takes icons as ImageVector
+# params (inventory §4).
 [versions]
 agp = "9.1.0"
+# Ahead of the app (android-native) on purpose, so don't set it back to match. Before 2.4.20,
+# a manipulated build cache could run its own code in the build (CVE-2026-53914), and no 2.3
+# release fixes that. The app can still use the packages, because a Kotlin compiler reads one
+# version ahead: 2.3 reads what 2.4 made, but not what 2.5 made.
 kotlin = "2.4.21"
 compose-bom = "2026.02.01"
 core-ktx = "1.16.0"

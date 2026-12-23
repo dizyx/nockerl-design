@@ -3,7 +3,7 @@
 // side of the design system to Maven Central; the app is client #1.
 // Versions mirror android-native's matrix (gradle/libs.versions.toml) so extracted
 // code compiles unchanged: AGP 9.1.0 (built-in Kotlin, NO kotlin-android plugin),
-// Kotlin 2.4.21, Compose BOM 2026.02.01.
+// Compose BOM 2026.02.01. Kotlin is ahead of it on purpose: our own catalog says why.
 pluginManagement {
     repositories {
         google {
