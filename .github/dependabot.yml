@@ -51,8 +51,8 @@ updates:
           - patch
     ignore:
       # TypeScript 7 needs three things first:
-      #   1. scripts/compose-graph.ts and scripts/extract-props.ts ported. Both are built on the
-      #      compiler API, which the 7 package no longer exports.
+      #   1. scripts/compose-graph.ts, scripts/extract-props.ts and scripts/check-docs-native.ts
+      #      ported. All three are built on the compiler API, which the 7 package no longer exports.
       #   2. Support in `astro check`, which stops with "does not currently support TypeScript
       #      7.0".
       #   3. Support in typescript-eslint, which stops with "does not support TS 7.0". Tracked

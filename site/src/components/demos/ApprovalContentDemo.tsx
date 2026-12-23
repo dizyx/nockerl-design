@@ -141,7 +141,7 @@ const HOST_FOR: Record<ContextKind, HostKind> = { desktop: 'panel', compact: 'sh
 export default function ApprovalContentDemo() {
   const [view, setView] = useState<ViewKind>('shell');
   const [context, setContext] = useState<ContextKind>('desktop');
-  const host = HOST_FOR[context]; // derived from the ratified wiring, not a choice
+  const host = HOST_FOR[context]; // it follows from the context, it is not a choice
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [sheetOpen, setSheetOpen] = useState(true);
   const [decision, setDecision] = useState<string | null>(null);
@@ -273,7 +273,7 @@ export default function ApprovalContentDemo() {
     <div className="nk-acd">
       <style>{STYLES}</style>
 
-      <p className="nk-acd__lbl">View (a config of the slots) · context (the host follows it, per the ratified wiring)</p>
+      <p className="nk-acd__lbl">View (a config of the slots) · context (the host follows it)</p>
       <div className="nk-acd__ctl">
         <NockerlSegmentedControl
           label="View"
@@ -345,7 +345,7 @@ export default function ApprovalContentDemo() {
         ) : (
           <>
             Decide with the CTA row: outline confirm, ghost cancel{view === 'shell' ? ', destructive = outline-red' : ''}. The host
-            follows the context (desktop → panel, compact → sheet, the ratified wiring); the anatomy never changes.
+            follows the context (desktop → panel, compact → sheet); the anatomy never changes.
           </>
         )}
       </p>
