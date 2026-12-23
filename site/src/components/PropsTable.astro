@@ -91,36 +91,50 @@ function nativeElementNote(clause: string | null): string | null {
   return tag;
 }
 const nativeTag = derived ? nativeElementNote(derived.extendsClause) : null;
+
+// Marks where a long name or type may break: before a capital inside a word, and after a dot, an
+// opening bracket or a comma. So it breaks as "rememberModal / BottomSheetState", and not in the
+// middle of a word.
+const breakable = (code: string): string =>
+  code
+    .split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[.(<,])(?=\S)/)
+    .map((part) => part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+    .join('<wbr>');
 ---
 
+{/* The roles repeat what the elements already mean. A browser drops that meaning when CSS changes how
+    a table is displayed, and both Starlight and the phone layout below do. */}
 <div class="nk-props">
-  <table>
-    {of && <caption><code>{of}</code></caption>}
-    <thead>
-      <tr>
-        <th>{nameLabel}</th>
-        <th>Type</th>
-        <th>Default</th>
-        <th>Description</th>
+  <table role="table">
+    {of && <caption><code set:html={breakable(of)} /></caption>}
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader">{nameLabel}</th>
+        <th role="columnheader">Type</th>
+        <th role="columnheader">Description</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {
         rows.map((row) => (
-          <tr>
-            <td>
-              <code class="nk-props__name">{row.name}</code>
+          <tr role="row">
+            <td role="cell">
+              <code class="nk-props__name" set:html={breakable(row.name)} />
               {row.required && (
                 <span class="nk-props__required" title="Required">
                   {' '}*
                 </span>
               )}
             </td>
-            <td>
-              <code>{row.type}</code>
+            <td role="cell">
+              <code set:html={breakable(row.type)} />
+              {row.default && (
+                <span class="nk-props__default">
+                  Default <code set:html={breakable(row.default)} />
+                </span>
+              )}
             </td>
-            <td>{row.default ? <code>{row.default}</code> : <span aria-hidden="true">n/a</span>}</td>
-            <td set:html={row.description} />
+            <td role="cell" set:html={row.description} />
           </tr>
         ))
       }
@@ -138,10 +152,71 @@ const nativeTag = derived ? nativeElementNote(derived.extendsClause) : null;
 </div>
 
 <style>
+  .nk-props {
+    container-type: inline-size;
+  }
   caption {
     caption-side: top;
     text-align: start;
     padding-block-end: 0.5rem;
+  }
+  th,
+  td {
+    vertical-align: top;
+  }
+  td:first-child {
+    min-width: 8.5rem;
+  }
+  td:nth-child(2) {
+    min-width: 10rem;
+  }
+  /* The padding makes room for the rounded end that a broken code label gets on every line. */
+  td:last-child {
+    min-width: 13rem;
+    padding-inline-end: 0.375rem;
+  }
+  /* Global, because descriptions arrive as HTML and get no scope attribute. */
+  .nk-props :global(td code) {
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .nk-props__default {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.85em;
+    color: var(--sl-color-gray-3);
+  }
+  /* A phone has no room for columns, so each parameter becomes a block of its own. */
+  @container (max-width: 34rem) {
+    table,
+    caption,
+    tbody,
+    tr,
+    td {
+      display: block;
+      margin-top: 0;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    tr {
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--sl-color-gray-5);
+    }
+    td:is(:first-child, :nth-child(2), :last-child) {
+      min-width: 0;
+      padding: 0 0.375rem 0 0;
+      border: 0;
+    }
+    td + td {
+      margin-top: 0.375rem;
+    }
   }
   .nk-props__note {
     font-size: 0.8rem;
