@@ -11,7 +11,7 @@ ktlint-plugin = "14.1.0"
 detekt = "1.23.8"
 # Maven Central publishing. Pinned: it signs and uploads our public artifacts, so an
 # unreviewed version bump is not something to inherit silently.
-maven-publish-plugin = "0.33.0"
+maven-publish-plugin = "0.37.0"
 # Gallery / screenshot rail (mirrors android-native's matrix so entries render the same).
 ksp = "2.3.6"
 showkase = "1.0.5"

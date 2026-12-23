@@ -2,6 +2,10 @@
 // Depends on nockerl-design-tokens for the theme/token vocabulary. First slice: the button
 // family (NockerlButton / NockerlIconButton / NockerlChip) + the internal control plumbing
 // (NockerlControlInternals). Published to Maven Central as com.dizyx.nockerl:design-components.
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -77,10 +81,10 @@ mavenPublishing {
     coordinates("com.dizyx.nockerl", "design-components", version.toString())
 
     configure(
-        com.vanniktech.maven.publish.AndroidSingleVariantLibrary(
+        AndroidSingleVariantLibrary(
+            javadocJar = JavadocJar.Javadoc(),
+            sourcesJar = SourcesJar.Sources(),
             variant = "release",
-            sourcesJar = true,
-            publishJavadocJar = true,
         ),
     )
 

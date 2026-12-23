@@ -366,12 +366,10 @@ jobs:
             exit 1
           fi
 
-      # Uploads a signed bundle and releases it, so a tag ships end to end with no manual
-      # step. This was deliberately staged for the first release, because Central is
-      # immutable once released and the namespace had never published successfully. 2.1.0
-      # went through that staged path and landed correctly, so the guard has served its
-      # purpose. The safety that remains is the repo1 probe above, which refuses to publish
-      # a version that already exists rather than discovering it mid-upload.
+      # Uploads a signed bundle, releases it, and waits until Central has validated it. A
+      # bundle that Central rejects fails this step and shows Central's reasons. After that,
+      # Central publishes the artifact by itself. That can take an hour, so nothing here waits
+      # for it.
       - name: Publish to Maven Central
         if: steps.exists.outputs.skip != 'true'
         working-directory: packages/compose
@@ -387,7 +385,7 @@ jobs:
             exit 1
           fi
           ./gradlew :nockerl-design-tokens:publishAndReleaseToMavenCentral --no-daemon --no-configuration-cache --console=plain
-          echo "::notice::PUBLISHED com.dizyx.nockerl:design-tokens:${{ steps.ver.outputs.pkg }} to Maven Central. Allow 10 to 30 minutes to appear on repo1.maven.org and a few hours to show in search."
+          echo "::notice::Maven Central accepted com.dizyx.nockerl:design-tokens:${{ steps.ver.outputs.pkg }} and is publishing it. It usually appears on repo1.maven.org within 30 minutes, but can take longer."
 
   publish-components:
     needs: verify-version-line
@@ -466,12 +464,10 @@ jobs:
             exit 1
           fi
 
-      # Uploads a signed bundle and releases it, so a tag ships end to end with no manual
-      # step. This was deliberately staged for the first release, because Central is
-      # immutable once released and the namespace had never published successfully. 2.1.0
-      # went through that staged path and landed correctly, so the guard has served its
-      # purpose. The safety that remains is the repo1 probe above, which refuses to publish
-      # a version that already exists rather than discovering it mid-upload.
+      # Uploads a signed bundle, releases it, and waits until Central has validated it. A
+      # bundle that Central rejects fails this step and shows Central's reasons. After that,
+      # Central publishes the artifact by itself. That can take an hour, so nothing here waits
+      # for it.
       - name: Publish to Maven Central
         if: steps.exists.outputs.skip != 'true'
         working-directory: packages/compose
@@ -487,7 +483,7 @@ jobs:
             exit 1
           fi
           ./gradlew :nockerl-design-components:publishAndReleaseToMavenCentral --no-daemon --no-configuration-cache --console=plain
-          echo "::notice::PUBLISHED com.dizyx.nockerl:design-components:${{ steps.ver.outputs.pkg }} to Maven Central. Allow 10 to 30 minutes to appear on repo1.maven.org and a few hours to show in search."
+          echo "::notice::Maven Central accepted com.dizyx.nockerl:design-components:${{ steps.ver.outputs.pkg }} and is publishing it. It usually appears on repo1.maven.org within 30 minutes, but can take longer."
 
   # Publishes the notes in CHANGELOG.md as GitHub Releases, after everything above has shipped.
   # It covers every version that has a tag and skips the ones that already have a Release, so a

@@ -1,6 +1,7 @@
 // Root build for the Compose library project. Mirrors android-native/build.gradle.kts:
 // module plugins declared `apply false` (applied per-module), ktlint applied to every
 // project, detekt on the default config. AGP 9's built-in Kotlin means no kotlin-android.
+import com.vanniktech.maven.publish.DeploymentValidation
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.plugins.signing.SigningExtension
 
@@ -43,10 +44,11 @@ subprojects {
         val hasSigningKey = !signingKey.isNullOrBlank()
 
         extensions.configure<MavenPublishBaseExtension> {
-            // Uploads to the Central Portal and leaves the deployment for a human to
-            // release, so a bad build can be dropped instead of being permanent. Maven
-            // Central is immutable once released.
-            publishToMavenCentral()
+            // A release waits until Central has validated the bundle, because that is where
+            // Central rejects things, and a rejected bundle has to fail the build. Central
+            // then publishes a valid one by itself. That can take an hour, so nothing here
+            // waits for it.
+            publishToMavenCentral(validateDeployment = DeploymentValidation.VALIDATED)
 
             if (hasSigningKey) {
                 signAllPublications()

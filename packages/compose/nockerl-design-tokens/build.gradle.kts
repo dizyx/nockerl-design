@@ -3,6 +3,10 @@
 // hand-written semantic layer (NockerlColors/palettes, ThemeMode, LocalNockerlColors,
 // NockerlTheme, NockerlTypography [Outfit], NockerlShapes [card=16], elevation material).
 // Published to Maven Central as com.dizyx.nockerl:design-tokens.
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -65,7 +69,7 @@ version = "2.2.1"
 // developers, scm, signing) is configured once in the root build; this declares only what
 // is specific to this module.
 //
-// Central requires a javadoc jar alongside sources. `publishJavadocJar = true` runs the
+// Central requires a javadoc jar alongside sources. `JavadocJar.Javadoc()` runs the
 // standard javadoc task over the Java stubs the Kotlin compiler already emits, which
 // produces real per class API pages (50 of them here, covering the public surface) rather
 // than the empty placeholder jar that is the usual answer for Kotlin. That is enough to
@@ -75,10 +79,10 @@ mavenPublishing {
     coordinates("com.dizyx.nockerl", "design-tokens", version.toString())
 
     configure(
-        com.vanniktech.maven.publish.AndroidSingleVariantLibrary(
+        AndroidSingleVariantLibrary(
+            javadocJar = JavadocJar.Javadoc(),
+            sourcesJar = SourcesJar.Sources(),
             variant = "release",
-            sourcesJar = true,
-            publishJavadocJar = true,
         ),
     )
 
