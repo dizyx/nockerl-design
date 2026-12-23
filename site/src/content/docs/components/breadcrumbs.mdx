@@ -32,9 +32,10 @@ can use back-navigation or a tree instead, prefer that.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Breadcrumbs are a web-leaning
-// pattern (neither shipped app has one), so this is the intended API, not yet
-// exported from @dizyx/nockerl-react (promotion tracked).
+// Web: React, consuming @dizyx/nockerl-tokens. Breadcrumbs
+// are a web-leaning pattern (neither shipped app has one), so
+// this is the intended API, not yet exported from
+// @dizyx/nockerl-react (promotion tracked).
 
 export function FilePathTrail() {
   return (
@@ -57,24 +58,17 @@ export function FilePathTrail() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. There is NO breadcrumb component: the app wayfinds
-// with system/arrow back + an indented file tree (see FilesSheet.kt). The path's
-// leaf is the filename; "up" is the back arrow. This is the platform-native
-// equivalent of a trail, documented honestly, not a fabricated API.
-import androidx.compose.material.icons.Icons
-import com.nockerl.app.core.ui.NockerlIconButton
+// There are no breadcrumbs on Kotlin. A phone shows where
+// you are and one way back.
+import com.dizyx.nockerl.design.components.NockerlIconButton
 
-@Composable
-private fun ViewerHeader(filePath: String, onBack: -> Unit) {
-    val fileName = filePath.substringAfterLast('/')   // leaf of the path
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        NockerlIconButton(
-            icon = Icons.AutoMirrored.Filled.ArrowBack,   // "up" one level
-            contentDescription = "Back to file tree",
-            onClick = onBack,
-        )
-        Text(fileName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-    }
+Row(verticalAlignment = Alignment.CenterVertically) {
+    NockerlIconButton(
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        contentDescription = "Back to the folder",
+        onClick = ::goBack,
+    )
+    Text(fileName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
 }
 ```
 
@@ -82,15 +76,14 @@ private fun ViewerHeader(filePath: String, onBack: -> Unit) {
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. There is NO breadcrumb component in Nockerl Voice: hierarchy
-// is shown with `navigationTitle` + the system back button, and disclosure rows
-// use `chevron.right` (SettingsView.swift). Documented honestly, with no invented API.
+// There are no breadcrumbs on Swift. The system shows the
+// title of the page and the way back.
 NavigationStack {
     FileTreeView(node: project.root)
-        .navigationTitle(project.name)          // the current level's title
+        .navigationTitle(project.name)
         .navigationDestination(for: FileNode.self) { node in
             FileViewer(node: node)
-                .navigationTitle(node.name)     // back button auto-shows the parent
+                .navigationTitle(node.name)     // the back button names the page before
         }
 }
 ```
@@ -117,45 +110,28 @@ NavigationStack {
 </Fragment>
 <Fragment slot="kotlin">
 
-No breadcrumb component ships on Android, so the table documents the **path-aware
-back-nav** that stands in for it (`FilesSheet.kt`). Flagged as drift below.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'filePath', type: 'String', required: true, description: 'Full path of the current node. <code>substringAfterLast(\'/\')</code> yields the leaf shown in the header.' },
-    { name: 'onBack', type: '() -> Unit', required: true, description: 'Pops one level (Viewer → Tree). The system / gesture back triggers the same path.' },
-    { name: 'icon', type: 'ImageVector', default: 'Icons.AutoMirrored.Filled.ArrowBack', description: 'The "up" affordance: an auto-mirrored back arrow, not a horizontal trail.' },
-  ]}
-/>
+There are no breadcrumbs on Kotlin, on purpose: a back arrow and the name of the current page do the job
+on a small screen.
 
 </Fragment>
 <Fragment slot="swift">
 
-No breadcrumb component ships in Nockerl Voice. `NavigationStack` supplies the
-title + system back that stand in for a trail. Flagged as drift below.
+There are no breadcrumbs on Swift. `NavigationStack`, from macOS 13 and iOS 16, shows the title of the page
+and the way back.
 
 <PropsTable
   nameLabel="Style"
   rows={[
     { name: '.navigationTitle', type: 'View modifier', description: 'Sets the current level’s title; pushing a destination auto-shows a back button labeled with the parent.' },
     { name: '.navigationDestination', type: 'View modifier', description: 'Declares the child view for a value, driving the push/pop hierarchy in place of a horizontal trail.' },
-    { name: 'chevron.right', type: 'SF Symbol', description: 'The disclosure glyph on a navigable row (SettingsView.swift), the closest the app gets to a crumb separator.' },
+
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Breadcrumbs are a **web-only** pattern today. The shipped natives wayfind differently,
-which is correct for those surfaces:
-
-- **No native component.** Android (`FilesSheet`) and Voice (`SettingsView`) use **back
-  navigation + indented trees**, not a horizontal trail. The TypeScript API is the
-  canonical one; the Kotlin/Swift columns document the real stand-in.
-- **Shared vocabulary, not a port.** The web trail deliberately reuses house parts: the
-  **chrome surface + 1.5dp cyan signature line** (the apps' header treatment), the **house
-  chevron** as the separator, and the **root/folder/task/file** leading glyphs. It reads
-  as Nockerl without inventing anything mobile doesn't have.
+<DocCallout tone="note" title="Where the platforms differ">
+Breadcrumbs are for a large screen. On web they are a spec with a live demo, and `@dizyx/nockerl-react`
+does not export them yet. On Kotlin and Swift, use a way back and the name of the current page.
 </DocCallout>

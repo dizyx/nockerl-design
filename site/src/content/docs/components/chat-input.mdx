@@ -34,7 +34,7 @@ Three things make it read as the signature it is:
   (ink on the chrome on-tokens, accent caret), deliberately **not** a recessed
   [`TextArea`](/components/text-area/) well (a well-in-a-pill would be a box-in-a-box).
   It grows to five lines, then scrolls.
-- **The send↔mic morph (the one  refinement).** The trailing 48px accent circle is a
+- **The send↔mic morph (the one refinement).** The trailing 48px accent circle is a
   single toggle: SEND when there's text, MIC when empty, long-press to flip manually. The
   glyph **cross-fades + scales** (0.6 → 1) on the fast/standard motion tokens. One
   legible morph on interpolatable props (§4), never a same-color hard swap. Frozen under
@@ -54,8 +54,9 @@ Three things make it read as the signature it is:
 <Fragment slot="typescript">
 
 ```tsx
-// Web: @dizyx/nockerl-react. Controlled value; the action circle auto-picks
-// send (text present) or mic (empty); Enter sends, Shift+Enter breaks the line.
+// Web: @dizyx/nockerl-react. Controlled value; the action
+// circle auto-picks send (text present) or mic (empty); Enter
+// sends, Shift+Enter breaks the line.
 import { NockerlChatInput } from '@dizyx/nockerl-react';
 
 export function Composer({ onSend, onMic, onAttach }: ComposerProps) {
@@ -79,15 +80,17 @@ export function Composer({ onSend, onMic, onAttach }: ComposerProps) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (CANONICAL source: chat/ui/ChatInputBar.kt, shipped as
-// NockerlChatInput). The same grammar: floating pill + attach + field + send/mic
-// with the cross-fade morph; long-press flips the manual override.
+import com.dizyx.nockerl.design.components.NockerlChatInput
+
 NockerlChatInput(
     value = draft,
     onValueChange = { draft = it },
-    onSend = { viewModel.send(draft); draft = "" },
-    onMic = { viewModel.startRecording() },
-    onAttach = { attachSheetOpen = true },
+    onSend = {
+        viewModel.send(draft)
+        draft = ""
+    },
+    onMic = viewModel::startRecording,
+    onAttach = { picksAttachment = true },   // leave it out and there is no attach button
 )
 ```
 
@@ -104,10 +107,30 @@ NockerlChatInput(
 </Fragment>
 <Fragment slot="kotlin">
 
-The Compose signature mirrors the web props: `value`, `onValueChange`, `onSend`, `onMic`,
-`placeholder`, `disabled`, optional `onAttach` + `attachIcon`. Long-press routes through
-`Modifier.longPressPop` (pop feedback + haptics); the morph runs on `AnimatedContent`
-with the fast/standard motion tokens.
+<PropsTable
+  of="NockerlChatInput"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'String', required: true, description: 'The text in the field.' },
+    { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called when the text changes.' },
+    { name: 'onSend', type: '() -> Unit', required: true, description: 'Called when the round button is tapped while it shows the send arrow.' },
+    { name: 'onMic', type: '() -> Unit', required: true, description: 'Called when the round button is tapped while it shows the microphone.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the pill.' },
+    { name: 'placeholder', type: 'String', default: '"Message Nockerl…"', description: 'Shown while the field is empty.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the pill and stops it from responding.' },
+    { name: 'onAttach', type: '(() -> Unit)?', default: 'null', description: 'Shows an attach button and is called when it is tapped.' },
+    { name: 'attachIcon', type: 'ImageVector', default: 'Icons.Filled.Add', description: 'The icon of that button.' },
+    { name: 'leadingAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Your own control instead of the attach button.' },
+    { name: 'attachments', type: 'List<Painter>', default: 'emptyList()', description: 'Pictures waiting to be sent. They appear above the pill.' },
+    { name: 'onRemoveAttachment', type: '((Int) -> Unit)?', default: 'null', description: 'Called with the index of an attachment to remove.' },
+    { name: 'contextAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something between the attachments and the pill.' },
+    { name: 'maxLines', type: 'Int', default: '5', description: 'How many lines the field grows to before it scrolls.' },
+    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when something happens that deserves a vibration, so you can add one.' },
+    { name: 'attachContentDescription', type: 'String', default: '"Attach"', description: 'The accessible name of the attach button.' },
+    { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
+    { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
@@ -145,7 +168,10 @@ import { NockerlAttachmentPopover } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Compose (CANONICAL). One Painter per pending attachment.
+import com.dizyx.nockerl.design.components.NockerlAttachmentPopover
+
+// NockerlChatInput shows this by itself when you pass it
+// attachments. This is for using it alone.
 NockerlAttachmentPopover(
     attachments = pendingPainters,
     onRemove = { viewModel.removeAttachment(it) },
@@ -163,8 +189,18 @@ NockerlAttachmentPopover(
 </Fragment>
 <Fragment slot="kotlin">
 
-`attachments: List<Painter>` · `onRemove: (Int) -> Unit` · `modifier` · `enabled`. The
-same frame; images arrive as Painters instead of src URLs.
+<PropsTable
+  of="NockerlAttachmentPopover"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'attachments', type: 'List<Painter>', required: true, description: 'One picture per attachment.' },
+    { name: 'onRemove', type: '(Int) -> Unit', required: true, description: 'Called with the index of the picture to remove.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Place it directly above the pill.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> stops the remove buttons from responding.' },
+    { name: 'attachmentContentDescription', type: 'String', default: '"Attachment"', description: 'The accessible name of a picture.' },
+    { name: 'removeContentDescription', type: 'String', default: '"Remove attachment"', description: 'The accessible name of a remove button.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>

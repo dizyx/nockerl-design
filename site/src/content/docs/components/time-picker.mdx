@@ -24,10 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the intended API, not yet exported from @dizyx/nockerl-react (promotion tracked).
-// Neither app ships a custom time picker, so the web island is designed from the
-// laws, pairing with DatePicker's field + popover + accent vocabulary.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function ReminderForm() {
   const [at, setAt] = useState<{ hour: number; minute: number }>({ hour: 14, minute: 30 });
@@ -56,51 +54,36 @@ export function ReminderForm() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose, Material 3 (BOM 2026.02.01). This tab documents the STOCK
-// picker, themed by NockerlTheme (cyan accent, 12dp control radius). The canonical app's
-// own time code (chat/ui/ChatUtils.kt, inbox/ui/NotificationRow.kt) only FORMATS times
-// (SimpleDateFormat("h:mm a") / DateTimeFormatter "MMM d, yyyy h:mm a").
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberTimePickerState
+import com.dizyx.nockerl.design.components.NockerlPickerEntryMode
+import com.dizyx.nockerl.design.components.NockerlTimePicker
 
-val state = rememberTimePickerState(
-    initialHour = 14,
-    initialMinute = 30,
-    is24Hour = false,        // false → the AM/PM clock dial
+NockerlTimePicker(
+    hour = hour,
+    minute = minute,
+    onTimeSelected = { h, m ->
+        hour = h
+        minute = m
+    },
+    minuteStep = 5,
+    entryMode = NockerlPickerEntryMode.TEXT,   // type the time instead of using the dial
 )
-
-// The clock dial (hour ring → minute ring).
-TimePicker(state = state)
-
-// Or the keyboard-first text entry (hour/minute fields + AM/PM toggle).
-TimeInput(state = state)
-
-// Read back: state.hour (0..23) + state.minute (0..59).
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. This tab documents the stock DatePicker with .hourAndMinute, tinted
-// to the brand cyan from NockerlTheme. In Nockerl Voice "clock" is an SF Symbol and the
-// time code there only formats durations (HomeSection.duration).
-import SwiftUI
+// On Swift, picking a time is a mode of the date picker.
+import NockerlDesign
 
-struct ReminderForm: View {
-    @State private var at = Date()
+@State private var reminder = Date()
 
-    var body: some View {
-        DatePicker(
-            "Reminder time",
-            selection: $at,
-            displayedComponents: .hourAndMinute   // hour + minute only, no date
-        )
-        .datePickerStyle(.stepperField)           // or .wheel for spinning columns
-        .tint(NockerlTheme.accent)                // cyan selection
-    }
-}
+NockerlDatePicker(
+    "Reminder time",
+    selection: $reminder,
+    displayedComponents: [.hourAndMinute],
+    minuteStep: 5
+)
 ```
 
 </Fragment>
@@ -130,54 +113,48 @@ struct ReminderForm: View {
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlTimePicker"
   nameLabel="Parameter"
   rows={[
-    { name: 'state', type: 'TimePickerState', required: true, description: 'From <code>rememberTimePickerState(...)</code>. Holds <code>hour</code>, <code>minute</code>, and the dial/input mode.' },
-    { name: 'initialHour', type: 'Int', default: '0', description: 'Pre-selected hour (0 to 23). Passed to <code>rememberTimePickerState</code>.' },
-    { name: 'initialMinute', type: 'Int', default: '0', description: 'Pre-selected minute (0 to 59). Passed to <code>rememberTimePickerState</code>.' },
-    { name: 'is24Hour', type: 'Boolean', default: 'locale default', description: 'When <code>false</code>, shows the AM/PM clock dial; when <code>true</code>, the 24-hour dial.' },
-    { name: 'colors', type: 'TimePickerColors', default: 'NockerlTheme', description: 'Dial face, selector, clock/period containers, all bound to the cyan accent tokens.' },
-    { name: 'layoutType', type: 'TimePickerLayoutType', default: 'adaptive', description: 'Forces <code>Vertical</code> / <code>Horizontal</code> arrangement of the dial + period toggle.' },
+    { name: 'hour', type: 'Int', required: true, description: 'The hour to start with, 0 to 23.' },
+    { name: 'minute', type: 'Int', required: true, description: 'The minute to start with. It is rounded to <code>minuteStep</code>.' },
+    { name: 'onTimeSelected', type: '(hour: Int, minute: Int) -> Unit', required: true, description: 'Called with the hour and the rounded minute.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: '<code>TEXT</code> lets people type the time. <code>DEFAULT</code>, <code>DIAL</code> and <code>WHEEL</code> all show the clock dial.' },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step. The dial itself still turns freely.' },
+    { name: 'is24Hour', type: 'Boolean?', default: 'null', description: '<code>true</code> for a 24-hour clock, <code>false</code> for AM and PM. <code>null</code> follows the device setting.' },
   ]}
 />
-
-`TimeInput(state = state)` shares the same `TimePickerState` but renders the
-keyboard-first hour/minute fields + AM/PM toggle instead of the dial.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the time picker as the standard `DatePicker` restricted to
-`.hourAndMinute`. State is the bound `selection`; AM/PM vs. 24-hour follows the
-device locale. Bounds are expressed as an `in:` range, and minute stepping is left to
-the call site.
+There is no separate time picker on Swift. Pass `.hourAndMinute` to the
+[date picker](/components/date-picker/).
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlDatePicker"
+  nameLabel="Parameter"
   rows={[
-    { name: 'selection', type: 'Binding<Date>', required: true, description: 'Two-way bound time. Only the hour + minute components are read/written under <code>.hourAndMinute</code>.' },
-    { name: 'displayedComponents', type: 'DatePickerComponents', default: '.date', description: 'Set to <code>.hourAndMinute</code> for time-of-day (omit <code>.date</code>, which is the date picker).' },
-    { name: '.datePickerStyle', type: 'DatePickerStyle', default: '.automatic', description: '<code>.stepperField</code> for hour/minute steppers, <code>.wheel</code> for spinning columns (the iOS-style wheel).' },
-    { name: 'in', type: 'ClosedRange / PartialRangeFrom<Date>', description: 'Optional selectable bounds, e.g. <code>now...</code> (no past times).' },
-    { name: '.tint', type: 'Color', default: 'accentColor', description: 'Selection color. Set to <code>NockerlTheme.accent</code> (brand cyan).' },
+    { name: 'label', type: 'String', required: true, description: 'The visible label. Passed without a label of its own.' },
+    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen moment. Only its hour and minute change.' },
+    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>[.hourAndMinute]</code> for a time on its own.' },
+    { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: 'Only matters when a date is shown.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: "<code>.text</code> shows a field to type into on macOS, and a button that opens the picker on iOS. <code>.wheel</code> shows wheels on iOS. Everything else uses the platform's default." },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step.' },
+    { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
+    { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Stock native pickers, an original web island.** The Kotlin and Swift tabs document the
-  **stock** Material 3 / SwiftUI pickers, themed with Nockerl tokens. The time code in the
-  canonical apps *formats* rather than picks (`SimpleDateFormat("h:mm a")` on Android,
-  durations in Voice). The web island is designed originally from the laws (recessed
-  field-trigger + dial face, lifted panel card, cyan selected number + hand, mono digits,
-  segmented AM/PM + 12h/24h toggles) so it pairs with the
-  [date picker](/components/date-picker/) as one date-and-time set.
-- **Dial vs. wheel vs. columns** *(settled)*: the entry mode **defaults to the platform
-  idiom** (Material dial, SwiftUI wheel, the web dial + spinbuttons) under **shared prop
-  names**: one contract, native default per surface.
-- **Minute step + bounds**: the standing ruling is a **shared `minuteStep` / `min` / `max`
-  API** everywhere. Web already exposes it; Material 3 (no native step) and SwiftUI (`in:`
-  range only) adopt the shared contract.
+<DocCallout tone="note" title="Where the platforms differ">
+Kotlin and Swift put the platform's own time picker in Nockerl colors. On web it is a spec with a live
+demo, and `@dizyx/nockerl-react` does not export it yet.
+
+- **Component:** Kotlin has `NockerlTimePicker`. On Swift, `NockerlDatePicker` does both jobs.
+- **Limits:** Swift takes `min` and `max`. The Kotlin time picker has none, so check the result yourself.
+- **AM and PM:** Kotlin can force 12 or 24 hours. Swift follows the device's locale.
 </DocCallout>

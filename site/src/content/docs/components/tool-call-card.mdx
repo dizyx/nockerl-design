@@ -24,13 +24,14 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 import { NockerlIcon } from '@dizyx/nockerl-react';
 
-// `icon` is a ReactNode glyph, not a name: pass the inline SVG node so the tile can tint
-// it via currentColor. These paths mirror the Compose `toolIcon` mapping.
+// `icon` is a ReactNode glyph, not a name: pass the inline SVG
+// node so the tile can tint it via currentColor. These paths
+// mirror the Compose `toolIcon` mapping.
 const IconTerminal = <NockerlIcon path="m5 8 4 4-4 4M12 16h6" />;
 const IconFile = <NockerlIcon path="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6" />;
 const IconEdit = <NockerlIcon path="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z" />;
@@ -69,16 +70,14 @@ export function Turn() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). com.nockerl.app.chat.ui.ToolCallCard
-// renders ONE ToolCall (chat/domain/ContentBlock.kt). Status is DERIVED from the
-// model (output == null → running, output present → success, isError → error), and
-// the family accent comes from toolFamily(name) → familyAccent(…) (ToolFamily.kt).
-import com.nockerl.app.chat.ui.ToolCallCard
-import com.nockerl.app.chat.domain.ToolCall
+// A proposal, taken from our own Android app. There is no
+// tool call card on Kotlin yet. The status follows from the call:
+// no output means it is still running, and isError means it
+// failed.
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-// Running: no output yet, so the card shows a neutral pulse + elapsed.
+// Still running.
 ToolCallCard(
     tool = ToolCall(
         id = "toolu_01",
@@ -88,7 +87,7 @@ ToolCallCard(
     ),
 )
 
-// Finished Read (output present → success); the expanded body is a CopyableCodeSurface.
+// Finished. The output opens under the card.
 ToolCallCard(
     tool = ToolCall(
         id = "toolu_02",
@@ -99,7 +98,7 @@ ToolCallCard(
     ),
 )
 
-// Edit. Compose computes the inline unified diff (computeLineDiff) from old/new_string.
+// An edit. The card compares old_string and new_string itself.
 ToolCallCard(
     tool = ToolCall(
         id = "toolu_03",
@@ -118,18 +117,14 @@ ToolCallCard(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. INTENDED API. Nockerl Voice is a voice-first surface (NockerlVoice/UI)
-// built around the command pill, so the tool-invocation feed is a transcript concern.
-// The card below is the intended SwiftUI API for when that transcript lands on macOS,
-// modelled on the canonical Compose ToolCallCard. Treat it as a design target rather
-// than a reference to shipped code; see the callout below.
+// A proposal. There is no tool call card on Swift yet.
 ToolCallCard(
     name: "Read SseClient.kt",
-    family: .shellFs,                 // → familyAccent: cyan · orange · indigo · sky · fuchsia · muted
-    status: .success,                 // .running · .success · .error (derived from the call)
+    family: .shellFs,                 // the color of the icon: cyan, orange, indigo, sky, fuchsia or muted
+    status: .success,                 // .running, .success or .error
     elapsedSeconds: 0.4,
     params: [.init(label: "file_path", value: "net/SseClient.kt")],
-    output: .code(readSnippet)        // .code(_) | .diff(path:lines:) | nil
+    output: .code(readSnippet)        // .code(_) or .diff(path:lines:), or leave it out
 )
 ```
 
@@ -186,46 +181,33 @@ the AgentMessage stream-failure, which bind to the same banner grammar.
   nameLabel="Parameter"
   rows={[
     { name: 'tool', type: 'ToolCall', required: true, description: 'The call to render: <code>id · name · input: JsonObject? · output: String? · isError · elapsedSeconds</code>. Status is <strong>derived</strong> from <code>output</code>/<code>isError</code>; the summary + icon + family from <code>name</code>.' },
-    { name: 'spawnState', type: 'SpawnState?', default: 'null', description: 'Only for the <code>nockerl_spawn_agent</code> fan-out adapter. Drives the per-child status/transcript block. Ignored by the generic card.' },
+
   ]}
 />
-
-The card is a single composable over the `ToolCall` domain model. The canonical-app
-idiom derives the card's chrome instead of taking it as parameters: `normalizeName` +
-`toolFamily` + `toolIcon` resolve the summary, family, and icon from `tool.name`, and
-the run state comes from `tool.output` / `tool.isError`. A handful of
-gateway tools (`nockerl_web_research`, `ToolSearch`, `nockerl_spawn_agent`) and plan-mode
-markers short out to dedicated cards before the generic mold.
 
 </Fragment>
 <Fragment slot="swift">
 
-The table below is the **intended** Swift surface for when the transcript lands on
-macOS, modelled on the Compose card. It documents a design target, not a reference to
-shipped code.
-
 <PropsTable
   nameLabel="Style"
   rows={[
-    { name: 'name', type: 'String', required: true, description: '<em>Intended.</em> Tool name / summary in the mono font.' },
-    { name: 'family', type: 'ToolFamily', required: true, description: '<em>Intended.</em> <code>.shellFs · .agent · .scheduling · .planning · .external · .default</code> → the filled family-accent icon tile (never a left rail).' },
-    { name: 'status', type: 'ToolStatus', required: true, description: '<em>Intended.</em> <code>.running · .success · .error</code> (the warm status chip).' },
-    { name: 'output', type: 'ToolOutput?', description: '<em>Intended.</em> <code>.code(_)</code> for the recessed well or <code>.diff(path:lines:)</code> for an inline diff.' },
+    { name: 'name', type: 'String', required: true, description: 'Name of the tool and a short summary, in a monospaced font.' },
+    { name: 'family', type: 'ToolFamily', required: true, description: '<code>.shellFs · .agent · .scheduling · .planning · .external · .default</code>. Decides the color of the icon.' },
+    { name: 'status', type: 'ToolStatus', required: true, description: '<code>.running · .success · .error</code>.' },
+    { name: 'output', type: 'ToolOutput?', description: '<code>.code(_)</code> for text, or <code>.diff(path:lines:)</code> for a change to a file.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **`tool-call-card` vs `agent-message`:** the tool-call card is the **standalone, reusable**
-  tool-invocation panel; `agent-message` is the whole assistant turn and **embeds** these
-  cards inline. Document the card here, the turn there.
-- **Family taxonomy:** Android's `ToolFamily` has **six** families
-  (`shell-fs · agent · scheduling · planning · external · default`); the inline panel in
-  `agent-message` only surfaces four. The card is the full taxonomy.
-- **Swift:** the Swift code + params above document the **intended** API, derived from the
-  Compose card for a macOS transcript rather than from shipped code.
-- **Web:** no `@dizyx/nockerl-react` component is published yet; the TypeScript API above is
-  the canonical target.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this card yet. On web it is a spec with a live demo, and the Kotlin and Swift tabs are
+proposals. The Kotlin one comes from our own app.
+
+- **A call that starts other agents:** Kotlin and Swift do ship the cards for that, the
+  [spawn cards](/components/spawn-cards/).
+- **Colors:** every family of tools has its own: files and shell, agents, scheduling, planning, external
+  services, and the rest.
+- **In a conversation:** the [agent message](/components/agent-message/) shows these cards inside an answer.
 </DocCallout>

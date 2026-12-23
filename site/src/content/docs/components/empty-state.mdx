@@ -24,12 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 import { NockerlButton } from '@dizyx/nockerl-react';
 import { Inbox, Plus, RotateCcw } from 'lucide-react';
 
-// First-run onboarding: the brand mark + a primary call-to-action.
+// First-run onboarding: the brand mark + a primary
+// call-to-action.
 <EmptyState
   icon={<Plus />}
   tone="brand"
@@ -38,7 +39,8 @@ import { Inbox, Plus, RotateCcw } from 'lucide-react';
   actions={<NockerlButton text="Create session" variant="primary" onClick={createSession} />}
 />;
 
-// No search results: a hint + a recover action (title switches on the query).
+// No search results: a hint + a recover action (title switches on
+// the query).
 <EmptyState
   icon={<Inbox />}
   title={query ? 'No matches' : 'No results'}
@@ -60,70 +62,53 @@ import { Inbox, Plus, RotateCcw } from 'lucide-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped pattern is a centered Column
-// (a 48dp muted icon → bodyMedium message → optional NockerlButton), e.g.
-// files/ui/FilesSheet.kt, inbox/ui/InboxSheet.kt, chat/ui/MessageList.kt.
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import com.nockerl.app.core.ui.NockerlButton
-import com.nockerl.app.core.ui.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlEmptyState
+import com.dizyx.nockerl.design.components.NockerlInsetIcon
+import com.dizyx.nockerl.design.components.NockerlInsetIconTone
 
-@Composable
-fun EmptyState(
-    icon: ImageVector,
-    title: String,
-    description: String? = null,
-    action: (@Composable -> Unit)? = null,
-) {
-    val colors = LocalNockerlColors.current
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp), tint = colors.onCardAltMuted.copy(alpha = 0.5f))
-        Spacer(Modifier.height(16.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onCard)
-        description?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onCardAltMuted)
-        }
-        action?.let { Spacer(Modifier.height(16.dp)); it() }
-    }
-}
+NockerlEmptyState(
+    icon = Icons.Filled.Search,
+    title = "No matches",
+    description = "Try a different search.",
+)
 
-// Failed-to-load: pass a Retry as the action.
-EmptyState(Icons.Filled.FolderOpen, "Couldn't load files", "Check your connection and try again.") {
-    NockerlButton(text = "Retry", onClick = ::reload, variant = NockerlButtonVariant.TERTIARY)
-}
+NockerlEmptyState(
+    icon = Icons.Filled.Warning,
+    title = "Couldn't load files",
+    description = "Check your connection and try again.",
+    tone = NockerlInsetIconTone.ERROR,
+    action = { NockerlButton("Retry", onClick = ::reload, variant = NockerlButtonVariant.TERTIARY) },
+)
+
+// The recessed icon on its own.
+NockerlInsetIcon(Icons.Filled.Search, contentDescription = null)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). Nockerl Voice uses the SYSTEM ContentUnavailableView
-// for empty + no-results states (UI/HistoryView.swift, UI/SettingsView.swift).
-// systemImage is an SF Symbol; description is a Text. No-results gets its own title.
-if filtered.isEmpty {
-    ContentUnavailableView(
-        records.isEmpty ? "No transcriptions yet" : "No matches",
-        systemImage: "waveform",
-        description: Text(records.isEmpty ? "Your dictations will appear here." : "Try a different search.")
-    )
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
+import NockerlDesign
+
+NockerlEmptyState(
+    systemImage: "magnifyingglass",
+    title: "No matches",
+    description: "Try a different search."
+)
+
+NockerlEmptyState(
+    systemImage: "exclamationmark.triangle",
+    title: "Couldn't load files",
+    description: "Check your connection and try again.",
+    tone: .error
+) {
+    NockerlButton("Retry", variant: .tertiary) { reload() }
 }
 
-// With an action, use the closure form (SwiftUI's built-in empty-state slot):
-ContentUnavailableView {
-    Label("Couldn't load files", systemImage: "exclamationmark.triangle")
-} description: {
-    Text("Check your connection and try again.")
-} actions: {
-    Button("Retry") { reload() }.buttonStyle(.nockerlSecondary)
-}
+// The recessed icon on its own.
+NockerlInsetIcon(systemName: "magnifyingglass", size: .sm)
 ```
 
 </Fragment>
@@ -150,51 +135,67 @@ ContentUnavailableView {
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlEmptyState"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'The headline. Rendered with <code>typography.titleMedium</code>.' },
-    { name: 'icon', type: 'ImageVector', description: 'Leading illustration. Drawn at <code>48.dp</code>, tinted <code>onCardAltMuted</code> @ <code>alpha 0.5</code>.' },
-    { name: 'description', type: 'String?', default: 'null', description: 'Supporting line (<code>typography.bodyMedium</code>, <code>onCardAltMuted</code>). Context-aware per filter tab in lists (e.g. "No unread notifications").' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier.fillMaxSize()', description: 'The centered Column fills the region (<code>Arrangement.Center</code>, <code>CenterHorizontally</code>).' },
-    { name: 'action', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional trailing action, typically a <code>NockerlButton</code>. The error arm uses <code>TERTIARY</code>.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon, drawn in a recessed well. It is decoration: the title carries the meaning.' },
+    { name: 'title', type: 'String', required: true, description: 'The heading, such as "No sessions yet".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The content centers itself in the space you give it.' },
+    { name: 'description', type: 'String?', default: 'null', description: 'A line under the heading.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'Tint of the icon well: <code>NEUTRAL</code>, <code>BRAND</code> for a first run, <code>ERROR</code> when something failed.' },
+    { name: 'action', type: '(@Composable () -> Unit)?', default: 'null', description: 'What to do next, usually a <code>NockerlButton</code>.' },
+  ]}
+/>
+
+The recessed icon is also a component of its own:
+
+<PropsTable
+  of="NockerlInsetIcon"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. Pass <code>null</code> when text beside it already says the same.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'Tint of the well: <code>NEUTRAL</code>, <code>BRAND</code> or <code>ERROR</code>.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI uses the **system** `ContentUnavailableView`; there is no custom Nockerl
-type. State (empty vs. no-results) is decided by the caller and reflected in the
-title/description; the actions/label come from view-builder closures.
+A second initializer leaves out `action`:
 
 <PropsTable
+  of="NockerlEmptyState"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'LocalizedStringKey', required: true, description: 'The headline (first positional argument). No-results gets its own title ("No matches").' },
-    { name: 'systemImage', type: 'String', required: true, description: 'An SF Symbol name (e.g. <code>"waveform"</code>) drawn above the title.' },
-    { name: 'description', type: 'Text?', default: 'nil', description: 'Supporting line under the title.' },
-    { name: 'actions', type: '() -> View', description: 'Closure-form only: a trailing actions builder (e.g. a Retry <code>Button</code> with a Nockerl <code>ButtonStyle</code>). Not available on the short initializer.' },
+    { name: 'systemImage', type: 'String', required: true, description: 'Name of an SF Symbol, drawn in a recessed well. It is decoration: the title carries the meaning.' },
+    { name: 'title', type: 'String', required: true, description: 'The heading, such as "No sessions yet".' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A line under the heading.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'Tint of the icon well: <code>.neutral</code>, <code>.brand</code> for a first run, <code>.error</code> when something failed.' },
+    { name: 'action', type: '() -> Action', required: true, description: 'What to do next, usually a <code>NockerlButton</code>.' },
+  ]}
+/>
+
+The recessed icon is also a component of its own:
+
+<PropsTable
+  of="NockerlInsetIcon"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'systemName', type: 'String', required: true, description: 'Name of an SF Symbol.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name. <code>nil</code> marks it as decoration.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'Tint of the well: <code>.neutral</code>, <code>.brand</code> or <code>.error</code>.' },
+    { name: 'size', type: 'NockerlInsetIconSize', default: '.md', description: '<code>.md</code> (64 pt) or <code>.sm</code> (32 pt).' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The shipped platforms diverge on the empty-state primitive:
+<DocCallout tone="note" title="Where the platforms differ">
+Kotlin and Swift ship `NockerlEmptyState`. On web it is a spec with a live demo, and
+`@dizyx/nockerl-react` does not export it yet.
 
-- **No shared component.** Android hand-rolls a centered `Column` per screen (no
-  `NockerlEmptyState` yet); Voice uses the **system** `ContentUnavailableView`;
-  web is unshipped. The Compose pattern above should be promoted to a real
-  `core/ui` composable so all empties match.
-- **Icon language** *(resolved)*: empty-state illustrations are
-  **our stroke-SVG brand set on all platforms** (the web's token-colored inline strokes); utility
-  glyphs stay platform-native (Material / SF). Android's `ImageVector` tint and Voice's SF Symbols
-  give way to the shared brand set for the illustration slot.
-- **CTA support.** Android + web allow an action (Retry / Create); Voice's empties
-  ship **text-only** (no action on the short `ContentUnavailableView`). Use the
-  closure form when an action is needed.
-- **Title role.** Web/Android settle on `title.medium/large`; the chat/no-session
-  arm on Android still uses `displayMedium` + a wordmark, which is out of scope for
-  the generic empty state.
+- **Icon:** an `ImageVector` on Kotlin, an SF Symbol on Swift. The web spec draws its own illustrations.
 </DocCallout>

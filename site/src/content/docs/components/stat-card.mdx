@@ -24,10 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// The number is a mono figure; the label is muted; a delta is a WARM status color
-// + a direction glyph (never color alone). Featured fills with cyan. All tokens.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. A change is a warm status color with an arrow,
+// never color alone.
 
 export function DashboardCluster() {
   return (
@@ -52,79 +51,48 @@ export function DashboardCluster() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped tile is `StatTile`
-// (chat/ui/ClusterSheet.kt): a compact surface with a small leading icon + muted
-// label, then a MONOSPACE value and an optional trailing Sparkline. Counts use
-// `formatTokenCount` (1M / 42K). Delta/trend sits outside the API this tab documents.
-import com.nockerl.app.chat.ui.formatTokenCount
+// There is no NockerlStatCard on Kotlin yet. Our card with
+// two lines of text comes close.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
 
-@Composable
-private fun StatTile(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    iconTint: Color? = null,
-    trailing: (@Composable -> Unit)? = null,
-) {
-    Column(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(11.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(value, style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-            if (trailing != null) trailing()   // e.g. a Sparkline(...)
-        }
+NockerlCard {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "TRANSCRIPTIONS",
+            style = MaterialTheme.typography.labelMedium,
+            color = LocalNockerlColors.current.onCardMuted,
+        )
+        Text(text = "1,204", style = MaterialTheme.typography.displaySmall)
     }
 }
-
-// Usage, the GPU/board row from the cluster sheet:
-StatTile(icon = Icons.Outlined.Bolt, iconTint = colors.modelType.gpu,
-    label = "Tokens", value = formatTokenCount(1_240_000), modifier = Modifier.weight(1f))
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS / iOS: SwiftUI, from the NockerlDesign package (the ratified package canon):
-// the leading glyph sits MUTED in a NEUTRAL HAIRLINE PLATE (never an accent fill:
-// "we rarely fill", "cyan is earned"), the label is the uppercase muted line, the
-// value is the big Outfit figure, and the delta is a WARM status color + a direction
-// glyph (never color alone).
-// Voice's hand-rolled HomeSection StatCard (accent chip + gradient card)
-// normalizes to this on adoption. Sparkline sits outside the API documented here.
 import NockerlDesign
 
-// The Home overview grid:
-NockerlStatCard(label: "Transcriptions", value: "\(records.count)") {
+NockerlStatCard(label: "Transcriptions", value: "1,204") {
     Image(systemName: "waveform")
 }
+
 NockerlStatCard(
     label: "Tokens",
-    value: formatTokenCount(tokens),
+    value: "1.2M",
     delta: NockerlStatDelta(value: "12%", trend: .up)
 ) {
     Image(systemName: "bolt")
 }
-// up isn't always good, so cost/latency flip the COLOR, not the glyph:
+
+// More is not always better. For a cost, up is the bad direction,
+// and only the color changes.
 NockerlStatCard(
     label: "Cost · 7d",
     value: "$184",
     delta: NockerlStatDelta(value: "14%", trend: .up, goodWhenDown: true)
 )
-// Empty state: a clearly-seen dash (it mutes), never a misleading 0.
-NockerlStatCard(label: "Latency", value: "-")
 ```
 
 </Fragment>
@@ -155,46 +123,39 @@ NockerlStatCard(label: "Latency", value: "-")
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'icon', type: 'ImageVector', required: true, description: 'Leading glyph (11.dp), tinted by <code>iconTint</code>.' },
-    { name: 'label', type: 'String', required: true, description: 'Metric name, rendered in <code>labelSmall</code> on <code>onSurfaceVariant</code> (muted).' },
-    { name: 'value', type: 'String', required: true, description: 'Headline figure in <code>FontFamily.Monospace</code>. Format counts with <code>formatTokenCount</code> (<code>1M</code> / <code>42K</code>).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. Pass <code>Modifier.weight(1f)</code> to tile equal-width across a row.' },
-    { name: 'iconTint', type: 'Color?', default: 'null', description: 'Icon color; falls back to <code>onSurfaceVariant</code>. The cluster sheet uses model-type tints.' },
-    { name: 'trailing', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional trailing slot: the shipped tile drops a <code>Sparkline</code> here.' },
-  ]}
-/>
+There is no `NockerlStatCard` on Kotlin yet. For the parameters of the card, see
+[card](/components/card/).
 
 </Fragment>
 <Fragment slot="swift">
 
-`NockerlStatCard` is the packaged tile, with `NockerlCard` chrome (surface1 +
-catch-light + hairline + the L2 neutral shadow; Voice's gradient fill retires).
-The head band reserves the 40pt plate height even icon-less, so headline numbers
-share one offset across a tile row. Not `NockerlControlMetrics`. That is the
-control-layer metric <em>constants</em> (the 44pt touch floor), not a component.
+A second initializer leaves out the icon:
 
 <PropsTable
+  of="NockerlStatCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'Metric name: uppercase, 12pt medium, <code>onCardMuted</code>.' },
-    { name: 'value', type: 'String', required: true, description: 'Headline figure, pre-formatted in the Outfit brand family at the display-small size (28pt, light). Pass a dash for the empty state (it mutes), never a misleading <code>0</code>.' },
-    { name: 'delta', type: 'NockerlStatDelta?', default: 'nil', description: '<code>(value, trend: .up/.down, goodWhenDown)</code>. A <strong>warm status color</strong> + ▲/▼, never color alone; <code>goodWhenDown</code> flips the color for cost/latency (the glyph stays).' },
-    { name: 'icon', type: '@ViewBuilder', description: 'Leading glyph (SF Symbol <code>Image</code> or any view), muted, inside the ratified <strong>neutral hairline plate</strong> by default (40pt, radius <code>control</code>, transparent + <code>cardHairline</code>). Opt into a hue with <code>tint</code>.' },
-    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: '<strong>Opt-in</strong> icon-plate tint. <code>.accent / .success / .warning / .danger</code> color the glyph + plate a soft hue (soft wash 14% + hue border 28% + hue glyph, the Badge-soft recipe). Omit for the settled neutral plate (<strong>default renders byte-identical</strong>). Warm hues stay status-meaningful; <code>.accent</code> is the earned-cyan case.' },
-    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: 'The rhythm tier (the shared <code>NockerlControlDensity</code>, one density story, not a bespoke knob): <code>.comfortable</code> is the unchanged 40pt-plate / 28pt-value tile; <code>.compact</code> mirrors the web compact tier with <strong>32pt plate, <code>space3</code> padding, <code>space2</code> gap, a 20pt value</strong> (≈88→ a ~26% shorter tile) for dense dashboards and small windows. Legibility + the neutral-plate anatomy hold.' },
+    { name: 'label', type: 'String', required: true, description: 'What is being counted. It is shown in capitals.' },
+    { name: 'value', type: 'String', required: true, description: 'The number, already turned into text. When there is none yet, pass a single long dash (U+2014), which is shown muted. Never show a 0 you do not mean.' },
+    { name: 'delta', type: 'NockerlStatDelta?', default: 'nil', description: 'The change: a <code>NockerlStatDelta</code> with a <code>value</code>, a <code>trend</code> of <code>.up</code> or <code>.down</code>, and <code>goodWhenDown</code> for costs.' },
+    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code>, or <code>.compact</code> for a dense dashboard.' },
+    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: 'Color of the icon: <code>.accent · .success · .warning · .danger</code>.' },
+    { name: 'iconMode', type: 'NockerlStatIconMode', default: '.flat', description: '<code>.flat</code> shows the bare icon. <code>.inset</code> puts it in a recessed well.' },
+    { name: 'icon', type: '() -> IconContent', required: true, description: 'The icon.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Stat card vs. chart vs. context-gauge, and cross-platform drift">
-- **Pick the right component.** **Stat card** is the *single-KPI tile* (one number + label + optional delta/sparkline). For a full plot (line/area/bar, multi-series, axes, a usage donut) use [Chart / sparkline](/components/chart/). For the live token-budget meter use [Context gauge](/components/context-gauge/). The tile *borrows* the chart's sparkline + `formatTokenCount` vocabulary, but it is not a chart.
-- **Delta / trend leads on web.** The trend chip is designed here from the laws (**warm status color + a direction glyph, never color alone**) and is the intended `@dizyx/nockerl-react` API. The Kotlin and Swift tabs document tiles built without it, so the delta is the clearest place the platforms have yet to meet.
-- **Same idea, two builds.** Voice `StatCard` = an **accent icon chip + big bold mono number + muted label** (the comfortable tile here). Android `StatTile` = a **compact** mono tile (small inline icon + label, value + trailing sparkline). The web tile unifies both as `size`.
-- **Radius drift.** Voice hardcodes **10pt**, Android **6dp**; the tile here uses `radius.card` (**16**). The native tiles should consume `radius.card`.
-- **Count format.** Android `formatTokenCount` is integer (`1M` / `42K`); Voice's header uses one decimal (`8.4k`). One compact-number policy needs to win.
+<DocCallout tone="note" title="Where the platforms differ">
+A stat card shows one number. For a whole plot use a [chart](/components/chart/), and for how much of a limit
+is used the [context gauge](/components/context-gauge/).
+
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Swift:** ships `NockerlStatCard`.
+- **Kotlin:** has none yet. The tab comes close with our card.
+- **The change since last time:** in the web spec and on Swift, as `delta`. It is a color with an arrow, never
+  a color alone.
+- **A small line chart and `tone="featured"`:** only in the web spec.
 </DocCallout>

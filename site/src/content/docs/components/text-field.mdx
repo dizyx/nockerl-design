@@ -24,9 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; this is
-// the canonical API the published @dizyx/nockerl-react package exposes. The shipped
-// shadcn input.tsx is being conformed to it; see the drift note below.)
 import { NockerlTextField } from '@dizyx/nockerl-react';
 
 export function SessionForm() {
@@ -58,23 +55,17 @@ export function SessionForm() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. PUBLISHED: com.dizyx.nockerl.design.components.NockerlTextField
-// (com.dizyx.nockerl.design on Maven Central). One recessed `canvasAlt` well on
-// the 12dp control radius with a hairline resting border; focus swaps the border to the
-// accent, `errorText` (non-null) puts it in the error state and replaces `helperText`
-// on the supporting line. Label + error are BUNDLED (persistent label, never
-// placeholder-as-label, law §14). The 12dp shape + field colors are baked in.
 import com.dizyx.nockerl.design.components.NockerlTextField
 
 NockerlTextField(
     value = email,
-    onValueChange = { email = it; viewModel.clearError() },
+    onValueChange = { email = it },
     label = "Email",
     placeholder = "you@example.com",
-    errorText = emailError,                                    // non-null → error state
-    leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
-    modifier = Modifier.fillMaxWidth(),
+    errorText = emailError,          // anything but null turns the field red and shows the text
+    leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
     enabled = !isLoading,
+    modifier = Modifier.fillMaxWidth(),
 )
 ```
 
@@ -82,17 +73,19 @@ NockerlTextField(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). The package publishes the recessed chrome as the
-// .nockerlFieldWell() modifier, applied to a plain TextField. Nockerl Voice consumes
-// it that way in NockerlVoice/UI/SettingsView.swift.
-// In this idiom the label is a sibling Text/Card title rather than a bundled slot.
-TextField("https://your-server:port", text: $localEndpoint)
-    .textFieldStyle(.plain)
-    .foregroundStyle(NockerlTheme.onSurface)
-    .nockerlFieldWell()   // canvasAlt inset surface + hairline, rounded rect
+// There is no NockerlTextField on Swift. The field is
+// SwiftUI's own, in our recessed well.
+import NockerlDesign
 
-// A masked variant for secrets uses SecureField with the same modifier:
-SecureField("Deepgram API key", text: $keyInput)
+VStack(alignment: .leading, spacing: NockerlSpace.space1) {
+    Text("Server").nockerlType(.labelMedium)
+    TextField("https://your-server:port", text: $server)
+        .textFieldStyle(.plain)
+        .nockerlFieldWell()
+    NockerlHint("Leave it empty to use the hosted one.")
+}
+
+SecureField("API key", text: $key)
     .textFieldStyle(.plain)
     .nockerlFieldWell()
 ```
@@ -110,71 +103,42 @@ SecureField("Deepgram API key", text: $keyInput)
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlTextField` is the published recessed-well field. The 12dp control shape and the
-`canvasAlt` well / hairline-border / accent-focus / status-error color mapping are baked
-in, so the call site only supplies content. Label + error are **bundled**: a non-null
-`errorText` puts the field in the error state and replaces `helperText` on the supporting
-line (error is text, never color alone, per law §14).
-
 <PropsTable
+  of="NockerlTextField"
   nameLabel="Parameter"
   rows={[
-    { name: 'value', type: 'String', required: true, description: 'Current text value.' },
-    { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Invoked on every edit.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. Fields are typically <code>fillMaxWidth()</code>.' },
-    { name: 'label', type: 'String?', default: 'null', description: 'Persistent floating label, the canonical persistent-label pattern (never placeholder-as-label).' },
-    { name: 'placeholder', type: 'String?', default: 'null', description: 'Hint shown while empty: an <strong>addition</strong> to the label, never a replacement.' },
-    { name: 'helperText', type: 'String?', default: 'null', description: 'Persistent supporting line under the field.' },
-    { name: 'errorText', type: 'String?', default: 'null', description: 'When non-null: error state + this text on the supporting line (replaces <code>helperText</code>).' },
-    { name: 'leadingIcon / trailingIcon', type: '(@Composable -> Unit)?', default: 'null', description: 'Glyph slots inside the field (e.g. a lock, a show-password toggle).' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the field is dimmed and non-interactive.' },
-    { name: 'singleLine', type: 'Boolean', default: 'true', description: 'Single-line entry (the default); set <code>false</code> for a short text area.' },
-    { name: 'maxLines', type: 'Int', default: 'if (singleLine) 1 else 5', description: 'Line cap for multi-line fields.' },
-    { name: 'visualTransformation', type: 'VisualTransformation', default: 'None', description: 'e.g. <code>PasswordVisualTransformation()</code> for masked secrets.' },
-    { name: 'keyboardOptions / keyboardActions', type: 'KeyboardOptions / KeyboardActions', default: 'Default', description: 'IME type/action configuration and the matching action callbacks.' },
+    { name: 'value', type: 'String', required: true, description: 'The text in the field.' },
+    { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called when the text changes.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'label', type: 'String?', default: 'null', description: 'The visible label. It stays when somebody types. A placeholder does not replace it.' },
+    { name: 'placeholder', type: 'String?', default: 'null', description: 'Shown while the field is empty.' },
+    { name: 'helperText', type: 'String?', default: 'null', description: 'A line under the field.' },
+    { name: 'errorText', type: 'String?', default: 'null', description: 'Turns the field red and replaces <code>helperText</code>. <code>null</code> means there is no error.' },
+    { name: 'leadingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'An icon before the text.' },
+    { name: 'trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'An icon after the text, such as a button that shows a password.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
+    { name: 'singleLine', type: 'Boolean', default: 'true', description: '<code>false</code> allows more than one line.' },
+    { name: 'maxLines', type: 'Int', default: 'if (singleLine) 1 else 5', description: 'How many lines the field grows to before it scrolls.' },
+    { name: 'visualTransformation', type: 'VisualTransformation', default: 'None', description: '<code>PasswordVisualTransformation()</code> hides a password.' },
+    { name: 'keyboardOptions', type: 'KeyboardOptions', default: 'Default', description: 'Which keyboard and which action key to show.' },
+    { name: 'keyboardActions', type: 'KeyboardActions', default: 'Default', description: 'What the action key does.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI applies the field chrome as a **`.nockerlFieldWell()` view modifier** on a
-plain `TextField` / `SecureField`. State (focus, editing) comes from the SwiftUI
-environment, so the modifier takes no explicit state parameters. Label and error are
-sibling views in this idiom: the title is a sibling `Text`, and an error is shown as one
-too.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.nockerlFieldWell()', type: 'ViewModifier', description: 'The published recessed input chrome: the <code>canvasAlt</code> plane, an inner top shade, the control radius, and the <code>cardHairline</code> edge. Wrap a <code>.textFieldStyle(.plain)</code> field with it.' },
-    { name: '.textFieldStyle(.plain)', type: 'TextFieldStyle', description: 'Strips the native bezel so the Nockerl well chrome is the only container.' },
-    { name: '.foregroundStyle(NockerlTheme.onSurface)', type: 'modifier', description: 'Binds the typed-text color to the on-surface token.' },
-    { name: 'TextField / SecureField', type: 'View', description: 'The host control. <code>SecureField</code> is the masked variant for secrets; both take the same modifier.' },
-  ]}
-/>
+There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` puts any `TextField` or `SecureField` in
+our recessed well. It takes no parameters. The label and an error message are text of your own beside
+the field, and `NockerlHint` is the quiet line under it.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The recessed-well spec is the target; these are the real divergences between the shipped
-platforms:
+<DocCallout tone="note" title="Where the platforms differ">
+Every platform draws the field as the same recessed well with 12 px corners.
 
-- **Shared component:** the Kotlin tab documents `NockerlTextField`
-  (`com.dizyx.nockerl.design.components`), the extracted recessed-well field. The Swift tab
-  documents the chrome as a reusable modifier (`.nockerlFieldWell()`) on a plain field
-  rather than a bundled component, and web still ships the shadcn `input.tsx`. The target is
-  one extracted field on every surface, with the app screens that recolor `OutlinedTextField`
-  inline moving onto it.
-- **Recessed vs outlined:** Voice + the published Kotlin `NockerlTextField` + the spec are
-  **recessed wells**; the app's older inline `OutlinedTextField` call-sites are still
-  **outlined boxes** (no inset) until they adopt the shipped component.
-- **Control radius:** Voice hardcodes **8pt**; Android uses the **12dp** token; web's
-  shadcn input is a **full pill** (`rounded-full`). The well must be the **12px** control
-  radius everywhere (the pill is reserved for chips + the input bar).
-- **Focus treatment:** web shadcn uses a 1px `ring` (a shadow); the law wants a 2px
-  `outline`. Voice/Android rely on a border-color change.
-- **Label + error slots:** web + Compose bundle label / error / helper; the Swift idiom
-  documented here keeps them as siblings. One bundled API should win.
+- **Web and Kotlin:** ship `NockerlTextField`, with the label, the hint and the error built in.
+- **Swift:** ships the well as a modifier. The label and the messages are yours.
+- **Required, a character limit and read-only:** only web has them built in.
 </DocCallout>

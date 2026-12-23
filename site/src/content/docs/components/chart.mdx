@@ -24,10 +24,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Series colors are tokens: brand cyan
-// (var(--color-accent-primary)) for the primary, the categorical ramp for the rest.
-// Axes/grid bind to border + muted tokens; nothing is hardcoded. The selectable legend
-// and card chrome stay in the CONSUMER; the chart primitives own only the plot.
+// Web: React, consuming @dizyx/nockerl-tokens. Series
+// colors are tokens: brand cyan (var(--color-accent-primary)) for
+// the primary, the categorical ramp for the rest. Axes/grid bind
+// to border + muted tokens; nothing is hardcoded. The selectable
+// legend and card chrome stay in the CONSUMER; the chart
+// primitives own only the plot.
 import { NockerlLineChart, NockerlBarChart, NockerlSparkline, NockerlGauge } from '@dizyx/nockerl-react';
 
 export function UsagePanel() {
@@ -69,41 +71,25 @@ export function UsagePanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android Jetpack Compose (canonical). The shipped Sparkline draws a stroked
-// Path normalized to its own min/max with a "now" dot (chat/ui/ClusterSheet.kt);
-// the context line fills by ratio with cyan→amber→red bands (SessionChipsBar.kt).
-// Series colors come from NockerlColors (accent + categorical ramp).
-@Composable
-fun Sparkline(data: List<Float>, color: Color, modifier: Modifier = Modifier) {
-    val min = data.min(); val max = data.max(); val range = (max - min).takeIf { it > 0f } ?: 1f
-    Canvas(modifier) {
-        val stepX = (size.width - 2f) / (data.size - 1)
-        val path = Path().apply {
-            data.forEachIndexed { i, v ->
-                val x = 1f + i * stepX
-                val y = size.height - 1f - ((v - min) / range) * (size.height - 2f)
-                if (i == 0) moveTo(x, y) else lineTo(x, y)
-            }
-        }
-        drawPath(path, color, style = Stroke(width = 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        val lastY = size.height - 1f - ((data.last() - min) / range) * (size.height - 2f)
-        drawCircle(color, radius = 1.5f, center = Offset(1f + (data.size - 1) * stepX, lastY))
-    }
-}
+// There is no chart in the package yet. This is a small
+// line drawn on a Canvas.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// A usage ring uses the same threshold semantics via drawArc.
 @Composable
-fun UsageRing(ratio: Float, modifier: Modifier = Modifier) {
-    val colors = LocalNockerlColors.current
-    val color = when {
-        ratio >= 0.85f -> colors.statusError
-        ratio >= 0.60f -> colors.statusWarning
-        else -> colors.accent
-    }
+fun Sparkline(data: List<Float>, modifier: Modifier = Modifier) {
+    val color = LocalNockerlColors.current.accentPrimary
+    val low = data.min()
+    val range = (data.max() - low).coerceAtLeast(0.001f)
+
     Canvas(modifier) {
-        val sw = 10.dp.toPx()
-        drawArc(colors.canvasEdge, -90f, 360f, false, style = Stroke(sw))
-        drawArc(color, -90f, 360f * ratio.coerceIn(0f, 1f), false, style = Stroke(sw, cap = StrokeCap.Round))
+        val points = data.mapIndexed { index, value ->
+            Offset(
+                x = size.width * index / (data.size - 1),
+                y = size.height * (1f - (value - low) / range),
+            )
+        }
+        points.zipWithNext { from, to -> drawLine(color, from, to, strokeWidth = 1.5.dp.toPx()) }
+        drawCircle(color, radius = 2.dp.toPx(), center = points.last())   // the newest value
     }
 }
 ```
@@ -112,38 +98,33 @@ fun UsageRing(ratio: Float, modifier: Modifier = Modifier) {
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI + Swift Charts (canonical). The shipped chart card lives in
-// NockerlVoice/UI/HomeSection.swift: a BarMark with a vertical cyan→accentDark
-// gradient, a LEADING y-axis (hairline grid + muted labels) and a strided x-axis.
+// There is no chart of ours on Swift. Use Swift Charts in
+// our colors. It needs macOS 13 or iOS 16.
 import Charts
+import NockerlDesign
 
-struct CostChart: View {
-    let cloud: [DayCount]
-    var body: some View {
-        Chart(cloud) { item in
-            BarMark(x: .value("Day", item.date, unit: .day),
-                    y: .value("Cost", item.count))
-                .foregroundStyle(
-                    LinearGradient(colors: [NockerlTheme.accent, NockerlTheme.accentDark],
-                                   startPoint: .top, endPoint: .bottom)
-                )
-                .cornerRadius(2)
-        }
-        .frame(height: 210)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: 6)) {
-                AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(NockerlTheme.onSurfaceMuted)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .leading) {
-                AxisGridLine().foregroundStyle(NockerlTheme.hairline)
-                AxisValueLabel().foregroundStyle(NockerlTheme.onSurfaceMuted)
-            }
-        }
+@Environment(\.colorScheme) private var colorScheme
+
+let palette = NockerlPalette.resolve(colorScheme)
+
+Chart(costs) { day in
+    BarMark(x: .value("Day", day.date, unit: .day), y: .value("Cost", day.amount))
+        .foregroundStyle(
+            LinearGradient(
+                colors: [palette.accentPrimary, palette.accentPrimaryDark],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .cornerRadius(NockerlRadius.track)
+}
+.chartYAxis {
+    AxisMarks(position: .leading) {
+        AxisGridLine().foregroundStyle(palette.cardHairline)
+        AxisValueLabel().foregroundStyle(palette.onCardMuted)
     }
 }
+.frame(height: 210)
 ```
 
 </Fragment>
@@ -170,15 +151,7 @@ struct CostChart: View {
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'data', type: 'List<Float>', required: true, description: '<code>Sparkline</code> values; normalized to their own min/max. Needs ≥ 2 points (else a faint empty track renders).' },
-    { name: 'ratio', type: 'Float', required: true, description: '<code>UsageRing</code> / context line fill, 0..1. Threshold bands: cyan < <code>0.60</code> → amber < <code>0.85</code> → red.' },
-    { name: 'color', type: 'Color', required: true, description: 'Series stroke color. Pass <code>LocalNockerlColors.current.accent</code> or a categorical tint.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier that carries the size (the <code>Canvas</code> fills it).' },
-  ]}
-/>
+There is no chart in the package yet.
 
 </Fragment>
 <Fragment slot="swift">
@@ -199,9 +172,8 @@ than discrete parameters; the data is the input.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Rendering:** web + Android draw charts **by hand** (SVG / Compose `Canvas`); Swift uses **Swift Charts**. The vocabulary (token colors, hairline grid, cyan→accentDark bars) is unified; the engine differs.
-- **Series count:** the shipped Android `Sparkline` and Voice `BarChart` are **single-series**; the multi-series line + legend toggle shown here is the intended web API, not yet on the native apps.
-- **Bar radius:** native bars hardcode **2** / Swift `.cornerRadius(2)`; should consume `radius.track`.
-- **Usage bands:** Android `SessionChipsBar` hardcodes the amber/red band hexes; they should resolve to `status.warning` / `status.error`.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlLineChart`, `NockerlBarChart` and `NockerlSparkline`.
+- **Swift:** has none of its own. Swift Charts in our colors comes close.
+- **Kotlin:** has none yet. The tab shows how our own app draws one on a `Canvas`.
 </DocCallout>

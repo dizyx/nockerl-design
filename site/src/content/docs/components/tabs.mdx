@@ -24,8 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlTabs } from '@dizyx/nockerl-react';
 
 export function SessionPanel() {
@@ -46,7 +44,8 @@ export function SessionPanel() {
   );
 }
 
-// Enclosed variant (the same cyan underline, inside a recessed well). Pass variant="enclosed".
+// Enclosed variant (the same cyan underline, inside a recessed
+// well). Pass variant="enclosed".
 <NockerlTabs label="Panel sections" variant="enclosed" value={tab} onChange={setTab} tabs={tabs} renderPanel={renderPanel} />
 ```
 
@@ -54,73 +53,45 @@ export function SessionPanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). Material 3 SecondaryTabRow: a MUTED
-// underline tab row (NOT the all-cyan PrimaryTabRow, which Nockerl retired;
-// inactive tabs stay muted, the active tab gets the cyan label + the cyan
-// indicator). Pair with a HorizontalPager so each tab owns its panel.
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import com.dizyx.nockerl.design.components.NockerlTabs
+import com.dizyx.nockerl.design.components.NockerlTabsVariant
 
-val tabs = listOf("Overview", "Activity", "Files", "Settings")
-val pagerState = rememberPagerState { tabs.size }
-val scope = rememberCoroutineScope()
-val colors = LocalNockerlColors.current
+val sections = listOf("Overview", "Activity", "Files")
+var selected by remember { mutableIntStateOf(0) }
 
-SecondaryTabRow(
-    selectedTabIndex = pagerState.currentPage,
-    containerColor = colors.cardAlt,
-    indicator = {
-        TabRowDefaults.SecondaryIndicator(
-            Modifier.tabIndicatorOffset(pagerState.currentPage),
-            color = colors.accentPrimary,   // the cyan signature line
-        )
-    },
-) {
-    tabs.forEachIndexed { i, title ->
-        Tab(
-            selected = pagerState.currentPage == i,
-            onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
-            text = { Text(title) },
-            selectedContentColor = colors.accentPrimary,
-            unselectedContentColor = colors.onCardAltMuted,
-        )
-    }
+Column {
+    NockerlTabs(tabs = sections, selectedIndex = selected, onSelect = { selected = it })
+    SectionBody(sections[selected])   // the content below the tabs is yours
 }
-HorizontalPager(state = pagerState) { page -> SectionBody(tabs[page]) }
 
-// Many tabs → ScrollableTabRow for a horizontally-scrolling, edge-fading row.
+// The same tabs in a recessed bar.
+NockerlTabs(
+    tabs = sections,
+    selectedIndex = selected,
+    onSelect = { selected = it },
+    variant = NockerlTabsVariant.ENCLOSED,
+)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). The bespoke first-class NockerlTabs (v1.15.0): a controlled
-// tablist + a CONTAINED content panel, the container the native TabView lacked.
-// The panel is panelStyle-driven (v1.16.0): .well (default) is a recessed
-// NockerlWell(.container) GROUND that cards LIFT OFF (matches StylesView); .card is a lifted
-// surface for plain content. a11y-first: roving Arrow/Home/End, typeahead, Delete-to-close,
-// VoiceOver selected state.
+import NockerlDesign
+
+@State private var section = "overview"
+
 NockerlTabs(
     tabs: [
-        NockerlTabItem(value: "overview", label: "Overview",
-                       icon: AnyView(Image(systemName: "square.grid.2x2"))),
-        NockerlTabItem(value: "activity", label: "Activity",
-                       icon: AnyView(Image(systemName: "waveform.path.ecg")),
-                       statusDot: .success),   // optional per-tab marker (active-engine), != selection
-        NockerlTabItem(value: "files", label: "Files",
-                       icon: AnyView(Image(systemName: "folder")), count: 12),
+        NockerlTabItem(value: "overview", label: "Overview", icon: AnyView(Image(systemName: "square.grid.2x2"))),
+        NockerlTabItem(value: "activity", label: "Activity", statusDot: .success),
+        NockerlTabItem(value: "files", label: "Files", count: 12),
     ],
-    selection: $section,          // controlled, exactly one selected
+    selection: $section,
     label: "Project sections"
 ) { value in
-    panel(for: value)             // the active tab's body, in the content panel (a recessed well by default)
+    SectionBody(value)             // the content of the active tab, inside the component's panel
 }
-// variant: .underline (default) | .enclosed · size: .sm | .md
-// panelStyle: .well (default, recessed ground cards lift off) | .card (lifted surface for plain content)
-// onClose: for closable tabs
 ```
 
 </Fragment>
@@ -137,65 +108,61 @@ NockerlTabs(
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlTabs"
   nameLabel="Parameter"
   rows={[
-    { name: 'selectedTabIndex', type: 'Int', required: true, description: 'Index of the active tab. Drives the indicator position (usually <code>pagerState.currentPage</code>).' },
-    { name: 'indicator', type: '@Composable -> Unit', default: 'SecondaryIndicator', description: 'The moving indicator. Use <code>TabRowDefaults.SecondaryIndicator</code> tinted <code>accentPrimary</code> with <code>tabIndicatorOffset(...)</code>, the cyan signature line.' },
-    { name: 'containerColor', type: 'Color', default: 'surface', description: 'Tab-row background. Bind to a Nockerl surface (e.g. <code>cardAlt</code>), never the all-cyan default.' },
-    { name: 'selected', type: 'Boolean', required: true, description: 'On <code>Tab</code>: whether this tab is active. Drives the <code>selectedContentColor</code> (cyan) vs <code>unselectedContentColor</code> (muted).' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'On <code>Tab</code>: invoked when tapped, typically <code>pagerState.animateScrollToPage(i)</code>.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'On <code>Tab</code>: when <code>false</code>, the tab is dimmed and non-interactive.' },
-    { name: 'HorizontalPager', type: 'Composable', description: 'The swipeable panel host. Each page is one tab’s tabpanel; <code>pagerState</code> keeps the row + pager in sync.' },
+    { name: 'tabs', type: 'List<String>', required: true, description: 'The labels, in order.' },
+    { name: 'selectedIndex', type: 'Int', required: true, description: 'Index of the active tab.' },
+    { name: 'onSelect', type: '(Int) -> Unit', required: true, description: 'Called with the index of the tab that was tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'variant', type: 'NockerlTabsVariant', default: 'PLAIN', description: '<code>PLAIN</code> puts the underline on the page. <code>ENCLOSED</code> puts the same tabs in a recessed bar.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The bespoke first-class `NockerlTabs` (v1.15.0): a CONTROLLED tablist + a contained
-content panel, a11y-first, ported 1:1 from the web/Compose `NockerlTabs`. (The system
-`TabView` was retired for Nockerl surfaces.)
-
 <PropsTable
+  of="NockerlTabs"
   nameLabel="Parameter"
   rows={[
-    { name: 'tabs', type: '[NockerlTabItem]', required: true, description: 'The tabs left-to-right. Each item carries value / label / optional icon (any view) / count / disabled / dirty / statusDot.' },
-    { name: 'selection', type: 'Binding<String>', required: true, description: 'The active tab <code>value</code>: controlled, exactly one selected.' },
-    { name: 'label', type: 'String', required: true, description: 'Accessible name for the whole tablist.' },
-    { name: 'variant', type: 'NockerlTabsVariant', default: '.underline', description: '<code>.underline</code> (a sliding cyan line on a baseline hairline) or <code>.enclosed</code> (the same underline seated in a recessed well).' },
-    { name: 'size', type: 'NockerlTabsSize', default: '.md', description: 'Tab height + padding + type role: <code>.sm</code> or <code>.md</code>.' },
-    { name: 'panelStyle', type: 'NockerlTabsPanelStyle', default: '.well', description: 'How the content panel reads (v1.16.0): <code>.well</code> is a recessed FLAT ground (<code>NockerlWell(.container)</code>) that liftable cards sit ON. This is the default, so a panel holding cards reads with depth, not a card-on-card blend. <code>.card</code> is a lifted surface for plain content.' },
-    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'When set, tabs grow a close affordance and Delete closes the selected tab (reports the value; the host removes it + moves selection).' },
-    { name: 'panel', type: '(String) -> View', required: true, description: 'The body for a tab <code>value</code>. The active tab body renders in the content panel.' },
+    { name: 'tabs', type: '[NockerlTabItem]', required: true, description: 'The tabs, in order.' },
+    { name: 'selection', type: 'Binding<String>', required: true, description: 'The <code>value</code> of the active tab.' },
+    { name: 'label', type: 'String', required: true, description: 'The accessible name of the whole row of tabs.' },
+    { name: 'variant', type: 'NockerlTabsVariant', default: '.underline', description: '<code>.underline</code> puts the underline on the page. <code>.enclosed</code> puts the same tabs in a recessed bar.' },
+    { name: 'size', type: 'NockerlTabsSize', default: '.md', description: '<code>.md</code> or <code>.sm</code>.' },
+    { name: 'panelStyle', type: 'NockerlTabsPanelStyle', default: '.well', description: '<code>.well</code> gives the content a recessed background that cards stand out from. <code>.card</code> gives it a lifted one, for plain content.' },
+    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'Gives every tab a close button, and the Delete key closes the active one. You remove the tab.' },
+    { name: 'panel', type: '(String) -> Panel', required: true, description: 'The content for a tab, by its <code>value</code>.' },
+  ]}
+/>
+
+Each tab is a `NockerlTabItem`:
+
+<PropsTable
+  of="NockerlTabItem"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'String', required: true, description: 'Identifies the tab.' },
+    { name: 'label', type: 'String', required: true, description: 'The visible text.' },
+    { name: 'icon', type: 'AnyView?', default: 'nil', description: 'An icon before the text. Wrap it in <code>AnyView</code>.' },
+    { name: 'count', type: 'Int?', default: 'nil', description: 'A count after the text.' },
+    { name: 'disabled', type: 'Bool', default: 'false', description: 'Shows the tab but does not let anybody open it.' },
+    { name: 'dirty', type: 'Bool', default: 'false', description: 'Shows a neutral dot for unsaved changes.' },
+    { name: 'statusDot', type: 'NockerlStatusDotStatus?', default: 'nil', description: 'Shows a status dot, for something other than which tab is active.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Tabs are the **sectioned-content switcher**: each tab owns a `tabpanel`
-(`role="tablist"`), distinct from a [segmented control](/components/segmented-control/),
-which flips mutually-exclusive **views/modes** with **no panels**
-(`role="radiogroup"`, one sliding pill on a connected track). Reach for tabs when
-each choice reveals **its own body of content**; reach for the segmented control
-for a compact **view/mode toggle**.
+<DocCallout tone="note" title="Where the platforms differ">
+Use tabs when each choice opens its own content. To switch between views of the same content, use a
+[segmented control](/components/segmented-control/). Everywhere, one cyan underline slides to the
+active tab, and a tab never gets a colored fill.
 
-Real divergences between the shipped platforms:
-
-- **A shipped component (all three platforms).** Web, Android, AND Voice/Swift now expose the
-  bespoke `NockerlTabs`-with-panels. Android uses Material 3 `SecondaryTabRow` + `Tab` +
-  `HorizontalPager` (the all-cyan `PrimaryTabRow` was deliberately **retired**: muted inactive,
-  cyan active + underline; see `InboxSheet.kt`). **Voice/Swift ships the first-class `NockerlTabs`**
-  (v1.15.0). The native `TabView` was **retired for Nockerl surfaces** after it failed the
-  contained-panel bar on a real Voice surface.
-- **The slide** *(ratified, later amended)*: the indicator
-  **slides** (transform + width, never the fill) on all three: web + Compose (its
-  `SecondaryIndicator` animates via `tabIndicatorOffset`) + Swift (`matchedGeometryEffect`,
-  teleporting under Reduce Motion). No raw system `TabView` remains on a Nockerl surface (Law 9
-  honored in spirit, since `NockerlTabs` is built to feel native).
-- **Enclosed variant.** This was a deliberate call and it holds: the enclosed variant is the
-  **same sliding cyan underline seated inside a recessed well**, never
-  a filled pill (a fill would ape the segmented control). Web, Compose, **and Swift** ship it
-  (`NockerlTabsVariant.enclosed` seats the underline row inside a recessed `NockerlWell`).
+- **The content:** web and Swift can hold it (`renderPanel` and `panel`). On Kotlin the tabs are only
+  the row, and the content below is yours.
+- **Icons, counts, dots, disabled tabs and closing:** web and Swift. A Kotlin tab is only its text.
+- **Size:** `size` exists on web and Swift.
 </DocCallout>

@@ -2,7 +2,7 @@
 title: Cluster status grid
 description: The fleet wall, an auto-fill mosaic of node tiles composing StatusDot, Sparkline, ProgressTrack and Badge.
 status: approved
-platforms: [web]
+platforms: [web, android]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -34,9 +34,10 @@ composition of shipped parts with **no new visual grammar**:
 - **Roles and counts ride soft [`Badges`](/components/badge/)** in the header and the
   open `footer` slot.
 
-<DocCallout tone="note" title="Web-only by scope">
-The cluster wall is a web surface. Native
-consoles have no equivalent. Web-first on the shared tokens and laws.
+<DocCallout tone="note" title="Where the platforms differ">
+The grid and its cells ship on web and Kotlin, with the same parts. There is no Swift version.
+
+- **Column width:** on Kotlin each cell has a `cellMinWidth`. On web the grid decides.
 </DocCallout>
 
 ## Code
@@ -64,10 +65,68 @@ import { NockerlClusterGrid, NockerlNodeCell, NockerlBadge } from '@dizyx/nocker
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlClusterGrid
+import com.dizyx.nockerl.design.components.NockerlNodeCell
+import com.dizyx.nockerl.design.components.NockerlNodeMetric
+import com.dizyx.nockerl.design.components.NockerlStatusDotStatus
+
+NockerlClusterGrid {
+    nodes.forEach { node ->
+        NockerlNodeCell(
+            name = node.name,
+            status = NockerlStatusDotStatus.SUCCESS,
+            statusLabel = "online",
+            badge = "LLM · prod",
+            metrics = listOf(
+                NockerlNodeMetric("Mem", "87 / 119 GB", ratio = 0.73f),    // a bar that warms up as it fills
+                NockerlNodeMetric("GPU", "77%", series = node.gpuTrend),   // a small trend line
+            ),
+        )
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
 
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
 <PropsTable nameLabel="Prop" component="NockerlClusterGrid" />
 
 <PropsTable nameLabel="Prop" component="NockerlNodeCell" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlClusterGrid"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The cells. They flow into as many columns as fit.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlNodeCell"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'The name of the machine.' },
+    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'Its health, as a status dot: <code>SUCCESS</code>, <code>WARNING</code>, <code>ERROR</code>, <code>INFO</code> or <code>NEUTRAL</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'statusLabel', type: 'String?', default: 'null', description: 'The health in words, beside the dot and for a screen reader.' },
+    { name: 'badge', type: 'String?', default: 'null', description: 'A short role, such as "GPU · prod".' },
+    { name: 'metrics', type: 'List<NockerlNodeMetric>', default: 'emptyList()', description: 'The measurements. Each <code>NockerlNodeMetric</code> has a <code>label</code>, a <code>value</code>, and optionally a <code>ratio</code> from 0 to 1 or a <code>series</code>.' },
+    { name: 'cellMinWidth', type: 'Dp', default: '240.dp', description: 'The narrowest a cell may get before the grid uses fewer columns.' },
+    { name: 'footer', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the bottom of the cell.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>

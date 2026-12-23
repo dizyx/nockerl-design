@@ -19,7 +19,7 @@
     "compose:graph": "bun run scripts/compose-graph.ts",
     "compose:graph:strict": "bun run scripts/compose-graph.ts --strict",
     "props:extract": "bun run scripts/extract-props.ts",
-    "check:docs": "bun run scripts/check-docs-imports.ts",
+    "check:docs": "bun run scripts/check-docs-imports.ts && bun run scripts/check-docs-native.ts",
     "check:hand-roll": "bun run scripts/check-hand-roll.ts",
     "check:prose-leak": "bun run scripts/check-prose-leak.ts",
     "bump": "bun run scripts/bump-version.ts",

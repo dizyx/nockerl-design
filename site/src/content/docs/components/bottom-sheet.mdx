@@ -32,14 +32,8 @@ Compose guidance below).
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
-//
-// No `showClose` → NO X (Material canon): the drag handle + a scrim tap + Esc dismiss it.
-// Actions compose the real NockerlListItem primitive (canonical rows); a form CTA composes NockerlButton
-// (light-300 / UPPERCASE / -0.03em ramp), never a hand-rolled <button>.
-// NockerlBottomSheet composes the shipped NockerlOverlay primitive (scrim + focus-trap + Esc); it
-// supplies the pull-up panel + its slide. NockerlListItem ships today.
+// There is no close button unless you pass showClose: the
+// grip, a tap outside and Escape all close it.
 import { NockerlBottomSheet, NockerlListItem } from '@dizyx/nockerl-react';
 
 export function SessionOptions({ open, stage, onDismiss }: SheetProps) {
@@ -57,28 +51,24 @@ export function SessionOptions({ open, stage, onDismiss }: SheetProps) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. PUBLISHED: com.dizyx.nockerl.design.components.NockerlBottomSheet
-// (com.dizyx.nockerl.design on Maven Central) wraps Material3 ModalBottomSheet:
-// a cardAlt → canvasAlt gradient ground, a palette scrim, and NockerlSheetGrip (the drag
-// handle hosted inside the body, dragHandle = null).
-//
-// Material canon: NO close (X) button. The DRAG HANDLE + scrim tap + back/Esc ARE the
-// dismissal. Do NOT add an X in the header by default; expose one only opt-in (a rare
-// persistent-affordance case), mirroring the web `showClose` prop.
-import androidx.compose.material3.rememberModalBottomSheetState
 import com.dizyx.nockerl.design.components.NockerlBottomSheet
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlSheetFooter
+import com.dizyx.nockerl.design.components.NockerlSheetHeader
 
-val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+// The sheet draws its own grip. There is no ✕: swiping down,
+// tapping outside and going back all close it.
+NockerlBottomSheet(onDismissRequest = onDismiss) {
+    NockerlSheetHeader(title = "Session", subheading = "nockerl-design · docs")
 
-NockerlBottomSheet(
-    onDismissRequest = onDismiss,
-    sheetState = sheetState,
-) {
-    // content composes in the sheet's ColumnScope (grip + gradient are provided; no X)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-        Text("nockerl-design · docs", style = MaterialTheme.typography.titleLarge)
-        NockerlButton("Share session", onClick = ::share, modifier = Modifier.fillMaxWidth())
-        NockerlButton("Delete session", onClick = ::delete, variant = NockerlButtonVariant.DESTRUCTIVE)
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Text("Anybody with the link can read this session.")
+    }
+
+    NockerlSheetFooter {
+        NockerlButton("Delete", onClick = ::delete, variant = NockerlButtonVariant.DESTRUCTIVE)
+        NockerlButton("Share", onClick = ::share)
     }
 }
 ```
@@ -86,23 +76,21 @@ NockerlBottomSheet(
 </Fragment>
 </DocTabs>
 
-macOS/Swift has no bottom-sheet idiom (use a popover / sheet there), so this component targets **web + Android only**.
+It ships for web and Kotlin. On an iPhone, SwiftUI's own sheet does the same job, and macOS has no such idea.
 
 ## Session-management views (configs, not components)
 
 Per the component-vs-view rule, the session
 sheets are **pure configurations** of this sheet + shipped parts; none of them is a
-new component. Native cites them as `NockerlBottomSheet` call-sites already
-(`AvatarSettingsSheet`, `SamplingAdvancedSettings`); the settings form in the demo
-above is exactly this shape:
+new component. The settings form in the demo above is exactly this shape:
 
 | View | Sheet body composes | Notes |
 |------|--------------------|-------|
 | **Session create / edit** | [`TextField`](/components/text-field/) (name) + [`Select`](/components/select/) (harness/model) + [`Switch`](/components/switch/) rows + [`SegmentedControl`](/components/segmented-control/) | the demo's settings form, with a full-width confirm |
-| **Session switcher / picker** | [`ListItem`](/components/list-item/) rows (selection = the ratified wash + check, never a rail) | rename / delete / fork confirms hand off to [`Dialog`](/components/dialog/) |
+| **Session switcher / picker** | [`ListItem`](/components/list-item/) rows (a selected row has a cyan edge and a check) | rename / delete / fork confirms hand off to [`Dialog`](/components/dialog/) |
 | **Override controls** | [Form layout](/components/form-layout/) sections over the same field primitives | per-session provider overrides |
-| **Streaming target** | [`RadioGroup`](/components/radio-group/) or `ListItem` selection | one target, wash + check |
-| **Sampling advanced** | [`Slider`](/components/slider/) + `RangeSlider` + [`Stepper`](/components/stepper/) + `Switch` | the native `SamplingAdvancedSettings` call-site |
+| **Streaming target** | [`RadioGroup`](/components/radio-group/) or `ListItem` selection | one target, marked with a cyan edge and a check |
+| **Sampling advanced** | [`Slider`](/components/slider/) + `RangeSlider` + [`Stepper`](/components/stepper/) + `Switch` | several fine settings together |
 
 Approval moments inside a sheet use the [Approval content](/components/approval-content/)
 anatomy. Its CTA row pins in this sheet's `footer` slot.
@@ -118,27 +106,55 @@ anatomy. Its CTA row pins in this sheet's `footer` slot.
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlBottomSheet"
   nameLabel="Parameter"
   rows={[
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Invoked when the sheet is dismissed (scrim tap or swipe down).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier forwarded to the underlying <code>ModalBottomSheet</code>.' },
-    { name: 'sheetState', type: 'SheetState', default: 'rememberModalBottomSheetState(skipPartiallyExpanded = true)', description: 'The sheet state. Pass <code>skipPartiallyExpanded = false</code> for a half / full partial detent.' },
-    { name: 'contentWindowInsets', type: '@Composable -> WindowInsets', default: 'BottomSheetDefaults.windowInsets', description: 'Insets applied to the content. Pass <code>WindowInsets(0)</code> for full-bleed.' },
-    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'Body laid out in the sheet\'s <code>ColumnScope</code>; the grip + gradient ground are provided by the wrapper.' },
+    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when somebody swipes the sheet down, taps outside or goes back.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'sheetState', type: 'SheetState', default: 'rememberModalBottomSheetState(skipPartiallyExpanded = true)', description: 'The state of the Material sheet. By default it opens fully. Pass <code>rememberModalBottomSheetState()</code> to let it stop half way.' },
+    { name: 'contentWindowInsets', type: '@Composable () -> WindowInsets', default: '{ BottomSheetDefaults.windowInsets }', description: 'Space kept free for system bars. Pass <code>{ WindowInsets(0) }</code> for content that reaches the edges.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The content. The grip above it is already there.' },
   ]}
 />
+
+Two parts are optional. The header:
+
+<PropsTable
+  of="NockerlSheetHeader"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'title', type: 'String', required: true, description: 'The heading.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'subheading', type: 'String?', default: 'null', description: 'A line under the heading.' },
+    { name: 'leadingIcon', type: 'ImageVector?', default: 'null', description: 'An icon before the heading, for decoration.' },
+    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'Shows a back arrow, when the sheet was opened from another one.' },
+    { name: 'backContentDescription', type: 'String', default: '"Back"', description: 'The accessible name of that arrow.' },
+    { name: 'scrolledUnder', type: 'Boolean', default: 'false', description: '<code>true</code> while content is scrolled beneath the header. It makes the edge stronger.' },
+  ]}
+/>
+
+And the footer, which holds the buttons:
+
+<PropsTable
+  of="NockerlSheetFooter"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'scrolledUnder', type: 'Boolean', default: 'false', description: '<code>true</code> while content is scrolled beneath the footer. It makes the edge stronger.' },
+    { name: 'content', type: '@Composable RowScope.() -> Unit', required: true, description: 'The buttons.' },
+  ]}
+/>
+
+`NockerlSheetGrip` is the grip on its own, for a sheet you build yourself.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **macOS / Swift is out of scope.** macOS has no native bottom-sheet idiom. Nockerl
-  Voice (a menu-bar macOS app) uses windows / popovers (`RecordingHUD`, `InfoTip`)
-  instead. Use a popover / sheet there. This component targets **web + Android only**.
-- **Detents** *(resolved)*: the API name is **`detent`**,
-  chosen to avoid a collision with Compose's `SheetState`. Compose (today `SheetState` +
-  `skipPartiallyExpanded`) adopts the shared `detent` vocabulary.
-- **Grip (drag handle):** Compose hosts a custom `NockerlSheetGrip` inside the body
-  (`dragHandle = null`) so the gradient backs it; web renders the bar in CSS. It, not
-  an X, is the primary dismissal affordance on both platforms.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Swift:** has none. On an iPhone SwiftUI's own `.sheet` is one, and `.presentationDetents` sets its height,
+  from iOS 16. macOS has no such idea: use a window or a popover.
+- **Height:** web has `detent`. Kotlin takes the Material `sheetState`.
+- **Header and footer:** web has `title`, `subtitle` and `footer` props. On Kotlin they are parts you put
+  in the content.
+- **A close button:** only web can show one, with `showClose`.
 </DocCallout>

@@ -9,7 +9,7 @@
 //      from the type; it IS the type. Mirrors how ComposeGraph.astro consumes
 //      compose-graph.json.
 //   2. `rows={[…]}`: hand-authored. For the Kotlin / Swift tabs (no TS source to derive
-//      from) and any narrative table.
+//      from) and any narrative table. `of="…"` names the declaration they are checked against.
 import propsData from '../data/props.json';
 
 export interface PropRow {
@@ -41,9 +41,15 @@ interface Props {
   component?: string;
   /** Column header for the name column (e.g. "Prop" for web, "Parameter" for Compose). */
   nameLabel?: string;
+  /**
+   * Which Kotlin or Swift declaration the `rows` describe, e.g. `of="NockerlBanner"`. It is the
+   * table's caption, because one tab often has several. `scripts/check-docs-native.ts` compares
+   * the rows with that declaration, so a hand-written table cannot drift from the source.
+   */
+  of?: string;
 }
 
-const { rows: explicitRows, component, nameLabel = 'Prop' } = Astro.props;
+const { rows: explicitRows, component, nameLabel = 'Prop', of } = Astro.props;
 
 const catalog = (propsData as { components: Record<string, ExtractedComponent> }).components;
 
@@ -89,6 +95,7 @@ const nativeTag = derived ? nativeElementNote(derived.extendsClause) : null;
 
 <div class="nk-props">
   <table>
+    {of && <caption><code>{of}</code></caption>}
     <thead>
       <tr>
         <th>{nameLabel}</th>
@@ -131,6 +138,11 @@ const nativeTag = derived ? nativeElementNote(derived.extendsClause) : null;
 </div>
 
 <style>
+  caption {
+    caption-side: top;
+    text-align: start;
+    padding-block-end: 0.5rem;
+  }
   .nk-props__note {
     font-size: 0.8rem;
     color: var(--sl-color-gray-3);

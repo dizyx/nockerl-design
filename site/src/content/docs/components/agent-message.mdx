@@ -32,9 +32,8 @@ reference; the `streaming` prop remains in the spec, unshipped.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the intended @dizyx/nockerl-react API (not yet exported; promotion tracked),
-// modeled on the shipped Compose MessageBubble.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. It sits on the chat bubble.
 
 export function Thread() {
   return (
@@ -66,22 +65,18 @@ export function Thread() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). com.nockerl.app.chat.ui.MessageBubble
-import com.nockerl.app.chat.ui.MessageBubble
-import com.nockerl.app.chat.domain.ChatMessage
-import com.nockerl.app.chat.domain.MessageRole
-
-// One bubble per ChatMessage. role drives alignment (ASSISTANT = leading/left,
-// USER = trailing/right); the body renders message.blocks in order: markdown
-// text, tool-call panels, thinking, images. The MessageList passes showHeader =
-// !isContinuation and the live-stream id as isStreaming.
+// A proposal, taken from our own Android app. There is no
+// agent message on Kotlin yet. The role decides the side:
+// ASSISTANT on the left, USER on the right. The body shows the
+// blocks of the message in order: markdown, tool calls, thinking,
+// images.
 MessageBubble(
     message = message,                       // role, blocks, model, timestamp, tools
-    showHeader = !isContinuation,            // collapse header on a same-speaker run
-    isStreaming = message.id == streamingId, // live SSE target → live markdown + dot
-    bubbleMaxWidth = layout.bubbleMaxWidth,  // 320.dp phone cap; wider on tablets
-    modelLabel = uiState.modelLabel,         // resolved name, e.g. "Large 2.1"
-    onImageClick = onImageClick,             // hands a Coil model up for the lightbox
+    showHeader = !isContinuation,            // no header while the same side goes on
+    isStreaming = message.id == streamingId, // live markdown while the answer comes in
+    bubbleMaxWidth = layout.bubbleMaxWidth,  // 320.dp on a phone, more on a tablet
+    modelLabel = uiState.modelLabel,         // such as "Large 2.1"
+    onImageClick = onImageClick,             // shows the image large
 )
 ```
 
@@ -89,10 +84,7 @@ MessageBubble(
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI. NOT YET IMPLEMENTED: Nockerl Voice is a dictation/transcription
-// surface and ships no conversational chat bubble. This is the INTENDED API,
-// derived from the laws + the Voice component vocabulary (NockerlTheme, the card
-// material) so the assistant turn matches Android when a chat surface lands.
+// A proposal. There is no agent message on Swift yet.
 AgentMessage(role: .assistant, model: "Large 2.1", timestamp: "10:21 AM") {
     Text("Reading the reconnect loop, then patching the backoff:")
     ToolCallBlock(family: .shellFs, name: "Read SseClient.kt", status: .done, elapsed: "0.4s")
@@ -146,10 +138,6 @@ AgentMessage(role: .assistant, model: "Large 2.1", showHeader: false, isStreamin
 </Fragment>
 <Fragment slot="swift">
 
-Not yet implemented: Nockerl Voice is a dictation/transcription surface with no
-chat thread. The signature below is the **intended** SwiftUI API (a `ViewBuilder`
-content closure), derived from the laws + the shipped Compose `MessageBubble`.
-
 <PropsTable
   nameLabel="Parameter"
   rows={[
@@ -165,19 +153,12 @@ content closure), derived from the laws + the shipped Compose `MessageBubble`.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **Swift:** no chat surface ships yet; Voice is transcription-only. The Swift API
-  above is intended, not implemented.
-- **Bubble radius:** Compose hardcodes the bubble at **18.dp** with a **6.dp** tail
-  via `rememberBubbleShape`; the tokens are **20** / **6** (`radius.bubble` /
-  `radius.bubble-tail`, used by the web demo). Compose should consume the token.
-- **Copy affordance** *(resolved)*: each platform keeps
-  its interaction idiom. Android's bubble **long-press opens the multi-action menu** (Copy
-  becomes an item); web exposes an explicit, focusable **Copy** button (no hover / long-press
-  on a pointer-less keyboard path).
-- **Failed turn** *(resolved)*: the **in-thread failed bubble** wins on every platform,
-  styled to the **Banner inline-alert grammar** of an **inset status-error disc**, the intent
-  whispered into the border, a **lifted** neutral surface (never a red/pink fill, never a
-  bare inset well), text + Retry. Android moves stream errors off the floating status pill
-  and into the thread.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships the whole message yet. On web it is a spec with a live demo, and the Kotlin and Swift tabs
+are proposals. The Kotlin one comes from our own app.
+
+- **An answer that failed:** Kotlin and Swift ship it as `NockerlFailedTurn`, on the
+  [transcript panel](/components/transcript-panel/) page.
+- **Copying:** on a phone, a long press opens a menu with Copy in it. On web there is a visible button,
+  because a keyboard has no long press.
 </DocCallout>
