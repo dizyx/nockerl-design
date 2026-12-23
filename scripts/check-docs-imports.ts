@@ -18,7 +18,7 @@
 import { Glob } from 'bun';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { componentOf, webClaims } from './docs-pages.ts';
+import { componentOf, denials, webClaims } from './docs-pages.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const BARREL = join(ROOT, 'packages/react/src/index.ts');
@@ -56,33 +56,13 @@ for (const rel of files) {
 
 // ── REVERSE gate: a doc must not DENY a component the package really EXPORTS. ──
 // The DX-QA audit found reverse-liars: pages claiming "No Stepper ships yet" / "not
-// exported" for names the barrel DOES export (Switch/Checkbox/Stepper/Menu shipped). We
-// scan the doc PROSE + ```tsx (dropping the ```kotlin / ```swift native tabs, where "not
-// shipped on that platform" is honest) for a denial of an EXPORTED component name. A
-// sentence carrying a native qualifier (swift/kotlin/android/…) is exempt: that claim is
-// about a native platform, not the published web package.
-const componentExports = [...exported].filter((n) => /^[A-Z][a-z]/.test(n));
-const exportedForm = (raw: string): string | null => {
-  const cap = raw.charAt(0).toUpperCase() + raw.slice(1);
-  return componentExports.includes(cap) ? cap : null;
-};
-const NATIVE_Q = /\b(swift|swiftui|kotlin|android|jetpack|compose|voice|macos|native|maven)\b/i;
-// "No [formal|reusable|packaged|dedicated] X ships …" and "X … not (yet) shipped/exported".
-const DENY_PATTERNS = [
-  /\bno\s+(?:formal\s+|reusable\s+|packaged\s+|dedicated\s+)?(?:`?Nockerl)?([A-Za-z][a-z]+)`?\b[^.\n]{0,45}\bships?\b/gi,
-  /(?:`?Nockerl)?\b([A-Z][a-z]+)`?\s[^.\n]{0,45}\bnot\s+(?:yet\s+)?(?:shipped|exported)\b/gi,
-];
+// exported" for names the barrel DOES export (Switch/Checkbox/Stepper/Menu shipped). The
+// sentence has to be about the web: one that names only Kotlin or Swift is honest here, and
+// check-docs-native.ts looks after those.
 const reverse: Array<{ file: string; name: string; snippet: string }> = [];
 for (const rel of files) {
-  const text = readFileSync(join(DOCS, rel), 'utf8').replace(/```(?:kotlin|swift)\b[\s\S]*?```/gi, '');
-  for (const re of DENY_PATTERNS) {
-    for (const m of text.matchAll(re)) {
-      const at = m.index ?? 0;
-      const window = text.slice(Math.max(0, at - 45), at + m[0].length + 45);
-      if (NATIVE_Q.test(window)) continue; // a native-platform claim is honest
-      const name = exportedForm(m[1]!);
-      if (name) reverse.push({ file: rel, name, snippet: m[0].trim().replace(/\s+/g, ' ') });
-    }
+  for (const d of denials(readFileSync(join(DOCS, rel), 'utf8'))) {
+    if (d.on.includes('web') && exported.has(d.name)) reverse.push({ file: rel, name: d.name, snippet: d.text.slice(0, 120) });
   }
 }
 

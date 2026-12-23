@@ -1,7 +1,7 @@
 // The docs gate itself. Each case is a kind of mistake the component pages really had.
 import { expect, test } from 'bun:test';
-import { checkDenials, checkNames, checkNotes, checkPage, checkTable, componentsIn, tablesOf } from './check-docs-native.ts';
-import { webClaims } from './docs-pages.ts';
+import { checkDenials, checkNames, checkNotes, checkPage, checkTable, checkText, componentsIn, tablesOf } from './check-docs-native.ts';
+import { denials, webClaims } from './docs-pages.ts';
 import { readKotlin, readSwift, type NativeApi } from './native-api.ts';
 
 const kotlin: NativeApi = new Map();
@@ -119,6 +119,28 @@ test('reference: a tab that is not our package says so, and shows nothing privat
   expect(checkPage('menu', page('// macOS: SwiftUI (canonical).\nMenu { }'), 'swift', swift)).toEqual(silent);
   expect(checkPage('menu', page('Menu { }\n// There is no menu of ours on Swift.'), 'swift', swift)).toEqual(silent);
   expect(checkNames('// com.nockerl.app is only mentioned here\nimport com.nockerl.app.ui.MenuRow\nMenuRow()', 'kotlin', kotlin)).toEqual(['imports com.nockerl.app.ui.MenuRow, which is private code of ours']);
+});
+
+test('denials: the text around the tabs says which platform it means', () => {
+  const on = (text: string): string[] => denials(text).map((d) => `${d.name}: ${d.on.join(' ')}`);
+  const all = 'web kotlin swift';
+  // the sentences the pages really had, with and without the prefix
+  expect(on('there is **no `NockerlAvatarStack`** on any\n  platform yet.')).toEqual([`NockerlAvatarStack: ${all}`]);
+  expect(on('No Stepper ships yet.')).toEqual([`NockerlStepper: ${all}`]);
+  expect(on('No packaged `NockerlStepper` ships yet.')).toContain(`NockerlStepper: ${all}`);
+  expect(on('`NockerlStepper` is not yet exported.')).toEqual([`NockerlStepper: ${all}`]);
+  expect(on('// No Banner ships yet on ANY platform; this is a proposed\n// Android API.')).toEqual([`NockerlBanner: ${all}`]);
+  // the platform is in the sentence, or in the label of the list item
+  expect(on('Android has no `NockerlFab`. Web is fine.')).toEqual(['NockerlFab: kotlin']);
+  expect(on('- **Web:** has no `NockerlFab` yet.')).toEqual(['NockerlFab: web']);
+  expect(on('- **Kotlin and Swift:** a phone has no `NockerlKbd`.')).toEqual(['NockerlKbd: kotlin swift']);
+  expect(on('- **Swift:** use the system\'s own. There is no `NockerlFab`.')).toEqual(['NockerlFab: swift']);
+  expect(on('There is no `NockerlFab` on\nSwift.')).toEqual(['NockerlFab: swift']);
+  // a tab says it itself, and an ordinary "no" is not a denial
+  expect(on(tab('swift', 'There is no `NockerlFab` on Swift.'))).toEqual([]);
+  expect(on('There is no separate time picker, and no label is needed.')).toEqual([]);
+  expect(checkText('- **Kotlin:** has no `NockerlBanner` yet.', 'kotlin', kotlin)).toEqual(['says "- Kotlin: has no `NockerlBanner` yet.", and we ship NockerlBanner']);
+  expect(checkText('- **Swift:** has no `NockerlBanner` yet.', 'kotlin', kotlin)).toEqual([]);
 });
 
 test('components: composables and views count, helpers and data do not', () => {

@@ -32,7 +32,7 @@ import { Glob } from 'bun';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { blocksOf, componentOf } from './docs-pages.ts';
+import { blocksOf, componentOf, denials } from './docs-pages.ts';
 import { closing, mask, nativeApi, splitArgs, type Entry, type Lang, type NativeApi, type Param } from './native-api.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -205,6 +205,10 @@ export function checkDenials(fragment: string, api: NativeApi): string[] {
   return [...text.matchAll(/\bno\s+`?(Nockerl[A-Z]\w*)`?/gi)].filter((m) => api.has(m[1]!)).map((m) => `says there is no ${m[1]}, and there is`);
 }
 
+/** DENIALS in the text around the tabs, where the sentence says which platform it means. */
+export const checkText = (page: string, lang: Lang, api: NativeApi): string[] =>
+  denials(page).filter((d) => d.on.includes(lang) && api.has(d.name)).map((d) => `says "${d.text.slice(0, 90)}", and we ship ${d.name}`);
+
 /** NOTES: what a page says about one platform in the list under its tabs, and is not true there. */
 export function checkNotes(slug: string, page: string, lang: Lang, api: NativeApi): string[] {
   const wrong: string[] = [];
@@ -227,7 +231,7 @@ export function checkPage(slug: string, page: string, lang: Lang, api: NativeApi
   const published = code.filter((c) => IMPORT[lang].test(c));
   const tables = tablesOf(page, lang);
   const wrong = code.flatMap((c) => checkNames(c, lang, api));
-  wrong.push(...fragments(page, lang).flatMap((f) => checkDenials(f, api)), ...checkNotes(slug, page, lang, api));
+  wrong.push(...fragments(page, lang).flatMap((f) => checkDenials(f, api)), ...checkText(page, lang, api), ...checkNotes(slug, page, lang, api));
   if (code.length && !published.length && !about.length && !REFERENCE.test(code[0]!)) wrong.push('the tab does not use our package, and its first line does not say so. Start it with "// There is no …" or "// A proposal"');
   for (const e of about) {
     if (!code.length) wrong.push(`we ship ${e.name}, and the page has no ${lang} tab`);
@@ -264,7 +268,7 @@ if (import.meta.main) {
   // Other pages have no tabs, but their Kotlin and Swift is copied just as often.
   for (const file of [...new Glob('**/*.mdx').scanSync(DOCS)].filter((f) => !f.startsWith('components/')).sort()) {
     const page = readFileSync(join(DOCS, file), 'utf8');
-    for (const lang of LANGS) report.push(...blocksOf(page, lang).flatMap((c) => checkNames(c, lang, api[lang])).map((w) => `${file}, ${lang}: ${w}`));
+    for (const lang of LANGS) report.push(...[...blocksOf(page, lang).flatMap((c) => checkNames(c, lang, api[lang])), ...checkText(page, lang, api[lang])].map((w) => `${file}, ${lang}: ${w}`));
   }
   const pages = slugs.map((slug) => readFileSync(join(PAGES, `${slug}.mdx`), 'utf8'));
   for (const lang of LANGS) {

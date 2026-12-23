@@ -17,6 +17,52 @@ export const componentOf = (slug: string): string =>
 export const blocksOf = (text: string, language: string): string[] =>
   [...text.matchAll(new RegExp(`\`\`\`${language}\\b[^\\n]*\\n([\\s\\S]*?)\`\`\``, 'g'))].map((m) => m[1]!);
 
+/** Words that say which platform a sentence is about. */
+const ABOUT = {
+  web: /\b(?:web|react|typescript)\b|@dizyx\/nockerl-react/i,
+  kotlin: /\b(?:kotlin|android|compose|jetpack|material)\b/i,
+  swift: /\b(?:swift|swiftui|macos|ios|iphone|mac|voice|apple)\b/i,
+};
+export type Platform = keyof typeof ABOUT;
+const PLATFORMS = Object.keys(ABOUT) as Platform[];
+
+const KIND = '(?:(?:shipped|packaged|published|formal|reusable|dedicated)\\s+)?';
+const DENIAL = [
+  new RegExp(`\\bno\\s+${KIND}\`?(Nockerl[A-Z]\\w*)`, 'gi'),
+  new RegExp(`\\bno\\s+${KIND}\`?([A-Z]\\w+)\`?[^.\\n]{0,45}\\bships?\\b`, 'gi'),
+  /\b([A-Z]\w+)`?\s[^.\n]{0,45}\bnot\s+(?:yet\s+)?(?:shipped|exported)\b/g,
+];
+
+/**
+ * What the text of a page says does not exist: "there is no `NockerlStepper`", "No Stepper ships
+ * yet", "Stepper is not yet exported". The Kotlin and Swift tabs are left out, because there the
+ * platform is clear. Everywhere else it comes from the label of the list item, or from the
+ * sentence. A sentence that names no platform, or says "on any platform", is about all three.
+ */
+export function denials(page: string): Array<{ name: string; on: Platform[]; text: string }> {
+  const text = page
+    .replace(/<Fragment slot="(?:kotlin|swift)">[\s\S]*?<\/Fragment>/g, '')
+    .replace(/\n\s*\/\/ ?/g, ' ')
+    .replace(/([^\n])\n(?!\s*\n|\s*(?:[-#<|]|```))/g, '$1 ')
+    .replace(/\*\*/g, '');
+  const found: Array<{ name: string; on: Platform[]; text: string }> = [];
+  for (const line of text.split('\n')) {
+    const label = /^\s*- ([^:]{1,40}):/.exec(line)?.[1] ?? '';
+    for (const sentence of line.split(/(?<=[.!?:;])\s+(?=[A-Z`(])/)) {
+      const about = (s: string): Platform[] => PLATFORMS.filter((p) => ABOUT[p].test(s));
+      const everywhere = /\b(?:any|every|all) platforms?\b|\banywhere\b/i.test(sentence);
+      const named = about(label).length ? about(label) : about(sentence);
+      for (const re of DENIAL) {
+        for (const [, word] of sentence.matchAll(re)) {
+          const name = word!.startsWith('Nockerl') ? word! : `Nockerl${word![0]!.toUpperCase()}${word!.slice(1)}`;
+          found.push({ name, on: everywhere || !named.length ? PLATFORMS : named, text: sentence.replace(/\s+/g, ' ').trim() });
+        }
+      }
+    }
+  }
+  return found;
+}
+
 const NOT_EXPORTED = [
   /\bnot\s+(?:yet\s+)?(?:exported|published|shipped)\b/i,
   /\b(?:does|do)\s+not\s+export\s+(?:it|them)\b/i,
