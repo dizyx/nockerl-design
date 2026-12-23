@@ -60,21 +60,6 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
-      # From 0.42, Starlight breaks the site build with "Cannot find module
-      # '@bruits/satteri-linux-x64-gnu'". Its Steps, Tabs and FileTree components now use a
-      # library with a native binary, and the build bundles that library into the page that uses
-      # it. The binary is installed, but Bun keeps it out of the top level of node_modules, so
-      # the bundled copy cannot find it.
-      #
-      # This comes off once it can. Setting `publicHoistPattern = ["@bruits/*"]` under [install]
-      # in bunfig.toml is enough for 0.43.4 to build every page. What is left is to make that
-      # upgrade and compare the pages.
-      #
-      # This one is a version range because Starlight is still 0.x. Dependabot counts 0.41 to
-      # 0.42 as a minor update, so a rule for major updates would let it through.
-      - dependency-name: "@astrojs/starlight"
-        versions: [">=0.42"]
-
 # Gradle is deliberately absent. The Android library versions here are not independent:
 # they have to move in step with the dashboard's Android app, because both consume the same
 # Compose and Kotlin lines and a split between them breaks the consumer rather than this

@@ -3,3 +3,17 @@
 # tests are unaffected (the DOM globals are additive).
 [test]
 preload = ["./test-setup.ts"]
+
+# Starlight's Steps component, which the Installation page uses, needs a native binary. The site
+# build bundles Starlight's code into the page and looks for the binary from there, but Bun keeps
+# it out of the top level of node_modules, because none of our packages depends on it directly.
+# This line puts it there.
+#
+# It can go once Starlight keeps that library out of the bundle, or once no page uses Steps. To
+# find out, remove it, install into an empty checkout and build the site. As long as it is needed,
+# the Installation page fails with "Cannot find native binding".
+#
+# If that page fails with "Invalid typed array length" instead, this line has picked the version
+# of the binary that Astro uses, and Starlight expects a different one.
+[install]
+publicHoistPattern = ["@bruits/*"]
