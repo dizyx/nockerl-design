@@ -128,7 +128,7 @@ private fun AttachmentThumbnail(
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = null,
-                tint = pickOnAccent(colors.statusError),
+                tint = pickOnAccent(colors.statusError, colors),
                 modifier = Modifier.size(12.dp),
             )
         }

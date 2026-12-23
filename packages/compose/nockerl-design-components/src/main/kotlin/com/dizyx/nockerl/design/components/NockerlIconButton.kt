@@ -68,8 +68,8 @@ fun NockerlIconButton(
 ) {
     val isCircle = style == NockerlIconButtonStyle.FILLED_CIRCLE
     val fill = if (isCircle) accent else Color.Transparent
-    val glyph = if (isCircle) pickOnAccent(accent) else tint
     val resolvedFill = if (enabled) fill else fill.copy(alpha = fill.alpha * DISABLED_ALPHA)
+    val glyph = if (isCircle) pickOnAccent(resolvedFill, LocalNockerlColors.current) else tint
     val resolvedGlyph = if (enabled) glyph else glyph.copy(alpha = DISABLED_ALPHA)
 
     NockerlControlContainer(

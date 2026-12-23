@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
@@ -44,14 +45,26 @@ internal val NockerlControlTextStyle: TextStyle
     @Composable get() = MaterialTheme.typography.labelLarge
 
 /**
- * Choose a readable on-color (near-white or near-black) for a solid accent fill,
- * by luminance, mirrors the theme's own `pickOn` so a filled accent button
- * always has contrast regardless of the active palette's accent hue.
+ * The ink for text or an icon on a solid [fill].
  *
- * @param background the accent fill color.
+ * On our cyan that is the palette's own `onAccent`: dark in the dark theme, white in
+ * the light one. `accentPrimary`, `statusInfo` and `engineCloud` are all this cyan, so
+ * the color decides here and not the name. Any other fill gets near-white or
+ * near-black, by its luminance.
+ *
+ * @param fill the fill as it is painted. A disabled control passes its dimmed one:
+ *   that is no longer cyan but a dark teal, and dark ink would vanish on it.
+ * @param colors the active palette.
  */
-internal fun pickOnAccent(background: Color): Color =
-    if (background.luminance() > 0.55f) Color(0xFF1A1A1A) else Color(0xFFF7F7F7)
+internal fun pickOnAccent(
+    fill: Color,
+    colors: NockerlColors,
+): Color =
+    when {
+        fill == colors.accentPrimary -> colors.onAccent
+        fill.luminance() > 0.55f -> Color(0xFF1A1A1A)
+        else -> Color(0xFFF7F7F7)
+    }
 
 /**
  * The shared control container: a clipped [Box] carrying the control silhouette

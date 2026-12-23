@@ -29,7 +29,7 @@ import com.dizyx.nockerl.design.tokens.nockerlShadow
 /**
  * The **floating action button**, the one floating affordance (fab.mdx), on the
  * RATIFIED solid treatment: a SOLID `accentPrimary` circle (never a
- * gradient, never the tonal scroll-chip drift) with a contrast-picked glyph, the
+ * gradient, never the tonal scroll-chip drift) with an `onAccent` glyph, the
  * level-3 floating-chrome drop + the shared `surfaceHighlight` catch-light.
  *
  * A round FAB is icon-only, so its accessible name is REQUIRED. The extended
@@ -58,12 +58,8 @@ fun NockerlFab(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val glyph =
-        if (enabled) {
-            pickOnAccent(colors.accentPrimary)
-        } else {
-            pickOnAccent(colors.accentPrimary).copy(alpha = DISABLED_ALPHA)
-        }
+    val ink = pickOnAccent(fill, colors)
+    val glyph = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     // Disabled FABs stay visible but GROUNDED: the lift disappears (fab.mdx).
     val lifted =
         if (enabled) {
@@ -112,12 +108,8 @@ fun NockerlExtendedFab(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val glyph =
-        if (enabled) {
-            pickOnAccent(colors.accentPrimary)
-        } else {
-            pickOnAccent(colors.accentPrimary).copy(alpha = DISABLED_ALPHA)
-        }
+    val ink = pickOnAccent(fill, colors)
+    val glyph = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     val lifted =
         if (enabled) {
             modifier.nockerlShadow(elevation = NockerlElevation.Level3, shape = NockerlControlShape)

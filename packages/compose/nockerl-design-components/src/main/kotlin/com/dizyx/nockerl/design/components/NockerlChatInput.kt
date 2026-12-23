@@ -324,7 +324,7 @@ private fun ChatActionButton(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val glyph = pickOnAccent(colors.accentPrimary)
+    val glyph = pickOnAccent(fill, colors)
 
     Box(
         contentAlignment = Alignment.Center,

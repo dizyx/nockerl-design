@@ -42,7 +42,7 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * (an interpolatable transform) and the labels cross-fade color; the indicator
  * wears the shared top catch-light like every solid-accent surface.
  *
- * The active label is contrast-picked against the solid accent; inactive labels
+ * The active label is `onAccent` on the solid accent; inactive labels
  * are muted canvas ink. The indicator radius nests one step inside the track
  * (control 12 − inset 2 = 10).
  *
@@ -125,7 +125,7 @@ fun <T> NockerlSegmented(
                         val labelColor by animateColorAsState(
                             targetValue =
                                 if (active) {
-                                    pickOnAccent(colors.accentPrimary)
+                                    pickOnAccent(pillColor, colors)
                                 } else {
                                     colors.onCanvasMuted
                                 },

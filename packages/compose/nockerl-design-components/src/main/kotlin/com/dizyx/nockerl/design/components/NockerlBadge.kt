@@ -46,7 +46,8 @@ fun NockerlBadge(
     tone: NockerlBadgeTone = NockerlBadgeTone.DANGER,
     contentDescription: String? = null,
 ) {
-    val hue = tone.color(LocalNockerlColors.current)
+    val colors = LocalNockerlColors.current
+    val hue = tone.color(colors)
     val text = nockerlBadgeCountText(count)
     // Distinct local: the semantics receiver's `contentDescription` property shadows
     // the parameter inside the lambda (self-assignment trap).
@@ -63,7 +64,7 @@ fun NockerlBadge(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = pickOnAccent(hue),
+            color = pickOnAccent(hue, colors),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -89,7 +90,8 @@ fun NockerlBadge(
     variant: NockerlBadgeVariant = NockerlBadgeVariant.SOFT,
     mono: Boolean = false,
 ) {
-    val hue = tone.color(LocalNockerlColors.current)
+    val colors = LocalNockerlColors.current
+    val hue = tone.color(colors)
     val solid = variant == NockerlBadgeVariant.SOLID
     Box(
         modifier =
@@ -103,7 +105,7 @@ fun NockerlBadge(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             fontFamily = if (mono) FontFamily.Monospace else null,
-            color = if (solid) pickOnAccent(hue) else hue,
+            color = if (solid) pickOnAccent(hue, colors) else hue,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
         )

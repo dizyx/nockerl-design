@@ -3,8 +3,13 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.DarkColors
+import com.dizyx.nockerl.design.tokens.LightColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlDensity
 import com.dizyx.nockerl.design.tokens.NockerlGrid
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
@@ -126,19 +131,65 @@ class ContractTests {
         assertEquals(null, nockerlLanguageLabel("   "))
     }
 
-    // ── Contrast: the shared on-accent ink pick ─────────────────────────────
+    // ── Contrast: the ink on a solid fill ───────────────────────────────────
 
     @Test
-    fun pickOnAccentChoosesInkByLuminance() {
+    fun inkOnCyanIsReadableInTheDarkTheme() {
+        cyansOf(DarkColors).forEach { cyan ->
+            val ratio = contrast(pickOnAccent(cyan, DarkColors), cyan)
+            assertTrue("$cyan has only $ratio", ratio >= 4.5f)
+        }
+    }
+
+    @Test
+    fun inkOnCyanIsThePalettesOwn() {
+        for (colors in listOf(DarkColors, LightColors)) {
+            cyansOf(colors).forEach { cyan -> assertEquals(colors.onAccent, pickOnAccent(cyan, colors)) }
+        }
+    }
+
+    @Test
+    fun inkOnAnyOtherFillGoesByLuminance() {
         // Mirrors Swift testContrastPicksInkByLuminance: light fills get near-black
         // ink, dark fills get near-white. The pick is never a hue.
-        assertEquals(Color(0xFF1A1A1A), pickOnAccent(Color(0xFFFFFFFF)))
-        assertEquals(Color(0xFFF7F7F7), pickOnAccent(Color(0xFF000000)))
-        // BOTH brand cyans sit under the 0.55 relative-luminance knee
-        // (#0CC0DF ≈ 0.43, #0891B2 ≈ 0.24) -> filled accents take near-WHITE
-        // ink on either theme, matching the shipped white-on-cyan buttons.
-        assertEquals(Color(0xFFF7F7F7), pickOnAccent(Color(0xFF0CC0DF)))
-        assertEquals(Color(0xFFF7F7F7), pickOnAccent(Color(0xFF0891B2)))
+        val nearBlack = Color(0xFF1A1A1A)
+        val nearWhite = Color(0xFFF7F7F7)
+        for (colors in listOf(DarkColors, LightColors)) {
+            assertEquals(nearBlack, pickOnAccent(Color.White, colors))
+            assertEquals(nearWhite, pickOnAccent(Color.Black, colors))
+            assertEquals(nearWhite, pickOnAccent(colors.statusError, colors))
+            assertEquals(nearWhite, pickOnAccent(colors.statusSuccess, colors))
+            assertEquals(nearWhite, pickOnAccent(colors.engineNockerl, colors)) // teal
+            assertEquals(nearWhite, pickOnAccent(colors.accentQuaternary, colors)) // violet
+        }
+        assertEquals(nearBlack, pickOnAccent(DarkColors.statusWarning, DarkColors))
+        assertEquals(nearWhite, pickOnAccent(LightColors.statusWarning, LightColors))
+    }
+
+    @Test
+    fun aDisabledCyanKeepsTheInkThatCanBeSeen() {
+        // Dimmed over a dark ground, the cyan is a dark teal. The dark ink would vanish on it.
+        for (ground in listOf(DarkColors.canvas, DarkColors.cardSurface1)) {
+            val dimmed = DarkColors.accentPrimary.copy(alpha = DISABLED_ALPHA)
+            val fill = dimmed.compositeOver(ground)
+
+            fun asSeen(ink: Color): Float = contrast(ink.copy(alpha = DISABLED_ALPHA).compositeOver(fill), fill)
+            assertTrue(asSeen(pickOnAccent(dimmed, DarkColors)) > 2f)
+            assertTrue(asSeen(DarkColors.onAccent) < 1.5f)
+        }
+    }
+
+    /** Every role that is our cyan. */
+    private fun cyansOf(colors: NockerlColors): List<Color> =
+        listOf(colors.accentPrimary, colors.statusInfo, colors.engineCloud)
+
+    /** The contrast ratio of the WCAG, from 1 to 21. */
+    private fun contrast(
+        a: Color,
+        b: Color,
+    ): Float {
+        val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
+        return (light + 0.05f) / (dark + 0.05f)
     }
 
     // ── Faceted background: cross-rail field determinism ────────────
