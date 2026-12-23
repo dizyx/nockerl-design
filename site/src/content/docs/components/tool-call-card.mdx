@@ -134,10 +134,10 @@ ToolCallCard(
 ## Harness failure block (a view, no new grammar)
 
 A **harness failure** is the whole agent run dying (a crashed session, a gateway 500, a
-budget kill), bigger than one tool error. It was settled deliberately as a **thin
-composition** of ratified parts, not a component:
+budget kill), bigger than one tool error. It is put together from parts that
+exist, and is not a component of its own:
 
-1. **The failure banner.** The ratified failure grammar: an **inset error disc** and a
+1. **The failure banner.** An **inset error disc** and a
    **whisper-red border** (the [`Banner`](/components/banner/) 22% mix, never a red fill),
    on a **lifted** solid surface. Title = what died ("Harness crashed"); message = the
    one-line why.
