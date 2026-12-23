@@ -618,3 +618,30 @@ site-search .dialog-frame {
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), 0 var(--elevation-level3) 28px -12px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent);
 }
+
+/* The phone menu in a browser without popovers, such as Safari 16. Starlight counts on the browser to
+   hide a popover that is closed, so without this the menu lies on top of every page and cannot be
+   closed. The script in astro.config.mjs sets the two attributes.
+   It is hidden first and shown again on a wide screen, not the other way round. The build turns
+   min-width into a notation that Safari only knows since 16.4. Before that, Starlight's own rules for
+   wide screens do not apply either, and the menu has to stay a menu there. */
+@supports not selector(:popover-open) {
+  #starlight__sidebar:not([data-open]) {
+    display: none;
+  }
+  body:has(#starlight__sidebar[data-open]) {
+    overflow: hidden;
+  }
+  .sl-menu-button:not([aria-expanded='true']) .close-menu,
+  .sl-menu-button[aria-expanded='true'] .open-menu {
+    display: none;
+  }
+  @media (min-width: 50rem) {
+    #starlight__sidebar:not([data-open]) {
+      display: block;
+    }
+    body:has(#starlight__sidebar[data-open]) {
+      overflow: auto;
+    }
+  }
+}
