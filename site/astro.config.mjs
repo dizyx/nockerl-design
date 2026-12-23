@@ -47,6 +47,18 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon-32.png', sizes: '32x32', type: 'image/png' } },
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon-16.png', sizes: '16x16', type: 'image/png' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
+        // Starlight's phone menu is a popover, which Safari has since 17, Chrome since 114 and Firefox
+        // since 125. In an older browser this opens and closes it. The styles are at the end of
+        // theme.css, and without them the menu would cover every page there.
+        {
+          tag: 'script',
+          content: `if (!('popover' in HTMLElement.prototype)) document.addEventListener('click', (event) => {
+  const button = event.target.closest('[popovertarget]');
+  if (!button) return;
+  const open = document.getElementById(button.getAttribute('popovertarget')).toggleAttribute('data-open');
+  button.setAttribute('aria-expanded', String(open));
+});`,
+        },
       ],
       description:
         'The single source of truth for everything visual across Nockerl: tokens, foundations, and cross-platform component specs.',
