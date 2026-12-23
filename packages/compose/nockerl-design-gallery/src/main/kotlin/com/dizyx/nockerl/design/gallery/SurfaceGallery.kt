@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,7 @@ import com.dizyx.nockerl.design.components.NockerlInsetIconTone
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
 import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.components.NockerlNavSurface
+import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceStyle
 import com.dizyx.nockerl.design.components.NockerlSettingsRow
 import com.dizyx.nockerl.design.components.NockerlSheetFooter
@@ -393,6 +395,41 @@ fun GalleryNavSurfaceSolid() {
                     Text(text = "Files", color = colors.onChromeMuted)
                     Text(text = "Tasks", color = colors.onChromeMuted)
                     Text(text = "Settings", color = colors.onChromeMuted)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * NavSurface as a DRAWER: the same panel over the dimmed app. It is SOLID here, because
+ * over an app a translucent panel would show the app through the menu. The rows are plain
+ * text without a color of their own, so this entry also shows the one the panel gives them.
+ */
+@ShowkaseComposable(name = "NavSurface · Drawer over the app", group = GROUP)
+@Preview
+@Composable
+fun GalleryNavSurfaceDrawer() {
+    GalleryGroupFullWidth {
+        Box(modifier = Modifier.fillMaxWidth().height(260.dp).clipToBounds()) {
+            // The app behind: the frozen facet ground and a card, both dimmed.
+            NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = false)
+            NockerlCard(modifier = Modifier.fillMaxWidth().padding(16.dp).height(96.dp)) {}
+            NockerlNavSurface(
+                modifier = Modifier.matchParentSize(),
+                mode = NockerlNavSurfaceMode.OVERLAY,
+                width = 180.dp,
+                surface = NockerlNavSurfaceStyle.SOLID,
+                onScrimClick = {},
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(text = "Sessions")
+                    Text(text = "Files")
+                    Text(text = "Tasks")
+                    Text(text = "Settings")
                 }
             }
         }

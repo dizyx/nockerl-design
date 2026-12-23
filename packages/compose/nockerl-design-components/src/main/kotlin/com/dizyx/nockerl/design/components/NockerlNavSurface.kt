@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -41,13 +44,18 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  *
  * A hairline on the content-facing edge separates the rail from the app.
  *
+ * Both layers keep their touches: a tap on an empty spot of the panel does nothing, and
+ * a tap on the scrim never reaches the app behind it, also when there is no
+ * [onScrimClick].
+ *
  * @param modifier outer modifier (size the host region; the panel fills its height).
  * @param mode inline (persistent rail, default) or overlay (drawer + scrim).
  * @param side which edge the panel anchors to (default [NockerlNavSurfaceSide.LEFT]).
  * @param width the panel width.
  * @param surface solid (opaque chrome) or translucent (facet whispers through).
  * @param onScrimClick overlay-mode dismiss (tapping the scrim); ignored inline.
- * @param content the nav body (nav items, header, footer), a [ColumnScope].
+ * @param content the nav body (nav items, header, footer), a [ColumnScope]. Text and
+ *   icons without a color of their own use `onChrome`.
  */
 @Composable
 fun NockerlNavSurface(
@@ -74,7 +82,7 @@ fun NockerlNavSurface(
                             if (onScrimClick != null) {
                                 Modifier.clickable(onClick = onScrimClick)
                             } else {
-                                Modifier
+                                Modifier.pointerInput(Unit) {}
                             },
                         ),
             )
@@ -88,6 +96,9 @@ fun NockerlNavSurface(
                     .align(if (onLeft) Alignment.TopStart else Alignment.TopEnd)
                     .fillMaxHeight()
                     .width(width)
+                    // Listening is enough to keep a touch: without this, a tap on an
+                    // empty spot falls through to the scrim and closes the drawer.
+                    .pointerInput(Unit) {}
                     .background(
                         when (surface) {
                             NockerlNavSurfaceStyle.SOLID -> colors.chromeSurface
@@ -105,8 +116,11 @@ fun NockerlNavSurface(
                             size = Size(hairline, size.height),
                         )
                     },
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalContentColor provides colors.onChrome) {
+                content()
+            }
+        }
     }
 }
 
