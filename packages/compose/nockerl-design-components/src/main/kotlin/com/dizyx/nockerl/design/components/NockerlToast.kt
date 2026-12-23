@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,8 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  *
  * A11y: danger toasts announce assertively; the rest politely (aria-live
  * parity). Action + dismiss are real focusable controls.
+ *
+ * It keeps its touches: a tap on the card never reaches the app behind it.
  *
  * @param message the toast body (required: it IS the accessible text).
  * @param modifier outer modifier.
@@ -64,9 +67,13 @@ fun NockerlToast(
 
     NockerlSurface(
         modifier =
-            modifier.semantics {
-                liveRegion = if (assertive) LiveRegionMode.Assertive else LiveRegionMode.Polite
-            },
+            modifier
+                .semantics {
+                    liveRegion = if (assertive) LiveRegionMode.Assertive else LiveRegionMode.Polite
+                }
+                // Listening is enough to keep a touch: without this, a tap on the card
+                // presses whatever is under it.
+                .pointerInput(Unit) {},
         shape = NockerlPanelShape,
         color = colors.cardSurface2,
         elevation = NockerlElevation.Level4,

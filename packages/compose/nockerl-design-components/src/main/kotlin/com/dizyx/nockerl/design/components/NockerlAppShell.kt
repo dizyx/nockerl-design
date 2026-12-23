@@ -42,8 +42,8 @@ import androidx.compose.ui.unit.dp
  * @param topBarActions optional top-bar trailing actions, a [RowScope].
  * @param product the brand lockup's cyan product word (nav header).
  * @param animateBackground drift the facet tone-wave (default). `false` freezes
- *   it at phase 0, for reduced-motion hosts and DETERMINISTIC snapshots (an
- *   infinite transition has no stable capture frame; the lesson).
+ *   it at phase 0, for a "reduce motion" switch of your own and for DETERMINISTIC
+ *   snapshots. With the animations of the system turned off it stands still anyway.
  * @param navSurface the nav rail's opacity option: TRANSLUCENT
  *   (default: the facet whispers through, the Voice look) or SOLID (opaque
  *   chrome, matches the top bar). Mirrors the web's `navSurface` prop.

@@ -13,7 +13,6 @@ fun deleteDrafts() {}
 data class Destination(val label: String)
 val destinations = listOf(Destination("a"))
 var current by mutableStateOf(destinations[0])
-val reduceMotion = false
 @Composable fun SessionList() {}
 
 // == approval-content
@@ -132,7 +131,6 @@ fun createTask() {}
 var expanded by mutableStateOf(false)
 
 // == faceted-background
-val reduceMotion = true
 @Composable fun ChatFeed() {}
 
 // == field-validation

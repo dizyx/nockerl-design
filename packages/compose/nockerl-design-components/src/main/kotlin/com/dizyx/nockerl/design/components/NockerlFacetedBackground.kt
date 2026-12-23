@@ -3,10 +3,13 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,6 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -34,12 +39,13 @@ import kotlin.math.sin
 //    cut; was `rememberInfiniteTransition` running per-frame up to the display's
 //    120fps). For the slow ~18s sine the per-frame luminance step is ~0.001
 //    (sub-perceptual), so the look is IDENTICAL at a fraction of the CPU. `paused`
-//    (host occlusion) or a non-animating host stops the clock outright: 0 CPU,
-//    the static field stays on screen.
+//    (host occlusion), a non-animating host or a system with its animations turned
+//    off stops the clock outright: 0 CPU, the static field stays on screen.
 // 2. `drawWithCache` builds the triangulation ONCE per size; the per-frame work
 //    is only a few dozen `drawPath` re-tints (no geometry rebuild, no
 //    allocation), so the frame budget is trivially met and the drift never
-//    stutters into visible steps.
+//    stutters into visible steps. This only holds while the phase is read in the
+//    DRAW block. Read during composition, it makes a new cache for every step.
 // 3. All randomness is a DETERMINISTIC integer hash ([nockerlFacetJitter01]):
 //    the field never re-rolls, so nothing shimmers between frames.
 //
@@ -204,11 +210,17 @@ private fun NockerlFacet.toPath(): Path =
  * header for the geometry + the max-smoothness contract). Reads `chatBg` +
  * `canvasEdge` from [LocalNockerlColors], so it tracks the active palette.
  *
- * @param modifier layout modifier: typically `Modifier.matchParentSize()`.
+ * It stands still by itself when somebody turned animations off in the system
+ * settings, and follows a change of that setting while it is on screen. The still
+ * frame is phase 0, the same one that Swift shows.
+ *
+ * @param modifier layout modifier: typically `Modifier.matchParentSize()`. The
+ *   field fills the space it gets and never paints outside of it.
  * @param animate when `true` (default) the tone-wave drifts continuously; when
- *   `false` the field is FROZEN at phase 0: for reduced-motion hosts and for
- *   DETERMINISTIC snapshots (the gallery/Roborazzi golden captures a static
- *   frame, since a running clock has no stable capture frame).
+ *   `false` the field is FROZEN at phase 0, for a "reduce motion" switch of your
+ *   own and for DETERMINISTIC snapshots (the gallery/Roborazzi golden captures a
+ *   static frame, since a running clock has no stable capture frame). It can only
+ *   stop the motion: `true` does not start it against the system setting.
  * @param paused when `true` the tone-wave clock STOPS (0 CPU) while the static
  *   faceted field stays on screen: hosts set this when the window is occluded /
  *   backgrounded (v1.14.0). Composed with [animate]: the wave runs only when
@@ -228,22 +240,21 @@ fun NockerlFacetedBackground(
     val cellPx = with(density) { FACET_CELL_SIZE.toPx() }
     val edgeStroke = with(density) { Stroke(width = 0.75.dp.toPx()) }
 
-    // Continuous, seamless phase 0 → 2π: a full sine cycle wraps cleanly (the
-    // throttled clock loops modulo the period, no visible seam). Frozen at 0 when the
-    // host isn't animating OR is paused (v1.14.0): the clock never composes/runs.
-    val phase = if (animate && !paused) rememberFacetPhase() else 0f
+    val phase = rememberFacetPhase(moving = animate && !paused)
 
     Spacer(
         modifier =
             modifier
                 .fillMaxSize()
+                // The mesh has a ring of facets beyond each edge, so it has to be cut off here.
+                .clipToBounds()
                 .drawWithCache {
                     // Geometry: rebuilt ONLY when the draw size changes.
                     val paths = nockerlBuildFacetField(size, cellPx).map { it to it.toPath() }
                     onDrawBehind {
                         drawRect(color = baseColor)
                         paths.forEach { (facet, path) ->
-                            val delta = nockerlFacetLuminanceDelta(facet, phase)
+                            val delta = nockerlFacetLuminanceDelta(facet, phase.value)
                             drawPath(path = path, color = nockerlShiftLuminance(baseColor, delta))
                             drawPath(path = path, color = edgeColor, style = edgeStroke)
                         }
@@ -254,24 +265,38 @@ fun NockerlFacetedBackground(
 
 /**
  * The drifting tone-wave phase (0 → 2π, ~18s, seamless loop), THROTTLED to ~20fps
- * (v1.14.0 perf cut). Isolated in its own composable so the public
- * [NockerlFacetedBackground] composes it ONLY when animating: a frozen / paused
- * field never runs the clock at all (0 CPU). The phase is derived from the frame
- * timestamp (like Swift's `TimelineView(.animation(minimumInterval:))`) and
- * re-sampled every [FACET_FRAME_INTERVAL_MILLIS]; `withFrameNanos` also parks the
- * loop whenever the host stops producing frames (occluded / backgrounded).
+ * (v1.14.0 perf cut), or 0 while the field stands still. A field that is not
+ * [moving], and one on a system with its animations turned off, never runs the clock
+ * at all (0 CPU).
  */
 @Composable
-private fun rememberFacetPhase(): Float {
-    val phase by produceState(initialValue = 0f) {
-        val startNanos = withFrameNanos { it }
-        while (true) {
-            val nowNanos = withFrameNanos { it }
-            val elapsedMillis = (nowNanos - startNanos) / 1_000_000f
-            val cyclePos = (elapsedMillis % WAVE_PERIOD_MILLIS) / WAVE_PERIOD_MILLIS
-            value = cyclePos * 2f * PI.toFloat()
-            delay(FACET_FRAME_INTERVAL_MILLIS)
-        }
+private fun rememberFacetPhase(moving: Boolean): State<Float> =
+    produceState(initialValue = 0f, moving) {
+        // Compose's own animations follow the system setting. A loop over frames like this
+        // one does not, so it has to ask. The scale is 0 when animations are turned off.
+        val system = coroutineContext[MotionDurationScale]
+        snapshotFlow { moving && system?.scaleFactor != 0f }
+            .distinctUntilChanged()
+            .collectLatest { runs ->
+                value = 0f
+                if (runs) drift { value = it }
+            }
     }
-    return phase
+
+/**
+ * Runs the clock until it is cancelled. The phase is derived from the frame timestamp
+ * (like Swift's `TimelineView(.animation(minimumInterval:))`) and re-sampled every
+ * [FACET_FRAME_INTERVAL_MILLIS]; `withFrameNanos` also parks the loop whenever the host
+ * stops producing frames (occluded / backgrounded). A full sine cycle wraps cleanly, so
+ * the loop has no visible seam.
+ */
+private suspend fun drift(onPhase: (Float) -> Unit) {
+    val startNanos = withFrameNanos { it }
+    while (true) {
+        val nowNanos = withFrameNanos { it }
+        val elapsedMillis = (nowNanos - startNanos) / 1_000_000f
+        val cyclePos = (elapsedMillis % WAVE_PERIOD_MILLIS) / WAVE_PERIOD_MILLIS
+        onPhase(cyclePos * 2f * PI.toFloat())
+        delay(FACET_FRAME_INTERVAL_MILLIS)
+    }
 }

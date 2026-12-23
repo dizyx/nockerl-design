@@ -67,7 +67,6 @@ import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlNavSurface
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceSide
-import com.dizyx.nockerl.design.components.NockerlNavSurfaceStyle
 
 Box {
     Chat()
@@ -79,7 +78,6 @@ Box {
         NockerlNavSurface(
             modifier = Modifier.fillMaxSize(),
             mode = NockerlNavSurfaceMode.OVERLAY,
-            surface = NockerlNavSurfaceStyle.SOLID,
             onScrimClick = { menuOpen = false },
         ) {
             NockerlLockup(modifier = Modifier.padding(16.dp))
@@ -152,14 +150,14 @@ NavigationSplitView(columnVisibility: $columns) {
     { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>OVERLAY</code> is a drawer over a dimmed app. <code>INLINE</code> stays beside the content.' },
     { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
     { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
-    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets what is behind it show through. Use <code>SOLID</code> for a drawer, or the app shows through the menu.' },
+    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'mode.defaultSurface', description: 'A drawer is <code>SOLID</code>, so the app does not show through the menu. With <code>INLINE</code> it is <code>TRANSLUCENT</code>, for a sidebar on the faceted background.' },
     { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app. Close the drawer here.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'What is in the panel, from top to bottom.' },
   ]}
 />
 
-The panel appears at once, without an animation, and it does not handle the back button. Give text of your
-own a color, such as `onChrome` from `LocalNockerlColors`.
+The panel appears at once, without an animation, and it does not handle the back button. Text without a
+color of its own gets `onChrome`, which is readable on the panel in both themes.
 
 </Fragment>
 <Fragment slot="swift">

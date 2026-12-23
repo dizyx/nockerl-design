@@ -62,7 +62,6 @@ export function Shell() {
 import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlNavSurface
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
-import com.dizyx.nockerl.design.components.NockerlNavSurfaceStyle
 
 // The panel ships. The rows in it do not yet, so these are
 // Material's.
@@ -83,7 +82,6 @@ if (drawerOpen) {
     NockerlNavSurface(
         modifier = Modifier.fillMaxSize(),
         mode = NockerlNavSurfaceMode.OVERLAY,
-        surface = NockerlNavSurfaceStyle.SOLID,
         onScrimClick = { drawerOpen = false },
     ) {
         NockerlLockup(modifier = Modifier.padding(16.dp))
@@ -151,7 +149,7 @@ VStack(alignment: .leading, spacing: NockerlSpace.space05) {
     { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>INLINE</code> stays beside the content. <code>OVERLAY</code> is a drawer over a dimmed app.' },
     { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
     { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
-    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the faceted background show through. <code>SOLID</code> does not.' },
+    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'mode.defaultSurface', description: 'A sidebar is <code>TRANSLUCENT</code>, and lets the faceted background show through. With <code>OVERLAY</code> it is <code>SOLID</code>, so the app does not show through a drawer.' },
     { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app behind a drawer.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows, with anything above and below them.' },
   ]}
