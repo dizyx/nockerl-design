@@ -49,10 +49,12 @@ dependencyResolutionManagement {
 ```kotlin
 // consumer module build.gradle.kts
 dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.2.1")
-    implementation("com.dizyx.nockerl:design-components:2.2.1")   // optional: the component layer
+    implementation("com.dizyx.nockerl:design-tokens:2.3.0")
+    implementation("com.dizyx.nockerl:design-components:2.3.0")   // optional: the component layer
 }
 ```
+
+Your app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
 
 ### 3. Theme the app
 

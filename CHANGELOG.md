@@ -2,6 +2,27 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.3.0
+
+Released 2026-12-23. Mostly for Android, where text can be read in more places. Nothing to change in your code, but an Android app needs Kotlin 2.3 or newer.
+
+### Android
+
+- Text and icons on solid cyan are dark in the dark theme, like on the web. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on primary buttons, floating buttons, filled icon buttons, the send button, selected chips, the active segment, finished and current steps, and solid cyan badges. Material's own buttons, checkboxes, switches and date and time pickers follow, because `onPrimary` and `onSecondary` changed in the theme.
+- Text and icons without a color of their own can be read. They were black, also on dark cards, unless something around them set a color. `NockerlCard`, `NockerlSurface`, `NockerlFormSection`, `NockerlNavSurface` and the page of `NockerlAppShell` now give them the color that belongs to their surface. Text with a color of its own does not change.
+- `NockerlNavSurface` is solid when it is a drawer, so the app does not show through the menu. Pass `surface = NockerlNavSurfaceStyle.TRANSLUCENT` for the old look.
+- `NockerlNavSurface` as a drawer and `NockerlToast` keep their touches. A tap on them no longer reaches what is behind, and a tap on an empty spot in the drawer no longer closes it.
+- `NockerlFacetedBackground` stands still by itself when animations are turned off in the settings of Android, and it no longer paints past its own edge.
+- The packages are built with Kotlin 2.4.21. Your app needs Kotlin 2.3 or newer.
+
+### React
+
+- The example in the README works now. It used component names that the package does not have. There are no code changes that you can see.
+
+### Swift
+
+- No code changes.
+
 ## 2.2.1
 
 Released 2026-12-22. Fixes only. Nothing to change in your code.
