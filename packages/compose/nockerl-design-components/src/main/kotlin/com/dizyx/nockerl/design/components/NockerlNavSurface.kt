@@ -33,14 +33,15 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  *
  * The panel offers **BOTH ratified surface options** (token-driven):
  *
- * - [NockerlNavSurfaceStyle.TRANSLUCENT] (default) is the single ratified
- *   translucent surface (a LAW-5 carve-out): `surfaceTranslucencySidebar`,
+ * - [NockerlNavSurfaceStyle.TRANSLUCENT] (default for a sidebar) is the single
+ *   ratified translucent surface (a LAW-5 carve-out): `surfaceTranslucencySidebar`,
  *   a FIXED token alpha (never a slider), so a [NockerlFacetedBackground] behind
  *   it whispers through (the Nockerl-voice look). One-translucent-layer-max still
  *   holds: the facet is the OPAQUE ground, this panel is the ONE translucent
  *   layer above it.
- * - [NockerlNavSurfaceStyle.SOLID] is the opaque `chromeSurface` plane, matching
- *   the top bar: no see-through.
+ * - [NockerlNavSurfaceStyle.SOLID] (default for a drawer) is the opaque
+ *   `chromeSurface` plane, matching the top bar: no see-through. A drawer covers
+ *   the app, and the app must not show through the menu.
  *
  * A hairline on the content-facing edge separates the rail from the app.
  *
@@ -53,6 +54,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param side which edge the panel anchors to (default [NockerlNavSurfaceSide.LEFT]).
  * @param width the panel width.
  * @param surface solid (opaque chrome) or translucent (facet whispers through).
+ *   Solid by default in overlay mode, and translucent inline.
  * @param onScrimClick overlay-mode dismiss (tapping the scrim); ignored inline.
  * @param content the nav body (nav items, header, footer), a [ColumnScope]. Text and
  *   icons without a color of their own use `onChrome`.
@@ -63,7 +65,7 @@ fun NockerlNavSurface(
     mode: NockerlNavSurfaceMode = NockerlNavSurfaceMode.INLINE,
     side: NockerlNavSurfaceSide = NockerlNavSurfaceSide.LEFT,
     width: Dp = 248.dp,
-    surface: NockerlNavSurfaceStyle = NockerlNavSurfaceStyle.TRANSLUCENT,
+    surface: NockerlNavSurfaceStyle = mode.defaultSurface,
     onScrimClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -88,8 +90,8 @@ fun NockerlNavSurface(
             )
         }
 
-        // The sidebar surface: the ONE translucent layer (LAW-5) by default, or
-        // the opaque chrome plane when the host opts into SOLID.
+        // The panel itself: the ONE translucent layer (LAW-5), or the opaque
+        // chrome plane.
         Column(
             modifier =
                 Modifier
@@ -137,12 +139,15 @@ enum class NockerlNavSurfaceStyle {
 }
 
 /** The unified nav-surface modes: persistent rail vs drawer overlay. */
-enum class NockerlNavSurfaceMode {
+enum class NockerlNavSurfaceMode(
+    /** What the panel is made of when you do not say. */
+    val defaultSurface: NockerlNavSurfaceStyle,
+) {
     /** The persistent nav-rail / sidebar. No scrim, app stays live. */
-    INLINE,
+    INLINE(NockerlNavSurfaceStyle.TRANSLUCENT),
 
     /** The drawer, with a scrim behind the panel. */
-    OVERLAY,
+    OVERLAY(NockerlNavSurfaceStyle.SOLID),
 }
 
 /** The edge the nav surface anchors to. */

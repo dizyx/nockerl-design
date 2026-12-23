@@ -374,7 +374,7 @@ fun GalleryDialogCard() {
 
 /**
  * NavSurface SOLID option: the opaque `chromeSurface` rail, matching
- * the top bar, NO see-through (side-by-side foil to the translucent default above;
+ * the top bar, NO see-through (side-by-side foil to the translucent rail above;
  * both options are token-driven).
  */
 @ShowkaseComposable(name = "NavSurface · Solid rail (opaque option)", group = GROUP)
@@ -402,9 +402,9 @@ fun GalleryNavSurfaceSolid() {
 }
 
 /**
- * NavSurface as a DRAWER: the same panel over the dimmed app. It is SOLID here, because
- * over an app a translucent panel would show the app through the menu. The rows are plain
- * text without a color of their own, so this entry also shows the one the panel gives them.
+ * NavSurface as a DRAWER: the same panel over the dimmed app. A drawer is solid unless you
+ * say otherwise, so the app does not show through the menu. The rows are plain text without
+ * a color of their own, so this entry also shows the one the panel gives them.
  */
 @ShowkaseComposable(name = "NavSurface · Drawer over the app", group = GROUP)
 @Preview
@@ -419,7 +419,6 @@ fun GalleryNavSurfaceDrawer() {
                 modifier = Modifier.matchParentSize(),
                 mode = NockerlNavSurfaceMode.OVERLAY,
                 width = 180.dp,
-                surface = NockerlNavSurfaceStyle.SOLID,
                 onScrimClick = {},
             ) {
                 Column(

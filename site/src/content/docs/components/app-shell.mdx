@@ -81,7 +81,6 @@ NockerlAppShell(
     },
     topBarTitle = "Sessions",      // null leaves the top bar out
     product = "Voice",             // the shell puts the lockup above your rows
-    animateBackground = !reduceMotion,
 ) {
     SessionList()
 }
@@ -140,7 +139,7 @@ ZStack {
     { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. <code>null</code> leaves the top bar out.' },
     { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the top bar.' },
     { name: 'product', type: 'String?', default: 'null', description: 'The cyan product word of the lockup.' },
-    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still, for people who asked for reduced motion.' },
+    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still. With the animations of the system turned off, it stands still anyway.' },
     { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background show through the sidebar. <code>SOLID</code> does not.' },
     { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page itself, on top of the faceted background.' },
   ]}

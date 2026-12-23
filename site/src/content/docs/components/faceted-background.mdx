@@ -43,10 +43,7 @@ export function SessionStage() {
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 
 Box {
-    NockerlFacetedBackground(
-        modifier = Modifier.matchParentSize(),
-        animate = !reduceMotion,   // the field does not read the system setting itself
-    )
+    NockerlFacetedBackground(modifier = Modifier.matchParentSize())
     ChatFeed()
 }
 ```
@@ -81,7 +78,7 @@ ZStack {
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.matchParentSize()</code> so the field fills the space behind your content.' },
-    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame. Use it for people who asked for reduced motion, and for screenshots.' },
+    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch of your own or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
     { name: 'paused', type: 'Boolean', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
   ]}
 />
@@ -137,14 +134,13 @@ Server rendering is safe: with no `window` to ask, the component reports "no
 preference" so the server markup matches a fresh client, and the first client
 commit freezes the field for anyone who did ask.
 
-<DocCallout tone="note" title="Where each platform resolves this">
-**Swift already does the same thing:** `NockerlFacetedBackground` reads
-`@Environment(\.accessibilityReduceMotion)` and pauses its `TimelineView`, so a
-SwiftUI caller needs nothing either.
+<DocCallout tone="note" title="The other platforms do the same">
+**Swift** reads `@Environment(\.accessibilityReduceMotion)`, and **Compose** reads the animation
+setting of Android, which "Remove animations" turns off. Both follow a change of the setting while
+the field is on screen, so you do not have to pass anything.
 
-**Compose still leaves it to the caller.** `NockerlFacetedBackground` takes
-`animate: Boolean = true`, documented "for reduced-motion hosts", so an Android
-host that never passes `animate = false` animates at everyone.
+`animate = false` on Compose is what `reduced` is here: it can stop the motion, and never starts it
+against the setting of the system.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
@@ -152,4 +148,5 @@ The field looks the same everywhere: the same triangles, the same 18 second wave
 tokens. There is nothing to configure about its look, on purpose.
 
 - **Pausing:** Kotlin and Swift have `paused`, for a window that is hidden. Web has no such prop.
+- **Standing still:** Kotlin and Swift show the start of the wave. Web shows it a quarter further on.
 </DocCallout>
