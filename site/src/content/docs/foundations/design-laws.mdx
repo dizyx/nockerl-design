@@ -9,10 +9,9 @@ import StatusBadge from '../../../components/StatusBadge.astro';
 
 <StatusBadge status="approved" />
 
-The non-negotiable rules every component, token, and platform obeys. Established through
-the component reviews; this is the durable record so no session or platform re-litigates or
-violates them. (Identity and north-star live in [Principles](/getting-started/principles/);
-this is the hard ruleset.)
+Every component, token and platform obeys these rules, without exception.
+[Principles](/getting-started/principles/) says what we are after. This page says what that means
+in practice.
 
 ## Visual / material
 
@@ -42,13 +41,13 @@ this is the hard ruleset.)
 5. **Solid-first; transparency is for material, not state or surface identity.** Resting surfaces are
    **solid + dimensional** (depth from shadow + catch-light). Transparency is reserved for the
    **one sanctioned material layer** (the sidebar / facet ground), never the resting look of a
-   surface, and (ratified 2026-07-13) **never an interactive-state wash**: interactive STATE
+   surface, and **never an interactive-state wash**: interactive STATE
    (hover, selected, active, pressed) reads by **outline (border + ink + indicator), not a fill**
    (see §6). **One translucent layer max** (never stack translucent on translucent → muddy).
    Tints come from accent / status tokens at fixed alphas. We deliberately avoid the
    everywhere-frosted-glass cliché: **depth is our signature, not glass.**
    **The one sanctioned translucency SURFACE** is the sidebar / nav-rail floated over the
-   faceted background: a SINGLE fixed translucency (the ratified `surface.translucency.sidebar`
+   faceted background: a SINGLE fixed translucency (the `surface.translucency.sidebar`
    token, **never a user slider**) so the facet whispers through. One-translucent-layer-max still
    holds: the facet is the ground, the sidebar is the one translucent layer, nothing stacks on it.
    Filled accent controls (button primary, chip selected, FAB) are **solid accent + top
@@ -67,7 +66,7 @@ this is the hard ruleset.)
    for toast / callout / transcript. Important / special
    callouts use **nested hairline frames** (concentric borders stepping inward with falling
    opacity, a dimensional box-in-a-box). Status color never becomes a vertical stripe.
-   **Selection reads by outline, not fill (ratified 2026-07-13, 'state by outline, not fill').**
+   **Selection reads by outline, not fill.**
    Selected rows / items = **accent border + accent ink + the explicit indicator (trailing check /
    dot)**, with **no wash** and never a stripe; the leading mark in lists is an **icon** (shape + color
    dual-coding), never a bare colored dot. **One rule, two outcomes:** a fill survives only when
@@ -139,10 +138,10 @@ this is the hard ruleset.)
     Avoid the trained-mean default: bring raw material + provocations, not a single safe
     finished design.
 
-## Ratified component canon
+## Component rules
 
-Cross-component rules ratified in the reviews: binding like the laws above, scoped to how
-components compose rather than to material / motion / type.
+These rules bind like the laws above. They are about how components go together, not about
+material, motion or type.
 
 - **Icon interactivity is legible from treatment.** An icon is **interactive** only as a
   flat / plain glyph or a filled-circle-with-height (both read as pressable). The **inset**
