@@ -159,7 +159,9 @@ export const STYLES = `
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
 
 .nk-hud-demo__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
-.nk-hud-demo__stack { display: flex; flex-direction: column; align-items: flex-start; }
+.nk-hud-demo__stack { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* Scrolls when the row is wider than a phone. The padding keeps the focus ring from being cut off. */
+.nk-hud-demo__phases { display: flex; max-width: calc(100% + var(--space-2)); overflow-x: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
 /* the two-variant board: with-logo (Voice) beside without-logo (in-app / web) */
 .nk-hud-demo__variants { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
 .nk-hud-demo__variant { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
@@ -463,13 +465,15 @@ export default function RecordingHudDemo() {
 
         <div className="nk-hud-demo__stack">
           <span className="nk-hud-demo__lbl" style={{ margin: 0 }}>Phase</span>
-          <NockerlSegmentedControl
-            label="HUD phase"
-            size="sm"
-            segments={PHASES.map((p) => ({ value: p.id, label: p.label }))}
-            value={phase}
-            onChange={(n) => { if (n === 'recording') restart(); else { clearSeq(); setDismissing(false); setPhase(n as HudPhase); } }}
-          />
+          <div className="nk-hud-demo__phases">
+            <NockerlSegmentedControl
+              label="HUD phase"
+              size="sm"
+              segments={PHASES.map((p) => ({ value: p.id, label: p.label }))}
+              value={phase}
+              onChange={(n) => { if (n === 'recording') restart(); else { clearSeq(); setDismissing(false); setPhase(n as HudPhase); } }}
+            />
+          </div>
           {phase === 'result' && (
             <NockerlSegmentedControl
               label="Result kind"
