@@ -8,7 +8,7 @@ import astro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'src/styles/tokens.css'],
+    ignores: ['dist/**', '.astro/**', '.build/**', 'node_modules/**', 'src/styles/tokens.css'],
   },
   js.configs.recommended,
   {

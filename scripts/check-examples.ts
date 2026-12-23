@@ -1,21 +1,24 @@
 #!/usr/bin/env bun
 /**
- * check-examples.ts: compiles every Kotlin and Swift example in the docs that uses our package.
+ * check-examples.ts: compiles every example in the docs that uses our package. The READMEs count
+ * as docs: they are what GitHub and npm show first.
  *
- * check-docs-native.ts compares names. It cannot see a call with its arguments in the wrong
- * order, or a value of the wrong type. So every example also goes through the real compiler,
- * against the public API, and an error comes back with the page and the line it is on.
+ * check-docs-imports.ts and check-docs-native.ts compare names. They cannot see a call with its
+ * arguments in the wrong order, or a value of the wrong type. So every example also goes through
+ * the real compiler, against the public API, and an error comes back with the page and the line
+ * it is on.
  *
  * An example is written for a reader. It calls `openSession()`, and nobody has to explain what
- * that is, except to a compiler. Such a made-up name has a stand-in, in stand-ins.kt or
- * stand-ins.swift next to this file, under the name of the page.
+ * that is, except to a compiler. Such a made-up name has a stand-in, in stand-ins.kt,
+ * stand-ins.swift or stand-ins.tsx next to this file, under the name of the page.
  *
- * Usage:  bun run check:examples kotlin           needs the Android SDK
+ * Usage:  bun run check:examples tsx              needs `bun run build` in packages/react
+ *         bun run check:examples kotlin           needs the Android SDK
  *         bun run check:examples swift            needs a Mac with Xcode, after `swift build`
  *         bun run check:examples swift <folder>   the same for an iPhone, with the folder that
  *                                                 xcodebuild put the iOS build of the package in
  *
- * All three run in CI on every pull request.
+ * All four run in CI on every pull request.
  */
 import { Glob } from 'bun';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +27,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const DOCS = 'site/src/content/docs';
 
-export type Lang = 'kotlin' | 'swift';
+export type Lang = 'kotlin' | 'swift' | 'tsx';
 
 /** One line of a file we generate, and the line somebody wrote that it comes from. */
 export interface Line { text: string; file?: string; line?: number }
@@ -33,10 +36,12 @@ export interface Example { page: string; lines: Line[] }
 
 export interface Problem { file: string; line: number; message: string; code: string; hint?: string }
 
-const LANGS: Record<Lang, { label: string; ext: string; standIns: string; uses: RegExp; error: RegExp; unknown: RegExp }> = {
+/** `dir` is where the generated files go. The compiler has to find our package from there. */
+const LANGS: Record<Lang, { label: string; ext: string; dir: string; standIns: string; uses: RegExp; error: RegExp; unknown: RegExp }> = {
   kotlin: {
     label: 'Kotlin',
     ext: 'kt',
+    dir: 'packages/compose/nockerl-design-examples/build/generated/examples',
     standIns: 'scripts/stand-ins.kt',
     uses: /^import com\.dizyx\.nockerl\.design\b/,
     error: /^e: (?:file:\/\/)?(.+?\.kt):(\d+):\d+:? (.+)$/,
@@ -45,10 +50,20 @@ const LANGS: Record<Lang, { label: string; ext: string; standIns: string; uses: 
   swift: {
     label: 'Swift',
     ext: 'swift',
+    dir: '.build/examples',
     standIns: 'scripts/stand-ins.swift',
     uses: /^import NockerlDesign\b/,
     error: /^(.+?\.swift):(\d+):\d+: error: (.+)$/,
     unknown: /^cannot find (?:type )?'(\w+)' in scope/,
+  },
+  tsx: {
+    label: 'web',
+    ext: 'tsx',
+    dir: 'site/.build/examples',
+    standIns: 'scripts/stand-ins.tsx',
+    uses: /from ['"]@dizyx\/nockerl-react['"]/,
+    error: /^(.+?\.tsx)\((\d+),\d+\): error TS\d+: (.+)$/,
+    unknown: /^(?:Cannot find (?:name|module)|No value exists in scope for the shorthand property) '((?!@dizyx\/)[^']+)'/,
   },
 };
 
@@ -158,6 +173,38 @@ export function swiftFile(example: Example, standIns: Line[]): Line[] {
   ];
 }
 
+/** The docs leave out the imports of React's hooks too. */
+const HOOKS = ['useCallback', 'useContext', 'useEffect', 'useId', 'useLayoutEffect', 'useMemo', 'useReducer', 'useRef', 'useState'];
+
+/** Names that examples make up and every browser has. `onClick={stop}` would quietly stop the page. */
+const BROWSER = [
+  'blur', 'close', 'closed', 'confirm', 'event', 'external', 'focus', 'frames', 'history', 'length', 'location', 'name',
+  'open', 'opener', 'origin', 'parent', 'print', 'prompt', 'screen', 'scroll', 'self', 'status', 'stop', 'toolbar', 'top',
+];
+
+/** TypeScript's browser types without those names, so that a forgotten one is an unknown name. */
+export const browserTypes = (lib: string): string =>
+  lib.replace(new RegExp(`^declare (?:var|const|function) (?:${BROWSER.join('|')})\\b.*$`, 'gm'), '');
+
+const isModule = (l: Line): boolean => l.text.startsWith('declare module ');
+
+/** What starts a new statement after a stretch of JSX. */
+const TSX_DECLARATION = /^(?:import|export|function|async|const|let|type|interface|class)\b/;
+
+/** An example can show an element, or a few, without a component around them. They go into a fragment. */
+export function webFile(example: Example, standIns: Line[]): Line[] {
+  const lines = standIns.filter((l) => !isModule(l));
+  let inJsx = false;
+  for (const l of example.lines) {
+    const jsx: boolean = inJsx ? !TSX_DECLARATION.test(l.text) : l.text.startsWith('<');
+    if (jsx !== inJsx) lines.push(plain(jsx ? 'void (<>' : '</>);'));
+    inJsx = jsx;
+    // Between two elements a comment would be text, with any brackets in it as code.
+    lines.push(jsx && l.text.startsWith('//') ? plain('') : l);
+  }
+  return inJsx ? [...lines, plain('</>);')] : lines;
+}
+
 /** What the compiler said about the generated files, said about the files people edit. */
 export function problemsIn(output: string, files: Map<string, Line[]>, lang: Lang): Problem[] {
   const found = new Map<string, Problem>();
@@ -172,8 +219,10 @@ export function problemsIn(output: string, files: Map<string, Line[]>, lang: Lan
     const message = m[3]!;
     const problem: Problem = { file: from.file!, line: from.line!, message, code: from.text.trim() };
     const name = LANGS[lang].unknown.exec(message)?.[1];
-    if (name && problem.file.startsWith(DOCS)) {
-      problem.hint = `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${nameOf(problem.file)}".`;
+    if (name && problem.file !== LANGS[lang].standIns) {
+      problem.hint = name.startsWith('Nockerl')
+        ? 'This is one of ours, so it needs no stand-in. Is it imported, and does the package have it?'
+        : `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${nameOf(problem.file)}".`;
     }
     let key = `${problem.file}:${problem.line}:${message}`;
     if (/is only available in (?:macOS|iOS) /.test(message)) {
@@ -191,9 +240,10 @@ export function unusedStandIns(standIns: Map<string, Line[]>, examples: Example[
   for (const [page, lines] of standIns) {
     const uses = examples.filter((e) => e.page === page).flatMap((e) => e.lines);
     for (const l of lines) {
-      const name = /(?:\b(?:func?|val|var|let|class|object|struct|enum)\s+)+(\w+)/.exec(l.text)?.[1];
+      const m = /(?:\b(?:func?|function|val|var|let|const|class|object|struct|enum|interface|type)\s+)+(\w+)|^declare module '(.+)'/.exec(l.text);
+      const name = m?.[1] ?? m?.[2];
       if (!name || /^\s/.test(l.text)) continue;
-      const mentioned = [...uses, ...lines.filter((other) => other !== l)].some((other) => new RegExp(`\\b${name}\\b`).test(other.text));
+      const mentioned = [...uses, ...lines.filter((other) => other !== l)].some((other) => new RegExp(`(?<!\\w)${name}\\b`).test(other.text));
       if (!mentioned) unused.push({ file: l.file!, line: l.line!, code: l.text, message: `No example on the ${page} page uses ${name}. Remove the stand-in.` });
     }
   }
@@ -202,10 +252,10 @@ export function unusedStandIns(standIns: Map<string, Line[]>, examples: Example[
 
 /** All examples of one language, and the stand-ins for them. */
 export function readAll(lang: Lang): { examples: Example[]; standIns: Map<string, Line[]> } {
-  const pages = [...new Glob('**/*.mdx').scanSync(join(ROOT, DOCS))].sort();
+  const pages = ['README.md', 'packages/*/README.md', `${DOCS}/**/*.mdx`].flatMap((glob) => [...new Glob(glob).scanSync(ROOT)].sort());
   const file = LANGS[lang].standIns;
   return {
-    examples: pages.flatMap((p) => examplesIn(readFileSync(join(ROOT, DOCS, p), 'utf8'), `${DOCS}/${p}`, lang)),
+    examples: pages.flatMap((p) => examplesIn(readFileSync(join(ROOT, p), 'utf8'), p, lang)),
     standIns: readStandIns(readFileSync(join(ROOT, file), 'utf8'), file),
   };
 }
@@ -217,7 +267,22 @@ function run(command: string[], cwd = ROOT): { ok: boolean; output: string } {
 }
 
 /** Compile the generated files. It only counts when every one of them really went through. */
-function compile(lang: Lang, dir: string, files: string[], iosBuild?: string): { ok: boolean; output: string } {
+function compile(lang: Lang, dir: string, files: string[], standIns: Line[], iosBuild?: string): { ok: boolean; output: string } {
+  if (lang === 'tsx') {
+    if (!existsSync(join(ROOT, 'packages/react/dist/index.d.ts'))) return { ok: false, output: 'Build the package first, with `bun run build` in packages/react.' };
+    const globals = [...HOOKS.map((hook) => `declare const ${hook}: typeof import('react').${hook};`), "type ReactNode = import('react').ReactNode;"];
+    writeFileSync(join(dir, 'globals.d.ts'), [...globals, ...standIns.filter(isModule).map((l) => l.text)].join('\n'));
+    writeFileSync(join(dir, 'browser.d.ts'), browserTypes(readFileSync(join(ROOT, 'node_modules/typescript/lib/lib.dom.d.ts'), 'utf8')));
+    const compilerOptions = {
+      strict: true, noEmit: true, skipLibCheck: true, jsx: 'react-jsx', target: 'ES2022', lib: ['ES2022'],
+      module: 'ESNext', moduleResolution: 'Bundler', types: [],
+    };
+    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions, files: ['browser.d.ts', 'globals.d.ts', ...files] }));
+    // The command, and not the compiler API, which TypeScript 7 no longer has.
+    const { ok, output } = run(['bunx', 'tsc', '-p', dir, '--pretty', 'false']);
+    // An error can go on in the lines below it, and those often say what is really wrong.
+    return { ok, output: output.replace(/\n +/g, ' ') };
+  }
   if (lang === 'kotlin') {
     const compose = join(ROOT, 'packages/compose');
     const { ok, output } = run(['./gradlew', '--console=plain', ':nockerl-design-examples:compileDebugKotlin'], compose);
@@ -244,12 +309,12 @@ function compile(lang: Lang, dir: string, files: string[], iosBuild?: string): {
 if (import.meta.main) {
   const [lang, iosBuild] = process.argv.slice(2) as [Lang, string | undefined];
   if (!(lang in LANGS)) {
-    console.error('Which language? bun run check:examples kotlin, or bun run check:examples swift');
+    console.error('Which language? bun run check:examples tsx, kotlin or swift');
     process.exit(2);
   }
   const { examples: all, standIns } = readAll(lang);
   const examples = iosBuild ? forIPhone(all) : all;
-  const dir = join(ROOT, lang === 'kotlin' ? 'packages/compose/nockerl-design-examples/build/generated/examples' : '.build/examples');
+  const dir = join(ROOT, LANGS[lang].dir);
   if (existsSync(dir)) rmSync(dir, { recursive: true });
   mkdirSync(dir, { recursive: true });
 
@@ -259,12 +324,12 @@ if (import.meta.main) {
     while (files.has(`${example.page}-${n}.${LANGS[lang].ext}`)) n++;
     const id = `${example.page}-${n}`;
     const own = standIns.get(example.page) ?? [];
-    const lines = lang === 'kotlin' ? kotlinFile(example, own, id) : swiftFile(example, own);
+    const lines = lang === 'kotlin' ? kotlinFile(example, own, id) : lang === 'swift' ? swiftFile(example, own) : webFile(example, own);
     files.set(`${id}.${LANGS[lang].ext}`, lines);
     writeFileSync(join(dir, `${id}.${LANGS[lang].ext}`), `${lines.map((l) => l.text).join('\n')}\n`);
   }
 
-  const { ok, output } = compile(lang, dir, [...files.keys()], iosBuild);
+  const { ok, output } = compile(lang, dir, [...files.keys()], [...standIns.values()].flat(), iosBuild);
   const problems = [...unusedStandIns(standIns, all), ...problemsIn(output, files, lang)];
   if (ok && !problems.length) {
     const left = all.length - examples.length;

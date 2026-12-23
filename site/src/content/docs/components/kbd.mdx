@@ -35,7 +35,7 @@ For a chord, render several caps side by side in a tight flex row.
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlKbd } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlKbd } from '@dizyx/nockerl-react';
 
 export function ShortcutLegend() {
   return (
@@ -52,7 +52,7 @@ export function ShortcutLegend() {
 }
 
 // A single key inline in prose (it sits on the text baseline).
-Press <NockerlKbd>Tab</NockerlKbd> to move focus.
+<p>Press <NockerlKbd>Tab</NockerlKbd> to move focus.</p>
 
 // Riding a NockerlButton's trailingIcon slot (the command-palette
 // trigger). The slot is a fixed 1em box, so release it to size to

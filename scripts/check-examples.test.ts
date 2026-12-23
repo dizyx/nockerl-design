@@ -1,17 +1,21 @@
 // How an example from the docs becomes a file that a compiler takes, and an error finds its way back.
 import { expect, test } from 'bun:test';
-import { availability, examplesIn, forIPhone, kotlinFile, problemsIn, readAll, readStandIns, swiftFile, unusedStandIns, type Line } from './check-examples.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { availability, browserTypes, examplesIn, forIPhone, kotlinFile, problemsIn, readAll, readStandIns, swiftFile, unusedStandIns, webFile, type Line } from './check-examples.ts';
 
 const PAGE = 'site/src/content/docs/components/banner.mdx';
 const text = (lines: Line[]): string[] => lines.map((l) => l.text);
 const kotlin = (code: string): string => `Some text.\n\n\`\`\`kotlin\n${code}\n\`\`\`\n`;
 const swift = (code: string): string => `\`\`\`swift\n${code}\n\`\`\`\n`;
+const web = (code: string): string => `\`\`\`tsx\nimport { NockerlBanner } from '@dizyx/nockerl-react';\n${code}\n\`\`\`\n`;
 const USES = 'import com.dizyx.nockerl.design.components.NockerlBanner';
 
 test('only an example that imports our package is compiled', () => {
   expect(examplesIn(kotlin(`${USES}\nNockerlBanner("x")`), PAGE, 'kotlin').map((e) => e.page)).toEqual(['banner']);
   expect(examplesIn(kotlin('Text("x")'), PAGE, 'kotlin')).toEqual([]);
   expect(examplesIn(kotlin(`${USES}\nNockerlBanner("x")`), PAGE, 'swift')).toEqual([]);
+  expect(examplesIn(web('').replaceAll("'", '"'), PAGE, 'tsx')).toHaveLength(1);
 });
 
 test('every line remembers where it is on the page, also in an indented block', () => {
@@ -57,6 +61,27 @@ test('Swift: an example for a Mac says so, and everything else also has to work 
   expect(kept('// On macOS it opens a window.\nNockerlBanner("x")')).toBe(1);
 });
 
+test('web: elements that stand on their own go into a fragment, and a comment between them is no text', () => {
+  const [example] = examplesIn(web('const text = "x";\n<NockerlBanner\n  message={text}\n/>\n// Or {this}:\n<NockerlBanner message="y" />\nexport function Whole() {\n  return <NockerlBanner message="z" />;\n}'), PAGE, 'tsx');
+  expect(text(webFile(example!, [{ text: 'declare function retry(): void;' }, { text: "declare module 'lucide-react';" }]))).toEqual([
+    'declare function retry(): void;', "import { NockerlBanner } from '@dizyx/nockerl-react';", 'const text = "x";',
+    'void (<>', '<NockerlBanner', '  message={text}', '/>', '', '<NockerlBanner message="y" />', '</>);',
+    'export function Whole() {', '  return <NockerlBanner message="z" />;', '}',
+  ]);
+  const [last] = examplesIn(web('<NockerlBanner message="x" />'), PAGE, 'tsx');
+  expect(text(webFile(last!, [])).at(-1)).toBe('</>);');
+});
+
+test('web: a forgotten `stop` is not quietly the one that every browser has', () => {
+  const types = readFileSync(join(import.meta.dir, '../node_modules/typescript/lib/lib.dom.d.ts'), 'utf8');
+  for (const name of ['close', 'name', 'open', 'stop', 'top']) {
+    const declared = new RegExp(`^declare \\w+ ${name}\\b`, 'm');
+    expect(types).toMatch(declared);
+    expect(browserTypes(types)).not.toMatch(declared);
+  }
+  expect(browserTypes(types)).toContain('declare var window:');
+});
+
 test('an error is reported on the page, with the line somebody wrote', () => {
   const [example] = examplesIn(kotlin(`${USES}\n\nNockerlBanner(\n    action = retry,\n)`), PAGE, 'kotlin');
   const lines = kotlinFile(example!, [{ text: 'fun other() {}', file: 'scripts/stand-ins.kt', line: 9 }], 'banner-1');
@@ -83,6 +108,24 @@ test('Swift errors too, and one about the system says what to write', () => {
   expect(found.map((p) => [p.line, p.hint])).toEqual([[4, 'The package runs on older systems. Say what the example needs in a comment: "needs macOS 13 or iOS 16".']]);
 });
 
+test('web errors too, and a component of ours is imported, not made up', () => {
+  const [example] = examplesIn(web('\n<NockerlBanner message={shown} />\n<NockerlButton text="x" />'), 'packages/react/README.md', 'tsx');
+  const lines = webFile(example!, []);
+  const at = (needle: string): number => text(lines).indexOf(needle) + 1;
+  const output = [
+    `site/.build/examples/banner-1.tsx(${at('<NockerlBanner message={shown} />')},25): error TS2304: Cannot find name 'shown'.`,
+    `site/.build/examples/banner-1.tsx(${at('<NockerlButton text="x" />')},2): error TS2304: Cannot find name 'NockerlButton'.`,
+    "site/.build/examples/banner-1.tsx(1,25): error TS2307: Cannot find module 'icons' or its corresponding type declarations.",
+    "site/.build/examples/banner-1.tsx(1,25): error TS2307: Cannot find module '@dizyx/nockerl-raect' or its corresponding type declarations.",
+  ].join('\n');
+  expect(problemsIn(output, new Map([['banner-1.tsx', lines]]), 'tsx').map((p) => [p.line, p.hint])).toEqual([
+    [4, 'Is shown a name the example makes up? Then give it a stand-in in scripts/stand-ins.tsx, under "// == README".'],
+    [5, 'This is one of ours, so it needs no stand-in. Is it imported, and does the package have it?'],
+    [2, 'Is icons a name the example makes up? Then give it a stand-in in scripts/stand-ins.tsx, under "// == README".'],
+    [2, undefined],
+  ]);
+});
+
 test('a stand-in nobody uses is reported, and one that only helps another is not', () => {
   const sections = readStandIns('// A header.\n\n// == banner\nenum class Kind { A }\nval kind = Kind.A\nfun gone() {}\n\n// == other\nfun x() {}\n', 'scripts/stand-ins.kt');
   const examples = examplesIn(kotlin(`${USES}\nNockerlBanner(kind.name)`), PAGE, 'kotlin');
@@ -90,12 +133,17 @@ test('a stand-in nobody uses is reported, and one that only helps another is not
     '6: No example on the banner page uses gone. Remove the stand-in.',
     '9: No example on the other page uses x. Remove the stand-in.',
   ]);
+  const used = "interface Kind { a: string }\ndeclare const kind: Kind;\ndeclare module 'icons';\n";
+  const forWeb = readStandIns(`// == banner\n${used}declare module 'm';\ndeclare const c: string;\ndeclare function f(): void;\ninterface I { a: string }\ntype T = string;`, 'scripts/stand-ins.tsx');
+  const pages = examplesIn(web("import { Plus } from 'icons';\n<NockerlBanner message={kind.a} />"), PAGE, 'tsx');
+  expect(unusedStandIns(forWeb, pages).map((p) => / uses (.+)\. Remove/.exec(p.message)![1]!)).toEqual(['m', 'c', 'f', 'I', 'T']);
 });
 
-test('the real stand-ins are all in use', () => {
-  for (const lang of ['kotlin', 'swift'] as const) {
+test('the real stand-ins are all in use, and the READMEs are read as well', () => {
+  for (const [lang, readme] of [['kotlin', 'packages/compose/README.md'], ['swift', 'README.md'], ['tsx', 'packages/react/README.md']] as const) {
     const { examples, standIns } = readAll(lang);
     expect(examples.length).toBeGreaterThan(50);
+    expect(examples.map((e) => e.lines[0]!.file)).toContain(readme);
     expect(unusedStandIns(standIns, examples)).toEqual([]);
   }
 });

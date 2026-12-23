@@ -14,8 +14,8 @@ never re-invent the tokens/theme.
 
 ## The visual-regression rail (goldens)
 
-Golden PNGs live at `nockerl-design-gallery/src/test/screenshots/gallery/<theme>/<slug>.png`
-(10 components × dark + light) and are consumed by the docs site straight from the repo.
+Golden PNGs live at `nockerl-design-gallery/src/test/screenshots/gallery/<theme>/<slug>.png`.
+Every gallery entry has one in dark and one in light, and some docs pages show them.
 
 ```bash
 ./gradlew :nockerl-design-gallery:verifyRoborazziDebug   # gate: FAIL on any pixel diff
