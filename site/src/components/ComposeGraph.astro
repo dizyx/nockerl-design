@@ -45,39 +45,43 @@ const vByType = Object.entries(g.counts.byType).sort();
   <h2>Violations</h2>
   {vByType.length ? (
     <p class="cg__by">{vByType.map(([t, n]) => (<span class="cg__pill">{n} {t}</span>))}</p>
-    <table class="cg__t">
-      <thead><tr><th>Type</th><th>Component</th><th>Detail</th><th>Where</th></tr></thead>
-      <tbody>
-        {g.violations.map((v) => (
-          <tr>
-            <td><code>{v.type}</code></td>
-            <td>{v.component}</td>
-            <td>{v.detail}</td>
-            <td class="cg__where">{v.file}:{v.line}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div class="cg__scroll" role="region" aria-label="Violations" tabindex="0">
+      <table class="cg__t">
+        <thead><tr><th>Type</th><th>Component</th><th>Detail</th><th>Where</th></tr></thead>
+        <tbody>
+          {g.violations.map((v) => (
+            <tr>
+              <td><code>{v.type}</code></td>
+              <td>{v.component}</td>
+              <td>{v.detail}</td>
+              <td class="cg__where">{v.file}:{v.line}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   ) : (<p>✓ No violations: every container composes real, approved children.</p>)}
 
   <h2>Composition map</h2>
   <p class="cg__note">Tier is derived from the contract (leaf / optional / required). <code>owns</code> = raw facsimile tags a component legitimately implements as its own primitive. Slots show <code>name: accepts</code> (<code>∗</code> = any design component, <code>✳</code> = required).</p>
-  <table class="cg__t">
-    <thead><tr><th>Component</th><th>Hier</th><th>Tier</th><th>Owns</th><th>Slots</th><th>Renders</th><th>Consumers</th></tr></thead>
-    <tbody>
-      {comps.map(([name, c]) => (
-        <tr>
-          <td><b>{name}</b></td>
-          <td class="cg__dim">{c.hierTier}</td>
-          <td>{c.tier ?? 'none'}</td>
-          <td class="cg__dim">{c.owns.length ? c.owns.join(', ') : 'none'}</td>
-          <td class="cg__dim">{slotStr(c.slots)}</td>
-          <td class="cg__dim" title={c.renders.join(', ')}>{c.renders.length || 'none'}</td>
-          <td class="cg__dim" title={c.consumers.join(', ')}>{c.consumers.length || 'none'}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <div class="cg__scroll" role="region" aria-label="Composition map" tabindex="0">
+    <table class="cg__t">
+      <thead><tr><th>Component</th><th>Hier</th><th>Tier</th><th>Owns</th><th>Slots</th><th>Renders</th><th>Consumers</th></tr></thead>
+      <tbody>
+        {comps.map(([name, c]) => (
+          <tr>
+            <td><b>{name}</b></td>
+            <td class="cg__dim">{c.hierTier}</td>
+            <td>{c.tier ?? 'none'}</td>
+            <td class="cg__dim">{c.owns.length ? c.owns.join(', ') : 'none'}</td>
+            <td class="cg__dim">{slotStr(c.slots).split("/").map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</td>
+            <td class="cg__dim" title={c.renders.join(', ')}>{c.renders.length || 'none'}</td>
+            <td class="cg__dim" title={c.consumers.join(', ')}>{c.consumers.length || 'none'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <style>
@@ -88,7 +92,7 @@ const vByType = Object.entries(g.counts.byType).sort();
      look unsafe; owning them is what makes it safe. */
   .cg h2 { margin: var(--space-8) 0 var(--space-3); }
   .cg p { margin: 0 0 var(--space-3); }
-  .cg .cg__t { margin: 0 0 var(--space-6); }
+  .cg .cg__t { margin: 0; }
 
   .cg__cards { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0 var(--space-6); }
   .cg__card { display: flex; flex-direction: column; gap: var(--space-0-5); padding: var(--space-3) var(--space-4);
@@ -102,6 +106,9 @@ const vByType = Object.entries(g.counts.byType).sort();
   /* Counters, not chips, so they take the control radius. The full stadium is reserved. */
   .cg__pill { font-size: var(--font-size-12); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control);
     background: var(--color-card-surface2); border: var(--space-px) solid var(--color-card-hairline); }
+  /* Seven columns do not fit on a phone, so the table scrolls in here and the page stays put. */
+  .cg__scroll { overflow-x: auto; margin: 0 0 var(--space-6); }
+  .cg__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
   .cg__t { display: table; width: 100%; font-size: var(--font-size-12); }
   .cg__t th, .cg__t td { text-align: left; vertical-align: top; padding: var(--space-1) var(--space-2); }
   .cg__where { font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); white-space: nowrap; }

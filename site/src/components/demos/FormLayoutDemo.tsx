@@ -96,28 +96,30 @@ const STYLES = `
 
 /* The field STACK. Two-column mode = a grid; a field can span both columns. */
 .nk-fstack { display: grid; grid-template-columns: 1fr; gap: var(--space-4) var(--space-5); align-items: start; }
-.nk-fstack--two { grid-template-columns: 1fr 1fr; }
 .nk-fitem--span { grid-column: 1 / -1; }
 /* the two-column alignment RULE: labels align, inputs align, the help-text row is
    RESERVED space (blank when absent): a pair is a 3-row subgrid band, never stacked flow.
    Single-column (and the mobile collapse) unwraps via display:contents, so the pair flows
    into the stack exactly as before. */
 .nk-frow { display: contents; }
-.nk-fstack--two .nk-frow {
-  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
-  grid-template-rows: auto auto auto; row-gap: var(--space-1); align-items: start;
+@media (min-width: 561px) {
+  .nk-fstack--two { grid-template-columns: 1fr 1fr; }
+  .nk-fstack--two .nk-frow {
+    display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+    grid-template-rows: auto auto auto; row-gap: var(--space-1); align-items: start;
+  }
+  /* The fields DISSOLVE (display: contents) and their parts are placed DIRECTLY into the
+     frow's three rows, label / well / help each an explicit grid-area (no subgrid-in-subgrid,
+     no auto-placement). a11y intact: the DOM (label htmlFor, order) is unchanged. */
+  .nk-fstack--two .nk-frow > .nk-field,
+  .nk-fstack--two .nk-frow > .nk-sel { display: contents; }
+  .nk-fstack--two .nk-frow > :first-child .nk-field__label, .nk-fstack--two .nk-frow > :first-child .nk-sel__label { grid-area: 1 / 1; }
+  .nk-fstack--two .nk-frow > :first-child .nk-well { grid-area: 2 / 1; }
+  .nk-fstack--two .nk-frow > :first-child .nk-field__help, .nk-fstack--two .nk-frow > :first-child .nk-sel__help { grid-area: 3 / 1; }
+  .nk-fstack--two .nk-frow > :nth-child(2) .nk-field__label, .nk-fstack--two .nk-frow > :nth-child(2) .nk-sel__label { grid-area: 1 / 2; }
+  .nk-fstack--two .nk-frow > :nth-child(2) .nk-well { grid-area: 2 / 2; }
+  .nk-fstack--two .nk-frow > :nth-child(2) .nk-field__help, .nk-fstack--two .nk-frow > :nth-child(2) .nk-sel__help { grid-area: 3 / 2; }
 }
-/* The fields DISSOLVE (display: contents) and their parts are placed DIRECTLY into the
-   frow's three rows, label / well / help each an explicit grid-area (no subgrid-in-subgrid,
-   no auto-placement). a11y intact: the DOM (label htmlFor, order) is unchanged. */
-.nk-fstack--two .nk-frow > .nk-field,
-.nk-fstack--two .nk-frow > .nk-sel { display: contents; }
-.nk-fstack--two .nk-frow > :first-child .nk-field__label, .nk-fstack--two .nk-frow > :first-child .nk-sel__label { grid-area: 1 / 1; }
-.nk-fstack--two .nk-frow > :first-child .nk-well { grid-area: 2 / 1; }
-.nk-fstack--two .nk-frow > :first-child .nk-field__help, .nk-fstack--two .nk-frow > :first-child .nk-sel__help { grid-area: 3 / 1; }
-.nk-fstack--two .nk-frow > :nth-child(2) .nk-field__label, .nk-fstack--two .nk-frow > :nth-child(2) .nk-sel__label { grid-area: 1 / 2; }
-.nk-fstack--two .nk-frow > :nth-child(2) .nk-well { grid-area: 2 / 2; }
-.nk-fstack--two .nk-frow > :nth-child(2) .nk-field__help, .nk-fstack--two .nk-frow > :nth-child(2) .nk-sel__help { grid-area: 3 / 2; }
 
 /* The stacked label+field ROW and its recessed .nk-well select chrome were deleted
    when the two <select>s became the real Select primitive (NockerlWell trigger + lifted
@@ -145,10 +147,7 @@ const STYLES = `
 .nk-form-demo__saved { font-size: var(--font-size-12); color: var(--color-status-success);
   display: inline-flex; align-items: center; gap: var(--space-1); }
 
-/* Narrow stages collapse the two-column grid + de-stick the footer. */
 @media (max-width: 560px) {
-  .nk-fstack--two { grid-template-columns: 1fr; }
-  .nk-fstack--two .nk-frow { display: contents; }   /* : collapsed mode flows fields with the stack gap */
   .nk-srow { align-items: flex-start; }
 }
 `;
