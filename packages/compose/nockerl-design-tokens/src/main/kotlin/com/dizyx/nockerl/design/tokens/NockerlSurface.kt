@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -362,6 +364,10 @@ fun nockerlCardGradient(
  * [NockerlSurface] when you need full control over the brush or are building a
  * non-card element (pill, glyph, sheet) that still wants the shared depth + geometry.
  *
+ * Text and icons without a color of their own get the one that belongs to the fill:
+ * `onCard` on a card tier, `onCanvas` on the canvas, and so on. When the fill is not a
+ * surface of the palette, they keep the color from around it, as in Material's `Surface`.
+ *
  * @param modifier outer modifier (size, click, alignment).
  * @param shape silhouette for shadow, clip, and border.
  * @param color solid fill; ignored when [gradient] is non-null.
@@ -403,7 +409,34 @@ fun NockerlSurface(
     // shadow below + a faint catch-light on the top edge. Token-driven, applied
     // app-wide here rather than per-call-site.
     val lit = bordered.nockerlLitSurface(shape = shape)
-    Box(modifier = lit, content = content)
+    val textColor = textColorOn(color, gradient) ?: LocalContentColor.current
+    Box(modifier = lit) {
+        CompositionLocalProvider(LocalContentColor provides textColor) { content() }
+    }
+}
+
+/** The text color that belongs to a fill, or `null` when the palette has none for it. */
+@Composable
+private fun textColorOn(
+    color: Color,
+    gradient: Brush?,
+): Color? {
+    val colors = LocalNockerlColors.current
+    return when {
+        gradient == null ->
+            when (color) {
+                colors.canvas, colors.canvasAlt, colors.chatBg -> colors.onCanvas
+                colors.cardSurface1, colors.cardSurface2, colors.cardSurface3 -> colors.onCard
+                colors.cardAlt, colors.cardAlt2 -> colors.onCardAlt
+                colors.chromeSurface -> colors.onChrome
+                colors.userCard, colors.userCard2 -> colors.onUserCard
+                colors.accentPrimary -> colors.onAccent
+                else -> null
+            }
+        // Both of our own gradients run between two card tiers.
+        gradient == nockerlSurfaceGradient() || gradient == nockerlCardGradient() -> colors.onCard
+        else -> null
+    }
 }
 
 /**
@@ -413,6 +446,9 @@ fun NockerlSurface(
  * tinted shadow below + a faint top-edge highlight), and the card hairline. Used
  * for chat bubbles, tool/agent panels, sheet rows, list cards (anywhere the
  * mockup shows a lifted plane).
+ *
+ * Text and icons without a color of their own use `onCard`. With a fill of your own
+ * that is not in the palette, they keep the color from around the card.
  *
  * Pass a [ChamferedCornerShape] for the deliberate angled-corner accents, or a
  * [gradient] for the agent/team-card sheen.

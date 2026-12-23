@@ -41,7 +41,8 @@ import com.dizyx.nockerl.design.tokens.NockerlEyebrow
  *   Default [NockerlElevation.Level2] preserves the ratified lifted-card lift.
  * @param headerAccessory optional trailing header slot (e.g. [NockerlInfoTip]).
  * @param footer optional card footer under a hairline (hint text / actions).
- * @param content the section's fields, stacked at the 12dp rhythm.
+ * @param content the section's fields, stacked at the 12dp rhythm. Text without a color
+ *   of its own uses `onCard`, here and in the [footer].
  */
 @Composable
 fun NockerlFormSection(
