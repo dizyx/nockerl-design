@@ -86,17 +86,14 @@ The freeze applies to *decorative* motion. Meaning is never carried by animation
 spinner still announces via `role="status"`, and state changes stay legible with motion off.
 
 <DocCallout tone="note" title="The published motion token set">
-The set above is **ratified and emitted** from `tokens/core/motion.json` to all three targets:
+The set above comes from `tokens/core/motion.json` and ships on all three platforms:
 
 - **Web** (`@dizyx/nockerl-tokens`): `--motion-duration-instant / fast / base / slow / sheet /
   pulse` (0 / 120 / 200 / 320 / 400 / 800 ms) and `--motion-easing-standard / emphasized / exit`.
 - **Compose**: `NockerlMotionDuration` + the easing curves in `NockerlTokens.kt`.
 - **SwiftUI**: `NockerlMotion` in `NockerlTokens.swift`.
 
-The web primitives consume the **standard curve as the token**: `var(--motion-easing-standard)`
-replaced the former `cubic-bezier(.2, 0, 0, 1)` literal everywhere it appeared. Two spots
-deliberately remain literal: a handful of genuinely custom curves (a spring overshoot, an
-ease-out) with no token equivalent, and the primitives' micro-durations (`.12s` / `.16s`), which
-sit below the ratified ladder. Conforming those timings is a motion decision tracked with this
-slice, not a mechanical swap. Treat the token names as the contract.
+The web components use the standard curve through its token, `var(--motion-easing-standard)`. Two
+things are still written out in them: a few curves that have no token, such as a spring that
+overshoots, and many of the durations. In your own code, use the token names.
 </DocCallout>

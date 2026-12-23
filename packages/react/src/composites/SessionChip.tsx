@@ -64,7 +64,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
   padding: var(--space-2) var(--space-3); min-height: var(--space-10);
   border-radius: var(--radius-pill); font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); white-space: nowrap;
-  transition: transform .14s cubic-bezier(.2,0,0,1), filter .14s, box-shadow .14s;
+  transition: transform .14s var(--motion-easing-standard), filter .14s, box-shadow .14s;
 }
 /* the label row inside the body: dot (optional) + engine glyph + session name */
 .nk-cchip__label { display: inline-flex; align-items: center; gap: var(--space-2); }

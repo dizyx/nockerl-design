@@ -50,17 +50,15 @@ Validated against Voice's shipped views. Note how the "ramp holes" people
 report at 17pt and 22pt mostly dissolve once the *real macOS sizes* are used. The
 holes were iOS sizes that never belonged on this platform.
 
-<DocCallout tone="warning" title="11pt / 13pt intermediates: not yet settled">
-Whether the ramp gains intermediate steps for the two *true* macOS residuals (11pt
-badge-scale, 13pt mono field-scale) is **still open**. Ramp granularity is a canon change,
-so no step is added until the question is decided. **Interim, per the
-table's own logic:** snap **11 → `size-10`** and **13 → `size-14`** (or the mono ramp
-for mono fields). Do not mint local intermediates while the question is open.
+<DocCallout tone="warning" title="There is no step for 11pt and 13pt">
+Two real macOS sizes are not on the ramp: 11pt on small badges, and 13pt in monospaced
+fields. Use the nearest step, as in the table: **11 → `size-10`** and **13 → `size-14`**
+(or the mono ramp for mono fields). Please don't add sizes of your own in between.
 </DocCallout>
 
-Also ratified for macOS migrators: mouse-driven **sidebar rows disable the focus
-ring** (`focusable(false)` + `focusEffectDisabled`, gated 14+), platform-idiomatic,
-already packaged in [`NockerlNavRow`](/components/sidebar/); don't re-add rings there.
+One more thing on macOS: **sidebar rows have no focus ring**, because people use them with
+the mouse (`focusable(false)`, and `focusEffectDisabled` from macOS 14).
+[`NockerlNavRow`](/components/sidebar/) already does this, so don't add a ring there.
 
 ## Android
 
@@ -83,7 +81,7 @@ per state:
 
 Android's touch floor is **48dp** even inside compact surfaces: a 32px dense row keeps
 its visual footprint and exposes the 48dp hit area via **expanded touch bounds**, the
-mechanism the [density tiers](/foundations/density/) ratify. Don't shrink the target to
+mechanism the [density tiers](/foundations/density/) use. Don't shrink the target to
 match the visual; extend the bounds invisibly.
 
 ## Cross-platform
