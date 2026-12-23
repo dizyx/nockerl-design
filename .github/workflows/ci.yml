@@ -103,6 +103,8 @@ jobs:
       - name: Build site
         working-directory: site
         run: bun run build
+      - name: Links (every link inside the site leads somewhere)
+        run: bun run check:links
 
   # Every Kotlin example in the docs, compiled against the library. It is not in compose.yml,
   # because that only runs when something under packages/compose changes, and an example mostly

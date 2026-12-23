@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check:size": "bun run scripts/check-file-size.ts",
+    "check:links": "bun run scripts/check-links.ts",
     "pack:tokens": "bun run scripts/pack-tokens.ts",
     "lint:tokens": "bun run scripts/lint-tokens.ts",
     "check:deps": "bun run scripts/check-deps.ts",

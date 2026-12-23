@@ -161,7 +161,7 @@ export default function TypeSpecimen() {
         <div className="nk-ts__prose">
           <p>
             Body copy in Outfit 300 at the body-large size, with <strong>bold (500)</strong>, <em>italic</em>,
-            and <a href="#specimen">cyan links</a>. Inline code reads in <code>Space Mono</code>.
+            and <a href="/foundations/color/">cyan links</a>. Inline code reads in <code>Space Mono</code>.
           </p>
           <h3>A subsection with an inverted <strong>emphasis</strong></h3>
           <p>The H3 above sits at 500; its emphasized word drops to thin 100, so it becomes the one that reads.</p>
