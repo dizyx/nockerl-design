@@ -69,7 +69,7 @@ NockerlAgentTranscriptPanel(
             NockerlSpawnChildCard(name: "docs-reader", status: .success)
         },
         NockerlTranscriptItem(id: "m3", epochMillis: failedAt) {
-            NockerlFailedTurn(detail: "The gateway returned a 502.", onRetry: { retry() })
+            NockerlFailedTurn(detail: "The gateway returned a 502.", onRetry: { tryAgain() })
         },
     ]
 )
