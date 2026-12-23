@@ -61,8 +61,8 @@ the web `color-mix`).
 
 ### The lifted-card recipe
 
-This is the exact recipe the [`Surface`](/components/) / `Card` primitive encodes (every
-value is a token, so a depth change is one edit). The y offset is the rung token, the blur
+This is the exact recipe that `Surface` and [`Card`](/components/card/) use (every value is a
+token, so a depth change is one edit). The y offset is the rung token, the blur
 is the constant `--elevation-blur`, and the spread stays `0`: a crisp shadow sitting
 directly under the card, never a Gaussian cloud around it.
 
@@ -112,8 +112,8 @@ Resolving the tokens, the four rungs are (alpha from the `shadowTintAlpha` ladde
 ## The recessed-well recipe
 
 Fields are the **inverse** of a card: instead of lifting off the ground they sink into it.
-The [`Well`](/components/) primitive (the shared home for `TextField` / `TextArea`) fills
-with the darker `--color-canvas-alt`, then presses in with an **inner** shadow plus the same
+The `Well` primitive, which [`TextField`](/components/text-field/) and `TextArea` are built on,
+fills with the darker `--color-canvas-alt`, then presses in with an **inner** shadow plus the same
 1px top catch-light. Nothing here lifts and nothing glows:
 
 ```css

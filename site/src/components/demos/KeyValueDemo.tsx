@@ -283,7 +283,7 @@ export default function KeyValueDemo() {
               </KeyValueRow>
               <KeyValueRow label="Created">Jun 27, 2026 · 09:14</KeyValueRow>
               <KeyValueRow label="Repo">
-                <NockerlLink href="#repo" variant="muted">dizyx/nockerl-design</NockerlLink>
+                <NockerlLink href="https://github.com/dizyx/nockerl-design" variant="muted">dizyx/nockerl-design</NockerlLink>
               </KeyValueRow>
               <KeyValueRow label="Workspace" copyText="dizyx">
                 dizyx

@@ -80,6 +80,7 @@ Everything below runs on every push, and all of it must pass:
 - `check:docs`, a docs page only shows what the packages really have
 - `check:examples`, every Kotlin and Swift example in the docs compiles
 - one version line, so all package manifests agree
+- `check:links`, every link inside the docs site leads somewhere
 
 Swift and Compose build and test in their own workflows.
 

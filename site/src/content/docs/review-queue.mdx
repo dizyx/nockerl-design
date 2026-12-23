@@ -38,7 +38,7 @@ Every page has a **status**, from `draft` over `review` to `approved`, and names
   <tbody>
     {sorted.map((p) => (
       <tr>
-        <td><a href={`/${p.id}/`}>{p.title}</a> <code>{p.id}</code></td>
+        <td><a href={p.id === 'index' ? '/' : `/${p.id}/`}>{p.title}</a> <code>{p.id}</code></td>
         <td><StatusBadge status={p.status} /></td>
         <td>{p.platforms.length ? p.platforms.join(', ') : <span aria-hidden="true">-</span>}</td>
       </tr>
