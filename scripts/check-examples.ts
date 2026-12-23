@@ -162,15 +162,18 @@ export function problemsIn(output: string, files: Map<string, Line[]>, lang: Lan
     // An error in a line we added belongs to the nearest line above it that somebody wrote.
     const from = [...lines.slice(0, at + 1)].reverse().find((l) => l.file) ?? lines.find((l) => l.file);
     if (!from) continue;
-    const name = LANGS[lang].unknown.exec(m[3]!)?.[1];
-    const page = nameOf(from.file!);
-    const hint = name && from.file!.startsWith(DOCS)
-      ? `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${page}".`
-      : /is only available in macOS/.test(m[3]!)
-        ? 'The package runs on older systems. Say what the example needs in a comment: "needs macOS 13 or iOS 16".'
-        : undefined;
-    const problem: Problem = { file: from.file!, line: from.line!, message: m[3]!, code: from.text.trim(), ...(hint ? { hint } : {}) };
-    found.set(`${problem.file}:${problem.line}:${problem.message}`, problem);
+    const message = m[3]!;
+    const problem: Problem = { file: from.file!, line: from.line!, message, code: from.text.trim() };
+    const name = LANGS[lang].unknown.exec(message)?.[1];
+    if (name && problem.file.startsWith(DOCS)) {
+      problem.hint = `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${nameOf(problem.file)}".`;
+    }
+    let key = `${problem.file}:${problem.line}:${message}`;
+    if (/is only available in macOS/.test(message)) {
+      problem.hint = 'The package runs on older systems. Say what the example needs in a comment: "needs macOS 13 or iOS 16".';
+      key = `${problem.file}: system`; // one missing comment causes a long row of these
+    }
+    if (!found.has(key)) found.set(key, problem);
   }
   return [...found.values()];
 }
@@ -223,7 +226,9 @@ function compile(lang: Lang, dir: string, files: string[]): { ok: boolean; outpu
   if (!existsSync(join(modules, 'NockerlDesign.swiftmodule'))) return { ok: false, output: 'Run `swift build` first.' };
   const sdk = run(['xcrun', '--show-sdk-path']).output.trim();
   const target = `${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macosx12.0`;
-  const options = ['-typecheck', '-suppress-warnings', '-module-name', 'DocsExamples', '-sdk', sdk, '-target', target, '-I', modules];
+  // -wmo checks all files as one. Without it the compiler stops at the first group with an error,
+  // and a broken example can hide behind another.
+  const options = ['-typecheck', '-wmo', '-suppress-warnings', '-module-name', 'DocsExamples', '-sdk', sdk, '-target', target, '-I', modules];
   return run(['swiftc', ...options, ...files.map((f) => join(dir, f))]);
 }
 

@@ -72,7 +72,8 @@ test('Swift errors too, and one about the system says what to write', () => {
   const [example] = examplesIn(swift('import NockerlDesign\n\nNockerlFlowLayout { }'), PAGE, 'swift');
   const lines = swiftFile(example!, []);
   const at = text(lines).indexOf('NockerlFlowLayout { }') + 1;
-  const found = problemsIn(`/tmp/x/banner-1.swift:${at}:1: error: 'NockerlFlowLayout' is only available in macOS 13.0 or newer`, new Map([['banner-1.swift', lines]]), 'swift');
+  const said = (name: string): string => `/tmp/x/banner-1.swift:${at}:1: error: '${name}' is only available in macOS 13.0 or newer`;
+  const found = problemsIn(`${said('NockerlFlowLayout')}\n${said('spacing')}`, new Map([['banner-1.swift', lines]]), 'swift');
   expect(found.map((p) => [p.line, p.hint])).toEqual([[4, 'The package runs on older systems. Say what the example needs in a comment: "needs macOS 13 or iOS 16".']]);
 });
 
