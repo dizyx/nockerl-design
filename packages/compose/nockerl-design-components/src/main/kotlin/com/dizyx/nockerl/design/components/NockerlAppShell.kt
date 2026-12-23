@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
  * The **app shell**: the top-level scaffold as a PURE COMPOSITION of the
@@ -47,7 +50,8 @@ import androidx.compose.ui.unit.dp
  * @param navSurface the nav rail's opacity option: TRANSLUCENT
  *   (default: the facet whispers through, the Voice look) or SOLID (opaque
  *   chrome, matches the top bar). Mirrors the web's `navSurface` prop.
- * @param content the content region, laid over the faceted ground.
+ * @param content the content region, laid over the faceted ground. Text and icons
+ *   without a color of their own use `onCanvas`.
  */
 @Composable
 fun NockerlAppShell(
@@ -91,7 +95,9 @@ fun NockerlAppShell(
 
                 // 4) The content region, on the facet ground beside the nav.
                 Box(modifier = Modifier.weight(1f).padding(16.dp)) {
-                    content()
+                    CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCanvas) {
+                        content()
+                    }
                 }
             }
         }
