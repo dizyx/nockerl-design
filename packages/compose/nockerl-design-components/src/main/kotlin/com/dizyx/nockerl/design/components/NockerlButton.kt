@@ -76,10 +76,13 @@ enum class NockerlButtonVariant {
     DESTRUCTIVE,
 }
 
-/** Resolve a [NockerlButtonVariant] to its concrete fill/content/border colors. */
+/**
+ * Resolve a [NockerlButtonVariant] to its concrete fill/content/border colors. A solid
+ * fill has no [content] of its own: the ink is picked for the fill.
+ */
 private data class VariantColors(
     val fill: Color,
-    val content: Color,
+    val content: Color?,
     val border: Color?,
 )
 
@@ -89,7 +92,7 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
         NockerlButtonVariant.PRIMARY ->
             VariantColors(
                 fill = colors.accentPrimary,
-                content = pickOnAccent(colors.accentPrimary),
+                content = null,
                 border = null,
             )
 
@@ -183,8 +186,9 @@ fun NockerlButton(
 ) {
     val colors = LocalNockerlColors.current
     val v = variant.resolve(colors)
-    val content = if (enabled) v.content else v.content.copy(alpha = DISABLED_ALPHA)
     val fill = if (enabled) v.fill else v.fill.copy(alpha = v.fill.alpha * DISABLED_ALPHA)
+    val ink = v.content ?: pickOnAccent(fill, colors)
+    val content = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     val border =
         v.border?.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }
 

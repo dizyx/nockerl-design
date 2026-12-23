@@ -259,7 +259,7 @@ private fun StepDisc(
                             if (state == NockerlStepVisualState.DONE) Icons.Filled.Check else Icons.Filled.Close,
                         contentDescription = null, // named by stateDescription + label
                         modifier = Modifier.size(16.dp),
-                        tint = pickOnAccent(fill),
+                        tint = pickOnAccent(fill, colors),
                     )
                 }
             }
@@ -273,7 +273,7 @@ private fun StepDisc(
                             .nockerlLitSurface(shape = CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    StepNumber(index, pickOnAccent(colors.accentPrimary))
+                    StepNumber(index, pickOnAccent(colors.accentPrimary, colors))
                 }
             }
             NockerlStepVisualState.UPCOMING -> {

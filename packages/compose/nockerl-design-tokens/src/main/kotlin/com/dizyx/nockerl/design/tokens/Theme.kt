@@ -48,7 +48,7 @@ private fun colorSchemeFrom(c: NockerlColors): ColorScheme {
     val base = if (isLightCanvas) lightColorScheme() else darkColorScheme()
     return base.copy(
         primary = c.accentPrimary,
-        onPrimary = pickOn(c.accentPrimary),
+        onPrimary = c.onAccent,
         primaryContainer = c.accentPrimarySoft,
         onPrimaryContainer = c.accentPrimary,
         // Secondary is mapped to the brand CYAN accent, not the teal tertiary.
@@ -60,7 +60,7 @@ private fun colorSchemeFrom(c: NockerlColors): ColorScheme {
         // (New code should prefer the token-driven Nockerl button, which never
         // touches this slot.)
         secondary = c.accentPrimary,
-        onSecondary = pickOn(c.accentPrimary),
+        onSecondary = c.onAccent,
         secondaryContainer = c.accentPrimarySoft,
         onSecondaryContainer = c.accentPrimary,
         tertiary = c.accentQuaternary,
@@ -98,9 +98,8 @@ private fun colorSchemeFrom(c: NockerlColors): ColorScheme {
 }
 
 /**
- * Choose a readable on-color (near-white or near-black) for an arbitrary accent
- * fill, based on its luminance. Keeps text/icon contrast safe on accent buttons
- * regardless of the active palette's hue.
+ * Choose near-white or near-black for a fill that has no on-color of its own in the
+ * palette, based on its luminance. Our cyan has one, `onAccent`.
  */
 private fun pickOn(background: Color): Color =
     if (background.luminance() >

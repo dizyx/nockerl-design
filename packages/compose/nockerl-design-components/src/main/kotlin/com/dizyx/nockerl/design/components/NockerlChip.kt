@@ -25,7 +25,7 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * radius for buttons) is the point Design Review #1 locked in.
  *
  * Two states:
- * - **selected**: a solid accentPrimary fill with a contrast-picked label (the
+ * - **selected**: a solid accentPrimary fill with an `onAccent` label (the
  *   active session keycap).
  * - **unselected**: a soft accentPrimarySoft fill with a cyan label, so the row
  *   reads as a cohesive chip strip while the selected one dominates.
@@ -56,8 +56,8 @@ fun NockerlChip(
 ) {
     val colors = LocalNockerlColors.current
     val fill = if (selected) colors.accentPrimary else colors.accentPrimarySoft
-    val content = if (selected) pickOnAccent(colors.accentPrimary) else colors.accentPrimary
     val resolvedFill = if (enabled) fill else fill.copy(alpha = fill.alpha * DISABLED_ALPHA)
+    val content = if (selected) pickOnAccent(resolvedFill, colors) else colors.accentPrimary
     val resolvedContent = if (enabled) content else content.copy(alpha = DISABLED_ALPHA)
 
     NockerlControlContainer(
