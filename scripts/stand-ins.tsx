@@ -1,0 +1,256 @@
+// Stand-ins for the names that the web examples in the docs make up, one section for each page.
+// `bun run check:examples tsx` checks every example with them, and says when one is missing or no
+// longer needed. React's hooks and `ReactNode` are there already. Another package that an example
+// imports from only needs a line like `declare module 'lucide-react';`.
+
+// == approval-content
+declare const open: boolean;
+declare const stage: HTMLElement | null;
+declare const choices: { value: string; label: string }[];
+declare const choice: string;
+declare function setChoice(next: string): void;
+declare function approve(): void;
+declare function deny(): void;
+declare function submit(): void;
+declare function cancel(): void;
+declare function CommandWell(props: { cmd: string }): ReactNode;
+declare function RiskBanner(): ReactNode;
+
+// == avatar
+declare const user: { photoUrl: string };
+declare const members: { name: string; src?: string }[];
+declare function openSettings(): void;
+
+// == badge
+declare function BellIcon(): ReactNode;
+
+// == banner
+declare function ack(): void;
+declare function retry(): void;
+declare function openLogs(): void;
+
+// == bottom-sheet
+interface SheetProps { open: boolean; stage: HTMLElement | null; onDismiss: () => void }
+declare function share(): void;
+declare function rename(): void;
+declare function remove(): void;
+declare function ShareIcon(): ReactNode;
+declare function RenameIcon(): ReactNode;
+declare function TrashIcon(): ReactNode;
+
+// == button
+declare function createSession(): void;
+declare function openFiles(): void;
+declare function archiveAll(): void;
+declare function dismiss(): void;
+declare function confirmDelete(): void;
+
+// == chart
+declare const cloud: number[];
+declare const local: number[];
+declare const tokenTrend: number[];
+
+// == chat-input
+interface ComposerProps { onSend: (text: string) => void; onMic: () => void; onAttach: () => void }
+declare const pending: { src: string; alt: string }[];
+declare function setPending(update: (images: typeof pending) => typeof pending): void;
+
+// == chip
+declare function removeTag(tag: string): void;
+
+// == cluster-grid
+declare const gpuTrend: number[];
+
+// == dev-status-bar
+declare const branchIcon: ReactNode;
+declare function openBranches(): void;
+declare function openPalette(): void;
+
+// == dev-tab-bar
+declare const files: { path: string; name: string; unsaved: boolean }[];
+declare const activePath: string;
+declare function setActivePath(path: string): void;
+declare function closeFile(path: string): void;
+
+// == dialog
+interface Props { open: boolean; name: string; stage: HTMLElement | null; onCancel: () => void; onDelete: () => void }
+
+// == divider
+declare function Card(props: { children: ReactNode }): ReactNode;
+declare function Row(props: { label: string; value: string }): ReactNode;
+declare function Inline(props: { children: ReactNode }): ReactNode;
+
+// == drawer
+declare const active: { id: string };
+declare function SessionInspector(props: { session: typeof active }): ReactNode;
+declare function open(): void;
+declare function goChat(): void;
+declare function goTasks(): void;
+declare function goFiles(): void;
+declare function ChatIcon(): ReactNode;
+declare function TasksIcon(): ReactNode;
+declare function FilesIcon(): ReactNode;
+
+// == empty-state
+declare module 'lucide-react';
+declare function EmptyState(props: { icon: ReactNode; tone?: 'neutral' | 'brand' | 'error'; title: string; description: string; actions: ReactNode }): ReactNode;
+declare const query: string;
+declare function createSession(): void;
+declare function clearFilter(): void;
+declare function reload(): void;
+
+// == file-explorer
+declare const forest: import('@dizyx/nockerl-react').NockerlTreeNode[];
+declare const expanded: Set<string>;
+declare function setExpanded(next: Set<string>): void;
+declare const activePath: string;
+declare function openFile(path: string): void;
+declare const collapseIcon: ReactNode;
+declare function collapseAll(): void;
+declare function load(): void;
+
+// == floating-pills
+declare const sessions: { slug: string; name: string; engine: 'nockerl' | 'cloud'; dot: import('@dizyx/nockerl-react').NockerlSessionChipDot; ratio: number | null }[];
+declare const active: string;
+declare function createSession(): void;
+declare function selectSession(slug: string): void;
+declare const chipGlyph: ReactNode;
+declare const cloudGlyph: ReactNode;
+declare const checkGlyph: ReactNode;
+
+// == form-layout
+declare function Form(props: { onSubmit: (e: import('react').FormEvent) => void; maxWidth: 'sm' | 'md' | 'lg' | number; 'aria-label': string; children: ReactNode }): ReactNode;
+declare function FormSection(props: { title: string; description: string; optional?: boolean; children: ReactNode }): ReactNode;
+declare function FormRow(props: { columns: 1 | 2; children: ReactNode }): ReactNode;
+declare function SettingRow(props: { label: string; description: string; children: ReactNode }): ReactNode;
+declare function FormActions(props: { sticky: boolean; children: ReactNode }): ReactNode;
+declare const name: string;
+declare const handle: string;
+declare const email: string;
+declare const role: string;
+declare const roles: { value: string; label: string }[];
+declare const digest: boolean;
+declare const mentions: boolean;
+declare const saving: boolean;
+declare function setName(next: string): void;
+declare function setHandle(next: string): void;
+declare function setEmail(next: string): void;
+declare function setRole(next: string): void;
+declare function setDigest(on: boolean): void;
+declare function setMentions(on: boolean): void;
+declare function save(): void;
+declare function cancel(): void;
+
+// == icon-button
+declare module 'lucide-react';
+declare function openMenu(): void;
+declare function createSession(): void;
+declare function send(): void;
+declare function stop(): void;
+
+// == installation
+declare module '@dizyx/nockerl-tokens/tokens.css';
+
+// == job-row
+declare function openNotification(): void;
+
+// == link
+declare function DownloadIcon(): ReactNode;
+
+// == list
+interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info'; timeAgo: string }
+interface SessionListProps { groups: { key: string; label: string; items: Session[] }[]; activeId: string; density: 'comfortable' | 'dense'; onSelect: (id: string) => void }
+declare function List(props: { variant: 'card' | 'plain'; density: 'comfortable' | 'dense'; selection: 'none' | 'single' | 'multi'; 'aria-label': string; children: ReactNode }): ReactNode;
+declare function ListSection(props: { label: string; count: number; sticky: boolean; children: ReactNode }): ReactNode;
+
+// == list-item
+interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info'; timeAgo: string }
+interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
+
+// == menu
+declare function run(id: string): void;
+declare function MoreIcon(): ReactNode;
+
+// == radio-group
+declare const MODELS: { value: string; label: string; description: string }[];
+declare const model: string;
+declare function setModel(next: string): void;
+
+// == segmented-control
+declare function TaskList(): ReactNode;
+declare function TaskGrid(): ReactNode;
+declare function TaskBoard(): ReactNode;
+declare const theme: string;
+declare function setTheme(next: string): void;
+
+// == slider
+declare const topP: number;
+declare const q: number;
+declare function setTopP(next: number): void;
+declare function setQ(next: number): void;
+
+// == table
+interface Session { id: string; name: string; status: 'active' | 'idle'; tokens: number; cost: number; updatedLabel: string }
+type Sort = import('@dizyx/nockerl-react').NockerlTableSort;
+interface SessionsTableProps { rows: Session[]; sort: Sort; selected: Set<string>; onSort: (next: Sort) => void; onSelect: (ids: Set<string>) => void }
+declare function NameCell(props: { status: Session['status']; label: string }): ReactNode;
+declare function StatusPill(props: { status: Session['status'] }): ReactNode;
+declare function SummaryRow(props: { rows: Session[] }): ReactNode;
+declare function EmptyState(): ReactNode;
+
+// == tabs
+declare const tab: string;
+declare const tabs: import('@dizyx/nockerl-react').TabItemDef[];
+declare function setTab(next: string): void;
+declare function renderPanel(value: string): ReactNode;
+declare function SectionBody(props: { section: string }): ReactNode;
+declare function OverviewIcon(): ReactNode;
+declare function ActivityIcon(): ReactNode;
+declare function FilesIcon(): ReactNode;
+declare function SettingsIcon(): ReactNode;
+
+// == text-field
+declare const emailError: string;
+
+// == toast
+declare function resend(): void;
+
+// == tool-call-card
+interface ToolCallCardProps {
+  name: string;
+  family: 'shell-fs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
+  status: 'running' | 'success' | 'error';
+  icon: ReactNode;
+  elapsedSeconds?: number;
+  params?: { label: string; value: string }[];
+  output?: { lines: typeof readSnippet; error?: boolean };
+  diff?: { path: string; lines: typeof editDiff };
+}
+declare function ToolCallCard(props: ToolCallCardProps): ReactNode;
+declare const readSnippet: { text: string }[][];
+declare const editDiff: { type: 'added' | 'removed' | 'unchanged'; text: string }[];
+
+// == toolbar
+interface Roving { tab: number; reg: (index: number, el: HTMLButtonElement | null) => void; onKey: (e: import('react').KeyboardEvent, index: number) => void }
+declare function Toolbar(props: { label: string; children: (roving: Roving) => ReactNode }): ReactNode;
+declare const open: boolean;
+declare function setOpen(next: boolean): void;
+declare function createSession(): void;
+declare function BoldIcon(): ReactNode;
+declare function ItalicIcon(): ReactNode;
+declare function PlusIcon(): ReactNode;
+declare function KebabIcon(): ReactNode;
+
+// == tooltip
+declare function copyLink(): void;
+declare function favorite(): void;
+
+// == top-bar
+declare function TopBar(props: { brand?: { mark: 'nockerl'; product?: string }; leading?: ReactNode; title: string; align?: 'lead' | 'center'; actions?: ReactNode }): ReactNode;
+declare function ClusterStatus(props: { online: number; total: number; onClick: () => void }): ReactNode;
+declare function InboxButton(props: { count: number; onClick: () => void }): ReactNode;
+declare const user: { name: string; photo: string };
+declare function openCluster(): void;
+declare function openInbox(): void;
+declare function openSettings(): void;
+declare function goBack(): void;

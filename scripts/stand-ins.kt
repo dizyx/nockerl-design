@@ -2,6 +2,10 @@
 // `bun run check:examples kotlin` compiles every example with them, and says when one is missing or
 // no longer needed. No imports are needed here: the script adds all of Compose.
 
+// == README
+fun setContent(content: @Composable () -> Unit) {}
+fun save() {}
+
 // == accordion
 fun deleteDrafts() {}
 

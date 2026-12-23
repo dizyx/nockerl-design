@@ -48,8 +48,7 @@ footer total sits under, and aligned to, its own column (the label left, the num
 // Key-value.) NockerlTable is CONTROLLED. The caller sorts `rows`
 // (and paginates with NockerlPagination); each column's
 // render(row) supplies the cell content.
-import { useState } from 'react';
-import { NockerlTable, type NockerlTableSort } from '@dizyx/nockerl-react';
+import { NockerlTable } from '@dizyx/nockerl-react';
 
 export function SessionsTable({ rows, sort, selected, onSort, onSelect }: SessionsTableProps) {
   return (

@@ -16,7 +16,7 @@ logos/**/export/
 .vscode/
 .idea/
 
-# SwiftPM build output
+# SwiftPM build output, and what check:examples generates
 .build/
 
 # Secrets (none expected here, but just in case)

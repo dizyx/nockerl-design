@@ -53,17 +53,21 @@ NockerlCard(elevation: .level2) {
 ```
 
 ```tsx
-import { Surface, Button } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlSurface } from '@dizyx/nockerl-react';
 import '@dizyx/nockerl-tokens/tokens.css';
 
-<Surface elevation={2}>
-  <Button variant="primary">Continue</Button>
-</Surface>
+<NockerlSurface level={2}>
+  <NockerlButton text="Continue" variant="primary" />
+</NockerlSurface>
 ```
 
 ```kotlin
+import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlEyebrow
+import com.dizyx.nockerl.design.tokens.NockerlSurface
+
 NockerlSurface(elevation = NockerlElevation.Level2) {
-    Text("Session started", style = NockerlType.eyebrow)
+    Text("Session started", style = NockerlEyebrow)
 }
 ```
 

@@ -24,13 +24,13 @@ Import the tokens **once** at your app root (they define the `--color-*` / `--fo
 
 ```tsx
 import '@dizyx/nockerl-tokens/tokens.css';
-import { Button, Surface } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlSurface } from '@dizyx/nockerl-react';
 
 export function Example() {
   return (
-    <Surface level={2}>
-      <Button text="Save" variant="primary" onClick={() => {}} />
-    </Surface>
+    <NockerlSurface level={2}>
+      <NockerlButton text="Save" variant="primary" onClick={() => {}} />
+    </NockerlSurface>
   );
 }
 ```
@@ -88,12 +88,10 @@ apply();
 dark.addEventListener('change', apply);
 ```
 
-## What's in v0
+## What's in it
 
-Tier-1 primitives, tier-2 behaviors (Tooltip / Popover / Menu / ListItem / NavItem /
-Calendar / ListboxOption / Overlay), and the tier-3 controls that live at the primitive
-layer (Pagination / Tabs / RadioGroup / Stepper). Higher composites (Dialog, Table, …)
-are consumed from the docs site today and land in a later minor.
+Everything from buttons and form fields to menus, dialogs, tables and toasts. The docs have
+a page for almost every component, with a live example and its props.
 
 ## Developing against a checkout (local path)
 

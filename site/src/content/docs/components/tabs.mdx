@@ -34,10 +34,10 @@ export function SessionPanel() {
       value={tab}
       onChange={setTab}
       tabs={[
-        { value: 'overview', label: 'Overview', icon: 'overview' },
-        { value: 'activity', label: 'Activity', icon: 'activity' },
-        { value: 'files', label: 'Files', icon: 'files', count: 12 },
-        { value: 'settings', label: 'Settings', icon: 'settings', disabled: true },
+        { value: 'overview', label: 'Overview', icon: <OverviewIcon /> },
+        { value: 'activity', label: 'Activity', icon: <ActivityIcon /> },
+        { value: 'files', label: 'Files', icon: <FilesIcon />, count: 12 },
+        { value: 'settings', label: 'Settings', icon: <SettingsIcon />, disabled: true },
       ]}
       renderPanel={(v) => <SectionBody section={v} />}
     />
