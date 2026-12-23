@@ -34,3 +34,6 @@ include(":nockerl-design-components")
 // It exists so the library proves its components visually (galleries
 // live with the libraries) and the docs site consumes the golden PNGs.
 include(":nockerl-design-gallery")
+// The Kotlin examples from the docs, compiled. NEVER published. `bun run check:examples kotlin`
+// writes its sources, so there is nothing in it to look at.
+include(":nockerl-design-examples")

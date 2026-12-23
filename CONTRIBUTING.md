@@ -58,6 +58,13 @@ only semantic tokens, and come with a docs page under `site/src/content/docs/com
 showing live examples and a props table. Props tables are extracted from the source, so
 run `bun run props:extract` rather than writing them by hand.
 
+**Writing an example in the docs.** Every Kotlin and Swift example that imports our package
+is compiled in CI. Write it for a reader: call `openSession()` without explaining it, and
+leave out the imports of Compose and SwiftUI. Then give each made-up name a stand-in, in
+`scripts/stand-ins.kt` or `scripts/stand-ins.swift`, under the name of the page. If one is
+missing, the check says which, and where it goes. An example that needs a newer system than
+the package says so in a comment, such as "needs macOS 13 or iOS 16".
+
 **Changing something visual.** Say so explicitly in the PR description. Visual changes
 are the ones that ripple out to every consuming app.
 
@@ -69,7 +76,8 @@ Everything below runs on every push, and all of it must pass:
 - `verify`, the token round-trip across all three platforms
 - `lint:tokens`, no hardcoded design values in components
 - `check:deps`, no dependency cycles or upward dependencies between tiers
-- `check:docs`, every import in a docs page is a real export
+- `check:docs`, a docs page only shows what the packages really have
+- `check:examples`, every Kotlin and Swift example in the docs compiles
 - one version line, so all package manifests agree
 
 Swift and Compose build and test in their own workflows.

@@ -1,0 +1,283 @@
+// Stand-ins for the names that the Kotlin examples in the docs make up, one section for each page.
+// `bun run check:examples kotlin` compiles every example with them, and says when one is missing or
+// no longer needed. No imports are needed here: the script adds all of Compose.
+
+// == accordion
+fun deleteDrafts() {}
+
+// == app-shell
+data class Destination(val label: String)
+val destinations = listOf(Destination("a"))
+var current by mutableStateOf(destinations[0])
+val reduceMotion = false
+@Composable fun SessionList() {}
+
+// == approval-content
+fun deny() {}
+fun approve() {}
+fun submit() {}
+fun cancel() {}
+val choice: String? = null
+@Composable fun CommandPreview(c: String) {}
+@Composable fun ReleaseChoices() {}
+
+// == avatar
+object R { object drawable { const val avatar_ada = 0 } }
+
+// == badge
+val unreadCount = 1
+val hasUnseen = true
+
+// == banner
+object viewModel {
+    fun retry() {}
+    fun dismissBanner() {}
+}
+
+// == bottom-sheet
+val onDismiss: () -> Unit = {}
+fun delete() {}
+fun share() {}
+
+// == breadcrumbs
+val fileName = "x"
+fun goBack() {}
+
+// == button
+object viewModel {
+    fun createSession() {}
+}
+fun openFiles() {}
+fun archiveAll() {}
+fun dismiss() {}
+fun confirmDelete() {}
+
+// == card
+fun openSession() {}
+
+// == chat-bubble
+data class Message(val text: String, val isMine: Boolean)
+val message = Message("", true)
+
+// == chat-input
+var draft by mutableStateOf("")
+var picksAttachment by mutableStateOf(false)
+object viewModel {
+    fun send(s: String) {}
+    fun startRecording() {}
+    fun removeAttachment(i: Int) {}
+}
+val pendingPainters = listOf<Painter>()
+
+// == checkbox
+var accepted by mutableStateOf(false)
+val parentState = ToggleableState.Indeterminate
+fun setAll(on: Boolean) {}
+object option { val selected = true }
+
+// == chip
+var active by mutableStateOf("")
+fun openTag() {}
+fun removeTag() {}
+fun toggleOnline() {}
+
+// == cluster-grid
+data class Node(val name: String, val gpuTrend: List<Float>)
+val nodes = listOf<Node>()
+
+// == code-block
+val source = "fun main() {}"
+fun copySource() {}
+
+// == combobox
+data class Provider(val name: String)
+val providers = listOf(Provider("a"))
+
+// == context-gauge
+val used = 82_000
+val total = 200_000
+
+// == date-picker
+var dueDate by mutableStateOf<Long?>(null)
+var from by mutableStateOf<Long?>(null)
+var to by mutableStateOf<Long?>(null)
+val today = 0L
+
+// == dialog
+var confirmDelete by mutableStateOf(true)
+data class Session(val name: String)
+val session = Session("x")
+fun delete(s: Session) {}
+
+// == drawer
+data class Destination(val label: String)
+val destinations = listOf(Destination("a"))
+var current by mutableStateOf(destinations[0])
+var menuOpen by mutableStateOf(false)
+var detailsOpen by mutableStateOf(false)
+val session = 1
+@Composable fun Chat(modifier: Modifier = Modifier) {}
+@Composable fun SessionDetails(s: Int) {}
+
+// == empty-state
+fun reload() {}
+
+// == fab
+fun createSession() {}
+fun createTask() {}
+var expanded by mutableStateOf(false)
+
+// == faceted-background
+val reduceMotion = true
+@Composable fun ChatFeed() {}
+
+// == field-validation
+var email by mutableStateOf("")
+val emailError: String? = null
+
+// == file-upload
+fun attach(uris: List<Uri>) {}
+
+// == form-layout
+var name by mutableStateOf("")
+var email by mutableStateOf("")
+var digest by mutableStateOf(false)
+val canSave = true
+fun cancel() {}
+fun save() {}
+
+// == icon-button
+fun openMenu() {}
+fun createSession() {}
+fun send() {}
+fun stop() {}
+fun copyMessage() {}
+
+// == installation
+fun setContent(content: @Composable () -> Unit) {}
+fun save() {}
+
+// == job-row
+fun openNotification() {}
+
+// == list-item
+data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
+val task = Task("", "", Icons.Filled.Edit, Color.Red, "")
+fun open(task: Task) {}
+fun openThemePicker() {}
+
+// == list
+data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
+data class Group(val title: String, val tasks: List<Task>)
+val groups = listOf<Group>()
+fun open(task: Task) {}
+
+// == long-press-pop
+data class Message(val text: String)
+val message = Message("")
+fun open(m: Message) {}
+fun copy(m: Message) {}
+fun delete(m: Message) {}
+
+// == menu
+val wrapLines = true
+fun onRename() {}
+fun onEdit() {}
+fun onFork() {}
+fun onToggleWrap() {}
+fun onDelete() {}
+
+// == multi-select
+val labels = listOf("bug")
+
+// == pagination
+val tasks = listOf<Task>()
+data class Task(val title: String)
+val total = 5
+fun loadMore() {}
+
+// == panel
+@Composable fun SessionSettings(modifier: Modifier = Modifier) {}
+
+// == progress-bar
+val done = 1
+val total = 2
+
+// == radio-group
+data class Engine(val label: String)
+val engines = listOf(Engine("a"))
+var selected by mutableStateOf<Engine?>(null)
+
+// == recording-hud
+val levels = listOf(0.1f)
+fun cancelRecording() {}
+
+// == search-field
+val isSearching = false
+fun runSearch() {}
+
+// == segmented-control
+enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
+
+// == select
+data class Provider(val name: String)
+val providers = listOf(Provider("a"))
+
+// == sidebar
+data class Destination(val label: String)
+val destinations = listOf(Destination("a"))
+var current by mutableStateOf(destinations[0])
+var drawerOpen by mutableStateOf(false)
+
+// == stepper
+var step by mutableStateOf(0)
+
+// == switch
+var pushEnabled by mutableStateOf(false)
+
+// == table
+data class Session(val id: String, val name: String, val tokens: String)
+val sessions = listOf<Session>()
+fun open(s: Session) {}
+
+// == tabs
+@Composable fun SectionBody(name: String) {}
+
+// == text-area
+var prompt by mutableStateOf("")
+val limit = 10
+
+// == text-field
+var email by mutableStateOf("")
+val emailError: String? = null
+val isLoading = false
+
+// == time-picker
+var hour by mutableStateOf(1)
+var minute by mutableStateOf(1)
+
+// == toast
+var showsToast by mutableStateOf(true)
+fun resend() {}
+
+// == toolbar
+var bold by mutableStateOf(false)
+fun openMenu() {}
+
+// == tooltip
+fun copyLink() {}
+
+// == top-bar
+fun search() {}
+
+// == transcript-panel
+val askedAt = 1L
+val startedAt = 2L
+val failedAt = 3L
+fun retry() {}
+
+// == wizard
+var name by mutableStateOf("")
+@Composable fun ModelPicker() {}
+@Composable fun Summary() {}
+fun createSession() {}
