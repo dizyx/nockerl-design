@@ -242,15 +242,16 @@ components.
   And read the tokens directly for your own chrome, never hardcode values:
 
   ```swift
-  RoundedRectangle(cornerRadius: NockerlRadius.card)          // 16
-      .fill(NockerlDarkColors.cardSurface1)
-      .shadow(radius: NockerlElevation.level2)                // 5
+  import NockerlDesign
+
+  @Environment(\.colorScheme) private var colorScheme
+
+  RoundedRectangle(cornerRadius: NockerlRadius.card)            // 16
+      .fill(NockerlPalette.resolve(colorScheme).cardSurface1)   // follows light and dark
   ```
 
-  v0.6.0 ships `NockerlButton` / `NockerlIconButton` / `NockerlChip` alongside the token
-  layer: `NockerlDarkColors` / `NockerlLightColors` (`Color`), `NockerlRadius` /
-  `NockerlElevation` / `NockerlSpace` / `NockerlFontSize` (`CGFloat`), and the `NockerlType`
-  (Outfit) ramp. Voice (macOS) is canonical visual truth alongside Android.
+  The colors are in `NockerlPalette`, sizes in `NockerlRadius`, `NockerlSpace`, `NockerlElevation` and
+  `NockerlFontSize`, and `.nockerlType(_:)` sets the font for a role in the type ramp.
 
   </Fragment>
 </DocTabs>

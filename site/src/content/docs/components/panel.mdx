@@ -33,8 +33,8 @@ it lands here as a Panel extension, never a fork.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function Inspector() {
   return (
@@ -50,12 +50,14 @@ export function Inspector() {
   );
 }
 
-// Collapsible: the header chevron toggles the body (aria-expanded).
+// Collapsible: the header chevron toggles the body
+// (aria-expanded).
 <Panel title="Context window" collapsible defaultOpen>
   <UsageMeter />
 </Panel>
 
-// Split pane: two panels + a draggable, keyboard-operable resize handle.
+// Split pane: two panels + a draggable, keyboard-operable resize
+// handle.
 <PanelGroup direction="horizontal">
   <Panel title="Explorer" minSize={25} defaultSize={46}><Tree /></Panel>
   <PanelResizeHandle />
@@ -67,31 +69,29 @@ export function Inspector() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). There is no single NockerlPanel yet;
-// a panel is COMPOSED from NockerlCard + NockerlPanelShape, exactly as the
-// shipped ToolCallCard / AgentTranscriptPanel do. (See drift.)
-import com.nockerl.app.core.theme.NockerlCard
-import com.nockerl.app.core.theme.NockerlElevation
-import com.nockerl.app.core.theme.NockerlPanelShape
+// There is no NockerlPanel on Kotlin. A panel is a card
+// with the tighter panel shape.
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+
+var expanded by remember { mutableStateOf(true) }
 
 NockerlCard(
-    shape = NockerlPanelShape,                 // 12dp, a step tighter than a card
-    color = LocalNockerlColors.current.cardSurface1,
-    elevation = NockerlElevation.Level1,
-    border = LocalNockerlColors.current.cardHairline,
     modifier = Modifier.fillMaxWidth(),
+    shape = NockerlPanelShape,
+    elevation = NockerlElevation.Level1,
 ) {
     Column {
-        // Header bar: icon tile + title/subtitle (start) · actions (end).
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(11.dp)) {
-            ToolIconTile(icon = Icons.Filled.Tune, accent = colors.accentPrimary)
-            Spacer(Modifier.width(8.dp))
-            Text("Session settings", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            // Collapse toggle. The header chevron drives AnimatedVisibility(expanded).
-            Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Session settings", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = if (expanded) "Collapse" else "Expand")
         }
-        AnimatedVisibility(visible = expanded) {      // flash-free collapse
-            Column(Modifier.padding(11.dp)) { /* body */ }
+        AnimatedVisibility(visible = expanded) {
+            SessionSettings(Modifier.padding(12.dp))
         }
     }
 }
@@ -101,22 +101,17 @@ NockerlCard(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical). The titled content panel is SettingsCard
-// (NockerlVoice/UI/SettingsComponents.swift): a header label row + body, on the
-// chrome surface with a hairline + the lit-from-above elevation.
-SettingsCard("Session settings", info: "nockerl-cli · primary") {
-    Text("A persistent, in-layout region: larger than a card, not an overlay.")
-        .foregroundStyle(NockerlTheme.onSurface)
-}
+// There is no NockerlPanel on Swift. A panel is our surface
+// with a header and a body.
+import NockerlDesign
 
-// Split pane: Voice builds it by hand (a fixed-width pane + content in an
-// HStack), deliberately NOT NavigationSplitView (its opaque sidebar fights the
-// facet background). See drift.
-HStack(spacing: 0) {
-    leftPane.frame(width: 216)
-    Rectangle().fill(NockerlTheme.hairline).frame(width: 1)   // the divider
-    detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+VStack(alignment: .leading, spacing: NockerlSpace.space3) {
+    Text("Session settings").nockerlType(.titleSmall)
+    SessionSettings()
 }
+.padding(NockerlSpace.space3)
+.frame(maxWidth: .infinity, alignment: .leading)
+.nockerlSurface(variant: .panel, level: .level1)
 ```
 
 </Fragment>
@@ -150,63 +145,39 @@ group accepts `minSize` / `maxSize` / `defaultSize` (percent), and
 </Fragment>
 <Fragment slot="kotlin">
 
-A panel is composed from [`NockerlCard`](/components/card/). These are its
-panel-relevant parameters; the header / body / footer / collapse are built in the
-content lambda (icon tile, title `Row`, `AnimatedVisibility`).
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier (size, alignment, <code>.clickable { }</code> for a collapse toggle).' },
-    { name: 'shape', type: 'Shape', default: 'NockerlPanelShape', description: 'Panel silhouette: the <strong>12dp</strong> <code>NockerlPanelShape</code> (a step tighter than the 18dp card).' },
-    { name: 'color', type: 'Color', default: 'cardSurface1', description: 'Surface fill. Nested section panels step up to <code>cardSurface2</code>.' },
-    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level1', description: 'Drop-shadow elevation. Panels sit low (<code>Level1</code>); the lift reads from the hairline + catch-light.' },
-    { name: 'border', type: 'Color?', default: 'cardHairline', description: 'Hairline border. Header / body / footer dividers are separate hairlines.' },
-    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'Panel content: the header <code>Row</code>, body, and (in <code>AnimatedVisibility</code>) the collapsible region.' },
-  ]}
-/>
+There is no `NockerlPanel`. The parameters are those of [`NockerlCard`](/components/card/), with
+`NockerlPanelShape` (12 dp corners, a step tighter than a card) and a low elevation.
 
 </Fragment>
 <Fragment slot="swift">
 
-The titled panel is `SettingsCard` (NockerlVoice/UI). The parameters below are its
-real signature; the split-pane region is hand-built from layout primitives + the
-theme tokens (no panel wrapper).
+There is no `NockerlPanel` on Swift. `.nockerlSurface(…)` gives any view the panel's fill, edge, shadow
+and 12 pt corners. For a titled group of settings, use a [form section](/components/form-layout/).
+
+`NockerlSurface` is the same thing as a view that wraps its content:
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlSurface"
+  nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'Header label (rendered UPPERCASE, tracked, muted) in the header row.' },
-    { name: 'info', type: 'String?', default: 'nil', description: 'Optional help text. Adds an <code>InfoTip</code> ⓘ beside the title.' },
-    { name: 'content', type: '@ViewBuilder -> Content', required: true, description: 'Panel body, laid out under the header.' },
-    { name: 'NockerlTheme.chromeSurface', type: 'Color', description: 'Panel fill (<code>#15171A</code> dark / <code>#FFFFFF</code> light).' },
-    { name: 'NockerlTheme.panelRadius', type: 'CGFloat', default: '12', description: 'Panel corner radius, matching <code>radius.panel</code> (SettingsCard currently uses <code>cardRadius</code> = 14; see drift).' },
-    { name: 'NockerlTheme.hairline', type: 'Color', description: 'Hairline border + the split-pane divider rectangle.' },
-    { name: '.nockerlElevation()', type: 'modifier', description: 'The lit-from-above neutral shadow (soft black; near-invisible on dark, structure on light).' },
+    { name: 'variant', type: 'NockerlSurfaceVariant', default: '.card', description: '<code>.panel</code> for 12 pt corners, <code>.card</code> for 16 pt.' },
+    { name: 'level', type: 'NockerlSurfaceLevel', default: '.level2', description: 'How far it lifts: <code>.level1 · .level2 · .level3 · .level4</code>.' },
+    { name: 'fill', type: 'AnyShapeStyle?', default: 'nil', description: 'Another fill. <code>nil</code> uses the standard card color.' },
+    { name: 'borderColor', type: 'Color?', default: 'nil', description: 'Color of the edge. <code>nil</code> uses the standard hairline.' },
+    { name: 'borderWidth', type: 'CGFloat', default: 'NockerlSpace.spacePx', description: 'Width of the edge.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'The content. The surface adds no padding of its own.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Panel vs. card vs. drawer: a **panel** is a persistent, in-layout region defined
-by a header bar + body (+ footer). It is larger than a [card](/components/card/) (a
-content tile) and, unlike a [drawer](/components/drawer/), it stays in the layout
-rather than overlaying as an edge-anchored sheet. The real divergences:
+<DocCallout tone="note" title="Where the platforms differ">
+A panel stays in the layout and has a header. A [card](/components/card/) is a smaller tile of content,
+and a [drawer](/components/drawer/) slides in from an edge.
 
-- **No panel component yet (web + Android + Swift).** Web ships the intended
-  `Panel` / `PanelGroup` API above; Android composes a panel from `NockerlCard` +
-  `NockerlPanelShape` (as `ToolCallCard` / `AgentTranscriptPanel` do); Swift's
-  closest is `SettingsCard` (title + body, no footer / toolbar / collapse). One
-  `Panel` wrapper per platform is the planned step.
-- **Panel radius:** the token `radius.panel` is **12** (Compose `NockerlPanelShape`
-  = 12dp matches). Swift's `SettingsCard` uses `cardRadius` (**14pt**) though
-  `NockerlTheme.panelRadius` (**12**) exists; it should read the panel token.
-- **Split pane:** web has a draggable, keyboard-operable `PanelResizeHandle`
-  (`role="separator"` + Arrow keys). Swift builds a **fixed-width** pane in an
-  `HStack` (no live resize) and **deliberately avoids `NavigationSplitView`** (its
-  opaque sidebar fights the facet background). Compose has no split-pane idiom yet.
-- **Collapse:** web animates grid height; Compose uses `AnimatedVisibility`; Swift
-  `SettingsCard` has no collapse. One collapse affordance needs to win.
+- **Web:** `Panel` and `PanelGroup` are a spec with a live demo, and `@dizyx/nockerl-react` does not
+  export them yet.
+- **Kotlin and Swift:** build one from our surface, as shown above.
+- **Split panes you can drag, a footer, a toolbar:** only in the web spec.
 </DocCallout>

@@ -24,24 +24,22 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. No Banner ships yet on ANY
-// platform; this is the proposed @dizyx/nockerl-react API, derived from the
-// shipped inline-alert vocabulary (errorContainer + the agent ErrorSegment).
+import { NockerlBanner } from '@dizyx/nockerl-react';
 
 export function SessionBanners() {
   return (
     <>
-      <Banner intent="info" message="A new session was created on api-server." />
-      <Banner intent="success" title="Memory indexed" message="1,204 messages embedded." dismissible onDismiss={ack} />
-      <Banner
+      <NockerlBanner intent="info" message="A new session was created on api-server." />
+      <NockerlBanner intent="success" title="Memory indexed" message="1,204 messages embedded." dismissible onDismiss={ack} />
+      <NockerlBanner
         intent="warning"
         title="Local model unreachable"
         message="Falling back to the cloud provider for this turn."
         actionLabel="Retry"
         onAction={retry}
       />
-      <Banner intent="danger" message="Build failed: the container exited 1." actionLabel="Logs" onAction={openLogs} />
-      <Banner intent="neutral" icon={false} message="Read-only: this workspace is locked." />
+      <NockerlBanner intent="danger" message="Build failed: the container exited 1." actionLabel="Logs" onAction={openLogs} />
+      <NockerlBanner intent="neutral" icon={false} message="Read-only: this workspace is locked." />
     </>
   );
 }
@@ -51,45 +49,49 @@ export function SessionBanners() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. No NockerlBanner ships yet; this is the proposed
-// com.nockerl.app.core.ui.NockerlBanner, built on NockerlSurface + the status
-// tokens (the same treatment as core/theme errorContainer / the ErrorSegment).
-import com.nockerl.app.core.ui.NockerlBanner
-import com.nockerl.app.core.ui.NockerlBannerIntent
+import com.dizyx.nockerl.design.components.NockerlAlertIntent
+import com.dizyx.nockerl.design.components.NockerlBanner
+import com.dizyx.nockerl.design.components.NockerlStatusDisc
 
 NockerlBanner(
     message = "Falling back to the cloud provider for this turn.",
-    intent = NockerlBannerIntent.WARNING,
+    intent = NockerlAlertIntent.WARNING,
     title = "Local model unreachable",
-    action = {
-        NockerlButton("Retry", onClick = viewModel::retry, variant = NockerlButtonVariant.GHOST)
-    },
-    onDismiss = viewModel::dismissBanner,   // null → not dismissible
+    actionLabel = "Retry",
+    onAction = viewModel::retry,
+    onDismiss = viewModel::dismissBanner,   // leave it out and there is no ✕
+    modifier = Modifier.fillMaxWidth(),
 )
 
-NockerlBanner("A new session was created on api-server.", intent = NockerlBannerIntent.INFO)
-NockerlBanner("Build failed: the container exited 1.", intent = NockerlBannerIntent.DANGER)
-NockerlBanner("Read-only: this workspace is locked.", intent = NockerlBannerIntent.NEUTRAL, showIcon = false)
+NockerlBanner("A new session was created on api-server.", intent = NockerlAlertIntent.INFO)
+NockerlBanner("Build failed: the container exited 1.", intent = NockerlAlertIntent.DANGER)
+NockerlBanner("Read-only: this workspace is locked.", intent = NockerlAlertIntent.NOTICE, showIcon = false)
+
+// The round status icon on its own.
+NockerlStatusDisc(NockerlAlertIntent.SUCCESS)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (Voice). No banner component ships; the RecordingHUD error row
-// is the closest shipped pattern (a status glyph + message). This is the proposed
-// NockerlBanner view built from NockerlTheme status tokens.
+import NockerlDesign
+
 NockerlBanner(
-    "Falling back to the cloud provider for this turn.",
+    message: "Falling back to the cloud provider for this turn.",
     intent: .warning,
     title: "Local model unreachable",
-    action: .init(label: "Retry") { retry() },
-    onDismiss: { dismiss() }            // nil → not dismissible
+    actionLabel: "Retry",
+    onAction: { retry() },
+    onDismiss: { showsBanner = false }      // leave it out and there is no ✕
 )
 
-NockerlBanner("A new session was created on api-server.", intent: .info)
-NockerlBanner("Build failed: the container exited 1.", intent: .danger)
-NockerlBanner("Read-only: this workspace is locked.", intent: .neutral, showIcon: false)
+NockerlBanner(message: "A new session was created on api-server.", intent: .info)
+NockerlBanner(message: "Build failed: the container exited 1.", intent: .danger)
+NockerlBanner(message: "Read-only: this workspace is locked.", intent: .notice, showIcon: false)
+
+// The round status icon on its own.
+NockerlStatusDisc(intent: .success)
 ```
 
 </Fragment>
@@ -105,56 +107,72 @@ NockerlBanner("Read-only: this workspace is locked.", intent: .neutral, showIcon
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlBanner` is the proposed Compose component: a `NockerlSurface` (panel radius +
-the shared lit-from-above material) washed with the intent's status color and bordered with
-its hairline, exactly the shipped `errorContainer` / `ErrorSegment` treatment generalised.
-
 <PropsTable
+  of="NockerlBanner"
   nameLabel="Parameter"
   rows={[
-    { name: 'message', type: 'String', required: true, description: 'Body copy, rendered with <code>bodyMedium</code> on the card foreground.' },
-    { name: 'intent', type: 'NockerlBannerIntent', default: 'INFO', description: 'Status intent: <code>INFO · SUCCESS · WARNING · DANGER · NEUTRAL</code>. <code>INFO</code> is the only cyan; <code>NEUTRAL</code> uses <code>onCard</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Pass <code>Modifier.fillMaxWidth()</code> for a full-bleed banner.' },
-    { name: 'title', type: 'String?', default: 'null', description: 'Optional heading (one line) above the message, in the status color.' },
-    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'Show the leading status icon (top-aligned). Color is paired with the icon + text, never alone.' },
-    { name: 'action', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional trailing action slot, typically a <code>GHOST</code> <code>NockerlButton</code>, pinned right.' },
-    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'When non-null, renders a dismiss <code>NockerlIconButton</code> (PLAIN) as a separate target. <code>null</code> → not dismissible.' },
+    { name: 'message', type: 'String', required: true, description: 'The body of the banner. It is also what a screen reader says.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'intent', type: 'NockerlAlertIntent', default: 'INFO', description: '<code>INFO · SUCCESS · WARNING · DANGER · NOTICE</code>. Only <code>INFO</code> is cyan. <code>NOTICE</code> is the warm accent, for news and not for status.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'A short heading above the message, in the intent color.' },
+    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'Shows the round status icon at the start.' },
+    { name: 'actionLabel', type: 'String?', default: 'null', description: 'Label of an action button at the end. Pass <code>onAction</code> with it.' },
+    { name: 'onAction', type: '(() -> Unit)?', default: 'null', description: 'Called when the action is tapped.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'When set, the banner shows a ✕. Removing the banner, and any exit animation, is up to you.' },
+  ]}
+/>
+
+The round icon is also a component of its own. It is decoration, so say the status in words beside it:
+
+<PropsTable
+  of="NockerlStatusDisc"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'Decides the color and the icon.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'color', type: 'Color', default: 'intent.color(LocalNockerlColors.current)', description: 'Another fill color.' },
+    { name: 'inset', type: 'Boolean', default: 'false', description: '<code>true</code> draws it recessed, with the color on the icon. Use that on a surface that is already lifted.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-`NockerlBanner` is the proposed SwiftUI view: a rounded-rect surface tinted by the intent's
-`NockerlTheme` status token (`error` / `warning` / `success` / `accent` for info), echoing the
-shipped `RecordingHUD` error row (status glyph + message) as a reusable inline alert.
+<PropsTable
+  of="NockerlBanner"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'message', type: 'String', required: true, description: 'The body of the banner. It is also what VoiceOver reads.' },
+    { name: 'intent', type: 'NockerlAlertIntent', default: '.info', description: '<code>.info · .success · .warning · .danger · .notice</code>. Only <code>.info</code> is cyan. <code>.notice</code> is the warm accent, for news and not for status.' },
+    { name: 'title', type: 'String?', default: 'nil', description: 'A short heading above the message, in the intent color.' },
+    { name: 'showIcon', type: 'Bool', default: 'true', description: 'Shows the round status icon at the start.' },
+    { name: 'actionLabel', type: 'String?', default: 'nil', description: 'Label of an action button at the end. Pass <code>onAction</code> with it.' },
+    { name: 'onAction', type: '(() -> Void)?', default: 'nil', description: 'Called when the action is tapped.' },
+    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'When set, the banner shows a ✕. Removing the banner, and any exit animation, is up to you.' },
+  ]}
+/>
+
+The round icon is also a component of its own. It is decoration, so say the status in words beside it:
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlStatusDisc"
+  nameLabel="Parameter"
   rows={[
-    { name: 'init(_:intent:)', type: 'View', description: 'The message + intent (<code>.info</code> / <code>.success</code> / <code>.warning</code> / <code>.danger</code> / <code>.neutral</code>). <code>.info</code> uses <code>NockerlTheme.accent</code> (cyan); <code>.neutral</code> uses <code>onSurface</code>.' },
-    { name: 'title:', type: 'String?', description: 'Optional heading above the message, in the status color. Defaults to <code>nil</code>.' },
-    { name: 'showIcon:', type: 'Bool', description: 'Leading SF Symbol in the status color (e.g. <code>exclamationmark.triangle.fill</code>), top-aligned. Defaults to <code>true</code>.' },
-    { name: 'action:', type: 'BannerAction?', description: 'Optional <code>(label, handler)</code> for a quiet trailing <code>.nockerlGhost</code> button, right-aligned. Defaults to <code>nil</code>.' },
-    { name: 'onDismiss:', type: '(() -> Void)?', description: 'When non-nil, shows a trailing dismiss <code>NockerlIconButton</code> (<code>xmark</code>) as a separate control. <code>nil</code> → not dismissible.' },
+    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'Decides the color and the icon.' },
+    { name: 'inset', type: 'Bool', default: 'false', description: '<code>true</code> draws it recessed, with the color on the icon. Use that on a surface that is already lifted.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The banner now **ships on web** as `NockerlBanner` in `@dizyx/nockerl-react`, and on both
-natives as `NockerlBanner`. The web component is the one documented above; the native surfaces
-are on their own migration track, so treat the list below as the reconciliation list rather
-than as a description of one shared API:
-
-- **Source patterns differ:** Android has the inline `ErrorSegment` + the `errorContainer`
-  tokens (tonal status fill + status hairline + status icon/text); Voice has only the
-  `RecordingHUD` error row (a warning glyph + message). Neither is a reusable component, so this
-  page proposes the shared one.
-- **`info` intent color:** Android/web map `info` to the brand cyan (`status.info`); Voice has
-  no `info` status token and would use `NockerlTheme.accent`. One mapping should be canonized.
-- **Neutral intent:** Voice has no neutral-status surface; it would fall back to a plain
-  `chromeSurface` card with on-surface text. Android/web wash with `onCard`.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Intents:** web also has `neutral`. On Kotlin and Swift the type is `NockerlAlertIntent`, which the
+  toast uses too.
+- **Dismissing:** web shows the ✕ when `dismissible` is set. Kotlin and Swift show it as soon as you
+  pass `onDismiss`.
+- **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
+- **Screen readers:** web and Kotlin announce a new banner, and interrupt for `warning` and `danger`.
+  Swift does not announce it, so post an announcement yourself if the message cannot wait.
+- **Width:** on Kotlin a banner stops growing on wide screens and centers itself.
 </DocCallout>

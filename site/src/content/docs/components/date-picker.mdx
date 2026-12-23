@@ -24,9 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the intended API, not yet exported from @dizyx/nockerl-react (promotion tracked).
-// Neither app ships a custom calendar, so the web demo is designed from the laws.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The calendar inside it is published, as
+// NockerlCalendar.
 
 export function ScheduleForm() {
   const [due, setDue] = useState<Date | null>(null);
@@ -51,52 +51,41 @@ export function ScheduleForm() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose, Material 3 (BOM 2026.02.01). The app has no custom
-// calendar: tasks/domain/Task.kt stores `dueDate` as an ISO String and only
-// FORMATS it (DateTimeFormatter "MMM d, yyyy h:mm a"). Use the stock picker,
-// themed by NockerlTheme (cyan accent, 12dp control radius).
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.rememberDatePickerState
+import com.dizyx.nockerl.design.components.NockerlDatePicker
+import com.dizyx.nockerl.design.components.NockerlDateRangePicker
 
-val state = rememberDatePickerState(
-    initialSelectedDateMillis = task.dueDateMillis,
-    selectableDates = NoPastDates,   // SelectableDates: gate min/max + per-day
+// Dates are milliseconds at midnight UTC, as everywhere in
+// Material 3.
+NockerlDatePicker(
+    selectedDateMillis = dueDate,
+    onDateSelected = { dueDate = it },
+    minMillis = today,
 )
 
-DatePickerDialog(
-    onDismissRequest = onDismiss,
-    confirmButton = {
-        NockerlButton("Set", onClick = { onPick(state.selectedDateMillis) })
+NockerlDateRangePicker(
+    startDateMillis = from,
+    endDateMillis = to,
+    onRangeSelected = { start, end ->   // either is null until both are picked
+        from = start
+        to = end
     },
-) {
-    DatePicker(state = state, title = null)
-}
+)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. Nockerl Voice has no custom calendar; it formats dates with
-// `.dateTime` / `Calendar.current` (HistoryView, HomeSection). Use the stock
-// graphical DatePicker, tinted to the brand cyan from NockerlTheme.
-import SwiftUI
+import NockerlDesign
 
-struct ScheduleForm: View {
-    @State private var due = Date()
+@State private var due = Date()
+@State private var from = Date()
+@State private var to = Date()
 
-    var body: some View {
-        DatePicker(
-            "Due date",
-            selection: $due,
-            in: Date()...,                    // min bound; use a ClosedRange for min…max
-            displayedComponents: .date
-        )
-        .datePickerStyle(.graphical)          // the month-grid calendar
-        .tint(NockerlTheme.accent)            // cyan selection fill
-    }
-}
+NockerlDatePicker("Due date", selection: $due, min: Date())
+
+// Two linked pickers. The end cannot come before the start.
+NockerlDateRangePicker(startLabel: "From", endLabel: "To", start: $from, end: $to)
 ```
 
 </Fragment>
@@ -130,49 +119,76 @@ recover its preset-rail / dual-month demo from git history if that richer surfac
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlDatePicker"
   nameLabel="Parameter"
   rows={[
-    { name: 'state', type: 'DatePickerState', required: true, description: 'From <code>rememberDatePickerState(...)</code>. Holds <code>selectedDateMillis</code> + the displayed month.' },
-    { name: 'initialSelectedDateMillis', type: 'Long?', default: 'null', description: 'Pre-selected day (UTC midnight millis). Passed to <code>rememberDatePickerState</code>.' },
-    { name: 'selectableDates', type: 'SelectableDates', default: 'all dates', description: 'Gates min/max and per-day enablement (<code>isSelectableDate</code> / <code>isSelectableYear</code>).' },
-    { name: 'title', type: '(@Composable -> Unit)?', default: 'default', description: 'Header slot above the grid. Pass <code>null</code> to drop the supporting headline.' },
-    { name: 'headline', type: '(@Composable -> Unit)?', default: 'default', description: 'The large selected-date readout under the title.' },
-    { name: 'showModeToggle', type: 'Boolean', default: 'true', description: 'Shows the calendar/text-input toggle in the header.' },
-    { name: 'colors', type: 'DatePickerColors', default: 'NockerlTheme', description: 'Selection fill, today marker, and headers, bound to the cyan accent tokens.' },
+    { name: 'selectedDateMillis', type: 'Long?', required: true, description: 'The chosen date, or <code>null</code>. Milliseconds at midnight UTC.' },
+    { name: 'onDateSelected', type: '(Long) -> Unit', required: true, description: 'Called with the chosen date, kept within <code>minMillis</code> and <code>maxMillis</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'weekStartsOn', type: 'Int?', default: 'null', description: "First day of the week, from 0 for Sunday to 6 for Saturday. <strong>Has no effect on Android</strong>, where the Material 3 calendar always follows the device's locale. It works on Swift." },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: '<code>TEXT</code> starts with keyboard entry. <code>DEFAULT</code>, <code>DIAL</code> and <code>WHEEL</code> all show the calendar.' },
+    { name: 'minMillis', type: 'Long?', default: 'null', description: 'Earliest date that can be picked.' },
+    { name: 'maxMillis', type: 'Long?', default: 'null', description: 'Latest date that can be picked.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlDateRangePicker"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'startDateMillis', type: 'Long?', required: true, description: 'Start of the range, or <code>null</code>.' },
+    { name: 'endDateMillis', type: 'Long?', required: true, description: 'End of the range, or <code>null</code>.' },
+    { name: 'onRangeSelected', type: '(start: Long?, end: Long?) -> Unit', required: true, description: 'Called with both ends. Either can be <code>null</code> while the range is being picked.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: '<code>TEXT</code> starts with keyboard entry. The others show the calendar.' },
+    { name: 'minMillis', type: 'Long?', default: 'null', description: 'Earliest date that can be picked.' },
+    { name: 'maxMillis', type: 'Long?', default: 'null', description: 'Latest date that can be picked.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI exposes the calendar as the standard `DatePicker` with the `.graphical`
-style. State is the bound `selection`; bounds come from the `in:` range. There is
-no separate range component; model a range as two `DatePicker`s.
+Both pickers wrap SwiftUI's own `DatePicker`.
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlDatePicker"
+  nameLabel="Parameter"
   rows={[
-    { name: 'selection', type: 'Binding<Date>', required: true, description: 'Two-way bound selected date. <code>Binding&lt;Date?&gt;</code> via the optional initializer for an empty state.' },
-    { name: 'in', type: 'ClosedRange / PartialRangeFrom<Date>', description: 'Selectable bounds, e.g. <code>Date()...</code> (no past) or <code>start...end</code> (min…max).' },
-    { name: 'displayedComponents', type: 'DatePickerComponents', default: '.date', description: 'Use <code>.date</code> for the calendar grid (omit <code>.hourAndMinute</code>, which is the time picker).' },
-    { name: '.datePickerStyle', type: 'DatePickerStyle', default: '.automatic', description: 'Set to <code>.graphical</code> for the month-grid calendar shown here.' },
-    { name: '.tint', type: 'Color', default: 'accentColor', description: 'Selection-fill color. Set to <code>NockerlTheme.accent</code> (brand cyan).' },
+    { name: 'label', type: 'String', required: true, description: 'The visible label. Passed without a label of its own.' },
+    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen date.' },
+    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>.date</code>, <code>.hourAndMinute</code> or both. For a time on its own, see the <a href="/components/time-picker/">time picker</a>.' },
+    { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: "First day of the week, from 0 for Sunday to 6 for Saturday. <code>nil</code> follows the device's locale." },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: '<code>.text</code> shows a field to type into on macOS, and a button that opens the calendar on iOS. <code>.wheel</code> shows wheels on iOS. Everything else shows the calendar.' },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step when picking a time.' },
+    { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
+    { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlDateRangePicker"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'startLabel', type: 'String', default: '"Start"', description: 'Label of the first picker.' },
+    { name: 'endLabel', type: 'String', default: '"End"', description: 'Label of the second picker.' },
+    { name: 'start', type: 'Binding<Date>', required: true, description: 'Start of the range.' },
+    { name: 'end', type: 'Binding<Date>', required: true, description: 'End of the range. It cannot come before <code>start</code>.' },
+    { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
+    { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **No shipped custom calendar.** Neither Android nor Voice draws its own month grid.
-  Android stores `dueDate` as an ISO string and only *formats* it; Voice formats a chart
-  axis. Kotlin/Swift above document the **stock** Material 3 / SwiftUI pickers; the web
-  island is designed originally from the laws (recessed field-trigger, lifted calendar card,
-  cyan selected fill, today ring, in-range tint).
-- **Range:** web ships range as a **mode of `DatePicker`** (the standalone `DateRangePicker` was
-  merged in); SwiftUI has no range picker (model it as two `DatePicker`s); Material 3 has
-  `DateRangePicker` but the apps don't use it yet.
-- **Week start** *(resolved)*: `weekStartsOn` **defaults to the
-  device locale**, with an explicit prop override. The Nockerl web demo (Monday-first) and the
-  stock pickers converge on that shared default + prop.
+<DocCallout tone="note" title="Where the platforms differ">
+Kotlin and Swift put the platform's own calendar in Nockerl colors. On web the date picker is a spec
+with a live demo. The calendar inside it is exported, as `NockerlCalendar`.
+
+- **Dates:** Kotlin uses milliseconds at midnight UTC. Swift binds a `Date`.
+- **Ranges:** Kotlin shows one calendar for both ends. Swift shows two linked pickers, because SwiftUI
+  has no range calendar. In the web spec a range is a mode of the same component.
+- **First day of the week:** follows the locale everywhere. Only Swift and the web spec let you change it.
+- **Label:** Swift needs one. The Kotlin calendar has none, so add a heading above it.
 </DocCallout>

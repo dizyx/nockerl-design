@@ -25,7 +25,7 @@ same anatomy, top-down:
 1. **Title row** *(optional)*. Only for hosts without their own header (inline panels).
 2. **Preview slot.** *What is being approved*: a
    [`ToolCallCard`](/components/tool-call-card/), [Markdown](/components/markdown-content/)
-   plan content, a diff, a mono command in a sunken [`Well`](/components/input-fields/).
+   plan content, a diff, a mono command in a sunken well.
 3. **Options slot.** Choice rows: the real [`RadioGroup`](/components/radio-group/),
    [`Checkbox`](/components/checkbox/), [`TextField`](/components/text-field/).
 4. **Risk-note slot.** Caveats in the ratified [`Banner`](/components/banner/) /
@@ -51,8 +51,8 @@ and the actions migrate to whatever chrome the host owns:
 The host wiring is settled: **web desktop/pointer**
 presents approvals in **inline panels** (the Panel/Dialog grammar, never a desktop
 bottom sheet); **compact/touch web widths** are sheet-idiomatic and host the same
-anatomy in the shipped [`BottomSheet`](/components/bottom-sheet/); **Android** rides
-`NockerlBottomSheet` (the ApprovalSheet shell). The HOST is interaction idiom (law §9);
+anatomy in the shipped [`BottomSheet`](/components/bottom-sheet/); **Android** ships that
+sheet as `NockerlApprovalSheet`. The HOST is interaction idiom (law §9);
 the ANATOMY is the drift-guard (§12) and never changes across hosts. The demo above
 derives the host from the context switch exactly per this rule.
 </DocCallout>
@@ -76,7 +76,8 @@ Per the component-vs-view rule, the three console approval moments are
 ```tsx
 import { NockerlApprovalActions, NockerlApprovalContent, NockerlBottomSheet } from '@dizyx/nockerl-react';
 
-// SHEET host: title on the sheet, actions PINNED in the footer slot.
+// SHEET host: title on the sheet, actions PINNED in the footer
+// slot.
 <NockerlBottomSheet
   open={open}
   onDismiss={deny}
@@ -88,7 +89,8 @@ import { NockerlApprovalActions, NockerlApprovalContent, NockerlBottomSheet } fr
   <NockerlApprovalContent preview={<CommandWell cmd="rm -rf build/" />} riskNote={<RiskBanner />} />
 </NockerlBottomSheet>
 
-// INLINE PANEL host: the content carries its own title row + inline actions.
+// INLINE PANEL host: the content carries its own title row +
+// inline actions.
 <NockerlApprovalContent
   title="Release timing"
   subtitle="The agent needs a decision to continue"
@@ -98,16 +100,116 @@ import { NockerlApprovalActions, NockerlApprovalContent, NockerlBottomSheet } fr
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlAlertIntent
+import com.dizyx.nockerl.design.components.NockerlApprovalActions
+import com.dizyx.nockerl.design.components.NockerlApprovalContent
+import com.dizyx.nockerl.design.components.NockerlApprovalSheet
+import com.dizyx.nockerl.design.components.NockerlBanner
+
+// In a sheet. The title is on the sheet, and the buttons stay in
+// view at the bottom.
+NockerlApprovalSheet(
+    onDismissRequest = ::deny,     // also what the cancel button does
+    title = "Approve shell command",
+    subheading = "This command changes the working tree",
+    preview = { CommandPreview("rm -rf build/") },
+    riskNote = { NockerlBanner("This deletes files.", intent = NockerlAlertIntent.WARNING) },
+    confirmLabel = "Run anyway",
+    onConfirm = ::approve,
+    destructive = true,
+)
+
+// In the page. The content brings its own title and buttons.
+NockerlApprovalContent(
+    title = "Release timing",
+    preview = { Text("The agent needs a decision to continue.") },
+    options = { ReleaseChoices() },
+    actions = {
+        NockerlApprovalActions(
+            confirmLabel = "Submit",
+            onConfirm = ::submit,
+            onCancel = ::cancel,
+            confirmDisabled = choice == null,
+        )
+    },
+)
+```
+
+</Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Android">
-The Compose mirror (`NockerlApprovalContent` hosted in the canonical
-`NockerlBottomSheet`, matching `ToolApprovalSheet`) is the Compose lane.
-Same anatomy, same slot names.
-</DocCallout>
-
 ## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlApprovalContent" />
 
 <PropsTable nameLabel="Prop" component="NockerlApprovalActions" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlApprovalContent"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'preview', type: '@Composable () -> Unit', required: true, description: 'What is being approved: a tool call, a plan, a command.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'A heading, for a place that has none of its own.' },
+    { name: 'options', type: '(@Composable () -> Unit)?', default: 'null', description: 'The choices somebody has to make first.' },
+    { name: 'riskNote', type: '(@Composable () -> Unit)?', default: 'null', description: 'A warning, usually a <code>NockerlBanner</code> or a <code>NockerlCallout</code>.' },
+    { name: 'actions', type: '(@Composable () -> Unit)?', default: 'null', description: 'The buttons, when they belong in the content. Leave them out in a sheet, which has its own.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlApprovalActions"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'confirmLabel', type: 'String', required: true, description: 'Label of the confirm button. It is outlined, never filled.' },
+    { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped.' },
+    { name: 'onCancel', type: '() -> Unit', required: true, description: 'Called when the cancel button is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of the cancel button.' },
+    { name: 'destructive', type: 'Boolean', default: 'false', description: '<code>true</code> makes the confirm button red.' },
+    { name: 'confirmDisabled', type: 'Boolean', default: 'false', description: 'Blocks the confirm button, for example until a choice is made.' },
+  ]}
+/>
+
+`NockerlApprovalSheet` puts both in a sheet:
+
+<PropsTable
+  of="NockerlApprovalSheet"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when somebody taps cancel, taps outside or goes back.' },
+    { name: 'title', type: 'String', required: true, description: 'The heading of the sheet.' },
+    { name: 'confirmLabel', type: 'String', required: true, description: 'Label of the confirm button.' },
+    { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped.' },
+    { name: 'preview', type: '@Composable () -> Unit', required: true, description: 'What is being approved.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'subheading', type: 'String?', default: 'null', description: 'A line under the heading.' },
+    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'Shows a back arrow, when the sheet was opened from another one.' },
+    { name: 'options', type: '(@Composable () -> Unit)?', default: 'null', description: 'The choices somebody has to make first.' },
+    { name: 'riskNote', type: '(@Composable () -> Unit)?', default: 'null', description: 'A warning, usually a <code>NockerlBanner</code> or a <code>NockerlCallout</code>.' },
+    { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of the cancel button.' },
+    { name: 'destructive', type: 'Boolean', default: 'false', description: '<code>true</code> makes the confirm button red.' },
+    { name: 'confirmDisabled', type: 'Boolean', default: 'false', description: 'Blocks the confirm button, for example until a choice is made.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+The parts and their names are the same on web and Kotlin. There is no Swift version yet.
+
+- **The sheet:** Kotlin has `NockerlApprovalSheet`, with the title and buttons already in place. On web
+  you put the content in a [bottom sheet](/components/bottom-sheet/) yourself.
+- **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin.
+- **Cancel:** web hides the button for `cancelLabel={null}`. Kotlin always shows it.
+</DocCallout>

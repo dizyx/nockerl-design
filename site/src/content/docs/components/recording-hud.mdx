@@ -29,46 +29,50 @@ with the 1.5pt cyan outline. Android and web carry a real top bar; Voice uses th
 <Fragment slot="swift">
 
 ```swift
-// macOS / iOS: SwiftUI, from the NockerlDesign package (the packaged pill
-// aligned VALUE-EXACT to the web canon: logo → gray divider → the ONLY warm dot →
-// theme-ink mono timer → cyan meter, cyan pill). Driven by `phase`; the app's
-// NSPanel still owns window presentation, this is the pill it hosts.
 import NockerlDesign
 
-NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)  // pulsing dot + mono timer + live cyan meter
-NockerlRecordingHUD(phase: .paused, elapsedLabel: "0:41", levels: frozen)     // dimmed dot + muted timer/meter + "Paused"
-NockerlRecordingHUD(phase: .transcribing)                                     // indeterminate spinner + "Transcribing…"
-NockerlRecordingHUD(phase: .error, errorMessage: "Mic unavailable")           // warn triangle + text; border → statusWarning
+NockerlRecordingHUD(
+    phase: .recording,
+    elapsedLabel: "0:07",
+    levels: levels,             // one value from 0 to 1 for each bar
+    showsCancel: true,
+    onCancel: { cancelRecording() }
+)
 
-// showBrand:false drops the logo+divider (embedded chrome); animate:false freezes
-// the pulse for snapshots; animateBars opts into the ~80ms per-bar ease.
+NockerlRecordingHUD(phase: .transcribing)
+NockerlRecordingHUD(phase: .result(pasted: true))
+NockerlRecordingHUD(phase: .error, errorMessage: "Mic unavailable")
+
+// With the mark of one product instead of the Nockerl one.
+NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels, mark: NockerlProductMark(.voice))
 ```
 
 </Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose, from the NockerlDesign package (the packaged
-// pill aligned VALUE-EXACT to the web canon; same anatomy + color split). Driven
-// by `phase`.
 import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase
 
 NockerlRecordingHud(
     phase = NockerlRecordingHudPhase.RECORDING,
-    elapsedLabel = voice.elapsedLabel,
-    amplitudes = voice.amplitudes,         // 5 levels, ln(raw+1)/ln(32768)
+    elapsedLabel = "0:07",
+    amplitudes = levels,        // one value from 0 to 1 for each bar
+    showCancel = true,
+    onCancel = ::cancelRecording,
 )
-// …or PAUSED (frozen muted meter + "Paused") / TRANSCRIBING (spinner) / ERROR (warn row).
+
+NockerlRecordingHud(phase = NockerlRecordingHudPhase.TRANSCRIBING)
+NockerlRecordingHud(phase = NockerlRecordingHudPhase.RESULT, pasted = true)
+NockerlRecordingHud(phase = NockerlRecordingHudPhase.ERROR, errorMessage = "Mic unavailable")
 ```
 
 </Fragment>
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; this
-// is the intended @dizyx/nockerl-react API, a single controlled overlay component.
-// The level meter geometry/math matches the native apps exactly.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function DictationOverlay({ rec }: { rec: RecorderState }) {
   return (
@@ -91,36 +95,58 @@ export function DictationOverlay({ rec }: { rec: RecorderState }) {
 <DocTabs surface={false}>
 <Fragment slot="swift">
 
-`RecordingHUD` is an imperative `@MainActor` controller: you call phase methods, not
-pass props. The 5-bar `Equalizer` + `PulsingDot` are file-private views.
+The HUD only draws the pill. Recording, timing and placing it are up to you.
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlRecordingHUD"
+  nameLabel="Parameter"
   rows={[
-    { name: 'showRecording()', type: 'func', description: 'Enters the recording phase: resets the 5-sample level ring + the elapsed clock, starts the 250ms ticker, and presents the panel.' },
-    { name: 'updateLevel(_:)', type: 'func (Float)', description: 'Pushes one audio level (0…1) into the ring buffer. Each bar maps via <code>ln(raw+1)/ln(32768)</code> (raw = level·32767), clamped to <code>[0.08, 1]</code>.' },
-    { name: 'showTranscribing()', type: 'func', description: 'Swaps the pill content to an indeterminate <code>ProgressView</code> + "Transcribing…"; stops the ticker.' },
-    { name: 'showResult(pasted:)', type: 'func (Bool)', description: 'Success row: <code>checkmark.circle.fill</code> "Pasted" or <code>doc.on.clipboard</code> "Copied to clipboard". Auto-hides after 1.8s.' },
-    { name: 'showError(_:)', type: 'func (String)', description: 'Error row: a warning triangle (warm) + the message (≤4 lines, ≤380pt). The pill border turns warning. Auto-hides after 8s.' },
-    { name: 'Equalizer', type: 'View (private)', description: '5 capsule bars, 3pt wide, 3pt gap, 20pt tall; bar height eases over 0.08s. The brand cyan accent fill.' },
+    { name: 'phase', type: 'NockerlRecordingHudPhase', default: '.recording', description: 'What it shows: <code>.recording · .paused · .transcribing · .result(pasted:) · .error</code>.' },
+    { name: 'elapsedLabel', type: 'String', default: '""', description: 'The time, already turned into text.' },
+    { name: 'levels', type: '[CGFloat]', default: '[]', description: 'How loud it is, from 0 to 1, one value for each bar.' },
+    { name: 'errorMessage', type: 'String', default: '""', description: 'The text in the <code>.error</code> phase.' },
+    { name: 'transcribingLabel', type: 'String', default: '"Transcribing…"', description: 'The text in the <code>.transcribing</code> phase.' },
+    { name: 'pausedLabel', type: 'String', default: '"Paused"', description: 'The text in the <code>.paused</code> phase.' },
+    { name: 'resultPastedLabel', type: 'String', default: '"Pasted"', description: 'The text for <code>.result(pasted: true)</code>.' },
+    { name: 'resultCopiedLabel', type: 'String', default: '"Copied"', description: 'The text for <code>.result(pasted: false)</code>.' },
+    { name: 'showBrand', type: 'Bool', default: 'true', description: '<code>false</code> leaves out the mark and the line after it.' },
+    { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse, for example in a snapshot test.' },
+    { name: 'animateBars', type: 'Bool', default: 'false', description: 'Makes the bars move smoothly between two levels.' },
+    { name: 'showsCancel', type: 'Bool', default: 'false', description: 'Shows a cancel button.' },
+    { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of that button.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'Replaces what VoiceOver reads for the current phase.' },
+    { name: 'entrance', type: 'NockerlRecordingHudEntrance', default: '.none', description: '<code>.fromBottom</code> lets the pill rise into place. <code>.none</code> shows it where it is.' },
+    { name: 'styleSelector', type: 'NockerlHudStyleSelector?', default: 'nil', description: 'A <code>NockerlHudStyleSelector</code> at the end of the pill, for switching between dictation styles.' },
+    { name: 'mark', type: 'Mark', default: 'NockerlLogo(size: NockerlRecordingHUD.markHeight)', description: 'Your own mark instead of the Nockerl logo. A second initializer leaves it out.' },
+    { name: 'onCancel', type: '() -> Void', default: '{}', description: 'Called when the cancel button is clicked.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="kotlin">
 
-Two `internal @Composable` strips selected by recorder state. The HUD is uncontrolled
-beyond its inputs; depth comes from the `nockerlShadow` Level3 on the chrome pill.
+The HUD only draws the pill. Recording, timing and placing it are up to you.
 
 <PropsTable
+  of="NockerlRecordingHud"
   nameLabel="Parameter"
   rows={[
-    { name: 'elapsedSeconds', type: 'Int', required: true, description: 'Elapsed recording time. Rendered <code>m:ss</code> in the error (warm) color, <code>bodySmall</code> medium.' },
-    { name: 'amplitudes', type: 'List<Float>', default: 'emptyList()', description: 'The live levels (0…1) for <code>LiveEqualizer</code>; held as a 5-slot ring in <code>VoiceRecorderState</code>, log-normalized like Swift.' },
-    { name: 'accent', type: 'Color', required: true, description: 'Engine accent for the pill border (1.5dp). Matches the input bar so the strip clearly belongs to it.' },
-    { name: 'onCancel', type: '() -> Unit', required: true, description: 'Discards the take. Rendered inline as a GHOST <code>NockerlButton</code> ("Cancel").' },
-    { name: 'onStop', type: '() -> Unit', required: true, description: 'Stops + sends to transcription. (Wired through; the strip currently surfaces only Cancel inline.)' },
-    { name: 'LiveEqualizer', type: '@Composable', description: 'A <code>Canvas</code> of rounded bars (3dp wide, 3dp gap, 20dp tall), each height tweened 80ms; min visible 0.08. Drawn in the error color.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the pill.' },
+    { name: 'phase', type: 'NockerlRecordingHudPhase', default: 'RECORDING', description: 'What it shows: <code>RECORDING · PAUSED · TRANSCRIBING · RESULT · ERROR</code>.' },
+    { name: 'elapsedLabel', type: 'String', default: '""', description: 'The time, already turned into text.' },
+    { name: 'amplitudes', type: 'List<Float>', default: 'emptyList()', description: 'How loud it is, from 0 to 1, one value for each bar.' },
+    { name: 'errorMessage', type: 'String', default: '""', description: 'The text in the <code>ERROR</code> phase.' },
+    { name: 'transcribingLabel', type: 'String', default: '"Transcribing…"', description: 'The text in the <code>TRANSCRIBING</code> phase.' },
+    { name: 'pausedLabel', type: 'String', default: '"Paused"', description: 'The text in the <code>PAUSED</code> phase.' },
+    { name: 'pasted', type: 'Boolean', default: 'true', description: 'In the <code>RESULT</code> phase, whether the text was pasted or only copied.' },
+    { name: 'resultPastedLabel', type: 'String', default: '"Pasted"', description: 'The text when it was pasted.' },
+    { name: 'resultCopiedLabel', type: 'String', default: '"Copied"', description: 'The text when it was copied.' },
+    { name: 'showBrand', type: 'Boolean', default: 'true', description: '<code>false</code> leaves out the logo and the line after it.' },
+    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse, for example in a screenshot test.' },
+    { name: 'animateBars', type: 'Boolean', default: 'false', description: 'Makes the bars move smoothly between two levels.' },
+    { name: 'showCancel', type: 'Boolean', default: 'false', description: 'Shows a cancel button.' },
+    { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of that button.' },
+    { name: 'onCancel', type: '() -> Unit', default: '{}', description: 'Called when it is tapped.' },
   ]}
 />
 
@@ -147,28 +173,10 @@ without re-announcing on every meter frame.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (this surface lives natively in Voice + Android)">
-The recording HUD is **canonical on both Voice** (`RecordingHUD.swift`) **and Android**
-(`VoiceRecordingUI.kt`); web is **derived**. The meter geometry + the
-`ln(raw+1)/ln(32768)` level math are identical across all three. Honest divergences:
+<DocCallout tone="note" title="Where the platforms differ">
+Kotlin and Swift ship the same pill with the same five phases. On web it is a spec with a live demo,
+and `@dizyx/nockerl-react` does not export it yet.
 
-- **Controls:** neither native HUD ships an explicit **stop / pause / cancel** trio.
-  Voice's panel is non-interactive (`ignoresMouseEvents`, since it must never steal the
-  ⌘V paste); Android surfaces only an inline **Cancel** (its `onStop` is wired but not
-  drawn). The demo's icon-button controls (incl. **pause/resume**) are an
-  **original web affordance** built from the [icon-button](/components/icon-button/)
-  vocabulary, not yet a native API.
-- **Result phase.** The three platforms converged here: a **success** row now ships on web too,
-  a checkmark (pasted) / clipboard (copied) mark in the **earned brand cyan** + "Pasted" /
-  "Copied to clipboard", then a **shoot-down dismiss** after the ~1.8s beat (constant height,
-  width-only morph). Web `phase` gains `result`; the mark is cyan (not green) to keep the HUD
-  monochromatic-cyan. Voice's `result(pasted:)` is the value-exact source; Compose mirrors it.
-- **Hint pill:** Voice also has a transient `hint(message)` phase (a ⌘ glyph + message: the
-  launch "ready" / hotkey prompt, auto-hides 4.5s). It's **app-level guidance**, not a
-  recording-lifecycle state, so it stays Voice-side and is **not** part of the shared phase set.
-- **Container radius:** both apps use the full **stadium** (pill) for the floating HUD,
-  a deliberate exception to the 12px control radius (it reads as chrome, like the
-  input bar). The error border swaps to the warm **warning** token on both.
-- **Timer color:** the elapsed clock is the **warm record** color while recording
-  (error token), a status signal, not a decorative accent.
+- **Controls:** Kotlin and Swift can show a cancel button. Pause and stop are only in the web spec.
+- **Your own mark, a style switcher and the way it appears:** only on Swift.
 </DocCallout>

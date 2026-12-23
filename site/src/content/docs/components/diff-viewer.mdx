@@ -24,8 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet.
 
 export function ReviewDiff({ before, after }: { before: string; after: string }) {
   return (
@@ -45,23 +45,16 @@ export function ReviewDiff({ before, after }: { before: string; after: string })
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The diff surface lives in chat/ui as
-// DiffView, fed by the LCS computeLineDiff in chat/domain. It renders the file
-// header, +/- gutter, and warm added/removed washes; split view is web-only.
-import com.nockerl.app.chat.domain.DiffLine
-import com.nockerl.app.chat.domain.DiffLineType
-import com.nockerl.app.chat.domain.computeLineDiff
-
-// computeLineDiff(old, new) → List<DiffLine>, each ADDED / REMOVED / UNCHANGED
-// with a 1-based lineNumber. Pass old = "" for a new file (all-green additions).
+// A proposal, taken from our own Android app. There is no
+// diff viewer on Kotlin yet. computeLineDiff compares two texts.
+// Every line is ADDED, REMOVED or UNCHANGED, and has its number.
+// For a new file, pass old = "".
 val diffLines: List<DiffLine> = computeLineDiff(old = before, new = after)
 
-// DiffView is internal to ToolCallCard.kt. It takes the path (for the header),
-// the computed lines, and the resulting content (the copy button writes it):
 DiffView(
-    filePath = "app/.../net/Backoff.kt",
+    filePath = "app/net/Backoff.kt",
     diffLines = diffLines,
-    newContent = after,
+    newContent = after,                      // what the copy button copies
 )
 ```
 
@@ -69,14 +62,8 @@ DiffView(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (Nockerl Voice). No diff viewer ships yet; Voice has no
-// Edit/Write tool surface to render. The intended API mirrors the web component,
-// rendered in the mono well (see the Code block page) once Voice gains tool cards:
-//
-//   DiffViewer(path: "Backoff.kt", language: .kotlin,
-//              prev: before, next: after, view: .unified)
-//
-// Today, a before/after is shown as two raw .monospaced Text blocks, ad hoc.
+// A proposal. There is no diff viewer on Swift yet.
+DiffViewer(path: "Backoff.swift", language: .swift, prev: before, next: after, view: .unified)
 ```
 
 </Fragment>
@@ -121,31 +108,17 @@ highlight** on the changed span. Added = `status.success` wash, removed =
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI ships **no diff viewer**. Voice has no Edit/Write tool surface yet, so there
-is nothing to diff; a before/after would be two raw `.monospaced` `Text` blocks.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.font(.system(design: .monospaced))', type: 'View modifier', description: 'The only mono affordance today: no file header, gutter, +/- glyph, washes, hunks, or split. Queued behind the Code block surface.' },
-  ]}
-/>
+There is no diff viewer on Swift yet. The proposal takes the same values as the web spec.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-Sourced from the shipped Android `DiffView` + `computeLineDiff`; these are the real divergences:
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships a diff viewer yet. On web it is a spec with a live demo, and the Kotlin and Swift tabs are
+proposals. The Kotlin one comes from our own app.
 
-- **Split view, hunk `@@` headers, `+N/-M` stats, intra-line word highlight, and
-  collapse/expand** *(resolved)*: these are **web-only
-  (documented)**. Android's `DiffView` stays a single unified column (one gutter, `+/-` prefix,
-  warm washes); the richer affordances are the dedicated web viewer's, not a drift to reconcile.
-- **Swift has no component.** Voice ships no diff (no tool-call surface). The web/Compose
-  API is the target; Swift is queued.
-- **Line numbers** *(resolved)*: line numbering **unifies on
-  the dual `oldNo` / `newNo` shape** everywhere. Android (today one `DiffLine.lineNumber`) adopts
-  the dual-number model the web `computeLineDiff` already carries.
-- **Language pill:** there is no `file-type` token for **Swift**, so its pill falls back
-  to a categorical violet. Add `file-type.swift` when Voice gains a real surface.
+- **Side by side, `@@` headers, counts, marked words and folding:** only in the web spec. The Kotlin
+  proposal has one column.
+- **Line numbers:** the web spec has two for each line, one for the old text and one for the new. The Kotlin
+  proposal has one.
 </DocCallout>

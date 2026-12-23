@@ -24,9 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// The primary segment fires `onAction` directly; only the caret opens the menu.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The main part runs onAction. Only the caret
+// opens the menu.
 
 export function ComposeBar() {
   const [defaultId, setDefaultId] = useState('send');
@@ -52,11 +52,9 @@ export function ComposeBar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). Material 3 ships SplitButtonLayout (experimental):
-// a leadingButton that fires the default + a trailingButton that toggles a
-// DropdownMenu of alternatives. The shipped app today hand-rolls this with a
-// Row(NockerlButton + NockerlIconButton) + DropdownMenu (see SessionCreationDropdowns.kt);
-// SplitButtonLayout is the intended canonical; see the drift note.
+// There is no split button of ours on Kotlin yet. This is
+// Material's, which is still experimental. The main part runs the
+// current default, and the arrow opens the menu.
 var expanded by remember { mutableStateOf(false) }
 var default by remember { mutableStateOf("send") }
 
@@ -95,10 +93,9 @@ DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
 <Fragment slot="swift">
 
 ```swift
-// macOS (SwiftUI). Menu(primaryAction:) IS the split-button idiom: the label fires
-// primaryAction directly, the attached caret opens the menu. Voice ships plain
-// Menu { … } today (UI/AppSettingsView.swift); primaryAction is the intended form.
-// A leading checkmark marks the current default (Voice's checked-row idiom).
+// There is no split button of ours on Swift. A system menu
+// with a primaryAction is one: the label runs the action, and the
+// arrow opens the menu.
 @State private var current = "send"
 
 Menu {
@@ -112,7 +109,7 @@ Menu {
     run(current)                               // the primary segment's default action
 }
 .menuStyle(.button)
-.buttonStyle(.nockerlPrimary)
+.buttonStyle(.borderedProminent)
 
 func run(_ id: String) { current = id; send(id) } // a picked item becomes the new default
 ```
@@ -145,8 +142,8 @@ func run(_ id: String) { current = id; send(id) } // a picked item becomes the n
 <PropsTable
   nameLabel="Parameter"
   rows={[
-    { name: 'leadingButton', type: '@Composable -> Unit', required: true, description: 'The default-action segment. Wrap <code>SplitButtonDefaults.LeadingButton(onClick = …)</code>. Rounds the leading corners.' },
-    { name: 'trailingButton', type: '@Composable -> Unit', required: true, description: 'The caret segment: <code>SplitButtonDefaults.TrailingButton(checked, onCheckedChange)</code> toggling a <code>DropdownMenu</code>. Rounds the trailing corners.' },
+    { name: 'leadingButton', type: '@Composable () -> Unit', required: true, description: 'The default-action segment. Wrap <code>SplitButtonDefaults.LeadingButton(onClick = …)</code>. Rounds the leading corners.' },
+    { name: 'trailingButton', type: '@Composable () -> Unit', required: true, description: 'The caret segment: <code>SplitButtonDefaults.TrailingButton(checked, onCheckedChange)</code> toggling a <code>DropdownMenu</code>. Rounds the trailing corners.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the two-segment layout.' },
     { name: 'spacing', type: 'Dp', default: 'SplitButtonDefaults.Spacing', description: 'The hairline gap between the two segments (the divider seam).' },
     { name: 'expanded', type: 'Boolean', default: 'false', description: 'State you hold for the menu; bind to the trailing button’s <code>checked</code> and the <code>DropdownMenu</code>’s <code>expanded</code>.' },
@@ -159,7 +156,7 @@ func run(_ id: String) { current = id; send(id) } // a picked item becomes the n
 
 `Menu(primaryAction:)` is the native split button: the label fires `primaryAction`,
 the attached caret opens the menu. State (`isEnabled`, pressed) comes from the
-SwiftUI environment; styling is the shared `.nockerl*` `ButtonStyle`.
+SwiftUI environment. There is no button style of ours yet, so this uses the system's prominent one.
 
 <PropsTable
   nameLabel="Style"
@@ -168,19 +165,18 @@ SwiftUI environment; styling is the shared `.nockerl*` `ButtonStyle`.
     { name: 'label', type: '@ViewBuilder', description: 'The primary segment’s content (the default action’s <code>Label</code>).' },
     { name: 'primaryAction', type: '() -> Void', description: 'Fired by the primary segment directly, which is the split-button behaviour. Without it, the whole control is a plain Menu (no default action).' },
     { name: '.menuStyle(.button)', type: 'MenuStyle', description: 'Renders the trigger as a button with the attached caret (the welded two-segment look).' },
-    { name: '.buttonStyle(.nockerlPrimary)', type: 'ButtonStyle', description: 'Shared fill. Swap for <code>.nockerlSecondary</code> / <code>.nockerlDestructive</code> to match the variant ladder.' },
+    { name: '.buttonStyle(.borderedProminent)', type: 'ButtonStyle', description: "The system's filled button. Add <code>.tint(_:)</code> for our cyan." },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-This page designs the split button from the button + menu vocabulary rather than
-transcribing a packaged native surface, so the platform tabs differ in how close each
-one gets:
+<DocCallout tone="note" title="Where the platforms differ">
+Use a split button when one action is the obvious one and a few others are close to it. For a single action
+use a [button](/components/button/), and when none is obvious a [menu](/components/menu/).
 
-- **Compose:** the Kotlin tab shows Material 3’s `SplitButtonLayout` as the canonical target; the app-side idiom it supersedes is a hand-rolled `Row(NockerlButton + NockerlIconButton) + DropdownMenu`.
-- **Swift:** the Swift tab documents `Menu(primaryAction:)`, the actual split-button idiom, where a plain `Menu { … }` carries no default-action segment.
-- **vs. its neighbours:** use **Button** for a single action, **Menu** when there is *no* default action (the trigger only opens a popover), and **Fab** for the floating circular action + speed-dial. Split button is the JOIN: a default action welded to a menu of variants.
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** Material's `SplitButtonLayout`, which is still experimental.
+- **Swift:** the system's `Menu` with a `primaryAction`. On an iPhone a long press opens the menu.
 </DocCallout>

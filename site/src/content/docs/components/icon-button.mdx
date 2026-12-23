@@ -24,9 +24,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; there is
-// no shipped icon button yet, so this is the intended @dizyx/nockerl-react API, mirroring
-// the canonical Compose shape.)
 import { NockerlIconButton } from '@dizyx/nockerl-react';
 import { MoreVertical, Plus, Send, Square } from 'lucide-react';
 
@@ -48,9 +45,12 @@ export function SessionToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package com.dizyx.nockerl.design.components (Maven Central).
+// Android: the published Compose package
+// com.dizyx.nockerl.design.components (Maven Central).
+import com.dizyx.nockerl.design.components.NockerlCopyButton
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlIconButtonStyle
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 NockerlIconButton(
     icon = Icons.Filled.MoreVert,
@@ -75,22 +75,25 @@ NockerlIconButton(
     accent = LocalNockerlColors.current.statusError,
     size = 48.dp,
 )
+
+// Copies something, then shows a check for a moment.
+NockerlCopyButton(onCopy = ::copyMessage)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// SwiftUI: the published NockerlDesign SwiftPM package. A self-contained View that takes
-// an Image + a REQUIRED, non-empty accessible name. Both idioms ship (.plain / .filledCircle).
 import NockerlDesign
 
-NockerlIconButton(Image(systemName: "ellipsis"), label: "More options") { openMenu() }
-NockerlIconButton(Image(systemName: "plus"), label: "Add session") { createSession() }
+NockerlIconButton(systemName: "ellipsis", label: "More options") { openMenu() }
+NockerlIconButton(systemName: "trash", label: "Delete", tint: .destructive) { deleteItem() }
 
-// The send / stop slot, the only .filledCircle idiom (the one true circle in the system)
-NockerlIconButton(Image(systemName: "paperplane.fill"), label: "Send message", style: .filledCircle) { send() }
-NockerlIconButton(Image(systemName: "stop.fill"), label: "Stop generating", style: .filledCircle) { stop() }
+// The send and stop button, the only filled circle in the system.
+NockerlIconButton(systemName: "paperplane.fill", label: "Send message", style: .filledCircle) { send() }
+
+// Any image works, not only an SF Symbol.
+NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession() }
 ```
 
 </Fragment>
@@ -107,62 +110,63 @@ NockerlIconButton(Image(systemName: "stop.fill"), label: "Stop generating", styl
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlIconButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'icon', type: 'ImageVector', required: true, description: 'The glyph to render.' },
-    { name: 'contentDescription', type: 'String?', required: true, description: '<strong>Accessible name.</strong> Use <code>null</code> only when a sibling label already names the action.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Invoked on tap. No-op while <code>enabled = false</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier (placement, weight).' },
-    { name: 'style', type: 'NockerlIconButtonStyle', default: 'PLAIN', description: 'Idiom: <code>PLAIN</code> (transparent, control radius) · <code>FILLED_CIRCLE</code> (solid accent circle for send/stop).' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the button is dimmed (alpha 0.38) and non-interactive.' },
-    { name: 'accent', type: 'Color', default: 'engineCloud', description: 'Circle fill for <code>FILLED_CIRCLE</code> (defaults to the engine-cloud cyan); ignored for <code>PLAIN</code>.' },
-    { name: 'tint', type: 'Color', default: 'onCanvas', description: 'Glyph color for <code>PLAIN</code>; ignored for the circle (which contrast-picks against <code>accent</code>).' },
-    { name: 'size', type: 'Dp', default: '40.dp', description: 'Touch-target dimension. Use <code>48.dp</code> for the send/stop circle.' },
-    { name: 'iconSize', type: 'Dp', default: '20.dp', description: 'Rendered glyph size.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. Pass <code>null</code> only when text beside the button already says it.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'NockerlIconButtonStyle', default: 'PLAIN', description: '<code>PLAIN</code> is transparent. <code>FILLED_CIRCLE</code> is the solid circle for sending and stopping.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
+    { name: 'accent', type: 'Color', default: 'LocalNockerlColors.current.engineCloud', description: 'Fill of the circle. Ignored by <code>PLAIN</code>.' },
+    { name: 'tint', type: 'Color', default: 'LocalNockerlColors.current.onCanvas', description: 'Color of the icon. Ignored by <code>FILLED_CIRCLE</code>, which picks a readable one itself.' },
+    { name: 'size', type: 'Dp', default: '40.dp', description: 'Size of the button. Use <code>48.dp</code> for sending and stopping.' },
+    { name: 'iconSize', type: 'Dp', default: '20.dp', description: 'Size of the icon.' },
   ]}
 />
+
+`NockerlCopyButton` is an icon button that shows a check after copying:
+
+<PropsTable
+  of="NockerlCopyButton"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'onCopy', type: '() -> Unit', required: true, description: 'Called when the button is tapped. Put the text on the clipboard here.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'size', type: 'Dp', default: '40.dp', description: 'Size of the button.' },
+    { name: 'copyContentDescription', type: 'String', default: '"Copy"', description: 'The accessible name before copying.' },
+    { name: 'copiedContentDescription', type: 'String', default: '"Copied"', description: 'The accessible name while the check is showing.' },
+  ]}
+/>
+
+A second `NockerlCopyButton` takes `copied` and `onClick`, for when you keep that state yourself.
 
 </Fragment>
 <Fragment slot="swift">
 
-The published `NockerlIconButton` is a self-contained `View` that takes an `Image` + a
-REQUIRED accessible name. Both idioms ship (`.plain` / `.filledCircle`). State (`isEnabled`,
-pressed) flows from the SwiftUI environment; honor `.disabled(_:)` for the dimmed state.
-
 <PropsTable
+  of="NockerlIconButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'image', type: 'Image', required: true, description: 'The glyph (the leading unlabeled argument), e.g. <code>Image(systemName: "paperplane.fill")</code>. Rendered in a 40pt visual box inside a ≥44pt hit frame.' },
-    { name: 'label', type: 'String', required: true, description: '<strong>Required, non-empty accessible name</strong>. An icon-only control has no visible text. Whitespace is trimmed; a blank value asserts in debug builds.' },
-    { name: 'style', type: 'NockerlIconButtonStyle', default: '.plain', description: 'Idiom: <code>.plain</code> (transparent, <code>NockerlRadius.control</code>) · <code>.filledCircle</code> (solid <code>accentPrimary</code> circle for the send/stop slot).' },
-    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: 'The rhythm tier (foundations/density): <code>.comfortable</code> = 40pt visual in a ≥44pt layout frame · <code>.compact</code> = a <strong>32pt</strong> visual that IS the layout footprint (dense rows keep their height) while the 44pt hit target extends invisibly via expanded touch bounds (law §13 preserved). Space compact neighbors ≥12pt apart so hit zones don&rsquo;t overlap.' },
-    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'The <code>.plain</code> glyph tint: <code>.neutral</code> (on-card) · <code>.destructive</code> (status-red; delete/remove reads via <strong>color + glyph</strong>, never a screaming fill) · <code>.custom(Color)</code>. <code>.filledCircle</code> ignores it (accent-locked send/stop slot).' },
-    { name: 'init(systemName:label:…)', type: 'convenience', description: 'SF Symbol shorthand: <code>NockerlIconButton(systemName: "trash", label: "Delete", tint: .destructive) { … }</code>.' },
-    { name: 'action', type: '() -> Void', required: true, description: 'The trailing closure, invoked on tap.' },
+    { name: 'systemName', type: 'String', required: true, description: 'Name of an SF Symbol. A second initializer takes any <code>Image</code> instead, without a label.' },
+    { name: 'label', type: 'String', required: true, description: 'The accessible name. It is required, because the button has no visible text.' },
+    { name: 'style', type: 'NockerlIconButtonStyle', default: '.plain', description: '<code>.plain</code> is transparent. <code>.filledCircle</code> is the solid circle for sending and stopping. <code>.outline</code> and <code>.accentOutline</code> add an edge.' },
+    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code> is 40 pt. <code>.compact</code> is 32 pt for dense rows, and still easy to hit.' },
+    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'Color of a plain icon: <code>.neutral</code>, <code>.destructive</code> or your own with <code>.custom</code>.' },
+    { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
   ]}
 />
+
+Use SwiftUI's own `.disabled(_:)` to turn a button off.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Cross-platform parity (published packages)">
-The published **Compose** (`com.dizyx.nockerl.design.components`) and **Swift**
-(`NockerlDesign`) packages now share both idioms and the a11y contract. The earlier drift
-is resolved:
-
-- **Both idioms ship.** Swift has `.plain` **and** `.filledCircle` (the send/stop slot),
-  matching Compose/web, no longer plain-only.
-- **Control radius is tokenized.** The `.plain` idiom consumes `NockerlRadius.control`
-  (**12pt**); `.filledCircle` uses the pill radius. The hardcoded 10pt is gone.
-- **Hit target meets the minimum.** Swift renders a **40pt visual inside a ≥44pt hit frame**
-  (Apple HIG), matching Compose's 40dp default. The old 24×22pt frame is gone.
-- **Accessible name is required.** Swift's `label` is now a required, non-empty argument that
-  asserts in debug, matching Compose's `contentDescription` / web's `label`. No more unnamed
-  default.
-
-Remaining, minor differences:
-
-- **Sizing knob:** Compose/web expose an explicit `size` (and Compose `iconSize`); Swift's
-  visual is fixed at 40pt (the shared control height). Disabled state is honored via
-  `.disabled(_:)` on Swift rather than an `enabled` parameter.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Size:** `size` on web and Kotlin. On Swift choose a `density`.
+- **Edges:** only Swift has the two outline styles.
+- **Pressed:** only web has `pressed`, for a button that stays on.
+- **Copying:** only Kotlin has a ready-made `NockerlCopyButton`.
+- **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
 </DocCallout>

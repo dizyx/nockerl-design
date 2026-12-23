@@ -42,8 +42,6 @@ reveal its message body, tap again to collapse. Key behaviours:
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform;
-// this is the canonical API the published @dizyx/nockerl-react package exposes.)
 import { NockerlListItem } from '@dizyx/nockerl-react';
 
 export function SessionList({ sessions, activeId, onSelect }: SessionListProps) {
@@ -70,53 +68,45 @@ export function SessionList({ sessions, activeId, onSelect }: SessionListProps) 
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android (Jetpack Compose). PUBLISHED: the NockerlListItem grammar in
-// com.dizyx.nockerl.design.components (com.dizyx.nockerl.design on Maven Central):
-// the row scaffold NockerlListItemRow + the unified leading NockerlLeadingStatusMark
-// (a status ICON at NockerlListItemDefaults.LeadingMarkSize, 18dp).
-import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
+import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// The row scaffold applies NO height/padding/background/click. The caller supplies
-// them via `modifier`, so the dense tree and the card body both keep their own anatomy.
+// The row adds no padding, background or click of its own. Those
+// go on the modifier.
 NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
-            icon = statusIcon(task.status),     // shape + color, from a semantic mapping
-            tint = statusColor(task.status),    // status color, never the brand cyan
-            contentDescription = task.status.displayName,
+            icon = task.icon,                        // the shape says the status as well as the color
+            tint = task.color,                       // a status color, never the brand cyan
+            contentDescription = task.statusName,
         )
     },
     modifier = Modifier
         .fillMaxWidth()
-        .clickable(onClick = { onSelect(task) })
+        .clickable { open(task) }
         .padding(horizontal = 16.dp, vertical = 12.dp),
-    trailing = { Icon(Icons.Default.ChevronRight, contentDescription = null) },
+    trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
 ) {
-    // RowScope body: each list fills its own anatomy (ticket # + title + subtask badge).
-    Text(task.ticket, style = MaterialTheme.typography.labelMedium)
-    Spacer(Modifier.width(8.dp))
-    Text(task.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    Text(task.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
 }
 
-// A configuration row. The same scaffold fills its body with label + value; the
-// caller owns padding/click via `modifier`, and the trailing slot carries a chevron.
+// The same row for a setting and its value.
 NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
-            icon = Icons.Default.Palette,
+            icon = Icons.Filled.Palette,
             tint = LocalNockerlColors.current.onCardMuted,
-            contentDescription = null,          // the adjacent "Theme" label names it
+            contentDescription = null,               // the text beside it already says "Theme"
         )
     },
     modifier = Modifier
         .fillMaxWidth()
         .clickable(onClick = ::openThemePicker)
         .padding(horizontal = 16.dp, vertical = 12.dp),
-    trailing = { Icon(Icons.Default.ChevronRight, contentDescription = null) },
 ) {
-    Text("Theme", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-    Text("System", style = MaterialTheme.typography.bodyMedium, color = LocalNockerlColors.current.onCardMuted)
+    Text("Theme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    Text("System", color = LocalNockerlColors.current.onCardMuted, style = MaterialTheme.typography.bodyMedium)
 }
 ```
 
@@ -124,34 +114,29 @@ NockerlListItemRow(
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI (Voice). NockerlVoice/UI/HistoryView.swift
-// There is NO extracted list-item component on Swift yet; rows are built INLINE.
-// This is the shipped HistoryView row pattern (the page documents the intended grammar).
-private func row(_ record: TranscriptionRecord) -> some View {
-    HStack(spacing: 10) {
-        Button { toggle(record.id) } label: {           // whole row = one tap target
-            HStack(spacing: 8) {
-                ProviderBadge(text: record.provider.badge)   // leading mark (status-tinted)
-                Text(record.createdAt, format: .dateTime.month().day().hour().minute())
-                    .font(.system(size: 11))
-                    .foregroundStyle(NockerlTheme.onSurfaceMuted)
-                Text(oneLine(record.text))                    // primary text
-                    .font(.system(size: 13))
-                    .foregroundStyle(NockerlTheme.onSurface)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+// There is no list row component on Swift. Build the row
+// from a plain button and our tokens.
+import NockerlDesign
 
-        NockerlIconButton(systemName: "doc.on.doc", tint: NockerlTheme.accent, help: "Copy") { copy(record) }
-        NockerlIconButton(systemName: "trash", tint: NockerlTheme.error, help: "Delete") { delete(record) }
+HStack(spacing: NockerlSpace.space2) {
+    Button { open(record) } label: {
+        HStack(spacing: NockerlSpace.space2) {
+            NockerlStatusDot(status: .success)
+            Text(record.title)
+                .nockerlType(.bodyMedium)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())                   // the whole row reacts, not only the text
     }
-    .padding(.horizontal, 14).padding(.vertical, 10)
-    // Rows are FLAT: the wrapping ScrollView's card carries the elevation, and a
-    // 1pt hairline (not a shadow) separates rows.
+    .buttonStyle(.plain)
+
+    // A control in the row is its own button, beside the row's
+    // button and not inside it.
+    NockerlIconButton(systemName: "trash", label: "Delete", tint: .destructive) { delete(record) }
 }
+.padding(.horizontal, NockerlSpace.space4)
+.padding(.vertical, NockerlSpace.space3)
 ```
 
 </Fragment>
@@ -167,63 +152,48 @@ private func row(_ record: TranscriptionRecord) -> some View {
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlListItemRow` is the row **scaffold**; it applies no height, padding, background, or
-click of its own. Callers supply those via `modifier`, so each list keeps its own anatomy.
-The leading mark is the canonical `NockerlLeadingStatusMark`.
+`NockerlListItemRow` lines up a leading mark, your content and an optional trailing part. It adds no
+height, padding, background or click of its own.
 
 <PropsTable
+  of="NockerlListItemRow"
   nameLabel="Parameter"
   rows={[
-    { name: 'leadingMark', type: '@Composable -> Unit', required: true, description: 'The leading status mark slot, typically a <code>NockerlLeadingStatusMark</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier: the caller supplies <strong>height, padding, background, and click</strong> here (the row adds none).' },
-    { name: 'trailing', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional trailing content pinned after the body (e.g. a chevron).' },
-    { name: 'content', type: 'RowScope.() -> Unit', required: true, description: 'The row body, laid out in a <code>RowScope</code> between the leading mark and any trailing content.' },
-    { name: 'icon', type: 'ImageVector', required: true, description: '<em>NockerlLeadingStatusMark</em>: the status icon (from a semantic <code>statusIcon</code> mapping).' },
-    { name: 'tint', type: 'Color', required: true, description: '<em>NockerlLeadingStatusMark</em>: the status color (a semantic <code>statusColor</code> token). <strong>Never a raw <code>Color(0x…)</code> or the brand cyan.</strong>' },
-    { name: 'contentDescription', type: 'String?', required: true, description: '<em>NockerlLeadingStatusMark</em>: accessibility label for the status; <code>null</code> only when an adjacent label already names it.' },
-    { name: 'size', type: 'Dp', default: 'LeadingMarkSize (18.dp)', description: '<em>NockerlLeadingStatusMark</em>: mark size; defaults to the canonical shared 18dp.' },
+    { name: 'leadingMark', type: '@Composable () -> Unit', required: true, description: 'The mark at the start, usually a <code>NockerlLeadingStatusMark</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Size, padding, background and click all go here.' },
+    { name: 'trailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end, such as a chevron.' },
+    { name: 'content', type: '@Composable RowScope.() -> Unit', required: true, description: 'The row itself. Give the main text <code>Modifier.weight(1f)</code>.' },
+  ]}
+/>
+
+The mark at the start is a `NockerlLeadingStatusMark`:
+
+<PropsTable
+  of="NockerlLeadingStatusMark"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon. Use a different one for each status, so the shape carries the meaning too.' },
+    { name: 'tint', type: 'Color', required: true, description: 'The status color, from the tokens.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'The status in words. Pass <code>null</code> only when text beside the mark already says it.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'size', type: 'Dp', default: 'NockerlListItemDefaults.LeadingMarkSize', description: 'Size of the icon, 18 dp by default.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI (Voice) has **no extracted list-item component**. Rows are composed **inline** from
-an `HStack` whose label `Button` (`.buttonStyle(.plain)`) is the whole-row tap target, plus
-trailing `NockerlIconButton`s. There is no parameterized API to table; these are the inline
-building blocks the shipped `HistoryView` row uses. Tracked as a conformance item below.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'Button(.plain)', type: 'ButtonStyle', description: 'Wraps the row content (leading badge + text) so the <strong>whole row is one tap target</strong> with one accessible name; <code>.contentShape(Rectangle())</code> makes the full width tappable.' },
-    { name: 'ProviderBadge', type: 'View', description: 'The leading mark, a small capsule tag tinted by <code>NockerlTheme.accent</code> / a status color (the inline stand-in for <code>NockerlLeadingStatusMark</code>).' },
-    { name: 'NockerlIconButton', type: 'View', description: 'A trailing CONTROL (copy / delete) that is a <strong>separate</strong> focusable target from the row, with its own <code>help</code> / accessibility label.' },
-    { name: 'Rectangle (hairline)', type: 'View', description: 'A 1pt <code>NockerlTheme.hairline</code> bottom overlay separates rows; depth is the wrapping card, not a per-row shadow.' },
-  ]}
-/>
+There is no list row component on Swift yet. Rows go in a [card](/components/card/) with a hairline
+between them, as the [list](/components/list/) page shows. A row in a sidebar is a
+[`NockerlNavRow`](/components/sidebar/).
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The grammar is shared; these are the real divergences between the shipped platforms:
-
-- **No Swift component:** Voice builds rows **inline** in each view (`HistoryView.row(_:)`);
-  there is no `NockerlListItemRow` equivalent. Status, spacing, and the leading mark are
-  re-implemented per row, exactly the drift the Compose grammar exists to prevent. Extracting
-  a shared Swift row is the open conformance item.
-- **Leading mark shape** *(resolved)*: the leading mark is an
-  **icon** (shape + color dual-coding), **never a bare colored dot**. Compose ships the icon at
-  18dp; web now renders it **inside the `NockerlListItem` primitive** (pass `status`, get the
-  icon by default; no wrapper needed). Voice (a colored dot / capsule badge today) is the
-  remaining conformance item.
-- **Selection model:** the one selection expression is a **cyan edge bounding the run, cyan
-  ink and a check, never a left stripe and never a wash**. An earlier draft used a soft cyan
-  wash; design law 6 (state by outline, not fill) superseded that, and the web row now
-  carries the outline. The web row exposes an explicit `selected`; the Compose scaffold (a caller
-  `modifier` background) still fills, so Android is the platform that lags here, and Voice has no
-  persistent selection at all (it toggles *expanded*).
-- **Trailing control:** web makes the trailing toggle a separate `role="switch"`; Voice uses
-  `NockerlIconButton`s; Compose leaves it to the row's `trailing` slot.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** `NockerlListItem` is a finished row with its own padding, selection and expansion.
+- **Kotlin:** `NockerlListItemRow` only lines up the parts. Padding, click and background are yours.
+- **Swift:** has no row component yet.
+- **Selection:** only web draws it, as a cyan edge with cyan text and a check. On Kotlin and Swift, draw
+  the same thing yourself, and not a colored fill.
 </DocCallout>

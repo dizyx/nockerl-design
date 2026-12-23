@@ -24,9 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform; this is the
-// canonical API the published @dizyx/nockerl-react package is intended to expose. It
-// unifies both shipped idioms: `selected` for filtering, `onRemove` for removable tokens.)
+// Use selected for a filter, and onRemove for something
+// that can be taken away again.
 import { NockerlChip } from '@dizyx/nockerl-react';
 
 export function FilterStrip() {
@@ -48,20 +47,18 @@ export function FilterStrip() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package com.dizyx.nockerl.design.components (Maven Central).
-// Ships the SELECTABLE (filter) idiom: a pill that toggles selected/unselected.
 import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlStatusDot
 import com.dizyx.nockerl.design.components.NockerlStatusDotStatus
 
-NockerlChip(
-    text = "Sessions",
-    onClick = { active = "sessions" },
-    selected = active == "sessions",
-)
-NockerlChip("Agents", onClick = { active = "agents" }, selected = active == "agents")
+// A filter that is on or off.
+NockerlChip(text = "Sessions", onClick = { active = "sessions" }, selected = active == "sessions")
+NockerlChip(text = "Agents", onClick = { active = "agents" }, selected = active == "agents")
 
-// optional leading content (e.g. a status dot)
+// Something you can take away again. The ✕ is its own button.
+NockerlChip(text = "design-system", onClick = ::openTag, onRemove = ::removeTag)
+
+// With a status dot before the text.
 NockerlChip(
     text = "Online",
     onClick = ::toggleOnline,
@@ -74,15 +71,14 @@ NockerlChip(
 <Fragment slot="swift">
 
 ```swift
-// SwiftUI: the published NockerlDesign SwiftPM package. `NockerlChip` ships the SELECTABLE
-// (filter) idiom, matching Compose: a keycap pill that toggles the accent selection wash.
 import NockerlDesign
 
+// A filter that is on or off.
 NockerlChip("Sessions", selected: active == .sessions) { active = .sessions }
 NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
-// A resting (unselected) chip: omit `selected` (defaults to false).
-NockerlChip("local") { pickFilter(.local) }
+// Something you can take away again. The ✕ is its own button.
+NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
 ```
 
 </Fragment>
@@ -99,61 +95,44 @@ NockerlChip("local") { pickFilter(.local) }
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlChip"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The chip label. Rendered with <code>NockerlControlTextStyle</code>.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Invoked on tap. No-op while <code>enabled = false</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier (size, weight, alignment).' },
-    { name: 'selected', type: 'Boolean', default: 'false', description: 'Whether this chip is the active selection: <code>true</code> → solid <code>accentPrimary</code> fill + contrast label; <code>false</code> → <code>accentPrimarySoft</code> tint + cyan label.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the chip is dimmed (alpha) and non-interactive.' },
-    { name: 'contentPadding', type: 'PaddingValues', default: 'horizontal 14.dp, vertical 8.dp', description: 'Inner padding, a compact keycap padding by default.' },
-    { name: 'leadingContent', type: '(@Composable -> Unit)?', default: 'null', description: 'Optional content (e.g. a status dot) before the label.' },
+    { name: 'text', type: 'String', required: true, description: 'The text.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the chip is tapped.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'selected', type: 'Boolean', default: 'false', description: '<code>true</code> fills the chip with solid cyan. <code>false</code> gives it a light cyan wash.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the chip and stops it from responding.' },
+    { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues(horizontal = 14.dp, vertical = 8.dp)', description: 'Padding inside the chip.' },
+    { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the text, such as a status dot.' },
+    { name: 'onRemove', type: '(() -> Unit)?', default: 'null', description: 'Shows a ✕ at the end and is called when it is tapped.' },
   ]}
 />
-
-<DocCallout tone="note" title="Selectable only, no removable variant">
-The published `NockerlChip` is **selectable only** on both native platforms. There is no
-trailing-✕ / `onRemove` parameter. A removable/tag chip is a web-only capability today; on
-Android or Swift it would be a custom composition. Tracked in the drift note.
-</DocCallout>
 
 </Fragment>
 <Fragment slot="swift">
 
-The published `NockerlChip` is a `View` in the **selectable (filter)** idiom, matching
-Compose. `selected` toggles the accent wash (`accentPrimarySoft` fill + cyan label when on).
-It has no leading slot and no `onRemove`; honor `.disabled(_:)` for the dimmed state.
-
 <PropsTable
+  of="NockerlChip"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The chip label (the leading unlabeled argument). Rendered at 12pt medium.' },
-    { name: 'selected', type: 'Bool', default: 'false', description: 'Whether this chip is the active selection: <code>true</code> → <code>accentPrimarySoft</code> fill + cyan label; <code>false</code> → <code>cardSurface1</code> fill + on-card label.' },
-    { name: 'action', type: '() -> Void', required: true, description: 'The trailing closure, invoked on tap.' },
+    { name: 'text', type: 'String', required: true, description: 'The text. Passed without a label.' },
+    { name: 'selected', type: 'Bool', default: 'false', description: '<code>true</code> fills the chip with solid cyan. <code>false</code> gives it a light cyan wash.' },
+    { name: 'action', type: '() -> Void', required: true, description: 'Called when the chip itself is clicked.' },
+    { name: 'onRemove', type: '(() -> Void)?', default: 'nil', description: 'Shows a ✕ at the end and is called when it is clicked.' },
   ]}
 />
+
+Use SwiftUI's own `.disabled(_:)` to turn a chip off.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Cross-platform parity (published packages)">
-The published **Compose** (`com.dizyx.nockerl.design.components`) and **Swift**
-(`NockerlDesign`) `NockerlChip` now share the selectable idiom and the pill token, and the
-earlier drift is resolved:
+<DocCallout tone="note" title="Where the platforms differ">
+A chip can be selected and removed on every platform.
 
-- **Same idiom.** Both native platforms ship the **selectable** chip (`selected`, no ✕).
-  Swift's old removable-only `Chip` is retired. The removable/tag chip is now a web-only
-  capability.
-- **Pill radius is tokenized.** Swift consumes `NockerlRadius.pill`; Compose uses
-  `NockerlPillShape`. Same fully-rounded silhouette from a shared token, no bare `Capsule()`.
-- **Disabled is honored.** Swift dims via `.disabled(_:)` (environment); Compose via the
-  explicit `enabled` + 0.38 alpha.
-
-Remaining, intentional differences:
-
-- **Selected fill treatment.** Compose's selected chip is a **solid** `accentPrimary` +
-  contrast label; Swift's selected chip is the soft `accentPrimarySoft` wash + cyan label.
-  Both are token-driven static fills, a deliberate per-platform read of the selection wash.
-- **Leading content.** Compose exposes a `leadingContent` slot (e.g. a status dot); web has
-  `leadingIcon`; the published Swift `NockerlChip` has no leading slot yet.
+- **Something before the text:** `leadingIcon` or `swatch` on web, `leadingContent` on Kotlin. Swift has
+  none yet.
+- **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
+- **Inside another control:** only web has `token`, for a chip that sits inside a button.
 </DocCallout>

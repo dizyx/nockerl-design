@@ -24,9 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// The combobox = a recessed field WELL + a lifted popover listbox you type to filter.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. A field you type in, over a list that narrows as
+// you type.
 
 const PROJECTS: ComboOption[] = [
   { value: 'api-server', label: 'api-server', secondary: 'API · service layer', status: 'success' },
@@ -66,81 +66,41 @@ export function ProjectSwitcher() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose. The shipped pattern is a fixed-list SELECT:
-// a NockerlControlShape DropdownAnchor (label + trailing ▾ + inline spinner)
-// opening a Material3 DropdownMenu of DropdownMenuItem rows. Type-to-filter is
-// NOT yet shipped on Android (see drift). For autocomplete, wrap the anchor in
-// an ExposedDropdownMenuBox and feed it a query-filtered list.
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import com.nockerl.app.chat.ui.DropdownAnchor   // core anchor (NockerlControlShape)
+import com.dizyx.nockerl.design.components.NockerlCombobox
 
-@Composable
-fun ProviderPicker(
-    providers: List<ProviderInfo>,
-    selected: ProviderInfo?,
-    isLoading: Boolean,
-    onSelect: (ProviderInfo) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        DropdownAnchor(
-            label = selected?.name ?: "Select a provider",
-            placeholder = selected == null,
-            isLoading = isLoading,
-            onClick = { if (!isLoading && providers.isNotEmpty()) expanded = true },
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (providers.isEmpty()) {
-                DropdownMenuItem(text = { Text("No providers available") }, enabled = false, onClick = {})
-            }
-            providers.forEach { p ->
-                DropdownMenuItem(text = { Text(p.name) }, onClick = { onSelect(p); expanded = false })
-            }
-        }
-    }
-}
+var provider by remember { mutableStateOf<Provider?>(null) }
+
+NockerlCombobox(
+    label = "Provider",
+    options = providers,
+    selected = provider,
+    onSelect = { provider = it },
+    optionLabel = { it.name },
+    placeholder = "Search providers…",
+    modifier = Modifier.fillMaxWidth(),
+)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI. The shipped filterable pattern is a plain TextField bound to
-// a case-insensitive .filter (HistorySection in NockerlVoice), with a leading
-// magnifyingglass + a clear ✕ and a ContentUnavailableView empty state. A fixed
-// SELECT uses Menu { Button … } with a chevron (AppSettingsSection). There is no
-// single combined combobox control yet (see drift).
+// There is no NockerlCombobox on Swift. A search field over
+// a filtered list does the same job.
+import NockerlDesign
+
 @State private var query = ""
-@State private var selection: String?
+@State private var selection: Project?
 
-private var filtered: [ComboOption] {
-    guard !query.isEmpty else { return options }
-    return options.filter { $0.label.localizedCaseInsensitiveContains(query) }
-}
+let matches = projects.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
 
-var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(NockerlTheme.onSurfaceMuted)
-            TextField("Search projects", text: $query).textFieldStyle(.plain)
-            if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
-                    .buttonStyle(.borderless)
-            }
-        }
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(NockerlTheme.canvasAlt, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(NockerlTheme.hairline))
+NockerlSearchField(text: $query, placeholder: "Search projects")
 
-        if filtered.isEmpty {
-            ContentUnavailableView("No matches", systemImage: "magnifyingglass")
-        } else {
-            ForEach(filtered) { row in
-                Button { selection = row.value } label: { OptionRow(row, selected: selection == row.value) }
-                    .buttonStyle(.plain)
-            }
-        }
+if matches.isEmpty {
+    Text("No matches").nockerlType(.bodySmall)
+} else {
+    ForEach(matches) { project in
+        Button(project.name) { selection = project }.buttonStyle(.plain)
     }
 }
 ```
@@ -186,53 +146,33 @@ var body: some View {
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlCombobox"
   nameLabel="Parameter"
   rows={[
-    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the <code>DropdownMenu</code> is open. Hoisted state, toggled by the anchor + <code>onDismissRequest</code>.' },
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Close the menu (tap-outside / back). Sets <code>expanded = false</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier on the menu, e.g. <code>Modifier.fillMaxWidth(0.85f)</code> to match the anchor width.' },
-    { name: 'label', type: 'String', required: true, description: 'DropdownAnchor: the current selection text (or a placeholder).' },
-    { name: 'placeholder', type: 'Boolean', required: true, description: 'DropdownAnchor: render the label muted as a placeholder when nothing is selected.' },
-    { name: 'isLoading', type: 'Boolean', required: true, description: 'DropdownAnchor: show an inline <code>CircularProgressIndicator</code> before the ▾.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'DropdownAnchor: when false, the anchor is dimmed + non-interactive (the <code>filled</code> surface).' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'DropdownAnchor: open the menu (guarded by <code>enabled</code> / <code>isLoading</code> / non-empty list).' },
-    { name: 'DropdownMenuItem.enabled', type: 'Boolean', default: 'true', description: 'Per-row enablement; the empty state renders a single disabled “No X available” item.' },
+    { name: 'label', type: 'String', required: true, description: 'The visible label of the field.' },
+    { name: 'options', type: 'List<T>', required: true, description: 'Every choice. Typing narrows them to the ones whose text contains what was typed, ignoring case.' },
+    { name: 'selected', type: 'T?', required: true, description: 'The current choice, or <code>null</code>.' },
+    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the choice that was picked. The field fills in and the list closes.' },
+    { name: 'optionLabel', type: '(T) -> String', required: true, description: 'Turns a choice into its text.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'placeholder', type: 'String', default: '"Type to filter…"', description: 'Shown while the field is empty.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI has no single combobox control; the filterable pattern composes a `TextField`
-bound to a `.filter` (`HistorySection`) and the fixed-select pattern is a `Menu`
-(`AppSettingsSection`). These are the real parameters of those building blocks.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'TextField(_:text:)', type: 'View', description: 'The query input. Bound to a <code>@State String</code>; style with <code>.textFieldStyle(.plain)</code> in a <code>canvasAlt</code> well + hairline border.' },
-    { name: 'filter { … }', type: '[T]', description: 'Live filter using <code>localizedCaseInsensitiveContains(query)</code> over each option’s label (the HistorySection idiom).' },
-    { name: 'ContentUnavailableView', type: 'View', description: 'Empty / no-results state ("No matches", systemImage), never an error color.' },
-    { name: 'Menu { Button … } label:', type: 'View', description: 'Fixed-select alternative: a borderless <code>Menu</code> of <code>Button</code> rows; label is the current selection + a <code>chevron.up.chevron.down</code>, accent-bordered.' },
-    { name: '.menuStyle(.borderlessButton)', type: 'MenuStyle', description: 'The Nockerl select menu style; pair with <code>.menuIndicator(.hidden)</code> to supply your own chevron.' },
-  ]}
-/>
+There is no `NockerlCombobox` on Swift. The tab above uses the published
+[search field](/components/search-field/) over a plain filtered list. For a list that fits on
+screen, [`NockerlSelect`](/components/select/) is simpler, and it jumps to an option as you type.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-The combobox is **web-led**. Only web ships the full type-to-filter + popover +
-multi-select-token control. The native deltas:
-
-- **Filtering** *(resolved)*: the combobox **gains type-to-filter**
-  everywhere. Android’s shipped selector (`DropdownMenu` + `DropdownAnchor`) is a fixed-list select
-  today; type-ahead (`ExposedDropdownMenuBox` + a query-filtered list) is the ratified target.
-- **One control vs. composed:** Swift has the **pieces** (a `TextField`+`.filter`
-  searchable list in `HistorySection`, a `Menu` select in `AppSettingsSection`) but
-  **no single combobox component**; they’re assembled per-screen.
-- **Multi-select tokens:** only web renders chosen values as removable chips inside the
-  field; Android/Swift have no token-in-field idiom for this yet.
-- **Container radius:** Swift’s wells/menus hardcode **8pt**; the token is **12**
-  (`radius.control`). Swift should consume `radius.control`.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Kotlin:** ships `NockerlCombobox`, for picking one value.
+- **Swift:** has no combobox. Use a search field over a list, or a [select](/components/select/).
+- **Several values:** only the web spec shows chosen values as chips inside the field.
 </DocCallout>

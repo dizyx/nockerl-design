@@ -22,7 +22,7 @@ public enum NockerlPickerEntryMode: Equatable {
     case dial
     /// The wheel (iOS native; on macOS falls back to `.default`).
     case wheel
-    /// Keyboard/field entry.
+    /// A field to type into on macOS. On iOS, a button that opens the picker.
     case text
 }
 

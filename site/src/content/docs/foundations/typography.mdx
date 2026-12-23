@@ -148,25 +148,20 @@ sparingly; the system leans on **weight and color** for emphasis rather than sla
 Published as `--font-family-*`, `--font-weight-*` (thin 100 · extralight 200 · light 300 ·
 regular 400 · medium 500, with `semibold` / `bold` capped to 500), `--font-size-*`,
 `--font-line-height-*`, and the composite `--type-*-{font-family,font-weight,font-size,line-height}`
-sets in `@dizyx/nockerl-tokens`. Outfit and Space Mono load as web fonts; on Android the
-same families are bundled with the app.
+sets in `@dizyx/nockerl-tokens`. On web, Outfit and Space Mono load as web fonts. On Android, Outfit
+comes with the package, and code is set in the system's monospaced font.
 
-**Swift:** the `NockerlDesign` package now **bundles** the real faces (Outfit at the
-§11 ramp weights 100/200/300/400/500 + Space Mono, OFL-1.1) as SwiftPM resources and
-**registers** them with CoreText at first use, with zero app-side setup. Resolve a role with the
-factory or the modifier; both map the role's token `(family, size, weight)` to the exact
-bundled face by PostScript name (never a weight trait, so a weight can't be mis-picked):
+**Swift:** the `NockerlDesign` package brings both fonts, Outfit in the five weights above and Space
+Mono, under the OFL-1.1 license. It registers them the first time one is used, so there is nothing to
+set up:
 
 ```swift
 import NockerlDesign
 
 Text("Nockerl").nockerlType(.headlineMedium)   // Outfit ExtraLight 24
-Text("").nockerlType(.mono)               // Space Mono 12
-Text("Body").font(.nockerl(.bodyMedium))       // the Font factory, for raw call sites
+Text("nockerl-cli").nockerlType(.mono)         // Space Mono 12
+Text("Body").font(.nockerl(.bodyMedium))       // only the font
 ```
 
-Before this, `NockerlType` declared the families but shipped no font file or resolver, so
-every Swift client silently fell back to SF. Adoption is a one-line swap of a raw
-`.font(.system(size:weight:))` onto `.nockerlType(role)`. Same size + weight, now real
-Outfit. The modifier is font-only (no imposed line box) so a swap causes no layout shift;
-callers needing the ramp line-height read `NockerlTypeRole.lineHeight`.
+`.nockerlType(_:)` sets the font and leaves the line height alone, so switching to it does not move
+anything. The line height of a role is in `NockerlTypeRole.lineHeight`.

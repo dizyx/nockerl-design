@@ -30,19 +30,20 @@ hairlines / selection / hover). **Experimental**: under evaluation, not canon.
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// `List` is the CONTAINER; it arranges `NockerlListItem` rows (see the List item page).
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. The list is the container. Its rows are
+// published, as NockerlListItem.
 import { NockerlListItem } from '@dizyx/nockerl-react';
 
 export function SessionList({ groups, activeId, onSelect, density }: SessionListProps) {
   return (
-    // variant: 'card' = lifted, inset grouped card · 'plain' = full-bleed (the dense tree)
-    // selection: 'single' = listbox + arrow-key roving · 'multi' = leading checkboxes
+    // variant: 'card' is a lifted card, 'plain' fills the width.
+    // selection: 'single' picks one row with the arrow keys, and
+    // 'multi' puts a checkbox before every row.
     <List variant="card" density={density} selection="single" aria-label="Sessions">
       {groups.map((g) => (
         <ListSection key={g.key} label={g.label} count={g.items.length} sticky>
-          {g.items.map((s, i) => (
+          {g.items.map((s) => (
             <NockerlListItem
               key={s.id}
               primary={s.name}
@@ -51,7 +52,6 @@ export function SessionList({ groups, activeId, onSelect, density }: SessionList
               value={s.timeAgo}
               selected={s.id === activeId}
               onSelect={() => onSelect(s.id)}
-              divider={i < g.items.length - 1}   // inset hairline BETWEEN rows
             />
           ))}
         </ListSection>
@@ -65,70 +65,60 @@ export function SessionList({ groups, activeId, onSelect, density }: SessionList
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android Jetpack Compose (canonical). The list container is a LazyColumn; the
-// row is NockerlListItemRow (see the List item page). Compose ratified TWO list
-// identities (Design Review #1, Decision 4): a DENSE flat tree and lifted cards.
+// There is no list component on Kotlin. Put our rows in a
+// LazyColumn.
+import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
+import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// 1. Sectioned / grouped list: header item + row items per group, the TasksSheet
-//    idiom. A LazyColumn with full-bleed rows; contentPadding sets the density.
-LazyColumn(
-    modifier = Modifier.fillMaxSize(),
-    contentPadding = PaddingValues(vertical = 4.dp),   // dense tree spacing
-) {
-    groups.forEach { (section, rows) ->
-        stickyHeader(key = "h-${section.id}") {           // sticky section header
-            NockerlSectionHeader(label = section.title, count = rows.size)
+LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
+    groups.forEach { group ->
+        item(key = group.title) {
+            Text(group.title, Modifier.padding(16.dp), style = MaterialTheme.typography.labelMedium)
         }
-        itemsIndexed(rows, key = { _, r -> r.id }) { i, row ->
+        itemsIndexed(group.tasks, key = { _, task -> task.id }) { index, task ->
             NockerlListItemRow(
-                leadingMark = { NockerlLeadingStatusMark(statusIcon(row.status), statusColor(row.status), row.status.name) },
-                modifier = Modifier.fillMaxWidth().clickable { onSelect(row) }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) { Text(row.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f)) }
-            if (i < rows.lastIndex) {
-                HorizontalDivider(thickness = 1.dp, color = LocalNockerlColors.current.divider)   // hairline BETWEEN rows
+                leadingMark = { NockerlLeadingStatusMark(task.icon, task.color, contentDescription = task.statusName) },
+                modifier = Modifier.clickable { open(task) }.padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                Text(task.title, Modifier.weight(1f))
             }
+            if (index < group.tasks.lastIndex) HorizontalDivider(color = LocalNockerlColors.current.divider)
         }
     }
 }
-
-// 2. Lifted "card" list: spaced rows, depth on each card (the InboxList idiom).
-LazyColumn(
-    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
-) { items(notifications, key = { "n-${it.id}" }) { NotificationCard(it) } }
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// macOS SwiftUI (Voice). The GROUPED-CARD container: a scrolling LazyVStack of
-// rows wrapped in ONE elevated card (depth lives on the card, rows are flat), with
-// a SectionTitle header and a per-row bottom hairline. NockerlVoice/UI/HistoryView.swift
-VStack(alignment: .leading, spacing: 14) {
-    SectionTitle(title: "History")                       // the section header
+// There is no list component on Swift. Put the rows in one
+// card, under a group header.
+import NockerlDesign
 
-    ScrollView {
-        LazyVStack(spacing: 0) {                          // rows, no inter-row gap
-            ForEach(filtered) { record in
-                row(record)                               // the inline row (see List item)
-                    .overlay(alignment: .bottom) {        // hairline BETWEEN rows
-                        Rectangle().fill(NockerlTheme.hairline).frame(height: 1)
-                    }
+@Environment(\.colorScheme) private var colorScheme
+
+NockerlGroupHeader("History") {
+    NockerlBadge("\(records.count)", tone: .accent)
+}
+
+NockerlCard {
+    LazyVStack(spacing: 0) {
+        ForEach(records) { record in
+            Text(record.title)
+                .nockerlType(.bodyMedium)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(NockerlSpace.space3)
+
+            if record.id != records.last?.id {
+                Rectangle()
+                    .fill(NockerlPalette.resolve(colorScheme).divider)
+                    .frame(height: NockerlSpace.spacePx)
             }
         }
     }
-    .scrollIndicators(.never)
-    // The container is the elevated card: surface + hairline border + lift.
-    .background(NockerlTheme.chromeSurface, in: RoundedRectangle(cornerRadius: NockerlTheme.cardRadius))
-    .overlay(RoundedRectangle(cornerRadius: NockerlTheme.cardRadius).strokeBorder(NockerlTheme.hairline))
-    .nockerlElevation()
 }
-
-// Multiple sections = stacked SectionTitle + card pairs in the parent ScrollView.
-// For a native, automatically-sectioned/inset-grouped list, `List { Section { … } }
-// .listStyle(.inset)` is the platform-native alternative (see drift note).
 ```
 
 </Fragment>
@@ -160,61 +150,35 @@ are **list-level** concerns set on `List`.
 </Fragment>
 <Fragment slot="kotlin">
 
-There is **no `NockerlList` wrapper component**. The container IS a `LazyColumn`, configured
-per the two ratified identities (Decision 4). These are the container-level knobs you set on it.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues(0.dp)', description: 'The list\'s outer padding. <code>vertical = 4.dp</code> for the dense tree; <code>horizontal = 12.dp, vertical = 8.dp</code> for the lifted-card list.' },
-    { name: 'verticalArrangement', type: 'Arrangement.Vertical', default: 'Arrangement.Top', description: '<code>Arrangement.spacedBy(6.dp)</code> for the lifted "card" list (gap between cards); omitted (0) for the dense tree where a <code>HorizontalDivider</code> separates rows instead.' },
-    { name: 'item / items', type: 'LazyListScope', required: true, description: 'Per-group emission: <code>groups.forEach { item(header); items(rows) }</code> builds section headers + rows in one tree (the <code>TaskTreeList</code> pattern).' },
-    { name: 'stickyHeader', type: 'LazyListScope.() -> Unit', description: 'Pins a section header while its rows scroll. <strong>Intended</strong> for the section header; not yet adopted in-app (see drift).' },
-    { name: 'HorizontalDivider', type: '@Composable', description: 'The inter-row rule: <code>thickness = 1.dp, color = colors.divider</code> (MainScaffold). Cyan (1.5dp) is reserved for the chrome boundary, never a row divider.' },
-  ]}
-/>
+There is no `NockerlList`. The container is a plain `LazyColumn`, and the parameters of the rows are on
+the [list item](/components/list-item/) page. For a list of cards, leave out the dividers and use
+`Arrangement.spacedBy(6.dp)`.
 
 </Fragment>
 <Fragment slot="swift">
 
-SwiftUI (Voice) has **no extracted list component**. The container is composed **inline**:
-a `ScrollView { LazyVStack(spacing: 0) { ForEach { row } } }` wrapped in one elevated card,
-with a `SectionTitle` header and a per-row bottom hairline. These are the building blocks.
+There is no `NockerlList` on Swift. The container is a `LazyVStack` in a [card](/components/card/).
+`NockerlGroupHeader` names a group of rows:
 
 <PropsTable
-  nameLabel="Style"
+  of="NockerlGroupHeader"
+  nameLabel="Parameter"
   rows={[
-    { name: 'ScrollView + LazyVStack(spacing: 0)', type: 'View', description: 'The scrollable list body. <code>spacing: 0</code> so rows abut and the per-row hairline (not a gap) separates them.' },
-    { name: 'SectionTitle', type: 'View', description: 'The section header, a bold title above the card. Multiple sections = stacked <code>SectionTitle</code> + card pairs in the parent <code>ScrollView</code>.' },
-    { name: '.background(chromeSurface, in: RoundedRectangle(cornerRadius: cardRadius))', type: 'Modifier', description: 'The container surface (the grouped CARD). Depth lives here, not on the rows.' },
-    { name: '.overlay(strokeBorder(hairline)) + .nockerlElevation()', type: 'Modifier', description: 'The card\'s hairline border + lit-from-above elevation (neutral shadow + catch-light).' },
-    { name: 'Rectangle().fill(hairline).frame(height: 1)', type: 'View', description: 'The inter-row hairline, applied as a bottom <code>.overlay</code> on each row. This is structure, never a per-row shadow.' },
+    { name: 'title', type: 'String', required: true, description: 'The name of the group. It is shown in capitals. Passed without a label.' },
+    { name: 'tightTop', type: 'Bool', default: 'false', description: '<code>true</code> removes the space above. Use it for the first group in a container.' },
+    { name: 'trailing', type: '() -> Trailing', required: true, description: 'Something at the end of the row, such as a count. Leave it out if you do not need it.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (list container vs list item)">
-This page documents the **container** that arranges rows; the individual row (leading mark,
-primary/secondary text, trailing slot, the selected-row look) is [List item](/components/list-item/).
-The real divergences between the shipped platforms:
+<DocCallout tone="note" title="Where the platforms differ">
+This page is about the container. The row itself is the [list item](/components/list-item/).
 
-- **No list wrapper anywhere:** every platform hand-assembles the container. Compose configures a
-  raw `LazyColumn` per identity, Voice wraps a `LazyVStack` in a card inline. A `List` / `NockerlList`
-  with `variant` + `selection` + `density` (as the web API shows) is the open extraction item, so the
-  container is consumed, not re-derived.
-- **Sticky headers:** the web demo and the SwiftUI-native `List` support sticky section headers, and
-  Compose has `stickyHeader`, but **no shipped screen uses it yet**; section headers currently scroll
-  with their rows. Canonizing the sticky behavior is open.
-- **Grouped-card vs full-bleed:** Voice always uses the inset grouped card; Compose's dense tree
-  (`TaskTreeList`) is full-bleed with no card. Both are valid (Decision 4), so the container must expose
-  the choice (`variant: 'card' | 'plain'`) rather than bake one in.
-- **List-level selection:** the one selection expression is a **cyan edge bounding the run,
-  cyan ink and a check, never a left stripe and never a wash**. An earlier draft used a soft cyan
-  wash; design law 6 (state by outline, not fill) superseded that, and the web
-  container now carries the outline, drawing ONE edge around a contiguous run rather than a stack
-  of them. The web container owns selection (`listbox` + arrow keys / multi checkboxes); Compose
-  (today a per-row `modifier` background) still fills and lags here; Voice toggles *expansion* and
-  has no persistent selection.
+- **Web:** `List` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet. The row
+  is exported, as `NockerlListItem`.
+- **Kotlin and Swift:** have no container of their own. Use the platform's lazy stack, as shown above.
+- **Selecting rows:** the web spec does it for the whole list, with the keyboard too. On Kotlin and Swift
+  it is up to you. Mark a selected row with a cyan edge and a check, not with a colored fill.
 </DocCallout>

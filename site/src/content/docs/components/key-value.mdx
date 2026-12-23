@@ -24,9 +24,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. (Web is the laggard platform. Spec + live demo,
-// not yet exported from @dizyx/nockerl-react; promotion is tracked.)
-// Renders a semantic <dl> of <dt>/<dd> pairs: ONE record's properties.
+// A spec with a live demo. @dizyx/nockerl-react does not
+// export it yet. It renders a <dl> with one <dt> and <dd> for
+// each field of a single record.
 
 export function SessionInspector({ session }) {
   return (
@@ -52,31 +52,21 @@ export function SessionInspector({ session }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: Jetpack Compose (canonical). The shipped pattern is a per-row
-// label → Spacer.weight(1f) → value, laid out ON a card (ClusterSheet's metric
-// rows / ToolCallCard params). No dedicated NockerlKeyValue composable yet.
-// This is the intended extraction of that row.
-@Composable
-fun KeyValueRow(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    mono: Boolean = false,
+// There is no key-value row on Kotlin. It is a row with a
+// label and a value.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+
+Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
 ) {
-    val colors = LocalNockerlColors.current
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onCardMuted)
-        Spacer(Modifier.weight(1f))
-        Text(
-            text = value.ifBlank { "-" },
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onCard,
-            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
-        )
-    }
+    Text(
+        text = "Session",
+        modifier = Modifier.weight(1f),
+        style = MaterialTheme.typography.labelMedium,
+        color = LocalNockerlColors.current.onCardMuted,
+    )
+    Text("nockerl-cli", style = MaterialTheme.typography.labelMedium)
 }
 ```
 
@@ -84,28 +74,22 @@ fun KeyValueRow(
 <Fragment slot="swift">
 
 ```swift
-// macOS: SwiftUI (canonical, Nockerl Voice). Built manually as an HStack
-// label → Spacer() → value on a card (HomeSection / HistoryView). SwiftUI's
-// own LabeledContent is NOT used in the shipped app; see the drift note.
-struct KeyValueRow: View {
-    let label: String
-    let value: String
-    var mono: Bool = false
+// There is no key-value row on Swift. It is a stack with a
+// label and a value.
+import NockerlDesign
 
-    var body: some View {
-        HStack {
-            Text(label)
-                .font(.system(size: 13))
-                .foregroundStyle(NockerlTheme.onSurfaceMuted)
-            Spacer()
-            Text(value.isEmpty ? "-" : value)
-                .font(.system(size: 13))
-                .foregroundStyle(NockerlTheme.onSurface)
-                .monospacedDigit()                 // mono for ids / counts
-        }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-    }
+@Environment(\.colorScheme) private var colorScheme
+
+HStack {
+    Text("Session")
+        .foregroundStyle(NockerlPalette.resolve(colorScheme).onCardMuted)
+    Spacer()
+    Text("nockerl-cli")
+        .monospacedDigit()          // keeps ids and numbers lined up
 }
+.nockerlType(.bodySmall)
+.padding(.horizontal, NockerlSpace.space4)
+.padding(.vertical, NockerlSpace.space3)
 ```
 
 </Fragment>
@@ -132,37 +116,18 @@ struct KeyValueRow: View {
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'label', type: 'String', required: true, description: 'The key. Rendered with <code>labelMedium</code> in <code>colors.onCardMuted</code>.' },
-    { name: 'value', type: 'String', required: true, description: 'The value. Rendered in <code>colors.onCard</code>; blank falls back to <code>"-"</code> via <code>ifBlank</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier. The row fills width and pads <code>16.dp × 12.dp</code>.' },
-    { name: 'mono', type: 'Boolean', default: 'false', description: 'Render the value with <code>FontFamily.Monospace</code> (ids, counts, container names, loads).' },
-  ]}
-/>
-
-<p>The shipped rows live inside <code>ClusterSheet</code> / <code>ToolCallCard</code> on a card; <code>Spacer(Modifier.weight(1f))</code> pushes the value to the trailing edge. Status values reuse <code>colors.statusSuccess / statusWarning / statusError / statusInfo</code>, never the brand cyan.</p>
+There is no key-value row on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'label', type: 'String', required: true, description: 'The key. <code>.foregroundStyle(NockerlTheme.onSurfaceMuted)</code>.' },
-    { name: 'value', type: 'String', required: true, description: 'The value. <code>.foregroundStyle(NockerlTheme.onSurface)</code>; empty falls back to <code>"-"</code>.' },
-    { name: 'mono', type: 'Bool', default: 'false', description: 'Apply <code>.monospacedDigit()</code> for numeric ids / counts.' },
-  ]}
-/>
-
-<p>The value is pushed right by <code>Spacer()</code> inside an <code>HStack</code>. A status value uses a <code>ProviderBadge</code>-style capsule; a copyable value pairs a <code>NockerlIconButton</code> that flips <code>doc.on.doc → checkmark</code> and <code>accent → success</code> on copy.</p>
+There is no key-value row on Swift. SwiftUI's own `LabeledContent` does the same thing from macOS 13 and
+iOS 16.
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="warning" title="Cross-platform drift (tracked for reconciliation)">
-- **No shipped component yet.** All three platforms render this pattern inline (Compose in `ClusterSheet` / `ToolCallCard`; Swift in `HomeSection` / `HistoryView`); none has a reusable `KeyValue` API. The signatures above are the intended extraction.
-- **SwiftUI ignores `LabeledContent`.** The native `LabeledContent` (which exists and does exactly this) is **not** used. Voice hand-builds `HStack { label · Spacer · value }`. It should adopt `LabeledContent` for free platform alignment.
-- **Copy affordance is web + Android + Swift, but not uniform:** Compose's `CopyableCodeSurface` and Voice's copy icon both flip to a check on success; the web reveals the button on row hover/focus. Reconcile the reveal + confirm timing.
+<DocCallout tone="note" title="Where the platforms differ">
+No platform ships this as a component yet. On web `KeyValue` is a spec with a live demo. On Kotlin and
+Swift a label, a space and a value are enough.
 </DocCallout>
