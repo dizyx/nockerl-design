@@ -16,6 +16,9 @@ logos/**/export/
 .vscode/
 .idea/
 
+# SwiftPM build output
+.build/
+
 # Secrets (none expected here, but just in case)
 .env
 .env.*
