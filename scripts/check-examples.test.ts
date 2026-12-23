@@ -1,6 +1,6 @@
 // How an example from the docs becomes a file that a compiler takes, and an error finds its way back.
 import { expect, test } from 'bun:test';
-import { availability, examplesIn, kotlinFile, problemsIn, readAll, readStandIns, swiftFile, unusedStandIns, type Line } from './check-examples.ts';
+import { availability, examplesIn, forIPhone, kotlinFile, problemsIn, readAll, readStandIns, swiftFile, unusedStandIns, type Line } from './check-examples.ts';
 
 const PAGE = 'site/src/content/docs/components/banner.mdx';
 const text = (lines: Line[]): string[] => lines.map((l) => l.text);
@@ -49,6 +49,12 @@ test('Swift: an example only gets a newer system when it says that it needs one'
   const said = (code: string): string[] => text(availability(examplesIn(swift(`import NockerlDesign\n${code}`), PAGE, 'swift')[0]!));
   expect(said('// It wraps, and needs macOS 13\n// or iOS 16.\nNockerlFlowLayout { }')).toEqual(['@available(macOS 13.0, iOS 16.0, *)']);
   expect(said('NockerlFlowLayout { }')).toEqual([]);
+});
+
+test('Swift: an example for a Mac says so, and everything else also has to work on an iPhone', () => {
+  const kept = (code: string): number => forIPhone(examplesIn(swift(`import NockerlDesign\n${code}`), PAGE, 'swift')).length;
+  expect(kept('// For a menu bar item, so only on\n// macOS.\nImage(nsImage: icon)')).toBe(0);
+  expect(kept('// On macOS it opens a window.\nNockerlBanner("x")')).toBe(1);
 });
 
 test('an error is reported on the page, with the line somebody wrote', () => {

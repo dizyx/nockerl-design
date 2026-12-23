@@ -10,10 +10,12 @@
  * that is, except to a compiler. Such a made-up name has a stand-in, in stand-ins.kt or
  * stand-ins.swift next to this file, under the name of the page.
  *
- * Usage:  bun run check:examples kotlin   needs the Android SDK
- *         bun run check:examples swift    needs a Mac with Xcode, after `swift build`
+ * Usage:  bun run check:examples kotlin           needs the Android SDK
+ *         bun run check:examples swift            needs a Mac with Xcode, after `swift build`
+ *         bun run check:examples swift <folder>   the same for an iPhone, with the folder that
+ *                                                 xcodebuild put the iOS build of the package in
  *
- * Both run in CI on every pull request.
+ * All three run in CI on every pull request.
  */
 import { Glob } from 'bun';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -127,12 +129,17 @@ export function kotlinFile(example: Example, standIns: Line[], id: string): Line
 /** `@State` and its siblings only work inside a view. */
 const isState = (l: Line): boolean => /^@(?:State|Binding|Environment|FocusState|StateObject|ObservedObject)\b/.test(l.text);
 
+/** An example as one long line, so that a comment can be read across its line breaks. */
+const said = (example: Example): string => example.lines.map((l) => l.text.replace(/^\s*\/\/ ?/, '')).join(' ');
+
 /** An example that needs a newer system than the package has to say so: "needs macOS 13 or iOS 16". */
 export function availability(example: Example): Line[] {
-  const said = example.lines.map((l) => l.text.replace(/^\s*\/\/ ?/, '')).join(' ');
-  const m = /\bneeds macOS (\d+) or iOS (\d+)/.exec(said);
+  const m = /\bneeds macOS (\d+) or iOS (\d+)/.exec(said(example));
   return m ? [plain(`@available(macOS ${m[1]}.0, iOS ${m[2]}.0, *)`)] : [];
 }
+
+/** Everybody copies the same example, also for an iPhone. One for a Mac has to say "only on macOS". */
+export const forIPhone = (examples: Example[]): Example[] => examples.filter((e) => !/\bonly on macOS\b/.test(said(e)));
 
 export function swiftFile(example: Example, standIns: Line[]): Line[] {
   const body = example.lines.filter((l) => !isImport(l) && !isState(l));
@@ -169,7 +176,7 @@ export function problemsIn(output: string, files: Map<string, Line[]>, lang: Lan
       problem.hint = `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${nameOf(problem.file)}".`;
     }
     let key = `${problem.file}:${problem.line}:${message}`;
-    if (/is only available in macOS/.test(message)) {
+    if (/is only available in (?:macOS|iOS) /.test(message)) {
       problem.hint = 'The package runs on older systems. Say what the example needs in a comment: "needs macOS 13 or iOS 16".';
       key = `${problem.file}: system`; // one missing comment causes a long row of these
     }
@@ -210,7 +217,7 @@ function run(command: string[], cwd = ROOT): { ok: boolean; output: string } {
 }
 
 /** Compile the generated files. It only counts when every one of them really went through. */
-function compile(lang: Lang, dir: string, files: string[]): { ok: boolean; output: string } {
+function compile(lang: Lang, dir: string, files: string[], iosBuild?: string): { ok: boolean; output: string } {
   if (lang === 'kotlin') {
     const compose = join(ROOT, 'packages/compose');
     const { ok, output } = run(['./gradlew', '--console=plain', ':nockerl-design-examples:compileDebugKotlin'], compose);
@@ -222,10 +229,12 @@ function compile(lang: Lang, dir: string, files: string[]): { ok: boolean; outpu
     if (!ok || !missing.length) return { ok, output };
     return { ok: false, output: `${output}\nThe build passed without these: ${missing.join(', ')}` };
   }
-  const modules = join(run(['swift', 'build', '--show-bin-path']).output.trim(), 'Modules');
-  if (!existsSync(join(modules, 'NockerlDesign.swiftmodule'))) return { ok: false, output: 'Run `swift build` first.' };
-  const sdk = run(['xcrun', '--show-sdk-path']).output.trim();
-  const target = `${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macosx12.0`;
+  const modules = iosBuild ?? join(run(['swift', 'build', '--show-bin-path']).output.trim(), 'Modules');
+  if (!existsSync(join(modules, 'NockerlDesign.swiftmodule'))) return { ok: false, output: `Build the package first. It is not in ${modules}` };
+  const sdk = run(['xcrun', '--sdk', iosBuild ? 'iphoneos' : 'macosx', '--show-sdk-path']).output.trim();
+  // The oldest systems we support, so that an example cannot need more without saying so.
+  const oldest = (system: string): string => new RegExp(`\\.${system}\\(\\.v(\\d+)\\)`).exec(readFileSync(join(ROOT, 'Package.swift'), 'utf8'))![1]!;
+  const target = iosBuild ? `arm64-apple-ios${oldest('iOS')}.0` : `${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macosx${oldest('macOS')}.0`;
   // -wmo checks all files as one. Without it the compiler stops at the first group with an error,
   // and a broken example can hide behind another.
   const options = ['-typecheck', '-wmo', '-suppress-warnings', '-module-name', 'DocsExamples', '-sdk', sdk, '-target', target, '-I', modules];
@@ -233,12 +242,13 @@ function compile(lang: Lang, dir: string, files: string[]): { ok: boolean; outpu
 }
 
 if (import.meta.main) {
-  const lang = process.argv[2] as Lang;
+  const [lang, iosBuild] = process.argv.slice(2) as [Lang, string | undefined];
   if (!(lang in LANGS)) {
     console.error('Which language? bun run check:examples kotlin, or bun run check:examples swift');
     process.exit(2);
   }
-  const { examples, standIns } = readAll(lang);
+  const { examples: all, standIns } = readAll(lang);
+  const examples = iosBuild ? forIPhone(all) : all;
   const dir = join(ROOT, lang === 'kotlin' ? 'packages/compose/nockerl-design-examples/build/generated/examples' : '.build/examples');
   if (existsSync(dir)) rmSync(dir, { recursive: true });
   mkdirSync(dir, { recursive: true });
@@ -254,10 +264,11 @@ if (import.meta.main) {
     writeFileSync(join(dir, `${id}.${LANGS[lang].ext}`), `${lines.map((l) => l.text).join('\n')}\n`);
   }
 
-  const { ok, output } = compile(lang, dir, [...files.keys()]);
-  const problems = [...unusedStandIns(standIns, examples), ...problemsIn(output, files, lang)];
+  const { ok, output } = compile(lang, dir, [...files.keys()], iosBuild);
+  const problems = [...unusedStandIns(standIns, all), ...problemsIn(output, files, lang)];
   if (ok && !problems.length) {
-    console.log(`✓ all ${examples.length} ${LANGS[lang].label} examples in the docs compile`);
+    const left = all.length - examples.length;
+    console.log(`✓ all ${examples.length} ${LANGS[lang].label} examples in the docs compile${iosBuild ? ` for an iPhone, and ${left} more only on macOS` : ''}`);
     process.exit(0);
   }
   // Nothing we can place, so the build itself failed. Show all of it.

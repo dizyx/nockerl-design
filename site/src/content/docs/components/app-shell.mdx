@@ -18,18 +18,17 @@ import DocCallout from '../../../components/DocCallout.astro';
   <AppShellDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="Brand placement + platform presets (ratified)">
-The app shell is a **pure composition of the corrected components** (the real brand
-[lockup](/components/brand-mark/), the nav items, and the facet field), so every top-bar /
-nav fix propagates here automatically. Two rules are ratified:
+<DocCallout tone="tip" title="One brand mark, and a layout for each platform">
+The app shell is made of parts that also have pages of their own: the
+[lockup](/components/brand-mark/), the navigation rows and the
+[faceted background](/components/faceted-background/). Three rules hold it together:
 
-- **The brand appears exactly once.** Never duplicate the logo / title between the top bar and
-  the left nav. The surface's **main nav owns the brand**: the left nav on **web** and
-  **Voice**, the top bar on **Android** (whose top bar is the primary chrome).
-- **Platform presets:** **Android** = a top bar (brand) + a compact nav rail · **Voice** = the
-  left nav ONLY, no title bar · **web** = the mix (top bar + expanded nav). Switch them live above.
-- **Bottom navigation is retired.** The shell has two nav layouts (expanded sidebar or icon
-  rail), never a bottom bar.
+- **The brand appears once,** in the top bar or in the left navigation, never in both. In the
+  demo above it is in the top bar for web and Android, and in the navigation for Voice.
+  `NockerlAppShell` on Kotlin always puts it in the navigation.
+- **Every platform has its own layout.** Web has a top bar and a wide navigation, Android a top
+  bar and a narrow rail of icons, and Voice only the navigation. The demo can switch between them.
+- **There is no bottom navigation,** on purpose.
 </DocCallout>
 
 ## Code

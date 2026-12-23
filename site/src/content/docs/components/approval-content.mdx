@@ -1,6 +1,6 @@
 ---
 title: Approval content
-description: The host-agnostic approval anatomy (preview, options, risk note, and the ratified confirm/cancel grammar).
+description: What somebody is asked to approve, with a preview, options, a note about the risk, and the two buttons. It fits in a sheet, a dialog or a panel.
 status: approved
 platforms: [web, android]
 ---
@@ -28,11 +28,11 @@ same anatomy, top-down:
    plan content, a diff, a mono command in a sunken well.
 3. **Options slot.** Choice rows: the real [`RadioGroup`](/components/radio-group/),
    [`Checkbox`](/components/checkbox/), [`TextField`](/components/text-field/).
-4. **Risk-note slot.** Caveats in the ratified [`Banner`](/components/banner/) /
-   [`Callout`](/components/callout/) alert grammar (recessed status disc + whisper intent
+4. **Risk-note slot.** Caveats, as a [`Banner`](/components/banner/) or a
+   [`Callout`](/components/callout/) (recessed status disc + whisper intent
    border on a solid surface, never a wash, never a rail).
-5. **Actions.** `NockerlApprovalActions`, the ratified CTA grammar
-   (the [Dialog](/components/dialog/) canon): **outline confirm** (`tertiary` cyan) ·
+5. **Actions.** `NockerlApprovalActions`, with the same buttons as a
+   [dialog](/components/dialog/): **outline confirm** (`tertiary` cyan) ·
    **ghost cancel** · destructive confirm = **outline-red**, never a filled primary on a
    lifted surface. Confirm can hold `confirmDisabled` until the options slot is satisfied.
 
@@ -47,14 +47,11 @@ and the actions migrate to whatever chrome the host owns:
 | [`Dialog`](/components/dialog/) | the dialog header | the dialog's own CTA row (same grammar) |
 | Inline panel | the content's own `title` prop | the `actions` slot, inline at the end |
 
-<DocCallout tone="note" title="Ratified (2026-07-05): one anatomy, platform-idiomatic hosts">
-The host wiring is settled: **web desktop/pointer**
-presents approvals in **inline panels** (the Panel/Dialog grammar, never a desktop
-bottom sheet); **compact/touch web widths** are sheet-idiomatic and host the same
-anatomy in the shipped [`BottomSheet`](/components/bottom-sheet/); **Android** ships that
-sheet as `NockerlApprovalSheet`. The HOST is interaction idiom (law §9);
-the ANATOMY is the drift-guard (§12) and never changes across hosts. The demo above
-derives the host from the context switch exactly per this rule.
+<DocCallout tone="note" title="The same content, in the place each platform prefers">
+On web with a mouse, show it in a panel in the page, never in a bottom sheet. On a narrow or
+touch screen, put the same content in a [bottom sheet](/components/bottom-sheet/). Android
+ships that sheet ready-made, as `NockerlApprovalSheet`. The place may change. The content and
+its order never do. The switch in the demo above shows both.
 </DocCallout>
 
 ## The approval views are configs, not components

@@ -108,12 +108,11 @@ Markdown code fence, so the tag reads identically everywhere. The label runs thr
 `nockerlLanguageLabel` contract (trim + lowercase, blank → nothing). It is byte-identical to
 the native rails, so `'TypeScript'` renders `typescript` on every surface.
 
-<DocCallout tone="tip" title="App-configurable color (a ratified relaxation)">
-The **framework default stays hue-free** and ships no per-language color map. Apps *may*
-differentiate languages via the optional `color` prop (their own mapping: TS ≠ Kotlin ≠
-Swift), and **for this one case a status hue is permitted**: a language color reads as
-identity metadata, not state. Unset, the tag is the quiet neutral canon matching Android +
-Voice.
+<DocCallout tone="tip" title="A color of your own, if you need one">
+The badge has no color by default, and we ship no colors for languages. On web you can pass
+your own with `color`, for example one for TypeScript and another for Kotlin. This is the one
+place where a status color is fine, because here it stands for a language and not for a state.
+Kotlin and Swift have no such setting.
 </DocCallout>
 
 <PropsTable nameLabel="Prop" component="NockerlLanguageBadge" />

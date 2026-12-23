@@ -62,8 +62,9 @@ run `bun run props:extract` rather than writing them by hand.
 is compiled in CI. Write it for a reader: call `openSession()` without explaining it, and
 leave out the imports of Compose and SwiftUI. Then give each made-up name a stand-in, in
 `scripts/stand-ins.kt` or `scripts/stand-ins.swift`, under the name of the page. If one is
-missing, the check says which, and where it goes. An example that needs a newer system than
-the package says so in a comment, such as "needs macOS 13 or iOS 16".
+missing, the check says which, and where it goes. A Swift example has to work on the oldest
+Mac and iPhone we support. If it needs more, it says so in a comment, such as "needs macOS 13
+or iOS 16", or "only on macOS".
 
 **Changing something visual.** Say so explicitly in the PR description. Visual changes
 are the ones that ripple out to every consuming app.
