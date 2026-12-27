@@ -1,95 +1,30 @@
 #!/usr/bin/env bun
 /**
- * sync-marks.ts: mirror the product marks into the SwiftPM asset catalog.
+ * sync-marks.ts: write every file that is made from the official logos in `logos/app-icons`.
  *
- * `logos/app-icons/*.svg` is the source of truth for product art. The Swift package cannot
- * read those directly: SwiftUI will not render a raw SVG from a bundle, so the art has to
- * reach the package as a compiled ASSET CATALOG, which does support SVG and gives automatic
- * light and dark switching plus vector scaling at any size.
+ * Runs on every `bun run build`, like the sources that are made from the tokens, so a change to a
+ * drawing flows into every platform the same way a change to a token does. What each file contains
+ * is in `marks.ts`, and `check-marks.ts` fails when a file and the drawings disagree.
  *
- * The catalog is therefore GENERATED, never hand copied. That is the whole point of this
- * file. A second, hand maintained set of the same art would drift the first time anyone
- * corrected an icon, and nothing would notice: the two would simply disagree. This runs on
- * every `bun run build`, exactly as the generated token sources are mirrored into
- * `Sources/NockerlDesign/NockerlTokens.swift`, so an icon change flows into the package the
- * same way a token change does.
- *
- * `scripts/check-marks.ts` fails the build if the catalog and the source art disagree, so a
- * sync that quietly stops syncing is caught rather than discovered later.
- *
- * The `Contents.json` shape matches what a consumer already proved in production: the light
- * cut as the universal image, the `-on-dark` cut carrying the luminosity appearance, and
- * `preserves-vector-representation` so the mark stays vector at any size rather than being
- * rasterised at catalog compile time.
+ * The icons in pixels need a renderer and are made by two scripts of their own. `bun run marks` runs
+ * all three.
  */
-import { readdir, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
-const REPO = join(import.meta.dir, '..');
-const SOURCE = join(REPO, 'logos', 'app-icons');
-const CATALOG = join(REPO, 'Sources', 'NockerlDesign', 'Resources', 'Marks.xcassets');
-
-/** The five product marks. The house mark is included: it is a product mark here, and the
- *  code drawn `NockerlLogo` stays as it is for the three shade depth ladder an asset would
- *  flatten. Both can exist; they are not the same thing. */
-export const PRODUCTS = ['nockerl', 'voice', 'security', 'ctxms', 'design'] as const;
-
-/** The catalog root marker. Without it Xcode does not treat the directory as a catalog. */
-const ROOT_CONTENTS = {
-  info: { author: 'nockerl-design', version: 1 },
-};
-
-/** One imageset: the light cut, then the dark cut behind the luminosity appearance. */
-function imagesetContents(product: string) {
-  return {
-    images: [
-      { filename: `${product}.svg`, idiom: 'universal' },
-      {
-        appearances: [{ appearance: 'luminosity', value: 'dark' }],
-        filename: `${product}-on-dark.svg`,
-        idiom: 'universal',
-      },
-    ],
-    info: { author: 'nockerl-design', version: 1 },
-    properties: {
-      'preserves-vector-representation': true,
-      'template-rendering-intent': 'original',
-    },
-  };
-}
-
-const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { CATALOG, REPO, markFiles } from './marks';
 
 export async function syncMarks(): Promise<string[]> {
-  // Rebuilt from scratch each run, so a product that leaves `logos/app-icons/` also leaves
-  // the catalog instead of lingering as an orphan nobody notices.
-  if (existsSync(CATALOG)) await rm(CATALOG, { recursive: true });
-  await mkdir(CATALOG, { recursive: true });
-  await writeFile(join(CATALOG, 'Contents.json'), json(ROOT_CONTENTS), 'utf8');
-
-  const written: string[] = [];
-  for (const product of PRODUCTS) {
-    const light = join(SOURCE, `${product}.svg`);
-    const dark = join(SOURCE, `${product}-on-dark.svg`);
-    for (const f of [light, dark]) {
-      if (!existsSync(f)) throw new Error(`sync-marks: missing source art ${f}`);
-    }
-
-    const dir = join(CATALOG, `${product}.imageset`);
-    await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, `${product}.svg`), await readFile(light), null);
-    await writeFile(join(dir, `${product}-on-dark.svg`), await readFile(dark), null);
-    await writeFile(join(dir, 'Contents.json'), json(imagesetContents(product)), 'utf8');
-    written.push(product);
+  const files = await markFiles();
+  // From scratch each time, so that a product whose drawing is gone leaves the catalog as well.
+  await rm(join(REPO, CATALOG), { recursive: true, force: true });
+  for (const [path, content] of files) {
+    await mkdir(dirname(join(REPO, path)), { recursive: true });
+    await writeFile(join(REPO, path), content, 'utf8');
   }
-  return written;
+  return [...files.keys()];
 }
 
 if (import.meta.main) {
   const written = await syncMarks();
-  const entries = (await readdir(CATALOG)).filter((e) => e.endsWith('.imageset'));
-  console.log(
-    `Synced: Sources/NockerlDesign/Resources/Marks.xcassets (${entries.length} imagesets: ${written.join(', ')})`,
-  );
+  console.log(`marks: wrote ${written.length} files from logos/app-icons`);
 }

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Build the docs site's favicon set from the Nockerl Design product icon.
+Build the favicons of every product, and the docs site's own from the Nockerl Design icon.
 
 The site is the documentation for one product, so it leads with that product's icon
 rather than the parent mark. A favicon has to be a standalone file at a fixed URL, so it
 cannot import the source the way a component does. Generating it here instead of copying
 it by hand keeps the provenance explicit and makes a refresh one command.
 
-    python3 scripts/make-favicons.py
+    bun run marks        (this script, and everything else that is made from the logos)
 
 Outputs, and why each is what it is:
 
@@ -106,7 +106,7 @@ def tile(view_box, dark, px=180):
     )
 
 
-def main(_=None):
+def main(quiet=False):
     # Every product gets a set, in the flat naming the directory already used, so nothing
     # has to learn a second layout. The adaptive SVG per product is new.
     for product in PRODUCTS:
@@ -118,7 +118,8 @@ def main(_=None):
         for cut, inner in (('light', light), ('dark', dark)):
             for px in RASTER_SIZES:
                 render(bare(view_box, inner, name), px, f'{product}-{cut}-{px}.png', FAV)
-        print(f'  {product}')
+        if not quiet:
+            print(f'  favicons/{product}')
 
     # The docs site documents ONE product, so it serves that product's set. The raster
     # fallbacks take the light cut: a raster cannot adapt, and the surfaces that still show
@@ -130,8 +131,9 @@ def main(_=None):
     for px in (16, 32):
         render(bare(view_box, light, 'Nockerl Design'), px, f'favicon-{px}.png', OUT)
     render(tile(view_box, dark), 180, 'apple-touch-icon.png', OUT)
-    print(f'design wired into {os.path.relpath(OUT, REPO)}')
+    if not quiet:
+        print(f'  design wired into {os.path.relpath(OUT, REPO)}')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'design')
+    main()

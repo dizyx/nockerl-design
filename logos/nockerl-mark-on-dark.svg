@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 20 64 56" width="64" height="56" role="img" aria-label="Nockerl">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 20 72 56" width="72" height="56" role="img" aria-label="Nockerl">
   <title>Nockerl</title>
-  <!-- Same geometry as nockerl-mark.svg, inverted ink set for DARK surfaces.
-       The centre peak stays the brightest so the layering reads the same way
-       in both directions. -->
+  <!-- For a DARK surface. Made from logos/app-icons/nockerl-on-dark.svg by scripts/sync-marks.ts, so change that one. -->
   <polygon points="20,72 36,36 52,72" fill="#e5e5e5" />
   <polygon points="32,72 48,24 64,72" fill="#ffffff" />
   <polygon points="44,72 60,32 76,72" fill="#cccccc" />
+  <path d="M14.667 73.154 L81.333 73.154" fill="none" stroke="#0cc0df" stroke-width="4.103" stroke-linecap="round" />
 </svg>
