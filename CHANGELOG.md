@@ -4,6 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.4.0
 
+Released 2026-12-27. The right logos on every platform, a darker cyan in the light theme, words that can be read on every soft label, and many repairs. What to look at when you update:
+
+- **Web:** a `NockerlLink` with an `onClick`, HTML in the text of a banner, toast or callout, and CSS of your own that overrides ours.
+- **Android:** rows with an icon button can get higher.
+- **Swift:** nothing to change in your code.
+
 ### Every platform
 
 - **The cyan of the light theme is one step deeper:** `#0E7490` instead of `#0891B2`. White text on it has a contrast of 5.4 now, and had 3.7. `accentPrimary`, `engineCloud`, `statusInfo`, `dotStreaming`, `sessionChipActive` and the soft tints move along. `accentPrimaryHi`, the lighter end of a cyan fill, is the cyan that was the accent before. The dark theme does not change.
