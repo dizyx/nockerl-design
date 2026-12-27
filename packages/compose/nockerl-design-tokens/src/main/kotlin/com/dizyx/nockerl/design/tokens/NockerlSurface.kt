@@ -29,11 +29,10 @@ import androidx.compose.ui.unit.dp
  * Reusable surface/card building blocks and shadow/gradient helpers for the
  * redesign. These are the primitives every re-skinned component will compose on
  * top of, so the whole app shares one card "feel": token-driven surface color,
- * a SUBTLE color-tinted drop shadow (depth from shadow, never glow), chamfered
- * or rounded geometry, and an optional gradient brush.
+ * a SUBTLE color-tinted drop shadow (depth from shadow, never glow), rounded
+ * geometry, and an optional gradient brush.
  *
  * @see NockerlColors
- * @see ChamferedCornerShape
  */
 
 /** Subtle elevation presets. Deliberately minor: "quality over size". */
@@ -188,9 +187,9 @@ private val LitHighlightThickness: Dp = 1.dp
  * The highlight color comes from the semantic [NockerlColors.surfaceHighlight]
  * token (never a raw call-site [Color]); the alpha is baked into the token. The
  * sheen is drawn as a thin vertical gradient that fades to transparent within
- * [thickness] of the top edge and is clipped to [shape] so it hugs rounded /
- * chamfered / bubble corners. Drawn ON TOP of content (after it) so it sits on
- * the very edge like a real catch-light.
+ * [thickness] of the top edge and is clipped to [shape] so it hugs rounded and
+ * bubble corners. Drawn ON TOP of content (after it) so it sits on the very edge
+ * like a real catch-light.
  *
  * Most callers get this for free via [NockerlSurface] / [NockerlCard]; reach for
  * it directly only when applying the shared material to a bespoke surface that
@@ -357,8 +356,7 @@ fun nockerlCardGradient(
  * Foundational surface primitive: a [Box] with the token surface (solid color or
  * [gradient]), the shared "lit from above" material of a crisp HARD-OFFSET drop
  * shadow straight below ([nockerlHardShadow]) paired with a faint top-edge highlight
- * above ([nockerlLitSurface]), chamfered/rounded geometry, and an optional
- * hairline border.
+ * above ([nockerlLitSurface]), rounded geometry, and an optional hairline border.
  *
  * Most callers should use the higher-level [NockerlCard]; reach for
  * [NockerlSurface] when you need full control over the brush or are building a
@@ -441,17 +439,15 @@ private fun textColorOn(
 
 /**
  * The app-wide card composable, a [NockerlSurface] preconfigured for the
- * redesign's lifted card look: tier-1 card surface, the standard rounded (or
- * caller-supplied chamfered) shape, the shared lit-from-above material (a subtle
- * tinted shadow below + a faint top-edge highlight), and the card hairline. Used
- * for chat bubbles, tool/agent panels, sheet rows, list cards (anywhere the
- * mockup shows a lifted plane).
+ * redesign's lifted card look: tier-1 card surface, the standard rounded shape,
+ * the shared lit-from-above material (a subtle tinted shadow below + a faint
+ * top-edge highlight), and the card hairline. Used for chat bubbles, tool/agent
+ * panels, sheet rows, list cards (anywhere the mockup shows a lifted plane).
  *
  * Text and icons without a color of their own use `onCard`. With a fill of your own
  * that is not in the palette, they keep the color from around the card.
  *
- * Pass a [ChamferedCornerShape] for the deliberate angled-corner accents, or a
- * [gradient] for the agent/team-card sheen.
+ * Pass a [gradient] for the agent/team-card sheen.
  *
  * @param modifier outer modifier (size, click, alignment).
  * @param shape card silhouette (defaults to [NockerlCardShape]).

@@ -120,8 +120,8 @@ fun NockerlThinking(
 
 /**
  * The **filled warm brain tile** is an `accentWarm` control-radius square (slight
- * lift + top catch-light) with the brain glyph knocked out to the canvas ink. The
- * tool-call family-tile idiom (§6: color in a filled tile, never bare).
+ * lift + top catch-light) with a dark brain glyph on it. The tool-call family-tile
+ * idiom (§6: color in a filled tile, never bare).
  */
 @Composable
 private fun ThinkingBrainTile(warm: Color) {
@@ -139,7 +139,7 @@ private fun ThinkingBrainTile(warm: Color) {
         Icon(
             imageVector = NockerlBrainIcon,
             contentDescription = null,
-            tint = colors.canvas,
+            tint = SignOnTile,
             modifier = Modifier.size(18.dp),
         )
     }

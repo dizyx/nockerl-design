@@ -14,10 +14,9 @@ import androidx.compose.ui.unit.dp
 /**
  * Geometry building blocks for the redesign.
  *
- * The mockup uses deliberate, non-rectangular forms: chamfered (clipped) corners
- * on the workspace pill, an asymmetric clipped corner on the team card, and a
- * tightened "tail" corner on message bubbles. These are expressed as reusable
- * [Shape]s here so every component shares the exact same geometry.
+ * Every surface has one shape, a rounded rectangle, and a message bubble has a
+ * tightened "tail" corner. They are expressed as reusable [Shape]s here so every
+ * component shares the exact same geometry.
  */
 
 /** Standard card corner radius (matches the mockup's 18-20px cards). */
@@ -45,6 +44,7 @@ val NockerlPanelRadius: Dp = 12.dp
 val NockerlButtonRadius: Dp = 12.dp
 
 /** The size of a chamfer cut, used by [ChamferedCornerShape]. */
+@Deprecated("One shape for all cards. It goes with 3.0.")
 val NockerlChamfer: Dp = 14.dp
 
 /** A plain rounded-rectangle at the standard [NockerlCardRadius]. */
@@ -97,15 +97,16 @@ val NockerlPillShape: Shape = RoundedCornerShape(percent = 50)
 /**
  * A rounded rectangle with one corner straight-cut (chamfered) at 45°.
  *
- * Reproduces the mockup's `clip-path: polygon(...)` accents, e.g. the workspace
- * pill's chamfered top-left edge and the team card's clipped bottom-right corner.
  * Non-chamfered corners keep [cornerRadius]; the chamfered corner is replaced by
- * a single diagonal edge of length [chamfer].
+ * a single diagonal edge of length [chamfer]. Use [NockerlCardShape] instead: every
+ * card has the same shape now.
  *
  * @property corner which corner to chamfer.
  * @property chamfer the diagonal cut size.
  * @property cornerRadius radius applied to the three un-chamfered corners.
  */
+@Deprecated("One shape for all cards. It goes with 3.0.")
+@Suppress("DEPRECATION") // its own default size is outdated, too
 @Immutable
 data class ChamferedCornerShape(
     val corner: Corner,

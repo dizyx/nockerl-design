@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
  * The shared date/time picker CONTRACT on Compose,
@@ -139,7 +141,16 @@ fun NockerlDateRangePicker(
                 )
             }
     }
-    DateRangePicker(state = state, modifier = modifier)
+    val colors = LocalNockerlColors.current
+    DateRangePicker(
+        state = state,
+        modifier = modifier,
+        // The days in between are words on a tint of their own color.
+        colors =
+            DatePickerDefaults.colors(
+                dayInSelectionRangeContentColor = softInk(colors.accentPrimary, colors),
+            ),
+    )
 }
 
 /**

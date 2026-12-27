@@ -14,12 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
 /**
@@ -68,6 +70,24 @@ internal fun pickOnAccent(
         fill.luminance() > 0.55f -> Color(0xFF1A1A1A)
         else -> Color(0xFFF7F7F7)
     }
+
+/**
+ * The ink for small words in a [tone], like the ones on a soft badge: half the tone, half
+ * `onCard`. On a tint of its own color a pure tone is hard to read. Red has a contrast of
+ * 2.9 there, and text needs 4.5. The tint itself and a dot keep the pure tone.
+ *
+ * The two are mixed in sRGB, as on the web. Compose's `lerp` would mix them in another way.
+ */
+internal fun softInk(
+    tone: Color,
+    colors: NockerlColors,
+): Color = tone.copy(alpha = 0.5f).compositeOver(colors.onCard)
+
+/**
+ * The sign on a colored tile, like the one of an agent. The tiles are bright in both themes,
+ * so it is dark in both: the canvas of the light theme would be white on orange.
+ */
+internal val SignOnTile: Color = NockerlDarkColors.canvas
 
 /**
  * The shared control container: a clipped [Box] carrying the control silhouette

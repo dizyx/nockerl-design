@@ -106,6 +106,8 @@ check('swift NockerlElevation.blur (const 0)',
 console.log('--- Radius (unified across platforms) ---');
 check('web --radius-card (unified 16)', cssVar(':root','--radius-card'), '16px');
 check('web --radius-control', cssVar(':root','--radius-control'), '12px');
+check('kt Radius.chamfer says that it is outdated', kt.match(/@Deprecated\("([^"]+)"\)\n    val chamfer = 14\.dp/)?.[1],
+  'One shape for all cards. It goes with 3.0.');
 
 console.log('--- Width of a chat message (Android has a value of its own) ---');
 check('web --size-chat-bubble-max', cssVar(':root','--size-chat-bubble-max'), '730px');
