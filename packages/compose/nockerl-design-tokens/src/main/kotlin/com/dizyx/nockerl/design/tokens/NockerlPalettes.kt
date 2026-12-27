@@ -25,8 +25,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
  *   mid-dark card tiers a clear step above it; light-gray text; **cyan**
  *   (`#0CC0DF`) accent.
  * - **Light**: a soft off-white canvas with white / near-white card tiers;
- *   dark-gray text; a slightly deeper **cyan** (`#0891B2`) accent so it holds
- *   contrast on white.
+ *   dark-gray text; a deeper **cyan** (`#0E7490`) accent, with a contrast of
+ *   5.4 on white.
  *
  * The brand accent is **cyan everywhere**. There is no gold/amber accent,
  * surface, or decorative color. The amber [NockerlColors.statusWarning] survives

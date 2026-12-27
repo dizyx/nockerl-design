@@ -58,6 +58,13 @@ clamp **page shells**; size containers clamp **floating surfaces**. Never substi
 for the other.
 </DocCallout>
 
+<DocCallout tone="note" title="A chat has a width of its own">
+A message and the [message box](/components/chat-input/) grow to `--size-chat-bubble-max`, and no further:
+730px on web, and 760 dp on an Android tablet (`NockerlSize.chatBubbleMax`). It is one width for text and
+for code, so a message does not change it with what is in it. On a phone and on a folded screen they take
+the whole width.
+</DocCallout>
+
 Margins **grow by centering, not by token**: past the container clamp the leftover space
 becomes symmetric auto margins. `--grid-margin` only guarantees the floor on small
 viewports, as in the classic `margin-inline: auto; padding-inline: var(--grid-margin);

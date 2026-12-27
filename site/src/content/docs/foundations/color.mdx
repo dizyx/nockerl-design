@@ -29,12 +29,13 @@ borders all derive from the same hue.
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#22d3ee"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-400</div><div class="nk-swatch__val">#22D3EE</div></div></div>
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0cc0df"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-500 · brand</div><div class="nk-swatch__val">#0CC0DF · accent.primary</div></div></div>
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0a9bb5"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-600</div><div class="nk-swatch__val">#0A9BB5</div></div></div>
-  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0891b2"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-700</div><div class="nk-swatch__val">#0891B2 · light accent</div></div></div>
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0891b2"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-700</div><div class="nk-swatch__val">#0891B2</div></div></div>
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0e7490"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-800</div><div class="nk-swatch__val">#0E7490 · light accent</div></div></div>
 </div>
 
 `cyan-500` (`#0CC0DF`) is **the** brand accent, `--color-accent-primary` in dark theme.
-The light theme steps the accent down to `cyan-700` (`#0891B2`) so it still clears AA on a
-light surface.
+The light theme steps the accent down to `cyan-800` (`#0E7490`). White text on it, and text in it on a
+white card, have a contrast of 5.4, so both are easy to read.
 
 ## The secondary accent: warm, and rare
 
@@ -50,7 +51,7 @@ agent orange.
 </div>
 
 `--color-accent-warm` is **orange-400** (`#FB923C`) on dark, stepping to **orange-600**
-(`#EA580C`) on light to hold AA on white, exactly as cyan steps `#0CC0DF` → `#0891B2`. The
+(`#EA580C`) on light, where the brighter one would be too pale, just as cyan steps `#0CC0DF` → `#0E7490`. The
 per-theme value lives in **one** token (`accentWarm` in `color.{dark,light}.json`); making
 the two themes identical later is a one-line change. (Named `accent.warm`, not
 `accent.secondary`, because that token name is already taken by a cool categorical accent.)

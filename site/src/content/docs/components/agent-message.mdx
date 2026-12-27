@@ -74,7 +74,7 @@ MessageBubble(
     message = message,                       // role, blocks, model, timestamp, tools
     showHeader = !isContinuation,            // no header while the same side goes on
     isStreaming = message.id == streamingId, // live markdown while the answer comes in
-    bubbleMaxWidth = layout.bubbleMaxWidth,  // 320.dp on a phone, more on a tablet
+    bubbleMaxWidth = layout.bubbleMaxWidth,  // 760 dp at most, for text and code
     modelLabel = uiState.modelLabel,         // such as "Large 2.1"
     onImageClick = onImageClick,             // shows the image large
 )
@@ -129,7 +129,7 @@ AgentMessage(role: .assistant, model: "Large 2.1", showHeader: false, isStreamin
     { name: 'showHeader', type: 'Boolean', default: 'true', description: 'Render the model · timestamp header. The list passes <code>!isContinuation</code> to collapse it on a same-speaker run.' },
     { name: 'accentColor', type: 'Color', default: 'Color.Unspecified', description: 'Optional override for the user bubble fill. Unspecified → the default cyan <code>userCard</code> gradient.' },
     { name: 'isStreaming', type: 'Boolean', default: 'false', description: 'Live SSE target. Renders live, flash-free markdown and the pulsing dot while tokens arrive.' },
-    { name: 'bubbleMaxWidth', type: 'Dp', default: '320.dp', description: 'Upper bound on bubble width. Phone cap by default; the list passes a wider value on tablets.' },
+    { name: 'bubbleMaxWidth', type: 'Dp', default: 'NockerlSize.chatBubbleMax', description: 'How wide a message can get, 760 dp. It is one width for text and for code. A narrower screen gives it the whole width.' },
     { name: 'modelLabel', type: 'String?', default: 'null', description: 'Resolved display name; falls back to <code>provider · model</code> when not cached.' },
     { name: 'onImageClick', type: 'OnImageClick', default: 'NoopOnImageClick', description: 'Invoked with a Coil-compatible model when an inline image is tapped (opens the lightbox).' },
   ]}

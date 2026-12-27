@@ -50,11 +50,11 @@
       }
     },
     "chat": {
-      "$description": "CHAT-SURFACE width caps, the adaptive/max-width pass. The proven message-column geometry, shared by web + Compose so folded (360dp) / unfolded (840dp) / tablet / wide web all clamp identically: content NEVER stretches edge-to-edge on wide chat surfaces.",
+      "$description": "CHAT-SURFACE width caps: content NEVER stretches edge-to-edge on wide chat surfaces. Below its cap everything takes the whole width, as on a phone or a folded screen.",
       "bubbleMax": {
         "$type": "dimension",
-        "$value": "460px",
-        "$description": "Max width of a chat bubble AND the chat-input pill (the input aligns with the message column, centered on wide). Web formula stays min(82%, bubbleMax)."
+        "$value": "730px",
+        "$description": "Max width of a chat message AND of the chat-input pill, so that the two line up. One width for text and for code: a message does not change its width with what is in it. Android has a value of its own, in platform/android/size.json."
       },
       "toolCardMax": {
         "$type": "dimension",
