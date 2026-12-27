@@ -32,9 +32,9 @@ enum NockerlContrast {
         luminance(of: background) > 0.55 ? inkDark : inkLight
     }
 
-    /// The ink for words on a wash of their own color, like a soft badge: half the color,
-    /// half the ink of the card. In the pure color, words are too close to the wash. Red
-    /// reached a contrast of 2.9 that way, and text needs 4.5.
+    /// The ink for small words in a color, like the ones on a soft badge or a chip: half the
+    /// color, half the ink of the card. In the pure color, words are too close to a wash of the
+    /// same color. Red reached a contrast of 2.9 that way, and text needs 4.5.
     static func softInk(_ color: Color, in palette: NockerlPalette) -> Color {
         mix(color, into: palette.onCard, fraction: 0.5)
     }

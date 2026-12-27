@@ -10,7 +10,7 @@
  * Design laws encoded here (do not re-derive in a demo):
  *   - pill (RoundedCornerShape ~50%) - chips are the one place the pill is allowed.
  *   - selected -> solid cyan (#0CC0DF) fill + contrast label; unselected -> soft cyan
- *     tint + cyan label (a cohesive chip strip).
+ *     tint + a label that is half cyan, half the ink of the card (a cohesive chip strip).
  *   - removable (input) chip carries a trailing x with its own accessible name.
  *   - flash-free feedback: the fill is STATIC; hover/active animate brightness (filter)
  *     + transform only - never a fill/gradient tween.
@@ -22,6 +22,7 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { softInk } from '../softInk.js';
 
 export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   /** Visible label. Bound to the label type role. */
@@ -36,8 +37,8 @@ export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
   leadingIcon?: string;
   /**
    * A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike
-   * `leadingIcon='dot'` (which inherits the chip's currentColor), this paints an
-   * arbitrary fixed color, so a row of chips can each carry a distinct key color.
+   * `leadingIcon='dot'` (which is the cyan of the chip), this paints an arbitrary
+   * fixed color, so a row of chips can each carry a distinct key color.
    */
   swatch?: string;
   /** When set, renders a trailing x; invoked when it is pressed (input idiom). */
@@ -56,6 +57,8 @@ export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 // One pill radius and a static fill per state. Feedback never tweens the fill -
 // only brightness/transform move. Every visual value is a token; the dark stage
 // resolves the cyan accent to #0cc0df.
+const WORDS = softInk('var(--color-accent-primary)');
+
 export const NOCKERL_CHIP_STYLES = `
 .nk-chip {
   font-family: var(--font-family-sans);
@@ -76,11 +79,11 @@ export const NOCKERL_CHIP_STYLES = `
 }
 .nk-chip:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-chip:disabled { cursor: not-allowed; }
-/* unselected - soft cyan tint + cyan label (a cohesive chip strip) */
-.nk-chip--off { background: var(--color-accent-primary-soft); color: var(--color-accent-primary); }
+/* unselected - soft cyan tint + a label that can be read on it (a cohesive chip strip) */
+.nk-chip--off { background: var(--color-accent-primary-soft); color: ${WORDS}; }
 .nk-chip--off:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
 .nk-chip--off:active:not(:disabled) { transform: scale(.97); filter: brightness(.94); }
-.nk-chip--off:disabled { background: color-mix(in srgb, var(--color-accent-primary) 6%, transparent); color: color-mix(in srgb, var(--color-accent-primary) 50%, transparent); }
+.nk-chip--off:disabled { background: color-mix(in srgb, var(--color-accent-primary) 6%, transparent); color: color-mix(in srgb, ${WORDS} 50%, transparent); }
 /* selected - solid cyan fill + contrast-picked dark label (the active keycap) */
 .nk-chip--on { background: var(--color-accent-primary); color: var(--color-on-accent); }
 .nk-chip--on:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
@@ -89,18 +92,19 @@ export const NOCKERL_CHIP_STYLES = `
 /* TOKEN - a NON-button removable tag (a <span>, so it may sit inside another interactive
    element without nesting a real button). A cyan tag; the label ellipsizes; the remove x
    is its own span[role=button]. Not a toggle - no hover-lift, default cursor. */
-.nk-chip--token { background: color-mix(in srgb, var(--color-accent-primary) 22%, transparent); color: var(--color-accent-primary);
+.nk-chip--token { background: color-mix(in srgb, var(--color-accent-primary) 22%, transparent); color: ${WORDS};
   padding: var(--space-1) var(--space-2); min-height: auto; max-width: 100%; cursor: default; flex: 0 0 auto; }
 .nk-chip--token > span:not(.nk-chip__x):not(.nk-chip__swatch):not(.nk-chip__dot) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-chip--token.is-disabled { opacity: .55; }
 .nk-chip--token .nk-chip__x:focus-visible { outline-color: var(--color-accent-primary); }
-/* leading dot */
+/* leading dot. On a soft tint it keeps the pure cyan, because it is no word that has to be read. */
 .nk-chip__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); background: currentColor; display: inline-block; }
+.nk-chip--off:not(:disabled) .nk-chip__dot, .nk-chip--token .nk-chip__dot { background: var(--color-accent-primary); }
 /* a per-item COLOR swatch (arbitrary fixed color via inline style, chart-legend idiom).
    A contrast RING (the chip's own label ink) frames the dot so it stays visible in BOTH
    states, critically when a series color EQUALS the fill (a cyan series on the selected
-   cyan chip would otherwise vanish into it). currentColor = on-accent when selected, cyan
-   when unselected, so the ring always contrasts the chip background. */
+   cyan chip would otherwise vanish into it). currentColor is the ink of the label in both
+   states, so the ring always contrasts the chip background. */
 .nk-chip__swatch { width: 7px; height: 7px; border-radius: var(--radius-pill); flex: 0 0 auto; display: inline-block;
   box-shadow: 0 0 0 var(--space-px) color-mix(in srgb, currentColor 55%, transparent); }
 /* trailing remove x - its own focusable control with an accessible name */
