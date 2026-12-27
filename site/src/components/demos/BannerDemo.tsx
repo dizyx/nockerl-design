@@ -56,11 +56,14 @@ export default function BannerDemo() {
 
       <div className="nk-bn-demo__group">
         <p className="nk-bn-demo__lbl">Intents: an inset status disc + text, never color alone</p>
-        <NockerlBanner intent="info" message="A new session was created on <b>api-server</b>." />
-        <NockerlBanner intent="success" message="Deploy finished. <b>nockerl-design</b> is live." />
+        <NockerlBanner intent="info" message={<>A new session was created on <b>api-server</b>.</>} />
+        <NockerlBanner intent="success" message={<>Deploy finished. <b>nockerl-design</b> is live.</>} />
         <NockerlBanner intent="warning" message="This session has uncommitted changes." />
         <NockerlBanner intent="danger" message="Build failed: the container exited with code 1." />
-        <NockerlBanner intent="notice" message="New: <b>agent spawning</b> is live. Dispatch a session from any task." />
+        <NockerlBanner
+          intent="notice"
+          message={<>New: <b>agent spawning</b> is live. Dispatch a session from any task.</>}
+        />
         <NockerlBanner intent="neutral" message="Read-only: this workspace is locked by your administrator." />
       </div>
 

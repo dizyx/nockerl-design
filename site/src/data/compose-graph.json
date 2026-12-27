@@ -3,9 +3,9 @@
   "counts": {
     "components": 98,
     "withContract": 98,
-    "leaf": 75,
+    "leaf": 74,
     "optional": 18,
-    "required": 5,
+    "required": 6,
     "violations": 0,
     "byType": {}
   },
@@ -159,8 +159,13 @@
     },
     "Callout": {
       "hierTier": "composite",
-      "tier": "leaf",
-      "slots": {},
+      "tier": "required",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": true
+        }
+      },
       "owns": [],
       "hasContract": true,
       "renders": [],

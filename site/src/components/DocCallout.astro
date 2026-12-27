@@ -10,11 +10,9 @@
  * all, because a callout has no interactive state.
  *
  * WHY A WRAPPER RATHER THAN THE REACT COMPONENT
- * `NockerlCallout` takes its body as a trusted HTML STRING and renders it through
- * `dangerouslySetInnerHTML`. Authored MDX cannot be handed to a string prop, and it would
- * bypass the docs pipeline that renders links, code blocks and headings. This component
- * therefore reproduces the same DOM and consumes the same stylesheets, so the two cannot
- * drift, and passes the body through as a slot so the pipeline still owns it.
+ * The body is authored MDX, and the docs pipeline renders its links, code blocks and headings.
+ * This component reproduces the DOM of `NockerlCallout` and consumes the same stylesheets, so
+ * the two cannot drift, and passes the body through as a slot so the pipeline still owns it.
  *
  * STYLES ARE IMPORTED, NOT COPIED
  * `NOCKERL_CALLOUT_STYLES` and `NOCKERL_STATUS_DISC_STYLES` are the exact stylesheets the
