@@ -1,0 +1,45 @@
+# Pictures
+
+Every pull request takes pictures of our web components, in both themes, and compares them with the ones
+in `approved/`. So nothing can look different without somebody noticing. Android has the same in
+`packages/compose`.
+
+`scenes.tsx` says what is in the pictures.
+
+## When the check is red
+
+Something looks different, or it is new.
+
+1. Download the file `pictures` below the run on GitHub and unpack it. It has every such picture before,
+   after, and the difference, with each changed pixel in red.
+2. Look at all of them, in both themes. Is this what you wanted to change, and nothing else?
+3. If it is, run `bun run pictures:approve <folder>` and commit what it writes.
+4. Write in the pull request what looks different now.
+
+**Never approve a picture only to get a green check.**
+
+## A new part
+
+Add a scene to `scenes.tsx`. Put its states side by side into one picture, and not each into its own. A
+part that changes with the width of the window gets the widths where it does. We want to stay at about a
+hundred pictures, and the whole run below three minutes.
+
+A moving thing stands still in a picture, so a scene does not have to stop it. Never show the time of day
+or anything else that is different on every run.
+
+## On your own computer
+
+```bash
+(cd pictures && bunx playwright-core install chromium --only-shell)   # once
+bun run build
+bun run pictures button     # only this scene, or all of them without a name
+```
+
+The new pictures are in `pictures/out/after`. That is good for a quick look, but your computer may smooth
+letters and corners in another way than GitHub's does. So only the check on GitHub counts, and only its
+pictures can be approved.
+
+## A new version of the browser
+
+The version of `playwright-core` in `package.json` says which browser takes the pictures. Move it in a pull
+request of its own, and expect small differences everywhere.

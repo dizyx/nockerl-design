@@ -1,0 +1,7 @@
+body { margin: 0; }
+/* What an app sets for its page. The parts bring everything else themselves. */
+#picture { box-sizing: border-box; padding: 16px; background: var(--color-canvas); color: var(--color-on-canvas);
+  font: 300 14px/20px var(--font-family-sans); }
+.column { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

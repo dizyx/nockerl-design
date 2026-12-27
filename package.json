@@ -5,13 +5,16 @@
   "type": "module",
   "workspaces": [
     "packages/*",
+    "pictures",
     "site"
   ],
   "scripts": {
     "build": "bun run scripts/build.ts && bun run scripts/pack-tokens.ts",
     "verify": "bun run scripts/verify.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p pictures",
     "test": "bun test",
+    "pictures": "bun run pictures/run.ts",
+    "pictures:approve": "bun run pictures/approve.ts",
     "check:size": "bun run scripts/check-file-size.ts",
     "check:links": "bun run scripts/check-links.ts",
     "pack:tokens": "bun run scripts/pack-tokens.ts",

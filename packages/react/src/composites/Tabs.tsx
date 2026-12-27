@@ -98,14 +98,16 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb { display: block; }
 
 /* ── UNDERLINE variant: tabs sit on a full-width baseline hairline ──────────── */
+/* The hairline lies inside the box, and the indicator on top of it. As a border it would be outside of
+   what a list that scrolls sideways shows, and the indicator with it. */
 .nk-tb__list { position: relative; display: flex; align-items: stretch; gap: var(--space-1);
-  border-bottom: var(--space-px) solid var(--color-card-hairline); }
+  padding-bottom: var(--space-px); box-shadow: inset 0 calc(-1 * var(--space-px)) 0 var(--color-card-hairline); }
 
 /* The sliding UNDERLINE: one element, static cyan fill; SLIDES (transform) + resizes
    (width), fill never tweens. Width = the active tab's LABEL box.
    : this is an indicator BAR (a marker), not an outline around content. It takes the
    INDICATOR weight and stays SOLID at full opacity; only outlines soften to 45%. */
-.nk-tb__ind { position: absolute; bottom: calc(-1 * var(--space-px)); left: 0; height: var(--border-width-indicator);
+.nk-tb__ind { position: absolute; bottom: 0; left: 0; height: var(--border-width-indicator);
   border-radius: var(--radius-pill); background: var(--color-accent-primary);
   transition: transform .26s var(--motion-easing-standard), width .26s var(--motion-easing-standard);
   pointer-events: none; z-index: 1; }
@@ -142,7 +144,7 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }
 
 /* ── ENCLOSED variant: the sliding-underline row nested in a recessed well ──── */
-.nk-tb--enclosed .nk-tb__list { gap: var(--space-0-5); border-bottom: 0; padding: var(--space-0-5) var(--space-0-5) var(--space-1);
+.nk-tb--enclosed .nk-tb__list { gap: var(--space-0-5); padding: var(--space-0-5) var(--space-0-5) var(--space-1);
   background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-control); display: inline-flex;
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }

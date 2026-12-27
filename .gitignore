@@ -36,8 +36,5 @@ site/dist-next/
 site/dist-prev/
 site/.astro/
 
-# Visual-regression transient dirs. The BASELINES (vrt/baseline/) are COMMITTED (the CI
-# `vrt` job diffs against them); only the per-run current/ + diff/ outputs are ignored.
-# Re-baseline a deliberate visual change with `bun run vrt:update` and commit the PNGs.
-vrt/current/
-vrt/diff/
+# What `bun run pictures` writes. The approved pictures (pictures/approved) are committed.
+pictures/out/

@@ -1,0 +1,55 @@
+name: Pictures
+
+# Takes a picture of the web components in both themes and compares each with the approved one.
+#
+# The pictures are made here and nowhere else, so they do not depend on whose computer made them: always
+# the same system, the same version of the browser and our own fonts. When one looks different, this
+# check is red, and the file `pictures` below the run holds it before, after, and the difference.
+# pictures/README.md says how to approve a new one.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    # A fixed version and not ubuntu-latest, because a new system can smooth letters in another way.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build tokens
+        run: bun run build
+
+      # Every version of playwright-core brings its own browser, and pictures/package.json names one
+      # exact version. So the key changes when the browser does.
+      - name: Restore the browser
+        id: browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: browser-${{ hashFiles('pictures/package.json') }}
+      - name: Download the browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        working-directory: pictures
+        run: bunx playwright-core install chromium --only-shell
+
+      - name: Take the pictures and compare them
+        run: bun run pictures
+
+      - name: Keep what is different
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: pictures/out
+          if-no-files-found: ignore
+          retention-days: 14
