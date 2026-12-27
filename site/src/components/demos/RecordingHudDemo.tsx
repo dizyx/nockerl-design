@@ -16,12 +16,11 @@
  * 32767), clamped to [0.08, 1], identical across both platforms. Levels here are
  * SYNTHETIC (a sum-of-sines pseudo-waveform), never a real microphone.
  *
- * THE BRAND MARK LEADS (ratified): the canonical HUD opens with the real
- * monochrome Nockerl mark, so the pill reads as *Nockerl is listening*, never an
- * anonymous red strip (the native NockerlRecordingHud leads with NockerlLogo the same
- * way). `showBrand` therefore DEFAULTS TRUE; the brand-less variant stays available
- * as an explicit opt-out for tightly embedded chrome. The mark is the shared
- * monochrome <NockerlLogo> (theme-adaptive via currentColor), NOT a cyan brand mark.
+ * THE SIGN LEADS (ratified): the pill opens with the sign of the app that listens, so it
+ * never is an anonymous red strip. That is the logo of Nockerl by default, as in the native
+ * NockerlRecordingHud, and `mark` puts another one there. This page is about Nockerl Voice,
+ * so it shows the microphone of Voice, as the app does. `showBrand={false}` leaves it out,
+ * for tightly embedded chrome.
  *
  * Design laws honored verbatim:
  *   • Depth = a NEUTRAL drop shadow + a top catch-light (law 1). No glow, no colored
@@ -41,7 +40,8 @@
  * meter bar SVG geometry + the synthetic-waveform math + transition curves.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlLogo, NockerlSegmentedControl, NockerlSpinner, type ComposeContract } from '@dizyx/nockerl-react';
+import type { ReactNode } from 'react';
+import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlLogo, NockerlProductMark, NockerlSegmentedControl, NockerlSpinner, type ComposeContract } from '@dizyx/nockerl-react';
 
 // ─── REAL meter geometry + math (RecordingHUD.swift / VoiceRecordingUI.kt) ─────
 // Bar GEOMETRY constants, not design tokens. Identical across both shipped apps.
@@ -87,12 +87,9 @@ export const STYLES = `
   max-width: 100%;
 }
 .nk-hud--error { border-color: var(--color-status-warning); }
-/* left anchor: the REAL monochrome Nockerl mark + a divider, fixed through every
-   phase. The CANONICAL default (the pill reads as "Nockerl is listening");
-   showBrand={false} opts out for tightly embedded chrome. The mark inherits text
-   color via currentColor, so it adapts to light/dark with no extra tokens. */
-.nk-hud__brand { flex: 0 0 auto; display: inline-flex; color: var(--color-on-chrome); }
-.nk-hud__brand svg { display: block; }
+/* left anchor: the sign + a divider, fixed through every phase. showBrand={false} leaves
+   both out. */
+.nk-hud__brand { flex: 0 0 auto; display: inline-flex; }
 .nk-hud__rule { flex: 0 0 auto; width: var(--space-px); height: var(--space-6);
   background: var(--color-divider); }
 /* the part that MORPHS per phase, cross-faded so a re-render never flashes */
@@ -243,13 +240,9 @@ export interface RecordingHudProps {
    * host sets it true as the result leaves, then returns to idle. Motion only; VRT-exempt.
    */
   dismissing?: boolean | undefined;
-  /**
-   * Show the real Nockerl mark on the left. TRUE by default (ratified: the
-   * canonical HUD LEADS with the brand, matching the native NockerlRecordingHud, so
-   * the pill reads as "Nockerl is listening"). Pass false to opt out in tightly
-   * embedded chrome. The mark is the shared monochrome <NockerlLogo>
-   * (theme-adaptive via currentColor), never cyan.
-   */
+  /** The sign on the left. The logo of Nockerl by default, and a product passes its own, 16px high. */
+  mark?: ReactNode;
+  /** Pass false to leave the sign out in tightly embedded chrome. */
   showBrand?: boolean;
   /**
    * Optional CANCEL at the trailing edge (a ghost NockerlButton inside the pill),
@@ -260,7 +253,7 @@ export interface RecordingHudProps {
 }
 
 /** The HUD surface itself: the morphing status pill, exactly as the apps draw it. */
-export function RecordingHud({ phase, levels, elapsed, error, pasted, dismissing, showBrand = true, onCancel }: RecordingHudProps) {
+export function RecordingHud({ phase, levels, elapsed, error, pasted, dismissing, mark = <NockerlLogo size={16} ariaLabel={null} />, showBrand = true, onCancel }: RecordingHudProps) {
   // pasted → "Pasted" · copied → "Copied to clipboard" · omitted → generic "Done" (Voice
   // always passes the bool; the generic is a web-side graceful default). Mirrors Voice 1:1.
   const resultText = pasted === false ? 'Copied to clipboard' : pasted === true ? 'Pasted' : 'Done';
@@ -274,9 +267,7 @@ export function RecordingHud({ phase, levels, elapsed, error, pasted, dismissing
     <div className={`nk-hud nk-hud--${phase}${dismissing ? ' nk-hud--dismissing' : ''}`} role="status">
       {showBrand && (
         <>
-          <span className="nk-hud__brand">
-            <NockerlLogo size={16} ariaLabel={null} />
-          </span>
+          <span className="nk-hud__brand">{mark}</span>
           <span className="nk-hud__rule" aria-hidden="true" />
         </>
       )}
@@ -320,8 +311,8 @@ export function RecordingHud({ phase, levels, elapsed, error, pasted, dismissing
   );
 }
 
-// RecordingHud is a LEAF: its content is DATA (phase / levels / elapsed / error) + the NockerlLogo
-// glyph, with no component slot. The indeterminate "Transcribing" loader composes the real NockerlSpinner
+// RecordingHud is a LEAF: its content is DATA (phase / levels / elapsed / error) + a sign, with no
+// component slot. The indeterminate "Transcribing" loader composes the real NockerlSpinner
 // primitive (the Voice HUD is its documented source); the optional trailing Cancel composes a real
 // ghost NockerlButton (the native HUD order); the equalizer + record dot stay hand-rolled as
 // the HUD's own signature meter. The stop/pause/cancel IconButtons + NockerlSegmentedControl live in the demo
@@ -339,9 +330,9 @@ const PHASES: { id: HudPhase; label: string }[] = [
 ];
 
 /**
- * The interactive showcase mounted on the Recording HUD page: BOTH logo variants
- * side by side, WITH the real Nockerl mark (Nockerl Voice, the floating overlay)
- * and WITHOUT it (inside the native app + web), sharing one live 5-bar level meter,
+ * The interactive showcase mounted on the Recording HUD page: BOTH variants side by
+ * side, WITH the sign of Nockerl Voice (its floating overlay) and WITHOUT one (inside
+ * the native app + web), sharing one live 5-bar level meter,
  * one counting elapsed timer, and one set of working stop / pause / cancel controls
  * that drive the phase. The phase picker covers recording (live meter) · paused
  * (frozen meter) · transcribing (indeterminate) · result (success check + Pasted/
@@ -432,15 +423,16 @@ export default function RecordingHudDemo() {
           <div className="nk-hud-demo__variants">
             <div className="nk-hud-demo__variant">
               <RecordingHud phase={phase} levels={levels} elapsed={elapsed}
+                mark={<NockerlProductMark product="voice" size={16} ariaLabel={null} />}
                 pasted={resultPasted} dismissing={dismissing}
                 error="Mic unavailable, transcription failed. Tap to retry." />
-              <p className="nk-hud-demo__cap"><b>With logo</b>: <span>the canonical default, Nockerl is listening</span></p>
+              <p className="nk-hud-demo__cap"><b>With the sign of the app</b>: <span>here it is Nockerl Voice</span></p>
             </div>
             <div className="nk-hud-demo__variant">
               <RecordingHud phase={phase} levels={levels} elapsed={elapsed} showBrand={false}
                 pasted={resultPasted} dismissing={dismissing}
                 error="Mic unavailable, transcription failed. Tap to retry." />
-              <p className="nk-hud-demo__cap"><b>No logo</b>: <span>explicit opt-out for tightly embedded chrome</span></p>
+              <p className="nk-hud-demo__cap"><b>Without it</b>: <span>for a place that already shows whose it is</span></p>
             </div>
           </div>
 

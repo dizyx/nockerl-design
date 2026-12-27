@@ -31,7 +31,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The logo has its cyan line now.** `NockerlLogo` shows the three peaks on the line that belongs to them. Its image for the menu bar has the line as well, in the color of the menu bar. The logo is a little wider at the same height, 72 to 56 instead of 64 to 56.
 - **A lockup with one of our product names shows the sign of that product.** `NockerlLockup(product: "Voice")` finds the microphone of Nockerl Voice by itself. "CtxMS", "Security" and "Design" find theirs, and any other word keeps the peaks. Your own `mark` still wins.
 - The `tone` of a `NockerlLockup` sets the colors of the words, too. Before, it only changed the logo, and the words kept the color of the theme.
-- In the light theme, the line around the signs in `NockerlProductMark` is the darker cyan of that theme. It was a lighter one.
+- `NockerlProductMark` takes a `tone`, for a surface that does not follow the theme. In the light theme, the line around the signs is the darker cyan of that theme. It was a lighter one.
 - **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it.
 - Text and icons on solid cyan are dark in the dark theme, like on the web and on Android. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on the selected `NockerlChip`, on a solid cyan `NockerlBadge`, and on the button in `NockerlAgentTranscriptPanel` that jumps to the latest entry.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. The count on the active tab in `NockerlTabs` follows.

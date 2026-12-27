@@ -22,7 +22,7 @@ export interface NockerlLockupProps extends Omit<HTMLAttributes<HTMLSpanElement>
   product?: string;
   /** Height of the sign in pixels. The words follow it. */
   size?: number;
-  /** 'on-dark' or 'on-light', for a surface that does not follow the theme. It sets the colors of the sign and of both words. */
+  /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. It sets the colors of the sign and of both words. */
   tone?: NockerlLogoTone;
   /** Puts the words below the sign. */
   stacked?: boolean;

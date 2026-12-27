@@ -26,7 +26,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 // A spec with a live demo. @dizyx/nockerl-react does not
 // export it yet.
-import { NockerlIconButton, NockerlAvatar, NockerlIcon } from '@dizyx/nockerl-react';
+import { NockerlAvatar, NockerlIcon, NockerlIconButton, NockerlLockup } from '@dizyx/nockerl-react';
 
 // Glyphs are inline SVG nodes: `icon` takes a ReactNode, not an
 // icon name. The NockerlIcon registry carries only a few named
@@ -38,9 +38,9 @@ export function AppHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   return (
     <TopBar
-      brand={{ mark: 'nockerl', product: 'Nockerl' }}   // mark + optional product label
-      title="Chat"                                       // page title (centered on Android)
-      align="center"                                     // 'lead' | 'center'
+      brand={<NockerlLockup />}          // the logo and "Nockerl", or a product with its sign
+      title="Chat"                       // page title (centered on Android)
+      align="center"                     // 'lead' | 'center'
       actions={
         <>
           <NockerlIconButton icon={SearchIcon} label="Search" pressed={searchOpen} onClick={() => setSearchOpen((v) => !v)} />
@@ -101,7 +101,7 @@ NockerlLockup(product: "Voice", size: 22)
 <PropsTable
   nameLabel="Prop"
   rows={[
-    { name: 'brand', type: '{ mark: BrandMark; product?: string }', description: 'Leading identity: the three-peaks mark and an optional product label. Omit when <code>leading</code> is set (a sub-screen).' },
+    { name: 'brand', type: 'ReactNode', description: 'What the bar starts with: a <code>NockerlLockup</code>, or only a <code>NockerlLogo</code> beside a title. Omit when <code>leading</code> is set (a sub-screen).' },
     { name: 'leading', type: 'ReactNode', description: 'Replaces the brand on a sub-screen, typically a back <code>IconButton</code>. Mutually exclusive with <code>brand</code>.' },
     { name: 'title', type: 'string', description: 'Page title. Bound to the <code>title.medium</code> type role.' },
     { name: 'align', type: "'lead' | 'center'", default: "'lead'", description: 'Title placement. <code>center</code> is the Android idiom, absolutely centered to the bar so the action cluster never shifts it.' },

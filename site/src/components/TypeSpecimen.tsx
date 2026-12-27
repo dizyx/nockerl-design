@@ -89,7 +89,7 @@ const STYLES = `
 .nk-ts__note b { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 `;
 
-const PRODUCTS = ['Voice', 'Dashboard', 'Security'];
+const PRODUCTS = ['CtxMS', 'Security', 'Design'];
 
 const WEIGHTS: Array<{ tag: string; var: string }> = [
   { tag: 'Thin · 100 (thin pole)', var: 'var(--font-weight-thin)' },

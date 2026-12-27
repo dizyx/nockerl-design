@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 99,
-    "withContract": 99,
-    "leaf": 75,
+    "components": 98,
+    "withContract": 98,
+    "leaf": 74,
     "optional": 18,
     "required": 6,
     "violations": 0,
@@ -105,15 +105,6 @@
           "required": false
         }
       },
-      "owns": [],
-      "hasContract": true,
-      "renders": [],
-      "consumers": []
-    },
-    "BrandMark": {
-      "hierTier": "primitive",
-      "tier": "leaf",
-      "slots": {},
       "owns": [],
       "hasContract": true,
       "renders": [],

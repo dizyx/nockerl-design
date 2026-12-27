@@ -36,7 +36,7 @@
  */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { NockerlAvatar, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlLockup, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlAvatar, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlLockup, NockerlNavItem, NockerlProductMark, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
 // The shell has TWO nav layouts only: expanded sidebar or icon rail. There is no compact,
 // bottom-navigation mode.
@@ -48,7 +48,7 @@ export type ShellNavSurface = 'solid' | 'translucent';
 
 // The PLATFORM PRESETS: Android = a top bar
 // (which owns the brand) + a compact nav rail; Voice = the left nav ONLY, no title bar; web =
-// the mix (top bar + expanded nav). Web keeps the brand (icon + "Nockerl Dashboard") in
+// the mix (top bar + expanded nav). Web keeps the brand (the logo + "Nockerl") in
 // the TOP BAR (the toolbar) + a hamburger to rail/expand the nav. The brand appears
 // exactly ONCE, never duplicated between the top bar and the left nav. Each preset carries
 // a default nav SURFACE (Voice + web = translucent-facet-through; Android = solid).
@@ -126,12 +126,11 @@ const STYLES = `
 .nk-as__topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); min-height: var(--space-12);
   background: var(--color-chrome-surface); border-bottom: var(--space-px) solid var(--color-accent-primary);
   box-shadow: var(--nk-shadow-2); }
-/* the brand LOCKUP: currentColor here → the wordmark reads on-chrome (the mark is theme-aware;
-   the product word is the cyan accent). Placed once: the top bar (Android) OR the nav (web/Voice). */
+/* the brand LOCKUP: the color here is the one of "Nockerl", and the sign and the product word bring
+   their own. Placed once: the top bar (web/Android) OR the nav (Voice). */
 .nk-as__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; color: var(--color-on-chrome); }
 .nk-as__brand--nav { padding: var(--space-1) var(--space-2) var(--space-2); }
 .nk-as--rail .nk-as__brand--nav { justify-content: center; padding-inline: 0; }
-.nk-as--rail .nk-as__brand--nav .nk-lock__words { display: none; }   /* rail → mark-only () */
 .nk-as--notopbar .nk-as__grid { grid-template-rows: 1fr; }        /* Voice: no top bar row */
 .nk-as__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-as__spacer { flex: 1 1 auto; min-width: var(--space-2); }
@@ -175,8 +174,8 @@ const STYLES = `
 .nk-as__hint b { color: var(--color-accent-primary); }
 `;
 
-// The brand is the shared <NockerlLockup> (mark + thin "Nockerl" + cyan product word), built
-// inline in the render and placed exactly ONCE per surface: the nav for web/Voice, the
+// The brand is <NockerlLockup> (a sign + thin "Nockerl" + the cyan word of a product), built
+// inline in the render and placed exactly ONCE per surface: the nav for Voice, the
 // top bar for Android. In the rail its wordmark hides (mark-only). Product word is parametric.
 
 /**
@@ -243,8 +242,12 @@ export function AppShell({
 
   const cfg = PRESETS[preset];
   const reduced = usePrefersReducedMotion();
-  // The brand lockup, whose product word is parametric (Voice vs the Dashboard app).
-  const brand = <NockerlLockup size={18} product={preset === 'voice' ? 'Voice' : 'Dashboard'} className="nk-as__lockup" />;
+  // Nockerl itself on web and Android. Voice is a product, so it has a sign of its own, and in a
+  // rail there is only room for that.
+  const brand =
+    preset !== 'voice' ? <NockerlLockup size={18} />
+    : layout === 'rail' ? <NockerlProductMark product="voice" size={24} />
+    : <NockerlLockup size={18} product="Voice" />;
 
   return (
     <div className={`nk-as__shell nk-as--${layout} nk-as--${preset} nk-as--nav-${navSurface}${cfg.topBar ? '' : ' nk-as--notopbar'}`}>
@@ -264,8 +267,8 @@ export function AppShell({
                 onClick={onToggleLayout}
               />
             )}
-            {/* the brand sits in the top bar for Android + web (web keeps icon + "Nockerl
-                Dashboard" in the toolbar); Voice has no top bar and lets the left nav own the brand. */}
+            {/* the brand sits in the top bar for Android + web; Voice has no top bar and lets the
+                left nav own the brand. */}
             {cfg.brandInTopBar
               ? <span className="nk-as__brand">{brand}</span>
               : <span className="nk-as__title">{active.label}</span>}
@@ -281,7 +284,7 @@ export function AppShell({
 
         <div className="nk-as__body">
           <nav className="nk-as__nav" id={navId} aria-label="Primary">
-            {/* the left nav owns the brand for web + Voice; on Android it's brand-free (no duplication). */}
+            {/* the left nav owns the brand for Voice; on web and Android it's brand-free (no duplication). */}
             {!cfg.brandInTopBar && <span className="nk-as__brand nk-as__brand--nav">{brand}</span>}
             <p className="nk-as__navlabel">Workspace</p>
             {navItems}
@@ -375,7 +378,7 @@ export default function AppShellDemo() {
 
       <p className="nk-as__hint">
         <b>{PRESETS[preset].label}</b> · nav <b>{LAYOUTS.find((l) => l.id === layout)!.label}</b> · viewing{' '}
-        <b>{DESTINATIONS.find((d) => d.id === selected)!.label}</b>. The brand sits ONCE (the nav for web/Voice, the top bar for Android), never duplicated; bottom-nav is retired. Tab in, arrow-key the destinations, the facet drifts behind. Live.
+        <b>{DESTINATIONS.find((d) => d.id === selected)!.label}</b>. The brand sits ONCE (the top bar for web and Android, the nav for Voice), never duplicated; bottom-nav is retired. Tab in, arrow-key the destinations, the facet drifts behind. Live.
       </p>
     </div>
   );

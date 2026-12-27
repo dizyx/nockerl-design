@@ -16,11 +16,11 @@ import { NOCKERL_LOGO_STYLES, logoShapes, markA11y, type NockerlLogoTone } from 
 export type NockerlProduct = 'nockerl' | keyof typeof SIGNS;
 
 export interface NockerlProductMarkProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'> {
-  /** Whose sign it is: 'voice', 'ctxms', 'security' or 'design'. 'nockerl' is the logo itself, in the square of an app icon. */
+  /** Whose sign it is: `'voice'`, `'ctxms'`, `'security'` or `'design'`. `'nockerl'` is the logo itself, in the square of an app icon. */
   product: NockerlProduct;
   /** Height and width in pixels. Every sign is a square. */
   size?: number;
-  /** 'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the sign follows the theme. */
+  /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. Without it, the sign follows the theme. */
   tone?: NockerlLogoTone;
   /** What a screen reader says. By default the name, such as "Nockerl Voice". `null` hides the sign, for one that stands beside that name. */
   ariaLabel?: string | null;

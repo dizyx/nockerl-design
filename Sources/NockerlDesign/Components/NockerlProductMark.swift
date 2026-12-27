@@ -56,23 +56,29 @@ public enum NockerlProduct: String, CaseIterable, Hashable, Sendable {
 public struct NockerlProductMark: View {
     private let product: NockerlProduct
     private let size: CGFloat
+    private let tone: NockerlLogoTone?
     private let accessibilityLabel: String?
+
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Create a product mark.
     /// - Parameters:
     ///   - product: which product's art to draw.
     ///   - size: the rendered edge, defaulting to the HUD's leading-mark height so a mark
     ///     dropped into that slot sits exactly where the logo of Nockerl sat.
+    ///   - tone: the kind of surface, or `nil` (default) to follow the theme.
     ///   - accessibilityLabel: the a11y name, or `nil` (the default) when a sibling wordmark
     ///     or the host component already names it. Marks are usually decorative: the HUD
     ///     carries its own live label, and the lockup has the word beside it.
     public init(
         _ product: NockerlProduct,
         size: CGFloat = NockerlRecordingHUD.markHeight,
+        tone: NockerlLogoTone? = nil,
         accessibilityLabel: String? = nil
     ) {
         self.product = product
         self.size = size
+        self.tone = tone
         self.accessibilityLabel = accessibilityLabel
     }
 
@@ -83,6 +89,8 @@ public struct NockerlProductMark: View {
             // that is not: it fits rather than distorting.
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
+            // The catalog picks the coloring by the theme around the image.
+            .environment(\.colorScheme, tone?.colorScheme ?? colorScheme)
             .accessibilityLabel(accessibilityLabel ?? "")
             .accessibilityHidden(accessibilityLabel == nil)
     }

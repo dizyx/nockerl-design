@@ -32,7 +32,7 @@ export const TIER: Record<string, number> = {
   Icon: 1, Surface: 1, Field: 1, StatusDisc: 1, Well: 1, ProgressTrack: 1,
   Button: 1, IconButton: 1, Link: 1, Chip: 1, Badge: 1, Avatar: 1, StatusDot: 1, Spinner: 1,
   ProgressBar: 1, Slider: 1, Divider: 1, Checkbox: 1, Switch: 1, Card: 1, TextField: 1, TextArea: 1, Kbd: 1,
-  FacetedBackground: 1, SegmentedControl: 1, Skeleton: 1, BrandMark: 1, Sparkline: 1, Gauge: 1,
+  FacetedBackground: 1, SegmentedControl: 1, Skeleton: 1, Sparkline: 1, Gauge: 1,
   LineChart: 1, BarChart: 1, CircularProgress: 1, PageDots: 1, DefinitionTrigger: 1,
   // tier 2: behaviors / overlays / row
   Tooltip: 2, Popover: 2, Menu: 2, ListItem: 2, NavItem: 2, Calendar: 2, ListboxOption: 2, Overlay: 2,

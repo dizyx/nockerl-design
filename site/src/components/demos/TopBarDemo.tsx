@@ -31,8 +31,8 @@
  *
  * TOKEN-REACTIVE (docs/demo-token-contract.md): every color / font / radius / spacing
  * / type is a var(--token); the dark stage resolves them + provides --color-on-accent.
- * Literals remain ONLY for the brand SVG geometry (the canonical three-peaks coords)
- * and pure motion/icon geometry (curves, icon px, dot diameters, the 1.5dp line).
+ * Literals remain ONLY for pure motion/icon geometry (curves, icon px, dot diameters, the
+ * 1.5dp line).
  */
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -56,12 +56,9 @@ const IBell = (
   </NockerlIcon>
 );
 
-// The REAL Nockerl brand mark: the shared, canonical three-peaks component. It is
-// MONOCHROME and theme-adaptive: rendered with the default `currentColor`, so the
-// `.nk-tb__logo` wrapper's `color: var(--color-on-chrome)` makes it light-ink on a
-// dark chrome surface and dark-ink on a light one, never cyan. `decorative` matches
-// the old aria-hidden glyph (the <header> banner already names the app).
-const NkLogo = <NockerlLogo size={22} className="nk-tb__logo" ariaLabel={null} />;
+// The logo alone, for a bar that shows a title or a trail instead of the name. The <header>
+// is named already, so here it is decoration.
+const NkLogo = <NockerlLogo size={22} ariaLabel={null} />;
 
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
@@ -87,13 +84,9 @@ const STYLES = `
 /* condensed (scrolled): the bar shrinks its height; interpolatable, freezes below */
 .nk-tb-demo .nk-tb--condensed { min-height: var(--space-10); padding-top: var(--space-1); padding-bottom: var(--space-1); }
 
-/* ── Brand lockup (mark + thin Nockerl + cyan product word): the START identity. The primary +
-   condensed headers compose the REAL <NockerlLockup> (law §11 grammar, correct mark seating);
-   the mark-only variants (centered-title, breadcrumb) carry just the shared mark.
-   currentColor here → the lockup wordmark reads on-chrome (mark is theme-aware; product = cyan). ── */
+/* ── The brand at the START. The primary and the condensed header have <NockerlLockup>, the ones with
+   a centered title or a breadcrumb only the logo. The color here is the one of the word "Nockerl". ── */
 .nk-tb__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; min-width: 0; color: var(--color-on-chrome); }
-/* the shared NockerlLogo inherits this color (currentColor) → light ink on dark chrome, dark ink on light. The size prop sets its dimensions. */
-.nk-tb__logo { color: var(--color-on-chrome); display: block; flex: 0 0 auto; }
 
 /* ── Title slot: left-aligned default, or centered (the Android idiom) ── */
 .nk-tb__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -320,7 +313,7 @@ export default function TopBarDemo() {
           lines={5}
           bar={
             <header className={`nk-tb${condensed ? ' nk-tb--condensed' : ''}`} aria-label="Application">
-              <span className="nk-tb__brand"><NockerlLockup size={22} product="Dashboard" /></span>
+              <span className="nk-tb__brand"><NockerlLockup size={22} /></span>
               <span className="nk-tb__spacer" />
               <Actions count={count} unseen presence="streaming" searchOpen={searchOpen} onToggleSearch={() => setSearchOpen((v) => !v)} searchValue={searchValue} onSearchChange={setSearchValue} />
             </header>
@@ -392,7 +385,7 @@ export default function TopBarDemo() {
               lines={3}
               bar={
                 <header className="nk-tb nk-tb--condensed" aria-label="Tasks">
-                  <span className="nk-tb__brand"><NockerlLockup size={22} product="Dashboard" /></span>
+                  <span className="nk-tb__brand"><NockerlLockup size={22} /></span>
                   <span className="nk-tb__spacer" />
                   <NockerlIconButton icon={ISearch} label="Search" />
                   <Inbox count={128} unseen={false} />

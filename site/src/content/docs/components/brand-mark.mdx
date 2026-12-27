@@ -1,6 +1,6 @@
 ---
 title: Brand mark / logo
-description: The monochrome three-peaks Nockerl mark, plus its wordmark lockups.
+description: The logo of Nockerl, a sign for each of its products, and the lockup that puts them in front of the name.
 status: approved
 platforms: [web, android, swift]
 ---
@@ -8,15 +8,27 @@ platforms: [web, android, swift]
 import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
-import BrandMarkDemo from '../../../components/demos/BrandMarkDemo.tsx';
+import LockupDemo from '../../../components/demos/LockupDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 <StatusBadge status="approved" />
 
 <Example caption="Live · web">
-  <BrandMarkDemo client:visible />
+  <LockupDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="One logo, and a sign for every product">
+- **The logo of Nockerl** is three gray peaks on a cyan line. The three grays give it its depth, and
+  the line is part of it.
+- **Every product has a sign of its own:** Voice a microphone, CtxMS a document, Security a padlock
+  and Design a palette. It is drawn in one color, with one cyan line around it.
+- **The lockup finds the sign by itself.** Give it the name of the product. With any other word, and
+  without one, it shows the logo of Nockerl.
+- **They follow the theme.** Take a tone only for a surface that keeps its color, such as a hero that
+  is always dark.
+- **Leave half its height free** on every side, and don't go below 16 pixels.
+</DocCallout>
 
 ## Code
 
@@ -24,23 +36,26 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. The mark follows currentColor, so it recolors
-// with the theme. Only the product word of the lockup is cyan.
+import { NockerlLockup, NockerlLogo, NockerlProductMark } from '@dizyx/nockerl-react';
 
-export function TopBar() {
-  return (
-    <header className="topbar">
-      {/* Home link: accessible name + focus-visible ring */}
-      <BrandMark lockup="horizontal" tone="mono" size={28} title="Nockerl home" asLink href="/" />
-    </header>
-  );
-}
+// The name with its sign. "Voice" brings its microphone.
+<NockerlLockup />
+<NockerlLockup product="Voice" />
 
-// Mark only (favicon / chip), and a knockout sitting ON a cyan
-// fill:
-<BrandMark lockup="mark" tone="mono" size={20} title="Nockerl" />
-<div className="cta cta--cyan"><BrandMark lockup="stacked" tone="knockout" size={40} /></div>
+// As a link, the name belongs on the link.
+<a href="/" aria-label="Nockerl Voice, start page">
+  <NockerlLockup product="Voice" />
+</a>
+
+// The logo alone. Beside its own name it is decoration.
+<NockerlLogo size={20} />
+<NockerlLogo size={20} ariaLabel={null} />
+
+// The sign of one product alone.
+<NockerlProductMark product="voice" size={32} />
+
+// On a surface that is always dark.
+<NockerlLockup product="Voice" tone="on-dark" />
 ```
 
 </Fragment>
@@ -74,17 +89,19 @@ NockerlProductMark(NockerlProduct.VOICE, size = 32.dp)
 ```swift
 import NockerlDesign
 
-// The mark with the wordmark beside it. The product word is
-// optional, and the only cyan part.
+// The name with its sign. "Voice" brings its microphone.
+NockerlLockup()
 NockerlLockup(product: "Voice")
 
-// The mark on its own. It follows the theme unless you force a
-// tone.
+// The logo alone. Beside its own name it is decoration.
 NockerlLogo(size: 20)
-NockerlLogo(size: 20, tone: .onDark)                 // on a surface that is always dark
+NockerlLogo(size: 20, accessibilityLabel: nil)
 
-// The mark of one product.
-NockerlProductMark(.voice, size: 32)
+// The sign of one product alone.
+NockerlProductMark(.voice, size: 32, accessibilityLabel: "Nockerl Voice")
+
+// On a surface that is always dark.
+NockerlLockup(product: "Voice", tone: .onDark)
 
 // For a menu bar item, so only on macOS. The system tints it.
 Image(nsImage: NockerlLogo.statusItemImage())
@@ -98,16 +115,11 @@ Image(nsImage: NockerlLogo.statusItemImage())
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'lockup', type: "'mark' | 'horizontal' | 'stacked'", default: "'mark'", description: 'Mark only · mark + wordmark in a row (wordmark baseline-aligned) · mark over wordmark.' },
-    { name: 'tone', type: "'mono' | 'knockout'", default: "'mono'", description: 'Single-ink silhouette that inherits <code>currentColor</code> (matches the apps, MONOCHROME; the faceted cyan prism is retired) · <code>knockout</code> = one flat <code>--color-on-accent</code> for sitting ON a cyan / photo fill.' },
-    { name: 'size', type: 'number', default: '40', description: 'Rendered mark <strong>height</strong> in px; the wordmark scales from it. The one geometry knob.' },
-    { name: 'title', type: 'string', default: "'Nockerl'", description: 'Accessible name (and the link text / aria-label when <code>asLink</code>).' },
-    { name: 'asLink', type: 'boolean', default: 'false', description: 'Render as a real <code>&lt;a&gt;</code> home link: focus-visible cyan ring, keyboard-operable, gentle press. Otherwise decorative (<code>aria-hidden</code>).' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlLockup" of="NockerlLockup" />
+
+<PropsTable nameLabel="Prop" component="NockerlLogo" of="NockerlLogo" />
+
+<PropsTable nameLabel="Prop" component="NockerlProductMark" of="NockerlProductMark" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -152,38 +164,40 @@ Image(nsImage: NockerlLogo.statusItemImage())
 <Fragment slot="swift">
 
 <PropsTable
-  of="NockerlLogo"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'size', type: 'CGFloat', default: '24', description: 'Height of the mark. The width follows, at 8:7.' },
-    { name: 'tone', type: 'NockerlLogoTone?', default: 'nil', description: 'Forces the light or the dark ink: <code>.onDark</code> or <code>.onLight</code>. <code>nil</code> follows the theme.' },
-    { name: 'accessibilityLabel', type: 'String?', default: '"Nockerl"', description: 'The accessible name. Pass <code>nil</code> when text beside the mark already names it.' },
-  ]}
-/>
-
-On macOS, `NockerlLogo.statusItemImage(size:)` returns the mark as a template image for a menu bar item.
-
-<PropsTable
   of="NockerlLockup"
   nameLabel="Parameter"
   rows={[
-    { name: 'product', type: 'String?', default: 'nil', description: 'The product word, in cyan. <code>nil</code> shows "Nockerl" alone.' },
-    { name: 'size', type: 'CGFloat', default: '28', description: 'Height of the mark. The wordmark is sized from it.' },
-    { name: 'tone', type: 'NockerlLogoTone?', default: 'nil', description: 'Forces the ink of the mark. <code>nil</code> follows the theme.' },
-    { name: 'stacked', type: 'Bool', default: 'false', description: 'Puts the wordmark under the mark instead of beside it.' },
+    { name: 'product', type: 'String?', default: 'nil', description: 'The word after "Nockerl", in cyan. "Voice", "CtxMS", "Security" and "Design" bring their own sign.' },
+    { name: 'size', type: 'CGFloat', default: '28', description: 'Height of the sign. The words follow it.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'nil', description: '<code>.onDark</code> or <code>.onLight</code>, for a surface that does not follow the theme. It sets the colors of the sign and of both words.' },
+    { name: 'stacked', type: 'Bool', default: 'false', description: 'Puts the words below the sign.' },
   ]}
 />
 
-A second `NockerlLockup` initializer takes a `mark` closure, for leading with other art such as a
-`NockerlProductMark`. Draw that art at the height you pass as `size`.
+A second `NockerlLockup` initializer also takes a `mark`, for a sign of your own. Draw it as high as the
+`size` you pass, and in the colors that fit the surface.
+
+<PropsTable
+  of="NockerlLogo"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'size', type: 'CGFloat', default: '24', description: 'Height. The logo is a little wider than high, 72 to 56.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'nil', description: '<code>.onDark</code> or <code>.onLight</code>, for a surface that does not follow the theme.' },
+    { name: 'accessibilityLabel', type: 'String?', default: '"Nockerl"', description: 'What VoiceOver says. Pass <code>nil</code> when text beside the logo already says it.' },
+  ]}
+/>
+
+On macOS, `NockerlLogo.statusItemImage(size:)` returns the logo as a template image for a menu bar item.
+The system gives all of it one color there, also the line.
 
 <PropsTable
   of="NockerlProductMark"
   nameLabel="Parameter"
   rows={[
-    { name: 'product', type: 'NockerlProduct', required: true, description: 'Which product: <code>.nockerl · .voice · .security · .ctxms · .design</code>. Passed without a label.' },
-    { name: 'size', type: 'CGFloat', default: 'NockerlRecordingHUD.markHeight', description: 'The edge length. By default it fits the mark slot of the recording HUD.' },
-    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name. <code>nil</code> marks it as decoration.' },
+    { name: 'product', type: 'NockerlProduct', required: true, description: 'Whose sign it is: <code>.voice · .ctxms · .security · .design</code>. <code>.nockerl</code> is the logo itself, in the square of an app icon. Passed without a label.' },
+    { name: 'size', type: 'CGFloat', default: 'NockerlRecordingHUD.markHeight', description: 'Height and width. By default it fits into the recording HUD.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'nil', description: '<code>.onDark</code> or <code>.onLight</code>, for a surface that does not follow the theme.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'What VoiceOver says. <code>nil</code> marks the sign as decoration.' },
   ]}
 />
 
@@ -191,11 +205,13 @@ A second `NockerlLockup` initializer takes a `mark` closure, for leading with ot
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Every platform draws the same three overlapping peaks in shades of gray, light on dark or dark on
-light. The mark itself is never cyan: only the product word of the lockup is.
+Every platform has the same three parts, and all of them come from the same drawings.
 
-- **Web:** `BrandMark` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin and Swift:** ship `NockerlLogo` and `NockerlLockup`.
-- **The menu bar image:** only on Swift.
-- **Wordmark:** "Nockerl" is set in the brand font everywhere. There is no wordmark image to download.
+- **The name of a sign for a screen reader:** on web and Kotlin a sign that stands alone is called
+  "Nockerl Voice". On Swift it is decoration until you give it a name.
+- **The image for a menu bar:** only on Swift.
+- **All in one color:** only on web, with `mono`.
+- **Without our packages:** the logo as an SVG, favicons and app icons are in
+  [`logos`](https://github.com/dizyx/nockerl-design/tree/main/logos) in the repository. There is no image
+  of the words, because "Nockerl" is written in the brand font.
 </DocCallout>
