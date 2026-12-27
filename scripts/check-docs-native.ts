@@ -45,7 +45,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   badge: { kotlin: ['NockerlBadgeDot'] },
   banner: { kotlin: ['NockerlStatusDisc'], swift: ['NockerlStatusDisc'] },
   'bottom-sheet': { kotlin: ['NockerlSheetHeader', 'NockerlSheetFooter'] },
-  'brand-mark': { kotlin: ['NockerlLogo', 'NockerlLockup'], swift: ['NockerlLogo', 'NockerlLockup', 'NockerlProductMark'] },
+  'brand-mark': { kotlin: ['NockerlLogo', 'NockerlLockup', 'NockerlProductMark'], swift: ['NockerlLogo', 'NockerlLockup', 'NockerlProductMark'] },
   'chat-input': { kotlin: ['NockerlAttachmentPopover'] },
   'cluster-grid': { kotlin: ['NockerlNodeCell'] },
   'date-picker': { kotlin: ['NockerlDateRangePicker'], swift: ['NockerlDateRangePicker'] },

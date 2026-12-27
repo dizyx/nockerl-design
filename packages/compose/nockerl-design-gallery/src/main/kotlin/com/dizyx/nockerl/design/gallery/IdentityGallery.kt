@@ -1,12 +1,16 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
@@ -19,6 +23,9 @@ import com.dizyx.nockerl.design.components.NockerlBadgeVariant
 import com.dizyx.nockerl.design.components.NockerlLanguageBadge
 import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlLogo
+import com.dizyx.nockerl.design.components.NockerlLogoTone
+import com.dizyx.nockerl.design.components.NockerlProduct
+import com.dizyx.nockerl.design.components.NockerlProductMark
 import com.dizyx.nockerl.design.components.NockerlStatusDot
 import com.dizyx.nockerl.design.components.NockerlStatusDotStatus
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -113,21 +120,50 @@ fun GalleryStatusDots() {
     }
 }
 
-/** The brand lockup (law §11): mark + Nockerl (thin) + optional cyan product word. */
+/** The brand lockup (law §11): mark + Nockerl (thin) + optional cyan product word, which brings its sign. */
 @ShowkaseComposable(name = "Lockup · Brand lockup grammar", group = GROUP)
 @Preview
 @Composable
 fun GalleryLockup() {
     GalleryGroup {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            // The mark alone (three-peaks, three-shade, theme-aware ink).
+            // The logo alone: three peaks in three grays, on a cyan line.
             NockerlLogo(size = 32.dp)
-            // Wordmark only: monochrome "Nockerl" (extralight 200).
+            // "Nockerl" alone (extralight 200) keeps the peaks.
             NockerlLockup(size = 28.dp)
-            // Product lockup: "Nockerl" + the cyan 400 product word.
-            NockerlLockup(product = "Voice", size = 28.dp)
+            // Each of our products: the cyan 400 word, and its own sign in front.
+            for (product in listOf("Voice", "CtxMS", "Security", "Design")) {
+                NockerlLockup(product = product, size = 28.dp)
+            }
             // Stacked, larger: mark over the wordmark.
-            NockerlLockup(product = "Console", size = 40.dp, stacked = true)
+            NockerlLockup(product = "Voice", size = 40.dp, stacked = true)
+        }
+    }
+}
+
+/** The signs of Nockerl and its products in two sizes, and the logo on surfaces that keep their color. */
+@ShowkaseComposable(name = "ProductMark · Every product + forced tones", group = GROUP)
+@Preview
+@Composable
+fun GalleryProductMarks() {
+    GalleryGroup {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            for (size in listOf(48.dp, 24.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    for (product in NockerlProduct.entries) NockerlProductMark(product, size = size)
+                }
+            }
+            val grounds = mapOf(NockerlLogoTone.ON_DARK to Color.Black, NockerlLogoTone.ON_LIGHT to Color.White)
+            for ((tone, ground) in grounds) {
+                Row(
+                    modifier = Modifier.background(ground).padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    NockerlLogo(size = 32.dp, tone = tone)
+                    NockerlLockup(product = "Voice", size = 28.dp, tone = tone)
+                }
+            }
         }
     }
 }

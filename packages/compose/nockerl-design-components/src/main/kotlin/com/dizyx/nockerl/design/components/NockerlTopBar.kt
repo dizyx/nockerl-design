@@ -36,7 +36,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param title the screen/app title (ignored when [showBrand] renders the lockup).
  * @param showBrand compose the brand lockup instead of the title, ONLY for
  *   shells with no nav surface (the brand-placement rule).
- * @param product the lockup's cyan product word (used when [showBrand]).
+ * @param product the lockup's cyan product word (used when [showBrand]). One of our products
+ *   brings its own sign.
  * @param actions trailing action slot (icon buttons etc.), a [RowScope]. Text and
  *   icons without a color of their own use `onChrome`, like the title.
  */

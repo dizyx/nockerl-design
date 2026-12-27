@@ -50,15 +50,22 @@ export function TopBar() {
 import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlLogo
 import com.dizyx.nockerl.design.components.NockerlLogoTone
+import com.dizyx.nockerl.design.components.NockerlProduct
+import com.dizyx.nockerl.design.components.NockerlProductMark
 
-// The mark with the wordmark beside it. The product word is
-// optional, and the only cyan part.
+// The name with its sign in front. Voice, CtxMS, Security and
+// Design bring their own. Any other word, or none, keeps the
+// peaks.
+NockerlLockup()
 NockerlLockup(product = "Voice")
 
-// The mark on its own. It follows the theme unless you force a
+// The logo on its own. It follows the theme unless you force a
 // tone.
 NockerlLogo(size = 20.dp)
 NockerlLogo(size = 20.dp, tone = NockerlLogoTone.ON_DARK)   // on a surface that is always dark
+
+// The sign of one product on its own.
+NockerlProductMark(NockerlProduct.VOICE, size = 32.dp)
 ```
 
 </Fragment>
@@ -110,9 +117,9 @@ Image(nsImage: NockerlLogo.statusItemImage())
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'size', type: 'Dp', default: '24.dp', description: 'Height of the mark. The width follows, at 8:7.' },
-    { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'Forces the light or the dark ink: <code>ON_DARK</code> or <code>ON_LIGHT</code>. <code>null</code> follows the theme.' },
-    { name: 'contentDescription', type: 'String?', default: '"Nockerl"', description: 'The accessible name. Pass <code>null</code> when text beside the mark already names it.' },
+    { name: 'size', type: 'Dp', default: '24.dp', description: 'Height of the logo. The width follows, at 9:7.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'For a surface that is always dark or always light: <code>ON_DARK</code> or <code>ON_LIGHT</code>. <code>null</code> follows the theme.' },
+    { name: 'contentDescription', type: 'String?', default: '"Nockerl"', description: 'The accessible name. Pass <code>null</code> when text beside the logo already names it.' },
   ]}
 />
 
@@ -121,10 +128,23 @@ Image(nsImage: NockerlLogo.statusItemImage())
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'product', type: 'String?', default: 'null', description: 'The product word, in cyan. <code>null</code> shows "Nockerl" alone.' },
-    { name: 'size', type: 'Dp', default: '28.dp', description: 'Height of the mark. The wordmark is sized from it.' },
-    { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'Forces the ink of the mark. <code>null</code> follows the theme.' },
-    { name: 'stacked', type: 'Boolean', default: 'false', description: 'Puts the wordmark under the mark instead of beside it.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl", in cyan. "Voice", "CtxMS", "Security" and "Design" bring their own sign. <code>null</code> shows "Nockerl" alone.' },
+    { name: 'size', type: 'Dp', default: '28.dp', description: 'Height of the sign. The words are sized from it.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'For a surface that is always dark or always light. It sets the colors of the sign and of the words. <code>null</code> follows the theme.' },
+    { name: 'stacked', type: 'Boolean', default: 'false', description: 'Puts the words under the sign instead of beside it.' },
+    { name: 'mark', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something of your own in front, instead of our sign. Draw it at the height you pass as <code>size</code>.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProductMark"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'product', type: 'NockerlProduct', required: true, description: 'Whose sign: <code>VOICE · SECURITY · CTXMS · DESIGN</code>, or <code>NOCKERL</code> for the logo in the square of an app icon.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'size', type: 'Dp', default: '24.dp', description: 'The edge length. Every sign is a square.' },
+    { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'For a surface that is always dark or always light. <code>null</code> follows the theme.' },
+    { name: 'contentDescription', type: 'String?', default: 'product.fullName', description: 'The accessible name, such as "Nockerl Voice". Pass <code>null</code> when text beside the sign already names it.' },
   ]}
 />
 
@@ -176,6 +196,6 @@ light. The mark itself is never cyan: only the product word of the lockup is.
 
 - **Web:** `BrandMark` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
 - **Kotlin and Swift:** ship `NockerlLogo` and `NockerlLockup`.
-- **Product marks and the menu bar image:** only on Swift.
+- **The menu bar image:** only on Swift.
 - **Wordmark:** "Nockerl" is set in the brand font everywhere. There is no wordmark image to download.
 </DocCallout>

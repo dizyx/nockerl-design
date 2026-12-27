@@ -11,6 +11,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { KOTLIN_FILE, kotlinSource } from './marks-kotlin';
 
 export const REPO = join(import.meta.dir, '..');
 const ART = 'logos/app-icons';
@@ -267,6 +268,7 @@ export async function markFiles(): Promise<Map<string, string>> {
     ['logos/nockerl-mark-on-dark.svg', logoSvg(art.logo, 'on-dark')],
     ['packages/react/src/marks.ts', reactSource(art)],
     ['Sources/NockerlDesign/NockerlLogoDrawing.swift', swiftSource(art)],
+    [KOTLIN_FILE, kotlinSource(art)],
     // SwiftUI cannot show an SVG from a bundle, but a compiled asset catalog can hold one.
     [`${CATALOG}/Contents.json`, json({ info: { author: 'nockerl-design', version: 1 } })],
   ]);

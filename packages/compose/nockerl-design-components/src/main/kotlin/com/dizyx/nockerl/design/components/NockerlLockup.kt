@@ -19,18 +19,23 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * the ONE lockup for every surface (law §11). "Nockerl" runs EXTRALIGHT (200) in
  * the surface ink; the product word runs REGULAR (400) in the cyan accent; both are
  * SENTENCE CASE (never uppercase), set tight (-0.03em) with a tight gap. The mark is
- * slightly taller than the text. The product word is a PARAMETER (Voice / Dashboard /
- * Console / …) so a rename is one call-site change, and cyan lives ONLY here.
+ * slightly taller than the text.
+ *
+ * **The mark finds itself.** In front of one of our products (Voice, CtxMS, Security,
+ * Design) stands its own sign, and in front of any other word or none stand the peaks
+ * of Nockerl. A [mark] of your own replaces both.
  *
  * The optical ratios ARE the spec (law §11), kept in one place so "one lockup" stays
  * literally one definition: mark-gap 0.34×, wordmark 0.9×, inter-word gap 0.14em.
  *
  * @param modifier outer modifier.
- * @param product optional product word (set in cyan 400); omit for the monochrome
- *   wordmark alone.
+ * @param product optional product word (set in cyan 400); omit for "Nockerl" alone.
  * @param size the MARK height (the wordmark is optically sized from it).
- * @param tone force the mark's ink ladder, or `null` (default) for theme-aware.
+ * @param tone force the colors of the mark and the words for a dark or a light surface, or
+ *   `null` (default) to follow the theme.
  * @param stacked stack the wordmark beneath the mark instead of inline.
+ * @param mark something else to stand in front, or `null` (default) for the right one of
+ *   ours. It brings its own size: [size] is the height that fits the words.
  */
 @Composable
 fun NockerlLockup(
@@ -39,6 +44,7 @@ fun NockerlLockup(
     size: Dp = 28.dp,
     tone: NockerlLogoTone? = null,
     stacked: Boolean = false,
+    mark: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     // Interpret the mark-height magnitude as sp for the wordmark because the brand lockup
@@ -53,7 +59,7 @@ fun NockerlLockup(
                 fontSize = wordmarkSp,
                 fontWeight = FontWeight.W200,
                 letterSpacing = BRAND_TRACKING,
-                color = colors.onCanvas,
+                color = tone?.text ?: colors.onCanvas,
                 modifier = Modifier.alignByBaseline(),
             )
             if (product != null) {
@@ -62,12 +68,15 @@ fun NockerlLockup(
                     fontSize = wordmarkSp,
                     fontWeight = FontWeight.W400,
                     letterSpacing = BRAND_TRACKING,
-                    color = colors.accentPrimary,
+                    color = tone?.cyan ?: colors.accentPrimary,
                     modifier = Modifier.alignByBaseline(),
                 )
             }
         }
     }
+
+    val leading: @Composable () -> Unit =
+        mark ?: { LeadingMark(word = product, size = size, named = false, tone = tone) }
 
     if (stacked) {
         Column(
@@ -75,7 +84,7 @@ fun NockerlLockup(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(size * STACKED_GAP_RATIO),
         ) {
-            NockerlLogo(size = size, tone = tone, contentDescription = null)
+            leading()
             wordmark()
         }
     } else {
@@ -84,7 +93,7 @@ fun NockerlLockup(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(size * MARK_GAP_RATIO),
         ) {
-            NockerlLogo(size = size, tone = tone, contentDescription = null)
+            leading()
             wordmark()
         }
     }
