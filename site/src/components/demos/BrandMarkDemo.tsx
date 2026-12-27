@@ -55,8 +55,7 @@ const STYLES = `
 /* Theme-following surfaces: the mark recolors with the page. */
 .nk-bm__tile--canvas { background: var(--color-canvas-alt); color: var(--color-on-canvas); }
 .nk-bm__tile--card { background: var(--color-card-surface1); color: var(--color-on-card);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* Fixed-polarity surfaces: pin a genuinely dark / light ground (the core ink
    anchors) so the SAME monochrome mark proves it reads on both. The mark's ink is
    currentColor, so we set the tile's text color to the opposite anchor. */

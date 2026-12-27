@@ -102,10 +102,9 @@ const STYLES = `
 .nk-tc-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 /* ── the CARD is a lifted plane (neutral shadow + top catch-light, NOT a glow); a simple
    column with NO rail / vertical color stripe (the family color rides in the tile). The
-   surface recipe (cardSurface1 fill + hairline + panel radius + sheen) comes from <NockerlSurface
-   variant="panel">; only the layout + the kept own-shadow live here. ── */
-.nk-tc { display: flex; flex-direction: column; max-width: var(--size-chat-tool-card-max); overflow: hidden;
-  box-shadow: 0 var(--space-0-5) var(--elevation-level1) -3px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), var(--nk-surface-sheen); }
+   surface recipe (cardSurface1 fill + hairline + panel radius + shadow) comes from <NockerlSurface
+   variant="panel" level={1}>; only the layout lives here. ── */
+.nk-tc { display: flex; flex-direction: column; max-width: var(--size-chat-tool-card-max); overflow: hidden; }
 /* ── the HEADER is the NockerlListItem primitive (expandable when the card has a body): it owns
    the <button>, the hover wash, the focus-visible ring, the trailing chevron, and the
    flash-free reveal. We only RE-SKIN its slots for the tool-card idiom: a 24px family tile (the native AccentIconBadge size)
@@ -131,8 +130,7 @@ const STYLES = `
    language) + a catch-light/drop; reads in both light + dark. */
 .nk-tc__tile { width: var(--space-6); height: var(--space-6); flex: 0 0 auto; border-radius: var(--radius-control); display: inline-flex;
   align-items: center; justify-content: center; background: var(--nk-tc-accent); color: var(--color-canvas);
-  box-shadow: 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
-              inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 /* scope under .nk-tc so this wins over NockerlListItem's own .nk-li__ico svg (equal-specificity) sizing */
 .nk-tc .nk-tc__tile svg { display: block; width: 14px; height: 14px; }
 /* ── the STATUS CHIP: warm status + a glyph (or a running dot) + elapsed ── */
@@ -376,11 +374,11 @@ export function ToolCallCard({ name, family, status, elapsedSeconds, icon, param
   const tile = <span className="nk-tc__tile" aria-hidden="true">{icon}</span>;
   const chip = <StatusChip status={status} elapsedSeconds={elapsedSeconds} />;
   // NO rail element: per LAW 6 the family color lives in the FILLED icon tile. The lifted
-  // surface (cardSurface1 + hairline + panel radius + sheen) is the shared <NockerlSurface
-  // variant="panel">; .nk-tc keeps only the layout + its flagged off-ladder shadow, and the
-  // header row delegates to NockerlListItem. --nk-tc-accent feeds only the tile fill.
+  // surface (cardSurface1 + hairline + panel radius + shadow) is the shared <NockerlSurface
+  // variant="panel" level={1}>; .nk-tc keeps only the layout, and the header row delegates to
+  // NockerlListItem. --nk-tc-accent feeds only the tile fill.
   return (
-    <NockerlSurface variant="panel" className={cls} style={{ '--nk-tc-accent': FAMILY_COLOR[family] } as CSSProperties}>
+    <NockerlSurface variant="panel" level={1} className={cls} style={{ '--nk-tc-accent': FAMILY_COLOR[family] } as CSSProperties}>
       {hasBody ? (
         <NockerlListItem
           expandable

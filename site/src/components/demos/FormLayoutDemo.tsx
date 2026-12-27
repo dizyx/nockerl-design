@@ -63,11 +63,9 @@ const STYLES = `
 .nk-form { max-width: 560px; display: flex; flex-direction: column; gap: var(--space-5); position: relative; }
 
 /* ── A SECTION = a lifted CARD (depth lives here, lit from above) ──────────────
-   NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. This rule
-   keeps the section's OWN drop shadow (no level passed, so no .nk-surface--lN competes). */
+   NockerlSurface (card variant, level 2) supplies the fill, hairline, 16px card radius and shadow. */
 .nk-fsec {
   padding: var(--space-5);
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
 }
 .nk-fsec__head { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-4); }
 .nk-fsec__title { display: flex; align-items: baseline; gap: var(--space-2); }
@@ -141,7 +139,7 @@ const STYLES = `
   padding: var(--space-3) var(--space-4); background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
-  box-shadow: 0 calc(-1 * var(--elevation-level1)) 16px -10px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 
 /* A saved-confirmation line (status-success + a check, never color alone). */
 .nk-form-demo__saved { font-size: var(--font-size-12); color: var(--color-status-success);
@@ -183,7 +181,7 @@ function FormSection({
     </>
   );
   return (
-    <NockerlSurface as="section" className="nk-fsec">
+    <NockerlSurface as="section" level={2} className="nk-fsec">
       {headerAccessory ? (
         <header className="nk-fsec__head nk-fsec__head--acc">
           <div className="nk-fsec__head-txt">{headText}</div>

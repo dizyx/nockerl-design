@@ -110,7 +110,7 @@ const STYLES = `
    MIRRORED here: the geometry differs, the fill law does not. This is the audit-accepted fork. ── */
 /* PRIMARY / filled: solid cyan, lit from above (sheen = catch-light, NOT a glow). */
 .nk-sb--primary { --nk-sb-divider: color-mix(in srgb, var(--color-on-accent) 28%, transparent); color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-sb--primary .nk-sb__seg { background: var(--color-accent-primary); }
 .nk-sb--primary .nk-sb__seg:hover:not(:disabled) { filter: brightness(1.06); }
 .nk-sb--primary .nk-sb__seg:active:not(:disabled) { filter: brightness(.9); transform: scale(.985); }

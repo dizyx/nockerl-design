@@ -72,18 +72,18 @@ const STYLES = `
 .nk-tb-stage {
   position: relative; border-radius: var(--radius-card); overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas);
-  box-shadow: 0 var(--elevation-level2) 18px -10px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
-/* ── The TOP BAR: the global header chrome. Lifts off the content (catch-light +
-   soft shadow). The cyan boundary line is its bottom edge, full-width + flush. ── */
+/* ── The TOP BAR: the global header chrome. Lifts off the content (the shadow of
+   a card). The cyan boundary line is its bottom edge, full-width + flush. ── */
 .nk-tb-demo .nk-tb {
   position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   min-height: var(--space-12);            /* 48: the title-bar height (clears 48dp) */
   background: var(--color-chrome-surface);
   border-bottom: 1.5px solid var(--color-accent-primary);   /* the signature cyan boundary line: a SHAPE, not a halo */
-  box-shadow: 0 var(--elevation-level2) 14px -8px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent);
+  box-shadow: var(--nk-shadow-2);
   transition: min-height .22s cubic-bezier(.2,0,0,1), padding .22s cubic-bezier(.2,0,0,1);
 }
 /* condensed (scrolled): the bar shrinks its height; interpolatable, freezes below */

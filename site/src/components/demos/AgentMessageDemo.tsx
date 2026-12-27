@@ -139,10 +139,10 @@ function ToolCallBlock({
       : status === 'done'
         ? 'var(--color-status-success)'
         : 'var(--color-on-card-muted)';
-  // The lifted nested card surface (cardSurface1 + hairline + panel radius + sheen) is the
-  // shared <NockerlSurface variant="panel">; .nk-am-tool keeps only the layout + its flagged shadow.
+  // The lifted nested card surface (cardSurface1 + hairline + panel radius + shadow) is the
+  // shared <NockerlSurface variant="panel" level={1}>; .nk-am-tool keeps only the layout.
   return (
-    <NockerlSurface variant="panel" className="nk-am-tool" style={{ '--nk-am-fam': FAMILY_COLOR[family] } as CSSProperties}>
+    <NockerlSurface variant="panel" level={1} className="nk-am-tool" style={{ '--nk-am-fam': FAMILY_COLOR[family] } as CSSProperties}>
       <span className="nk-am-tool__tile" aria-hidden="true">{icon}</span>
       <span className="nk-am-tool__name">{name}</span>
       <span className="nk-am-chip" style={{ '--nk-am-chip': chipColor } as CSSProperties}>

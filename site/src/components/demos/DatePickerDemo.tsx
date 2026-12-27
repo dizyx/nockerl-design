@@ -91,17 +91,16 @@ const STYLES = `
 /* The BARE popover shell defers ENTIRELY to the calendar card inside it: the .nk-dp-cal
    NockerlSurface is the one visible 16px card (its own fill + hairline + lift), so the bare
    panel contributes ONLY the anchor/flip/clamp/scrim/Esc machinery; its own surface1
-   fill, hairline, panel radius and drift shadow are stripped here so the SAME card reads
+   fill, hairline, panel radius and shadow are stripped here so the SAME card reads
    exactly as before (no card-in-panel double surface). All neutral resets, no new values. */
 .nk-dp-demo .nk-pp-pop--bare.nk-surface {
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
 
-/* The calendar PANEL is a CARD that LIFTS. NockerlSurface owns bg + hairline + radius + sheen. */
+/* The calendar PANEL is a CARD that LIFTS. NockerlSurface owns bg + hairline + radius + shadow. */
 .nk-dp-demo .nk-dp-cal {
   width: 280px;
   padding: var(--space-3);
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent), var(--nk-surface-sheen);
 }
 /* header: month/year title + prev/next (the NockerlIconButton plain idiom) */
 .nk-dp-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
@@ -151,6 +150,8 @@ interface CalendarProps {
   onPick: (d: Day) => void;
   /** Footer hint line. */
   hint?: string;
+  /** It floats over the page, in a popover. Without it, the calendar is a card in the page. */
+  floating?: boolean;
 }
 
 /**
@@ -161,7 +162,7 @@ interface CalendarProps {
  * are the NockerlCalendar primitive. This wrapper owns the keyboard handler (controlled mode) so
  * arrow-across-month-boundary + PageUp/PageDown still PAGE the view, exactly as before.
  */
-function Calendar({ view, onViewChange, selected, rangeStart, rangeEnd, min, max, onPick, hint }: CalendarProps) {
+function Calendar({ view, onViewChange, selected, rangeStart, rangeEnd, min, max, onPick, hint, floating = false }: CalendarProps) {
   // Roving focus: the day index that owns tabindex 0 within the grid (owned here so the
   // keyboard handler can page the view when focus leaves the rendered month).
   const cells = useMemo(() => buildGrid(view.y, view.m), [view.y, view.m]);
@@ -207,7 +208,7 @@ function Calendar({ view, onViewChange, selected, rangeStart, rangeEnd, min, max
   };
 
   return (
-    <NockerlSurface className="nk-dp-cal" role="group" aria-label={`${MONTHS[view.m]} ${view.y}`}>
+    <NockerlSurface level={floating ? 3 : 2} className="nk-dp-cal" role="group" aria-label={`${MONTHS[view.m]} ${view.y}`}>
       <div className="nk-dp-cal__head">
         <button type="button" className="nk-dp-nav" aria-label="Previous month"
           onClick={() => onViewChange(addMonths(view.y, view.m, -1))}>{IconPrev}</button>
@@ -312,7 +313,7 @@ export default function DatePickerDemo() {
         getWidth={() => '280px'}
         onOpenChange={setOpenId}
         renderContent={() => (
-          <Calendar view={popView} onViewChange={setPopView} selected={picked}
+          <Calendar floating view={popView} onViewChange={setPopView} selected={picked}
             hint="Click a day · Esc / click trigger to close"
             onPick={(d) => { setPicked(d); setPopView({ y: d.y, m: d.m }); popRef.current?.close(); }} />
         )}

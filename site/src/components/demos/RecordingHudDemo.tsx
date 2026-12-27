@@ -83,8 +83,7 @@ export const STYLES = `
   /* The §2 SIGNATURE floating edge (the ratified --border-width-floating, the
      same weight as the chat pill it rides above) gives it identical floating language. */
   border: var(--border-width-floating) solid var(--color-accent-primary);
-  box-shadow: 0 var(--elevation-level3) 22px -8px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: border-color .2s, box-shadow .2s;
   max-width: 100%;
 }

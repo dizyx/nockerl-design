@@ -84,8 +84,7 @@ const STYLES = `
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-badge-demo__panel-on { --nk-anchor-ring: var(--color-card-surface1); }   /* ring matches the card it sits on */
 .nk-badge-demo__live { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); }

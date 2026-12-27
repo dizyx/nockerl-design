@@ -37,12 +37,10 @@ const STYLES = `
 .nk-wz-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 
 /* The wizard is a bounded, lifted CARD; depth lives here (lit from above).
-   NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. This rule
-   keeps the wizard's OWN drop shadow (no level passed, so no .nk-surface--lN competes). */
+   NockerlSurface (card variant, level 2) supplies the fill, hairline, 16px card radius and shadow. */
 .nk-wz {
   max-width: 540px; display: flex; flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
 }
 .nk-wz__head { padding: var(--space-5) var(--space-5) var(--space-4); }
 .nk-wz__eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
@@ -89,7 +87,7 @@ const STYLES = `
 
 /* ── The COMPLETED state: a success seal + summary, replacing the flow ──────── */
 .nk-wz__done { padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); animation: nk-wz-in .3s cubic-bezier(.2,0,0,1); }
-.nk-wz__seal { width: var(--space-12); height: var(--space-12); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; margin-bottom: var(--space-2); background: var(--color-accent-primary); color: var(--color-on-accent); box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-wz__seal { width: var(--space-12); height: var(--space-12); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; margin-bottom: var(--space-2); background: var(--color-accent-primary); color: var(--color-on-accent); box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-wz__seal svg { display: block; width: var(--space-6); height: var(--space-6); }
 .nk-wz__done-title { font-size: var(--font-size-18); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
 .nk-wz__done-title:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-1); border-radius: var(--radius-control); }
@@ -247,7 +245,7 @@ export default function WizardDemo() {
     <div className="nk-wz-demo">
       <style>{STYLES}</style>
 
-      <NockerlSurface as="section" className="nk-wz" aria-label="Create session">
+      <NockerlSurface as="section" level={2} className="nk-wz" aria-label="Create session">
         <header className="nk-wz__head">
           <p className="nk-wz__eyebrow">Create session · {STEPS[step]}</p>
           {indicator}

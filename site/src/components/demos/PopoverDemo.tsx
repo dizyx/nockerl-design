@@ -75,7 +75,7 @@ const STYLES = `
    openers are NockerlButton / NockerlIconButton, and the avatar identity-chip trigger is the NockerlAvatar
    primitive (a pressable "AL" face). Each owns its resting / hover / press / focus recipe,
    so no bespoke trigger chrome lives here. */
-/* the Filter trigger's active-count badge shares the panel filter-row count style (also defined in NOCKERL_POPOVER_STYLES); kept here so it is styled when no popover is open */
+/* the count in the Filter trigger and in the rows of its panel */
 .nk-pp-check__count { flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 `;
 

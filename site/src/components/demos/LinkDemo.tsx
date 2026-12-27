@@ -45,8 +45,7 @@ const STYLES = `
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   padding: var(--space-5) var(--space-6);
   max-width: 560px;
 }

@@ -66,10 +66,9 @@ const STYLES = `
 /* multi-select TOKENS are the NockerlChip primitive in token mode (.nk-chip--token, self-injected).
    The bespoke .nk-cmb__token / .nk-cmb__token-x recipe is gone. */
 /* the LIFTED popover CARD is where depth lives (lit from above: neutral drop shadow + top catch-light, never a glow).
-   bg / hairline / panel-radius / sheen now come from <NockerlSurface variant="panel">; this rule adds only position + motion + the drift shadow. */
+   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only position + motion. */
 .nk-cmb-demo .nk-cmb__pop {
   position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden;
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent), var(--nk-surface-sheen);
   transform-origin: top center; animation: nk-cmb-pop .14s cubic-bezier(.2,0,0,1);
 }
 @keyframes nk-cmb-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
@@ -310,7 +309,7 @@ function Combobox({
       </NockerlWell>
 
       {open && !disabled && (
-        <NockerlSurface variant="panel" className="nk-cmb__pop">
+        <NockerlSurface variant="panel" level={3} className="nk-cmb__pop">
           <ul className="nk-cmb__list" id={listId} role="listbox" aria-label={label}>
             {filtered.length === 0 ? (
               <li role="presentation">

@@ -43,8 +43,7 @@ export const SCROLL_TO_BOTTOM_STYLES = `
      --border-width-floating token (1.5px, the web echo of native ChatInputBar's
      BorderStroke(NockerlFloatingBorderWidth, accent)) in the full accent. */
   border: var(--border-width-floating) solid var(--color-accent-primary);
-  box-shadow: 0 var(--elevation-level3) 20px -7px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: transform .16s cubic-bezier(.2,0,0,1), filter .16s, opacity .2s;
 }
 .nk-s2b svg { width: 22px; height: 22px; }

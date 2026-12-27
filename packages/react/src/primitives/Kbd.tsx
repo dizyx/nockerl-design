@@ -7,10 +7,10 @@
  * THE LOOK (per the design review): a real keycap with HEIGHT, not a flat badge with a
  * thick bottom border. Depth is built the same way every other lifted surface is (the
  * lift law): a mono legend on a raised surface, a 1px TOP catch-light (the lit edge), and
- * a WEIGHTED BOTTOM built from NEUTRAL shadow, a hard-ish bottom edge (the key's side
- * wall) plus a soft ambient drop. No glow, no colored shadow, no fat border. On :active
- * the cap DEPRESSES (translateY down + the bottom weight collapses), the way a physical
- * key travels, an interpolatable transform, never a fill swap.
+ * a WEIGHTED BOTTOM built from NEUTRAL shadow, a hard bottom edge (the key's side
+ * wall). No glow, no colored shadow, no fat border. On :active the cap DEPRESSES (translateY
+ * down + the bottom weight collapses), the way a physical key travels, an interpolatable
+ * transform, never a fill swap.
  *
  * Tokens-only, theme-reactive (the surface / hairline / catch-light / shadow-tint all
  * flip with the theme). Presentational chrome: it renders a real <kbd> so it is also

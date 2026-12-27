@@ -185,10 +185,7 @@ if (shouldRenderRestore) (Astro.locals as unknown as Record<symbol, unknown>)[RE
     background: var(--color-card-surface1);
     border-radius: var(--radius-card);
     border: var(--space-px) solid var(--color-card-hairline);
-    box-shadow:
-      0 var(--elevation-level2) var(--elevation-blur) 0
-        color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
-      inset 0 var(--space-px) 0 var(--color-surface-highlight);
+    box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   }
 
   /* Bare panels carry no frame, for content that already brings its own. */

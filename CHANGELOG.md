@@ -16,6 +16,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - No shadow has a blur any more. 30 components brought a soft one of their own, and now they have the hard edge of `NockerlSurface`, which falls straight down. `NockerlDrawer` and `NockerlBottomSheet` have no shadow, because theirs would fall to the side or up.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. In the pure tone, red had 2.9. A `color` of your own is mixed the same way. The count on the active tab, the one in a tree and the one that wants attention in the navigation follow.
 - `NockerlMenu` and `NockerlPopover` are a little lighter at the top. That was meant to be their look all along, but they only had it on our own website.
+- The style sheet of `NockerlPopover` has no more classes for buttons, links, fields and check rows (`nk-pp-btn`, `nk-pp-link`, `nk-pp-field`, `nk-pp-check`). No component used them. Put a `NockerlButton`, `NockerlLink`, `NockerlTextField` or `NockerlCheckbox` into the popover.
 - `NockerlBottomSheet` has round corners only at the top, and no line at its sides. A rule of the card inside it had won over its own.
 - Rows of `NockerlJobRow` that stand directly below each other have a thin line between them, like the rows of `NockerlListItem`.
 

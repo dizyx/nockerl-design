@@ -60,8 +60,7 @@ const STYLES = `
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   overflow: hidden; max-width: 460px;
 }
 .nk-sw-card__row + .nk-sw-card__row { border-top: var(--space-px) solid var(--color-card-hairline); }

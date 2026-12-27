@@ -94,7 +94,7 @@ const STYLES = `
   background: linear-gradient(180deg, var(--color-chrome-surface), color-mix(in srgb, var(--color-chrome-surface) 88%, var(--color-shadow-tint)));
   border: var(--space-px) solid var(--color-chrome-hairline);
   border-radius: var(--radius-control); padding: var(--space-1);
-  box-shadow: 0 var(--space-px) var(--space-1) 0 color-mix(in srgb, var(--color-shadow-tint) 40%, transparent), 0 var(--space-1) var(--space-4) calc(-1 * var(--space-1)) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   max-width: 100%;
 }
 .nk-tb-demo .nk-tb--wrap { flex-wrap: wrap; }

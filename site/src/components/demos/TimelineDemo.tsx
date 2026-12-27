@@ -90,8 +90,7 @@ const STYLES = `
 /* The lifted CARD the feed sits on. Depth lives HERE (card radius, lit from above); the rail + nodes inside are flat. */
 .nk-tl-card { background: var(--color-card-surface1); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card); padding: var(--space-4) var(--space-5) var(--space-5);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* The feed: an ordered list of events, each a grid [time gutter][rail][content]. */
 .nk-tl { list-style: none; margin: 0; padding: 0; }
 .nk-tl__event { position: relative; display: grid; column-gap: var(--space-3); align-items: start;

@@ -101,13 +101,11 @@ const STYLES = `
    wrapper re-supplies the panel's inner padding so the dial keeps its inset. */
 .nk-tp-pop-body { padding: var(--space-4); }
 
-/* The INLINE time PANEL is a CARD that LIFTS. NockerlSurface owns bg + hairline + radius + sheen. */
+/* The INLINE time PANEL is a CARD that LIFTS. NockerlSurface owns bg + hairline + radius + shadow. */
 .nk-tp-demo .nk-tp-panel {
   width: 248px;
   padding: var(--space-4);
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent), var(--nk-surface-sheen);
 }
-.nk-tp-demo .nk-tp-panel--inline { box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen); }
 
 /* ── The big time readout: two mono spinbuttons + a colon, AM/PM beside ── */
 .nk-tp-readout { display: flex; align-items: stretch; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-4); }
@@ -465,7 +463,7 @@ export default function TimePickerDemo() {
         {/* ── Inline · 24h switch · 5-min step · min bound ── */}
         <div>
           <p className="nk-tp-demo__lbl">Inline · 12 / 24h · 5-min step · no past times</p>
-          <NockerlSurface className="nk-tp-panel nk-tp-panel--inline">
+          <NockerlSurface level={2} className="nk-tp-panel">
             <Clock h24={b.h24} minute={b.minute} use24={bMode} minuteStep={STEP}
               inBounds={bInBounds} onPick={(next) => { if (bInBounds(next.h24, next.minute)) setB(next); }} />
             <div className="nk-tp-toolbar">
