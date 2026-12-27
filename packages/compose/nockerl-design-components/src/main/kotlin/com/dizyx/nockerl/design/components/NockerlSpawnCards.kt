@@ -228,7 +228,7 @@ private fun SpawnStatusChip(
             text = label ?: status.label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = status.color(colors),
+            color = softInk(status.color(colors), colors),
         )
         if (elapsed != null) {
             Text(
@@ -261,7 +261,7 @@ private fun SpawnFamilyTile() {
         Icon(
             imageVector = Icons.Filled.Share,
             contentDescription = null, // the title carries the name
-            tint = colors.canvas,
+            tint = SignOnTile,
             modifier = Modifier.size(16.dp),
         )
     }

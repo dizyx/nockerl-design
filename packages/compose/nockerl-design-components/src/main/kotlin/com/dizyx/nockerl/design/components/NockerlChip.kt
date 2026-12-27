@@ -27,8 +27,9 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * Two states:
  * - **selected**: a solid accentPrimary fill with an `onAccent` label (the
  *   active session keycap).
- * - **unselected**: a soft accentPrimarySoft fill with a cyan label, so the row
- *   reads as a cohesive chip strip while the selected one dominates.
+ * - **unselected**: a soft accentPrimarySoft fill with a label that is half cyan,
+ *   half `onCard`, so the row reads as a cohesive chip strip while the selected one
+ *   dominates.
  *
  * Color flows entirely from the palette; the shape flows from [NockerlPillShape].
  *
@@ -57,7 +58,7 @@ fun NockerlChip(
     val colors = LocalNockerlColors.current
     val fill = if (selected) colors.accentPrimary else colors.accentPrimarySoft
     val resolvedFill = if (enabled) fill else fill.copy(alpha = fill.alpha * DISABLED_ALPHA)
-    val content = if (selected) pickOnAccent(resolvedFill, colors) else colors.accentPrimary
+    val content = if (selected) pickOnAccent(resolvedFill, colors) else softInk(colors.accentPrimary, colors)
     val resolvedContent = if (enabled) content else content.copy(alpha = DISABLED_ALPHA)
 
     NockerlControlContainer(

@@ -289,9 +289,9 @@ data class NockerlColors(
 )
 
 /**
- * Tool-family accent colors. Every the agent SDK tool belongs to one of five
+ * Tool-family accent colors. Every tool of an agent belongs to one of five
  * families; the family drives the accent on inline tool pills, expanded tool
- * card headers, and the sub-agent (Job) surface. Mirrors the web frontend's
+ * card headers, and the subagent (Job) surface. Mirrors the web frontend's
  * `tool-families.ts`.
  *
  * @property shellFs Read / Edit / Write / Bash / Glob / Grep / ls.

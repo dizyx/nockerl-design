@@ -100,7 +100,7 @@ fun NockerlAgentWidget(
                         text = statusLabel ?: status.label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
-                        color = status.color(colors),
+                        color = softInk(status.color(colors), colors),
                     )
                     if (elapsed != null) {
                         Text(

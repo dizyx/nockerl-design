@@ -29,7 +29,8 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * - [NockerlBadge] (count): a solid pill carrying an unread count, capped "99+".
  * - [NockerlBadgeDot]: a bare 8dp disc for unseen-but-uncounted activity.
  * - [NockerlBadge] (label): a tonal pill naming a state; soft (tone at the fixed
- *   0.15 wash + full-hue label) or solid (tone fill + contrast-picked ink).
+ *   0.15 wash + a label half in the tone, half in the card's ink) or solid (tone
+ *   fill + contrast-picked ink).
  *
  * Tones map 1:1 onto semantic palette slots via [NockerlBadgeTone], never a raw
  * hue. Count/dot default to [NockerlBadgeTone.DANGER]: the unread hue is
@@ -105,7 +106,7 @@ fun NockerlBadge(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             fontFamily = if (mono) FontFamily.Monospace else null,
-            color = if (solid) pickOnAccent(hue, colors) else hue,
+            color = if (solid) pickOnAccent(hue, colors) else softInk(hue, colors),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
         )
@@ -180,7 +181,10 @@ enum class NockerlBadgeTone {
 
 /** Fill treatment of the label-pill form. */
 enum class NockerlBadgeVariant {
-    /** Tone at the fixed low-alpha wash with a full-hue label (the quiet default). */
+    /**
+     * Tone at the fixed low-alpha wash with a label in the same tone, mixed with the
+     * card's ink so that it can be read (the quiet default).
+     */
     SOFT,
 
     /** Solid tone fill with a contrast-picked ink (the loud form). */

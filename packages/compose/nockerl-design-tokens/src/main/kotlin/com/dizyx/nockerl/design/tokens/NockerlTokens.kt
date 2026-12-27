@@ -325,6 +325,8 @@ object Radius {
     val bubble = 20.dp
     val bubbleTail = 6.dp
     val pill = 9999.dp
+
+    @Deprecated("One shape for all cards. It goes with 3.0.")
     val chamfer = 14.dp
 }
 

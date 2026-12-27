@@ -15,6 +15,7 @@ export interface TToken {
   original?: { $value?: unknown; value?: unknown };
   comment?: string;
   $description?: string;
+  $deprecated?: boolean | string;
 }
 
 const val = (t: TToken): string => String(t.$value ?? t.value);
@@ -74,9 +75,16 @@ export function ktColorObject(name: string, colors: TToken[]): string {
   return `object ${name} {\n${lines.join('\n')}\n}`;
 }
 
+/** What an outdated token gets in front of it: `$deprecated` is the reason, or just true. ktlint wants an empty line there. */
+const ktDeprecated = (t: TToken, first: boolean): string => {
+  if (!t.$deprecated) return '';
+  const reason = t.$deprecated === true ? 'Outdated.' : t.$deprecated;
+  return `${first ? '' : '\n'}    @Deprecated(${JSON.stringify(reason)})\n`;
+};
+
 export function ktDimObject(name: string, prefix: string, dims: TToken[]): string {
   // val already carries its `.dp` / `.sp` suffix from the transform.
-  const lines = dims.map((t) => `    val ${dimMember(prefix, t)} = ${val(t)}`);
+  const lines = dims.map((t, i) => `${ktDeprecated(t, i === 0)}    val ${dimMember(prefix, t)} = ${val(t)}`);
   return `object ${name} {\n${lines.join('\n')}\n}`;
 }
 
