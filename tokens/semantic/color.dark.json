@@ -282,6 +282,15 @@
       "$type": "color",
       "$value": "#181b20",
       "$description": "The FacetedBackground's GROUND tone: the named intent the facet primitive reads (was implicitly bound to chatBg; same value, now its own token so native clients adopt it directly). Task 2684."
+    },
+    "code": {
+      "$description": "The words of code, on canvasAlt, the box that code stands in. A highlighter takes them by these names. Every one has a contrast of 4.5 or more there, also on a highlighted, an added and a removed line.",
+      "keyword": { "$type": "color", "$value": "{color.core.categorical.sky400}" },
+      "function": { "$type": "color", "$value": "{color.core.categorical.teal400}" },
+      "string": { "$type": "color", "$value": "{color.core.status.success}" },
+      "number": { "$type": "color", "$value": "{color.core.categorical.orange400}" },
+      "type": { "$type": "color", "$value": "{color.core.categorical.purple400}" },
+      "comment": { "$type": "color", "$value": "{color.onCardMuted}" }
     }
   }
 }

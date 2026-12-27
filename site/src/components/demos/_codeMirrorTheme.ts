@@ -6,10 +6,9 @@
  *
  * Laws honored: the editor GROUND is a recessed well (fields sink, so card-surface2 +
  * the inset top shade); the caret + selection ride the accent (selection = the
- * sanctioned soft wash, never an opaque brand fill); the SYNTAX ramp mirrors the
- * CodeBlock canon EXACTLY (key = accent-secondary, string = status-success, function =
- * accent-tertiary, number = categorical orange, comment = muted italic) so read-only
- * code and the editor read as one family.
+ * sanctioned soft wash, never an opaque brand fill); the words have the six colors for
+ * code (color.code.*), like the code block, so read-only code and the editor read as one
+ * family.
  */
 import { EditorView } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -51,15 +50,13 @@ export function nockerlCodeMirrorTheme(): Extension[] {
     '.cm-lineNumbers .cm-gutterElement': { padding: '0 var(--space-2) 0 var(--space-3)' },
   });
 
-  // The SAME syntax ramp the CodeBlock canon paints (its .t-* tint rules), giving one
-  // code voice across the read-only block and the live editor.
   const highlight = HighlightStyle.define([
-    { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], color: 'var(--color-accent-secondary)' },
-    { tag: [tags.string, tags.special(tags.string)], color: 'var(--color-status-success)' },
-    { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--color-accent-tertiary)' },
-    { tag: [tags.number, tags.bool], color: 'var(--color-core-categorical-orange400)' },
-    { tag: [tags.comment, tags.blockComment, tags.lineComment], color: 'var(--color-on-card-muted)', fontStyle: 'italic' },
-    { tag: [tags.typeName, tags.className], color: 'var(--color-accent-quaternary)' },
+    { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], color: 'var(--color-code-keyword)' },
+    { tag: [tags.string, tags.special(tags.string)], color: 'var(--color-code-string)' },
+    { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--color-code-function)' },
+    { tag: [tags.number, tags.bool], color: 'var(--color-code-number)' },
+    { tag: [tags.comment, tags.blockComment, tags.lineComment], color: 'var(--color-code-comment)', fontStyle: 'italic' },
+    { tag: [tags.typeName, tags.className], color: 'var(--color-code-type)' },
     { tag: tags.propertyName, color: 'var(--color-on-card)' },
     { tag: tags.punctuation, color: 'var(--color-on-card-muted)' },
   ]);

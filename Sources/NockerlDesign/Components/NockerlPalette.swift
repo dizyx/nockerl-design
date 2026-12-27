@@ -136,6 +136,21 @@ public struct NockerlPalette {
     /// Structural divider line (stronger than the hairline) used for connector tracks.
     public let divider: Color
 
+    // MARK: Code (the words of code on `canvasAlt`, for a highlighter)
+
+    /// `func`, `return`, `import`.
+    public let codeKeyword: Color
+    /// The name of a function, where it is written and where it is called.
+    public let codeFunction: Color
+    /// Text in quotes.
+    public let codeString: Color
+    /// Numbers, `true` and `false`.
+    public let codeNumber: Color
+    /// The name of a class or a type.
+    public let codeType: Color
+    /// A comment.
+    public let codeComment: Color
+
     /// Resolve the palette for a `ColorScheme`, reading each slot from the matching generated
     /// token enum. `.dark` → `NockerlDarkColors`, everything else (`.light` and future cases)
     /// → `NockerlLightColors`.
@@ -182,7 +197,13 @@ public struct NockerlPalette {
                 surfaceHighlight: NockerlDarkColors.surfaceHighlight,
                 accentWarm: NockerlDarkColors.accentWarm,
                 accentWarmSoft: NockerlDarkColors.accentWarmSoft,
-                divider: NockerlDarkColors.divider
+                divider: NockerlDarkColors.divider,
+                codeKeyword: NockerlDarkColors.codeKeyword,
+                codeFunction: NockerlDarkColors.codeFunction,
+                codeString: NockerlDarkColors.codeString,
+                codeNumber: NockerlDarkColors.codeNumber,
+                codeType: NockerlDarkColors.codeType,
+                codeComment: NockerlDarkColors.codeComment
             )
         case .light:
             return .light
@@ -234,6 +255,12 @@ public struct NockerlPalette {
                 surfaceHighlight: NockerlLightColors.surfaceHighlight,
                 accentWarm: NockerlLightColors.accentWarm,
                 accentWarmSoft: NockerlLightColors.accentWarmSoft,
-        divider: NockerlLightColors.divider
+        divider: NockerlLightColors.divider,
+        codeKeyword: NockerlLightColors.codeKeyword,
+        codeFunction: NockerlLightColors.codeFunction,
+        codeString: NockerlLightColors.codeString,
+        codeNumber: NockerlLightColors.codeNumber,
+        codeType: NockerlLightColors.codeType,
+        codeComment: NockerlLightColors.codeComment
     )
 }

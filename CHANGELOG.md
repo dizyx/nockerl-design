@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.5.0
+
+### Every platform
+
+- **Six colors for code,** for the words that a highlighter finds: `code.keyword`, `code.function`, `code.string`, `code.number`, `code.type` and `code.comment`. They are made for the sunken box that code stands in, `canvasAlt`, and reach a contrast of 4.5 or more there in both themes, also on a highlighted line. On the web they are `--color-code-keyword` and so on, on Android `LocalNockerlColors.current.code`, in Swift `codeKeyword` and so on in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass `code` now. One that copies ours with `copy()` does not.
+
 ## 2.4.0
 
 Released 2026-12-27. The right logos on every platform, a darker cyan in the light theme, words that can be read on every soft label, and many repairs. What to look at when you update:
