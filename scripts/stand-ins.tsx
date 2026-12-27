@@ -176,6 +176,10 @@ declare const MODELS: { value: string; label: string; description: string }[];
 declare const model: string;
 declare function setModel(next: string): void;
 
+// == recording-hud
+interface RecorderState { phase: 'recording' | 'paused' | 'transcribing' | 'result' | 'error'; levels: number[]; elapsedSeconds: number; pasted: boolean; error: string }
+declare function RecordingHud(props: Omit<RecorderState, 'elapsedSeconds'> & { elapsed: number; mark?: ReactNode }): ReactNode;
+
 // == segmented-control
 declare function TaskList(): ReactNode;
 declare function TaskGrid(): ReactNode;
@@ -246,7 +250,7 @@ declare function copyLink(): void;
 declare function favorite(): void;
 
 // == top-bar
-declare function TopBar(props: { brand?: { mark: 'nockerl'; product?: string }; leading?: ReactNode; title: string; align?: 'lead' | 'center'; actions?: ReactNode }): ReactNode;
+declare function TopBar(props: { brand?: ReactNode; leading?: ReactNode; title: string; align?: 'lead' | 'center'; actions?: ReactNode }): ReactNode;
 declare function ClusterStatus(props: { online: number; total: number; onClick: () => void }): ReactNode;
 declare function InboxButton(props: { count: number; onClick: () => void }): ReactNode;
 declare const user: { name: string; photo: string };

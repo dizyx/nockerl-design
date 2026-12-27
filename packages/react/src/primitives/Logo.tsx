@@ -20,7 +20,7 @@ export type NockerlLogoTone = 'on-dark' | 'on-light';
 export interface NockerlLogoProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'> {
   /** Height in pixels. The logo is a little wider than high, 72 to 56. */
   size?: number;
-  /** 'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the logo follows the theme. */
+  /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. Without it, the logo follows the theme. */
   tone?: NockerlLogoTone;
   /** All of it in one color, the one of the text around it. For print, or a very small sign. */
   mono?: boolean;

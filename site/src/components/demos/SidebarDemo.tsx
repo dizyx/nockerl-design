@@ -38,7 +38,7 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlLockup, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlLockup, NockerlNavItem, NockerlProductMark, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
 export type NavBadgeTone = 'neutral' | 'attention';
 
@@ -143,13 +143,10 @@ const STYLES = `
 .nk-sb--expanded { width: 232px; }    /* echoes Voice's 216pt panel */
 .nk-sb--rail { width: calc(var(--space-16) + var(--space-1)); }
 
-/* brand: pinned to the top, like Voice's logo + wordmark. Holds the shared
-   <NockerlLockup> (mark + EXTRALIGHT "Nockerl"); the lockup wordmark inherits this
+/* brand: pinned to the top, as in Voice. The word "Nockerl" of the lockup inherits this
    container's chrome ink via currentColor. */
 .nk-sb__brand { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; padding: var(--space-4) var(--space-4) var(--space-3); min-height: var(--space-12); color: var(--color-on-chrome); }
 .nk-sb--rail .nk-sb__brand { justify-content: center; padding-inline: var(--space-2); }
-/* in the rail the lockup collapses to the mark alone, so hide its internal wordmark (like Voice) */
-.nk-sb--rail .nk-sb__brand .nk-lock__words { display: none; }
 
 /* the scrolling nav body (sections live here); the footer is pinned below it */
 .nk-sb__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1) var(--space-2) var(--space-2); }
@@ -275,11 +272,9 @@ export function Sidebar({
       onKeyDown={onKey}
     >
       <div className="nk-sb__brand">
-        {/* The canonical brand lockup: the shared three-shade mark + the EXTRALIGHT (200)
-            "Nockerl" wordmark + the cyan (400) product word "Voice", sentence case, tight
-            tracking. This IS the pattern Nockerl Voice's own nav should use. Adopts the
-            chrome ink via currentColor; in the rail the whole wordmark hides (mark-only). */}
-        <NockerlLockup size={22} product="Voice" />
+        {/* Nockerl Voice has this at the top of its own sidebar. In the rail there is only room
+            for the sign, which then says the name to a screen reader. */}
+        {collapsed ? <NockerlProductMark product="voice" size={24} /> : <NockerlLockup size={22} product="Voice" />}
       </div>
 
       <div className="nk-sb__scroll">

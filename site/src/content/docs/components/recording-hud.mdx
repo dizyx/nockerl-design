@@ -43,7 +43,7 @@ NockerlRecordingHUD(phase: .transcribing)
 NockerlRecordingHUD(phase: .result(pasted: true))
 NockerlRecordingHUD(phase: .error, errorMessage: "Mic unavailable")
 
-// With the mark of one product instead of the Nockerl one.
+// With the sign of your product instead of the logo of Nockerl.
 NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels, mark: NockerlProductMark(.voice))
 ```
 
@@ -73,6 +73,7 @@ NockerlRecordingHud(phase = NockerlRecordingHudPhase.ERROR, errorMessage = "Mic 
 ```tsx
 // A spec with a live demo. @dizyx/nockerl-react does not
 // export it yet.
+import { NockerlProductMark } from '@dizyx/nockerl-react';
 
 export function DictationOverlay({ rec }: { rec: RecorderState }) {
   return (
@@ -82,6 +83,7 @@ export function DictationOverlay({ rec }: { rec: RecorderState }) {
       elapsed={rec.elapsedSeconds} // drives the m:ss mono timer
       pasted={rec.pasted}          // result phase: true → "Pasted", false → "Copied to clipboard"
       error={rec.error}            // shown in the error row when phase === 'error'
+      mark={<NockerlProductMark product="voice" size={16} ariaLabel={null} />}
     />
   );
 }
@@ -109,7 +111,7 @@ The HUD only draws the pill. Recording, timing and placing it are up to you.
     { name: 'pausedLabel', type: 'String', default: '"Paused"', description: 'The text in the <code>.paused</code> phase.' },
     { name: 'resultPastedLabel', type: 'String', default: '"Pasted"', description: 'The text for <code>.result(pasted: true)</code>.' },
     { name: 'resultCopiedLabel', type: 'String', default: '"Copied"', description: 'The text for <code>.result(pasted: false)</code>.' },
-    { name: 'showBrand', type: 'Bool', default: 'true', description: '<code>false</code> leaves out the mark and the line after it.' },
+    { name: 'showBrand', type: 'Bool', default: 'true', description: '<code>false</code> leaves out the sign and the line after it.' },
     { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse, for example in a snapshot test.' },
     { name: 'animateBars', type: 'Bool', default: 'false', description: 'Makes the bars move smoothly between two levels.' },
     { name: 'showsCancel', type: 'Bool', default: 'false', description: 'Shows a cancel button.' },
@@ -117,7 +119,7 @@ The HUD only draws the pill. Recording, timing and placing it are up to you.
     { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'Replaces what VoiceOver reads for the current phase.' },
     { name: 'entrance', type: 'NockerlRecordingHudEntrance', default: '.none', description: '<code>.fromBottom</code> lets the pill rise into place. <code>.none</code> shows it where it is.' },
     { name: 'styleSelector', type: 'NockerlHudStyleSelector?', default: 'nil', description: 'A <code>NockerlHudStyleSelector</code> at the end of the pill, for switching between dictation styles.' },
-    { name: 'mark', type: 'Mark', default: 'NockerlLogo(size: NockerlRecordingHUD.markHeight)', description: 'Your own mark instead of the Nockerl logo. A second initializer leaves it out.' },
+    { name: 'mark', type: 'Mark', default: 'NockerlLogo(size: NockerlRecordingHUD.markHeight)', description: 'The sign at the start, such as <code>NockerlProductMark(.voice)</code>. A second initializer leaves it out and shows the logo of Nockerl.' },
     { name: 'onCancel', type: '() -> Void', default: '{}', description: 'Called when the cancel button is clicked.' },
   ]}
 />
@@ -162,6 +164,8 @@ The HUD only draws the pill. Recording, timing and placing it are up to you.
     { name: 'pasted', type: 'boolean', description: 'For <code>phase === "result"</code>: <code>true</code> → check + "Pasted"; <code>false</code> → clipboard + "Copied to clipboard"; omit → generic "Done". Mirrors Voice <code>result(pasted: Bool)</code>. The mark carries the earned brand cyan (not green), a genuine success beat.' },
     { name: 'dismissing', type: 'boolean', description: 'Plays the result <strong>dismiss</strong>. After the ~1.8s success beat the pill shoots straight down and fades (constant height; width already shrunk to the check + word). Motion, eyeball-gated; VRT captures the resting still only.' },
     { name: 'error', type: 'string', description: 'Message shown in the error row (color + icon + text, never color alone) when <code>phase === "error"</code>.' },
+    { name: 'mark', type: 'ReactNode', default: '<NockerlLogo size={16} />', description: 'The sign at the start. A product passes its own, such as <code>&lt;NockerlProductMark product="voice" size={16} /&gt;</code>.' },
+    { name: 'showBrand', type: 'boolean', default: 'true', description: '<code>false</code> leaves out the sign and the line after it.' },
   ]}
 />
 
@@ -178,5 +182,6 @@ Kotlin and Swift ship the same pill with the same five phases. On web it is a sp
 and `@dizyx/nockerl-react` does not export it yet.
 
 - **Controls:** Kotlin and Swift can show a cancel button. Pause and stop are only in the web spec.
-- **Your own mark, a style switcher and the way it appears:** only on Swift.
+- **The sign of your product:** on Swift and in the web spec, as `mark`.
+- **A style switcher and the way it appears:** only on Swift.
 </DocCallout>
