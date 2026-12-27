@@ -2,6 +2,16 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.4.0
+
+### React
+
+- The style sheet of a component is in the page once, however many of these components there are. Before, each one brought a copy of its own, and that made long pages slow. On a page with 200 cards, one more card took 169 ms and now takes 7. With 500 cards it took 1,076 ms and now takes 19.
+- The sheets no longer stand inside the components. React puts them at the start of the `<head>`, in front of your own CSS, so a rule of yours that has the same weight as ours wins now. To be sure that yours wins, name both classes, for example `.my-card.nk-surface`.
+- The `textContent` of a component is only its text. The CSS was part of it before, so snapshots in your tests can change.
+- `NockerlBottomSheet` has round corners only at the top, and no line at its sides. A rule of the card inside it had won over its own.
+- Rows of `NockerlJobRow` that stand directly below each other have a thin line between them, like the rows of `NockerlListItem`.
+
 ## 2.3.0
 
 Released 2026-12-23. Mostly for Android, where text can be read in more places. Nothing to change in your code, but an Android app needs Kotlin 2.3 or newer.

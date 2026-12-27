@@ -33,7 +33,6 @@ const STYLES = `
               0 var(--elevation-level2) var(--space-4) calc(-1 * var(--space-2)) color-mix(in srgb, var(--color-shadow-tint) 55%, transparent);
   display: flex; flex-direction: column;
 }
-.nk-jrd-list > * + button { border-top: var(--space-px) solid var(--color-alt-hairline); border-radius: 0; }
 
 /* The JOB CARD view: the same row, alone, on its own lifted card. */
 .nk-jrd-card {

@@ -35,12 +35,10 @@
  * TOKEN-REACTIVE: every color is a var(--token). The only literals are pure SVG/arc
  * geometry (viewBox, the 24-unit coordinate space, stroke-dash math) and transition
  * curves. That is exactly what tokens don't cover.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlSpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -100,7 +98,7 @@ export const NOCKERL_SPINNER_STYLES = `
  * A single Nockerl spinner, the indeterminate circular loader. role="status"
  * carries the accessible name so screen readers announce it; the arc is a
  * rotating cyan stroke (rotation is the only animated property). The .nk-spin span
- * is the root. The recipe CSS is injected as its LAST child.
+ * is the root.
  */
 export const NockerlSpinner = forwardRef<HTMLSpanElement, NockerlSpinnerProps>(function NockerlSpinner({ size = 'md', tone = 'accent', track = false, label = 'Loading', className, ...rest }, ref) {
   const { d, w } = GEOM[size];
@@ -117,7 +115,7 @@ export const NockerlSpinner = forwardRef<HTMLSpanElement, NockerlSpinnerProps>(f
         {track && <circle className="nk-spin__track" cx="12" cy="12" r="10" strokeWidth={w} />}
         <circle className="nk-spin__arc" cx="12" cy="12" r="10" strokeWidth={w} />
       </svg>
-      <style>{NOCKERL_SPINNER_STYLES}</style>
+      <ComponentStyles name="spinner" css={NOCKERL_SPINNER_STYLES} />
     </span>
   );
 });

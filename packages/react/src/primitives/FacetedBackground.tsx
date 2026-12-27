@@ -41,12 +41,10 @@
  * and a token edit re-renders the surface. No hardcoded hex / px / font anywhere;
  * literals remain only for pure mesh geometry (the native cell/jitter/amplitude
  * constants and the canvas math).
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivElement> {
@@ -295,9 +293,6 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
  * unless the viewer asks for reduced motion (read live from the media query) or
  * the `reduced` prop forces the still frame. There are no visual props: the look
  * is fixed by the constants above. Children render ON the surface to prove legibility.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacetedBackgroundProps>(function NockerlFacetedBackground({
   reduced = false,
@@ -400,7 +395,7 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
     <div {...rest} ref={ref} className={['nk-fb-surface', bare ? 'nk-fb--bare' : null, className].filter(Boolean).join(' ')}>
       <canvas ref={canvasRef} className="nk-fb-canvas" aria-hidden="true" />
       {children && <div className="nk-fb-overlay">{children}</div>}
-      <style>{NOCKERL_FACETED_BACKGROUND_STYLES}</style>
+      <ComponentStyles name="faceted-background" css={NOCKERL_FACETED_BACKGROUND_STYLES} />
     </div>
   );
 });

@@ -25,12 +25,10 @@
  *     brand accent. A warm (--color-status-warning) rule is a STATUS divider only.
  *   • Labels ride muted-on-surface type; rules stay balanced on each side of a label.
  *   • Presentational: role="separator" + correct aria-orientation, never focusable.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlDividerOrientation = 'horizontal' | 'vertical';
@@ -133,7 +131,7 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
       <div className={['nk-dv-labeled nk-dv-labeled--section', className].filter(Boolean).join(' ')} style={style}>
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
-        <style>{NOCKERL_DIVIDER_STYLES}</style>
+        <ComponentStyles name="divider" css={NOCKERL_DIVIDER_STYLES} />
       </div>
     );
   }
@@ -148,14 +146,12 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
-        <style>{NOCKERL_DIVIDER_STYLES}</style>
+        <ComponentStyles name="divider" css={NOCKERL_DIVIDER_STYLES} />
       </div>
     );
   }
 
-  // Plain rule (optionally inset). The bare <hr> cannot host a child <style>, so
-  // it is wrapped in a display:contents fragment that adds zero box / layout. The
-  // rule renders identically while the recipe CSS rides along as the LAST child.
+  // Plain rule (optionally inset). An <hr> can hold nothing, so its styles stand beside it.
   const insetStyle = inset
     ? orientation === 'horizontal'
       ? { marginInline: inset, width: 'auto' }
@@ -171,7 +167,7 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
         aria-orientation={orientation}
         style={insetStyle || style ? { ...insetStyle, ...style } : undefined}
       />
-      <style>{NOCKERL_DIVIDER_STYLES}</style>
+      <ComponentStyles name="divider" css={NOCKERL_DIVIDER_STYLES} />
     </>
   );
 });

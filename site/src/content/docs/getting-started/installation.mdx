@@ -78,8 +78,8 @@ check one yourself with `npm audit signatures` after installing.
    render. The Fontsource family names match the token names, so `--font-family-sans` /
    `--font-family-mono` resolve to the loaded faces with no further wiring.
 
-4. **Use a component.** Each component injects its own scoped `<style>`, so there is **no
-   stylesheet import and no bundler config** beyond the tokens above:
+4. **Use a component.** Each component brings its own styles, so there is **no stylesheet
+   import and no bundler config** beyond the tokens above:
 
    ```tsx
    import '@dizyx/nockerl-tokens/tokens.css';

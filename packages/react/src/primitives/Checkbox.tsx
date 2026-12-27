@@ -36,12 +36,10 @@
  *   • cyan is the SELECTION signal only; warm tones appear only as the error mark.
  *   • a real control: role="checkbox", aria-checked incl. "mixed", Space toggles,
  *     >=24px hit target, persistent labels.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlCheckboxSize = 'sm' | 'md';
@@ -285,7 +283,7 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
     return (
       <label className={cls} style={style}>
         {box}
-        <style>{NOCKERL_CHECKBOX_STYLES}</style>
+        <ComponentStyles name="checkbox" css={NOCKERL_CHECKBOX_STYLES} />
       </label>
     );
 
@@ -301,7 +299,7 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
           </span>
         )}
       </span>
-      <style>{NOCKERL_CHECKBOX_STYLES}</style>
+      <ComponentStyles name="checkbox" css={NOCKERL_CHECKBOX_STYLES} />
     </label>
   );
 });

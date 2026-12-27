@@ -24,13 +24,11 @@
  *     centres it on the first text line of a multi-line alert.
  *   • presentational only, so the disc is aria-hidden; the host alert carries the text
  *     (never color alone). The coin is the SHAPE, the host owns the meaning.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ALERT_INTENT, type AlertIntent } from '../alertIntents.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type { AlertIntent } from '../alertIntents.js';
@@ -129,7 +127,7 @@ export const NockerlStatusDisc = forwardRef<HTMLSpanElement, NockerlStatusDiscPr
       }
     >
       {children}
-      <style>{NOCKERL_STATUS_DISC_STYLES}</style>
+      <ComponentStyles name="status-disc" css={NOCKERL_STATUS_DISC_STYLES} />
     </span>
   );
 });

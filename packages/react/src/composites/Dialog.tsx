@@ -42,6 +42,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDialogProps {
@@ -72,9 +73,8 @@ export interface NockerlDialogProps {
 // The card LIFTS off the dimmed ground; the scrim is a flat dim (owned by NockerlOverlay);
 // motion is scale + opacity only. The form field is a recessed WELL. Every value is a token.
 // NockerlSurface (default card variant) supplies the hairline + 16px card radius; the gradient
-// fill REPLACES NockerlSurface's flat surface1, so the background rule is written at
-// .nk-dlg-card.nk-surface (0,2,0) to out-specify .nk-surface (0,1,0) regardless of the order
-// NockerlSurface injects its own recipe. No level passed - the card keeps its own DRIFT shadow.
+// fill REPLACES NockerlSurface's flat surface1, which takes both classes: .nk-dlg-card.nk-surface.
+// No level passed - the card keeps its own DRIFT shadow.
 export const NOCKERL_DIALOG_STYLES = `
 .nk-dlg-card {
   pointer-events: auto; position: relative; width: 100%; max-width: var(--size-container-lg); display: flex; flex-direction: column;
@@ -90,9 +90,6 @@ export const NOCKERL_DIALOG_STYLES = `
    circular grammar with the alert family (Banner / Callout / Toast); the intent color
    rides only in the coin (error = red, fork = info cyan). No bespoke square plate. */
 .nk-dlg-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
-/* the header STATUS coin gets a small line-box nudge so it top-aligns to the title
-   like the alert-family disc (the coin is a compact circle, not a full-height plate). */
-.nk-dlg-disc { margin-top: var(--space-1); }
 .nk-dlg-head__txt { flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
 .nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card); }
 /* BODY: supporting copy + optional form field, title-aligned (left). */
@@ -186,7 +183,8 @@ export function NockerlDialog({
               // INSET: a recessed well (soft wash + whisper border; the intent color
               // rides the GLYPH) that sinks into the lifted card so nothing competes with the
               // card lift (the emphasis budget). One grammar with Banner / Callout / Toast.
-              <NockerlStatusDisc intent="error" inset className="nk-dlg-disc">
+              // The nudge aligns the coin to the title.
+              <NockerlStatusDisc intent="error" inset lineNudge="var(--space-1)">
                 {IconWarnKnockout}
               </NockerlStatusDisc>
             ) : (
@@ -194,7 +192,7 @@ export function NockerlDialog({
                 // The `fork` header is the SAME NockerlStatusDisc coin, info-intent (cyan), also
                 // rendered INSET: a recessed well with the fork glyph in the intent
                 // color. One circular grammar with the destructive header + the alert family.
-                <NockerlStatusDisc intent="info" inset className="nk-dlg-disc">
+                <NockerlStatusDisc intent="info" inset lineNudge="var(--space-1)">
                   {IconForkKnockout}
                 </NockerlStatusDisc>
               )
@@ -233,10 +231,7 @@ export function NockerlDialog({
               disabled={confirmDisabled}
             />
           </div>
-          {/* Recipe CSS injected as the LAST child of the panel; identical injected blocks
-              dedupe in effect. The card-background rule is at .nk-dlg-card.nk-surface so it
-              wins over NockerlSurface's own .nk-surface fill by specificity, not source order. */}
-          <style>{NOCKERL_DIALOG_STYLES}</style>
+          <ComponentStyles name="dialog" css={NOCKERL_DIALOG_STYLES} />
         </NockerlSurface>
       )}
     </NockerlOverlay>

@@ -23,6 +23,7 @@
  */
 import type { ReactNode } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlApprovalActionsProps {
@@ -111,8 +112,7 @@ export function NockerlApprovalContent({ title, subtitle, preview, options, risk
       {options}
       {riskNote}
       {actions && <div className="nk-ac__actions">{actions}</div>}
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe. */}
-      <style>{NOCKERL_APPROVAL_CONTENT_STYLES}</style>
+      <ComponentStyles name="approval-content" css={NOCKERL_APPROVAL_CONTENT_STYLES} />
     </div>
   );
 }

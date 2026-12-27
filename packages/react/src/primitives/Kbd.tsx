@@ -16,12 +16,10 @@
  * flip with the theme). Presentational chrome: it renders a real <kbd> so it is also
  * semantically a keyboard input in the a11y tree; the host still owns the accessible
  * shortcut description.
- *
- * Self-injects its recipe as the LAST child (a leading style node would trip a host's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlKbdProps extends HTMLAttributes<HTMLElement> {
@@ -81,7 +79,7 @@ export const NockerlKbd = forwardRef<HTMLElement, NockerlKbdProps>(function Nock
   return (
     <kbd {...rest} ref={ref} className={['nk-kbd', className].filter(Boolean).join(' ')}>
       {children}
-      <style>{NOCKERL_KBD_STYLES}</style>
+      <ComponentStyles name="kbd" css={NOCKERL_KBD_STYLES} />
     </kbd>
   );
 });

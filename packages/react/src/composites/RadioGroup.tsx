@@ -44,12 +44,10 @@
  *   • a real control: role="radiogroup" + role="radio", aria-checked, roving
  *     tabindex (ONE tab stop per group), Arrow keys move AND select, Space selects,
  *     aria-labelledby (group label) + aria-describedby (error), >=24px hit target.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useId, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type RadioSize = 'sm' | 'md';
@@ -355,7 +353,7 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
         </span>
       )}
 
-      <style>{NOCKERL_RADIO_GROUP_STYLES}</style>
+      <ComponentStyles name="radio-group" css={NOCKERL_RADIO_GROUP_STYLES} />
     </div>
   );
 });

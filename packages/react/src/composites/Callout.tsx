@@ -27,6 +27,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlCalloutTone = 'note' | 'tip' | 'important' | 'warning' | 'caution' | 'notice' | 'quote';
@@ -286,8 +287,7 @@ export function NockerlCallout({ children, tone = 'note', title, icon = true }: 
         </span>
         <div className="nk-co__prose" dangerouslySetInnerHTML={{ __html: children }} />
       </div>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_CALLOUT_STYLES}</style>
+      <ComponentStyles name="callout" css={NOCKERL_CALLOUT_STYLES} />
     </div>
   );
 

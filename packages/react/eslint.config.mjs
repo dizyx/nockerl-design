@@ -16,6 +16,7 @@
 //    exhaustive-deps = warn (advisory; the tree is currently clean).
 //  - no-debugger = error, no-console limited to warn/error (the compose guard
 //    legitimately console.warns on contract violations).
+//  - no <style> written by hand: ComponentStyles is the one place for it.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -47,6 +48,14 @@ export default tseslint.config(
       // General hygiene.
       'no-debugger': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXOpeningElement[name.name="style"]',
+          message: 'Use <ComponentStyles>. A <style> of its own is in the page once for every single component.',
+        },
+      ],
     },
   },
+  { files: ['src/ComponentStyles.tsx'], rules: { 'no-restricted-syntax': 'off' } },
 );

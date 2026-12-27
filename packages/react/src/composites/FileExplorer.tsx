@@ -20,6 +20,7 @@
 import type { ReactNode } from 'react';
 import { NockerlTree, type NockerlTreeNode } from './Tree.js';
 import { NockerlWell } from '../primitives/Well.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFileExplorerProps {
@@ -123,8 +124,7 @@ export function NockerlFileExplorer({
           </NockerlWell>
         )}
       </div>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe. */}
-      <style>{NOCKERL_FILE_EXPLORER_STYLES}</style>
+      <ComponentStyles name="file-explorer" css={NOCKERL_FILE_EXPLORER_STYLES} />
     </div>
   );
 }

@@ -18,14 +18,12 @@
  * Each NockerlTextField/NockerlTextArea keeps its legacy well class (.nk-field__well / .nk-area__well)
  * on the <NockerlWell> element plus the state classes, so the DOM stays byte-identical and the
  * field-owned descendant rule (.nk-field__well.is-error .nk-field__icon--err) still
- * matches. The chrome recipe CSS is injected as the LAST child of the field/area (a
- * leading style node would trip a consumer's first-child / adjacent-sibling selectors);
- * NockerlWell emits the well recipe as a sibling right after the well. Identical injected blocks
- * dedupe in effect.
+ * matches.
  */
 import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { NockerlWell } from './Well.js';
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type FieldState = 'rest' | 'error' | 'disabled' | 'readonly';
@@ -314,7 +312,7 @@ export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldPro
       ) : (
         help
       )}
-      <style>{NOCKERL_TEXT_FIELD_STYLES}</style>
+      <ComponentStyles name="text-field" css={NOCKERL_TEXT_FIELD_STYLES} />
     </div>
   );
 });
@@ -446,7 +444,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
           </span>
         )}
       </div>
-      <style>{NOCKERL_TEXT_AREA_STYLES}</style>
+      <ComponentStyles name="text-area" css={NOCKERL_TEXT_AREA_STYLES} />
     </div>
   );
 });

@@ -44,6 +44,7 @@ import { NockerlButton } from '../primitives/Button.js';
 import { NockerlCheckbox } from '../primitives/Checkbox.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlTableAlign = 'start' | 'end' | 'center';
@@ -436,8 +437,7 @@ export function NockerlTable<Row>({
           </table>
         </div>
       </NockerlSurface>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_TABLE_STYLES}</style>
+      <ComponentStyles name="table" css={NOCKERL_TABLE_STYLES} />
     </div>
   );
 }

@@ -36,6 +36,7 @@ import { useEffect, useId, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
 
 export type DrawerEdge = 'left' | 'right';
@@ -147,8 +148,7 @@ export function NockerlDrawer({
       <div className="nk-dw-rule" />
       <div className="nk-dw-body">{children}</div>
       {footer && <div className="nk-dw-foot">{footer}</div>}
-      {/* Recipe CSS injected as the LAST child of the panel; identical injected blocks dedupe. */}
-      <style>{NOCKERL_DRAWER_STYLES}</style>
+      <ComponentStyles name="drawer" css={NOCKERL_DRAWER_STYLES} />
     </>
   );
 

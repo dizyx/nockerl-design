@@ -7,10 +7,11 @@
  *
  * Design laws: the fill is STATIC per state; only the active dot's WIDTH animates
  * (interpolatable), never a fill tween; focus is an OUTLINE ring; freezes under
- * prefers-reduced-motion. Injects its recipe CSS as the LAST child.
+ * prefers-reduced-motion.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlPageDotsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -55,7 +56,7 @@ export const NockerlPageDots = forwardRef<HTMLDivElement, NockerlPageDotsProps>(
           onClick={() => onChange(i)}
         />
       ))}
-      <style>{NOCKERL_PAGE_DOTS_STYLES}</style>
+      <ComponentStyles name="page-dots" css={NOCKERL_PAGE_DOTS_STYLES} />
     </div>
   );
 });

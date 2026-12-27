@@ -89,7 +89,7 @@ const STYLES = `
 
 /* ── The TOOLBAR surface: chrome, lit from above (neutral shadow + catch-light,
    never a glow). A rounded-rect control surface, NOT the app header. ───────── */
-.nk-tb {
+.nk-tb-demo .nk-tb {
   position: relative; display: inline-flex; align-items: center; gap: var(--space-1);
   background: linear-gradient(180deg, var(--color-chrome-surface), color-mix(in srgb, var(--color-chrome-surface) 88%, var(--color-shadow-tint)));
   border: var(--space-px) solid var(--color-chrome-hairline);
@@ -97,9 +97,9 @@ const STYLES = `
   box-shadow: 0 var(--space-px) var(--space-1) 0 color-mix(in srgb, var(--color-shadow-tint) 40%, transparent), 0 var(--space-1) var(--space-4) calc(-1 * var(--space-1)) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   max-width: 100%;
 }
-.nk-tb--wrap { flex-wrap: wrap; }
-.nk-tb--full { display: flex; width: 100%; }
-.nk-tb--vertical { flex-direction: column; align-items: stretch; width: max-content; }
+.nk-tb-demo .nk-tb--wrap { flex-wrap: wrap; }
+.nk-tb-demo .nk-tb--full { display: flex; width: 100%; }
+.nk-tb-demo .nk-tb--vertical { flex-direction: column; align-items: stretch; width: max-content; }
 .nk-tb__spacer { flex: 1 1 auto; }   /* pushes the trailing group (overflow) to the end */
 
 /* a GROUP: controls that belong together, evenly gapped, separators between groups. */
@@ -114,7 +114,7 @@ const STYLES = `
 
 /* the contextual / SELECTION action bar: the same chrome surface, tinted by a
    leading count badge + a leading cyan accent rail (a shape, not a halo). */
-.nk-tb--selection { gap: var(--space-2); padding-inline: var(--space-2); }
+.nk-tb-demo .nk-tb--selection { gap: var(--space-2); padding-inline: var(--space-2); }
 .nk-tb__count { box-sizing: border-box; height: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); line-height: 1; color: var(--color-on-chrome); }
 .nk-tb__count b { color: var(--color-accent-primary); font-variant-numeric: tabular-nums; }
 .nk-tb__count-dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-primary); flex: 0 0 auto; }

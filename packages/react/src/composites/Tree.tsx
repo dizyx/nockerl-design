@@ -37,6 +37,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 // ─── File-type tint ramp: the categorical data tokens (NEVER the brand cyan) ──
@@ -466,8 +467,7 @@ export function NockerlTree({
   return (
     <NockerlSurface className="nk-tree" role="tree" aria-label={ariaLabel} aria-multiselectable={selectable === 'multi' || undefined} onKeyDown={onKeyDown}>
       {renderLevel(nodes, 0, 1)}
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_TREE_STYLES}</style>
+      <ComponentStyles name="tree" css={NOCKERL_TREE_STYLES} />
     </NockerlSurface>
   );
 }

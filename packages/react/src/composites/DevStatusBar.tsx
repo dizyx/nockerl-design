@@ -22,6 +22,7 @@
 import type { ReactNode } from 'react';
 import { NockerlKbd } from '../primitives/Kbd.js';
 import { NockerlStatusDot, type StatusKind } from '../primitives/StatusDot.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDevStatusSegmentProps {
@@ -129,8 +130,7 @@ export function NockerlDevStatusBar({ start, end, ariaLabel = 'Status bar', clas
     <div className={['nk-dsb', className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
       <div className="nk-dsb__side">{start}</div>
       <div className="nk-dsb__side nk-dsb__side--end">{end}</div>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe. */}
-      <style>{NOCKERL_DEV_STATUS_BAR_STYLES}</style>
+      <ComponentStyles name="dev-status-bar" css={NOCKERL_DEV_STATUS_BAR_STYLES} />
     </div>
   );
 }

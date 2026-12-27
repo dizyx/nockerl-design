@@ -34,9 +34,9 @@ const STYLES = `
   max-width: 460px;
 }
 /* a row that carries its own trailing control (the NockerlSwitch primitive) is NOT itself a button */
-.nk-li-static { cursor: default; }
-.nk-li-static:hover { background: transparent; }
-.nk-li-static:active { background: transparent; transform: none; }
+.nk-li-demo .nk-li.nk-li-static { cursor: default; }
+.nk-li-demo .nk-li.nk-li-static:hover { background: transparent; }
+.nk-li-demo .nk-li.nk-li-static:active { background: transparent; transform: none; }
 .nk-li-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-li-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }

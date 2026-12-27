@@ -32,12 +32,10 @@
  *     Home/End = min/max; role="slider" + aria-valuenow/min/max/valuetext; each range thumb
  *     is its own labeled slider that can't cross its partner); under reduced-motion the
  *     transitions FREEZE.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useCallback, useRef, useState } from 'react';
 import type { ForwardedRef, HTMLAttributes, RefObject } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlSliderSize = 'sm' | 'md';
@@ -335,7 +333,7 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
           }
         }}
       />
-      <style>{NOCKERL_SLIDER_STYLES}</style>
+      <ComponentStyles name="slider" css={NOCKERL_SLIDER_STYLES} />
     </div>
   );
 });
@@ -439,7 +437,7 @@ export const NockerlRangeSlider = forwardRef<HTMLDivElement, NockerlRangeSliderP
           onPointerDown={startDrag(t.which)}
         />
       ))}
-      <style>{NOCKERL_SLIDER_STYLES}</style>
+      <ComponentStyles name="slider" css={NOCKERL_SLIDER_STYLES} />
     </div>
   );
 });
