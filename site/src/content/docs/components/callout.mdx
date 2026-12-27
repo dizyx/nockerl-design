@@ -24,17 +24,17 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlCallout } from '@dizyx/nockerl-react';
+import { NockerlCallout, NockerlLink } from '@dizyx/nockerl-react';
 
-// The body is a short HTML string that you trust, so it can hold
-// a link or inline code.
+// The body is JSX, so it can hold a link or inline code.
 export function InstallNotes() {
   return (
     <>
       <NockerlCallout tone="note">
-        {'Bind to <code>--color-accent-primary</code> rather than a literal. See the <a href="/foundations/color/">color tokens</a>.'}
+        Bind to <code>--color-accent-primary</code> rather than a literal. See the{' '}
+        <NockerlLink href="/foundations/color/">color tokens</NockerlLink>.
       </NockerlCallout>
-      <NockerlCallout tone="tip" title="Pro tip">{'Press <code>⌘K</code> to jump to any session.'}</NockerlCallout>
+      <NockerlCallout tone="tip" title="Pro tip">Press <code>⌘K</code> to jump to any session.</NockerlCallout>
       <NockerlCallout tone="important">Cyan is the one editorial-emphasis tone.</NockerlCallout>
       <NockerlCallout tone="warning">Pushing squashes your local commits into one.</NockerlCallout>
       <NockerlCallout tone="caution">Destructive actions cannot be undone.</NockerlCallout>
@@ -136,8 +136,8 @@ its side. It has no dismiss and no action: for those, use a [banner](/components
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Body:** web takes a short, trusted HTML string, so it can hold links and inline code. Kotlin and
-  Swift take plain text.
+- **Body:** web takes text or JSX, so it can hold links and inline code. Kotlin and Swift take plain
+  text.
 - **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
 - **Citation:** only Kotlin and Swift have `cite`.
 

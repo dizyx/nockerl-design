@@ -34,8 +34,11 @@ import type { ComposeContract } from '../compose-contract.js';
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
 
 export interface NockerlBannerProps {
-  /** Body copy: the message. Carries the alert's accessible text. */
-  message: string;
+  /**
+   * The message, which is also the alert's accessible text. A string is shown exactly as it
+   * is. For a bold word or a link, pass JSX.
+   */
+  message: ReactNode;
   /** Semantic intent: drives the status color, the default icon, and role. */
   intent?: NockerlBannerIntent;
   /** Optional bold heading above the message (a single short line). */
@@ -135,7 +138,7 @@ export const NOCKERL_BANNER_STYLES = `
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
-.nk-bn__msg b { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-bn__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
 
 /* trailing controls, RIGHT-aligned; the action is a ghost <NockerlButton> and the
    dismiss is a plain <NockerlIconButton>, both composed from the primitive layer. */
@@ -220,10 +223,7 @@ export function NockerlBanner({
       )}
       <div className="nk-bn__body">
         {title && <span className="nk-bn__title">{title}</span>}
-        <span
-          className="nk-bn__msg"
-          dangerouslySetInnerHTML={{ __html: message }}
-        />
+        <span className="nk-bn__msg">{message}</span>
       </div>
       {(actionLabel || dismissible) && (
         <span className="nk-bn__tail">
@@ -241,7 +241,7 @@ export function NockerlBanner({
 }
 
 // LEAF (describes the Banner). Composes NockerlStatusDisc + NockerlButton (action) + NockerlIconButton (dismiss)
-// internally, but exposes NO fillable component slots: `message`/`title` are plain text,
+// internally, but exposes NO fillable component slots: `message`/`title` are text,
 // `actionLabel` is a string (data, not a ReactNode slot), `icon` is a boolean. It hand-rolls
 // no facsimile (role="alert|status" on a div is connective, not owned). FLAG: composite with
 // no slots. Modeled leaf so the census doesn't force a slot; revisit if it ever takes children.
