@@ -16,7 +16,7 @@
  *     badge is also a compact pill, never the control radius of a button.
  *   • SOLID badge = a flat status/accent fill + a contrast-picked label
  *     (var(--color-on-accent) on any cyan fill); SOFT badge = the same hue at low
- *     alpha + a mid-tone label (the app's inline-pill idiom). The fill is STATIC.
+ *     alpha + words mixed from the hue and the card's ink. The fill is STATIC.
  *   • status hues are WARM (info/success/warning/danger) + a neutral grey; the
  *     brand cyan is its own "accent" tone, never a decorative glow.
  *   • depth is a NEUTRAL drop shadow + a top catch-light; the ring that separates
@@ -253,7 +253,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── soft status labels: the inline-pill idiom ────────────────────── */}
-      <p className="nk-badge-demo__lbl">Soft label: low-alpha tint + hue label (the inline pill idiom)</p>
+      <p className="nk-badge-demo__lbl">Soft label: a light wash of the hue, and words you can read on it</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {TONES.map((t) => (
           <NockerlBadge key={t} label={t} tone={t} variant="soft" ariaLabel={t} />

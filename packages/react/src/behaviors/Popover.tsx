@@ -47,6 +47,7 @@ import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 
 // ─── Placement: the side of the trigger the panel prefers (it flips if it won't fit) ──
@@ -110,20 +111,18 @@ export interface NockerlPopoverProps {
 }
 
 // The POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow +
-// catch-light, NO glow). NockerlSurface (variant="panel") supplies the hairline + 12px panel radius;
-// the gradient fill REPLACES NockerlSurface's flat surface1 (demo-root prefixed to out-specify
-// .nk-surface). The ARROW is the same surface + hairline so the beak reads as part of the
-// panel. flash-free: the fill is static; only scale/opacity/transform animate the open.
-// Every visual value is a token; literals remain only for pure geometry (icon px, the
-// arrow's diagonal size, transition curves).
+// catch-light, NO glow). NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px
+// panel radius and the shadow; the gradient fill REPLACES its flat surface1. The ARROW is the same
+// surface + hairline so the beak reads as part of the panel. flash-free: the fill is static; only
+// scale/opacity/transform animate the open. Every visual value is a token; literals remain only for
+// pure geometry (icon px, the arrow's diagonal size, transition curves).
 export const NOCKERL_POPOVER_STYLES = `
 /* the POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow + catch-light, NO glow).
-   NockerlSurface (variant="panel") supplies the hairline + 12px panel radius. The gradient fill
-   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface.
-   No level passed, so the panel keeps its own DRIFT shadow. */
+   NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px panel radius and the shadow.
+   The gradient fill REPLACES its flat surface1, which takes both classes. */
 .nk-pp-pop { position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); padding: var(--space-4); transform: scale(.96); opacity: 0; transform-origin: var(--nk-pp-origin, top center); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
-.nk-pp-demo .nk-pp-pop { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
+  padding: var(--space-4); transform: scale(.96); opacity: 0; transform-origin: var(--nk-pp-origin, top center); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
+.nk-pp-pop.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-pp-pop[data-shown="true"] { transform: scale(1); opacity: 1; }
 /* BARE: the consumer's content owns the shell padding (an edge-to-edge listbox / calendar / dial). The lift + surface stay. */
 .nk-pp-pop--bare { padding: 0; }
@@ -170,12 +169,12 @@ export const NOCKERL_POPOVER_STYLES = `
 /* the ACTION ROW is right-aligned (the confirm convention) */
 .nk-pp-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
 .nk-pp-actions--split { justify-content: space-between; }
-.nk-pp-btn { font: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-light); text-transform: uppercase; letter-spacing: var(--font-tracking-tight); cursor: pointer; border: var(--space-px) solid transparent; border-radius: var(--radius-control); padding: var(--space-1) var(--space-3); min-height: var(--space-8); transition: filter .12s, transform .12s var(--motion-easing-standard), background-color .12s; }
+.nk-pp-btn { font: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-normal); cursor: pointer; border: var(--space-px) solid transparent; border-radius: var(--radius-control); padding: var(--space-1) var(--space-3); min-height: var(--space-8); transition: filter .12s, transform .12s var(--motion-easing-standard), background-color .12s; }
 .nk-pp-btn:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-pp-btn:active { transform: scale(.98); }
 .nk-pp-btn--ghost { background: transparent; color: var(--color-on-card-muted); }
 .nk-pp-btn--ghost:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); color: var(--color-on-card); }
-.nk-pp-btn--primary { background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); color: var(--color-on-accent); box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -5px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-pp-btn--primary { background: var(--color-accent-primary); color: var(--color-on-accent); box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-pp-btn--primary:hover { filter: brightness(1.06); }
 .nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); }
 
@@ -340,7 +339,7 @@ export function NockerlPopover({
       {/* the POPOVER, anchored to its trigger, flipped/clamped inside the stage, with a beak */}
       {open && (
         <NockerlSurface
-          variant="panel"
+          variant="panel" level={3}
           ref={popRef} className={`nk-pp-pop${bare ? ' nk-pp-pop--bare' : ''}`} data-shown={shown} data-side={open.side}
           {...(bare ? {} : { role: 'dialog', 'aria-modal': 'false' as const, 'aria-labelledby': titleId })}
           tabIndex={-1}

@@ -1,8 +1,9 @@
 // NockerlContrast: the shared on-solid-fill ink picker for the component layer.
 //
-// Mirrors the Compose library's internal `pickOnAccent` EXACTLY (same linearized
-// relative-luminance algorithm, same 0.55 threshold, same near-black / near-white ink
-// pair), so a solid tone fill carries the same ink on every platform. The two ink
+// Mirrors the Compose library's internal `pickOnAccent` EXACTLY (the palette's own
+// `onAccent` on our cyan; on any other fill the same linearized relative-luminance
+// algorithm, same 0.55 threshold, same near-black / near-white ink pair), so a solid tone
+// fill carries the same ink on every platform. The two ink
 // values are the ratified contrast pair from the shipped Compose components. They are
 // component-layer constants (like DISABLED_ALPHA), not new design values.
 
@@ -17,11 +18,25 @@ enum NockerlContrast {
     /// Near-white ink for deep fills: the Compose pair's `0xFFF7F7F7`.
     static let inkLight = Color(red: 0.969, green: 0.969, blue: 0.969)
 
-    /// Choose a readable ink (near-black or near-white) for content sitting ON a solid
-    /// [background] fill, by linearized relative luminance (the same rule Compose's
-    /// `pickOnAccent` applies), so tones read identically across platforms.
+    /// The ink for content sitting ON a solid [background] fill. On our cyan it is the
+    /// palette's own `onAccent`: dark in the dark theme, white in the light one. `statusInfo`
+    /// is the same cyan, so the color decides here and not the name. Any other fill gets a
+    /// near-white or near-black ink by its luminance.
+    static func pickOn(_ background: Color, in palette: NockerlPalette) -> Color {
+        background == palette.accentPrimary ? palette.onAccent : pickOn(background)
+    }
+
+    /// Choose a readable ink (near-black or near-white) for a fill that is not our cyan, by
+    /// linearized relative luminance.
     static func pickOn(_ background: Color) -> Color {
         luminance(of: background) > 0.55 ? inkDark : inkLight
+    }
+
+    /// The ink for words on a wash of their own color, like a soft badge: half the color,
+    /// half the ink of the card. In the pure color, words are too close to the wash. Red
+    /// reached a contrast of 2.9 that way, and text needs 4.5.
+    static func softInk(_ color: Color, in palette: NockerlPalette) -> Color {
+        mix(color, into: palette.onCard, fraction: 0.5)
     }
 
     /// Linearized relative luminance (WCAG / Compose `Color.luminance()` formula) of a

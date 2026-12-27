@@ -22,6 +22,7 @@
  */
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlAttachment {
   /** The thumbnail image source (object URL, data URI, or CDN URL). */
@@ -69,7 +70,7 @@ export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
   width: calc(var(--space-12) + var(--space-1)); height: calc(var(--space-12) + var(--space-1));
   object-fit: cover; border-radius: var(--radius-panel);
   border: var(--border-width-floating) solid var(--color-family-agent);
-  box-shadow: 0 var(--elevation-level3) 18px -7px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level3')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   background: var(--color-card-surface1);
 }
@@ -79,7 +80,7 @@ export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
   width: calc(var(--space-4) + var(--space-0-5)); height: calc(var(--space-4) + var(--space-0-5));
   padding: 0; border: 0; border-radius: var(--radius-pill); cursor: pointer;
   background: var(--color-status-error); color: var(--color-on-accent);
-  box-shadow: 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent);
+  box-shadow: ${dropShadow('level1')};
   transition: transform .12s var(--motion-easing-standard), filter .12s;
 }
 .nk-ap__x svg { display: block; width: var(--space-3); height: var(--space-3); }

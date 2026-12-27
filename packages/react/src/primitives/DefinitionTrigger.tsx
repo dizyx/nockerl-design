@@ -1,10 +1,10 @@
 /**
  * NockerlDefinitionTrigger, the Tier-1 inline glossary/definition trigger primitive. An inline,
- * non-uppercase, dotted-underline focusable <button> (cursor: help) that FORWARDS trigger
- * props (aria-describedby + hover/focus handlers) and its ref, so a NockerlTooltip or NockerlPopover can
- * anchor to a single word in running prose. DISTINCT from NockerlButton (a block, uppercase,
- * padded control) and NockerlLink (a cyan navigational <a>): this reads as ordinary body text
- * that happens to reveal a definition. Owns its <button>; composes ONLY tokens.
+ * dotted-underline focusable <button> (cursor: help) that FORWARDS trigger props
+ * (aria-describedby + hover/focus handlers) and its ref, so a NockerlTooltip or NockerlPopover can
+ * anchor to a single word in running prose. DISTINCT from NockerlButton (a block, padded control)
+ * and NockerlLink (a cyan navigational <a>): this reads as ordinary body text that happens to
+ * reveal a definition. Owns its <button>; composes ONLY tokens.
  */
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';

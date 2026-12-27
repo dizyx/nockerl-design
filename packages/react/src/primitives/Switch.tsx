@@ -37,6 +37,7 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlSwitchSize = 'sm' | 'md';
 
@@ -112,8 +113,7 @@ export const NOCKERL_SWITCH_STYLES = `
   position: absolute; top: 50%; left: var(--sw-pad);
   width: var(--sw-thumb); height: var(--sw-thumb); border-radius: var(--radius-pill);
   background: var(--color-card-surface1);
-  box-shadow: 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
-              0 var(--elevation-level1) var(--elevation-level2) -1px color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   display: inline-flex; align-items: center; justify-content: center;
   transform: translate(0, -50%);

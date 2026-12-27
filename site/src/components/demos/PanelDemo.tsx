@@ -152,8 +152,8 @@ const STYLES = `
 .nk-pnl__pill { display: inline-flex; align-items: center; gap: var(--space-1);
   font-family: var(--font-family-sans); font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
   padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); }
-.nk-pnl__pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
-.nk-pnl__pill--ok { color: var(--color-status-success); background: color-mix(in srgb, var(--color-status-success) 14%, transparent); }
+.nk-pnl__pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--color-status-success); }
+.nk-pnl__pill--ok { color: color-mix(in srgb, var(--color-status-success) 50%, var(--color-on-card)); background: color-mix(in srgb, var(--color-status-success) 14%, transparent); }
 
 /* ── Nested / section panels ───────────────────────────────────────────── */
 .nk-pnl__nested { background: var(--color-card-surface2); border: var(--space-px) solid var(--color-card-hairline);

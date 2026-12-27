@@ -20,7 +20,7 @@
  * with ONE tail corner (--radius-bubble-tail) toward the speaker (assistant = top-left);
  * every color / font / radius / spacing / size is a var(--token) (the dark stage resolves
  * them to the dark palette). Literals remain only for pure geometry (avatar/glyph sizes,
- * shadow blur, the bubble width cap, which mirrors the Compose `bubbleMaxWidth` Dp).
+ * the bubble width cap, which mirrors the Compose `bubbleMaxWidth` Dp).
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { NockerlFacetedBackground } from '@dizyx/nockerl-react';
@@ -58,7 +58,7 @@ export const AM_STYLES = `
 /* the BUBBLE: lifted plane, tail corner toward the speaker (width-capped like the phone bubble cap) */
 .nk-am-bubble { position: relative; max-width: var(--nk-am-max); padding: var(--space-3);
   border: var(--space-px) solid transparent;
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
+  box-shadow: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }   /* catch-light, NOT a glow */
 /* assistant: the soft lifted plane, tail top-left */
 .nk-am-bubble--assistant { background: linear-gradient(180deg, color-mix(in srgb, var(--color-card-alt), var(--color-surface-highlight) 60%), var(--color-card-alt)); color: var(--color-on-card-alt);
@@ -76,7 +76,7 @@ export const AM_STYLES = `
    INSET error disc + the whisper border; severity is never color-alone, never a rail. */
 .nk-am-bubble--error { background: var(--color-card-surface1);
   border-color: color-mix(in srgb, var(--color-status-error) 22%, var(--color-card-hairline));
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
+  box-shadow: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* body typography: markdown text on the assistant plane */
 .nk-am-bubble p { margin: 0; font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
@@ -108,13 +108,13 @@ export const AM_STYLES = `
    <NockerlSurface variant="panel">; only the layout + the kept own-shadow live here. */
 .nk-am-tool { display: flex; align-items: center; gap: var(--space-2);
   margin-top: var(--space-2); padding: var(--space-2); overflow: hidden;
-  box-shadow: 0 var(--space-0-5) var(--elevation-level1) -3px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), var(--nk-surface-sheen); }
+  box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), var(--nk-surface-sheen); }
 /* the FILLED family-color disc: color rides here, with a dark knockout glyph (theme-stable
    core-black reads on every bright family hue, light + dark). Lift = tiny drop + catch-light. */
 .nk-am-tool__tile { width: 26px; height: 26px; flex: 0 0 auto; border-radius: var(--radius-panel);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--nk-am-fam); color: var(--color-core-black);
-  box-shadow: 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
+  box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
               inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-am-tool__tile svg { display: block; width: 15px; height: 15px; }
 .nk-am-tool__name { font-family: var(--font-family-mono); font-size: var(--font-size-12);
@@ -138,8 +138,8 @@ export const AM_STYLES = `
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-warm) 22%, var(--color-card-hairline));
   border-radius: var(--radius-panel); padding: var(--space-1) var(--space-2); }
 /* the disclosure trigger reads as an accordion ROW: content left-packed, chevron pushed to the far
-   right, and NOT uppercased (the ghost button's default caps + centering are overridden here only). */
-.nk-am-think__trigger.nk-btn { text-transform: none; justify-content: flex-start; }
+   right (the ghost button's centering is overridden here only). */
+.nk-am-think__trigger.nk-btn { justify-content: flex-start; }
 .nk-am-think__trigger .nk-btn__icon:has(.nk-am-think__chev) { margin-left: auto; }
 /* the leading BRAIN glyph now sits in a FILLED WARM TILE, the same family-tile idiom as
    the ToolCallCard icon (law §6: color lives in a filled tile, never bare / never a rail): a solid
@@ -149,7 +149,7 @@ export const AM_STYLES = `
   margin-right: var(--space-1);   /* one token step so "Thinking" clears the tile */
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-accent-warm); color: var(--color-canvas);
-  box-shadow: 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
+  box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
               inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-am-think__brain svg { display: block; width: 15px; height: 15px; }
 /* the trailing chevron rotates on expand (transform, an interpolatable prop, not a swap),

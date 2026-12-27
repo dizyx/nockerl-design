@@ -671,11 +671,38 @@ final class ComponentTests: XCTestCase {
         XCTAssertEqual(NockerlProgressBar.indeterminateDuration, 1.2, accuracy: 1e-9)
     }
 
-    func testAccentInkPickMatchesTheComposeRail() {
-        // Cross-rail parity with ContractTests.pickOnAccentChoosesInkByLuminance:
-        // BOTH brand cyans sit under the 0.55 luminance knee -> near-white ink.
-        XCTAssertEqual(NockerlContrast.pickOn(NockerlPalette.resolve(.dark).accentPrimary), NockerlContrast.inkLight)
-        XCTAssertEqual(NockerlContrast.pickOn(NockerlPalette.resolve(.light).accentPrimary), NockerlContrast.inkLight)
+    func testInkOnCyanIsThePalettesOwn() {
+        // The same rule as on Android. `statusInfo` is the same cyan, and any other fill is
+        // decided by its luminance.
+        for scheme in [ColorScheme.dark, .light] {
+            let palette = NockerlPalette.resolve(scheme)
+            XCTAssertEqual(NockerlContrast.pickOn(palette.accentPrimary, in: palette), palette.onAccent)
+            XCTAssertEqual(NockerlContrast.pickOn(palette.statusInfo, in: palette), palette.onAccent)
+            XCTAssertEqual(NockerlContrast.pickOn(palette.statusError, in: palette), NockerlContrast.inkLight)
+            XCTAssertGreaterThan(contrast(palette.onAccent, palette.accentPrimary), 4.5)
+        }
+    }
+
+    func testWordsOfASoftBadgeCanBeRead() {
+        // The wash is see-through, so what counts is the wash on the card below it.
+        let tones: [NockerlBadgeTone] = [.accent, .success, .warning, .danger, .info, .agent]
+        for scheme in [ColorScheme.dark, .light] {
+            let palette = NockerlPalette.resolve(scheme)
+            for card in [palette.canvas, palette.cardSurface1, palette.cardSurface2] {
+                for tone in tones {
+                    let hue = tone.color(in: palette)
+                    let wash = NockerlContrast.mix(hue, into: card, fraction: NockerlBadge.softWashAlpha)
+                    let words = NockerlContrast.softInk(hue, in: palette)
+                    XCTAssertGreaterThan(contrast(words, wash), 4.5, "\(tone) in the \(scheme) theme")
+                }
+            }
+        }
+    }
+
+    /// The contrast of two solid colors, from 1 to 21. Text needs 4.5.
+    private func contrast(_ first: Color, _ second: Color) -> Double {
+        let (a, b) = (NockerlContrast.luminance(of: first), NockerlContrast.luminance(of: second))
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 
     // MARK: Layout grid + density tokens (bindings on the Swift rail).

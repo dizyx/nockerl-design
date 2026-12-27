@@ -65,9 +65,8 @@ NockerlButton("Delete", onClick = ::confirmDelete, variant = NockerlButtonVarian
 
 ```swift
 // SwiftUI: the published NockerlDesign SwiftPM package.
-// `NockerlButton` is a self-contained View; the label is
-// auto-uppercased. The full five-step ladder ships, tertiary
-// included.
+// `NockerlButton` is a self-contained View. The full
+// five-step ladder ships, tertiary included.
 import NockerlDesign
 
 NockerlButton("Create session", variant: .primary) { createSession() }
@@ -94,7 +93,7 @@ NockerlButton("Delete", variant: .destructive) { confirmDelete() }
   of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The label. It is shown in capitals.' },
+    { name: 'text', type: 'String', required: true, description: 'The label.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a button as wide as its container.' },
     { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'From strongest to quietest: <code>PRIMARY · SECONDARY · TERTIARY · GHOST</code>, and <code>DESTRUCTIVE</code>.' },
@@ -113,7 +112,7 @@ NockerlButton("Delete", variant: .destructive) { confirmDelete() }
   of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The label. It is shown in capitals. Passed without a label.' },
+    { name: 'text', type: 'String', required: true, description: 'The label. Passed without a label.' },
     { name: 'variant', type: 'NockerlButtonVariant', default: '.primary', description: 'From strongest to quietest: <code>.primary · .secondary · .tertiary · .ghost</code>, and <code>.destructive</code>.' },
     { name: 'size', type: 'NockerlButtonSize', default: '.md', description: '<code>.sm · .md · .lg</code>.' },
     { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
@@ -131,5 +130,4 @@ The five variants and the three sizes are the same everywhere.
 - **Icon:** `leadingIcon` and `trailingIcon` on web, `leadingContent` on Kotlin. Swift has none yet.
 - **Loading:** only web has `loading`.
 - **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
-- **The primary fill:** a soft gradient on web and Swift, one solid color on Kotlin.
 </DocCallout>

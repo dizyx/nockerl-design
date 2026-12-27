@@ -46,6 +46,7 @@ import { forwardRef, useCallback, useEffect, useRef, useSyncExternalStore } from
 import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -275,7 +276,7 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
 .nk-fb-surface { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: var(--space-16);
   border-radius: var(--radius-card); overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* BARE: full-bleed field, no surface chrome (a full-bleed app-shell / stage background). Same mesh. */
 .nk-fb-surface.nk-fb--bare { position: absolute; inset: 0; width: 100%; height: 100%;

@@ -1,7 +1,7 @@
 /**
  * TypeSpecimen: the live, token-reactive specimen for the Typography foundations
  * page. It is the Nockerl type system showing itself: the brand lockup, the
- * size-driven heading scale, emphasis-by-contrast, prose, the (uppercase) button
+ * size-driven heading scale, emphasis-by-contrast, prose, the button
  * treatment, and the weight ramp with its 500 cap.
  *
  * TOKEN-REACTIVE (docs/demo-token-contract.md): every size/weight/family/color is
@@ -67,12 +67,12 @@ const STYLES = `
 .nk-ts__prose ul { margin: 0 0 var(--space-3); padding-left: 1.4em; }
 .nk-ts__prose li { margin: var(--space-1) 0; }
 
-/* ── Buttons: the only uppercase (light 300 / -0.03em) ─────────────────────── */
+/* ── Buttons: normal words, light 300 ─────────────────────── */
 .nk-ts__btnrow { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .nk-ts__btn { font-family: var(--font-family-sans); font-weight: var(--font-weight-light);
-  font-size: var(--font-size-14); text-transform: uppercase; letter-spacing: var(--font-tracking-tight); line-height: 1;
+  font-size: var(--font-size-14); line-height: 1;
   border-radius: var(--radius-control); padding: var(--space-3) var(--space-4); border: var(--space-px) solid transparent; cursor: default; }
-.nk-ts__btn--p { background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); color: var(--color-on-accent); }
+.nk-ts__btn--p { background: var(--color-accent-primary); color: var(--color-on-accent); }
 .nk-ts__btn--s { background: var(--color-accent-primary-soft); color: var(--color-accent-primary);
   border-color: color-mix(in srgb, var(--color-accent-primary) 28%, transparent); }
 .nk-ts__btn--g { background: transparent; color: var(--color-on-card); }
@@ -174,7 +174,7 @@ export default function TypeSpecimen() {
 
       {/* Buttons */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Buttons: the only uppercase (light 300 / -0.03em)</p>
+        <p className="nk-ts__eyebrow">Buttons: normal words, light 300</p>
         <div className="nk-ts__btnrow">
           <span className="nk-ts__btn nk-ts__btn--p">Create session</span>
           <span className="nk-ts__btn nk-ts__btn--s">Files</span>

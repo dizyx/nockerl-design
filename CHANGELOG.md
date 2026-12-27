@@ -11,8 +11,19 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - The style sheet of a component is in the page once, however many of these components there are. Before, each one brought a copy of its own, and that made long pages slow. On a page with 200 cards, one more card took 169 ms and now takes 7. With 500 cards it took 1,076 ms and now takes 19.
 - The sheets no longer stand inside the components. React puts them at the start of the `<head>`, in front of your own CSS, so a rule of yours that has the same weight as ours wins now. To be sure that yours wins, name both classes, for example `.my-card.nk-surface`.
 - The `textContent` of a component is only its text. The CSS was part of it before, so snapshots in your tests can change.
+- **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it, without capitals and without the tight spacing. Capitals are for small headings only.
+- The primary `NockerlButton` is one solid cyan, without a gradient.
+- No shadow has a blur any more. 30 components brought a soft one of their own, and now all of them have the hard edge of `NockerlSurface`.
+- The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. In the pure tone, red had 2.9. A `color` of your own is mixed the same way. The count on the active tab, the one in a tree and the one that wants attention in the navigation follow.
+- `NockerlMenu` and `NockerlPopover` are a little lighter at the top. That was meant to be their look all along, but they only had it on our own website.
 - `NockerlBottomSheet` has round corners only at the top, and no line at its sides. A rule of the card inside it had won over its own.
 - Rows of `NockerlJobRow` that stand directly below each other have a thin line between them, like the rows of `NockerlListItem`.
+
+### Swift
+
+- **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it.
+- Text and icons on solid cyan are dark in the dark theme, like on the web and on Android. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on the selected `NockerlChip`, on a solid cyan `NockerlBadge`, and on the button in `NockerlAgentTranscriptPanel` that jumps to the latest entry.
+- The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. The count on the active tab in `NockerlTabs` follows.
 
 ## 2.3.0
 

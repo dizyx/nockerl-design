@@ -55,9 +55,12 @@ the web `color-mix`).
 | Offset token | Y offset | Alpha token | Use |
 | --- | --- | --- | --- |
 | `elevation-level1` | 1px | `shadow-tint-alpha-level1` @28% | Resting cards, chips, inline rows |
-| `elevation-level2` | 1.5px | `shadow-tint-alpha-level2` @30% | Standard cards, message bubbles, menus |
-| `elevation-level3` | 3px | `shadow-tint-alpha-level3` @33% | Input bar, status pills, popovers, dialogs |
-| `elevation-sheet` | 5px | `shadow-tint-alpha-sheet` @35% | Bottom sheets, modals |
+| `elevation-level2` | 1.5px | `shadow-tint-alpha-level2` @30% | Standard cards, message bubbles, banners |
+| `elevation-level3` | 3px | `shadow-tint-alpha-level3` @33% | Input bar, status pills, menus, popovers, tooltips |
+| `elevation-sheet` | 5px | `shadow-tint-alpha-sheet` @35% | Dialogs, sheets, drawers, toasts |
+
+On web, a panel at an edge of the screen casts its shadow away from that edge: a bottom sheet
+upwards, a drawer to the side. Everything else casts it down.
 
 ### The lifted-card recipe
 

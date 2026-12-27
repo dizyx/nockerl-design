@@ -39,6 +39,7 @@ import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPo
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlChatInputProps {
   /** The message text (controlled). */
@@ -119,7 +120,7 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
      ChatInputBar's BorderStroke(NockerlFloatingBorderWidth, accent)). */
   border: var(--border-width-floating) solid var(--color-accent-primary);
   /* Level3: floating chrome the message cards scroll UNDER; lit from above. */
-  box-shadow: 0 var(--elevation-level3) 22px -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level3')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-ci--disabled { opacity: .72; }

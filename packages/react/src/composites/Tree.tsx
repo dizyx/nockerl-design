@@ -39,6 +39,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { softInk } from '../softInk.js';
 
 // ─── File-type tint ramp: the categorical data tokens (NEVER the brand cyan) ──
 export type NockerlTreeFileType = 'folder' | 'typescript' | 'kotlin' | 'json' | 'css' | 'image' | 'default';
@@ -77,13 +78,12 @@ export interface NockerlTreeNode {
 }
 
 // The CARD carries the depth; rows are FLAT. Feedback animates a neutral wash + a subtle scale;
-// the chevron rotates (the only interpolated reveal). Bg / hairline / radius / sheen come from
-// the NockerlSurface primitive; this block keeps only the tree chrome + the off-ladder drop
-// shadow. Every value is a token; literals are pure geometry (icon boxes, 20px indent, curves).
+// the chevron rotates (the only interpolated reveal). Bg / hairline / radius / shadow come from
+// the NockerlSurface primitive; this block keeps only the tree chrome. Every value is a token;
+// literals are pure geometry (icon boxes, 20px indent, curves).
 export const NOCKERL_TREE_STYLES = `
 /* The containing CARD: depth lives here (card radius, lit from above, never a glow). */
-.nk-tree { overflow: hidden; padding: var(--space-2) 0;
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), var(--nk-surface-sheen); }
+.nk-tree { overflow: hidden; padding: var(--space-2) 0; }
 /* The tree CONTAINER never shows a ring (roving tabindex lives on the rows). Suppress its
    native outline on any focus (it draws nothing) while the visible keyboard ring is drawn
    by .nk-tree__row:focus-visible below, so keyboard users still see focus on the active row. */
@@ -144,10 +144,10 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__label--folder { font-weight: var(--font-weight-medium); }
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
 
-/* Trailing count badge: accent-soft wash + cyan label (modified-child / done-total). */
+/* Trailing count badge: accent-soft wash + a cyan label mixed with the card's ink (modified-child / done-total). */
 .nk-tree__badge { flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
   font-family: var(--font-family-mono); line-height: 1; padding: var(--space-0-5) var(--space-1);
-  border-radius: var(--radius-track); color: var(--color-accent-primary); background: var(--color-accent-primary-soft);
+  border-radius: var(--radius-track); color: ${softInk('var(--color-accent-primary)')}; background: var(--color-accent-primary-soft);
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 26%, transparent); }
 
 /* A lazily-loading child row is a small spinner on the muted track. */
@@ -465,7 +465,7 @@ export function NockerlTree({
     });
 
   return (
-    <NockerlSurface className="nk-tree" role="tree" aria-label={ariaLabel} aria-multiselectable={selectable === 'multi' || undefined} onKeyDown={onKeyDown}>
+    <NockerlSurface level={2} className="nk-tree" role="tree" aria-label={ariaLabel} aria-multiselectable={selectable === 'multi' || undefined} onKeyDown={onKeyDown}>
       {renderLevel(nodes, 0, 1)}
       <ComponentStyles name="tree" css={NOCKERL_TREE_STYLES} />
     </NockerlSurface>

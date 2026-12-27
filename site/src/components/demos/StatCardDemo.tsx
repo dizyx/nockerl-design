@@ -203,7 +203,7 @@ button.nk-sc:active { transform: translateY(0) scale(.992); filter: brightness(.
   box-shadow: 0 var(--space-0-5) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 button.nk-sc:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-px); }
-.nk-sc__cta { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
+.nk-sc__cta { font-size: var(--font-size-10);
   color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
 /* LOADING: a recessed shimmer bar (a well, not a lift). Holds the tile height. */
 .nk-sc__sk { border-radius: var(--radius-track); background:

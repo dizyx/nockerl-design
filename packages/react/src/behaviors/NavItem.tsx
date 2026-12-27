@@ -33,6 +33,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { softInk } from '../softInk.js';
 
 export type NockerlNavItemLayout = 'row' | 'rail' | 'stack';
 export type NockerlNavItemStatus = 'streaming' | 'attention' | 'idle';
@@ -145,7 +146,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
   font-weight: var(--font-weight-bold); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }
-.nk-nav__count--attention { color: var(--color-dot-attention); background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
+.nk-nav__count--attention { color: ${softInk('var(--color-dot-attention)', 'var(--color-on-chrome)')}; background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
 
 /* disclosure chevron rotates 90° when expanded (a transform, not a swap) */
 .nk-nav__chev { flex: 0 0 auto; display: inline-flex; color: var(--color-on-chrome-muted); transition: transform .2s var(--motion-easing-standard), color .12s; }

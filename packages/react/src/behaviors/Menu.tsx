@@ -57,12 +57,11 @@ export interface MenuItem {
 
 export const NOCKERL_MENU_STYLES = `
 /* the MENU surface: an elevated, lit-from-above panel (card gradient + neutral shadow + catch-light, NO glow).
-   NockerlSurface (variant="panel") supplies the hairline + 12px panel radius. The gradient fill
-   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface.
-   No level passed, so the menu keeps its own DRIFT shadow. */
+   NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px panel radius and the shadow.
+   The gradient fill REPLACES its flat surface1, which takes both classes. */
 .nk-mn-menu { position: absolute; z-index: 30; min-width: var(--size-container-xs); max-width: var(--size-container-md); color: var(--color-on-card);
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); padding: var(--space-1); overflow: visible; transform: scale(.94); opacity: 0; transform-origin: var(--nk-mn-origin, top left); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
-.nk-mn-demo .nk-mn-menu { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
+  padding: var(--space-1); overflow: visible; transform: scale(.94); opacity: 0; transform-origin: var(--nk-mn-origin, top left); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
+.nk-mn-menu.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-mn-menu[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-mn-menu--sub { z-index: 31; }
 /* a SECTION LABEL: small, muted, uppercase; the menu's wayfinding (Voice's caption row). */
@@ -452,7 +451,7 @@ export function NockerlMenu({
       {/* the MENU: anchored under its trigger, flipped/clamped inside the stage */}
       {open && (
         <NockerlSurface
-          variant="panel"
+          variant="panel" level={3}
           ref={menuRef} className="nk-mn-menu" data-shown={shown} role="menu"
           aria-labelledby={titleId} tabIndex={-1} onKeyDown={onMenuKey}
           style={{ left: open.ax, top: open.ay + open.ah + 6 } as CSSProperties}
@@ -463,7 +462,7 @@ export function NockerlMenu({
           {/* the SUBMENU, offset to the side of its parent row */}
           {subParent?.submenu && (
             <NockerlSurface
-              variant="panel"
+              variant="panel" level={3}
               ref={subRef} className="nk-mn-menu nk-mn-menu--sub" data-shown={shown} role="menu"
               aria-label={subParent.label} tabIndex={-1} onKeyDown={onSubKey}
               style={{ left: open.ax + open.aw, top: open.ay } as CSSProperties}

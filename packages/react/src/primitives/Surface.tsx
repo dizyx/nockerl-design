@@ -10,23 +10,22 @@
  *
  * Two sanctioned axes (a divergence that the SYSTEM has = a variant prop, not drift):
  *   - variant: 'card' (--radius-card, 16) | 'panel' (--radius-panel, 12). Default card.
- *   - level:   1-4, the canonical neutral shadow ladder. OPTIONAL - omit it to supply
- *              your OWN box-shadow (a panel's sanctioned shadow, or a flagged DRIFT
- *              shadow off the ladder). With no level, NockerlSurface emits no shadow class, so
- *              the consumer's own box-shadow rule wins cleanly (no source-order fight).
+ *   - level:   1-4, the canonical neutral shadow ladder. OPTIONAL - omit it for a surface
+ *              that lies flat, or whose shadow falls to another side (a bottom sheet's goes
+ *              up). With no level, NockerlSurface emits no shadow class.
  *
  * The sheen is exposed as --nk-surface-sheen so a consumer's own hover/press/own-shadow
  * rules can reference it. Renders an element with the shared .nk-surface classes. What they
  * set, a consumer replaces with both classes: .nk-x__card.nk-surface { background: ... }.
  *
  *   <NockerlSurface level={2} className="nk-x__card">...</NockerlSurface>          // canonical card
- *   <NockerlSurface variant="panel" className="nk-pnl">...</NockerlSurface>        // panel + own shadow
- *   <NockerlSurface className="nk-sc">...</NockerlSurface>                          // own (drift) shadow
+ *   <NockerlSurface variant="panel" level={3}>...</NockerlSurface>                 // floating panel
  */
 import { forwardRef } from 'react';
 import type { AllHTMLAttributes, CSSProperties, ElementType, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlSurfaceVariant = 'card' | 'panel';
 export type NockerlSurfaceLevel = 1 | 2 | 3 | 4;
@@ -40,17 +39,17 @@ const SURFACE_CSS = `
 }
 .nk-surface--panel{ border-radius: var(--radius-panel); }
 .nk-surface--flat{ border: none; }
-.nk-surface--l1{ box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), var(--nk-surface-sheen); }
-.nk-surface--l2{ box-shadow: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), var(--nk-surface-sheen); }
-.nk-surface--l3{ box-shadow: 0 var(--elevation-level3) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); }
-.nk-surface--l4{ box-shadow: 0 var(--elevation-sheet) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent), var(--nk-surface-sheen); }
+.nk-surface--l1{ box-shadow: ${dropShadow('level1')}, var(--nk-surface-sheen); }
+.nk-surface--l2{ box-shadow: ${dropShadow('level2')}, var(--nk-surface-sheen); }
+.nk-surface--l3{ box-shadow: ${dropShadow('level3')}, var(--nk-surface-sheen); }
+.nk-surface--l4{ box-shadow: ${dropShadow('sheet')}, var(--nk-surface-sheen); }
 `;
 
 export interface NockerlSurfaceProps
   extends Omit<AllHTMLAttributes<HTMLElement>, 'className' | 'style' | 'children' | 'as'> {
   /** Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card. */
   variant?: NockerlSurfaceVariant;
-  /** Canonical neutral shadow rung 1-4. OMIT to supply your own box-shadow (panel/drift). */
+  /** How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or sheet. Without it, there is no shadow. */
   level?: NockerlSurfaceLevel;
   /** Drop the hairline border (depth then reads from shadow + sheen alone). */
   flat?: boolean;

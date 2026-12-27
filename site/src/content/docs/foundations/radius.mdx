@@ -6,7 +6,6 @@ platforms: [web, android, swift]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
 <StatusBadge status="approved" />
 
@@ -55,22 +54,11 @@ is the industry pattern (Fluent 2's global → alias → control layering; Spoti
 cross-platform shape) and the posture this system takes: *unify brand expression, honor only
 real platform behavior.*
 
-The web `card → 4px` shadcn default that once diverged was **drift, not a decision**. It was
-dropped, so web now inherits the unified 16. The only genuinely platform-specific shape token
-left is Android's `chamfer`.
-
-<DocCallout tone="note" title="Android-only: chamfer accent">
-`radius-chamfer` (**14dp**) drives Compose's `ChamferedCornerShape`, an angled corner *cut*
-(not a round) used sparingly for **workspace-pill / team-card** accents. It lives in
-`tokens/platform/android/radius.json` because it is the one legitimate per-platform shape
-delta; every other radius falls through to the shared semantic scale unchanged. Web may
-adopt an equivalent clip later. That is an open, deliberately-deferred option, not a promise.
-</DocCallout>
+All cards have the same shape, on every platform and in every place: four round corners.
 
 ## Tokens
 
 The radius scale is published in `@dizyx/nockerl-tokens` as CSS custom properties
 (`--radius-*`). The **intent** names (`control`, `card`, `pill`) live in the semantic layer;
-the concrete value/unit per platform (px vs dp vs pt, plus Android's `chamfer`) lives in the
-platform layer. See the [Token hierarchy](/getting-started/installation/) for how the layers
-compose.
+the concrete value/unit per platform (px vs dp vs pt) lives in the platform layer. See the
+[Token hierarchy](/getting-started/installation/) for how the layers compose.

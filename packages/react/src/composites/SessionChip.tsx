@@ -27,6 +27,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 // ─── Band ramp: cyan → amber → red at the real thresholds (0.60 / 0.85) ────────
 export function contextLineColor(ratio: number): string {
@@ -89,7 +90,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 .nk-cchip--static .nk-cchip__body {
   background: var(--color-chrome-surface); color: var(--color-on-chrome);
   border: var(--space-px) solid var(--color-chrome-hairline);
-  box-shadow: 0 var(--elevation-level1) var(--space-2) -4px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
@@ -100,7 +101,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-chrome-hairline);
   color: color-mix(in srgb, var(--color-on-card) 78%, transparent);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -5px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-cchip--off:hover .nk-cchip__body { filter: brightness(1.1); transform: translateY(-1px); }
@@ -113,7 +114,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
   border: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) 45%, transparent);
   color: var(--color-on-card);
   font-weight: var(--font-weight-semibold);
-  box-shadow: 0 var(--elevation-level3) 16px -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-cchip--on:hover .nk-cchip__body { filter: brightness(1.06); transform: translateY(-1px); }

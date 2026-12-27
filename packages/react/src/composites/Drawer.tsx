@@ -38,6 +38,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type DrawerEdge = 'left' | 'right';
 /** The ONE nav-surface presentation mode. 'inline' = the persistent, in-layout
@@ -90,10 +91,10 @@ export const NOCKERL_DRAWER_STYLES = `
   will-change: transform; transition: transform .3s var(--motion-easing-standard); }
 .nk-dw-panel--left { left: 0; transform: translateX(-100%); border-right: var(--space-px) solid var(--color-alt-hairline);
   border-top-right-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card);
-  box-shadow: var(--elevation-sheet) 0 30px -12px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset var(--space-px) 0 0 var(--color-surface-highlight); }
+  box-shadow: ${dropShadow('sheet', 'right')}, inset var(--space-px) 0 0 var(--color-surface-highlight); }
 .nk-dw-panel--right { right: 0; transform: translateX(100%); border-left: var(--space-px) solid var(--color-alt-hairline);
   border-top-left-radius: var(--radius-card); border-bottom-left-radius: var(--radius-card);
-  box-shadow: calc(-1 * var(--elevation-sheet)) 0 30px -12px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
+  box-shadow: ${dropShadow('sheet', 'left')}, inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
 .nk-dw-panel[data-shown="true"] { transform: translateX(0); }
 
 /* HEADER: title + optional subtitle + a close button; a divider rule under it. */

@@ -35,7 +35,7 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
  * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them to
  * the dark palette. Literals remain only for pure geometry (dot/icon/rail sizes,
- * shadow blur, transition curves, the bubble width cap, which mirrors the Compose
+ * transition curves, the bubble width cap, which mirrors the Compose
  * `bubbleMaxWidth` Dp).
  */
 import type { CSSProperties, ReactNode } from 'react';
@@ -113,7 +113,7 @@ export const STYLES = `
 /* the BUBBLE: lifted plane, width-capped like the phone bubble cap (mirrors bubbleMaxWidth) */
 .nk-cb-bubble { position: relative; max-width: var(--nk-cb-max); padding: var(--space-3) var(--space-3);
   border: var(--space-px) solid transparent; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
+  box-shadow: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);   /* catch-light, NOT a glow */
   transition: transform .12s cubic-bezier(.2,0,0,1), box-shadow .12s, filter .12s; }
 .nk-cb-bubble p { margin: 0; }
@@ -155,7 +155,7 @@ export const STYLES = `
    rides WITH the icon and text. */
 .nk-cb-bubble--failed { background: var(--color-card-surface1); color: var(--color-on-card);
   border-color: color-mix(in srgb, var(--color-status-error) 22%, var(--color-card-hairline));
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
+  box-shadow: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 
 /* an INTERACTIVE bubble (selectable) is a real button: reset the chrome, keep the surface */

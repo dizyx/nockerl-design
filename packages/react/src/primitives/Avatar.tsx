@@ -26,6 +26,7 @@ import { forwardRef, useState, type ButtonHTMLAttributes, type CSSProperties } f
 import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type NockerlAvatarShape = 'circle' | 'rounded';
@@ -129,7 +130,7 @@ export const NOCKERL_AVATAR_STYLES = `
   background: var(--nk-av-fill, var(--color-card-surface3));
   color: var(--nk-av-ink, var(--color-on-card));
   box-shadow:
-    0 var(--elevation-level1) var(--elevation-level3) -3px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+    ${dropShadow('level1')},
     inset 0 var(--space-px) 0 var(--color-surface-highlight),
     inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 12%, transparent);
 }

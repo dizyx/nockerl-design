@@ -75,23 +75,3 @@ extension View {
         modifier(NockerlPressFeedback(isPressed: isPressed))
     }
 }
-
-/// The shared button/chip LABEL treatment, factored so the uppercase-vs-not and the
-/// macOS-12-safe tracking guard live in ONE place.
-///
-/// Design-laws §11: button labels are UPPERCASE, weight `.light`, tracked
-/// −0.03em. `Text.tracking(_:)` requires macOS 13 / iOS 16 / tvOS 16 / watchOS 9, but the
-/// package floor is macOS 12 / iOS 15, so tracking is applied ONLY inside an `#available`
-/// check; below the floor the label renders without tracking (still uppercase + light).
-extension Text {
-    /// Apply the −0.03em button tracking when the running OS supports `Text.tracking(_:)`;
-    /// otherwise return the text unchanged (macOS-12 floor).
-    @ViewBuilder
-    func nockerlButtonTracking(fontSize: CGFloat) -> some View {
-        if #available(macOS 13, iOS 16, tvOS 16, watchOS 9, *) {
-            self.tracking(fontSize * -0.03)
-        } else {
-            self
-        }
-    }
-}

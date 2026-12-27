@@ -72,16 +72,14 @@ export interface NockerlDialogProps {
 
 // The card LIFTS off the dimmed ground; the scrim is a flat dim (owned by NockerlOverlay);
 // motion is scale + opacity only. The form field is a recessed WELL. Every value is a token.
-// NockerlSurface (default card variant) supplies the hairline + 16px card radius; the gradient
-// fill REPLACES NockerlSurface's flat surface1, which takes both classes: .nk-dlg-card.nk-surface.
-// No level passed - the card keeps its own DRIFT shadow.
+// NockerlSurface (default card variant, level 4) supplies the hairline, the 16px card radius and the
+// shadow; the gradient fill REPLACES its flat surface1, which takes both classes: .nk-dlg-card.nk-surface.
 export const NOCKERL_DIALOG_STYLES = `
 .nk-dlg-card {
   pointer-events: auto; position: relative; width: 100%; max-width: var(--size-container-lg); display: flex; flex-direction: column;
   color: var(--color-on-card);
   transform: scale(.94); opacity: 0; will-change: transform, opacity;
   transition: transform .22s var(--motion-easing-standard), opacity .18s ease;
-  box-shadow: 0 var(--space-4) var(--elevation-sheet) -10px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent), var(--nk-surface-sheen);
 }
 .nk-dlg-card.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-dlg-card[data-shown="true"] { transform: scale(1); opacity: 1; }
@@ -169,6 +167,7 @@ export function NockerlDialog({
     >
       {({ panelRef, panelProps }) => (
         <NockerlSurface
+          level={4}
           ref={panelRef}
           className="nk-dlg-card"
           role="dialog"

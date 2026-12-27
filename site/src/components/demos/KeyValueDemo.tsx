@@ -187,7 +187,7 @@ function StatusValue({ status, children }: { status: KeyValueStatus; children: s
   return (
     <span
       className="nk-kv__status"
-      style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+      style={{ color: `color-mix(in srgb, ${c} 50%, var(--color-on-card))`, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
     >
       <span className="nk-kv__status-dot" style={{ background: c }} aria-hidden="true" />
       {children}

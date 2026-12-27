@@ -93,7 +93,7 @@ const STYLES = `
    panel contributes ONLY the anchor/flip/clamp/scrim/Esc machinery; its own surface1
    fill, hairline, panel radius and drift shadow are stripped here so the SAME card reads
    exactly as before (no card-in-panel double surface). All neutral resets, no new values. */
-.nk-dp-demo .nk-pp-pop--bare {
+.nk-dp-demo .nk-pp-pop--bare.nk-surface {
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
 

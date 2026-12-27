@@ -14,6 +14,7 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlIconButtonStyle = 'plain' | 'filled-circle';
 
@@ -91,15 +92,15 @@ export const NOCKERL_ICON_BUTTON_STYLES = `
 .nk-ico--filled-circle {
   border-radius: var(--radius-pill);
   color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-ico--filled-circle:hover:not(:disabled) {
   filter: brightness(1.06); transform: translateY(-1px);
-  box-shadow: 0 8px 18px -7px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-ico--filled-circle:active:not(:disabled) {
   filter: brightness(.9); transform: translateY(0) scale(.94);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -3px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent);
+  box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent);
 }
 .nk-ico--filled-circle:disabled { opacity: .38; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {

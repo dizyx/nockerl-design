@@ -179,19 +179,20 @@ if (shouldRenderRestore) (Astro.locals as unknown as Record<symbol, unknown>)[RE
   /*
     The panel surface. The published panel composes the surface primitive, whose stylesheet
     is not exported from the package, so the four declarations it contributes are mirrored
-    here. The sheen custom property matters: the panel's own shadow references it, and an
-    undefined custom property would invalidate the whole shadow declaration.
+    here.
   */
   .nk-tb__panel.nk-surface {
     background: var(--color-card-surface1);
     border-radius: var(--radius-card);
     border: var(--space-px) solid var(--color-card-hairline);
-    --nk-surface-sheen: inset 0 var(--space-px) 0 var(--color-surface-highlight);
+    box-shadow:
+      0 var(--elevation-level2) var(--elevation-blur) 0
+        color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+      inset 0 var(--space-px) 0 var(--color-surface-highlight);
   }
 
   /* Bare panels carry no frame, for content that already brings its own. */
   .nk-tb__panel.nk-tb__panel--bare {
-    box-shadow: none;
     padding: 0;
     min-height: 0;
   }

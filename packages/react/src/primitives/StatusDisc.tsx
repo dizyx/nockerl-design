@@ -30,6 +30,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ALERT_INTENT, type AlertIntent } from '../alertIntents.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type { AlertIntent } from '../alertIntents.js';
 
@@ -79,7 +80,7 @@ export const NOCKERL_STATUS_DISC_STYLES = `
   display: inline-flex; align-items: center; justify-content: center;
   /* lift the disc off the host: a tiny neutral drop + an inner top catch-light. */
   box-shadow:
-    0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
+    ${dropShadow('level1')},
     inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent);
   /* line-box nudge so the disc centres on the first line-box of a multi-line host. */
   margin-top: var(--nk-disc-nudge, 0);

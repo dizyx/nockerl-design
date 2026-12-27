@@ -28,7 +28,7 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
  * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them to
  * the dark palette. Literals remain only for pure geometry (dot/icon/disc sizes,
- * shadow blur, transition curves, the bubble width cap, which mirrors the Compose
+ * transition curves, the bubble width cap, which mirrors the Compose
  * `bubbleMaxWidth` Dp).
  */
 import type { CSSProperties, ReactNode } from 'react';

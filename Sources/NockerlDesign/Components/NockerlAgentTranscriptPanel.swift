@@ -127,7 +127,7 @@ public struct NockerlAgentTranscriptPanel: View {
                             Circle().fill(palette.accentPrimary)
                             Image(systemName: "chevron.down")
                                 .font(.system(size: NockerlFontSize.size12, weight: .semibold))
-                                .foregroundColor(NockerlContrast.pickOn(palette.accentPrimary))
+                                .foregroundColor(palette.onAccent)
                         }
                         .frame(width: 36, height: 36)
                         .shadow(

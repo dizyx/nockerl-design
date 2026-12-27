@@ -12,7 +12,7 @@
  *
  * Sourced from the REAL apps (read-only). Neither ships a literal split button, so
  * this is designed ORIGINALLY from the shipped button + menu vocabulary: the
- * fills/variants reuse `core/ui/NockerlButton.kt` (PRIMARY filled gradient,
+ * fills/variants reuse `core/ui/NockerlButton.kt` (PRIMARY solid cyan,
  * SECONDARY/tonal accent-soft + cyan hairline, TERTIARY outline, DESTRUCTIVE
  * outline-red; see ButtonDemo); the caret + anchored flip/clamp popover + roving
  * rows reuse the menu vocabulary from `chat/ui/SessionCreationDropdowns.kt`'s
@@ -79,7 +79,7 @@ const STYLES = `
 .nk-sb__seg:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); z-index: 3; }
 .nk-sb__seg:disabled { cursor: not-allowed; }
 /* primary = default action + rounded LEADING corners; caret = narrower square + rounded TRAILING corners. */
-.nk-sb__main { border-top-left-radius: var(--radius-control); border-bottom-left-radius: var(--radius-control); text-transform: uppercase; letter-spacing: var(--font-tracking-tight); font-weight: var(--font-weight-light); }
+.nk-sb__main { border-top-left-radius: var(--radius-control); border-bottom-left-radius: var(--radius-control); font-weight: var(--font-weight-light); }
 .nk-sb__caret { border-top-right-radius: var(--radius-control); border-bottom-right-radius: var(--radius-control); padding: 0; }
 .nk-sb__caret svg { display: block; transition: transform .14s cubic-bezier(.2,0,0,1); }
 .nk-sb__caret[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -102,16 +102,16 @@ const STYLES = `
    radiuses only its OUTER corners, they share an inner seam, and the hairline divider sits ON
    the join. A <NockerlButton> (all four corners rounded, no seam) cannot slot into that
    geometry. So the segments RE-STATE Button's fill LADDER on split geometry, token for token:
-   filled = accent gradient + sheen catch-light + neutral shadow; tonal = accent-soft + cyan
+   filled = solid accent + sheen catch-light + neutral shadow; tonal = accent-soft + cyan
    border; outline = transparent + cyan border; hover = brightness, active = brightness + a .985
    press-scale, never a fill swap (Law 7). Values are all tokens; only the geometry differs.
    MAINTENANCE CONTRACT: this is a deliberate shadow of BUTTON_STYLES's primary/secondary/tertiary
-   ladder. A change to Button's fill RULE (the gradient, the shadow rung, a new variant) must be
+   ladder. A change to Button's fill RULE (the fill, the shadow rung, a new variant) must be
    MIRRORED here: the geometry differs, the fill law does not. This is the audit-accepted fork. ── */
-/* PRIMARY / filled: cyan gradient, lit from above (sheen = catch-light, NOT a glow). */
+/* PRIMARY / filled: solid cyan, lit from above (sheen = catch-light, NOT a glow). */
 .nk-sb--primary { --nk-sb-divider: color-mix(in srgb, var(--color-on-accent) 28%, transparent); color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
-.nk-sb--primary .nk-sb__seg { background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); }
+  box-shadow: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-sb--primary .nk-sb__seg { background: var(--color-accent-primary); }
 .nk-sb--primary .nk-sb__seg:hover:not(:disabled) { filter: brightness(1.06); }
 .nk-sb--primary .nk-sb__seg:active:not(:disabled) { filter: brightness(.9); transform: scale(.985); }
 .nk-sb--primary .nk-sb__caret[aria-expanded="true"] { filter: brightness(.92); }
@@ -266,7 +266,7 @@ function SplitButton({
 // FLAG (do NOT force - no clean primitive exists for a welded split button today):
 //  * CARET -> NockerlIconButton is blocked: NockerlIconButton has only `plain` (transparent) and `filled-circle`
 //    (a solid cyan PILL) variants; neither can render a SQUARE caret whose fill MATCHES the four
-//    split variants (primary cyan-GRADIENT, secondary soft, tertiary/destructive outline). Using
+//    split variants (primary solid cyan, secondary soft, tertiary/destructive outline). Using
 //    NockerlIconButton would mean discarding its entire visual recipe (shape, radius, fill), which is
 //    fighting the primitive, not composing it.
 //  * MAIN -> NockerlButton is blocked as a WELDED segment: NockerlButton always rounds all four corners, adds its

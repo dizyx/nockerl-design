@@ -61,12 +61,13 @@ Thin-inversion is **heading-only**; body always steps up (thin-100 body is too f
 as emphasis at small sizes). You never stack a semibold with a heavier bold. That path is
 closed by the 500 cap.
 
-## Uppercase is reserved for buttons
+## Capitals are for small headings
 
-**Buttons are the only uppercase in the system**, never headings, never body. The button
-label is **uppercase, light (300), tracked −0.03em**. Default-tracked uppercase reads as
-stretched, so the negative tracking is part of the rule. (Tiny overline / eyebrow labels are
-the one small exception, and use their own legibility tracking.)
+Capitals mark a **small heading**: the name of a group in a menu, the title of a callout, the
+head of a table column. It is short and quiet, and the capitals set it apart from what follows.
+
+**Buttons are written in normal words**, light (300) and with normal spacing: `Create session`,
+not `CREATE SESSION`. Large headings and body text never use capitals either.
 
 ## The brand lockup
 
@@ -78,20 +79,15 @@ every surface: `Nockerl Voice`, `Nockerl CtxMS`, `Nockerl Security`. See
 ## Letter-spacing (tracking)
 
 Tracking is a **token**, never an inline literal, and the system has one firm rule: **we tighten,
-we never spread.** The textbook tracks uppercase *out* for legibility, but spread out, caps read
-gappy and off-brand to us, so every uppercase label is pulled *in* instead. Three steps, with no
-positive value anywhere:
+we never spread.** The textbook tracks capitals *out* for legibility, but spread out they read
+gappy and off-brand to us. So no value is positive:
 
 | Token | Value | Where |
 | --- | --- | --- |
-| `font.tracking.tight` | -0.03em | **all uppercase** - buttons, the brand lockup, eyebrows, labels, badges, breadcrumbs, section heads |
+| `font.tracking.tight` | -0.03em | the brand lockup, and small headings at 12px, such as the title of a callout |
 | `font.tracking.snug` | -0.02em | large lowercase display + headings (a whisper of optical tightening) |
-| `font.tracking.normal` | 0 | body, prose, mono - the default, and the loosest caps ever go |
-
-<DocCallout tone="note" title="Decided and shipped">
-This replaced ~197 inline `letter-spacing` literals: **167** swept to the three tokens, every
-uppercase label pulled in from a wide spread (`.1em` / `.08em`) to `-0.03em`.
-</DocCallout>
+| `font.tracking.eyebrow` | 0 | small headings at 10px, which run together when they are any tighter |
+| `font.tracking.normal` | 0 | buttons, body, prose and mono. The default |
 
 ## The ramp
 
