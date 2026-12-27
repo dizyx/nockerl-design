@@ -3511,7 +3511,7 @@
           "type": "NockerlSurfaceLevel",
           "optional": true,
           "default": null,
-          "description": "How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or sheet. Without it, there is no shadow."
+          "description": "How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow."
         },
         {
           "name": "flat",

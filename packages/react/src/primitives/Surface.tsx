@@ -11,8 +11,8 @@
  * Two sanctioned axes (a divergence that the SYSTEM has = a variant prop, not drift):
  *   - variant: 'card' (--radius-card, 16) | 'panel' (--radius-panel, 12). Default card.
  *   - level:   1-4, the canonical neutral shadow ladder. OPTIONAL - omit it for a surface
- *              that lies flat, or whose shadow falls to another side (a bottom sheet's goes
- *              up). With no level, NockerlSurface emits no shadow class.
+ *              that lies flat, or that sits at the edge of the screen (a bottom sheet). With
+ *              no level, NockerlSurface emits no shadow class.
  *
  * The sheen is exposed as --nk-surface-sheen so a consumer's own hover/press/own-shadow
  * rules can reference it. Renders an element with the shared .nk-surface classes. What they
@@ -49,7 +49,7 @@ export interface NockerlSurfaceProps
   extends Omit<AllHTMLAttributes<HTMLElement>, 'className' | 'style' | 'children' | 'as'> {
   /** Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card. */
   variant?: NockerlSurfaceVariant;
-  /** How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or sheet. Without it, there is no shadow. */
+  /** How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow. */
   level?: NockerlSurfaceLevel;
   /** Drop the hairline border (depth then reads from shadow + sheen alone). */
   flat?: boolean;

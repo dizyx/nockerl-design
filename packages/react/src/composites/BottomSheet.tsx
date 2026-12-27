@@ -15,8 +15,9 @@
  * Design laws encoded here (do not re-derive in a demo):
  *   - GROUND is the ratified vertical gradient cardAlt → canvasAlt (the alternate plane),
  *     clipped to the panel's rounded top: one solid panel; the grip rides the same ground.
- *   - depth = a neutral UPWARD drop shadow + a top catch-light hairline, NEVER a
- *     glow / colored shadow. The scrim (owned by NockerlOverlay) is a flat palette dim.
+ *   - depth = the dimmed page + a top hairline + a catch-light. NO drop shadow: a shadow
+ *     falls straight down, and below the sheet is the edge of the screen. The scrim (owned
+ *     by NockerlOverlay) is a flat palette dim.
  *   - flash-free motion: open/close animate TRANSFORM (slide) + OPACITY (scrim) only. The
  *     fill never tweens. prefers-reduced-motion freezes both.
  *   - detents are real heights (half / full); the grip is a short rounded bar in the muted
@@ -93,7 +94,7 @@ export interface NockerlBottomSheetProps {
 }
 
 // The sheet GROUND is the cardAlt → canvasAlt gradient (the ratified .sheetFix),
-// clipped to the rounded TOP. Depth = neutral upward shadow + a catch-light hairline.
+// clipped to the rounded TOP. Depth = a hairline + a catch-light over the dimmed page.
 // Motion animates transform (slide) + opacity only. The SCRIM + the bottom-anchored WRAP
 // are owned by the NockerlOverlay primitive (.nk-ov-scrim / .nk-ov-wrap--bottom); this composite
 // only supplies the pull-up panel. NockerlSurface (card variant) supplies the base surface; the
@@ -105,8 +106,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card);
   border-bottom-left-radius: 0; border-bottom-right-radius: 0;
   border: 0; border-top: var(--space-px) solid var(--color-alt-hairline); will-change: transform;
-  box-shadow: ${dropShadow('sheet', 'up')},
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
   background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt));
   transform: translateY(100%); transition: transform .3s var(--motion-easing-standard);
 }

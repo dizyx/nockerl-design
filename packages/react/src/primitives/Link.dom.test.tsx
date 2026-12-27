@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import * as React from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlLink } from './Link.js';
 
 const act = (React as unknown as { act: (cb: () => void) => void }).act;
@@ -43,6 +44,19 @@ test('the placeholder "#" and a disabled link go nowhere', () => {
   expect(clicks).toBe(1);
   expect(click(<NockerlLink href="/sessions" disabled onClick={count}>Disabled</NockerlLink>)).toBe(false);
   expect(clicks).toBe(1);
+});
+
+test('a disabled link is still a link for a screen reader', () => {
+  const anchor = (link: ReactNode): HTMLAnchorElement => {
+    const host = document.createElement('div');
+    host.innerHTML = renderToStaticMarkup(link);
+    return host.querySelector('a')!;
+  };
+  const off = anchor(<NockerlLink href="/sessions" disabled>Sessions</NockerlLink>);
+  expect(off.getAttribute('role')).toBe('link');
+  expect(off.getAttribute('aria-disabled')).toBe('true');
+  expect(off.hasAttribute('href')).toBe(false);
+  expect(anchor(<NockerlLink href="/sessions">Sessions</NockerlLink>).hasAttribute('role')).toBe(false);
 });
 
 test('onClick gets the event, so an app with a router can go there itself', () => {

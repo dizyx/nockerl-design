@@ -11,7 +11,7 @@
  * into two content shapes here: an actions list and a settings form.
  *
  * The sheet's design laws (the cardAlt → canvasAlt ground clipped to a rounded top, the
- * neutral upward shadow + catch-light, the slide-up motion, the real half/full detents,
+ * hairline + catch-light, the slide-up motion, the real half/full detents,
  * the grip bar, the no-X-by-default dismissal) are ENCODED IN THE PACKAGE now; see
  * packages/react/src/composites/BottomSheet.tsx. This harness only supplies the phone
  * stage it rises inside and the actions-list / settings-form content that fills the body.

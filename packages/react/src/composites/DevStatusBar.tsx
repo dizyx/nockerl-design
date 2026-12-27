@@ -52,8 +52,8 @@ export interface NockerlDevStatusBarProps {
 }
 
 // The strip: chrome plane + a hairline TOP edge (it seats against the window bottom).
-// Reading-scale chrome type (10px semibold, eyebrow tracking), the console's quiet
-// caption voice; segments get a soft wash + full ink ONLY when interactive. Kbd caps
+// Reading-scale chrome type (10px semibold) in normal words: a segment names a branch or
+// a value, not a heading. Segments get a soft wash + full ink ONLY when interactive. Kbd caps
 // ride the segment baseline at their own (2635) compact size.
 export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 .nk-dsb {
@@ -63,8 +63,7 @@ export const NOCKERL_DEV_STATUS_BAR_STYLES = `
   border-top: var(--space-px) solid var(--color-chrome-hairline);
   color: var(--color-on-chrome-muted);
   font-family: var(--font-family-sans); font-size: var(--font-size-10);
-  font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-eyebrow);
-  text-transform: uppercase;
+  font-weight: var(--font-weight-semibold);
 }
 .nk-dsb__side { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .nk-dsb__side--end { justify-content: flex-end; }
@@ -73,8 +72,7 @@ export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 .nk-dsb__seg {
   display: inline-flex; align-items: center; gap: var(--space-1);
   padding: var(--space-0-5) var(--space-1); border: 0; background: transparent;
-  border-radius: var(--radius-track); color: inherit; font: inherit;
-  letter-spacing: inherit; text-transform: inherit; white-space: nowrap;
+  border-radius: var(--radius-track); color: inherit; font: inherit; white-space: nowrap;
 }
 button.nk-dsb__seg { cursor: pointer; transition: background-color .12s, color .12s; }
 button.nk-dsb__seg:hover { background: color-mix(in srgb, var(--color-on-chrome) 8%, transparent); color: var(--color-on-chrome); }
@@ -83,8 +81,6 @@ button.nk-dsb__seg:focus-visible { outline: var(--space-0-5) solid var(--color-a
 .nk-dsb__ico { display: inline-flex; flex: 0 0 auto; }
 .nk-dsb__ico svg { display: block; width: 12px; height: 12px; }
 .nk-dsb__lbl { overflow: hidden; text-overflow: ellipsis; }
-/* keycap hints ride slightly quiet inside the strip */
-.nk-dsb__seg .nk-kbd { text-transform: none; letter-spacing: normal; }
 @media (prefers-reduced-motion: reduce) { button.nk-dsb__seg { transition: none; } }
 `;
 

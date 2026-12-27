@@ -57,10 +57,10 @@ the web `color-mix`).
 | `elevation-level1` | 1px | `shadow-tint-alpha-level1` @28% | Resting cards, chips, inline rows |
 | `elevation-level2` | 1.5px | `shadow-tint-alpha-level2` @30% | Standard cards, message bubbles, banners |
 | `elevation-level3` | 3px | `shadow-tint-alpha-level3` @33% | Input bar, status pills, menus, popovers, tooltips |
-| `elevation-sheet` | 5px | `shadow-tint-alpha-sheet` @35% | Dialogs, sheets, drawers, toasts |
+| `elevation-sheet` | 5px | `shadow-tint-alpha-sheet` @35% | Dialogs, toasts |
 
-On web, a panel at an edge of the screen casts its shadow away from that edge: a bottom sheet
-upwards, a drawer to the side. Everything else casts it down.
+A bottom sheet and a drawer have no drop shadow, because a shadow falls straight down and they sit at
+an edge of the screen. Their thin line, their catch-light and the dimmed page behind them do the work.
 
 ### The lifted-card recipe
 
@@ -96,7 +96,7 @@ directly under the card, never a Gaussian cloud around it.
     color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent),
   var(--nk-surface-sheen); }
 
-/* sheet (L4) */
+/* dialog, toast (L4) */
 .nk-surface--l4 { box-shadow:
   0 var(--elevation-sheet) var(--elevation-blur) 0
     color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent),
