@@ -17,6 +17,7 @@
 //  - no-debugger = error, no-console limited to warn/error (the compose guard
 //    legitimately console.warns on contract violations).
 //  - no <style> written by hand: ComponentStyles is the one place for it.
+//  - no dangerouslySetInnerHTML: a text that comes from elsewhere could run a script.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -54,8 +55,15 @@ export default tseslint.config(
           selector: 'JSXOpeningElement[name.name="style"]',
           message: 'Use <ComponentStyles>. A <style> of its own is in the page once for every single component.',
         },
+        {
+          selector: ':matches(JSXAttribute[name.name="dangerouslySetInnerHTML"], Property[key.name="dangerouslySetInnerHTML"])',
+          message: 'Take a ReactNode and render it. HTML in a text would run, also a script in it.',
+        },
       ],
     },
   },
-  { files: ['src/ComponentStyles.tsx'], rules: { 'no-restricted-syntax': 'off' } },
+  {
+    files: ['src/ComponentStyles.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
 );

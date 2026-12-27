@@ -32,6 +32,7 @@
  * (see docs/demo-token-contract.md). Literals remain only for pure geometry.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ALERT_INTENT, NockerlButton, NockerlToast, type NockerlToastIntent, type NockerlToastProps } from '@dizyx/nockerl-react';
 
 // The per-intent trigger swatch color, single-sourced from the shared ALERT_INTENT map
@@ -122,8 +123,8 @@ interface ToastInstance extends ToastData {
 // message-only, with-action, with-icon, and a persistent (no-timeout) one.
 type Preset = ToastData & { key: string; trigger: string };
 const PRESETS: Preset[] = [
-  { key: 'info', trigger: 'Info', intent: 'info', message: 'A new session opened on <b>api-server</b>.', duration: 5000 },
-  { key: 'success', trigger: 'Success', intent: 'success', title: 'Deployed', message: '<b>nockerl-design</b> is live.', duration: 5000 },
+  { key: 'info', trigger: 'Info', intent: 'info', message: <>A new session opened on <b>api-server</b>.</>, duration: 5000 },
+  { key: 'success', trigger: 'Success', intent: 'success', title: 'Deployed', message: <><b>nockerl-design</b> is live.</>, duration: 5000 },
   { key: 'warning', trigger: 'Warning', intent: 'warning', message: 'Local model unreachable. Using the cloud.', actionLabel: 'Retry', duration: 6000 },
   { key: 'error', trigger: 'Error', intent: 'error', title: 'Message failed to send', message: 'The gateway returned a 502.', actionLabel: 'Undo', duration: 0 },
   { key: 'notice', trigger: 'Notice', intent: 'notice', title: 'New', message: 'Agent spawning is now live.', actionLabel: 'See what changed', duration: 6000 },
@@ -142,7 +143,7 @@ export default function ToastDemo() {
   const [entering, setEntering] = useState<Record<number, boolean>>({});
   const [actionFires, setActionFires] = useState(0);
   const idRef = useRef(0);
-  const announce = useRef<HTMLDivElement>(null);
+  const [spoken, setSpoken] = useState<ReactNode>(null);
 
   const remove = useCallback((id: number) => {
     // Mark out → let the slot collapse → unmount after the exit animation.
@@ -158,9 +159,7 @@ export default function ToastDemo() {
     });
     setEntering((e) => ({ ...e, [id]: true }));
     window.setTimeout(() => setEntering((e) => ({ ...e, [id]: false })), 320);
-    if (announce.current) {
-      announce.current.textContent = `${p.title ? p.title + ': ' : ''}${(p.message ?? '').replace(/<[^>]+>/g, '')}`;
-    }
+    setSpoken(<>{p.title ? `${p.title}: ` : ''}{p.message}</>);
   }, []);
 
   useEffect(() => () => setToasts([]), []); // clear any pending exit timers on unmount
@@ -222,7 +221,7 @@ export default function ToastDemo() {
         </div>
 
         {/* polite live region: announces new toasts without stealing focus */}
-        <div ref={announce} className="nk-to-sr" role="status" aria-live="polite" />
+        <div className="nk-to-sr" role="status" aria-live="polite">{spoken}</div>
       </div>
 
       <div className="nk-to-demo__foot">

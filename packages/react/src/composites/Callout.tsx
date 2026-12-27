@@ -28,16 +28,16 @@ import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
 import { ComponentStyles } from '../ComponentStyles.js';
-import type { ComposeContract } from '../compose-contract.js';
+import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
 
 export type NockerlCalloutTone = 'note' | 'tip' | 'important' | 'warning' | 'caution' | 'notice' | 'quote';
 
 export interface NockerlCalloutProps {
   /**
-   * Rich body content (the prose). Accepts a small, trusted HTML string so a
-   * callout can carry a link + inline `code` + emphasis like real body copy.
+   * The body. JSX can hold a link, inline `code` and emphasis, like real body copy. A string
+   * is shown exactly as it is.
    */
-  children: string;
+  children: ReactNode;
   /** Editorial tone. Drives the disc/frame color, the default eyebrow, the icon. */
   tone?: NockerlCalloutTone;
   /** Optional eyebrow override (an uppercase lead label). Defaults per tone. */
@@ -144,7 +144,7 @@ export const NOCKERL_CALLOUT_STYLES = `
 .nk-co__prose { color: var(--color-on-card); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-co__prose p { margin: 0; }
 .nk-co__prose p + p { margin-top: var(--space-2); }
-.nk-co__prose strong { font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-co__prose :is(b, strong) { font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
 /* inline code: the quiet body-text tint wash (verbatim the markdown inline-code
    treatment), so the callout reads as embedded prose, not a control. */
 .nk-co__prose code {
@@ -161,7 +161,7 @@ export const NOCKERL_CALLOUT_STYLES = `
   text-underline-offset: var(--space-0-5); border-radius: var(--radius-track);
   transition: text-decoration-color .12s, opacity .12s;
 }
-.nk-co__prose a:hover { text-decoration-color: var(--co-c); }
+.nk-co__prose a:hover { color: var(--co-c); text-decoration-color: var(--co-c); }
 .nk-co__prose a:active { opacity: .8; }
 .nk-co__prose a:focus-visible { outline: var(--space-0-5) solid var(--co-c); outline-offset: var(--space-0-5); text-decoration-color: var(--co-c); }
 
@@ -249,6 +249,7 @@ export function NockerlCallout({ children, tone = 'note', title, icon = true }: 
   const isImportant = tone === 'important';
   const eyebrow = title ?? TONE_LABEL[tone];
   const colored = TONE_LABEL_COLORED[tone];
+  assertComposeChildren('NockerlCallout', '*', children);
 
   const card = (
     <div
@@ -285,7 +286,7 @@ export function NockerlCallout({ children, tone = 'note', title, icon = true }: 
         >
           {eyebrow}
         </span>
-        <div className="nk-co__prose" dangerouslySetInnerHTML={{ __html: children }} />
+        <div className="nk-co__prose">{children}</div>
       </div>
       <ComponentStyles name="callout" css={NOCKERL_CALLOUT_STYLES} />
     </div>
@@ -304,9 +305,8 @@ export function NockerlCallout({ children, tone = 'note', title, icon = true }: 
   return card;
 }
 
-// LEAF (describes the Callout). Composes NockerlStatusDisc + NockerlIcon internally. `children` is a trusted
-// HTML STRING (rendered via dangerouslySetInnerHTML), not JSX children holding components, so it
-// is not a modeled slot; `title` is plain text, `icon` a boolean. No owns: its own JSX renders
-// no facsimile (any <a>/<code> live inside the runtime HTML string, which the census doesn't read;
-// role="note" on a div is connective). FLAG: composite with no slots, modeled leaf.
-export const compose = { tier: 'leaf' } satisfies ComposeContract;
+// CONTAINER: `children` is prose, so it accepts any design component (a NockerlLink, a NockerlKbd).
+// `title` is plain text, `icon` a boolean. No owns: role="note" on a div is connective.
+export const compose = {
+  slots: { default: { accepts: '*', required: true } },
+} satisfies ComposeContract;

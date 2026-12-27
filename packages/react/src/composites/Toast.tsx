@@ -37,6 +37,7 @@
  * Literals remain only for pure geometry (icon viewBox, transition curves).
  */
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ALERT_INTENT } from '../alertIntents.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -48,8 +49,11 @@ import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlToastIntent = 'info' | 'success' | 'warning' | 'error' | 'notice';
 export interface NockerlToastProps {
-  /** Body copy that carries the toast's accessible text (rendered as HTML). */
-  message: string;
+  /**
+   * The message, which is also the toast's accessible text. A string is shown exactly as it
+   * is. For a bold word or a link, pass JSX.
+   */
+  message: ReactNode;
   /** Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked. */
   onClose: () => void;
   /** Drives the status color, the default icon, and the live role. */
@@ -141,7 +145,7 @@ export const NOCKERL_TOAST_STYLES = `
   line-height: var(--font-line-height-20); color: var(--to-c); }
 .nk-to__msg { color: var(--color-on-card); word-break: break-word; }
 .nk-to--titled .nk-to__msg { color: var(--color-on-card-muted); }
-.nk-to__msg b { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
 /* the close X (+ the persistent pin) float in the TOP-RIGHT CORNER, out of the message flow,
    so the message reads full-width. Composed from NockerlIconButton (recipe lives there). */
 .nk-to__corner { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1;
@@ -297,7 +301,7 @@ export function NockerlToast({
         )}
         <div className="nk-to__body">
           {title && <span className="nk-to__title">{title}</span>}
-          <span className="nk-to__msg" dangerouslySetInnerHTML={{ __html: message }} />
+          <span className="nk-to__msg">{message}</span>
         </div>
       </div>
       {/* actions are OPT-IN (default off): a second row, right-aligned beneath the message. */}
@@ -321,7 +325,7 @@ export function NockerlToast({
 }
 
 // LEAF (describes the Toast): composes NockerlSurface + NockerlStatusDisc + NockerlButton (action) + NockerlIconButton
-// (close) internally, but exposes NO fillable component slots: `message`/`title` are plain text,
+// (close) internally, but exposes NO fillable component slots: `message`/`title` are text,
 // `actionLabel` is a string (data), `icon` a boolean. No owns (role="alert|status" on NockerlSurface is
 // connective). FLAG: composite with no slots, modeled leaf.
 export const compose = { tier: 'leaf' } satisfies ComposeContract;

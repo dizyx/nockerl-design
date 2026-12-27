@@ -288,10 +288,10 @@
       "props": [
         {
           "name": "message",
-          "type": "string",
+          "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "Body copy: the message. Carries the alert's accessible text."
+          "description": "The message, which is also the alert's accessible text. A string is shown exactly as it is. For a bold word or a link, pass JSX."
         },
         {
           "name": "intent",
@@ -708,10 +708,10 @@
       "props": [
         {
           "name": "children",
-          "type": "string",
+          "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "Rich body content (the prose). Accepts a small, trusted HTML string so a callout can carry a link + inline <code>code</code> + emphasis like real body copy."
+          "description": "The body. JSX can hold a link, inline <code>code</code> and emphasis, like real body copy. A string is shown exactly as it is."
         },
         {
           "name": "tone",
@@ -4019,10 +4019,10 @@
       "props": [
         {
           "name": "message",
-          "type": "string",
+          "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "Body copy that carries the toast's accessible text (rendered as HTML)."
+          "description": "The message, which is also the toast's accessible text. A string is shown exactly as it is. For a bold word or a link, pass JSX."
         },
         {
           "name": "onClose",

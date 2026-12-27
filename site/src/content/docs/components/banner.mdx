@@ -29,7 +29,7 @@ import { NockerlBanner } from '@dizyx/nockerl-react';
 export function SessionBanners() {
   return (
     <>
-      <NockerlBanner intent="info" message="A new session was created on api-server." />
+      <NockerlBanner intent="info" message={<>A new session was created on <b>api-server</b>.</>} />
       <NockerlBanner intent="success" title="Memory indexed" message="1,204 messages embedded." dismissible onDismiss={ack} />
       <NockerlBanner
         intent="warning"
@@ -167,6 +167,8 @@ The round icon is also a component of its own. It is decoration, so say the stat
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
+- **Message:** web takes text or JSX, for a bold word or a link. HTML in a string is shown as text.
+  Kotlin and Swift take plain text.
 - **Intents:** web also has `neutral`. On Kotlin and Swift the type is `NockerlAlertIntent`, which the
   toast uses too.
 - **Dismissing:** web shows the ✕ when `dismissible` is set. Kotlin and Swift show it as soon as you
