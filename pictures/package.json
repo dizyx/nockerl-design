@@ -1,0 +1,20 @@
+{
+  "name": "nockerl-pictures",
+  "private": true,
+  "type": "module",
+  "//playwright-core": "An exact version, because each one brings its own browser, and a new browser can draw every picture a little differently. pictures/README.md says how to move to a new one.",
+  "dependencies": {
+    "@fontsource/outfit": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
+    "playwright-core": "1.66.1",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}

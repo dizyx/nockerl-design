@@ -61,8 +61,14 @@ jobs:
         run: bun run compose:graph:strict
       - name: Docs imports honesty (every doc @dizyx/nockerl-react import must be a real barrel export)
         run: bun run check:docs
+      - name: No copies (every part and every logo has one home)
+        run: bun run check:hand-roll
+      - name: Prose leak (a layout inside a page opts out of the spacing of prose)
+        run: bun run check:prose-leak
       - name: Icon geometry (full bleed, centred, and nothing clipped by its own viewBox)
         run: bun run check:icons
+      - name: Logos (every platform shows the drawings in logos/app-icons)
+        run: bun run check:marks
       - name: Props tables fresh (re-extract from code; fail if props.json drifted)
         run: |
           bun run props:extract

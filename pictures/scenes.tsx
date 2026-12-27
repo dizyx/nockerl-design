@@ -1,0 +1,203 @@
+/**
+ * scenes.tsx: what is in the pictures. One scene is one picture in each theme, and in each of its widths.
+ *
+ * Put many states of a part into one scene, side by side. That keeps the number of pictures small, and
+ * whoever approves a new one sees at once how the states go together.
+ */
+import type { CSSProperties, ReactNode } from 'react';
+import {
+  NockerlBadge,
+  NockerlButton,
+  NockerlChip,
+  NockerlIcon,
+  NockerlIconButton,
+  NockerlLanguageBadge,
+  NockerlLockup,
+  NockerlLogo,
+  NockerlProductMark,
+  NockerlSegmentedControl,
+  NockerlSurface,
+  NockerlTabs,
+} from '../packages/react/src/index';
+
+export interface Scene {
+  name: string;
+  /** The widths of the window, in pixels. A part that looks the same in every width needs one. */
+  widths: number[];
+  show: () => ReactNode;
+}
+
+const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
+const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
+  <div className="row" {...(style && { style })}>
+    {children}
+  </div>
+);
+
+const search = <NockerlIcon path="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.3-4.3" size="sm" />;
+const next = <NockerlIcon name="chevronRight" size="sm" />;
+
+const button: Scene = {
+  name: 'button',
+  widths: [560],
+  show: () => (
+    <Column>
+      {(['primary', 'secondary', 'tertiary', 'ghost', 'destructive'] as const).map((variant) => (
+        <Row key={variant}>
+          <NockerlButton variant={variant} text="Save" />
+          <NockerlButton variant={variant} text="Search" leadingIcon={search} />
+          <NockerlButton variant={variant} text="Next" trailingIcon={next} disabled />
+          <NockerlButton variant={variant} text="Save" loading loadingText="Saving" />
+          <NockerlButton variant={variant} text="Keep" pressed />
+        </Row>
+      ))}
+      <Row>
+        <NockerlButton text="Small" size="sm" />
+        <NockerlButton text="Medium" size="md" />
+        <NockerlButton text="Large" size="lg" />
+        <NockerlIconButton icon={search} label="Search" />
+        <NockerlIconButton icon={search} label="Search" pressed />
+        <NockerlIconButton icon={search} label="Search" disabled />
+        <NockerlIconButton icon={search} label="Search" variant="filled-circle" />
+      </Row>
+      <NockerlButton text="As wide as its place" fullWidth />
+    </Column>
+  ),
+};
+
+const TONES = ['accent', 'info', 'success', 'warning', 'danger', 'neutral'] as const;
+const label: Scene = {
+  name: 'label',
+  widths: [560],
+  show: () => (
+    <Column>
+      {(['soft', 'solid'] as const).map((variant) => (
+        <Column key={variant}>
+          <Row>
+            {TONES.map((tone) => (
+              <NockerlBadge key={tone} tone={tone} variant={variant} label={tone} />
+            ))}
+          </Row>
+          <Row>
+            {TONES.map((tone) => (
+              <NockerlBadge key={tone} tone={tone} variant={variant} count={7} ariaLabel="7" />
+            ))}
+            <NockerlBadge variant={variant} count={120} ariaLabel="120" />
+            <NockerlBadge variant={variant} label="v2.4" mono size="sm" />
+          </Row>
+        </Column>
+      ))}
+      <Row>
+        {TONES.map((tone) => (
+          <NockerlBadge key={tone} tone={tone} dot ariaLabel={tone} />
+        ))}
+        <NockerlLanguageBadge language="kotlin" />
+        <NockerlLanguageBadge language="typescript" />
+      </Row>
+    </Column>
+  ),
+};
+
+const chip: Scene = {
+  name: 'chip',
+  widths: [560],
+  show: () => (
+    <Column>
+      {[false, true].map((selected) => (
+        <Row key={String(selected)}>
+          <NockerlChip text="All" selected={selected} />
+          <NockerlChip text="Running" selected={selected} leadingIcon="dot" />
+          <NockerlChip text="Requests" selected={selected} swatch="var(--color-family-agent)" />
+          <NockerlChip text="Ada" selected={selected} onRemove={() => {}} />
+          <NockerlChip text="Not now" selected={selected} disabled />
+        </Row>
+      ))}
+      <Row>
+        <NockerlChip text="A chip in a field" token onRemove={() => {}} />
+        <NockerlChip text="Not now" token disabled onRemove={() => {}} />
+      </Row>
+    </Column>
+  ),
+};
+
+const card: Scene = {
+  name: 'card',
+  widths: [560],
+  show: () => (
+    <div className="grid">
+      {([1, 2, 3, 4] as const).map((level) => (
+        <NockerlSurface key={level} level={level} style={{ padding: 16 }}>
+          A card, level {level}
+        </NockerlSurface>
+      ))}
+      <NockerlSurface variant="panel" level={1} style={{ padding: 16 }}>
+        A panel
+      </NockerlSurface>
+      <NockerlSurface level={2} flat style={{ padding: 16 }}>
+        Without a line around it
+      </NockerlSurface>
+    </div>
+  ),
+};
+
+const PRODUCTS = ['Voice', 'CtxMS', 'Security', 'Design'];
+const logo: Scene = {
+  name: 'logo',
+  widths: [560],
+  show: () => (
+    <Column>
+      <Row>
+        <NockerlLockup />
+        {PRODUCTS.map((product) => (
+          <NockerlLockup key={product} product={product} />
+        ))}
+      </Row>
+      <Row>
+        <NockerlLogo size={16} />
+        <NockerlLogo size={40} />
+        <NockerlLogo size={40} mono />
+        {(['nockerl', 'voice', 'ctxms', 'security', 'design'] as const).map((product) => (
+          <NockerlProductMark key={product} product={product} size={40} />
+        ))}
+        <NockerlLockup product="Voice" size={32} stacked />
+      </Row>
+      <Row style={{ gap: 0 }}>
+        <span style={{ background: '#000', padding: 16 }}>
+          <NockerlLockup product="Security" tone="on-dark" />
+        </span>
+        <span style={{ background: '#fff', padding: 16 }}>
+          <NockerlLockup product="Security" tone="on-light" />
+        </span>
+      </Row>
+    </Column>
+  ),
+};
+
+const FILES = [
+  { value: 'chat', label: 'Chat', icon: search },
+  { value: 'tasks', label: 'Tasks', count: 3 },
+  { value: 'files', label: 'Files', dirty: true },
+  { value: 'cluster', label: 'Cluster', disabled: true },
+];
+const VIEWS = [
+  { value: 'changes', label: 'Changes' },
+  { value: 'file', label: 'File' },
+  { value: 'blame', label: 'Blame', disabled: true },
+];
+const tabs: Scene = {
+  name: 'tabs',
+  widths: [560],
+  show: () => (
+    <Column>
+      <NockerlTabs tabs={FILES} value="chat" label="Underlined" />
+      <NockerlTabs tabs={FILES} value="tasks" label="Underlined, small" size="sm" />
+      <NockerlTabs tabs={FILES} value="tasks" label="In a box" variant="enclosed" />
+      <Row>
+        <NockerlSegmentedControl segments={VIEWS} value="changes" label="View" />
+        <NockerlSegmentedControl segments={VIEWS} value="file" label="View, small" size="sm" />
+      </Row>
+    </Column>
+  ),
+};
+
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs];

@@ -61,6 +61,9 @@ updates:
       #      in https://github.com/typescript-eslint/typescript-eslint/issues/10940.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # It brings the browser that takes the pictures, and another browser can draw all of them a
+      # little differently. So it moves in a pull request of its own, by hand. See pictures/README.md.
+      - dependency-name: playwright-core
 
 # Gradle is deliberately absent. The Android library versions here are not independent:
 # they have to move in step with the dashboard's Android app, because both consume the same

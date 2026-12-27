@@ -67,7 +67,9 @@ to work on the oldest Mac and iPhone we support. If it needs more, it says so in
 such as "needs macOS 13 or iOS 16", or "only on macOS".
 
 **Changing something visual.** Say so explicitly in the PR description. Visual changes
-are the ones that ripple out to every consuming app.
+are the ones that ripple out to every consuming app. A check compares pictures of the web
+components with approved ones and is red until you have looked at the new ones and approved them.
+`pictures/README.md` says how.
 
 ## What CI checks
 
@@ -80,6 +82,8 @@ Everything below runs on every push, and all of it must pass:
 - `check:docs`, a docs page only shows what the packages really have
 - `check:examples`, every example in the docs compiles
 - one version line, so all package manifests agree
+- `check:marks`, every logo on every platform is the official one
+- `pictures`, the web components look as approved, in both themes
 - `check:links`, every link inside the docs site leads somewhere
 
 Swift and Compose build and test in their own workflows.
