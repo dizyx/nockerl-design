@@ -1,12 +1,25 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -14,7 +27,7 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 
 /**
  * The icon-button style for [NockerlIconButton]. Two idioms only:
- * - [PLAIN]: a transparent 40dp tappable glyph (toolbar / inline actions).
+ * - [PLAIN]: a transparent glyph button (toolbar / inline actions).
  * - [FILLED_CIRCLE]: a solid accent **circle**, reserved for the prominent
  *   send/stop slot (the one true-circle affordance Design Review #1 kept).
  */
@@ -30,18 +43,28 @@ enum class NockerlIconButtonStyle {
  * A single, token-driven icon button: the one icon-affordance vocabulary for
  * the app.
  *
- * - [NockerlIconButtonStyle.PLAIN]: a transparent 40dp touch target with a
- *   neutral onCanvas glyph (or a caller [tint]); corners use the shared control
- *   radius ([NockerlControlShape]) so any hover/press background matches every
- *   other control.
+ * - [NockerlIconButtonStyle.PLAIN]: a transparent 40dp button with a neutral
+ *   onCanvas glyph (or a caller [tint]); corners use the shared control radius
+ *   ([NockerlControlShape]) so any hover/press background matches every other
+ *   control.
  * - [NockerlIconButtonStyle.FILLED_CIRCLE]: a solid [accent] circle with a
  *   contrast-picked glyph, the send / stop / primary-action slot. This is the
  *   *only* place a control is a true [CircleShape]; the accent defaults to the
  *   palette's engine-cloud cyan so it matches the active-session chrome.
  *
+ * **A finger can hit at least 48dp by 48dp** (design-laws §14), also where the
+ * button looks smaller. The rest is empty room around the button, so a row with one
+ * in it is at least 48dp high. Where that is too much, also pass the size as
+ * `Modifier.size`: then the button takes only that much room, and what a finger can
+ * hit lies over what is next to it.
+ *
+ * **A long press shows its name** and does not count as a tap. Pointing at it with a
+ * mouse or reaching it with a keyboard shows the name, too.
+ *
  * @param icon the glyph to render.
- * @param contentDescription accessibility label (use `null` only when a sibling
- *   label already names the action).
+ * @param contentDescription the name of the action, for accessibility and for a
+ *   long press. Use `null` only when a sibling label already names the action:
+ *   then a long press shows nothing.
  * @param onClick invoked on tap.
  * @param modifier outer modifier.
  * @param style the icon-button idiom (defaults to [NockerlIconButtonStyle.PLAIN]).
@@ -50,7 +73,7 @@ enum class NockerlIconButtonStyle {
  *   (defaults to the engine-cloud accent); ignored for [NockerlIconButtonStyle.PLAIN].
  * @param tint glyph color override for [NockerlIconButtonStyle.PLAIN]; ignored
  *   for the filled circle (which always contrast-picks against [accent]).
- * @param size the touch-target dimension (defaults to 40dp).
+ * @param size how large the button looks (defaults to 40dp).
  * @param iconSize the rendered glyph size.
  */
 @Composable
@@ -72,20 +95,67 @@ fun NockerlIconButton(
     val glyph = if (isCircle) pickOnAccent(resolvedFill, LocalNockerlColors.current) else tint
     val resolvedGlyph = if (enabled) glyph else glyph.copy(alpha = DISABLED_ALPHA)
 
-    NockerlControlContainer(
-        onClick = onClick,
-        enabled = enabled,
-        fill = resolvedFill,
-        shape = if (isCircle) CircleShape else NockerlControlShape,
-        minWidth = size,
-        minHeight = size,
-        modifier = modifier.size(size),
+    Box(
+        modifier =
+            modifier
+                // Listening is enough to keep a touch: without this, a tap on the empty room
+                // around the button goes to whatever lies under it, like a list.
+                .pointerInput(Unit) {}
+                .minimumInteractiveComponentSize()
+                .size(size),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = resolvedGlyph,
-            modifier = Modifier.size(iconSize),
-        )
+        NameOnLongPress(name = contentDescription) {
+            NockerlControlContainer(
+                onClick = onClick,
+                enabled = enabled,
+                fill = resolvedFill,
+                shape = if (isCircle) CircleShape else NockerlControlShape,
+                minWidth = size,
+                minHeight = size,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = resolvedGlyph,
+                    modifier = Modifier.size(iconSize),
+                )
+            }
+        }
     }
+}
+
+/**
+ * Material's own tooltip in the look of the web's: canvas and its text swapped, on the
+ * control radius. It fills the box that it is in, and so does [button]. The caller's
+ * modifier can't go in here, because Material puts boxes of its own around both, and a
+ * weight or an alignment would get lost in them.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NameOnLongPress(
+    name: String?,
+    button: @Composable () -> Unit,
+) {
+    val colors = LocalNockerlColors.current
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = {
+            PlainTooltip(
+                shape = NockerlControlShape,
+                containerColor = colors.onCanvas,
+                contentColor = colors.canvas,
+            ) {
+                Text(
+                    text = name.orEmpty(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        },
+        state = rememberTooltipState(),
+        modifier = Modifier.fillMaxSize(),
+        enableUserInput = !name.isNullOrBlank(),
+        content = button,
+    )
 }

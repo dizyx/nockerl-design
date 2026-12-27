@@ -120,17 +120,22 @@ NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession()
   nameLabel="Parameter"
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
-    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. Pass <code>null</code> only when text beside the button already says it.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. A long press shows it, too. Pass <code>null</code> only when text beside the button already says it.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'style', type: 'NockerlIconButtonStyle', default: 'PLAIN', description: '<code>PLAIN</code> is transparent. <code>FILLED_CIRCLE</code> is the solid circle for sending and stopping.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
     { name: 'accent', type: 'Color', default: 'LocalNockerlColors.current.engineCloud', description: 'Fill of the circle. Ignored by <code>PLAIN</code>.' },
     { name: 'tint', type: 'Color', default: 'LocalNockerlColors.current.onCanvas', description: 'Color of the icon. Ignored by <code>FILLED_CIRCLE</code>, which picks a readable one itself.' },
-    { name: 'size', type: 'Dp', default: '40.dp', description: 'Size of the button. Use <code>48.dp</code> for sending and stopping.' },
+    { name: 'size', type: 'Dp', default: '40.dp', description: 'How large the button looks. Use <code>48.dp</code> for sending and stopping.' },
     { name: 'iconSize', type: 'Dp', default: '20.dp', description: 'Size of the icon.' },
   ]}
 />
+
+**A finger can hit at least 48 by 48 dp,** also where the button looks smaller. The rest is empty room
+around it, so a row with an icon button is at least 48 dp high. Where that is too much, pass the size as
+`Modifier.size` as well. Then the button takes only that much room, and what a finger can hit lies over
+what is next to it.
 
 `NockerlCopyButton` is an icon button that shows a check after copying:
 
@@ -171,6 +176,8 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Size:** `size` on web and Kotlin. On Swift choose a `density`.
+- **Showing the name:** Kotlin does it by itself, on a long press. On web and Swift add a
+  [tooltip](/components/tooltip/).
 - **Edges:** only Swift has the two outline styles.
 - **Pressed:** only web has `pressed`, for a button that stays on.
 - **Copying:** only Kotlin has a ready-made `NockerlCopyButton`.

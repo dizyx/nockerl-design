@@ -124,7 +124,7 @@ NockerlLockup(product: "Voice", size: 22)
     { name: 'title', type: 'String?', default: 'null', description: 'The title of the screen. Not shown when <code>showBrand</code> is on.' },
     { name: 'showBrand', type: 'Boolean', default: 'false', description: 'Shows the Nockerl lockup instead of the title. Only for a screen without a sidebar, because the brand should appear once.' },
     { name: 'product', type: 'String?', default: 'null', description: 'The cyan product word of that lockup.' },
-    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the bar, usually icon buttons.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the bar, usually icon buttons. Text without a color of its own has the color of the title.' },
   ]}
 />
 

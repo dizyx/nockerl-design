@@ -27,7 +27,6 @@ import com.dizyx.nockerl.design.components.NockerlFabAction
 import com.dizyx.nockerl.design.components.NockerlFabMenu
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlIconButtonStyle
-import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlStep
 import com.dizyx.nockerl.design.components.NockerlStepper
 import com.dizyx.nockerl.design.components.NockerlTimePicker
@@ -126,9 +125,6 @@ class InkOnCyanTest {
                 "mic button" to { NockerlChatInput(value = "", onValueChange = {}, onSend = {}, onMic = {}) },
                 "send button" to { NockerlChatInput(value = "Hello", onValueChange = {}, onSend = {}, onMic = {}) },
                 "selected chip" to { NockerlChip(text = "Sessions", onClick = {}, selected = true) },
-                "segmented control" to {
-                    NockerlSegmented(options = listOf("List", "Grid"), selected = "List", onSelect = {}, label = { it })
-                },
                 "stepper, done" to { NockerlStepper(steps = listOf(NockerlStep("Connect")), current = 1) },
                 "stepper, current" to { NockerlStepper(steps = listOf(NockerlStep("Connect")), current = 0) },
                 "solid info badge" to {

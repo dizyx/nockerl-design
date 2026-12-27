@@ -65,7 +65,8 @@ import com.dizyx.nockerl.design.tokens.ThemeMode
 setContent {
     NockerlTheme(mode = ThemeMode.DEFAULT) {
         // your composables: MaterialTheme is themed; LocalNockerlColors is provided;
-        // Outfit is the type ramp; cards use the 16dp radius.
+        // Outfit is the type ramp; cards use the 16dp radius; text and icons without
+        // a color of their own use onCanvas.
     }
 }
 ```
