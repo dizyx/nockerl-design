@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 98,
-    "withContract": 98,
-    "leaf": 74,
+    "components": 99,
+    "withContract": 99,
+    "leaf": 75,
     "optional": 18,
     "required": 6,
     "violations": 0,
@@ -51,9 +51,7 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [
-        "NockerlLockup"
-      ],
+      "renders": [],
       "consumers": []
     },
     "Avatar": {
@@ -118,10 +116,7 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [
-        "NockerlLockup",
-        "NockerlLogo"
-      ],
+      "renders": [],
       "consumers": []
     },
     "Breadcrumbs": {
@@ -597,6 +592,24 @@
       "renders": [],
       "consumers": []
     },
+    "Lockup": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
+    "Logo": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
     "LongPressPop": {
       "hierTier": "pattern",
       "tier": "optional",
@@ -656,37 +669,6 @@
       "hasContract": true,
       "renders": [],
       "consumers": []
-    },
-    "NockerlLockup": {
-      "hierTier": "primitive",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [],
-      "hasContract": true,
-      "renders": [
-        "NockerlLogo"
-      ],
-      "consumers": [
-        "AppShell",
-        "BrandMark",
-        "Sidebar",
-        "TopBar",
-        "TypeSpecimen"
-      ]
-    },
-    "NockerlLogo": {
-      "hierTier": "primitive",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [],
-      "hasContract": true,
-      "renders": [],
-      "consumers": [
-        "BrandMark",
-        "NockerlLockup",
-        "RecordingHud",
-        "TopBar"
-      ]
     },
     "NodeCell": {
       "hierTier": "composite",
@@ -776,6 +758,15 @@
       "renders": [],
       "consumers": []
     },
+    "ProductMark": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
     "ProgressBar": {
       "hierTier": "primitive",
       "tier": "leaf",
@@ -814,9 +805,7 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [
-        "NockerlLogo"
-      ],
+      "renders": [],
       "consumers": [
         "ChatInput"
       ]
@@ -891,9 +880,7 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [
-        "NockerlLockup"
-      ],
+      "renders": [],
       "consumers": []
     },
     "Skeleton": {
@@ -1153,8 +1140,6 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "NockerlLockup",
-        "NockerlLogo",
         "SearchField"
       ],
       "consumers": []

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-Build a macOS .appiconset from a product's icon SVG.
+Build the macOS .appiconset of every product from its icon SVG.
 
 macOS does not mask app icons the way iOS does, so the rounded plate has to be
 drawn into the artwork itself, with Apple's margin. Each size is rendered from
 the vector rather than resampled from one big PNG, so small sizes stay crisp.
+
+    bun run marks        (this script, and everything else that is made from the logos)
+    python3 scripts/make-appiconset.py voice some/folder        (one product, somewhere else)
 """
 import json, os, re, subprocess, sys
 
@@ -12,6 +15,8 @@ import json, os, re, subprocess, sys
 # icons of the checkout it is run from. A fixed path silently regenerated from a different
 # working copy, which is the worst kind of wrong: it succeeds and produces stale art.
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ICONS = os.path.join(REPO, 'logos', 'app-icons')
+PRODUCTS = sorted(f[:-len('-on-dark.svg')] for f in os.listdir(ICONS) if f.endswith('-on-dark.svg'))
 PLATE_DARK = '#15171a'
 
 # Plate corner radius as a fraction of the plate edge, matching Apple's macOS plate.
@@ -25,8 +30,7 @@ ART_IN_PLATE = 1 - 2 * RADIUS_RATIO * (1 - 2 ** -0.5)
 SIZES = [(16,1),(16,2),(32,1),(32,2),(128,1),(128,2),(256,1),(256,2),(512,1),(512,2)]
 
 def build(product, out_dir, plate=PLATE_DARK, variant='on-dark'):
-    src = os.path.join(REPO, 'logos', 'app-icons',
-                       f'{product}-{variant}.svg' if variant else f'{product}.svg')
+    src = os.path.join(ICONS, f'{product}-{variant}.svg' if variant else f'{product}.svg')
     if not os.path.exists(src):
         sys.exit(f'missing {src}')
     art = open(src).read()
@@ -81,10 +85,11 @@ def build(product, out_dir, plate=PLATE_DARK, variant='on-dark'):
     return images
 
 if __name__ == '__main__':
-    product = sys.argv[1] if len(sys.argv) > 1 else 'voice'
-    out = sys.argv[2] if len(sys.argv) > 2 else f'{product}-AppIcon.appiconset'
-    imgs = build(product, out)
-    print(f'{product}: {len(imgs)} images + Contents.json -> {out}')
-    for f in sorted(os.listdir(out)):
-        p = os.path.join(out, f)
-        print(f'   {f:26} {os.path.getsize(p):>7} bytes')
+    if len(sys.argv) == 3:
+        jobs = [(sys.argv[1], sys.argv[2])]
+    elif len(sys.argv) == 1:
+        jobs = [(p, os.path.join(ICONS, f'{p}.appiconset')) for p in PRODUCTS]
+    else:
+        sys.exit(__doc__)
+    for product, out in jobs:
+        print(f'  {product}: {len(build(product, out))} icons for macOS')

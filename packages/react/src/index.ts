@@ -65,7 +65,10 @@ export { NOCKERL_ICON_BUTTON_STYLES, NockerlIconButton, type NockerlIconButtonPr
 export { NOCKERL_KBD_STYLES, NockerlKbd, type NockerlKbdProps } from './primitives/Kbd.js';
 export { NOCKERL_LINE_CHART_STYLES, NockerlLineChart, type ChartSeries, type NockerlLineChartProps } from './primitives/LineChart.js';
 export { NOCKERL_LINK_STYLES, NockerlLink, type NockerlLinkProps, type NockerlLinkVariant } from './primitives/Link.js';
+export { NOCKERL_LOCKUP_STYLES, NockerlLockup, type NockerlLockupProps } from './primitives/Lockup.js';
+export { NOCKERL_LOGO_STYLES, NockerlLogo, type NockerlLogoProps, type NockerlLogoTone } from './primitives/Logo.js';
 export { NOCKERL_PAGE_DOTS_STYLES, NockerlPageDots, type NockerlPageDotsProps } from './primitives/PageDots.js';
+export { NockerlProductMark, type NockerlProduct, type NockerlProductMarkProps } from './primitives/ProductMark.js';
 export { NOCKERL_PROGRESS_TRACK_STYLES, NockerlProgressSegments, NockerlProgressTrack, TONE_FILL, TONE_HI, type NockerlProgressSegmentsProps, type ProgressSize, type ProgressTone, type NockerlProgressTrackProps } from './primitives/ProgressTrack.js';
 export { NOCKERL_SEGMENTED_CONTROL_STYLES, SEGMENT_ICONS, NockerlSegmentedControl, type Segment, type SegmentSize, type NockerlSegmentedControlProps } from './primitives/SegmentedControl.js';
 export { NockerlRangeSlider, NOCKERL_SLIDER_STYLES, NockerlSlider, fmt, type NockerlRangeSliderProps, type NockerlSliderProps, type NockerlSliderSize } from './primitives/Slider.js';

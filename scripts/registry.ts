@@ -24,8 +24,8 @@ export const isPackageFile = (abs: string): boolean => abs.includes('/packages/r
 // Canonical tiers. 1=primitive · 2=behavior/overlay · 3=composite · 4=pattern/shell.
 // 5=docs-infra (may compose anything; not a shipped design component).
 export const TIER: Record<string, number> = {
-  // brand primitives (shared, already reused)
-  NockerlLogo: 1, NockerlLockup: 1,
+  // brand primitives
+  Logo: 1, ProductMark: 1, Lockup: 1,
   // docs infrastructure
   Example: 5, PropsTable: 5, StatusBadge: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5, ComponentIndex: 5,
   // tier 1: primitives

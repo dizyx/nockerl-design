@@ -38,8 +38,7 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
-import NockerlLockup from '../NockerlLockup';
+import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlLockup, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
 export type NavBadgeTone = 'neutral' | 'attention';
 
@@ -150,7 +149,7 @@ const STYLES = `
 .nk-sb__brand { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; padding: var(--space-4) var(--space-4) var(--space-3); min-height: var(--space-12); color: var(--color-on-chrome); }
 .nk-sb--rail .nk-sb__brand { justify-content: center; padding-inline: var(--space-2); }
 /* in the rail the lockup collapses to the mark alone, so hide its internal wordmark (like Voice) */
-.nk-sb--rail .nk-sb__brand .nk-lock__wm { display: none; }
+.nk-sb--rail .nk-sb__brand .nk-lock__words { display: none; }
 
 /* the scrolling nav body (sections live here); the footer is pinned below it */
 .nk-sb__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1) var(--space-2) var(--space-2); }

@@ -2206,6 +2206,83 @@
         }
       ]
     },
+    "NockerlLockup": {
+      "file": "packages/react/src/primitives/Lockup.tsx",
+      "propsType": "NockerlLockupProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>",
+      "props": [
+        {
+          "name": "product",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The word after \"Nockerl\", in cyan. Voice, CtxMS, Security and Design bring their own sign."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true,
+          "default": "28",
+          "description": "Height of the sign in pixels. The words follow it."
+        },
+        {
+          "name": "tone",
+          "type": "NockerlLogoTone",
+          "optional": true,
+          "default": null,
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. It sets the colors of the sign and of both words."
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Puts the words below the sign."
+        },
+        {
+          "name": "mark",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Your own sign instead of ours. Draw it as high as <code>size</code>."
+        }
+      ]
+    },
+    "NockerlLogo": {
+      "file": "packages/react/src/primitives/Logo.tsx",
+      "propsType": "NockerlLogoProps",
+      "extendsClause": "Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'>",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true,
+          "default": "24",
+          "description": "Height in pixels. The logo is a little wider than high, 72 to 56."
+        },
+        {
+          "name": "tone",
+          "type": "NockerlLogoTone",
+          "optional": true,
+          "default": null,
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the logo follows the theme."
+        },
+        {
+          "name": "mono",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "All of it in one color, the one of the text around it. For print, or a very small sign."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string | null",
+          "optional": true,
+          "default": "'Nockerl'",
+          "description": "What a screen reader says. <code>null</code> hides the logo, for one that stands beside its own name."
+        }
+      ]
+    },
     "NockerlMenu": {
       "file": "packages/react/src/behaviors/Menu.tsx",
       "propsType": "NockerlMenuProps",
@@ -2700,6 +2777,41 @@
           "optional": true,
           "default": null,
           "description": "Imperative handle so triggers can call open/close + read openId."
+        }
+      ]
+    },
+    "NockerlProductMark": {
+      "file": "packages/react/src/primitives/ProductMark.tsx",
+      "propsType": "NockerlProductMarkProps",
+      "extendsClause": "Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'>",
+      "props": [
+        {
+          "name": "product",
+          "type": "NockerlProduct",
+          "optional": false,
+          "default": null,
+          "description": "Whose sign it is: 'voice', 'ctxms', 'security' or 'design'. 'nockerl' is the logo itself, in the square of an app icon."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true,
+          "default": "24",
+          "description": "Height and width in pixels. Every sign is a square."
+        },
+        {
+          "name": "tone",
+          "type": "NockerlLogoTone",
+          "optional": true,
+          "default": null,
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the sign follows the theme."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader says. By default the name, such as \"Nockerl Voice\". <code>null</code> hides the sign, for one that stands beside that name."
         }
       ]
     },

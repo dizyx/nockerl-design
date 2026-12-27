@@ -36,9 +36,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import NockerlLogo from '../NockerlLogo';
-import NockerlLockup from '../NockerlLockup';
-import { NockerlAvatar, NockerlBadge, NockerlButton, NockerlIcon, NockerlIconButton, NockerlLink, NockerlStatusDot, type ComposeContract, type Presence } from '@dizyx/nockerl-react';
+import { NockerlAvatar, NockerlBadge, NockerlButton, NockerlIcon, NockerlIconButton, NockerlLink, NockerlLockup, NockerlLogo, NockerlStatusDot, type ComposeContract, type Presence } from '@dizyx/nockerl-react';
 
 import { SearchField } from './SearchFieldDemo';
 
@@ -63,7 +61,7 @@ const IBell = (
 // `.nk-tb__logo` wrapper's `color: var(--color-on-chrome)` makes it light-ink on a
 // dark chrome surface and dark-ink on a light one, never cyan. `decorative` matches
 // the old aria-hidden glyph (the <header> banner already names the app).
-const NkLogo = <NockerlLogo size={22} className="nk-tb__logo" decorative />;
+const NkLogo = <NockerlLogo size={22} className="nk-tb__logo" ariaLabel={null} />;
 
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }

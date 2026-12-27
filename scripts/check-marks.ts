@@ -1,122 +1,73 @@
 #!/usr/bin/env bun
 /**
- * check-marks.ts: the product-mark catalog must match the source art.
+ * check-marks.ts: every logo on every platform is the official one.
  *
- * `logos/app-icons/*.svg` is the source of truth and the SwiftPM asset catalog under
- * `Sources/NockerlDesign/Resources/Marks.xcassets` is generated from it by
- * `scripts/sync-marks.ts` on every `bun run build`.
+ * `logos/app-icons` is the only place where a logo is drawn, and everything else is made from it. The
+ * failure to catch is a file that stays behind: it still builds and still shows a logo, only an old
+ * one, and nobody notices before two screens stand next to each other. That has happened. So this
+ * makes each file again and compares, letter by letter. It also asks whether the colors in the
+ * drawings are still the ones of the tokens, because a new cyan has to reach the logos as well.
  *
- * The failure this exists to catch is not a wrong file, it is a sync that quietly stops
- * running. The catalog would keep compiling, the package would keep building, every gate
- * would stay green, and the marks shipped to consumers would silently be the old art. That
- * is invisible until someone compares two screens, which is exactly the class of defect a
- * corrected icon set has already been through once.
- *
- * So this compares BYTES rather than merely checking the files exist, and it checks the
- * `Contents.json` too: an imageset whose dark cut lost its luminosity appearance still
- * builds and still renders, it just renders the light art on a dark surface.
- *
- * Wired into `harness`. Fix a failure by running `bun run build`, never by hand editing the
- * catalog, which would put the drift back the next time anyone builds.
+ * The icons in pixels are compared by `check-mark-images.py`, which `check:marks` runs afterwards.
  */
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { PRODUCTS } from './sync-marks';
-
-const REPO = join(import.meta.dir, '..');
-const SOURCE = join(REPO, 'logos', 'app-icons');
-const CATALOG = join(REPO, 'Sources', 'NockerlDesign', 'Resources', 'Marks.xcassets');
+import { CATALOG, CUTS, PRODUCTS, REPO, fileOf, markFiles, readArt } from './marks';
 
 const problems: string[] = [];
+const files = await markFiles();
 
-if (!existsSync(CATALOG)) {
-  problems.push('the catalog does not exist at all');
-} else {
-  // Nothing extra: an imageset for a product that no longer exists would ship art the
-  // source no longer has.
-  const found = (await readdir(CATALOG))
-    .filter((e) => e.endsWith('.imageset'))
-    .map((e) => e.replace('.imageset', ''))
-    .sort();
-  const expected = [...PRODUCTS].sort();
-  for (const extra of found.filter((f) => !expected.includes(f as never))) {
-    problems.push(`${extra}.imageset is in the catalog but not in the source art`);
-  }
+for (const [path, content] of files) {
+  const file = join(REPO, path);
+  if (!existsSync(file)) problems.push(`${path} is missing`);
+  else if ((await readFile(file, 'utf8')) !== content) problems.push(`${path} does not show the drawings in logos/app-icons`);
+}
 
-  for (const product of PRODUCTS) {
-    const dir = join(CATALOG, `${product}.imageset`);
-    if (!existsSync(dir)) {
-      problems.push(`${product}.imageset is missing from the catalog`);
-      continue;
-    }
-
-    for (const cut of [`${product}.svg`, `${product}-on-dark.svg`]) {
-      const src = join(SOURCE, cut);
-      const dst = join(dir, cut);
-      if (!existsSync(src)) {
-        problems.push(`source art ${cut} is missing`);
-        continue;
-      }
-      if (!existsSync(dst)) {
-        problems.push(`${product}.imageset is missing ${cut}`);
-        continue;
-      }
-      const [a, b] = await Promise.all([readFile(src), readFile(dst)]);
-      if (!a.equals(b)) {
-        problems.push(`${product}.imageset/${cut} differs from logos/app-icons/${cut}`);
-      }
-    }
-
-    const contentsPath = join(dir, 'Contents.json');
-    if (!existsSync(contentsPath)) {
-      problems.push(`${product}.imageset has no Contents.json`);
-      continue;
-    }
-    try {
-      const contents = JSON.parse(await readFile(contentsPath, 'utf8'));
-      const dark = (contents.images ?? []).find(
-        (i: { filename?: string }) => i.filename === `${product}-on-dark.svg`,
-      );
-      const luminosity = dark?.appearances?.some(
-        (a: { appearance?: string; value?: string }) =>
-          a.appearance === 'luminosity' && a.value === 'dark',
-      );
-      if (!luminosity) {
-        problems.push(
-          `${product}.imageset: the dark cut has no dark luminosity appearance, so it would ` +
-            'render the light art on a dark surface',
-        );
-      }
-      if (contents.properties?.['preserves-vector-representation'] !== true) {
-        problems.push(
-          `${product}.imageset: preserves-vector-representation is not set, so the mark would ` +
-            'be rasterised instead of scaling as vector',
-        );
-      }
-    } catch {
-      problems.push(`${product}.imageset: Contents.json is not valid JSON`);
-    }
+// A drawing that the scripts do not know would reach no platform.
+for (const name of await readdir(join(REPO, 'logos/app-icons'))) {
+  const product = name.replace(/(-on-dark)?\.svg$/, '');
+  if (name.endsWith('.svg') && !PRODUCTS.some((known) => known === product)) {
+    problems.push(`logos/app-icons/${name} belongs to no product: add "${product}" to PRODUCTS in scripts/marks.ts`);
   }
 }
 
-if (problems.length === 0) {
-  console.log(
-    `marks: catalog matches the source art (${PRODUCTS.length} imagesets, both cuts, byte for byte)`,
-  );
-  process.exit(0);
+// An image without a drawing would ship a logo that no longer exists.
+if (existsSync(join(REPO, CATALOG))) {
+  for (const entry of await readdir(join(REPO, CATALOG), { recursive: true, withFileTypes: true })) {
+    const path = join(entry.parentPath, entry.name).slice(REPO.length + 1);
+    if (entry.isFile() && !files.has(path)) problems.push(`${path} has no drawing in logos/app-icons`);
+  }
 }
 
-console.error(`\n✗ the product-mark catalog is stale or malformed (${problems.length} problem(s)):\n`);
-for (const p of problems) console.error(`    ${p}`);
-console.error(`
-The catalog under Sources/NockerlDesign/Resources/ is GENERATED from logos/app-icons/ by
-scripts/sync-marks.ts, which runs as part of \`bun run build\`.
+const tokens = JSON.parse(await readFile(join(REPO, 'packages/tokens/dist/tokens.json'), 'utf8')) as Record<string, { light: string; dark: string }>;
+const { logo, signs } = await readArt();
+const INKS = { 'on-light': ['logo-ink', 'logo-ink-hi', 'logo-ink-lo'], 'on-dark': ['logo-inverse', 'logo-inverse-hi', 'logo-inverse-lo'] };
+for (const cut of CUTS) {
+  const theme = cut === 'on-dark' ? 'dark' : 'light';
+  const cyan = tokens['color-accent-primary']![theme];
+  const inks = INKS[cut].map((name) => tokens[`color-core-${name}`]![theme]);
+  const compare = (file: string, what: string, drawn: string, token: string): void => {
+    if (drawn.toLowerCase() !== token.toLowerCase()) problems.push(`${file}: ${what} is ${drawn}, and the token says ${token}`);
+  };
+  compare(fileOf('nockerl', cut), 'the line', logo.cyan[cut], cyan);
+  logo.ink[cut].forEach((ink, i) => compare(fileOf('nockerl', cut), `the ${['left', 'center', 'right'][i]} peak`, ink, inks[i]!));
+  for (const sign of signs) {
+    compare(fileOf(sign.product, cut), 'the line around the sign', sign.cyan[cut], cyan);
+    compare(fileOf(sign.product, cut), 'the sign', sign.ink[cut], inks[1]!);
+  }
+}
 
-  FIX: bun run build
+if (problems.length > 0) {
+  console.error(`\n✗ ${problems.length} logo file(s) are not the official ones:\n`);
+  for (const problem of problems) console.error(`    ${problem}`);
+  console.error(`
+The logos are drawn in logos/app-icons and nowhere else. Change them there, then run
 
-Do not hand edit the catalog to make this pass. The next build would overwrite the edit and
-put the drift straight back, and the point of this check is that a stale catalog still
-compiles and still renders: it just renders the wrong art, which nothing else would notice.
+    bun run marks
+
+and commit what it writes. Never change a file that is made from them by hand.
 `);
-process.exit(1);
+  process.exit(1);
+}
+console.log(`marks: ${files.size} files show the ${PRODUCTS.length} logos in logos/app-icons, in the colors of the tokens`);

@@ -2,15 +2,17 @@
 // word), the ONE lockup for every surface (law §11). "Nockerl" runs EXTRALIGHT (thin
 // / 200) in the surface ink; the product word runs REGULAR (400) in the cyan accent;
 // both SENTENCE CASE (never uppercase), tight (-0.03em) with a tight gap; the mark is
-// slightly taller than the text. The product word is a PARAMETER, and cyan lives ONLY
-// here. Mirrors the Compose NockerlLockup.
+// slightly taller than the text. The product word is a PARAMETER, and one of our products
+// brings its own sign. Mirrors the Compose NockerlLockup.
 
 import SwiftUI
 
-/// The Nockerl brand lockup (see the file header). `NockerlLockup()` → mark +
-/// monochrome "Nockerl"; `NockerlLockup(product: "Voice")` → adds the cyan 400 word.
+/// The Nockerl brand lockup (see the file header). `NockerlLockup()` → the logo +
+/// "Nockerl"; `NockerlLockup(product: "Voice")` → the microphone of Nockerl Voice + "Nockerl" +
+/// the word in cyan.
 ///
-/// The mark is substitutable, for a product that must not show the house mark. Everything
+/// The sign comes by itself: Voice, CtxMS, Security and Design each have their own, and any
+/// other word, or none, keeps the peaks. It is substitutable for art of your own. Everything
 /// else stays ours: the two weights, the sentence case, the tracking, and both gaps, which
 /// are derived from `size` rather than passed in.
 ///
@@ -26,14 +28,14 @@ public struct NockerlLockup: View {
 
     /// Create a lockup.
     /// - Parameters:
-    ///   - product: optional product word (set in cyan 400); omit for the monochrome
-    ///     wordmark alone.
+    ///   - product: optional product word (set in cyan 400); omit for "Nockerl" alone.
     ///   - size: the MARK height (the wordmark is optically sized from it).
-    ///   - tone: force the mark's ink ladder, or `nil` (default) for theme-aware.
+    ///   - tone: the kind of surface, for one that does not follow the theme. It sets the ink
+    ///     of the words and the cyan. A supplied mark owns its own colors.
     ///   - stacked: stack the wordmark beneath the mark instead of inline.
-    ///   - mark: the leading mark, defaulting to the house `NockerlLogo` at `size`. Supply
-    ///     one to lead with a product's own art while keeping the lockup's typography and
-    ///     spacing. A supplied mark owns its own sizing, since `size` also drives the
+    ///   - mark: the leading mark. Without one, the lockup shows the sign of the product, or
+    ///     the logo of Nockerl. Supply one to lead with art of your own while keeping the
+    ///     lockup's typography and spacing. A supplied mark owns its own sizing, since `size` also drives the
     ///     wordmark and both gaps: pass art already sized to `size` to sit where the house
     ///     mark sits.
     public init<Mark: View>(
@@ -53,14 +55,21 @@ public struct NockerlLockup: View {
         self.mark = AnyView(mark)
     }
 
-    /// The lockup with the house mark, the existing signature unchanged.
+    /// The lockup with our own sign: the one of the product, or the logo of Nockerl.
     ///
     /// This is a second initialiser rather than a default argument on the one above, which is
     /// where this differs from `NockerlRecordingHUD`. The HUD's default mark is a constant
-    /// size, so a default expression can build it. The house mark here has to inherit `size`
-    /// and `tone` from sibling parameters, and a Swift default argument cannot refer to other
-    /// parameters. So the mark stays optional and the house mark is resolved at render time,
+    /// size, so a default expression can build it. The sign here has to inherit `product`,
+    /// `size` and `tone` from sibling parameters, and a Swift default argument cannot refer to
+    /// other parameters. So the mark stays optional and the sign is resolved at render time,
     /// where those values are in scope.
+    /// - Parameters:
+    ///   - product: optional product word (set in cyan 400). "Voice", "CtxMS", "Security" and
+    ///     "Design" bring their own sign.
+    ///   - size: the height of the sign (the wordmark is optically sized from it).
+    ///   - tone: the kind of surface, for one that does not follow the theme. It sets the ink
+    ///     of the sign and of the words, and the cyan of both.
+    ///   - stacked: stack the wordmark beneath the sign instead of inline.
     public init(
         product: String? = nil,
         size: CGFloat = 28,
@@ -87,8 +96,23 @@ public struct NockerlLockup: View {
 
         @Environment(\.colorScheme) private var colorScheme
 
+        /// The theme whose colors fit the surface.
+        private var scheme: ColorScheme { tone?.colorScheme ?? colorScheme }
+
+        /// The sign of the product when the word is one of ours, else the logo of Nockerl.
+        /// The words beside it say the name, so both are decoration here.
+        @ViewBuilder
+        private var sign: some View {
+            if let ours = NockerlProduct(word: product) {
+                // The catalog picks the coloring by the theme around the image.
+                NockerlProductMark(ours, size: size).environment(\.colorScheme, scheme)
+            } else {
+                NockerlLogo(size: size, tone: tone, accessibilityLabel: nil)
+            }
+        }
+
         var body: some View {
-            let palette = NockerlPalette.resolve(colorScheme)
+            let palette = NockerlPalette.resolve(scheme)
             let wordmarkSize = size * 0.9 // law §11: wordmark is 0.9× the mark
             let wordGap = wordmarkSize * 0.14 // inter-word gap 0.14em
             let markGap = size * 0.34 // mark→wordmark gap 0.34×
@@ -106,10 +130,7 @@ public struct NockerlLockup: View {
                 }
             }
 
-            // The supplied mark, or the house mark at the lockup's size when none was given.
-            let leadingMark = mark ?? AnyView(
-                NockerlLogo(size: size, tone: tone, accessibilityLabel: nil)
-            )
+            let leadingMark = mark ?? AnyView(sign)
 
             if stacked {
                 VStack(spacing: size * 0.2) {

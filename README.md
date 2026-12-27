@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="logos/nockerl-mark-on-dark.svg">
-  <img alt="Nockerl" src="logos/nockerl-mark.svg" width="88">
+  <img alt="Nockerl" src="logos/nockerl-mark.svg" width="99">
 </picture>
 
 # Nockerl Design

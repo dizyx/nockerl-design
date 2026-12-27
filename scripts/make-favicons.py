@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Build the docs site's favicon set from the Nockerl Design product icon.
+Build the favicons of every product, and the docs site's own from the Nockerl Design icon.
 
 The site is the documentation for one product, so it leads with that product's icon
 rather than the parent mark. A favicon has to be a standalone file at a fixed URL, so it
 cannot import the source the way a component does. Generating it here instead of copying
 it by hand keeps the provenance explicit and makes a refresh one command.
 
-    python3 scripts/make-favicons.py
+    bun run marks        (this script, and everything else that is made from the logos)
 
 Outputs, and why each is what it is:
 
@@ -38,14 +38,15 @@ ART_IN_PLATE = 1 - 2 * RADIUS_RATIO * (1 - 2 ** -0.5)
 
 
 def read(product, variant):
+    """The box of a drawing, what is in it, and the name of its product."""
     path = os.path.join(ICONS, f'{product}-{variant}.svg' if variant else f'{product}.svg')
     if not os.path.exists(path):
         sys.exit(f'missing {path}')
     text = open(path).read()
-    vb = re.search(r'viewBox="([^"]+)"', text)
-    if not vb:
-        sys.exit(f'{path}: no viewBox')
-    return vb.group(1), text.split('>', 1)[1].rsplit('</svg>', 1)[0]
+    vb, name = re.search(r'viewBox="([^"]+)"', text), re.search(r'aria-label="([^"]+)"', text)
+    if not vb or not name:
+        sys.exit(f'{path}: no viewBox or no name')
+    return vb.group(1), text.split('>', 1)[1].rsplit('</svg>', 1)[0], name.group(1)
 
 
 def render(svg, px, name, out_dir):
@@ -59,9 +60,7 @@ def render(svg, px, name, out_dir):
     os.unlink(tmp)
 
 
-PRODUCTS = ['design', 'ctxms', 'nockerl', 'security', 'voice']
-LABEL = {'design': 'Design', 'ctxms': 'CtxMS', 'nockerl': 'Nockerl',
-         'security': 'Security', 'voice': 'Voice'}
+PRODUCTS = sorted(f[:-len('-on-dark.svg')] for f in os.listdir(ICONS) if f.endswith('-on-dark.svg'))
 FAV = os.path.join(REPO, 'logos', 'favicons')
 # The sizes the existing set already used. Bare art, no plate, both colour cuts.
 RASTER_SIZES = (16, 32, 48, 180)
@@ -106,32 +105,32 @@ def tile(view_box, dark, px=180):
     )
 
 
-def main(_=None):
+def main(quiet=False):
     # Every product gets a set, in the flat naming the directory already used, so nothing
     # has to learn a second layout. The adaptive SVG per product is new.
     for product in PRODUCTS:
-        view_box, light = read(product, None)
-        _, dark = read(product, 'on-dark')
-        name = LABEL[product] if product == 'nockerl' else f'Nockerl {LABEL[product]}'
+        view_box, light, name = read(product, None)
+        _, dark, _ = read(product, 'on-dark')
 
         open(os.path.join(FAV, f'{product}.svg'), 'w').write(adaptive_svg(view_box, light, dark, name))
         for cut, inner in (('light', light), ('dark', dark)):
             for px in RASTER_SIZES:
                 render(bare(view_box, inner, name), px, f'{product}-{cut}-{px}.png', FAV)
-        print(f'  {product}')
+        if not quiet:
+            print(f'  favicons/{product}')
 
     # The docs site documents ONE product, so it serves that product's set. The raster
     # fallbacks take the light cut: a raster cannot adapt, and the surfaces that still show
     # one (bookmark lists, history, older browsers) are predominantly light.
-    view_box, light = read('design', None)
-    _, dark = read('design', 'on-dark')
-    open(os.path.join(OUT, 'favicon.svg'), 'w').write(
-        adaptive_svg(view_box, light, dark, 'Nockerl Design'))
+    view_box, light, name = read('design', None)
+    _, dark, _ = read('design', 'on-dark')
+    open(os.path.join(OUT, 'favicon.svg'), 'w').write(adaptive_svg(view_box, light, dark, name))
     for px in (16, 32):
-        render(bare(view_box, light, 'Nockerl Design'), px, f'favicon-{px}.png', OUT)
+        render(bare(view_box, light, name), px, f'favicon-{px}.png', OUT)
     render(tile(view_box, dark), 180, 'apple-touch-icon.png', OUT)
-    print(f'design wired into {os.path.relpath(OUT, REPO)}')
+    if not quiet:
+        print(f'  design wired into {os.path.relpath(OUT, REPO)}')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'design')
+    main()
