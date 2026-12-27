@@ -26,7 +26,7 @@
  *     centered on the text via an em-sized currentColor glyph.
  */
 import { forwardRef } from 'react';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -37,7 +37,7 @@ export interface NockerlLinkProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'onClick'> {
   /** Visible link text. */
   children: React.ReactNode;
-  /** Destination. Demo uses "#"; real links pass a URL. */
+  /** Destination. The default `#` is a placeholder: a click on it does nothing. */
   href?: string;
   /** Emphasis: cyan accent (default) or subtle/inherit-color (muted). */
   variant?: NockerlLinkVariant;
@@ -52,8 +52,11 @@ export interface NockerlLinkProps
   disabled?: boolean;
   /** Optional leading glyph (e.g. a download icon), baseline-aligned. */
   leadingIcon?: React.ReactNode;
-  /** Click handler (the demo blocks navigation so "#" doesn't jump). */
-  onClick?: () => void;
+  /**
+   * Runs before the browser goes to `href`. To go there with your own router, call
+   * `event.preventDefault()` in it.
+   */
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 // Links carry emphasis through TEXT, never a fill. Feedback animates the color's
@@ -181,8 +184,9 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
       tabIndex={disabled ? -1 : rest.tabIndex}
       {...externalAttrs}
       onClick={(e) => {
-        e.preventDefault(); // demo: don't jump to "#"
-        if (!disabled) onClick?.();
+        // The placeholder would jump to the top of the page.
+        if (disabled || href === '#') e.preventDefault();
+        if (!disabled) onClick?.(e);
       }}
     >
       {leadingIcon && (
