@@ -16,6 +16,9 @@ import tempfile
 
 from PIL import Image, ImageChops, ImageStat
 
+# The two scripts it loads are no packages, so nothing of them is kept.
+sys.dont_write_bytecode = True
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 # How far the pixels may be apart on average, out of 255. A wrong cyan in one thin line is above 1.

@@ -13,6 +13,9 @@ enum NockerlLogoDrawing {
         [CGPoint(x: 44, y: 72), CGPoint(x: 60, y: 32), CGPoint(x: 76, y: 72)],
     ]
 
+    /// How strong each peak is where there is only one ink, as in a menu bar.
+    static let strengths: [CGFloat] = [0.898, 1, 0.8]
+
     /// The line the peaks stand on. Its ends are round.
     static let line = (from: CGPoint(x: 14.667, y: 73.154), to: CGPoint(x: 81.333, y: 73.154))
     static let lineWidth: CGFloat = 4.103

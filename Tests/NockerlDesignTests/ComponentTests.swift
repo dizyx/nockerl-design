@@ -561,18 +561,31 @@ final class ComponentTests: XCTestCase {
         _ = NockerlLogo()
         _ = NockerlLogo(size: 40, tone: .onDark)
         _ = NockerlLogo(size: 18, tone: .onLight, accessibilityLabel: nil)
-        // The ink ladders are the ratified brand shades (peaks left/center/right).
-        let dark = NockerlLogoTone.onDark.ink
-        let light = NockerlLogoTone.onLight.ink
-        XCTAssertEqual(dark.1, Color(white: 1.0))   // center peak = white on dark
-        XCTAssertEqual(light.1, Color(white: 0.133)) // center peak = #222 on light
+        // The center peak is the strongest: white on dark, #222 on light.
+        XCTAssertEqual(NockerlLogoTone.onDark.ink.1, NockerlDarkColors.coreLogoInverseHi)
+        XCTAssertEqual(NockerlLogoTone.onLight.ink.1, NockerlLightColors.coreLogoInkHi)
+        // The line has the cyan of the theme that belongs to the surface.
+        XCTAssertEqual(NockerlLogoTone.onDark.cyan, NockerlDarkColors.accentPrimary)
+        XCTAssertEqual(NockerlLogoTone.onLight.cyan, NockerlLightColors.accentPrimary)
     }
 
     func testLockupInstantiatesEveryForm() {
-        _ = NockerlLockup()                                  // wordmark only
-        _ = NockerlLockup(product: "Voice")                  // product lockup
-        _ = NockerlLockup(product: "Console", size: 40, stacked: true)
-        _ = NockerlLockup(product: "Dashboard", size: 28, tone: .onDark)
+        _ = NockerlLockup()                                  // the logo and "Nockerl"
+        _ = NockerlLockup(product: "Voice")                  // with the sign of Voice
+        _ = NockerlLockup(product: "Security", size: 40, stacked: true)
+        _ = NockerlLockup(product: "Design", size: 28, tone: .onDark)
+        _ = NockerlLockup(product: "Voice", mark: Image(systemName: "mic"))
+    }
+
+    func testALockupFindsTheSignOfOurProducts() {
+        XCTAssertEqual(NockerlProduct(word: "Voice"), .voice)
+        XCTAssertEqual(NockerlProduct(word: "CtxMS"), .ctxms)
+        XCTAssertEqual(NockerlProduct(word: "Security"), .security)
+        XCTAssertEqual(NockerlProduct(word: "Design"), .design)
+        // Any other word keeps the peaks, and so does none.
+        for word in ["Nockerl", "Console", "Voice Memos", "", nil] {
+            XCTAssertNil(NockerlProduct(word: word), "\(word ?? "no word") is none of our products")
+        }
     }
 
     // MARK: InsetIcon / EmptyState: the informational treatment.

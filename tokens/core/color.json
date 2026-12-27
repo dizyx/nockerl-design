@@ -161,36 +161,36 @@
         }
       },
       "logo": {
-        "$description": "The BRAND MARK's monochrome ink system (law §11 CANON: the mark is MONOCHROME on every surface, and cyan lives ONLY in the lockup's product word). SURFACE-driven, not theme-driven: a host picks the ink set for the surface it sits on (ink = dark ink for light surfaces; inverse = light ink for dark surfaces). Three shades per set = the mark's layered facet ladder [base=left facet, hi=center strongest, lo=right softest]; a single flat fill is WRONG. Core layer: one identity, no new hues.",
+        "$description": "The three grays of the logo's peaks. One set for each kind of SURFACE, not for each theme: ink = dark ink for light surfaces, inverse = light ink for dark ones. The base is the left peak, hi the center one and the strongest, lo the right one and the softest. A single flat color is wrong. The signs of the products are drawn in hi. The cyan line of the logo and around the signs is color.accent.primary.",
         "ink": {
           "$type": "color",
           "$value": "#555555",
-          "$description": "Dark ink, left facet (on LIGHT surfaces)."
+          "$description": "Dark ink, left peak (on LIGHT surfaces)."
         },
         "inkHi": {
           "$type": "color",
           "$value": "#222222",
-          "$description": "Dark ink, center facet (strongest)."
+          "$description": "Dark ink, center peak and signs (strongest)."
         },
         "inkLo": {
           "$type": "color",
           "$value": "#777777",
-          "$description": "Dark ink, right facet (softest)."
+          "$description": "Dark ink, right peak (softest)."
         },
         "inverse": {
           "$type": "color",
           "$value": "#e5e5e5",
-          "$description": "Light ink, left facet (on DARK surfaces)."
+          "$description": "Light ink, left peak (on DARK surfaces)."
         },
         "inverseHi": {
           "$type": "color",
           "$value": "#ffffff",
-          "$description": "Light ink, center facet (strongest)."
+          "$description": "Light ink, center peak and signs (strongest)."
         },
         "inverseLo": {
           "$type": "color",
           "$value": "#cccccc",
-          "$description": "Light ink, right facet (softest)."
+          "$description": "Light ink, right peak (softest)."
         }
       }
     }

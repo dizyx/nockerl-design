@@ -15,14 +15,41 @@ final class AdoptionRound1Tests: XCTestCase {
         let image = NockerlLogo.statusItemImage()
         // Template mode is the whole point: the system tints it (HIG).
         XCTAssertTrue(image.isTemplate)
-        // size = mark HEIGHT; width keeps the native 8:7 (64x56) ratio.
+        // size = the HEIGHT; the logo is 72 wide and 56 high.
         XCTAssertEqual(image.size.height, 16)
-        XCTAssertEqual(image.size.width, 16 * (64.0 / 56.0), accuracy: 0.001)
+        XCTAssertEqual(image.size.width, 16 * (72.0 / 56.0), accuracy: 0.001)
         XCTAssertEqual(image.accessibilityDescription, "Nockerl")
 
         let sized = NockerlLogo.statusItemImage(size: 22)
         XCTAssertEqual(sized.size.height, 22)
-        XCTAssertEqual(sized.size.width, 22 * (64.0 / 56.0), accuracy: 0.001)
+        XCTAssertEqual(sized.size.width, 22 * (72.0 / 56.0), accuracy: 0.001)
+    }
+
+    /// The peaks and the line are both in the image. Looks at the pixels, because a shape that
+    /// is missing would leave the size and the template flag as they are.
+    func testStatusItemImageShowsThePeaksAndTheLine() throws {
+        let image = NockerlLogo.statusItemImage(size: 56)
+        let rep = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: 72, pixelsHigh: 56,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            )
+        )
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        image.draw(in: NSRect(x: 0, y: 0, width: 72, height: 56))
+        NSGraphicsContext.restoreGraphicsState()
+        // One pixel for each unit of the drawing, whose box starts at 12, 20.
+        func alpha(_ x: Int, _ y: Int) -> CGFloat {
+            rep.colorAt(x: x - 12, y: y - 20)?.alphaComponent ?? 0
+        }
+        XCTAssertEqual(alpha(28, 66), 0.898, accuracy: 0.02, "the left peak")
+        XCTAssertEqual(alpha(48, 40), 1, accuracy: 0.02, "the center peak")
+        XCTAssertEqual(alpha(66, 62), 0.8, accuracy: 0.02, "the right peak")
+        XCTAssertEqual(alpha(16, 73), 1, accuracy: 0.02, "the line, left of the peaks")
+        XCTAssertEqual(alpha(80, 73), 1, accuracy: 0.02, "the line, right of the peaks")
+        XCTAssertEqual(alpha(16, 60), 0, accuracy: 0.02, "beside the peaks")
     }
     #endif
 }

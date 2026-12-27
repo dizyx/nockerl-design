@@ -41,8 +41,7 @@
  * meter bar SVG geometry + the synthetic-waveform math + transition curves.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import NockerlLogo from '../NockerlLogo';
-import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlSegmentedControl, NockerlSpinner, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlLogo, NockerlSegmentedControl, NockerlSpinner, type ComposeContract } from '@dizyx/nockerl-react';
 
 // ─── REAL meter geometry + math (RecordingHUD.swift / VoiceRecordingUI.kt) ─────
 // Bar GEOMETRY constants, not design tokens. Identical across both shipped apps.
@@ -276,7 +275,7 @@ export function RecordingHud({ phase, levels, elapsed, error, pasted, dismissing
       {showBrand && (
         <>
           <span className="nk-hud__brand">
-            <NockerlLogo size={16} decorative />
+            <NockerlLogo size={16} ariaLabel={null} />
           </span>
           <span className="nk-hud__rule" aria-hidden="true" />
         </>

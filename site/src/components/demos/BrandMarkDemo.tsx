@@ -25,9 +25,7 @@
  */
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
-import NockerlLogo from '../NockerlLogo';
-import NockerlLockup from '../NockerlLockup';
-import { type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlLockup, NockerlLogo, type ComposeContract } from '@dizyx/nockerl-react';
 
 // The wordmark lockup is the shared <NockerlLockup>: "Nockerl" set in the sans
 // token at EXTRALIGHT (200), with an optional product word at 400 in cyan. The one
@@ -115,7 +113,7 @@ export default function BrandMarkDemo() {
         <p className="nk-bm__lbl">The mark: favicon (16) · chip (20) · top bar (28) · card (40) · hero (88)</p>
         <div className="nk-bm__row" style={{ gap: 'var(--space-6)' }}>
           {[16, 20, 28, 40, 88].map((s) => (
-            <NockerlLogo key={s} size={s} title="Nockerl" />
+            <NockerlLogo key={s} size={s} />
           ))}
         </div>
       </section>
@@ -125,11 +123,11 @@ export default function BrandMarkDemo() {
         <p className="nk-bm__lbl">Monochrome: one mark, light ink on dark · dark ink on light</p>
         <div className="nk-bm__row" style={{ gap: 'var(--space-4)' }}>
           <div className="nk-bm__tile nk-bm__tile--dark">
-            <NockerlLogo size={56} title="Nockerl on a dark surface" />
+            <NockerlLogo size={56} ariaLabel="Nockerl on a dark surface" />
             <span className="nk-bm__cap">On dark, light ink</span>
           </div>
           <div className="nk-bm__tile nk-bm__tile--light">
-            <NockerlLogo size={56} title="Nockerl on a light surface" />
+            <NockerlLogo size={56} ariaLabel="Nockerl on a light surface" />
             <span className="nk-bm__cap">On light, dark ink</span>
           </div>
         </div>
@@ -159,21 +157,21 @@ export default function BrandMarkDemo() {
         <p className="nk-bm__lbl">Clearspace: keep a margin of half the mark height clear on every side</p>
         <div className="nk-bm__row" style={{ gap: 'var(--space-8)', alignItems: 'flex-start' }}>
           <div className="nk-bm__clear" style={{ ['--bm-clear']: 'calc(64px * 0.5)' } as CSSProperties}>
-            <NockerlLogo size={64} title="Nockerl with clearspace" />
+            <NockerlLogo size={64} ariaLabel="Nockerl with clearspace" />
           </div>
           <div>
             <p className="nk-bm__lbl">Minimum size: never render the mark below 16px tall</p>
             <div className="nk-bm__minrow">
               <div className="nk-bm__min nk-bm__min--floor">
-                <NockerlLogo size={16} title="Nockerl at minimum size" />
+                <NockerlLogo size={16} ariaLabel="Nockerl at minimum size" />
                 <span className="nk-bm__min__cap">16px</span>
               </div>
               <div className="nk-bm__min">
-                <NockerlLogo size={24} decorative />
+                <NockerlLogo size={24} ariaLabel={null} />
                 <span className="nk-bm__min__cap">24px</span>
               </div>
               <div className="nk-bm__min">
-                <NockerlLogo size={32} decorative />
+                <NockerlLogo size={32} ariaLabel={null} />
                 <span className="nk-bm__min__cap">32px</span>
               </div>
             </div>

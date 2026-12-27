@@ -10,7 +10,7 @@
  * The only non-tokenized property is per-role letter-spacing (tracking), applied
  * inline because tracking is not yet a token (tracked follow-up).
  */
-import NockerlLockup from './NockerlLockup';
+import { NockerlLockup } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-ts { font-family: var(--font-family-sans); color: var(--color-on-card);

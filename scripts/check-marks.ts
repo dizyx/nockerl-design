@@ -24,6 +24,14 @@ for (const [path, content] of files) {
   else if ((await readFile(file, 'utf8')) !== content) problems.push(`${path} does not show the drawings in logos/app-icons`);
 }
 
+// A drawing that the scripts do not know would reach no platform.
+for (const name of await readdir(join(REPO, 'logos/app-icons'))) {
+  const product = name.replace(/(-on-dark)?\.svg$/, '');
+  if (name.endsWith('.svg') && !PRODUCTS.some((known) => known === product)) {
+    problems.push(`logos/app-icons/${name} belongs to no product: add "${product}" to PRODUCTS in scripts/marks.ts`);
+  }
+}
+
 // An image without a drawing would ship a logo that no longer exists.
 if (existsSync(join(REPO, CATALOG))) {
   for (const entry of await readdir(join(REPO, CATALOG), { recursive: true, withFileTypes: true })) {

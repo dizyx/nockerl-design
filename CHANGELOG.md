@@ -7,6 +7,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### React
 
 - **HTML in the text of `NockerlBanner`, `NockerlToast` and `NockerlCallout` is no longer run.** A string is shown exactly as it is, letter by letter. Before, a script in a text from elsewhere ran in your page. If you used HTML for a bold word or a link, pass JSX: `message={<>Deploy finished. <b>api-server</b> is live.</>}`.
+- **New: `NockerlLogo`, `NockerlProductMark` and `NockerlLockup`.** The logo, the sign of a product, and the name beside its sign. `<NockerlLockup product="Voice" />` finds the microphone of Nockerl Voice by itself. "CtxMS", "Security" and "Design" find theirs, and any other word keeps the peaks. All three come from the official drawings, so your app needs no copy of a logo. Favicons are in [`logos/favicons`](https://github.com/dizyx/nockerl-design/tree/main/logos/favicons).
 - `NockerlLink` goes to its `href`. Before, a click did nothing at all, and Ctrl+click opened no new tab. If you go to the page yourself in `onClick`, call `event.preventDefault()` there now. The handler gets the event for that. A disabled link is read out as a disabled link.
 - The style sheet of a component is in the page once, however many of these components there are. Before, each one brought a copy of its own, and that made long pages slow. On a page with 200 cards, one more card took 169 ms and now takes 7. With 500 cards it took 1,076 ms and now takes 19.
 - The sheets no longer stand inside the components. In the browser, React puts them at the start of the `<head>`, in front of your own CSS, so a rule of yours that has the same weight as ours wins now. Where a server renders only a part of the page, like an island in Astro, the sheet stands in front of the component, and there ours still wins. To be sure that yours wins, name both classes, for example `.my-card.nk-surface`.
@@ -22,6 +23,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Swift
 
+- **The logo has its cyan line now.** `NockerlLogo` shows the three peaks on the line that belongs to them. Its image for the menu bar has the line as well, in the color of the menu bar. The logo is a little wider at the same height, 72 to 56 instead of 64 to 56.
+- **A lockup with one of our product names shows the sign of that product.** `NockerlLockup(product: "Voice")` finds the microphone of Nockerl Voice by itself. "CtxMS", "Security" and "Design" find theirs, and any other word keeps the peaks. Your own `mark` still wins.
+- The `tone` of a `NockerlLockup` sets the colors of the words, too. Before, it only changed the logo, and the words kept the color of the theme.
+- In the light theme, the line around the signs in `NockerlProductMark` is the darker cyan of that theme. It was a lighter one.
 - **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it.
 - Text and icons on solid cyan are dark in the dark theme, like on the web and on Android. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on the selected `NockerlChip`, on a solid cyan `NockerlBadge`, and on the button in `NockerlAgentTranscriptPanel` that jumps to the latest entry.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. The count on the active tab in `NockerlTabs` follows.

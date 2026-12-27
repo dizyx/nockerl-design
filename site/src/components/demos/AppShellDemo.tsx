@@ -36,8 +36,7 @@
  */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import NockerlLockup from '../NockerlLockup';
-import { NockerlAvatar, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlAvatar, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlLockup, NockerlNavItem, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
 // The shell has TWO nav layouts only: expanded sidebar or icon rail. There is no compact,
 // bottom-navigation mode.
@@ -132,7 +131,7 @@ const STYLES = `
 .nk-as__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; color: var(--color-on-chrome); }
 .nk-as__brand--nav { padding: var(--space-1) var(--space-2) var(--space-2); }
 .nk-as--rail .nk-as__brand--nav { justify-content: center; padding-inline: 0; }
-.nk-as--rail .nk-as__brand--nav .nk-lock__wm { display: none; }   /* rail → mark-only () */
+.nk-as--rail .nk-as__brand--nav .nk-lock__words { display: none; }   /* rail → mark-only () */
 .nk-as--notopbar .nk-as__grid { grid-template-rows: 1fr; }        /* Voice: no top bar row */
 .nk-as__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-as__spacer { flex: 1 1 auto; min-width: var(--space-2); }

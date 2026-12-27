@@ -219,8 +219,8 @@ public struct NockerlRecordingHUD: View {
 
         HStack(spacing: NockerlSpace.space3) {
             if showBrand {
-                // The mark LEADS, on theme-adaptive ink, never cyan. It defaults to the house
-                // mark and is replaceable; the divider and every gap around it are not.
+                // The mark LEADS. It defaults to the logo of Nockerl and is replaceable; the
+                // divider and every gap around it are not.
                 // Bounded to the content-band height so a supplied mark can never make the
                 // pill taller than it already is. The default is 16 against a 24 bound, so
                 // this does not move it.

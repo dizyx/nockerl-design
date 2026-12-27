@@ -15,7 +15,8 @@ import json, os, re, subprocess, sys
 # icons of the checkout it is run from. A fixed path silently regenerated from a different
 # working copy, which is the worst kind of wrong: it succeeds and produces stale art.
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PRODUCTS = ['nockerl', 'voice', 'security', 'ctxms', 'design']
+ICONS = os.path.join(REPO, 'logos', 'app-icons')
+PRODUCTS = sorted(f[:-len('-on-dark.svg')] for f in os.listdir(ICONS) if f.endswith('-on-dark.svg'))
 PLATE_DARK = '#15171a'
 
 # Plate corner radius as a fraction of the plate edge, matching Apple's macOS plate.
@@ -29,8 +30,7 @@ ART_IN_PLATE = 1 - 2 * RADIUS_RATIO * (1 - 2 ** -0.5)
 SIZES = [(16,1),(16,2),(32,1),(32,2),(128,1),(128,2),(256,1),(256,2),(512,1),(512,2)]
 
 def build(product, out_dir, plate=PLATE_DARK, variant='on-dark'):
-    src = os.path.join(REPO, 'logos', 'app-icons',
-                       f'{product}-{variant}.svg' if variant else f'{product}.svg')
+    src = os.path.join(ICONS, f'{product}-{variant}.svg' if variant else f'{product}.svg')
     if not os.path.exists(src):
         sys.exit(f'missing {src}')
     art = open(src).read()
@@ -88,7 +88,7 @@ if __name__ == '__main__':
     if len(sys.argv) == 3:
         jobs = [(sys.argv[1], sys.argv[2])]
     elif len(sys.argv) == 1:
-        jobs = [(p, os.path.join(REPO, 'logos', 'app-icons', f'{p}.appiconset')) for p in PRODUCTS]
+        jobs = [(p, os.path.join(ICONS, f'{p}.appiconset')) for p in PRODUCTS]
     else:
         sys.exit(__doc__)
     for product, out in jobs:

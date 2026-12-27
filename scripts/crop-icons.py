@@ -46,7 +46,7 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parent.parent
 ICONS = REPO / 'logos' / 'app-icons'
-PRODUCTS = ['design', 'ctxms', 'nockerl', 'security', 'voice']
+PRODUCTS = sorted(p.name[:-len('-on-dark.svg')] for p in ICONS.glob('*-on-dark.svg'))
 RENDER = 2400
 
 # Kept in step with the same constant in measure-icon-geometry.py, which allows for it.

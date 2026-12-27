@@ -52,16 +52,14 @@ export const NOCKERL_LOGO_STYLES = `
 `;
 
 /** The shapes of the logo, for the two components that show it. */
-export function LogoShapes() {
-  return (
-    <>
-      <polygon className="nk-mark__left" points={LOGO.peaks[0]} />
-      <polygon className="nk-mark__center" points={LOGO.peaks[1]} />
-      <polygon className="nk-mark__right" points={LOGO.peaks[2]} />
-      <path className="nk-mark__line" d={LOGO.line.path} strokeWidth={LOGO.line.width} />
-    </>
-  );
-}
+export const logoShapes = (
+  <>
+    <polygon className="nk-mark__left" points={LOGO.peaks[0]} />
+    <polygon className="nk-mark__center" points={LOGO.peaks[1]} />
+    <polygon className="nk-mark__right" points={LOGO.peaks[2]} />
+    <path className="nk-mark__line" d={LOGO.line.path} strokeWidth={LOGO.line.width} />
+  </>
+);
 
 /** What makes a drawing decoration, or gives it a name. */
 export const markA11y = (name: string | null) => (name === null ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name });
@@ -86,7 +84,7 @@ export const NockerlLogo = forwardRef<SVGSVGElement, NockerlLogoProps>(function 
   return (
     <>
       <svg {...rest} ref={ref} className={cls} viewBox={LOGO.viewBox} width={(size * LOGO.width) / LOGO.height} height={size} {...markA11y(ariaLabel)}>
-        <LogoShapes />
+        {logoShapes}
       </svg>
       <ComponentStyles name="logo" css={NOCKERL_LOGO_STYLES} />
     </>

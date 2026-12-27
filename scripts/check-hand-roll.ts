@@ -34,7 +34,7 @@ interface MarkerEntry {
   canonical: string;
   /** repo-relative path of the ONE canonical implementation (the only allowed home for the markers). */
   file: string;
-  /** distinctive implementation tokens (internal fn / const names) that must appear ONLY in `file`. */
+  /** distinctive implementation tokens (internal fn / const names, coordinates) that must appear ONLY in `file`. */
   markers: string[];
 }
 
@@ -46,6 +46,12 @@ const MARKERS: MarkerEntry[] = [
     file: 'packages/react/src/primitives/FacetedBackground.tsx',
     // the facet-mesh triangulation builder + its deterministic hash (the signature field's guts).
     markers: ['buildFacetField', 'jitter01'],
+  },
+  {
+    canonical: 'NockerlLogo',
+    file: 'packages/react/src/marks.ts',
+    // the first peak of the logo. A copy of it stays behind when the drawing changes.
+    markers: ['20,72 36,36'],
   },
 ];
 
@@ -92,7 +98,7 @@ for (const entry of MARKERS) {
       if (new RegExp(`\\b${m}\\b`).test(src)) {
         violations.push(
           `${relative(ROOT, f)} contains "${m}", a re-implementation of ${entry.canonical}. ` +
-          `Compose ${entry.canonical} (its mesh lives ONLY in ${entry.file}); do not hand-roll a copy.`,
+          `Compose ${entry.canonical} (it lives ONLY in ${entry.file}); do not hand-roll a copy.`,
         );
       }
     }
@@ -124,7 +130,7 @@ console.log(`hand-roll · scanned ${files.length} source files · ${MARKERS.leng
 if (violations.length) {
   console.error(`\n✗ ${violations.length} hand-roll / divergence violation(s):`);
   for (const v of violations) console.error(`  - ${v}`);
-  console.error(`\nFIX: delete the copy and COMPOSE the real component: one implementation, everywhere ().`);
+  console.error(`\nFIX: delete the copy and COMPOSE the real component: one implementation, everywhere.`);
   process.exit(1);
 }
 console.log('✓ hand-roll passed: no packaged component is re-implemented outside its canonical file.');

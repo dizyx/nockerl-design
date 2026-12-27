@@ -1,80 +1,77 @@
-# Brand marks and app icons
+# Logos
 
-SVG is the canonical source for everything here. Raster exports are generated at build
-time, never hand-kept.
+Every logo is drawn in `app-icons/`, and nowhere else. Everything in this repository that shows one is
+made from these files: the components, the favicons, the icon sets, and the images for a README or a
+slide. So a change to a drawing reaches all of them at once.
 
-## The parent mark
+## The drawings
 
-| File | Use on |
-|------|--------|
-| `nockerl-mark.svg` | light surfaces |
-| `nockerl-mark-on-dark.svg` | dark surfaces |
+| Product | Its sign | On a light surface | On a dark surface |
+|---------|----------|--------------------|-------------------|
+| Nockerl | three peaks on a line | `app-icons/nockerl.svg` | `app-icons/nockerl-on-dark.svg` |
+| Nockerl Voice | a microphone | `app-icons/voice.svg` | `app-icons/voice-on-dark.svg` |
+| Nockerl CtxMS | a document | `app-icons/ctxms.svg` | `app-icons/ctxms-on-dark.svg` |
+| Nockerl Security | a padlock | `app-icons/security.svg` | `app-icons/security-on-dark.svg` |
+| Nockerl Design | a palette | `app-icons/design.svg` | `app-icons/design-on-dark.svg` |
 
-The mark is three overlapping peaks painted in three distinct grayscale shades. That shade
-difference is what gives it its layered read, so a single flat fill is incorrect. The mark
-is never tinted with the brand accent: cyan belongs to the wordmark, not to the peaks.
+- **The logo of Nockerl** is three gray peaks on a cyan line. The three grays give it its depth, so it
+  is never one flat color, and the line is part of it.
+- **Every product has a sign of its own:** a drawing in one color, with one cyan line around it. It
+  stands in front of the name of the product, where the peaks stand in front of "Nockerl".
 
-Pick the file that matches the surface underneath rather than recolouring either one. Keep
-clear space of at least half the mark's height on every side, and avoid rendering below
-16px, where the three shades stop resolving.
+The colors are the ones of our tokens:
 
-## App icons
+| Part | Token on a light surface | Token on a dark surface |
+|------|--------------------------|-------------------------|
+| left peak | `color.core.logo.ink` | `color.core.logo.inverse` |
+| center peak, and the drawing of every sign | `color.core.logo.inkHi` | `color.core.logo.inverseHi` |
+| right peak | `color.core.logo.inkLo` | `color.core.logo.inverseLo` |
+| every line | `color.accent.primary` in the light theme | `color.accent.primary` in the dark theme |
 
-Each product has an icon in `app-icons/`, in a light and a dark variant.
+## Using one
 
-| Product | Light | Dark |
-|---------|-------|------|
-| Nockerl (parent) | `app-icons/nockerl.svg` | `app-icons/nockerl-on-dark.svg` |
-| Voice | `app-icons/voice.svg` | `app-icons/voice-on-dark.svg` |
-| Design | `app-icons/design.svg` | `app-icons/design-on-dark.svg` |
-| CtxMS | `app-icons/ctxms.svg` | `app-icons/ctxms-on-dark.svg` |
-| Security | `app-icons/security.svg` | `app-icons/security-on-dark.svg` |
+In an app, take the components. They follow the theme, and a lockup finds the sign of a product by
+itself: `NockerlLogo`, `NockerlProductMark` and `NockerlLockup`.
 
-### How the system works
+Everywhere else, take a file from here. `nockerl-mark.svg` and `nockerl-mark-on-dark.svg` are the logo
+as it stands beside text, 72 wide and 56 high. Pick the file by the surface below it, and don't change
+its colors. Leave half its height free on every side, and don't go below 16 pixels, because the three
+grays can't be told apart there.
 
-Every app icon is one object drawn in the centre, then wrapped by two borders that trace
-the whole assembled shape as continuous lines. The borders are true geometric offsets
-computed from a distance field, not scaled copies, so they behave the way a real border
-does: convex corners push outward, concave notches fill in, and detail is lost as the
-border moves away. The near border is cyan. The outer border is full ink.
+## Changing one
 
-The three layers carry the same ink ladder the parent mark uses. The centre glyph sits at
-the `mid` tone so the detail recedes, and the outer border sits at `hi` so the silhouette
-stays crisp against a busy background. Contrast is spent on the outside edge, which is the
-part still doing work at 16px.
+1. Change both files of the drawing in `app-icons/`. Apart from the colors they have to be the same.
+2. Run `python3 scripts/crop-icons.py --write` when its outline has changed. It fits the box to the
+   drawing again.
+3. Run `bun run marks`. It makes everything else, and needs `rsvg-convert` and Pillow.
+4. Commit all of it.
 
-The parent mark deliberately does not use this treatment. It keeps its solid three-shade
-peaks and takes cyan only as the ground the peaks stand on, so it reads as the brand rather
-than as another product in the tray.
+Every pull request runs `bun run check:marks`. It makes each file again and fails when one of them
+stayed behind, was changed by hand, or has a color that is no longer the one of the token.
 
-### Adding an icon for a new product
+| What is made from the drawings | Where |
+|--------------------------------|-------|
+| The logo beside text | `nockerl-mark.svg`, `nockerl-mark-on-dark.svg` |
+| Web icons at 16, 32, 48 and 180 pixels, and an SVG that follows light and dark | `favicons/` |
+| macOS icon sets, both scales of every size, with `Contents.json` | `app-icons/<product>.appiconset/` |
+| React components | `packages/react/src/marks.ts` |
+| Swift components | `Sources/NockerlDesign/NockerlLogoDrawing.swift` and `Sources/NockerlDesign/Resources/Marks.xcassets` |
+| The icons of the docs | `site/public/favicon*`, `site/public/apple-touch-icon.png` |
 
-The glyph has to be a single connected silhouette, or parts far enough apart that they
-never collide once the border wraps them. Shapes built from several stacked pieces swell
-into each other at the outer ring and turn into an unreadable blob.
+### The macOS icon sets
 
-Ring spacing and glyph detail have to be chosen together. A notch deeper than the offset
-survives; a shallower one fills in. That means a new icon needs tuning rather than dropping
-a shape into a template.
+macOS does not mask app icons the way iOS does, so the rounded plate and Apple's margin are drawn into
+the artwork itself. Every size is rendered from the vector rather than resampled from one large PNG, so
+the small sizes stay crisp.
 
-## Generated ladders
+A macOS app consumes its set by copying the directory into its asset catalog and pointing
+`ASSETCATALOG_COMPILER_APPICON_NAME` at it.
 
-Platform artwork is generated from the SVGs, never drawn by hand.
+## Adding a product
 
-| Path | What it is |
-|------|-----------|
-| `app-icons/<product>.appiconset/` | macOS icon set, both scales of every point size, with `Contents.json` |
-| `favicons/<product>-{light,dark}-<px>.png` | web icons at 16, 32, 48 and 180 |
+Draw its two files, add its name to `PRODUCTS` in `scripts/marks.ts` and to `NockerlProduct` in Swift,
+and run `bun run marks`.
 
-macOS does not mask app icons the way iOS does, so the rounded plate and Apple's
-margin are drawn into the artwork itself. Every size is rendered from the vector
-rather than resampled from one large PNG, so the small sizes stay crisp.
-
-Regenerate after changing a source SVG:
-
-```bash
-python3 scripts/make-appiconset.py voice logos/app-icons/voice.appiconset
-```
-
-A macOS app consumes its set by copying the directory into its asset catalog and
-pointing `ASSETCATALOG_COMPILER_APPICON_NAME` at it.
+The cyan line is a true offset of the drawing and no scaled copy of it. So corners push outward,
+narrow notches fill in, and one line goes around all parts. Keep the parts close together, and look at
+the result at 16 pixels before you call it done.
