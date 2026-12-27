@@ -21,6 +21,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - The primary `NockerlButton` is one solid cyan, without a gradient.
 - No shadow has a blur any more. 30 components brought a soft one of their own, and now they have the hard edge of `NockerlSurface`, which falls straight down. `NockerlDrawer` and `NockerlBottomSheet` have no shadow, because theirs would fall to the side or up.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. In the pure tone, red had 2.9. A `color` of your own is mixed the same way. The count on the active tab, the one in a tree and the one that wants attention in the navigation follow.
+- The words on a `NockerlChip` that is not selected, or that has `token`, can be read, too. They are mixed the same way. In the pure cyan they had a contrast of 3.6 to 4.5 on a card, and now they have 4.6 or more. A dot in front of them keeps the pure cyan.
 - `NockerlMenu` and `NockerlPopover` are a little lighter at the top. That was meant to be their look all along, but they only had it on our own website.
 - The style sheet of `NockerlPopover` has no more classes for buttons, links, fields and check rows (`nk-pp-btn`, `nk-pp-link`, `nk-pp-field`, `nk-pp-check`). No component used them. Put a `NockerlButton`, `NockerlLink`, `NockerlTextField` or `NockerlCheckbox` into the popover.
 - `NockerlBottomSheet` has round corners only at the top, and no line at its sides. A rule of the card inside it had won over its own.
@@ -35,6 +36,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it.
 - Text and icons on solid cyan are dark in the dark theme, like on the web and on Android. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on the selected `NockerlChip`, on a solid cyan `NockerlBadge`, and on the button in `NockerlAgentTranscriptPanel` that jumps to the latest entry.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. The count on the active tab in `NockerlTabs` follows.
+- The words on a `NockerlChip` that is not selected can be read, too, and so can "Running", "Done" and "Failed" in `NockerlSpawnBlockCard` and `NockerlAgentWidget`. They are mixed the same way. In the pure color, "Failed" had a contrast of 3.7 in the dark theme. The dot beside it keeps the pure color.
 
 ### Android
 

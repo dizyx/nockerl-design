@@ -8,7 +8,8 @@
 // selectable + removable + disabled on every platform):
 //   - selected:    SOLID `accentPrimary` fill + contrast-picked label + the shared
 //                  top catch-light (never a gradient).
-//   - unselected:  `accentPrimarySoft` wash + `accentPrimary` label.
+//   - unselected:  `accentPrimarySoft` wash + a label that is half `accentPrimary`, half the
+//                  card's ink, so that it can be read.
 //   - removable:   an optional trailing ✕ with its own tap.
 //
 // Same platform-honoring feedback as the rest of the family (design-laws §7); tokens-pure.
@@ -86,10 +87,12 @@ private struct ChipStyle: ButtonStyle {
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
             // Ratified: selected → SOLID accent + its own ink + catch-light;
-            // unselected → the soft cyan wash + cyan ink (the cohesive chip strip).
+            // unselected → the soft cyan wash + an ink that can be read on it (the cohesive
+            // chip strip).
             // The fill is static; only feedback props animate.
             let fill: Color = selected ? palette.accentPrimary : palette.accentPrimarySoft
-            let label: Color = selected ? palette.onAccent : palette.accentPrimary
+            let label: Color =
+                selected ? palette.onAccent : NockerlContrast.softInk(palette.accentPrimary, in: palette)
 
             configuration.label
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))

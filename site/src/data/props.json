@@ -956,7 +956,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike <code>leadingIcon='dot'</code> (which inherits the chip's currentColor), this paints an arbitrary fixed color, so a row of chips can each carry a distinct key color."
+          "description": "A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike <code>leadingIcon='dot'</code> (which is the cyan of the chip), this paints an arbitrary fixed color, so a row of chips can each carry a distinct key color."
         },
         {
           "name": "onRemove",

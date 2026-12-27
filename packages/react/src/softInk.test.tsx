@@ -8,6 +8,7 @@ import { NockerlBadge, NockerlLanguageBadge, type NockerlBadgeTone } from './ind
 import { NOCKERL_NAV_ITEM_STYLES } from './behaviors/NavItem.js';
 import { NOCKERL_TABS_STYLES } from './composites/Tabs.js';
 import { NOCKERL_TREE_STYLES } from './composites/Tree.js';
+import { NOCKERL_CHIP_STYLES } from './primitives/Chip.js';
 
 type Rgba = [number, number, number, number];
 type Theme = 'light' | 'dark';
@@ -84,6 +85,8 @@ test('a soft badge in a color of its own, and the one for a language', () => {
 test.each([
   ['the count on the active tab', NOCKERL_TABS_STYLES, '.nk-tb__tab[aria-selected="true"] .nk-tb__badge', CARDS],
   ['the count in a tree', NOCKERL_TREE_STYLES, '.nk-tree__badge', CARDS],
+  ['a chip that is not chosen', NOCKERL_CHIP_STYLES, '.nk-chip--off', CARDS],
+  ['a chip that can be removed', NOCKERL_CHIP_STYLES, '.nk-chip--token', CARDS],
   ['the count that wants attention in the navigation', NOCKERL_NAV_ITEM_STYLES, '.nk-nav__count--attention', ['color-chrome-surface', ...CARDS]],
 ])('%s', (_name, sheet, selector, grounds) => {
   expect(lowest(rule(sheet, selector), grounds)).toBeGreaterThan(4.5);

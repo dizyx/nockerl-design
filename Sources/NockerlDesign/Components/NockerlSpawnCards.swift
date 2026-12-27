@@ -191,7 +191,8 @@ public struct NockerlSpawnChildCard: View {
     }
 }
 
-/// The spawn lifecycle chip: dot + label (+ elapsed); color never alone.
+/// The spawn lifecycle chip: dot + label (+ elapsed); color never alone. The dot has the pure
+/// color of the status, and the word is mixed with the card's ink so that it can be read.
 struct NockerlSpawnStatusChip: View {
     let status: NockerlSpawnStatus
     let elapsed: String?
@@ -210,7 +211,7 @@ struct NockerlSpawnStatusChip: View {
             )
             Text(label ?? status.label)
                 .font(.nockerl(size: NockerlFontSize.size10, weight: .medium))
-                .foregroundColor(status.color(in: palette))
+                .foregroundColor(NockerlContrast.softInk(status.color(in: palette), in: palette))
             if let elapsed {
                 Text(elapsed)
                     .font(.nockerl(size: NockerlFontSize.size10))
