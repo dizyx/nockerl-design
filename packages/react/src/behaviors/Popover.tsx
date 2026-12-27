@@ -47,7 +47,6 @@ import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { dropShadow } from '../dropShadow.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 
 // ─── Placement: the side of the trigger the panel prefers (it flips if it won't fit) ──
@@ -146,43 +145,15 @@ export const NOCKERL_POPOVER_STYLES = `
 .nk-pp-meta { display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-meta div { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
-/* a text LINK action (the profile card's tail) */
-.nk-pp-link { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); color: var(--color-accent-primary); background: transparent; border: 0; padding: 0; cursor: pointer; }
-.nk-pp-link:hover { text-decoration: underline; }
-.nk-pp-link:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); border-radius: var(--radius-track); }
-.nk-pp-link svg { display: block; width: 14px; height: 14px; }
-/* a recessed FIELD (fields SINK: inner shadow, darker well) */
-.nk-pp-field { width: 100%; box-sizing: border-box; margin-top: var(--space-3); font: inherit; font-size: var(--font-size-14); color: var(--color-on-card); background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); box-shadow: inset 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); transition: border-color .12s, box-shadow .12s; }
-.nk-pp-field::placeholder { color: var(--color-on-card-muted); }
-.nk-pp-field:focus { outline: none; }
-.nk-pp-field:focus-visible { border-color: color-mix(in srgb, var(--color-accent-primary) 60%, transparent); box-shadow: inset 0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), 0 0 0 var(--space-0-5) var(--color-accent-primary); }
-/* a checkable filter ROW, a flat row inside the panel (depth lives in the panel) */
-.nk-pp-check { width: 100%; display: flex; align-items: center; gap: var(--space-2); font: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); text-align: left; cursor: pointer; color: var(--color-on-card); background: transparent; border: 0; border-radius: var(--radius-control); padding: var(--space-2); min-height: calc(var(--space-8) + var(--space-1)); transition: background-color .1s; }
-.nk-pp-check:hover { background: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
-.nk-pp-check:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-pp-check__box { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--radius-track); border: var(--space-px) solid var(--color-divider); display: inline-flex; align-items: center; justify-content: center; color: var(--color-on-accent); background: var(--color-canvas-alt); box-shadow: inset 0 var(--space-px) var(--space-px) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent); transition: background-color .12s, border-color .12s; }
-.nk-pp-check[aria-checked="true"] .nk-pp-check__box { background: var(--color-accent-primary); border-color: var(--color-accent-primary); box-shadow: none; }
-.nk-pp-check__box svg { display: block; width: 13px; height: 13px; opacity: 0; }
-.nk-pp-check[aria-checked="true"] .nk-pp-check__box svg { opacity: 1; }
-.nk-pp-check__lbl { flex: 1 1 auto; min-width: 0; }
-.nk-pp-check__count { flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 /* the ACTION ROW is right-aligned (the confirm convention) */
 .nk-pp-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
 .nk-pp-actions--split { justify-content: space-between; }
-.nk-pp-btn { font: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-normal); cursor: pointer; border: var(--space-px) solid transparent; border-radius: var(--radius-control); padding: var(--space-1) var(--space-3); min-height: var(--space-8); transition: filter .12s, transform .12s var(--motion-easing-standard), background-color .12s; }
-.nk-pp-btn:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
-.nk-pp-btn:active { transform: scale(.98); }
-.nk-pp-btn--ghost { background: transparent; color: var(--color-on-card-muted); }
-.nk-pp-btn--ghost:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); color: var(--color-on-card); }
-.nk-pp-btn--primary { background: var(--color-accent-primary); color: var(--color-on-accent); box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
-.nk-pp-btn--primary:hover { filter: brightness(1.06); }
 .nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); }
 
 /* SCRIM: invisible click-catcher that closes on an outside click (NO dim; a popover is non-modal). */
 .nk-pp-scrim { position: absolute; inset: 0; z-index: 20; border: 0; padding: 0; margin: 0; background: transparent; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
-  .nk-pp-pop, .nk-pp-btn, .nk-pp-check, .nk-pp-field { transition: none; }
-  .nk-pp-pop { transform: scale(1); }   /* appear in place, no scale pop */
+  .nk-pp-pop { transition: none; transform: scale(1); }   /* appear in place, no scale pop */
 }
 `;
 

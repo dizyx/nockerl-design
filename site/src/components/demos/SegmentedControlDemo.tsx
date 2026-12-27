@@ -53,11 +53,10 @@ const STYLES = `
 .nk-sg-demo__count b { color: var(--color-accent-primary); }
 
 /* ── A small preview surface that swaps to PROVE it switches a view/mode ─────── */
-/* The lifted preview card. Bg / hairline / radius / sheen come from the NockerlSurface
-   primitive; only margin + padding + the off-ladder drop shadow stay. */
+/* The lifted preview card. Bg / hairline / radius / shadow come from the NockerlSurface
+   primitive; only margin + padding stay. */
 .nk-sg-preview {
   margin-top: var(--space-3);
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   padding: var(--space-4); max-width: 480px; min-height: 128px;
 }
 .nk-sg-preview__list { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -77,7 +76,7 @@ const STYLES = `
 function ViewPreview({ view }: { view: string }) {
   if (view === 'grid') {
     return (
-      <NockerlSurface className="nk-sg-preview">
+      <NockerlSurface level={2} className="nk-sg-preview">
         <div className="nk-sg-preview__grid">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="nk-sg-preview__tile">{SEGMENT_ICONS.grid}</div>
@@ -88,7 +87,7 @@ function ViewPreview({ view }: { view: string }) {
   }
   if (view === 'board') {
     return (
-      <NockerlSurface className="nk-sg-preview">
+      <NockerlSurface level={2} className="nk-sg-preview">
         <div className="nk-sg-preview__board">
           {['To do', 'Doing', 'Done'].map((c) => (
             <div key={c} className="nk-sg-preview__col">
@@ -103,7 +102,7 @@ function ViewPreview({ view }: { view: string }) {
   }
   // list (default)
   return (
-    <NockerlSurface className="nk-sg-preview">
+    <NockerlSurface level={2} className="nk-sg-preview">
       <div className="nk-sg-preview__list">
         {[70, 52, 64, 44].map((w, i) => (
           <div key={i} className="nk-sg-preview__listrow">

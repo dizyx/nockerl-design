@@ -45,7 +45,7 @@
  * `--type-*` ramp; mono uses `--font-family-mono`; the code well + inline chip
  * use the recessed-surface tokens; the rail + links use the accent token; table
  * hairlines use the divider token. Literals remain only for pure geometry
- * (checkbox/figure dimensions, underline thickness, shadow blur, transitions).
+ * (checkbox/figure dimensions, underline thickness, transitions).
  */
 import { useState } from 'react';
 import { NockerlCheckbox, NockerlDivider, NockerlIcon, NockerlLanguageBadge, NockerlLink, NockerlSurface, NockerlSwitch, type ComposeContract } from '@dizyx/nockerl-react';
@@ -59,11 +59,10 @@ const STYLES = `
 .nk-md-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 
 /* ── The rendered-markdown surface is a LIFTED card (cards lift law). Bg / hairline /
-   radius / sheen come from the NockerlSurface primitive; only the flow var + padding + max-width +
-   text color + the off-ladder drop shadow stay. ───────── */
+   radius / shadow come from the NockerlSurface primitive; only the flow var + padding + max-width +
+   text color stay. ───────── */
 .nk-md {
   --nk-md-flow: var(--space-4);        /* default vertical rhythm between blocks */
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   padding: var(--space-6);
   max-width: 640px;
   color: var(--color-on-card);
@@ -302,7 +301,7 @@ export default function MarkdownContentDemo() {
       </div>
 
       {/* ONE rendered-markdown document: the full element set, one left edge */}
-      <NockerlSurface as="article" className={`nk-md${density === 'compact' ? ' nk-md--compact' : ''}`}>
+      <NockerlSurface as="article" level={2} className={`nk-md${density === 'compact' ? ' nk-md--compact' : ''}`}>
         <h1>Orchestrating a session</h1>
         <p>
           Nockerl renders assistant replies as <strong>styled prose</strong>, not raw

@@ -137,9 +137,9 @@ const STYLES = `
 
 /* The framed CONTENT REGION the empty state owns (list / sheet / thread): a LIFTED
    card (neutral shadow + catch-light) so the placeholder reads as "this whole area is empty".
-   Bg / hairline / radius / sheen come from the NockerlSurface primitive; only the non-surface box
-   metrics + the off-ladder drop shadow live here. */
-.nk-es-region { position: relative; overflow: hidden; min-height: 17rem; display: flex; flex-direction: column; box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen); }
+   Bg / hairline / radius / shadow come from the NockerlSurface primitive; only the non-surface box
+   metrics live here. */
+.nk-es-region { position: relative; overflow: hidden; min-height: 17rem; display: flex; flex-direction: column; }
 /* out-specify .nk-surface (single class, injected later in DOM) so the chat ground wins the tie */
 .nk-es-demo .nk-es-region--chat { background: var(--color-chat-bg); }       /* the thread ground */
 /* a faux sheet header (title + dots + cyan signature line) so the region reads as a real screen */
@@ -224,7 +224,7 @@ export default function EmptyStateDemo() {
       <div className="nk-es-demo__grid">
         {/* 1 · FIRST-RUN onboarding, the same conversation glyph as "Start a conversation"
             (one canonical message-bubble across empty states), balanced/centered. */}
-        <NockerlSurface className="nk-es-region">
+        <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Sessions" />
           <EmptyState
             icon={IconChat}
@@ -241,7 +241,7 @@ export default function EmptyStateDemo() {
         </NockerlSurface>
 
         {/* 2 · NO SEARCH RESULTS: a live query box + a hint + a clear-filters action */}
-        <NockerlSurface className="nk-es-region">
+        <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Tasks · search" />
           <div style={{ padding: 'var(--space-3) var(--space-4) 0' }}>
             <SearchField
@@ -288,7 +288,7 @@ export default function EmptyStateDemo() {
         </div>
 
         {/* 4 · FAILED TO LOAD: the warm error tone + a Retry (tertiary, like the apps) */}
-        <NockerlSurface className="nk-es-region">
+        <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Files" />
           <EmptyState
             icon={IconError}
@@ -308,7 +308,7 @@ export default function EmptyStateDemo() {
       <p className="nk-es-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
         Compact: a small inline empty for a short list (denser rhythm, no region chrome)
       </p>
-      <NockerlSurface className="nk-es-region" style={{ minHeight: '11rem' }}>
+      <NockerlSurface level={2} className="nk-es-region" style={{ minHeight: '11rem' }}>
         <EmptyState
           icon={IconInbox}
           title="No unread notifications"

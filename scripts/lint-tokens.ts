@@ -6,7 +6,7 @@
  * `var(--token)`s, not hardcoded values. Two severities:
  *
  *   HARD:    must always be 0 (these are already clean and must stay clean):
- *             raw font-weight, font-family literal.
+ *             raw font-weight, font-family literal, drop shadows written out in the site.
  *   RATCHET: current debt is baselined; the build fails only if a count INCREASES
  *             (no new hardcoding) and the baseline ratchets DOWN as primitives are
  *             extracted. Covers: hex, rgb/rgba, raw px, LAYOUT-size px (min/max
@@ -60,6 +60,10 @@ const RULES: Record<string, Rule> = {
   // no single semantic role) and the absolute --color-core-black / --color-core-white (scrims,
   // knockout ink). Everything else in the core ramp is banned from demos/primitives.
   coreRamp: { re: /var\(--color-core-(?!categorical|black|white|logo)[a-z0-9-]+\)/g, hard: true, desc: 'core-ramp token reached from a demo/primitive → use the SEMANTIC layer (--color-accent-*/--color-status-*/--color-on-*); only --color-core-categorical-*, --color-core-logo-* (surface-driven brand ink) + core black/white are sanctioned' },
+  // HARD, SITE ONLY: a drop shadow written out in a demo. The recipe is written once for the site, in
+  // theme.css: give NockerlSurface a `level`, or take var(--nk-shadow-1) to var(--nk-shadow-4). Forty-eight
+  // files had a version of their own, and all of them had a blur. What lies inside a box (inset) is fine.
+  ownShadow: { re: /box-shadow:(?:\s*|[^;{}]*,\s*)(?!inset\b)(?:-?[\d.]+(?:px)?|var\(--(?:space|elevation)[\w-]*\)|calc\([^;{}]*?\))\s[^,;{}]*color-mix\(in srgb, var\(--color-shadow-tint\)/g, hard: true, scope: (rel) => rel.startsWith('site'), desc: 'drop shadow written out in the site → level on NockerlSurface, or var(--nk-shadow-1..4)' },
   // HARD, PUBLISHED-COMPONENTS ONLY: a bare adjacent-sibling stacking margin (.x + .x { margin-top })
   // on a component a consumer can place in ANY layout LEAKS into a horizontal row / grid; the first
   // item then rides higher, which has now happened more than once. Wrap the selector in :where() so the rule

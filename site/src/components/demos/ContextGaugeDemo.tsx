@@ -62,11 +62,9 @@ const STYLES = `
 .nk-ctx-grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .nk-ctx-grid--2 { grid-template-columns: 3fr 2fr; } }
 /* The CARD: depth lives here, lit from above (neutral shadow + top catch-light).
-   Bg / hairline / card radius / sheen come from the NockerlSurface primitive; only padding +
-   the off-ladder drop shadow stay. */
+   Bg / hairline / card radius / shadow come from the NockerlSurface primitive; only padding stays. */
 .nk-ctx-card {
   padding: var(--space-4) var(--space-5) var(--space-5);
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
 }
 .nk-ctx-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .nk-ctx-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0; }
@@ -283,7 +281,7 @@ export default function ContextGaugeDemo() {
       <p className="nk-ctx-demo__lbl">Context gauge: drag usage past 60% then 85% and watch both forms recolor</p>
       <div className="nk-ctx-grid nk-ctx-grid--2">
         {/* Linear bar form */}
-        <NockerlSurface className="nk-ctx-card">
+        <NockerlSurface level={2} className="nk-ctx-card">
           <div className="nk-ctx-card__head">
             <p className="nk-ctx-card__title">Context window</p>
             <span className="nk-ctx-card__engine">{ChipGlyph} Local Engine · managed</span>
@@ -293,7 +291,7 @@ export default function ContextGaugeDemo() {
         </NockerlSurface>
 
         {/* Ring / arc form, same data, same thresholds */}
-        <NockerlSurface className="nk-ctx-card">
+        <NockerlSurface level={2} className="nk-ctx-card">
           <div className="nk-ctx-card__head">
             <p className="nk-ctx-card__title">Token budget</p>
             <span className="nk-ctx-card__engine">ring</span>
@@ -329,7 +327,7 @@ export default function ContextGaugeDemo() {
       <p className="nk-ctx-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
         Inline chip strip: the per-session underline (cyan → amber → red); an unmanaged Cloud Agent session shows a faint empty track, never a faked line
       </p>
-      <NockerlSurface className="nk-ctx-card">
+      <NockerlSurface level={2} className="nk-ctx-card">
         <ContextChips live={pct / 100} />
       </NockerlSurface>
 

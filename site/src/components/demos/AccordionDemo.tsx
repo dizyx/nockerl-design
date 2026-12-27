@@ -79,9 +79,8 @@ export interface AccordionItemProps {
 const STYLES = `
 .nk-acc-demo { font-family: var(--font-family-sans); display: grid; gap: var(--space-6); max-width: 480px; }
 /* The containing CARD: depth lives here (card radius, lit from above). Bg / hairline /
-   radius / sheen come from the NockerlSurface primitive; only overflow + the off-ladder drop shadow stay. */
+   radius / shadow come from the NockerlSurface primitive; only overflow stays. */
 .nk-acc {
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   overflow: hidden;
 }
 /* ZEBRA (experimental): opt-in alternating-row tone (even rows get a subtle
@@ -274,7 +273,7 @@ export default function AccordionDemo() {
 
       <div className="nk-acc-demo__group">
         <p className="nk-acc-demo__lbl">Single-open: opening one closes the rest</p>
-        <NockerlSurface className="nk-acc">
+        <NockerlSurface level={2} className="nk-acc">
           <AccordionItem
             title="Sampling"
             hint="Temperature, top-p, penalties"
@@ -316,7 +315,7 @@ export default function AccordionDemo() {
 
       <div className="nk-acc-demo__group">
         <p className="nk-acc-demo__lbl">Multi-open: each section toggles independently</p>
-        <NockerlSurface className="nk-acc">
+        <NockerlSurface level={2} className="nk-acc">
           <AccordionItem
             title="Bash · build"
             hint="exit 0 · 2.4s"
@@ -354,7 +353,7 @@ export default function AccordionDemo() {
 
       <div className="nk-acc-demo__group">
         <p className="nk-acc-demo__lbl">Header accessory + uncontrolled: always-visible delete, each self-manages</p>
-        <NockerlSurface className="nk-acc">
+        <NockerlSurface level={2} className="nk-acc">
           {rows.map((r) => (
             <AccordionItem
               key={r.id}
@@ -381,7 +380,7 @@ export default function AccordionDemo() {
 
       <div className="nk-acc-demo__group">
         <p className="nk-acc-demo__lbl">Zebra (experimental): opt-in alternating row tone; default stays plain</p>
-        <NockerlSurface className="nk-acc nk-acc--zebra">
+        <NockerlSurface level={2} className="nk-acc nk-acc--zebra">
           <AccordionItem title="Sampling" hint="Temperature, top-p" icon={IconTune} defaultExpanded={false}>
             <p>Alternating rows carry a whisper of neutral wash that is theme-following, opt-in, and beneath the hairlines.</p>
           </AccordionItem>

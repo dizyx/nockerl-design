@@ -33,7 +33,7 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / elevation is a
  * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them;
  * change a token and this demo moves with everything else. Literals remain only
- * for pure geometry (icon dimensions, transition curves, shadow blur offsets).
+ * for pure geometry (icon dimensions, transition curves).
  *
  * Self-contained: scoped CSS injected once via a `nk-fab` class; default-exports
  * the showcase. Does not import other demo components.
@@ -81,26 +81,18 @@ const STYLES = `
   justify-content: center;
   background: var(--color-accent-primary);
   color: var(--color-on-accent);
-  box-shadow:
-    0 var(--elevation-level3) 24px -8px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-    0 var(--elevation-level1) var(--elevation-level2) -2px color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: transform .14s cubic-bezier(.2,0,0,1), box-shadow .14s, filter .14s;
 }
 .nk-fab svg { display: block; }
 .nk-fab:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-1); }
 .nk-fab:hover:not(:disabled) {
   filter: brightness(1.06); transform: translateY(-2px);
-  box-shadow:
-    0 14px 30px -8px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-    0 var(--elevation-level1) var(--elevation-level2) -2px color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-fab:active:not(:disabled) {
   filter: brightness(.92); transform: translateY(0) scale(.96);
-  box-shadow:
-    0 var(--elevation-level2) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-    inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent);
 }
 /* LOWERED / disabled: sheds the float (no lift shadow), stays clearly visible. */
 .nk-fab:disabled {
@@ -191,8 +183,7 @@ const STYLES = `
   white-space: nowrap;
   background: var(--color-card-surface2); color: var(--color-on-card);
   border-color: var(--color-card-hairline);
-  box-shadow: 0 var(--elevation-level2) 14px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-fab-speed__pill.nk-btn:hover:not(:disabled) { background: var(--color-card-surface3); transform: translateY(-1px); }
 .nk-fab-speed__pill.nk-btn:active:not(:disabled) { transform: translateY(0) scale(.985); }

@@ -54,10 +54,9 @@ const STATUS_COLOR: Record<KeyValueStatus, string> = {
 const STYLES = `
 .nk-kv-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 
-/* The containing CARD: depth lives here. NockerlSurface (card variant) supplies the
-   fill, hairline, and 16px card radius; this rule keeps the card's own shadow. */
+/* The containing CARD: depth lives here. NockerlSurface (card variant, level 2) supplies the
+   fill, hairline, 16px card radius and shadow. */
 .nk-kv-card {
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   overflow: hidden;
   max-width: 460px;
 }
@@ -256,7 +255,7 @@ export default function KeyValueDemo() {
         {/* ── Aligned two-column inspector (the primary layout) ── */}
         <div className="nk-kv-demo__col">
           <p className="nk-kv-demo__lbl">Session inspector: aligned label → value</p>
-          <NockerlSurface className="nk-kv-card">
+          <NockerlSurface level={2} className="nk-kv-card">
             <div className="nk-kv-card__head">
               <span className="nk-kv__avatar" aria-hidden="true">N</span>
               <div>
@@ -296,7 +295,7 @@ export default function KeyValueDemo() {
         {/* ── Stacked / compact variant + a multi-line value ── */}
         <div className="nk-kv-demo__col">
           <p className="nk-kv-demo__lbl">Compact: label above value (narrow panes)</p>
-          <NockerlSurface className="nk-kv-card">
+          <NockerlSurface level={2} className="nk-kv-card">
             <dl className="nk-kv nk-kv--stacked">
               <KeyValueRow label="Status">
                 <StatusValue status="success">Healthy</StatusValue>
@@ -316,7 +315,7 @@ export default function KeyValueDemo() {
           <p className="nk-kv-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
             Tool call parameters: read-only key → value
           </p>
-          <NockerlSurface className="nk-kv-card">
+          <NockerlSurface level={2} className="nk-kv-card">
             <dl className="nk-kv">
               <KeyValueRow label="Tool" mono>Edit</KeyValueRow>
               <KeyValueRow label="file_path" mono copyText="src/components/NockerlButton.tsx">

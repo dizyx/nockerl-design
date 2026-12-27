@@ -76,10 +76,8 @@ const STYLES = `
 .nk-sk-lines { display: flex; flex-direction: column; gap: var(--space-2); }
 
 /* ── The containing CARD: depth lives HERE (lifted), skeletons sit recessed ──── */
-/* Bg / hairline / radius / sheen come from the NockerlSurface primitive; only padding + the
-   off-ladder drop shadow stay. */
+/* Bg / hairline / radius / shadow come from the NockerlSurface primitive; only padding stays. */
 .nk-sk-card {
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   padding: var(--space-4);
 }
 
@@ -208,7 +206,7 @@ const IconImg = (
 function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
   if (loaded) {
     return (
-      <NockerlSurface className="nk-sk-card">
+      <NockerlSurface level={2} className="nk-sk-card">
         <div className="nk-ld-card">
           <div className="nk-ld-thumb">{IconImg}</div>
           <h4 className="nk-ld-title">Gateway refactor</h4>
@@ -225,7 +223,7 @@ function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
     );
   }
   return (
-    <NockerlSurface className="nk-sk-card" aria-hidden="true">
+    <NockerlSurface level={2} className="nk-sk-card" aria-hidden="true">
       <div className="nk-sk-cardbody">
         <Block shape="thumb" motion={motion} />
         <Block shape="line" className="nk-sk--line-lg" motion={motion} width="64%" />
@@ -248,7 +246,7 @@ const ROWS = [
 function ListSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
   if (loaded) {
     return (
-      <NockerlSurface className="nk-sk-card nk-sk-card--rows">
+      <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows">
         {ROWS.map((r) => (
           <div className="nk-ld-row" key={r.p}>
             <span className="nk-ld-avatar">{r.initials}</span>
@@ -263,7 +261,7 @@ function ListSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
     );
   }
   return (
-    <NockerlSurface className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
+    <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
       {ROWS.map((_, i) => (
         <div className="nk-sk-row" key={i}>
           <Block shape="avatar" motion={motion} width="28px" />
@@ -290,7 +288,7 @@ const TROWS = [
 function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
   if (loaded) {
     return (
-      <NockerlSurface className="nk-sk-card nk-sk-card--rows">
+      <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows">
         <div className="nk-sk-table">
           <div className="nk-sk-trow nk-sk-trow--head">
             {THEAD.map((h) => <p className="nk-ld-row__s" key={h}>{h}</p>)}
@@ -305,7 +303,7 @@ function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMo
     );
   }
   return (
-    <NockerlSurface className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
+    <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
       <div className="nk-sk-table">
         <div className="nk-sk-trow nk-sk-trow--head">
           <Block shape="line" motion={motion} width="50%" />
@@ -327,7 +325,7 @@ function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMo
 function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
   if (loaded) {
     return (
-      <NockerlSurface className="nk-sk-card">
+      <NockerlSurface level={2} className="nk-sk-card">
         <div className="nk-sk-chat">
           <span className="nk-ld-avatar">AI</span>
           <div className="nk-sk-bubble">
@@ -341,7 +339,7 @@ function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
     );
   }
   return (
-    <NockerlSurface className="nk-sk-card" aria-hidden="true">
+    <NockerlSurface level={2} className="nk-sk-card" aria-hidden="true">
       <div className="nk-sk-chat">
         <Block shape="avatar" motion={motion} width="32px" />
         <div className="nk-sk-bubble">
@@ -410,7 +408,7 @@ export default function SkeletonDemo() {
 
       <div id={regionId}>
         <p className="nk-sk-demo__lbl">Primitive shapes: block, avatar, thumb, button, chip</p>
-        <NockerlSurface className="nk-sk-card" aria-hidden={!loaded ? 'true' : undefined}>
+        <NockerlSurface level={2} className="nk-sk-card" aria-hidden={!loaded ? 'true' : undefined}>
           {loaded ? (
             <div className="nk-ld-card">
               <div className="nk-sk-hrow">

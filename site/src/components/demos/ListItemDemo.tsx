@@ -21,15 +21,14 @@ import { useState } from 'react';
 import { NockerlListItem, NockerlSurface, NockerlSwitch } from '@dizyx/nockerl-react';
 
 // Demo-only scaffolding: the page chrome (eyebrow labels + the live state line), the
-// containing CARD (NockerlSurface bg/hairline/radius/sheen + the off-ladder drop shadow), and
+// containing CARD (NockerlSurface bg/hairline/radius/shadow), and
 // the inline STATIC row whose trailing CONTROL (a toggle) is its own focusable target.
 // The row recipe itself lives in the NockerlListItem primitive (NOCKERL_LIST_ITEM_STYLES).
 const STYLES = `
 .nk-li-demo { font-family: var(--font-family-sans); }
 /* The containing CARD is where depth lives (card radius, lit from above). Bg / hairline /
-   radius / sheen come from the NockerlSurface primitive; only overflow + max-width + the off-ladder drop shadow stay. */
+   radius / shadow come from the NockerlSurface primitive; only overflow + max-width stay. */
 .nk-li-card {
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   overflow: hidden;
   max-width: 460px;
 }
@@ -65,7 +64,7 @@ export default function ListItemDemo() {
       <style>{STYLES}</style>
 
       <p className="nk-li-demo__lbl">Sessions: tab / click a row to select (one cyan indicator)</p>
-      <NockerlSurface className="nk-li-card" role="listbox" aria-label="Sessions">
+      <NockerlSurface level={2} className="nk-li-card" role="listbox" aria-label="Sessions">
         <NockerlListItem
           primary="nockerl-design · docs site"
           secondary="Streaming · 2 tools running"
@@ -107,7 +106,7 @@ export default function ListItemDemo() {
       <p className="nk-li-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
         Settings: value rows, a disabled row, and a trailing control (toggle = its own target)
       </p>
-      <NockerlSurface className="nk-li-card">
+      <NockerlSurface level={2} className="nk-li-card">
         <NockerlListItem primary="Theme" secondary="Matches the system appearance" value="System" chevron />
         <NockerlListItem primary="Default model" value="Large 2.0" chevron />
         <NockerlListItem
@@ -139,7 +138,7 @@ export default function ListItemDemo() {
       <p className="nk-li-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
         Messages: tap a row to expand (chevron rotates down, then up); tap again to collapse
       </p>
-      <NockerlSurface className="nk-li-card" role="list" aria-label="Messages">
+      <NockerlSurface level={2} className="nk-li-card" role="list" aria-label="Messages">
         <NockerlListItem
           primary="nockerl-design · primary"
           secondary="Tap to read the latest message"

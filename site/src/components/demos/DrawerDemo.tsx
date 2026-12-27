@@ -37,7 +37,7 @@ const STYLES = `
   border-radius: calc(var(--radius-card) + var(--space-2)); overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-card-surface1) 70%, transparent), transparent 60%), var(--color-chat-bg, var(--color-canvas));
   border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), 0 var(--elevation-level3) 28px -12px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* faint geometric facets behind everything (the field is alive, never flat) */
 .nk-dw-stage::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: .5;
   background: linear-gradient(135deg, transparent 46%, var(--color-card-hairline) 47%, transparent 48%), linear-gradient(45deg, transparent 62%, var(--color-alt-hairline) 63%, transparent 64%);

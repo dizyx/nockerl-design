@@ -35,8 +35,7 @@ const STYLES = `
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
   color: var(--color-on-accent); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
-  box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-fb-chip__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-on-accent); }
 /* a recessed message card sitting on the field; depth lives in the card */
 .nk-fb-msg { align-self: stretch; max-width: 26rem; padding: var(--space-3) var(--space-4);
@@ -44,8 +43,7 @@ const STYLES = `
   border: var(--space-px) solid var(--color-card-hairline);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   color: var(--color-on-card); font-size: var(--font-size-14); line-height: var(--font-line-height-20);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* the codified-standard note under the surface */
 .nk-fb-note { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin: var(--space-4) 0 0;
   display: flex; align-items: center; gap: var(--space-2); }

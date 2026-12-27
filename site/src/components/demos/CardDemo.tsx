@@ -35,8 +35,8 @@ export interface CardProps {
 }
 
 // Cards lift off a dark ground. The fill is STATIC per rung; the elevation
-// ladder grows the NEUTRAL shadow (--color-shadow-tint) by the --elevation-*
-// blur, never the lightness. The top catch-light is an inset --color-surface-
+// ladder moves the NEUTRAL shadow (--color-shadow-tint) down by the --elevation-*
+// offset, never the lightness. The top catch-light is an inset --color-surface-
 // highlight hairline: a sheen, not a glow. Every visual value is a token.
 const STYLES = `
 .nk-card-demo {
@@ -69,13 +69,13 @@ button.nk-card {
 button.nk-card:hover {
   transform: translateY(-2px);
   filter: brightness(1.04);
-  box-shadow: 0 var(--space-3) calc(var(--elevation-sheet) * 2) -9px color-mix(in srgb, var(--color-shadow-tint) 70%, transparent), var(--nk-surface-sheen);
+  box-shadow: var(--nk-shadow-3), var(--nk-surface-sheen);
 }
 /* Press SINKS in: settles toward the ground, shadow tucks under. */
 button.nk-card:active {
   transform: translateY(0) scale(.992);
   filter: brightness(.98);
-  box-shadow: 0 var(--space-0-5) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
+  box-shadow: var(--nk-shadow-1), var(--nk-surface-sheen);
 }
 /* Focus is an OUTLINE ring (focus-visible cyan), never a colored shadow. */
 button.nk-card:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-px); }
@@ -126,10 +126,10 @@ export function Card({
 }
 
 const RUNGS: { level: CardElevation; px: string; use: string }[] = [
-  { level: 'l1', px: '2px', use: 'Inline rows, chips' },
-  { level: 'l2', px: '5px', use: 'Most cards' },
-  { level: 'l3', px: '9px', use: 'Popovers, input bar' },
-  { level: 'l4', px: '14px', use: 'Sheets, dialogs' },
+  { level: 'l1', px: '1px', use: 'Inline rows, chips' },
+  { level: 'l2', px: '1.5px', use: 'Most cards' },
+  { level: 'l3', px: '3px', use: 'Popovers, input bar' },
+  { level: 'l4', px: '5px', use: 'Dialogs, toasts' },
 ];
 
 /**

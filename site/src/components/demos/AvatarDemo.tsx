@@ -38,8 +38,7 @@ const STYLES = `
 .nk-av-demo__card {
   background: var(--color-card-surface1); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card); padding: var(--space-4) var(--space-5);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-av-demo__cap { font-size: var(--font-size-10); color: var(--color-on-canvas-muted); margin: var(--space-2) 0 0; text-align: center; }
 .nk-av-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }

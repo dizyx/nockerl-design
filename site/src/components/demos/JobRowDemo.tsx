@@ -29,8 +29,7 @@ const STYLES = `
   max-width: var(--size-chat-column-max); background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
   padding: var(--space-2);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight),
-              0 var(--elevation-level2) var(--space-4) calc(-1 * var(--space-2)) color-mix(in srgb, var(--color-shadow-tint) 55%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   display: flex; flex-direction: column;
 }
 
@@ -39,8 +38,7 @@ const STYLES = `
   max-width: var(--size-chat-tool-card-max); background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
   padding: var(--space-2);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight),
-              0 var(--elevation-level2) var(--space-4) calc(-1 * var(--space-2)) color-mix(in srgb, var(--color-shadow-tint) 55%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
 .nk-jrd__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }

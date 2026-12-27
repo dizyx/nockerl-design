@@ -58,8 +58,7 @@ const STYLES = `
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-panel);
   padding: var(--space-4);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight),
-              0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
 /* SHEET HOST: the compact contained stage the sheet rises inside (demo chrome). */
@@ -70,8 +69,7 @@ const STYLES = `
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-card-surface1) 70%, transparent), transparent 60%),
     var(--color-chat-bg, var(--color-canvas));
   border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight),
-              0 var(--elevation-level3) 28px -12px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-acd-app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column;
   gap: var(--space-3); padding: var(--space-5) var(--space-4); }

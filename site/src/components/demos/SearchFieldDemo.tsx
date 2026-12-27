@@ -103,9 +103,8 @@ const STYLES = `
    cap does not reserve a wide slot; the keycap LOOK (surface, catch-light, weight) is NockerlKbd's. */
 .nk-search__well .nk-kbd.nk-search__kbd { font-size: var(--font-size-10); min-width: 0; white-space: nowrap; flex: 0 0 auto; }
 /* the LIFTED recents popover: depth lives here (neutral drop shadow + top catch-light).
-   bg / hairline / panel-radius / sheen come from <NockerlSurface variant="panel">; this rule adds only position + motion + the drift shadow. */
+   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only position + motion. */
 .nk-search-demo .nk-search__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden;
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent), var(--nk-surface-sheen);
   transform-origin: top center; animation: nk-search-pop .14s cubic-bezier(.2,0,0,1); }
 @keyframes nk-search-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-search__pop-head { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-3) var(--space-1); }
@@ -114,9 +113,8 @@ const STYLES = `
    a query, so it passes only the active state (the keyboard highlight + cyan ring), never
    selected (no committed value, no check). */
 /* results panel under the live field: a lifted card the rows sit flat on.
-   bg / hairline / card-radius / sheen come from <NockerlSurface>; this rule adds only the flow margin + the drift shadow. */
-.nk-search-demo .nk-search__results { margin-top: var(--space-3); overflow: hidden;
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen); }
+   bg / hairline / card-radius / shadow come from <NockerlSurface level={2}>; this rule adds only the flow margin. */
+.nk-search-demo .nk-search__results { margin-top: var(--space-3); overflow: hidden; }
 .nk-search__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); min-height: var(--space-12); color: var(--color-on-card); }
 .nk-search__row + .nk-search__row { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-search__row-dot { width: 9px; height: 9px; border-radius: var(--radius-pill); flex: 0 0 auto; }
@@ -244,7 +242,7 @@ export function SearchField({
       </NockerlWell>
 
       {showRecents && (
-        <NockerlSurface variant="panel" className="nk-search__pop">
+        <NockerlSurface variant="panel" level={3} className="nk-search__pop">
           <p className="nk-search__pop-head">Recent searches</p>
           <ul className="nk-search__recents" id={listId} role="listbox" aria-label="Recent searches">
             {recentList.map((q, i) => (
@@ -330,7 +328,7 @@ export default function SearchFieldDemo() {
         <p aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
           {results.length} {results.length === 1 ? 'result' : 'results'}
         </p>
-        <NockerlSurface className="nk-search__results">
+        <NockerlSurface level={2} className="nk-search__results">
           {results.length === 0 ? (
             <div className="nk-search__empty">
               <p className="nk-search__empty-title">No matches</p>

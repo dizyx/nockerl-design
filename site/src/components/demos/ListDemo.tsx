@@ -69,9 +69,8 @@ const STYLES = `
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 
 /* ── The GROUPED-CARD (inset) container: depth lives HERE (Voice idiom). Bg / hairline /
-   radius / sheen come from the NockerlSurface primitive; only overflow + the off-ladder drop shadow stay. ──── */
+   radius / shadow come from the NockerlSurface primitive; only overflow stays. ──── */
 .nk-ls-card {
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
   overflow: hidden;
   /* nested-radius opt-in (the clip class): edge rows curve to the card clip (16px card radius
      minus the 1px hairline), so a selected first/last row's wash is never sliced. */
@@ -231,7 +230,7 @@ export default function ListDemo() {
             the NockerlListItem inter-row hairline is suppressed (this list has no dividers). */}
         <div>
           <p className="nk-ls__lbl">Grouped card: sections carry structure, no inset hairlines</p>
-          <NockerlSurface className="nk-ls-card">
+          <NockerlSurface level={2} className="nk-ls-card">
             <Section label="Running" count={RUNNING.length} />
             {RUNNING.map((r) => (
               <div key={r.id}>
@@ -250,7 +249,7 @@ export default function ListDemo() {
         {/* 2b. ZEBRA (experimental): opt-in alternating-row tone on a plain card. */}
         <div>
           <p className="nk-ls__lbl">Zebra (experimental): opt-in alternating row tone</p>
-          <NockerlSurface className="nk-ls-card nk-ls-card--zebra">
+          <NockerlSurface level={2} className="nk-ls-card nk-ls-card--zebra">
             {FILES.map((r) => (
               <div key={r.id}>
                 <NavRow row={r} />
@@ -279,7 +278,7 @@ export default function ListDemo() {
             keeps focus + points aria-activedescendant at the selected option. Up/Down move. */}
         <div>
           <p className="nk-ls__lbl">Selectable · single · ↑/↓ to move, one cyan indicator</p>
-          <NockerlSurface className="nk-ls-card" role="listbox" aria-label="Active sessions" tabIndex={0}
+          <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-label="Active sessions" tabIndex={0}
             aria-activedescendant={`opt-${picked}`} onKeyDown={onListKey}>
             {all.map((r) => (
               <NockerlListboxOption
@@ -301,7 +300,7 @@ export default function ListDemo() {
             leading checkbox indicator (the primitive's recessed-well tick box). */}
         <div>
           <p className="nk-ls__lbl">Selectable · multi · leading checkboxes</p>
-          <NockerlSurface className="nk-ls-card" role="listbox" aria-multiselectable="true" aria-label="Files (multi-select)">
+          <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-multiselectable="true" aria-label="Files (multi-select)">
             {FILES.map((r, i) => (
               <NockerlListboxOption
                 key={r.id}
@@ -325,7 +324,7 @@ export default function ListDemo() {
         {/* 5. STICKY section header in a scroll region. */}
         <div>
           <p className="nk-ls__lbl">Sticky section header: scroll the region</p>
-          <NockerlSurface className="nk-ls-card">
+          <NockerlSurface level={2} className="nk-ls-card">
             <div className="nk-ls-scroll">
               <Section label="Today" count={RUNNING.length} sticky />
               {RUNNING.map((r, i) => (
@@ -348,7 +347,7 @@ export default function ListDemo() {
         {/* 6. LOADING (skeleton rows) + EMPTY hint, side by side. */}
         <div>
           <p className="nk-ls__lbl">Loading (skeleton) &amp; empty affordance</p>
-          <NockerlSurface className="nk-ls-card" aria-busy="true" aria-label="Loading sessions">
+          <NockerlSurface level={2} className="nk-ls-card" aria-busy="true" aria-label="Loading sessions">
             {[0, 1, 2].map((i) => (
               <div key={i}>
                 <div className="nk-ls-sk">
@@ -362,7 +361,7 @@ export default function ListDemo() {
               </div>
             ))}
           </NockerlSurface>
-          <NockerlSurface className="nk-ls-card" style={{ marginTop: 'var(--space-3)' }}>
+          <NockerlSurface level={2} className="nk-ls-card" style={{ marginTop: 'var(--space-3)' }}>
             <div className="nk-ls-empty">
               {Inbox}
               <span className="nk-ls-empty__t">No sessions yet</span>

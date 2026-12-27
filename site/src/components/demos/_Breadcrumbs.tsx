@@ -81,8 +81,7 @@ export const BREADCRUMBS_STYLES = `
   background: var(--color-chrome-surface);
   border: var(--space-px) solid var(--color-chrome-hairline);
   border-radius: var(--radius-control);
-  box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-px));
   overflow: hidden;
 }
@@ -139,9 +138,9 @@ export const BREADCRUMBS_STYLES = `
 /* Overflow "…" composes the NockerlIconButton primitive (plain); its target + hover
    wash + focus ring live in NOCKERL_ICON_BUTTON_STYLES, so no crumb-more recipe here. */
 
-/* The collapsed-middle popover: a lifted card (16px radius, neutral shadow +
+/* The collapsed-middle popover: a floating card (16px radius, neutral shadow +
    catch-light). The MENU is a card; the trail is chrome. Bg / hairline / radius /
-   sheen come from the NockerlSurface primitive; only layout + the off-ladder drop shadow stay. */
+   shadow come from the NockerlSurface primitive; only layout stays. */
 .nk-bc__menu {
   /* Rendered in a document.body PORTAL and anchored under the "…" trigger via inline
      left/top, so the breadcrumb bar's overflow:hidden (rounded chrome + accent line)
@@ -150,7 +149,6 @@ export const BREADCRUMBS_STYLES = `
   min-width: calc(var(--space-16) * 3);
   margin: 0; padding: var(--space-1);
   list-style: none;
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent), var(--nk-surface-sheen);
   transform-origin: top left;
   animation: nk-bc-pop .12s cubic-bezier(.2,0,0,1);
 }
@@ -263,6 +261,7 @@ function OverflowMenu({ hidden, onPick }: { hidden: Crumb[]; onPick: (label: str
       {open && pos && createPortal(
         <NockerlSurface
           as="ul"
+          level={3}
           ref={menuRef}
           className="nk-bc__menu"
           id={menuId}

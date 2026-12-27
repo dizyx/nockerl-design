@@ -35,6 +35,13 @@
      of generic monospace, which only matters if the self-hosted face fails to load. */
   --sl-font: var(--font-family-sans);
   --sl-font-mono: var(--font-family-mono);
+  /* The drop shadows, for everything on the site that draws a card of its own, also in the demos.
+     It is the recipe of NockerlSurface in the package: neutral, a hard edge, straight down. The
+     number is its `level`: 1 resting, 2 a card, 3 floating, 4 a dialog or a toast. */
+  --nk-shadow-1: 0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent);
+  --nk-shadow-2: 0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent);
+  --nk-shadow-3: 0 var(--elevation-level3) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent);
+  --nk-shadow-4: 0 var(--elevation-sheet) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent);
   /* Suppress the browser's default SQUARE tap-highlight on touch (it ignores border-radius,
      so rounded controls flashed a squared fill on press). Web press feedback is each control's
      own rounded :active (brightness / scale / wash); native platforms handle press themselves
@@ -304,9 +311,7 @@
   border-radius: var(--radius-pill);
   background: var(--nk-aside-c);
   color: var(--color-canvas);                           /* knockout glyph (stencil) */
-  box-shadow:
-    0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 /* The native-ref note carries no icon, so give it the same leading disc so it reads as family. */
 .nk-native-ref .starlight-aside__title::before {
@@ -316,9 +321,7 @@
   height: 0.82em;
   border-radius: var(--radius-pill);
   background: var(--nk-aside-c);
-  box-shadow:
-    0 var(--space-px) var(--elevation-level1) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .starlight-aside__content { color: var(--color-on-card); }
 .starlight-aside__content :is(p, li) { font-weight: 300; }
@@ -327,17 +330,13 @@
 .starlight-aside strong { font-weight: var(--font-weight-medium); }
 
 /* == Prev / Next pagination: our lifted Card, not Starlight's flat grey link. card-surface1
-   fill + hairline + top catch-light + a NEUTRAL drop on the shadow LADDER. These are large,
-   full-width cards, so they ride the L3 rung at rest (L1's near-flat 2px sliver read as
-   distinct-from-Card on a card this big) and step to L4 on hover; the cyan accent
-   (not a heavy weight) signals the target. White in light mode. == */
+   fill + hairline + top catch-light + the shadow of a card, one step higher on hover; the cyan
+   accent (not a heavy weight) signals the target. White in light mode. == */
 .pagination-links a {
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
-  box-shadow:
-    0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 65%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   color: var(--color-on-card);
   transition:
     box-shadow 0.14s,
@@ -346,9 +345,7 @@
 }
 .pagination-links a:hover {
   border-color: color-mix(in srgb, var(--color-accent-primary) 40%, var(--color-card-hairline));
-  box-shadow:
-    0 var(--space-4) var(--elevation-sheet) -10px color-mix(in srgb, var(--color-shadow-tint) 70%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transform: translateY(-1px);
 }
 .pagination-links a:focus-visible {
@@ -430,9 +427,7 @@ site-search .dialog-frame {
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
-  box-shadow: 0 var(--space-4) var(--elevation-level3) calc(var(--space-5) * -1)
-      color-mix(in srgb, var(--color-shadow-tint) 70%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
 /* Pagefind UI → our tokens (input + results read as ours) */
@@ -516,18 +511,13 @@ site-search .dialog-frame {
   margin: 1.25rem 0;
 }
 /* The demo frame is a card, so it uses the card depth recipe rather than restating one:
-   a NEUTRAL drop shadow off the elevation ladder plus a top catch-light. It previously
-   mixed its own black and white alphas, which is the exact shape of the thing the depth
-   law bans, and it drifted from every other lifted surface on the site. */
+   the drop shadow of a card plus a top catch-light. */
 .nk-example__frame {
   background: var(--nk-card);
   border: var(--space-px) solid var(--nk-hairline);
   border-radius: var(--radius-card);
   padding: var(--space-6) var(--space-5);
-  box-shadow:
-    0 var(--space-1) var(--elevation-level2) calc(var(--space-2) * -1)
-      color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-example__caption {
   font-size: var(--font-size-10);
@@ -565,9 +555,7 @@ site-search .dialog-frame {
   border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: 0 var(--space-0-5) var(--elevation-level1) -3px
-      color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-swatch__chip {
   height: 64px;
@@ -604,7 +592,7 @@ site-search .dialog-frame {
    (never the page). This was copy-pasted verbatim across those four demos except for the
    per-demo max-width / min-height. Consolidated here as ONE utility: each demo now adds
    `nk-demo-overlay-stage` and keeps ONLY its own footprint (max-width / min-height).
-   The `radial-gradient` ground, hairline, radius and neutral drop-shadow all come from
+   The `radial-gradient` ground, hairline, radius and shadow all come from
    tokens, so a single token edit moves every stage. Visual NO-OP. */
 .nk-demo-overlay-stage {
   position: relative;
@@ -615,7 +603,7 @@ site-search .dialog-frame {
   isolation: isolate;
   background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-card-surface1) 70%, transparent), transparent 60%), var(--color-canvas);
   border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), 0 var(--elevation-level3) 28px -12px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent);
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
 /* The phone menu in a browser without popovers, such as Safari 16. Starlight counts on the browser to

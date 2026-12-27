@@ -16,9 +16,9 @@
  * <-> collapsed-RAIL toggle (rail = icon-only + tooltips). Extras beyond Voice's fixed
  * panel are framework-original, flagged as drift on the page.
  *
- * Design laws, verbatim: the surface LIFTS off the content (chrome surface + a neutral
- * SIDEWAYS shadow + an inner edge catch-light + a trailing hairline), with NO glow/colored
- * shadow. A SELECTED item = faint cyan wash + cyan icon/label (section 6: wash + tint, never a rail)
+ * Design laws, verbatim: the surface stands out from the content (chrome surface + an inner
+ * edge catch-light + a trailing hairline), without a shadow, because one falls straight down
+ * and never to the side. A SELECTED item = faint cyan wash + cyan icon/label (section 6: wash + tint, never a rail)
  * (Voice's accent fill/border), and NEVER a full fill, glow, or fill swap;
  * --color-on-accent is used ONLY on the lone filled element (the footer avatar chip).
  * Motion animates TRANSFORM (width / chevron rotation / press scale) + a neutral WASH
@@ -126,7 +126,7 @@ const STYLES = `
 
 /* ── The contained STAGE: sidebar + content sit side by side, in layout ── */
 .nk-sb-stage { position: relative; display: flex; align-items: stretch; height: 432px; overflow: hidden; border-radius: var(--radius-card); border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas);
-  box-shadow: 0 var(--elevation-level3) 24px -10px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* the sanctioned translucency surface (the LAW-5 carve-out): a faceted-background layer sits
    BEHIND the stage; the sidebar floats over it at the fixed --color-surface-translucency-sidebar
    tone so the facet WHISPERS through: one translucent layer (the content card stays opaque). */
@@ -134,10 +134,10 @@ const STYLES = `
    specificity via the stage prefix) so it fills the stage as an absolute ground behind everything. */
 .nk-sb-stage .nk-sb-facet { position: absolute; inset: 0; z-index: 0; pointer-events: none; aspect-ratio: auto; min-height: 0; }
 
-/* ── The SIDEBAR: the persistent nav chrome. Lifts off the content with a
-      sideways shadow + an inner edge catch-light + a trailing hairline. ── */
+/* ── The SIDEBAR: the persistent nav chrome. Set off from the content by an inner edge
+      catch-light + a trailing hairline. ── */
 .nk-sb { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; background: var(--color-surface-translucency-sidebar); border-right: var(--space-px) solid var(--color-chrome-hairline); transition: width .24s cubic-bezier(.2,0,0,1); overflow: hidden;
-  box-shadow: var(--elevation-level2) 0 18px -10px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
+  box-shadow: inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
 /* The OPAQUE two-state option (§5 deterministic, never a slider): solid
    chrome, no see-through; translucent (the token) stays the default above. */
 .nk-sb--solid { background: var(--color-chrome-surface); }
@@ -188,7 +188,7 @@ const STYLES = `
 .nk-sb__content { flex: 1 1 auto; min-width: 0; padding: var(--space-5); overflow: hidden; }
 .nk-sb__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
-.nk-sb__card { position: relative; padding: var(--space-4); max-width: 320px; box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen); }
+.nk-sb__card { position: relative; padding: var(--space-4); max-width: 320px; }
 .nk-sb__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-sb__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-sb__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
@@ -432,7 +432,7 @@ export default function SidebarDemo() {
         <main className="nk-sb__content">
           <p className="nk-sb__crumb">dizyx · nockerl-design</p>
           {/* keyed on the selection so it re-mounts → the enter animation plays */}
-          <NockerlSurface className="nk-sb__card nk-sb__content-enter" key={selected}>
+          <NockerlSurface level={2} className="nk-sb__card nk-sb__content-enter" key={selected}>
             <p className="nk-sb__card-kicker">{body.kicker}</p>
             <h3 className="nk-sb__card-h">{body.head}</h3>
             <p className="nk-sb__card-p">{body.sub}</p>

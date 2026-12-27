@@ -112,13 +112,12 @@ const STYLES = `
    (flex: 1 1 auto) so EVERY tile reserves the same bottom space, and the value row lands at
    the same offset across a row whether or not a tile carries a spark/CTA. Big numbers in a
    row therefore share one baseline (no ragged rows). */
-/* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
+/* NockerlSurface (card variant, level 2) supplies the fill, hairline, 16px card radius and shadow. */
 .nk-sc {
   position: relative; box-sizing: border-box; height: 100%;
   display: flex; flex-direction: column; gap: var(--space-3);
   padding: var(--space-4);
   color: var(--color-on-card);
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen);
 }
 .nk-sc--compact { gap: var(--space-2); padding: var(--space-3); }
 /* HEAD + VALUE are fixed-height rows (flex: 0 0 auto); the FOOTER row grows to fill,
@@ -197,11 +196,9 @@ const STYLES = `
 button.nk-sc { width: 100%; text-align: left; cursor: pointer; font: inherit; appearance: none; -webkit-appearance: none;
   transition: transform .14s cubic-bezier(.2,0,0,1), box-shadow .14s, filter .14s; }
 button.nk-sc:hover { transform: translateY(-2px); filter: brightness(1.04);
-  box-shadow: 0 var(--space-3) calc(var(--elevation-sheet) * 2) -9px color-mix(in srgb, var(--color-shadow-tint) 70%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 button.nk-sc:active { transform: translateY(0) scale(.992); filter: brightness(.98);
-  box-shadow: 0 var(--space-0-5) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 button.nk-sc:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-px); }
 .nk-sc__cta { font-size: var(--font-size-10);
   color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
@@ -339,13 +336,13 @@ export function StatCard({
 
   if (onClick && !loading) {
     return (
-      <NockerlSurface as="button" type="button" className={cls} onClick={onClick} aria-label={aria}>
+      <NockerlSurface as="button" level={2} type="button" className={cls} onClick={onClick} aria-label={aria}>
         {inner}
       </NockerlSurface>
     );
   }
   return (
-    <NockerlSurface className={cls} role="group" aria-label={aria} aria-busy={loading || undefined}>
+    <NockerlSurface level={2} className={cls} role="group" aria-label={aria} aria-busy={loading || undefined}>
       {inner}
     </NockerlSurface>
   );
@@ -436,6 +433,7 @@ export default function StatCardDemo() {
       <div className="nk-sc-grid" style={{ marginTop: 'var(--space-3)' }}>
         <NockerlSurface
           as="button"
+          level={2}
           type="button"
           className="nk-sc"
           style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', cursor: 'pointer' }}

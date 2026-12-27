@@ -32,7 +32,7 @@
  * `var(--token)` (see docs/demo-token-contract.md). The mono font is the
  * `--font-family-mono` token; syntax + diff tints are tokens. The dark stage
  * resolves them to the dark palette. Literals remain only for pure geometry
- * (icon sizes, shadow blur, transition curves) and the per-token copy timeout.
+ * (icon sizes, transition curves) and the per-token copy timeout.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';

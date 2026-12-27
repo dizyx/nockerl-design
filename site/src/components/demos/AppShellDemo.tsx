@@ -8,7 +8,7 @@
  *   • Android (compact), in core/ui/MainScaffold.kt: a Box whose base layer is a
  *     PINNED ChatFeedBackground (a low-poly triangle mesh, slow diagonal
  *     tone-wave), a stacked top chrome (GlobalTopBar → project row → session row →
- *     a 1.5dp cyan boundary line) that casts ONE real soft shadow onto the
+ *     a 1.5dp cyan boundary line) that casts ONE real shadow onto the
  *     transparent content below; the content sees the field through it.
  *   • Voice (desktop), in UI/DashboardView.swift: a ZStack with one full-window
  *     FacetBackground, a TRANSLUCENT floating sidebar (216pt: brand top, nav
@@ -31,7 +31,7 @@
  * TOKEN-REACTIVE (docs/demo-token-contract.md): every color / font / radius /
  * spacing / type is a var(--token); the dark stage resolves them to the dark
  * palette. Literals remain only for pure geometry (mesh coords, icon sizes,
- * shadow blur, transition curves). The mesh constants (cell≈34 scaled, jitter
+ * transition curves). The mesh constants (cell≈34 scaled, jitter
  * .34, amplitude .05, static jitter .022, ~18s period) match the native fields.
  */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
@@ -119,14 +119,14 @@ const STYLES = `
 /* ── Shell frame: the darkest ground; the facet field is pinned at its base ── */
 .nk-as__shell { position: relative; overflow: hidden; border-radius: var(--radius-card); border: var(--space-px) solid var(--color-card-hairline);
   background: var(--color-canvas); height: 360px;
-  box-shadow: 0 var(--elevation-level3) 24px -10px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-as__facets { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .nk-as__grid { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; }
 
-/* ── Top bar, lifted off the facet ground (catch-light + soft shadow) ── */
+/* ── Top bar, lifted off the facet ground (a cyan line + the shadow of a card) ── */
 .nk-as__topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); min-height: var(--space-12);
   background: var(--color-chrome-surface); border-bottom: var(--space-px) solid var(--color-accent-primary);
-  box-shadow: 0 var(--elevation-level2) 14px -8px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent); }
+  box-shadow: var(--nk-shadow-2); }
 /* the brand LOCKUP: currentColor here → the wordmark reads on-chrome (the mark is theme-aware;
    the product word is the cyan accent). Placed once: the top bar (Android) OR the nav (web/Voice). */
 .nk-as__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; color: var(--color-on-chrome); }
@@ -144,7 +144,7 @@ const STYLES = `
 .nk-as__body { position: relative; display: flex; min-height: 0; }
 .nk-as__nav { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2);
   border-right: var(--space-px) solid var(--color-chrome-hairline);
-  box-shadow: var(--elevation-level1) 0 16px -10px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent); transition: width .2s cubic-bezier(.2,0,0,1); overflow: hidden; }
+  transition: width .2s cubic-bezier(.2,0,0,1); overflow: hidden; }
 /* The nav surface is ONE of two ratified opacity options (token/prop-driven): SOLID
    (opaque chrome, matches the top bar) OR TRANSLUCENT (the §5 sidebar-translucency carve-out
    where the FacetedBackground clearly whispers through, the Nockerl-voice look;  pushed the token
@@ -161,8 +161,7 @@ const STYLES = `
 .nk-as__content { position: relative; flex: 1 1 auto; min-width: 0; padding: var(--space-4); overflow: hidden; }
 .nk-as__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
-.nk-as__card { position: relative; padding: var(--space-4); max-width: 320px;
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent), var(--nk-surface-sheen); }
+.nk-as__card { position: relative; padding: var(--space-4); max-width: 320px; }
 .nk-as__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-as__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-as__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
@@ -292,7 +291,7 @@ export function AppShell({
           <main className="nk-as__content">
             <p className="nk-as__crumb">dizyx · nockerl-design</p>
             {/* keyed on the selection so it re-mounts → the enter animation plays */}
-            <NockerlSurface className="nk-as__card nk-as__content-enter" key={active.id}>
+            <NockerlSurface level={2} className="nk-as__card nk-as__content-enter" key={active.id}>
               <p className="nk-as__card-kicker">{body.kicker}</p>
               <h3 className="nk-as__card-h">{body.head}</h3>
               <p className="nk-as__card-p">{body.sub}</p>

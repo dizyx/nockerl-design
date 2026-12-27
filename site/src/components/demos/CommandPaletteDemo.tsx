@@ -80,15 +80,14 @@ const STYLES = `
 
 /* ── The floating PANEL sits near top-center; this is where depth lives (lift). The modal SCRIM +
    focus-trap + Esc + open/close lifecycle are the shared NockerlOverlay primitive now (a flat
-   token dim, NO blur, a design law). NockerlSurface (variant="panel") supplies the fill, hairline,
-   and 12px panel radius; the enter transform is keyed off NockerlOverlay's data-shown so the panel
+   token dim, NO blur, a design law). NockerlSurface (variant="panel", level 4) supplies the fill, hairline,
+   12px panel radius and shadow; the enter transform is keyed off NockerlOverlay's data-shown so the panel
    animates IN and OUT. It stays position:absolute so it keeps its top-center anchor inside the
    overlay wrap regardless of the wrap's flex placement. ── */
 .nk-cmd__panel {
   position: absolute; left: 50%; top: var(--space-8); z-index: 11;
   width: min(440px, calc(100% - var(--space-8))); display: flex; flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 var(--space-4) var(--elevation-sheet) -10px color-mix(in srgb, var(--color-shadow-tint) 70%, transparent), var(--nk-surface-sheen);
   transform-origin: top center; opacity: 0; transform: translateX(-50%) translateY(-8px) scale(.97);
   transition: opacity .18s cubic-bezier(.2,0,0,1), transform .18s cubic-bezier(.2,0,0,1);
 }
@@ -351,6 +350,7 @@ function CommandPalette({ onRun }: { onRun: (label: string) => void }) {
           {({ panelRef, panelProps }) => (
             <NockerlSurface
               variant="panel"
+              level={4}
               ref={panelRef as React.RefObject<HTMLDivElement>}
               className="nk-cmd__panel"
               role="dialog"

@@ -33,7 +33,7 @@
  * FREEZES the lift/scale/scrim but still opens. selection = cyan ring + faint accent
  * wash; the destructive Delete uses the danger token, SEPARATED by a divider.
  * TOKEN-REACTIVE: every color/font/radius/spacing/type is a `var(--token)`; literals
- * remain only for pure geometry (icon sizes, hold duration, shadow blur, curves, math).
+ * remain only for pure geometry (icon sizes, hold duration, curves, math).
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -55,13 +55,13 @@ const STYLES = `
 .nk-lp-demo__count b { color: var(--color-accent-primary); }
 /* The contained STAGE: the pop lives in HERE; it never takes over the page. */
 /* This stage keeps its own rule (uses --color-chat-bg, not the shared utility's --color-canvas). */
-.nk-lp-stage { position: relative; width: 100%; max-width: 480px; min-height: var(--size-container-lg); margin-inline: auto; border-radius: calc(var(--radius-card) + var(--space-2)); overflow: hidden; isolation: isolate; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-card-surface1) 70%, transparent), transparent 60%), var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), 0 var(--elevation-level3) 28px -12px color-mix(in srgb, var(--color-shadow-tint) 60%, transparent); }
+.nk-lp-stage { position: relative; width: 100%; max-width: 480px; min-height: var(--size-container-lg); margin-inline: auto; border-radius: calc(var(--radius-card) + var(--space-2)); overflow: hidden; isolation: isolate; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-card-surface1) 70%, transparent), transparent 60%), var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* Children layer above the bare facet ground */
 .nk-lp-stage > :not(.nk-fb-surface) { position: relative; }
 .nk-lp-board { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-4); min-height: var(--size-container-lg); }
 .nk-lp-board__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
 /* a TARGET (a content element you press-and-hold) keeps its OWN surface always; scale dips while held, lifts when popped. */
-.nk-lp-target { position: relative; align-self: flex-start; max-width: min(82%, 360px); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; font: inherit; text-align: left; cursor: context-menu; color: var(--color-on-card-alt); background: var(--color-card-alt); border: var(--space-px) solid var(--color-alt-hairline); border-radius: var(--radius-bubble-tail) var(--radius-bubble) var(--radius-bubble) var(--radius-bubble); padding: var(--space-3); font-size: var(--font-size-14); line-height: var(--font-line-height-20); box-shadow: 0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); transform: scale(var(--nk-lp-scale, 1)); transform-origin: left center; transition: transform .12s cubic-bezier(.2,0,0,1), box-shadow .14s, filter .12s; }
+.nk-lp-target { position: relative; align-self: flex-start; max-width: min(82%, 360px); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; font: inherit; text-align: left; cursor: context-menu; color: var(--color-on-card-alt); background: var(--color-card-alt); border: var(--space-px) solid var(--color-alt-hairline); border-radius: var(--radius-bubble-tail) var(--radius-bubble) var(--radius-bubble) var(--radius-bubble); padding: var(--space-3); font-size: var(--font-size-14); line-height: var(--font-line-height-20); box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); transform: scale(var(--nk-lp-scale, 1)); transform-origin: left center; transition: transform .12s cubic-bezier(.2,0,0,1), box-shadow .14s, filter .12s; }
 .nk-lp-target p { margin: 0; }
 .nk-lp-target code { font-family: var(--font-family-mono); font-size: var(--font-size-12); background: color-mix(in srgb, currentColor 12%, transparent); border-radius: var(--radius-track); padding: var(--space-0-5) var(--space-1); }
 .nk-lp-target--row { align-self: stretch; max-width: none; display: flex; align-items: center; gap: var(--space-3); transform-origin: center; background: var(--color-card-surface1); color: var(--color-on-card); border-color: var(--color-card-hairline); border-radius: var(--radius-card); }
@@ -70,7 +70,7 @@ const STYLES = `
 /* the hold ACK: a faint accent ripple bloom from the touch point (mirrors the Compose POP ripple), opacity-faded */
 .nk-lp-target::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--nk-lp-rx, 50%) var(--nk-lp-ry, 50%), color-mix(in srgb, var(--color-accent-primary) 28%, transparent), transparent 60%); opacity: var(--nk-lp-ripple, 0); transition: opacity .18s ease; }
 /* the lifted (popped) target rises above the scrim, keeps its surface + gets the SELECTION ring + faint accent wash (NOT a glow) */
-.nk-lp-target--lifted { z-index: 30; cursor: default; --nk-lp-scale: var(--nk-lp-lift, 1.03); outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); box-shadow: 0 var(--elevation-sheet) 40px -10px color-mix(in srgb, var(--color-shadow-tint) 62%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-lp-target--lifted { z-index: 30; cursor: default; --nk-lp-scale: var(--nk-lp-lift, 1.03); outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-lp-target--lifted.nk-lp-target { background: color-mix(in srgb, var(--color-accent-primary) 12%, var(--color-card-alt)); }
 .nk-lp-target--lifted.nk-lp-target--row { background: color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-card-surface1)); }
 /* a persistently-selected target (after Select). LAW 6: state reads by OUTLINE, so selection
@@ -98,7 +98,7 @@ const STYLES = `
 .nk-lp-row__pri { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 .nk-lp-row__sec { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 /* the transient "did X" confirmation toast: pinned inside the stage, status tone (success / danger) */
-.nk-lp-toast { position: absolute; z-index: 40; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-card-surface3); color: var(--color-on-card); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); animation: nk-lp-toast .22s cubic-bezier(.2,0,0,1) both; }
+.nk-lp-toast { position: absolute; z-index: 40; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-card-surface3); color: var(--color-on-card); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight); animation: nk-lp-toast .22s cubic-bezier(.2,0,0,1) both; }
 .nk-lp-toast svg { display: block; width: 15px; height: 15px; flex: 0 0 auto; color: var(--color-status-success); }
 .nk-lp-toast--danger svg { color: var(--color-status-error); }
 .nk-lp-toast b { font-weight: var(--font-weight-semibold); }

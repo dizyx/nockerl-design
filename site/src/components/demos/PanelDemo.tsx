@@ -44,20 +44,15 @@ const STYLES = `
 .nk-pnl-demo { font-family: var(--font-family-sans); }
 
 /* ── The PANEL: a lifted, framed region (header + body + footer) ──────────
-   NockerlSurface (variant="panel") supplies the fill, hairline, and 12px panel radius.
-   This rule keeps the panel's OWN sanctioned drop shadow (tint 62%). No level is
-   passed, so no .nk-surface--lN competes and this box-shadow wins cleanly. */
+   NockerlSurface (variant="panel", level 2) supplies the fill, hairline, 12px panel radius,
+   shadow and catch-light. */
 .nk-pnl {
   display: flex;
   flex-direction: column;
   color: var(--color-on-card);
-  /* lit from above: NEUTRAL drop shadow below + a ~1px top catch-light sheen */
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) 62%, transparent),
-              var(--nk-surface-sheen);
   overflow: hidden;
   min-width: 0;
 }
-.nk-pnl--flush { box-shadow: var(--nk-surface-sheen); }
 
 /* ── Header bar: icon tile + title/subtitle (left) · actions (right) ────── */
 .nk-pnl__head {
@@ -264,7 +259,7 @@ function SplitPane() {
   return (
     <div className="nk-pnl-split" ref={wrapRef}>
       <div className="nk-pnl-split__pane" style={{ flex: `0 0 ${pct}%` }}>
-        <NockerlSurface variant="panel" className="nk-pnl">
+        <NockerlSurface variant="panel" level={2} className="nk-pnl">
           <div className="nk-pnl__head">
             <span className="nk-pnl__tile">{IconLayers}</span>
             <span className="nk-pnl__titles"><p className="nk-pnl__title">Explorer</p><p className="nk-pnl__sub">12 sessions</p></span>
@@ -288,7 +283,7 @@ function SplitPane() {
         <span className="nk-pnl-split__grip" aria-hidden="true" />
       </button>
       <div className="nk-pnl-split__pane" style={{ flex: '1 1 0' }}>
-        <NockerlSurface variant="panel" className="nk-pnl">
+        <NockerlSurface variant="panel" level={2} className="nk-pnl">
           <div className="nk-pnl__head">
             <span className="nk-pnl__tile">{IconInspect}</span>
             <span className="nk-pnl__titles"><p className="nk-pnl__title">Detail</p><p className="nk-pnl__sub">nockerl-cli · gateway</p></span>
@@ -333,7 +328,7 @@ export default function PanelDemo() {
         <p className="nk-pnl-demo__lbl">Header bar · body · footer, plus a collapsible panel</p>
         <div className="nk-pnl-demo__grid">
           {/* Full panel: header (tile + title + subtitle + actions) → body → footer */}
-          <NockerlSurface variant="panel" className="nk-pnl">
+          <NockerlSurface variant="panel" level={2} className="nk-pnl">
             <div className="nk-pnl__head">
               <span className="nk-pnl__tile">{IconSettings}</span>
               <span className="nk-pnl__titles">
@@ -356,7 +351,7 @@ export default function PanelDemo() {
           </NockerlSurface>
 
           {/* Collapsible panel: the whole header is the toggle (aria-expanded) */}
-          <NockerlSurface variant="panel" className="nk-pnl">
+          <NockerlSurface variant="panel" level={2} className="nk-pnl">
             <button
               type="button"
               className="nk-pnl__head nk-pnl__head--toggle"
@@ -385,7 +380,7 @@ export default function PanelDemo() {
         <p className="nk-pnl-demo__lbl">Toolbar row · inspector (key / value) · nested sections</p>
         <div className="nk-pnl-demo__grid">
           {/* Panel with a toolbar row under the header */}
-          <NockerlSurface variant="panel" className="nk-pnl">
+          <NockerlSurface variant="panel" level={2} className="nk-pnl">
             <div className="nk-pnl__head">
               <span className="nk-pnl__tile">{IconLayers}</span>
               <span className="nk-pnl__titles"><p className="nk-pnl__title">Output</p></span>
@@ -408,7 +403,7 @@ export default function PanelDemo() {
           </NockerlSurface>
 
           {/* Inspector: key/value rows */}
-          <NockerlSurface variant="panel" className="nk-pnl">
+          <NockerlSurface variant="panel" level={2} className="nk-pnl">
             <div className="nk-pnl__head">
               <span className="nk-pnl__tile">{IconInspect}</span>
               <span className="nk-pnl__titles"><p className="nk-pnl__title">Inspector</p><p className="nk-pnl__sub">Selected session</p></span>
@@ -423,7 +418,7 @@ export default function PanelDemo() {
           </NockerlSurface>
 
           {/* Nested / section panels */}
-          <NockerlSurface variant="panel" className="nk-pnl">
+          <NockerlSurface variant="panel" level={2} className="nk-pnl">
             <div className="nk-pnl__head">
               <span className="nk-pnl__tile">{IconSettings}</span>
               <span className="nk-pnl__titles"><p className="nk-pnl__title">Advanced</p></span>
