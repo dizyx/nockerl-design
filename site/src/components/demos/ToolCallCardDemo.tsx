@@ -2,7 +2,7 @@
  * ToolCallCardDemo: the live, interactive Nockerl tool-call card island for the web.
  *
  * The DEDICATED, reusable tool-invocation card: the panel an agent turn renders when
- * it calls a tool. DISTINCT from `agent-message` (the whole turn, which EMBEDS these)
+ * it calls a tool. DISTINCT from NockerlMessage (the whole reply, which EMBEDS these)
  * and from the bare `code-block` / `diff-viewer` (which it reuses as its OUTPUT). Real
  * anatomy from the shipped Android app (chat/ui/ToolCallCard.kt + ToolFamily.kt +
  * chat/domain/ContentBlock.kt → `ToolCall`):
@@ -31,12 +31,8 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
-import { NockerlListItem, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlFacetedBackground, NockerlListItem, NockerlMessage, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 import CopyButton from './_CopyButton';
-// A tool-call card LIVES inside an assistant turn, so demo it inside the REAL AgentMessage
-// assistant bubble (shared chrome), not a hand-rolled background. AM_STYLES ships the
-// `.nk-am-*` recipe; AssistantMessage renders the chat ground + header + lifted bubble.
-import { AssistantMessage, AM_STYLES } from './_AssistantMessage';
 
 // The six families mirror Android's `ToolFamily` enum (chat/ui/ToolFamily.kt).
 export type ToolFamily = 'shell-fs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
@@ -110,7 +106,7 @@ const STYLES = `
    flash-free reveal. We only RE-SKIN its slots for the tool-card idiom: a 24px family tile (the native AccentIconBadge size)
    in the leading slot, a MONO summary as the primary line, and a transparent, tighter body
    so the recessed well is the only fill inside. ── */
-/* IN-MESSAGE DENSITY: the canon is the tool call INSIDE GatewayAgentMessage
+/* IN-MESSAGE DENSITY: the canon is the tool call INSIDE a message
    (native ToolAdapterCards: labelMedium 12sp mono names, a 24dp family badge, compact
    rows). NockerlListItem's default density (14px primary, 56px touch row) is the
    STANDALONE-list law. One step too large here, it read as "zoomed in". Same
@@ -200,15 +196,12 @@ const STYLES = `
 .nk-tc-demo__stack { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-tc-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-tc-demo__count b { color: var(--color-accent-primary); }
-/* A tool-call card LIVES inside an assistant message, so the demo mounts these cards
-   INSIDE the REAL AgentMessage assistant bubble (the shared <AssistantMessage>: chat ground +
-   header + the lifted bubble with the tail corner + catch-light), NOT a hand-rolled dark bg.
-   Inside that bubble the family-tile cards read as lifted the way they do in the app: light =
-   grey chat ground → bubble → separated white cards; dark = the ground sits darker than the
-   card surface, so the cards separate. To make the wider cards sit cleanly in the (wide)
-   bubble they FILL the bubble's content width: max-width:none drops their own phone-width
-   cap (560) so the bubble's cap governs, leaving no empty right gutter and no clip/overflow. */
-.nk-am-bubble .nk-tc { max-width: none; }
+/* A tool-call card LIVES inside a reply, so the demo puts the cards into one, on the ground of a chat.
+   There they are as wide as the message, and their own cap does not count. */
+.nk-tc-demo__stage { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
+  background: var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
+.nk-tc-demo__stage > .nk-msg { position: relative; }
+.nk-tc-demo .nk-tc { max-width: none; }
 `;
 
 // ─── Inline glyphs (stroke icons using currentColor so each slot tints correctly) ──
@@ -457,15 +450,12 @@ export default function ToolCallCardDemo() {
   };
 
   return (
-    <div className="nk-tc-demo nk-am-demo" onClickCapture={onCopyClick}>
-      <style>{AM_STYLES}</style>
+    <div className="nk-tc-demo" onClickCapture={onCopyClick}>
       <style>{STYLES}</style>
 
-      {/* The cards are demoed INSIDE the REAL AgentMessage assistant bubble (shared chrome):
-          the chat ground + the identity header (spark avatar · model · time) + the lifted
-          bubble with the tail corner + catch-light. `wide` roomies the bubble cap so the
-          tool cards (which run wider than a chat sentence) fit cleanly, filling the bubble. */}
-      <AssistantMessage model="Large 2.1" time="10:24 AM" wide ariaLabel="Assistant turn with tool calls in the message stream">
+      <div className="nk-tc-demo__stage">
+      <NockerlFacetedBackground bare aria-hidden="true" />
+      <NockerlMessage from="agent" meta={['10:24 AM', 'Large 2.1']}>
 
       <div className="nk-tc-demo__group">
         <p className="nk-tc-demo__lbl">Lifecycle: running · success (params + output) · error · diff (tab a header, Enter / Space)</p>
@@ -520,7 +510,8 @@ export default function ToolCallCardDemo() {
           <ToolCallCard name="custom_unclassified_tool" family="default" status="running" elapsedSeconds={2} icon={IconTerminal} />
         </div>
       </div>
-      </AssistantMessage>
+      </NockerlMessage>
+      </div>
 
       <p className="nk-tc-demo__count">
         Copy fired <b>{copies}</b> {copies === 1 ? 'time' : 'times'} · tab a card header to expand, tab to its Copy

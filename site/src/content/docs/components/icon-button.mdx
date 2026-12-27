@@ -24,7 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlIconButton } from '@dizyx/nockerl-react';
+import { NockerlCopyButton, NockerlIconButton } from '@dizyx/nockerl-react';
 import { MoreVertical, Plus, Send, Square } from 'lucide-react';
 
 export function SessionToolbar() {
@@ -32,6 +32,9 @@ export function SessionToolbar() {
     <div className="toolbar">
       <NockerlIconButton icon={<MoreVertical />} label="More options" onClick={openMenu} />
       <NockerlIconButton icon={<Plus />} label="Add session" onClick={createSession} />
+
+      {/* Copies, and shows a check for two seconds */}
+      <NockerlCopyButton onCopy={() => navigator.clipboard.writeText(sessionId)} />
 
       {/* The send / stop slot, the only filled-circle idiom */}
       <NockerlIconButton icon={<Send />} label="Send message" variant="filled-circle" onClick={send} />
@@ -110,7 +113,11 @@ NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession()
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlIconButton" />
+<PropsTable nameLabel="Prop" component="NockerlIconButton" of="NockerlIconButton" />
+
+`NockerlCopyButton` is an icon button that shows a check after copying, and a screen reader says "Copied":
+
+<PropsTable nameLabel="Prop" component="NockerlCopyButton" of="NockerlCopyButton" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -180,6 +187,6 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
   [tooltip](/components/tooltip/).
 - **Edges:** only Swift has the two outline styles.
 - **Pressed:** only web has `pressed`, for a button that stays on.
-- **Copying:** only Kotlin has a ready-made `NockerlCopyButton`.
+- **Copying:** web and Kotlin have a ready-made `NockerlCopyButton`.
 - **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
 </DocCallout>

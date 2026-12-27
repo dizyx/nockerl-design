@@ -18,9 +18,8 @@
  * animates brightness/transform/shadow only (the fill never tweens); entrance is
  * a staggered rise, frozen under prefers-reduced-motion; focus is an OUTLINE.
  *
- * The chat feed under the floating chrome renders REAL `ChatBubble` primitives
- * (imported from ChatBubbleDemo, the canonical bubble) so the float is proven over
- * the actual component, not a look-alike; its shared STYLES are injected once here.
+ * The chat feed under the floating chrome renders real messages, so the float is proven over
+ * the actual component, not a look-alike.
  *
  * TOKEN-REACTIVE: every color/font/radius/spacing/type size is a `var(--token)`
  * (docs/demo-token-contract.md); literals remain only for pure geometry (dot /
@@ -28,10 +27,9 @@
  * `nk-fp` class injected once: self-contained, with no docs-theme dependency.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ChatBubble, STYLES as chatStyles } from './ChatBubbleDemo';
 import { ScrollToBottom, SCROLL_TO_BOTTOM_STYLES } from './_ScrollToBottom';
 
-import { NockerlFacetedBackground, NockerlIcon, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSessionChipDot } from '@dizyx/nockerl-react';
+import { NockerlFacetedBackground, NockerlIcon, NockerlMessage, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSessionChipDot } from '@dizyx/nockerl-react';
 
 // ─── Inline glyphs (stroke icons using currentColor so each slot tints correctly) ──
 const IconCloud = <NockerlIcon path="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.34 11 4 4 0 0 0 7 19h10.5Z" />;
@@ -69,10 +67,8 @@ const STYLES = `
 .nk-fp__feed {
   position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin;
   padding: calc(var(--space-12) + var(--space-8)) var(--space-4) calc(var(--space-12) + var(--space-6));
-  display: flex; flex-direction: column; gap: var(--space-3);
 }
-/* Bubbles in the feed are REAL <ChatBubble> primitives (styles injected from the
-   ChatBubble demo); a ghost class dims the trailing demo-only messages. */
+/* The last messages are only there to scroll, so they are pale. */
 .nk-fp__ghost { opacity: .5; }
 
 /* The FLOATING positioner does NOT span edge to edge; it centers a lifted,
@@ -171,7 +167,7 @@ function SessionKeycap({
 // PACKAGE-BACKED page: the bar + keycap canon ships as NockerlSessionChipsBar /
 // NockerlSessionChip in @dizyx/nockerl-react (their contracts live there), so this
 // harness declares no contract of its own. The scroll-to-bottom key stays the
-// first-class _ScrollToBottom site component; the feed renders real ChatBubble primitives.
+// first-class _ScrollToBottom site component; the feed renders real messages.
 
 /**
  * The interactive showcase mounted on the Floating pills page. A contained stage
@@ -213,8 +209,6 @@ export default function FloatingPillsDemo() {
 
   return (
     <div className="nk-fp">
-      {/* the REAL ChatBubble styles, injected once so the feed renders true bubbles */}
-      <style>{chatStyles}</style>
       {/* the first-class scroll-to-bottom key styles (§2 floating border) */}
       <style>{SCROLL_TO_BOTTOM_STYLES}</style>
       <style>{STYLES}</style>
@@ -240,22 +234,16 @@ export default function FloatingPillsDemo() {
           </NockerlSessionChipsBar>
         </div>
 
-        {/* the scrolling FEED the bar hovers over, built from REAL ChatBubble primitives */}
+        {/* the scrolling FEED the bar hovers over */}
         <div className="nk-fp__feed" ref={feedRef}>
-          <ChatBubble role="agent">Pulled the SessionChipsBar concept: a flat LazyRow of keycaps.</ChatBubble>
-          <ChatBubble role="user">Make the active one lift higher, no glow.</ChatBubble>
-          <ChatBubble role="agent">Done. A cyan selection ring + a higher shadow tier.</ChatBubble>
-          <ChatBubble role="user">And the context line under each chip?</ChatBubble>
-          <ChatBubble role="agent">Cyan → amber → red by usage. No number, just the line.</ChatBubble>
-          <div className="nk-fp__ghost">
-            <ChatBubble role="agent">Scroll up and the jump-to-bottom pill appears.</ChatBubble>
-          </div>
-          <div className="nk-fp__ghost">
-            <ChatBubble role="user">…and hides once you reach the bottom.</ChatBubble>
-          </div>
-          <div className="nk-fp__ghost">
-            <ChatBubble role="agent">Each pill is a real, keyboard-reachable button.</ChatBubble>
-          </div>
+          <NockerlMessage from="agent">Pulled the SessionChipsBar concept: a flat LazyRow of keycaps.</NockerlMessage>
+          <NockerlMessage from="user">Make the active one lift higher, no glow.</NockerlMessage>
+          <NockerlMessage from="agent">Done. A cyan selection ring + a higher shadow tier.</NockerlMessage>
+          <NockerlMessage from="user">And the context line under each chip?</NockerlMessage>
+          <NockerlMessage from="agent">Cyan → amber → red by usage. No number, just the line.</NockerlMessage>
+          <NockerlMessage from="agent" className="nk-fp__ghost">Scroll up and the jump-to-bottom pill appears.</NockerlMessage>
+          <NockerlMessage from="user" className="nk-fp__ghost">…and hides once you reach the bottom.</NockerlMessage>
+          <NockerlMessage from="agent" className="nk-fp__ghost">Each pill is a real, keyboard-reachable button.</NockerlMessage>
         </div>
 
         {/* the floating SCROLL-TO-BOTTOM key is the first-class _ScrollToBottom component

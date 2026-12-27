@@ -2,6 +2,9 @@ body { margin: 0; }
 /* What an app sets for its page. The parts bring everything else themselves. */
 #picture { box-sizing: border-box; padding: 16px; background: var(--color-canvas); color: var(--color-on-canvas);
   font: 300 14px/20px var(--font-family-sans); }
+/* The ground of a chat, with its column in the middle. */
+#picture.chat { padding: 0 12px 16px; background: var(--color-chat-bg); }
+#picture.chat > * { max-width: calc(var(--size-chat-column-max) - 24px); margin: 0 auto; }
 .column { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

@@ -1,0 +1,258 @@
+/**
+ * NockerlMessage is one message of a conversation, from the user or from the agent, and the line below it.
+ *
+ * What the user wrote stands on the right and is only as wide as its words. A reply stands on the left and
+ * always takes the whole width, up to --size-chat-bubble-max. It has that width from its first word on, so
+ * nothing moves while it is being written.
+ *
+ * Everything ABOUT a message stands below the bubble and never in it: whether it arrived, when, by which
+ * model, and what can be done about it. So the words always stay, also when something went wrong. The line
+ * is one row, and breaks where there is no room for that.
+ *
+ * It brings its space along, 16px above it, or 8 inside a run. So put it into a list that leaves nothing
+ * free between its items.
+ */
+import { forwardRef, useEffect, useRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
+import { useAnnounce } from '../announce.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
+import { NockerlIcon } from '../primitives/Icon.js';
+import { softInk } from '../softInk.js';
+
+/** Who wrote a message. It decides the side, the color, and where the small corners are. */
+export type NockerlMessageFrom = 'user' | 'agent';
+/** Where a message stands in a run, which is several in a row from the same side. */
+export type NockerlMessagePosition = 'alone' | 'first' | 'middle' | 'last';
+/** How a message is doing. The first four are for the user, the last three for the agent. */
+export type NockerlMessageStatus = 'sending' | 'sent' | 'unsure' | 'notSent' | 'working' | 'stopped' | 'failed';
+
+/** Something that can be done about a message, like "Retry". */
+export interface NockerlMessageAction {
+  /** The word for it. */
+  label: string;
+  /** The sign in front of the word, an svg. */
+  icon?: ReactNode;
+  onClick: () => void;
+  /** It cannot be used right now. */
+  disabled?: boolean;
+}
+
+export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'> {
+  /** Who wrote it. */
+  from: NockerlMessageFrom;
+  /** What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply". */
+  fromLabel?: string;
+  /** Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above. */
+  position?: NockerlMessagePosition;
+  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. */
+  status?: NockerlMessageStatus;
+  /** Other words than ours for the status, such as "Not sent: no connection". */
+  statusText?: string;
+  /** What else there is to say about it, ready to read: the time, the model, how long it took. */
+  meta?: string[];
+  /** Shows a copy button at the start of the line. Write to the clipboard in here. */
+  onCopy?: () => void;
+  /** What can be done about it, at the end of the line: `{ label, icon, onClick, disabled }`. */
+  actions?: NockerlMessageAction[];
+  /** Draws a thin cyan line around the bubble. */
+  selected?: boolean;
+  /** Photos and the like, above the text. */
+  media?: ReactNode;
+  /** Props for the bubble alone, for example an `onContextMenu` that opens a menu. */
+  bubbleProps?: HTMLAttributes<HTMLDivElement>;
+  /** The message itself. Its parts stand below each other. */
+  children?: ReactNode;
+}
+
+const tone = (color: string): string => `--nk-msg-tone: ${color}; --nk-msg-word: ${softInk(color, 'var(--color-on-canvas)')};`;
+
+export const NOCKERL_MESSAGE_STYLES = `
+.nk-msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding-top: var(--space-4);
+  font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
+.nk-msg--middle, .nk-msg--last { padding-top: var(--space-2); }
+.nk-msg--user { align-items: flex-end; }
+
+.nk-msg__bubble { box-sizing: border-box; max-width: min(100%, var(--size-chat-bubble-max)); display: flex; flex-direction: column; gap: 10px;
+  padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
+  /* a reply without any words yet is as high as one with a single line */
+  min-height: calc(var(--type-body-medium-line-height) + 2 * var(--space-3) + 2 * var(--space-px));
+  box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  transition: opacity var(--motion-duration-fast), filter var(--motion-duration-fast); }
+.nk-msg__bubble > * { min-width: 0; max-width: 100%; }
+.nk-msg__bubble > p { margin: 0; }
+.nk-msg--agent .nk-msg__bubble { background: var(--color-card-alt); color: var(--color-on-card-alt); border-color: var(--color-alt-hairline); }
+.nk-msg--user .nk-msg__bubble { background: linear-gradient(180deg, var(--color-user-card2), var(--color-user-card)); color: var(--color-on-user-card);
+  /* a little darker than the lower end of the fill, so that the two do not read as one light line */
+  border-color: color-mix(in srgb, var(--color-user-card) 72%, var(--color-shadow-tint)); }
+/* A short reply is as wide as a long one. Without this line it is only as wide as its words. */
+.nk-msg--agent .nk-msg__bubble { width: 100%; }
+
+/* The small corners are on the side of the one who wrote it: one at the top, and one at the bottom where the
+   next message of the run follows. */
+.nk-msg--agent .nk-msg__bubble { border-top-left-radius: var(--radius-bubble-tail); }
+.nk-msg--user .nk-msg__bubble { border-top-right-radius: var(--radius-bubble-tail); }
+.nk-msg--agent:is(.nk-msg--first, .nk-msg--middle) .nk-msg__bubble { border-bottom-left-radius: var(--radius-bubble-tail); }
+.nk-msg--user:is(.nk-msg--first, .nk-msg--middle) .nk-msg__bubble { border-bottom-right-radius: var(--radius-bubble-tail); }
+
+.nk-msg--sending .nk-msg__bubble { opacity: .82; filter: brightness(.92); }
+.nk-msg--selected .nk-msg__bubble { outline-offset: var(--space-0-5);
+  outline: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
+
+/* The line below. Each row of it is 20px high: 16 for the words, and 2 above and below. */
+.nk-msg__line { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; max-width: min(100%, var(--size-chat-bubble-max)); padding: 0 var(--space-2);
+  font: var(--type-body-small-font-weight) var(--type-body-small-font-size)/var(--type-body-small-line-height) var(--type-body-small-font-family);
+  color: var(--color-on-canvas-muted); overflow-wrap: anywhere; }
+.nk-msg__words, .nk-msg__about { display: flex; flex-wrap: wrap; min-width: 0; }
+.nk-msg__words { gap: var(--space-1) var(--space-4); }
+.nk-msg__about { gap: 0 6px; }
+.nk-msg--user :is(.nk-msg__words, .nk-msg__about) { justify-content: flex-end; }
+.nk-msg__status, .nk-msg__meta { padding: var(--space-0-5) 0; min-width: 0; }
+.nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-medium); }
+/* As high as the first line, so that the sign stays beside it when the words break. */
+.nk-msg__sign { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--type-body-small-line-height); }
+.nk-msg__sign svg { display: block; width: 13px; height: 13px; }
+.nk-msg__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--nk-msg-tone);
+  animation: nk-msg-pulse var(--motion-duration-pulse) ease-in-out infinite alternate; }
+@keyframes nk-msg-pulse { from { opacity: 1; } to { opacity: .3; } }
+
+.nk-msg__status--sending, .nk-msg__status--stopped { ${tone('var(--color-on-canvas-muted)')} }
+.nk-msg__status--sent { ${tone('var(--color-status-success)')} }
+.nk-msg__status--unsure { ${tone('var(--color-status-warning)')} }
+.nk-msg__status--notSent, .nk-msg__status--failed { ${tone('var(--color-status-error)')} }
+.nk-msg__status--working { ${tone('var(--color-accent-primary)')} }
+
+/* An action takes only the room of its sign and its word. What a mouse or a finger hits is 24px high, and
+   the part of it that is larger lies over the free space around. */
+.nk-msg__action { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: var(--space-6);
+  margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-2)); padding: 0 var(--space-2); border-radius: var(--space-2);
+  color: var(--color-on-canvas); font-weight: var(--font-weight-regular); transition: background-color var(--motion-duration-fast); }
+.nk-msg__action svg { flex: 0 0 auto; display: block; width: 13px; height: 13px; }
+.nk-msg__action:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-canvas) 8%, transparent); }
+.nk-msg__action:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); }
+.nk-msg__action:disabled { cursor: not-allowed; opacity: .45; }
+.nk-ico.nk-msg__copy { margin: calc(-1 * var(--space-0-5)) -5.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-msg__bubble, .nk-msg__action { transition: none; }
+  .nk-msg__dot { animation: none; }
+}
+`;
+
+const alert = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v4M12 16h.01" />
+  </NockerlIcon>
+);
+const dot = <span className="nk-msg__dot" />;
+
+const STATUS: Record<NockerlMessageStatus, { word: string; sign: ReactNode }> = {
+  sending: { word: 'Sending', sign: dot },
+  sent: { word: 'Sent', sign: <NockerlIcon name="check" /> },
+  unsure: {
+    word: 'May not have sent',
+    sign: <NockerlIcon path="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />,
+  },
+  notSent: { word: 'Not sent', sign: alert },
+  working: { word: 'Working', sign: dot },
+  stopped: {
+    word: 'Stopped',
+    sign: (
+      <NockerlIcon>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+      </NockerlIcon>
+    ),
+  },
+  failed: { word: 'Reply failed', sign: alert },
+};
+
+/** A change to one of these is read out. Somebody who can't see it would wait for nothing otherwise. */
+const WORTH_HEARING: NockerlMessageStatus[] = ['unsure', 'notSent', 'stopped', 'failed'];
+
+/**
+ * One message.
+ *
+ * @example
+ * <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>Do the tests pass?</NockerlMessage>
+ * <NockerlMessage from="agent" onCopy={copy} meta={['10:26 AM', 'Large 2.1', '4s']}>Yes, all 48.</NockerlMessage>
+ */
+export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(function NockerlMessage({
+  from,
+  fromLabel = from === 'user' ? 'You' : 'Reply',
+  position = 'alone',
+  status,
+  statusText,
+  meta = [],
+  onCopy,
+  actions = [],
+  selected = false,
+  media,
+  bubbleProps,
+  className,
+  children,
+  ...rest
+}, ref) {
+  const words = status && (statusText ?? STATUS[status].word);
+
+  // Only a change while the message is on the page is news. One from yesterday says it when it is its turn.
+  const announce = useAnnounce();
+  const before = useRef(status);
+  useEffect(() => {
+    if (status === before.current) return;
+    before.current = status;
+    if (status && words && WORTH_HEARING.includes(status)) announce(words);
+  }, [announce, status, words]);
+
+  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
+  const about = status !== undefined || meta.length > 0;
+  return (
+    <article {...rest} ref={ref} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
+      <div {...bubbleProps} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
+        {media}
+        {children}
+      </div>
+      {(about || onCopy || actions.length > 0) && (
+        <div className="nk-msg__line">
+          {onCopy && <NockerlCopyButton className="nk-msg__copy" size={24} iconSize={13} label="Copy message" onCopy={onCopy} />}
+          {(about || actions.length > 0) && (
+            <div className="nk-msg__words">
+              {about && (
+                <div className="nk-msg__about">
+                  {status && (
+                    <span className={`nk-msg__status nk-msg__status--${status}`}>
+                      <span className="nk-msg__sign" aria-hidden="true">
+                        {STATUS[status].sign}
+                      </span>
+                      {words}
+                    </span>
+                  )}
+                  {status && meta.length > 0 && ' '}
+                  {meta.length > 0 && <span className="nk-msg__meta">{meta.join(' · ')}</span>}
+                </div>
+              )}
+              {actions.map(({ label, icon, onClick, disabled = false }) => (
+                <button key={label} type="button" className="nk-msg__action" disabled={disabled} onClick={onClick}>
+                  {icon}
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <ComponentStyles name="message" css={NOCKERL_MESSAGE_STYLES} />
+    </article>
+  );
+});
+
+/** CONTAINER: the message takes any parts, and so does the room above it. OWNS button: the small actions
+ *  in the line below, a sign and a word in one row of 12px text, are no NockerlButton. */
+export const compose = {
+  slots: { default: { accepts: '*' }, media: { accepts: '*' } },
+  owns: ['button'],
+} satisfies ComposeContract;
+
+export default NockerlMessage;

@@ -3,8 +3,8 @@
   "counts": {
     "components": 98,
     "withContract": 98,
-    "leaf": 74,
-    "optional": 18,
+    "leaf": 75,
+    "optional": 17,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -22,20 +22,6 @@
           "required": false
         },
         "headerAccessory": {
-          "accepts": "*",
-          "required": false
-        }
-      },
-      "owns": [],
-      "hasContract": true,
-      "renders": [],
-      "consumers": []
-    },
-    "AgentMessage": {
-      "hierTier": "composite",
-      "tier": "optional",
-      "slots": {
-        "default": {
           "accepts": "*",
           "required": false
         }
@@ -180,25 +166,6 @@
       "renders": [],
       "consumers": []
     },
-    "ChatBubble": {
-      "hierTier": "composite",
-      "tier": "optional",
-      "slots": {
-        "default": {
-          "accepts": "*",
-          "required": false
-        }
-      },
-      "owns": [
-        "button"
-      ],
-      "hasContract": true,
-      "renders": [],
-      "consumers": [
-        "ChatInput",
-        "FloatingPills"
-      ]
-    },
     "Checkbox": {
       "hierTier": "primitive",
       "tier": "leaf",
@@ -254,7 +221,9 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton"
+      ],
       "consumers": []
     },
     "Combobox": {
@@ -287,6 +256,22 @@
       "hasContract": true,
       "renders": [],
       "consumers": []
+    },
+    "CopyButton": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "CodeBlock",
+        "CodePanel",
+        "IconButton",
+        "KeyValue",
+        "Panel",
+        "ToolCallCard"
+      ]
     },
     "DatePicker": {
       "hierTier": "composite",
@@ -490,7 +475,9 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton"
+      ],
       "consumers": []
     },
     "JobRow": {
@@ -522,7 +509,9 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton"
+      ],
       "consumers": []
     },
     "LineChart": {
@@ -637,6 +626,26 @@
       "renders": [],
       "consumers": []
     },
+    "Message": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        },
+        "media": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
     "MultiSelect": {
       "hierTier": "composite",
       "tier": "leaf",
@@ -735,7 +744,9 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton"
+      ],
       "consumers": []
     },
     "Popover": {
@@ -1092,7 +1103,9 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton"
+      ],
       "consumers": []
     },
     "Toolbar": {

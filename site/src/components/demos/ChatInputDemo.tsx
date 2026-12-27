@@ -5,7 +5,7 @@
  * (@dizyx/nockerl-react → NockerlChatInput; canonical truth = the native Compose
  * NockerlChatInput, itself brought up from the Android app's ChatInputBar). This file is
  * only the showcase harness that CONSUMES it: a contained chat-feed stage (real
- * ChatBubble primitives scrolling UNDER the pill, which is what proves the §2 float) with the
+ * messages scrolling UNDER the pill, which is what proves the §2 float) with the
  * pill pinned at the bottom. Type to watch the send↔mic morph; long-press the circle to
  * flip the mode manually; Enter sends (Shift+Enter breaks the line); sending appends a
  * real bubble to the feed. The + adds pending attachments, and the shipped
@@ -20,10 +20,9 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token).
  */
 import { useEffect, useRef, useState } from 'react';
-import { ChatBubble, STYLES as chatStyles } from './ChatBubbleDemo';
 import { RecordingHud, STYLES as hudStyles } from './RecordingHudDemo';
 
-import { NockerlChatInput, NockerlFacetedBackground, type NockerlAttachment } from '@dizyx/nockerl-react';
+import { NockerlChatInput, NockerlFacetedBackground, NockerlMessage, type NockerlAttachment } from '@dizyx/nockerl-react';
 
 // Deterministic demo thumbnails: a tiny inline SVG tile per attach, tinted from the
 // sanctioned categorical ramp READ AT RUNTIME (tokens stay the single source; no
@@ -61,11 +60,11 @@ const STYLES = `
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
-/* the scrolling feed; padded at the bottom so resting bubbles clear the pill. */
+/* the scrolling feed; padded at the bottom so resting messages clear the pill. Each one brings the space
+   above it along. */
 .nk-cid__feed {
   position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin;
-  padding: var(--space-4) var(--space-4) calc(var(--space-16) + var(--space-8));
-  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: 0 var(--space-4) calc(var(--space-16) + var(--space-8));
 }
 /* the floating INPUT positioner, a centered COLUMN on the float layer: the pending
    attachments ride directly ABOVE the pill (the native integration = one small gap),
@@ -80,16 +79,17 @@ const STYLES = `
    (the published API owns the alignment); the demo dock just positions it. */
 /* ── the WIDE-STAGE PROOF: three fixed-width chat columns (folded 360 ·
    unfolded 840 · wide 1040 = --size-chat-column-max) in a scrollable strip, proving the
-   caps on a foldable and a tablet: bubbles clamp to min(82%, bubbleMax) and
-   the input pill clamps to bubbleMax CENTERED, so content never stretches edge-to-edge. ── */
+   caps on a foldable and a tablet: a reply takes the whole width up to bubbleMax, and so
+   does the input pill, CENTERED, so content never stretches edge-to-edge. ── */
 .nk-cid__widestrip { display: flex; gap: var(--space-4); align-items: flex-start;
   overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }
 .nk-cid__wstage { flex: 0 0 auto; position: relative; overflow: hidden;
   border-radius: var(--radius-card); background: var(--color-chat-bg);
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
-  display: flex; flex-direction: column; gap: var(--space-3);
+  display: flex; flex-direction: column;
   padding: var(--space-4); }
+.nk-cid__wstage > :last-child { margin-top: var(--space-4); }
 .nk-cid__wstage > :not(.nk-fb-surface) { position: relative; }
 .nk-cid__wcap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
@@ -106,7 +106,7 @@ const STYLES = `
 /**
  * The interactive showcase mounted on the Chat input page: the floating pill over a
  * live feed. Type → the circle morphs to SEND; clear → MIC; long-press → manual flip;
- * Enter (or the circle) sends and the message lands in the feed as a real bubble.
+ * Enter (or the circle) sends and the message lands in the feed.
  */
 export default function ChatInputDemo() {
   const [value, setValue] = useState('');
@@ -164,8 +164,6 @@ export default function ChatInputDemo() {
 
   return (
     <div className="nk-cid">
-      {/* the REAL ChatBubble styles, injected once so the feed renders true bubbles */}
-      <style>{chatStyles}</style>
       <style>{STYLES}</style>
 
       {/* the Recording HUD styles (shared from the HUD's canonical demo module) */}
@@ -176,16 +174,16 @@ export default function ChatInputDemo() {
         {/* the REAL faceted chat ground, the one unified primitive */}
         <NockerlFacetedBackground bare aria-hidden="true" />
         <div className="nk-cid__feed" ref={feedRef}>
-          <ChatBubble role="agent">The chat input floats over the feed, and messages scroll under it.</ChatBubble>
-          <ChatBubble role="user">And the thick cyan edge marks it as a floating layer?</ChatBubble>
-          <ChatBubble role="agent">
+          <NockerlMessage from="agent">The chat input floats over the feed, and messages scroll under it.</NockerlMessage>
+          <NockerlMessage from="user">And the thick cyan edge marks it as a floating layer?</NockerlMessage>
+          <NockerlMessage from="agent">
             Exactly. The §2 signature border rides the pill container. Type something: the circle morphs from mic
             to send.
-          </ChatBubble>
+          </NockerlMessage>
           {sent.map((msg, i) => (
-            <ChatBubble key={i} role="user">
+            <NockerlMessage key={i} from="user" status="sent">
               {msg}
-            </ChatBubble>
+            </NockerlMessage>
           ))}
         </div>
 
@@ -212,16 +210,16 @@ export default function ChatInputDemo() {
       </div>
 
       <p className="nk-cid__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Adaptive width, folded 360 · unfolded 840 · wide 1040 (scroll →): bubbles clamp to min(82%, bubbleMax),
-        the pill clamps to bubbleMax and centers
+        Adaptive width, folded 360 · unfolded 840 · wide 1040 (scroll →): a reply and the pill take the whole
+        width, up to bubbleMax
       </p>
       <div className="nk-cid__widestrip">
         {WIDE_STAGES.map((st) => (
           <div className="nk-cid__wstage" style={{ width: st.width }} key={st.label}>
             <NockerlFacetedBackground bare aria-hidden="true" />
             <span className="nk-cid__wcap">{st.label}</span>
-            <ChatBubble role="agent">The column clamps, so content never stretches edge-to-edge.</ChatBubble>
-            <ChatBubble role="user">And the pill lines up with the messages.</ChatBubble>
+            <NockerlMessage from="agent">The column clamps, so content never stretches edge-to-edge.</NockerlMessage>
+            <NockerlMessage from="user">And the pill lines up with the messages.</NockerlMessage>
             <NockerlChatInput value="" onValueChange={() => {}} onSend={() => {}} onMic={() => {}} ariaLabel={'Message (' + st.label + ')'} />
           </div>
         ))}
