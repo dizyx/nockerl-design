@@ -16,15 +16,17 @@ import { SCENES } from './scenes';
 
 const root = createRoot(document.getElementById('picture')!);
 const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(done));
+// Normally a font loads when the first letter needs it. In a picture nothing may depend on how fast.
+const fonts = Promise.all([...document.fonts].map((font) => font.load()));
 
 async function show(name: string, theme: string): Promise<void> {
+  await fonts;
   document.documentElement.dataset['theme'] = theme;
   const scene = SCENES.find((one) => one.name === name)!;
   // The key makes every scene start from nothing, also when the same one comes twice.
   flushSync(() => root.render(<div key={`${name} ${theme} ${innerWidth}`}>{scene.show()}</div>));
+  // Two frames, for a part that measures itself first.
   await frame();
-  // A font only loads once a letter needs it, and the letters are there now.
-  await document.fonts.ready;
   await frame();
 }
 

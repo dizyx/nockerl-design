@@ -245,7 +245,8 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
 
   // Measure the active tab so the indicator aligns EXACTLY: the sliding cyan underline hugs the
   // LABEL box in BOTH variants. Enclosed is the same underline seated inside a recessed well
-  // and never a filled pill. Re-measure on resize / size / variant / value / tab changes.
+  // and never a filled pill. Re-measure on resize / size / variant / value / tab changes, and when a
+  // label itself gets wider or narrower, which happens as soon as the font has loaded.
   useLayoutEffect(() => {
     const measure = () => {
       const tab = tabRefs.current[selIdx];
@@ -255,7 +256,7 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
     };
     measure();
     const ro = new ResizeObserver(measure);
-    if (listRef.current) ro.observe(listRef.current);
+    for (const box of [listRef.current, ...lblRefs.current]) if (box) ro.observe(box);
     return () => ro.disconnect();
   }, [selIdx, size, variant, tabs]);
 

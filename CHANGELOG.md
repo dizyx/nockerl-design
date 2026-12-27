@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.5.0
+
+### React
+
+- **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.
+
 ## 2.4.0
 
 Released 2026-12-27. The right logos on every platform, a darker cyan in the light theme, words that can be read on every soft label, and many repairs. What to look at when you update:
