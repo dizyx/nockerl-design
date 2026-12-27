@@ -56,6 +56,7 @@ stayed behind, was changed by hand, or has a color that is no longer the one of 
 | macOS icon sets, both scales of every size, with `Contents.json` | `app-icons/<product>.appiconset/` |
 | React components | `packages/react/src/marks.ts` |
 | Swift components | `Sources/NockerlDesign/NockerlLogoDrawing.swift` and `Sources/NockerlDesign/Resources/Marks.xcassets` |
+| Android components | `MarkDrawings.kt` in `packages/compose/nockerl-design-components` |
 | The icons of the docs | `site/public/favicon*`, `site/public/apple-touch-icon.png` |
 
 ### The macOS icon sets
@@ -69,8 +70,8 @@ A macOS app consumes its set by copying the directory into its asset catalog and
 
 ## Adding a product
 
-Draw its two files, add its name to `PRODUCTS` in `scripts/marks.ts` and to `NockerlProduct` in Swift,
-and run `bun run marks`.
+Draw its two files, add its name to `PRODUCTS` in `scripts/marks.ts` and to `NockerlProduct` in Swift
+and Kotlin, and run `bun run marks`.
 
 The cyan line is a true offset of the drawing and no scaled copy of it. So corners push outward,
 narrow notches fill in, and one line goes around all parts. Keep the parts close together, and look at

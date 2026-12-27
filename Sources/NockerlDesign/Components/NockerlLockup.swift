@@ -104,8 +104,7 @@ public struct NockerlLockup: View {
         @ViewBuilder
         private var sign: some View {
             if let ours = NockerlProduct(word: product) {
-                // The catalog picks the coloring by the theme around the image.
-                NockerlProductMark(ours, size: size).environment(\.colorScheme, scheme)
+                NockerlProductMark(ours, size: size, tone: tone)
             } else {
                 NockerlLogo(size: size, tone: tone, accessibilityLabel: nil)
             }

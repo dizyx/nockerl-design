@@ -43,7 +43,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param layout [NockerlAppShellLayout.EXPANDED] (default) or RAIL (narrow).
  * @param topBarTitle the top bar's title; `null` = NO top bar (the Voice preset).
  * @param topBarActions optional top-bar trailing actions, a [RowScope].
- * @param product the brand lockup's cyan product word (nav header).
+ * @param product the brand lockup's cyan product word (nav header). One of our products
+ *   also brings its sign, which is all that RAIL has room for.
  * @param animateBackground drift the facet tone-wave (default). `false` freezes
  *   it at phase 0, for a "reduce motion" switch of your own and for DETERMINISTIC
  *   snapshots. With the animations of the system turned off it stands still anyway.
@@ -85,7 +86,7 @@ fun NockerlAppShell(
                         // RAIL shows the mark alone (no room for the wordmark);
                         // EXPANDED shows the full lockup with the product word.
                         if (layout == NockerlAppShellLayout.RAIL) {
-                            NockerlLogo(size = 24.dp)
+                            LeadingMark(word = product, size = 24.dp, named = true)
                         } else {
                             NockerlLockup(product = product, size = 22.dp)
                         }
