@@ -12,6 +12,7 @@
  * with the root type size, deliberately not a px). No backticks in STYLES.
  */
 import type { ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export const NOCKERL_CLUSTER_GRID_STYLES = `
@@ -36,7 +37,7 @@ export function NockerlClusterGrid({ children, ariaLabel = 'Cluster status', cla
   return (
     <div className={['nk-cg', className].filter(Boolean).join(' ')} role="group" aria-label={ariaLabel}>
       {children}
-      <style>{NOCKERL_CLUSTER_GRID_STYLES}</style>
+      <ComponentStyles name="cluster-grid" css={NOCKERL_CLUSTER_GRID_STYLES} />
     </div>
   );
 }

@@ -38,13 +38,11 @@
  * tab stop), Arrow/Home/End move AND select, Space/Enter select, >=24px target, a disabled
  * segment is skipped but legible. prefers-reduced-motion: the indicator still MOVES, it
  * just teleports.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import { NockerlIcon } from './Icon.js';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type SegmentSize = 'sm' | 'md';
@@ -372,7 +370,7 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
           </button>
         );
       })}
-      <style>{NOCKERL_SEGMENTED_CONTROL_STYLES}</style>
+      <ComponentStyles name="segmented-control" css={NOCKERL_SEGMENTED_CONTROL_STYLES} />
     </div>
   );
 });

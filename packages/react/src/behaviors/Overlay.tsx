@@ -27,11 +27,10 @@
  * Laws: the scrim is a flat palette dim (NO blur halo, NO glow); motion animates
  * transform/opacity only (the consumer's panel), the fill never tweens; reduced-motion
  * makes the scrim appear in place. Every value is a token.
- *
- * Injects the recipe CSS as the LAST child; identical injected blocks dedupe in effect.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 /** Where the panel sits in the stage. Sets the wrap layout; the consumer's CSS supplies the matching enter transform. */
@@ -207,7 +206,7 @@ export function NockerlOverlay({
       <div className={`nk-ov-wrap nk-ov-wrap--${placement}`}>
         {children({ shown, panelRef, panelProps: { 'data-shown': shown, tabIndex: -1, onKeyDown: trapKeyDown } })}
       </div>
-      <style>{NOCKERL_OVERLAY_STYLES}</style>
+      <ComponentStyles name="overlay" css={NOCKERL_OVERLAY_STYLES} />
     </>
   );
 }

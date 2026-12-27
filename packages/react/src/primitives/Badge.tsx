@@ -29,12 +29,10 @@
  *     and the visual count is aria-hidden so it is not read twice.
  *   - motion animates interpolatable props only: an anchored badge POPS in on
  *     mount (scale + opacity), frozen under prefers-reduced-motion.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlBadgeTone = 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
@@ -215,7 +213,7 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
         aria-label={ariaLabel}
         aria-hidden={ariaLabel ? undefined : true}
       >
-        <style>{NOCKERL_BADGE_STYLES}</style>
+        <ComponentStyles name="badge" css={NOCKERL_BADGE_STYLES} />
       </span>
     );
   }
@@ -243,7 +241,7 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
       aria-hidden={ariaLabel ? undefined : true}
     >
       {content}
-      <style>{NOCKERL_BADGE_STYLES}</style>
+      <ComponentStyles name="badge" css={NOCKERL_BADGE_STYLES} />
     </span>
   );
 });

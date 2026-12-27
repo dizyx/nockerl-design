@@ -26,6 +26,7 @@ import { NockerlListItem, type NockerlListItemStatus } from '../behaviors/ListIt
 import { NockerlSpinner } from '../primitives/Spinner.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlJobState = 'queued' | 'running' | 'success' | 'warning' | 'error';
@@ -132,8 +133,7 @@ export function NockerlJobRow({
         {...(onSelect !== undefined ? { onSelect } : {})}
         disabled={disabled}
       />
-      {/* sibling style block (the row itself is a <button>); identical blocks dedupe */}
-      <style>{NOCKERL_JOB_ROW_STYLES}</style>
+      <ComponentStyles name="job-row" css={NOCKERL_JOB_ROW_STYLES} />
     </>
   );
 }

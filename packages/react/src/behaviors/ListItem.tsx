@@ -25,13 +25,11 @@
  *   - the whole row is ONE tap target with ONE accessible name; a trailing
  *     control (e.g. a toggle) is a SEPARATE focusable target.
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useId } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
@@ -293,7 +291,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
           chevron && <span className="nk-li__chev"><NockerlIcon name="chevronRight" /></span>
         )}
       </span>
-      <style>{NOCKERL_LIST_ITEM_STYLES}</style>
+      <ComponentStyles name="list-item" css={NOCKERL_LIST_ITEM_STYLES} />
     </button>
   );
 

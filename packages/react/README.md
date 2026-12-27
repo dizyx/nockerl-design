@@ -1,7 +1,7 @@
 # @dizyx/nockerl-react
 
 The Nockerl design system as React components: token-pure, SSR-safe (each component
-injects its own `<style>`, so there is **zero consumer CSS/bundler config**), and
+brings its own styles, so there is **zero consumer CSS/bundler config**), and
 contract-checked (every component declares a `compose` contract; misuse warns in dev).
 
 > Source of truth: **dizyx/nockerl-design**. Do not fork components into an app. Add or
@@ -35,7 +35,15 @@ export function Example() {
 }
 ```
 
-No stylesheet import from this package is required (styles ship with the markup).
+No stylesheet import from this package is required. Every component brings its styles along, and
+React puts each sheet into the page once, however many of these components there are.
+
+To change how a component looks, give it a class of your own and name both classes in your CSS.
+That wins wherever the two sheets stand in the page:
+
+```css
+.my-card.nk-surface { background: var(--color-card-surface2); }
+```
 
 ## Load the brand fonts
 

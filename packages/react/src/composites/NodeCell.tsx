@@ -24,6 +24,7 @@ import { NockerlStatusDot, type StatusKind } from '../primitives/StatusDot.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlSparkline } from '../primitives/Sparkline.js';
 import { NockerlProgressTrack, type ProgressTone } from '../primitives/ProgressTrack.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlNodeMetric {
@@ -117,7 +118,7 @@ export function NockerlNodeCell({ name, status, statusLabel, badge, metrics, foo
         </div>
       )}
       {footer && <div className="nk-nc__foot">{footer}</div>}
-      <style>{NOCKERL_NODE_CELL_STYLES}</style>
+      <ComponentStyles name="node-cell" css={NOCKERL_NODE_CELL_STYLES} />
     </div>
   );
 }

@@ -16,8 +16,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 `Kbd` is a **single raised keycap**, the dimensional key-hint chip the whole system shares:
 the command palette's trigger + per-row hints, menu / tooltip / popover shortcut legends, and
-any "press X" caption. It renders a real `<kbd>` (so it is keyboard input in the a11y tree) and
-self-injects its recipe; the host still owns the accessible shortcut description.
+any "press X" caption. It renders a real `<kbd>` (so it is keyboard input in the a11y tree).
+The host still owns the accessible shortcut description.
 
 Depth is built the same way every other lifted surface is (the lift law): a mono legend on a
 raised surface, a 1px **top catch-light**, and a **weighted neutral bottom** (a hard side-wall

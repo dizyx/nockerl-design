@@ -24,14 +24,10 @@
  * TOKEN-REACTIVE: stroke color is a caller-supplied var(--token). The only literals
  * are SVG coordinate-space geometry (the px box, the 1.5 stroke, the r=2 dot) and the
  * transition curve, exactly what design tokens do not cover.
- *
- * Injects the recipe CSS as a Fragment SIBLING of the <svg> (a <style> child would be
- * an SVG-namespaced node, and a wrapper element would perturb the consumer's flex row;
- * a sibling <style> is display:none by the UA sheet, so it adds zero layout). Identical
- * injected blocks dedupe in effect. (The NockerlStepper-lesson injection.)
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, SVGAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlSparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'width' | 'height'> {
@@ -94,8 +90,7 @@ export const NOCKERL_SPARKLINE_STYLES = `
  * A single Nockerl sparkline is the inline micro-trend the spec documents. A flat
  * polyline normalized to its own min/max, with an optional trailing "now" dot and an
  * optional draw-on. The caller owns the stroke color, the box size, the `pad` (coordinate
- * inset), and the accessible label. The <svg> is the root; the recipe CSS rides as a
- * Fragment sibling (a display:none <style>, so it adds no layout).
+ * inset), and the accessible label. The <svg> is the root, so its styles stand beside it.
  */
 export const NockerlSparkline = forwardRef<SVGSVGElement, NockerlSparklineProps>(function NockerlSparkline(
   {
@@ -135,7 +130,7 @@ export const NockerlSparkline = forwardRef<SVGSVGElement, NockerlSparklineProps>
         />
         {showLast && <circle cx={last[0]} cy={last[1]} r={2} fill={stroke} />}
       </svg>
-      <style>{NOCKERL_SPARKLINE_STYLES}</style>
+      <ComponentStyles name="sparkline" css={NOCKERL_SPARKLINE_STYLES} />
     </>
   );
 });

@@ -16,13 +16,14 @@
  *
  * Variants: 'numbered' (prev + windowed cells + next) · 'compact' ("Page X of Y" between
  * prev/next) · 'prev-next' (a labelled Prev/Next pair). ArrowLeft/Right + Home/End move a
- * page while the bar is focused. Injects its layout CSS as the LAST child.
+ * page while the bar is focused.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlPaginationVariant = 'numbered' | 'compact' | 'prev-next';
@@ -163,7 +164,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
       ) : (
         <NockerlIconButton icon={IconNext} label="Go to next page" onClick={() => go(page + 1)} disabled={nextDisabled} />
       )}
-      <style>{NOCKERL_PAGINATION_STYLES}</style>
+      <ComponentStyles name="pagination" css={NOCKERL_PAGINATION_STYLES} />
     </nav>
   );
 });

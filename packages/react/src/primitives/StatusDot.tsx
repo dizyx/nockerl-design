@@ -28,12 +28,10 @@
  *   • the dot is PRESENTATIONAL, never color alone: every example pairs the dot
  *     with text (a visible label, or a role="img" + aria-label / visually-hidden
  *     label) so the state is announced and not conveyed by hue only.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 // The semantic state set: success/online, warning/idle-or-pending, error/busy,
@@ -198,7 +196,7 @@ export const NockerlStatusDot = forwardRef<HTMLSpanElement, NockerlStatusDotProp
   );
 
   if (!label) {
-    // Bare dot: the .nk-sd span is the root, and the recipe CSS is its LAST child.
+    // Bare dot: the .nk-sd span is the root.
     return (
       <span
         {...rest}
@@ -213,14 +211,14 @@ export const NockerlStatusDot = forwardRef<HTMLSpanElement, NockerlStatusDotProp
         aria-hidden={!ariaLabel ? true : undefined}
       >
         {dotInner}
-        <style>{NOCKERL_STATUS_DOT_STYLES}</style>
+        <ComponentStyles name="status-dot" css={NOCKERL_STATUS_DOT_STYLES} />
       </span>
     );
   }
 
   // Dot + visible label: the label IS the accessible text (so never color-only);
   // an optional ariaLabel overrides the announced text for assistive tech. The
-  // .nk-sd-pair span is the root; the recipe CSS is its LAST child.
+  // .nk-sd-pair span is the root.
   return (
     <span
       {...rest}
@@ -245,7 +243,7 @@ export const NockerlStatusDot = forwardRef<HTMLSpanElement, NockerlStatusDotProp
       >
         {label}
       </span>
-      <style>{NOCKERL_STATUS_DOT_STYLES}</style>
+      <ComponentStyles name="status-dot" css={NOCKERL_STATUS_DOT_STYLES} />
     </span>
   );
 });

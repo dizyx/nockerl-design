@@ -21,6 +21,7 @@
 import type { ReactNode } from 'react';
 import { NockerlProgressSegments } from '../primitives/ProgressTrack.js';
 import { NockerlSpinner } from '../primitives/Spinner.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
@@ -142,7 +143,7 @@ export function NockerlTodoWidget({ title = 'Plan', items, headerAccessory, clas
           </li>
         ))}
       </ul>
-      <style>{NOCKERL_TODO_WIDGET_STYLES}</style>
+      <ComponentStyles name="todo-widget" css={NOCKERL_TODO_WIDGET_STYLES} />
     </section>
   );
 }

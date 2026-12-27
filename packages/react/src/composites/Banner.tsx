@@ -28,6 +28,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
@@ -234,8 +235,7 @@ export function NockerlBanner({
           )}
         </span>
       )}
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_BANNER_STYLES}</style>
+      <ComponentStyles name="banner" css={NOCKERL_BANNER_STYLES} />
     </div>
   );
 }

@@ -29,14 +29,10 @@
  * tone-color change is ONE edit). The only literals are pure SVG geometry (viewBox,
  * radius, stroke width, the dash math) and the transition curve, exactly what design
  * tokens do not cover.
- *
- * Injects the recipe CSS as the LAST child of the wrapper span (a leading style node
- * would trip a consumer's first-child / adjacent-sibling selectors; a <style> inside
- * the <svg> would be SVG-namespaced, so the wrapper hosts it). Identical injected
- * blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { TONE_FILL, type ProgressTone } from './ProgressTrack.js';
 
@@ -84,9 +80,8 @@ export const NOCKERL_CIRCULAR_PROGRESS_STYLES = `
  * A single Nockerl determinate circular progress ring: a recessed track circle with a
  * FLAT tone-colored value arc whose stroke-dashoffset is the value (the offset is the
  * only animated property; it freezes under reduced-motion). role="progressbar" +
- * aria-value* carry the real percentage. The .nk-cp span is the root. The recipe CSS
- * is injected as its LAST child. Geometry (radius / viewBox / stroke) is literal; every
- * color is a token.
+ * aria-value* carry the real percentage. The .nk-cp span is the root. Geometry (radius /
+ * viewBox / stroke) is literal; every color is a token.
  */
 export const NockerlCircularProgress = forwardRef<HTMLSpanElement, NockerlCircularProgressProps>(function NockerlCircularProgress({
   value,
@@ -140,7 +135,7 @@ export const NockerlCircularProgress = forwardRef<HTMLSpanElement, NockerlCircul
           </text>
         )}
       </svg>
-      <style>{NOCKERL_CIRCULAR_PROGRESS_STYLES}</style>
+      <ComponentStyles name="circular-progress" css={NOCKERL_CIRCULAR_PROGRESS_STYLES} />
     </span>
   );
 });

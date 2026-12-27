@@ -24,13 +24,11 @@
  *   • NO glow / colored shadow / emission anywhere: a link never lifts.
  *   • inline links flow on the prose baseline; icon links keep the glyph optically
  *     centered on the text via an em-sized currentColor glyph.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
 import { NockerlIcon } from './Icon.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlLinkVariant = 'default' | 'muted';
@@ -203,7 +201,7 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
           </span>
         </>
       )}
-      <style>{NOCKERL_LINK_STYLES}</style>
+      <ComponentStyles name="link" css={NOCKERL_LINK_STYLES} />
     </a>
   );
 });

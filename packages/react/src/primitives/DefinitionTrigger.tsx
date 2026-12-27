@@ -5,11 +5,10 @@
  * anchor to a single word in running prose. DISTINCT from NockerlButton (a block, uppercase,
  * padded control) and NockerlLink (a cyan navigational <a>): this reads as ordinary body text
  * that happens to reveal a definition. Owns its <button>; composes ONLY tokens.
- *
- * Injects its recipe CSS as the LAST child (an inline style node is display:none, inert).
  */
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDefinitionTriggerProps
@@ -38,7 +37,7 @@ export const NockerlDefinitionTrigger = forwardRef<HTMLButtonElement, NockerlDef
     return (
       <button ref={ref} type="button" className={['nk-dfn', className].filter(Boolean).join(' ')} {...rest}>
         {children}
-        <style>{NOCKERL_DEFINITION_TRIGGER_STYLES}</style>
+        <ComponentStyles name="definition-trigger" css={NOCKERL_DEFINITION_TRIGGER_STYLES} />
       </button>
     );
   },

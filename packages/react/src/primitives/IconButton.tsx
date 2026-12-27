@@ -9,11 +9,10 @@
  * transform + a NEUTRAL shadow only), focus is a cyan OUTLINE (never a colored shadow),
  * no glow/emission (the circle catch-light is a top inset sheen). Every icon button MUST
  * carry an accessible name (`label`) - icon-only controls have no visible text.
- *
- * Injects the recipe CSS as the LAST child; identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlIconButtonStyle = 'plain' | 'filled-circle';
@@ -138,7 +137,7 @@ export const NockerlIconButton = forwardRef<HTMLButtonElement, NockerlIconButton
       onClick={disabled ? undefined : onClick}
     >
       <span aria-hidden="true">{icon}</span>
-      <style>{NOCKERL_ICON_BUTTON_STYLES}</style>
+      <ComponentStyles name="icon-button" css={NOCKERL_ICON_BUTTON_STYLES} />
     </button>
   );
 });

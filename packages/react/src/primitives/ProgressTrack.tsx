@@ -33,12 +33,10 @@
  *
  * TOKEN-REACTIVE: every color / radius / spacing is a var(--token). The only
  * literals are the transition curves, exactly what tokens don't cover.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type ProgressSize = 'thin' | 'thick';
@@ -145,7 +143,6 @@ export const NOCKERL_PROGRESS_TRACK_STYLES = `
  * well with a flat cyan fill whose WIDTH is the value (determinate), an indeterminate
  * sliding segment, or a buffer + primary pair. The consumer supplies the progressbar
  * role + aria-* (the value strings are caller data). The .nk-pb-track div is the root.
- * The recipe CSS is injected as its LAST child.
  */
 export const NockerlProgressTrack = forwardRef<HTMLDivElement, NockerlProgressTrackProps>(function NockerlProgressTrack({
   value = 0,
@@ -177,7 +174,7 @@ export const NockerlProgressTrack = forwardRef<HTMLDivElement, NockerlProgressTr
           {children}
         </>
       )}
-      <style>{NOCKERL_PROGRESS_TRACK_STYLES}</style>
+      <ComponentStyles name="progress-track" css={NOCKERL_PROGRESS_TRACK_STYLES} />
     </div>
   );
 });
@@ -192,8 +189,7 @@ export interface NockerlProgressSegmentsProps extends TrackRootProps {
 /**
  * The SEGMENTED / stepped linear form: N evenly-spaced cells with gaps; the leading
  * `filled` cells are cyan, the rest are the recessed well. A sibling of the bar (its
- * own .nk-pb-seg root); the consumer supplies the progressbar role + aria-*. The
- * recipe CSS is injected as the LAST child.
+ * own .nk-pb-seg root); the consumer supplies the progressbar role + aria-*.
  */
 export function NockerlProgressSegments({ total, filled, className, style, ...aria }: NockerlProgressSegmentsProps) {
   const cls = ['nk-pb-seg', className].filter(Boolean).join(' ');
@@ -202,7 +198,7 @@ export function NockerlProgressSegments({ total, filled, className, style, ...ar
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`nk-pb-seg__cell${i < filled ? ' nk-pb-seg__cell--on' : ''}`} />
       ))}
-      <style>{NOCKERL_PROGRESS_TRACK_STYLES}</style>
+      <ComponentStyles name="progress-track" css={NOCKERL_PROGRESS_TRACK_STYLES} />
     </div>
   );
 }

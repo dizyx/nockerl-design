@@ -36,13 +36,10 @@
  * TOKEN-REACTIVE: every color / radius / spacing / type size is a var(--token). The only
  * literals are SVG coordinate-space geometry (the ring box / radius / stroke width) and
  * the transition curve, exactly what design tokens do not cover.
- *
- * Injects the recipe CSS as a Fragment SIBLING of the root (the ring root is an <svg>, so
- * a <style> child would be SVG-namespaced; a sibling <style> is display:none by the UA
- * sheet → zero layout). Identical injected blocks dedupe in effect. (NockerlStepper-lesson.)
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlGaugeShape = 'ring' | 'bar';
@@ -139,8 +136,7 @@ export interface NockerlGaugeProps {
  * A single Nockerl threshold meter, the named gauge the spec documents. A recessed
  * track with a FLAT band-colored fill (bar) or value arc (ring); the band is cyan while
  * healthy and warms to amber → red past the thresholds. role="meter" + aria-value*. The
- * caller owns the surrounding chrome (readouts, legends, steppers); the recipe CSS rides
- * as a Fragment sibling (a display:none <style>, so it adds no layout).
+ * caller owns the surrounding chrome (readouts, legends, steppers).
  */
 export const NockerlGauge = forwardRef<HTMLDivElement | SVGSVGElement, NockerlGaugeProps>(function NockerlGauge({
   shape,
@@ -173,22 +169,20 @@ export const NockerlGauge = forwardRef<HTMLDivElement | SVGSVGElement, NockerlGa
   if (shape === 'bar') {
     const cls = ['nk-gauge-bar', className].filter(Boolean).join(' ');
     return (
-      <>
-        <div ref={ref as Ref<HTMLDivElement>} id={id} className={cls} style={style} {...aria}>
-          <div className="nk-gauge-bar__fill" style={{ width: `${ratio * 100}%`, background: fill }} />
-          {showTicks && (
-            <>
-              <span className="nk-gauge-bar__tick" style={{ left: `${low * 100}%` }} aria-hidden="true" />
-              <span className="nk-gauge-bar__tick" style={{ left: `${high * 100}%` }} aria-hidden="true" />
-            </>
-          )}
-        </div>
-        <style>{NOCKERL_GAUGE_STYLES}</style>
-      </>
+      <div ref={ref as Ref<HTMLDivElement>} id={id} className={cls} style={style} {...aria}>
+        <div className="nk-gauge-bar__fill" style={{ width: `${ratio * 100}%`, background: fill }} />
+        {showTicks && (
+          <>
+            <span className="nk-gauge-bar__tick" style={{ left: `${low * 100}%` }} aria-hidden="true" />
+            <span className="nk-gauge-bar__tick" style={{ left: `${high * 100}%` }} aria-hidden="true" />
+          </>
+        )}
+        <ComponentStyles name="gauge" css={NOCKERL_GAUGE_STYLES} />
+      </div>
     );
   }
 
-  // ring
+  // ring: the root is an <svg>, so its styles stand beside it
   const cls = ['nk-gauge', className].filter(Boolean).join(' ');
   const figY = centerSecondary != null ? RING_C - 2 : RING_C;
   return (
@@ -217,7 +211,7 @@ export const NockerlGauge = forwardRef<HTMLDivElement | SVGSVGElement, NockerlGa
           </text>
         )}
       </svg>
-      <style>{NOCKERL_GAUGE_STYLES}</style>
+      <ComponentStyles name="gauge" css={NOCKERL_GAUGE_STYLES} />
     </>
   );
 });

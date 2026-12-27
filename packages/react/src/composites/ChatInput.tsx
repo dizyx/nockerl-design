@@ -37,6 +37,7 @@ import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlChatInputProps {
@@ -125,7 +126,7 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 /* the leading attach button: muted ink (a quiet secondary affordance). Its hover wash
    is a CIRCLE inside the pill: the plain IconButton's default rounded-square
    wash reads as a foreign corner inside a stadium, so the pill rounds it fully. */
-.nk-ci__attach { flex: 0 0 auto; color: var(--color-on-chrome-muted); }
+.nk-ci__attach.nk-ico { flex: 0 0 auto; color: var(--color-on-chrome-muted); }
 .nk-ci__attach.nk-ico--plain { border-radius: var(--radius-pill); }
 
 /* THE FIELD: transparent, part of the pill (never a recessed well-in-a-pill). Ink on
@@ -357,8 +358,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
           <span className={'nk-ci__glyph' + (sendMode ? '' : ' nk-ci__glyph--on')}>{IconMic}</span>
         </span>
       </button>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe. */}
-      <style>{NOCKERL_CHAT_INPUT_STYLES}</style>
+      <ComponentStyles name="chat-input" css={NOCKERL_CHAT_INPUT_STYLES} />
     </div>
   );
 

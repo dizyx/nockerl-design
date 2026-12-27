@@ -42,15 +42,13 @@
  * stage. This keeps the positioning engine in ONE place. Moving a consumer's
  * trigger markup never re-derives the machinery.
  *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
- *
  * No forwardRef (API convention §9): NockerlTooltip is headless. It returns its children
  * render-prop result (`children({ stageRef, triggerProps, tip, shows })`) and floats the
  * tip itself, so it has no DOM root of its own to forward a ref to. Deliberate exemption.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 // ─── Placement: the side of the trigger the tip prefers (it flips if it won't fit) ──
@@ -86,8 +84,8 @@ export interface NockerlTooltipRenderArgs {
   triggerProps: (cfg: TooltipConfig) => NockerlTooltipTriggerProps;
   /**
    * The live tip element. Render it as the LAST child INSIDE the stage element
-   * (so it positions + clamps against the stage, never the page). Null when nothing
-   * is open. The recipe `<style>` rides with it so the CSS lands beside the stage.
+   * (so it positions + clamps against the stage, never the page). It shows nothing
+   * while nothing is open.
    */
   tip: ReactNode;
   /** How many times a tip has opened (the live-island proof counter). */
@@ -250,7 +248,6 @@ export function NockerlTooltip({ place = 'auto', delayMs = 600, children }: Nock
 
   // The consumer drops the live tip as the LAST child INSIDE its stage, the
   // exact tree position it held before (so it positions + clamps against the stage).
-  // The recipe `<style>` rides along (injected last) so the CSS lands beside it.
   const tip = (
     <>
       {/* the TOOLTIP, anchored to its trigger, flipped/clamped inside the stage, with a beak.
@@ -265,7 +262,7 @@ export function NockerlTooltip({ place = 'auto', delayMs = 600, children }: Nock
           {open.text}
         </div>
       )}
-      <style>{NOCKERL_TOOLTIP_STYLES}</style>
+      <ComponentStyles name="tooltip" css={NOCKERL_TOOLTIP_STYLES} />
     </>
   );
 

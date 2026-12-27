@@ -21,12 +21,10 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token). The
  * only literals are the default coordinate height + the transition curve, exactly what
  * design tokens do not cover.
- *
- * Injects the recipe CSS as the LAST child of the strip; identical injected blocks dedupe
- * in effect. (The NockerlStepper-lesson.)
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 /** One bar: a category label, its value, and a token color (categorical tint or brand cyan). */
@@ -69,7 +67,7 @@ export const NOCKERL_BAR_CHART_STYLES = `
  * A single Nockerl bar strip, the categorical chart the spec documents. A flat flex row of
  * token-colored bars over a baseline axis, each with a monospaced value figure and a muted
  * label; the fills rise in via transform only (frozen under reduced-motion). The caller owns
- * the card chrome (title / total); the recipe CSS rides as the strip's last child.
+ * the card chrome (title / total).
  */
 export const NockerlBarChart = forwardRef<HTMLDivElement, NockerlBarChartProps>(function NockerlBarChart({
   bars,
@@ -104,7 +102,7 @@ export const NockerlBarChart = forwardRef<HTMLDivElement, NockerlBarChartProps>(
           <span className="nk-bar__lbl">{b.label}</span>
         </div>
       ))}
-      <style>{NOCKERL_BAR_CHART_STYLES}</style>
+      <ComponentStyles name="bar-chart" css={NOCKERL_BAR_CHART_STYLES} />
     </div>
   );
 });

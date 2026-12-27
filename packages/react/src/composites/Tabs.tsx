@@ -33,12 +33,10 @@
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token).
  * Literals remain only for pure geometry (icon dimensions, transition curves).
- *
- * Injects the recipe CSS as the LAST child of the .nk-tb root (no consumer relies on a
- * first/last-child or adjacent-sibling selector under it); identical blocks dedupe in effect.
  */
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 
@@ -217,7 +215,7 @@ export const NOCKERL_TABS_STYLES = `
  * each owning a `role="tabpanel"`; ONE cyan indicator (underline) or soft-cyan pill
  * (enclosed) SLIDES to the active tab (fill never tweens, only transform + width).
  * Roving tabindex; Arrow/Home/End move + auto-activate; a disabled tab is skipped; the
- * panel is labelled by its tab. The recipe CSS is injected as the .nk-tb root's last child.
+ * panel is labelled by its tab.
  */
 export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function NockerlTabs({
   tabs,
@@ -398,7 +396,7 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
           </NockerlSurface>
         );
       })}
-      <style>{NOCKERL_TABS_STYLES}</style>
+      <ComponentStyles name="tabs" css={NOCKERL_TABS_STYLES} />
     </div>
   );
 });

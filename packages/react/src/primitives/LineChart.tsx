@@ -26,12 +26,10 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token). The
  * only literals are SVG coordinate-space geometry (the viewBox, PAD, stroke widths, point
  * radii) and the transition curves. Those are exactly what design tokens do not cover.
- *
- * Injects the recipe CSS as the LAST child of the wrapper (the wrapper is the positioned
- * tooltip anchor); identical injected blocks dedupe in effect. (The NockerlStepper-lesson.)
  */
 import { forwardRef, useId, useMemo, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 /** One plot series: a key (React + toggle identity), a label, a token color, and its data. */
@@ -123,7 +121,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
  * A flat plot with a hairline grid + leading y-ticks, a strided x-axis, an optional area
  * fill, a flash-free draw-in line, and focusable data points that surface a role="status"
  * tooltip on hover / focus. The caller owns the card chrome + the selectable legend and
- * passes the ALREADY-FILTERED active series; the recipe CSS rides as the wrapper's last child.
+ * passes the ALREADY-FILTERED active series.
  */
 export const NockerlLineChart = forwardRef<HTMLDivElement, NockerlLineChartProps>(function NockerlLineChart({
   series,
@@ -266,7 +264,7 @@ export const NockerlLineChart = forwardRef<HTMLDivElement, NockerlLineChartProps
           ))}
         </div>
       )}
-      <style>{NOCKERL_LINE_CHART_STYLES}</style>
+      <ComponentStyles name="line-chart" css={NOCKERL_LINE_CHART_STYLES} />
     </div>
   );
 });

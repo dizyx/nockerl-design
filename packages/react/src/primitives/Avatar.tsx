@@ -21,12 +21,10 @@
  *     focus-visible ring, never a colored shadow.
  *   - cyan is reserved: initials tints come from the categorical DATA ramp, never
  *     the brand accent; the presence dot uses STATUS tokens.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useState, type ButtonHTMLAttributes, type CSSProperties } from 'react';
 import { NockerlIcon } from './Icon.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -281,7 +279,7 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
         disabled={disabled} aria-label={label} onClick={disabled ? undefined : onClick}>
         {disc}
         {dot}
-        <style>{NOCKERL_AVATAR_STYLES}</style>
+        <ComponentStyles name="avatar" css={NOCKERL_AVATAR_STYLES} />
       </button>
     );
   }
@@ -289,7 +287,7 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
     <span className={cls} style={mergedStyle} role="img" aria-label={label}>
       {disc}
       {dot}
-      <style>{NOCKERL_AVATAR_STYLES}</style>
+      <ComponentStyles name="avatar" css={NOCKERL_AVATAR_STYLES} />
     </span>
   );
 });
@@ -320,7 +318,7 @@ export function NockerlAvatarStack({
           : <NockerlAvatar key={p.name} name={p.name} size={size} />
       ))}
       {extra > 0 && <span className="nk-av__more" aria-label={`${extra} more`}>+{extra}</span>}
-      <style>{NOCKERL_AVATAR_STYLES}</style>
+      <ComponentStyles name="avatar" css={NOCKERL_AVATAR_STYLES} />
     </div>
   );
 }

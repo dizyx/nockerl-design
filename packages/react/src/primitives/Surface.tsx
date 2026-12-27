@@ -16,8 +16,8 @@
  *              the consumer's own box-shadow rule wins cleanly (no source-order fight).
  *
  * The sheen is exposed as --nk-surface-sheen so a consumer's own hover/press/own-shadow
- * rules can reference it. Renders an element with the shared .nk-surface classes and
- * injects the recipe CSS once (identical injected blocks dedupe in effect).
+ * rules can reference it. Renders an element with the shared .nk-surface classes. What they
+ * set, a consumer replaces with both classes: .nk-x__card.nk-surface { background: ... }.
  *
  *   <NockerlSurface level={2} className="nk-x__card">...</NockerlSurface>          // canonical card
  *   <NockerlSurface variant="panel" className="nk-pnl">...</NockerlSurface>        // panel + own shadow
@@ -25,6 +25,7 @@
  */
 import { forwardRef } from 'react';
 import type { AllHTMLAttributes, CSSProperties, ElementType, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
 
 export type NockerlSurfaceVariant = 'card' | 'panel';
@@ -71,14 +72,10 @@ export const NockerlSurface = forwardRef<HTMLElement, NockerlSurfaceProps>(funct
     .filter(Boolean)
     .join(' ');
   assertComposeChildren('NockerlSurface', '*', children);
-  // The recipe <style> is rendered as the LAST child (not first): a leading style node
-  // would become the `:first-child` / left side of a `> * + *` adjacent-sibling selector
-  // in consumers (e.g. prose flow-margin resets), shifting layout. As the last child it is
-  // inert for those selectors (it is display:none and never the first content element).
   return (
     <Tag {...rest} ref={ref} className={cls}>
       {children}
-      <style>{SURFACE_CSS}</style>
+      <ComponentStyles name="surface" css={SURFACE_CSS} />
     </Tag>
   );
 });

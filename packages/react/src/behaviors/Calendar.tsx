@@ -34,11 +34,9 @@
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
  *   - out-of-month + disabled (out-of-bounds) days stay legible but inert.
  *   - prefers-reduced-motion freezes the month transition.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type Ref } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 // ── Shared day model + helpers (the verbatim math both demos carried) ──────────────
@@ -335,7 +333,7 @@ export const NockerlCalendar = forwardRef<HTMLDivElement, NockerlCalendarProps>(
         </div>
       </div>
 
-      <style>{NOCKERL_CALENDAR_STYLES}</style>
+      <ComponentStyles name="calendar" css={NOCKERL_CALENDAR_STYLES} />
     </div>
   );
 });

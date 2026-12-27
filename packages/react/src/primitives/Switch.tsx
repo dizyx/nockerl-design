@@ -31,13 +31,11 @@
  *   • focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
  *   • cyan is the ON signal only; warm tones never appear here.
  *   • a real control: role="switch", aria-checked, Space/Enter toggles, >=24px hit.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlSwitchSize = 'sm' | 'md';
@@ -194,7 +192,7 @@ export const NockerlSwitch = forwardRef<HTMLButtonElement, NockerlSwitchProps>(f
       <span className="nk-sw__thumb" aria-hidden="true">
         {loading && <span className="nk-sw__spin" />}
       </span>
-      <style>{NOCKERL_SWITCH_STYLES}</style>
+      <ComponentStyles name="switch" css={NOCKERL_SWITCH_STYLES} />
     </button>
   );
 });

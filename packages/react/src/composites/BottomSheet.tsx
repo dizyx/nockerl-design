@@ -38,6 +38,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type SheetDetent = 'half' | 'full';
@@ -95,19 +96,19 @@ export interface NockerlBottomSheetProps {
 // Motion animates transform (slide) + opacity only. The SCRIM + the bottom-anchored WRAP
 // are owned by the NockerlOverlay primitive (.nk-ov-scrim / .nk-ov-wrap--bottom); this composite
 // only supplies the pull-up panel. NockerlSurface (card variant) supplies the base surface; the
-// gradient ground + rounded TOP-only radii are written at .nk-bs-panel.nk-surface (0,2,0) so
-// they out-specify NockerlSurface's own .nk-surface (0,1,0) regardless of injection order.
+// gradient ground, the rounded TOP-only radii and the missing side lines replace its own, which
+// takes both classes.
 export const NOCKERL_BOTTOM_SHEET_STYLES = `
-.nk-bs-panel {
+.nk-bs-panel.nk-surface {
   width: 100%; display: flex; flex-direction: column; color: var(--color-on-card-alt);
   border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card);
   border-bottom-left-radius: 0; border-bottom-right-radius: 0;
   border: 0; border-top: var(--space-px) solid var(--color-alt-hairline); will-change: transform;
   box-shadow: 0 calc(-1 * var(--elevation-sheet)) 30px -10px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt));
   transform: translateY(100%); transition: transform .3s var(--motion-easing-standard);
 }
-.nk-bs-panel.nk-surface { background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt)); }
 .nk-bs-panel[data-shown="true"] { transform: translateY(0); }
 .nk-bs-panel[data-detent="half"] { max-height: 58%; }
 .nk-bs-panel[data-detent="full"] { max-height: 92%; }
@@ -167,7 +168,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-back { flex: 0 0 auto; margin-left: calc(-1 * var(--space-2)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .nk-bs-panel, .nk-bs-head, .nk-bs-foot { transition: none; }
+  .nk-bs-panel.nk-surface, .nk-bs-head, .nk-bs-foot { transition: none; }
 }
 `;
 
@@ -280,8 +281,7 @@ export function NockerlBottomSheet({
           {/* The PINNED footer-action bar: never scrolls away; carries the
               upward scroll-under cue while more body remains beneath it. */}
           {footer && <div className={`nk-bs-foot${moreBelow ? ' nk-bs-foot--scrollable' : ''}`}>{footer}</div>}
-          {/* Recipe CSS injected as the LAST child of the panel; identical injected blocks dedupe. */}
-          <style>{NOCKERL_BOTTOM_SHEET_STYLES}</style>
+          <ComponentStyles name="bottom-sheet" css={NOCKERL_BOTTOM_SHEET_STYLES} />
         </NockerlSurface>
       )}
     </NockerlOverlay>

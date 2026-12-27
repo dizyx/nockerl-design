@@ -20,6 +20,7 @@
  * TOKEN-REACTIVE: colors / radius / spacing / border-width are all var(--token);
  * tile geometry rides the space ramp via calc. No backticks in STYLES.
  */
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlAttachment {
@@ -119,8 +120,7 @@ export function NockerlAttachmentPopover({ attachments, onRemove, disabled = fal
           </button>
         </span>
       ))}
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe. */}
-      <style>{NOCKERL_ATTACHMENT_POPOVER_STYLES}</style>
+      <ComponentStyles name="attachment-popover" css={NOCKERL_ATTACHMENT_POPOVER_STYLES} />
     </div>
   );
 }

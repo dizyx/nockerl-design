@@ -26,11 +26,12 @@
  *
  * Roving is a CONTAINER concern: the shell owns the ref list + arrow-key handler and
  * passes `tabIndex` / `onKeyDown` / `ref` (all forwarded to the underlying <button>), so
- * NockerlNavItem stays a pure, composable destination. Injects the recipe CSS as the LAST child.
+ * NockerlNavItem stays a pure, composable destination.
  */
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlNavItemLayout = 'row' | 'rail' | 'stack';
@@ -241,7 +242,7 @@ export const NockerlNavItem = forwardRef<HTMLButtonElement, NockerlNavItemProps>
       {expandable && (
         <span className="nk-nav__chev" aria-hidden="true"><NockerlIcon name="chevronRight" strokeWidth={1.8} /></span>
       )}
-      <style>{NOCKERL_NAV_ITEM_STYLES}</style>
+      <ComponentStyles name="nav-item" css={NOCKERL_NAV_ITEM_STYLES} />
     </button>
   );
 });

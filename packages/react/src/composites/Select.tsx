@@ -44,6 +44,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlWell } from '../primitives/Well.js';
 import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlSelectStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
@@ -70,10 +71,9 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
 
 // The trigger WELL sinks; the popover CARD lifts. Fills are static: only brightness /
 // transform / opacity animate. All values are tokens; the dark stage resolves cyan to #0cc0df.
-// Exported so consumers that compose NockerlSelect (e.g. Wizard / Form-layout) can inject the
-// trigger + popover chrome the same way. The recessed-well recipe lives in NockerlWell; the
-// lifted-panel recipe lives in NockerlSurface; the option-row recipe lives in NockerlListboxOption.
-// This block keeps ONLY the chrome those primitives do not set.
+// The recessed-well recipe lives in NockerlWell; the lifted-panel recipe lives in NockerlSurface;
+// the option-row recipe lives in NockerlListboxOption. This block keeps ONLY the chrome those
+// primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
 .nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
 /* Vertical-stack rhythm between consecutive selects. :where() keeps it at ZERO specificity
@@ -125,7 +125,7 @@ export const NOCKERL_SELECT_STYLES = `
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
 .nk-sel__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
-/* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe, self-injected). */
+/* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
 .nk-sel__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-status-error); }
@@ -347,8 +347,7 @@ export function NockerlSelect({
           {errorText ?? helperText}
         </p>
       )}
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_SELECT_STYLES}</style>
+      <ComponentStyles name="select" css={NOCKERL_SELECT_STYLES} />
     </div>
   );
 }

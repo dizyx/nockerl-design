@@ -25,6 +25,7 @@
  * glyph / line thickness) + transition curves. No backticks in STYLES.
  */
 import type { CSSProperties, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 // ─── Band ramp: cyan → amber → red at the real thresholds (0.60 / 0.85) ────────
@@ -198,7 +199,7 @@ function ChipBody({
           />
         )}
       </span>
-      <style>{NOCKERL_SESSION_CHIP_STYLES}</style>
+      <ComponentStyles name="session-chip" css={NOCKERL_SESSION_CHIP_STYLES} />
     </span>
   );
 }

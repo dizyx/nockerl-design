@@ -77,7 +77,7 @@ const STYLES = `
 
 /* ── The TOP BAR: the global header chrome. Lifts off the content (catch-light +
    soft shadow). The cyan boundary line is its bottom edge, full-width + flush. ── */
-.nk-tb {
+.nk-tb-demo .nk-tb {
   position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   min-height: var(--space-12);            /* 48: the title-bar height (clears 48dp) */
@@ -87,7 +87,7 @@ const STYLES = `
   transition: min-height .22s cubic-bezier(.2,0,0,1), padding .22s cubic-bezier(.2,0,0,1);
 }
 /* condensed (scrolled): the bar shrinks its height; interpolatable, freezes below */
-.nk-tb--condensed { min-height: var(--space-10); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.nk-tb-demo .nk-tb--condensed { min-height: var(--space-10); padding-top: var(--space-1); padding-bottom: var(--space-1); }
 
 /* ── Brand lockup (mark + thin Nockerl + cyan product word): the START identity. The primary +
    condensed headers compose the REAL <NockerlLockup> (law §11 grammar, correct mark seating);
@@ -146,7 +146,7 @@ const STYLES = `
 .nk-tb__search .nk-well.nk-search__well { min-height: var(--space-8); }
 
 /* ── CONTEXTUAL / selection top bar: replaces the chrome with a cyan-tinted bar ── */
-.nk-tb--select { background: color-mix(in srgb, var(--color-accent-primary) 14%, var(--color-chrome-surface)); }
+.nk-tb-demo .nk-tb--select { background: color-mix(in srgb, var(--color-accent-primary) 14%, var(--color-chrome-surface)); }
 .nk-tb__sel-count { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; }
 .nk-tb__sel-actions { display: inline-flex; align-items: center; gap: var(--space-1); }
 
@@ -173,7 +173,7 @@ const STYLES = `
 @media (prefers-reduced-motion: reduce) {
   /* the composed primitives (NockerlButton / SearchField / Breadcrumbs) freeze their own
      motion; here we only freeze the bar's height-condense + the search width reveal. */
-  .nk-tb, .nk-tb__search { transition: none; }
+  .nk-tb-demo .nk-tb, .nk-tb__search { transition: none; }
 }
 `;
 

@@ -22,12 +22,10 @@
  *   - clickable (completed) steps are REAL <button>s in an ordered list, with a
  *     focus-visible ring, aria-current="step" on the current stop, and a spoken
  *     name like "Step 2 of 4: Details, completed".
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 
@@ -210,7 +208,6 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
 
   if (orientation === 'vertical') {
     return (
-      <>
       <ol {...rest} ref={ref} className={['nk-stp', 'nk-stp--v', className].filter(Boolean).join(' ')} aria-label={`Progress: step ${current + 1} of ${total}`}>
         {steps.map((step, i) => {
           const status = statusFor(i, current, errorAt);
@@ -259,19 +256,14 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
             </li>
           );
         })}
+        <ComponentStyles name="stepper" css={NOCKERL_STEPPER_STYLES} />
       </ol>
-      {/* recipe CSS as a SIBLING (not a child): a trailing <style> child would
-          become the ol's :last-child and break the connectors' positional selectors;
-          a <style> is display:none so a sibling has zero layout effect. */}
-      <style>{NOCKERL_STEPPER_STYLES}</style>
-      </>
     );
   }
 
   // horizontal: each item is [connector (flex)] + [disc + label column]; the first
   // item has no leading connector, so only items after the first grow.
   return (
-    <>
     <ol {...rest} ref={ref} className={['nk-stp', 'nk-stp--h', className].filter(Boolean).join(' ')} aria-label={`Progress: step ${current + 1} of ${total}`}>
       {steps.map((step, i) => {
         const status = statusFor(i, current, errorAt);
@@ -313,12 +305,8 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
           </li>
         );
       })}
+      <ComponentStyles name="stepper" css={NOCKERL_STEPPER_STYLES} />
     </ol>
-    {/* recipe CSS as a SIBLING (not a child): a trailing <style> child would
-        become the ol's :last-child and break the connectors' positional selectors;
-        a <style> is display:none so a sibling has zero layout effect. */}
-    <style>{NOCKERL_STEPPER_STYLES}</style>
-    </>
   );
 });
 

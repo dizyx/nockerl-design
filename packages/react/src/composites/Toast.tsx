@@ -43,6 +43,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlToastIntent = 'info' | 'success' | 'warning' | 'error' | 'notice';
@@ -85,8 +86,7 @@ const INTENT_ASSERTIVE: Record<NockerlToastIntent, boolean> = { info: false, suc
 // Styles for a SOLID, lifted, EPHEMERAL floating surface; the intent color rides in on --to-c,
 // disc-only. NockerlSurface (variant="panel") supplies the 12px panel radius + the sheen var. The
 // raised surface2 fill (one tier above NockerlSurface's surface1) and the intent-whisper border
-// REPLACE NockerlSurface's flat surface1 + plain hairline; the .nk-to.nk-surface two-class selector
-// out-specifies .nk-surface (injected later in the DOM) without depending on source order.
+// REPLACE NockerlSurface's flat surface1 + plain hairline, which takes both classes: .nk-to.nk-surface.
 export const NOCKERL_TOAST_STYLES = `
 /* Register the countdown angle as a real <angle> so the conic ring can TWEEN (law 7). */
 @property --nk-to-sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
@@ -315,8 +315,7 @@ export function NockerlToast({
         )}
         <NockerlIconButton icon={IconX} label="Dismiss notification" size={28} onClick={onClose} />
       </span>
-      {/* Recipe CSS injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{NOCKERL_TOAST_STYLES}</style>
+      <ComponentStyles name="toast" css={NOCKERL_TOAST_STYLES} />
     </NockerlSurface>
   );
 }

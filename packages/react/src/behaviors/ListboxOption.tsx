@@ -29,12 +29,10 @@
  * TOKEN-REACTIVE: every color / radius / spacing / type size is a var(--token). The only
  * literals are SVG/checkbox geometry (the 18px box, the tick path, the 9px dot) and the
  * transition curves, exactly what tokens do not cover.
- *
- * Injects the recipe CSS as the row's LAST child (a display:none <style>; no layout, and
- * no consumer relies on a first/last-child selector under an option). Blocks dedupe in effect.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlCheckbox } from '../primitives/Checkbox.js';
@@ -154,8 +152,8 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
    --nk-nest-cap: calc(<container radius> - <inset to the row>); rows fall back to their own
    control radius, so nothing changes in non-clipping hosts. Corner-DISJOINT from the run
    modifiers above (these set only the container-touching OUTER corners; runs zero JOINING
-   corners), so ordering never fights. Typed nth-child(1 of S): components inject their
-   styles as a LAST sibling (the house style-last rule), so bare :last-child never matches a row. */
+   corners), so ordering never fights. Typed nth-child(1 of S), because a list may hold more
+   than rows, a group heading for example. */
 .nk-opt:nth-child(1 of .nk-opt) { border-start-start-radius: var(--nk-nest-cap, var(--radius-control)); border-start-end-radius: var(--nk-nest-cap, var(--radius-control)); }
 .nk-opt:nth-last-child(1 of .nk-opt) { border-end-start-radius: var(--nk-nest-cap, var(--radius-control)); border-end-end-radius: var(--nk-nest-cap, var(--radius-control)); }
 .nk-opt--disabled { opacity: .5; cursor: not-allowed; }
@@ -185,8 +183,7 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
  * A single listbox option row, the unit the spec documents. A non-focusable
  * `role="option"` row with a leading mark, primary (+secondary) text, and a trailing
  * check or slot; the ACTIVE (keyboard) + SELECTED states are distinct. The consumer wires
- * the listbox keyboard + aria-activedescendant; this owns the row. CSS injects as the
- * row's last child (display:none <style>, zero layout).
+ * the listbox keyboard + aria-activedescendant; this owns the row.
  */
 export const NockerlListboxOption = forwardRef<HTMLDivElement, NockerlListboxOptionProps>(function NockerlListboxOption({
   id,
@@ -261,7 +258,7 @@ export const NockerlListboxOption = forwardRef<HTMLDivElement, NockerlListboxOpt
           </span>
         )
       )}
-      <style>{NOCKERL_LISTBOX_OPTION_STYLES}</style>
+      <ComponentStyles name="listbox-option" css={NOCKERL_LISTBOX_OPTION_STYLES} />
     </div>
   );
 });

@@ -27,16 +27,10 @@
  * carried by whatever element gets the class. State classes (is-focus / is-error /
  * is-disabled / is-readonly) are passed through via className by the consumer, which
  * also keeps its own legacy class so its descendant selectors keep matching.
- *
- * Emits the recipe CSS as a FRAGMENT-SIBLING that follows the well element (not as a
- * child of it): the consumer drops this where its old recipe style node sat, so the
- * well element's own children stay byte-identical and no nested style node perturbs a
- * flex gap / first-child rule. The style is display:none, so as a trailing sibling it is
- * inert for the consumer's column gap and adjacent-sibling selectors. Identical injected
- * blocks dedupe in effect.
  */
-import { forwardRef, Fragment } from 'react';
+import { forwardRef } from 'react';
 import type { AllHTMLAttributes, CSSProperties, ElementType, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
 
 export type NockerlWellLayout = 'field' | 'area';
@@ -99,18 +93,11 @@ export const NockerlWell = forwardRef<HTMLElement, NockerlWellProps>(function No
     .filter(Boolean)
     .join(' ');
   assertComposeChildren('NockerlWell', '*', children);
-  // NockerlWell element + recipe style as SIBLINGS in a fragment: the consumer renders <NockerlWell/>
-  // where its well div used to sit, so the well's own children are untouched and the
-  // style lands as a trailing sibling (display:none -> inert for the parent column gap
-  // and any adjacent-sibling selector). A leading style node would instead become the
-  // :first-child / left side of an adjacent-sibling selector and shift layout; trailing avoids that.
   return (
-    <Fragment>
-      <Tag {...rest} ref={ref} className={cls}>
-        {children}
-      </Tag>
-      <style>{NOCKERL_WELL_STYLES}</style>
-    </Fragment>
+    <Tag {...rest} ref={ref} className={cls}>
+      {children}
+      <ComponentStyles name="well" css={NOCKERL_WELL_STYLES} />
+    </Tag>
   );
 });
 

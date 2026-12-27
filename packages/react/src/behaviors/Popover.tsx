@@ -38,9 +38,6 @@
  * color/font/radius/spacing/type is a `var(--token)`; literals remain only for
  * pure geometry (icon px, the arrow's diagonal size, transition curves).
  *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
- *
  * No forwardRef (API convention §9): NockerlPopover is a controller driven by an imperative
  * `handleRef` (open / close / openId), with its body supplied via `renderContent`. It
  * renders a scrim + a portalled <NockerlSurface> panel, so there is no single root DOM element to
@@ -48,6 +45,7 @@
  */
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 
@@ -121,8 +119,8 @@ export interface NockerlPopoverProps {
 export const NOCKERL_POPOVER_STYLES = `
 /* the POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow + catch-light, NO glow).
    NockerlSurface (variant="panel") supplies the hairline + 12px panel radius. The gradient fill
-   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface
-   (injected later in the DOM). No level passed, so the panel keeps its own DRIFT shadow. */
+   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface.
+   No level passed, so the panel keeps its own DRIFT shadow. */
 .nk-pp-pop { position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
   box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); padding: var(--space-4); transform: scale(.96); opacity: 0; transform-origin: var(--nk-pp-origin, top center); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
 .nk-pp-demo .nk-pp-pop { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
@@ -353,7 +351,7 @@ export function NockerlPopover({
           {renderContent(open.id, titleId)}
         </NockerlSurface>
       )}
-      <style>{NOCKERL_POPOVER_STYLES}</style>
+      <ComponentStyles name="popover" css={NOCKERL_POPOVER_STYLES} />
     </>
   );
 }

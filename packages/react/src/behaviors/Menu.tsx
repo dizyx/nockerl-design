@@ -32,12 +32,10 @@
  * destructive item uses the danger token, divider-separated; ⌘-shortcut hints are
  * mono + muted. TOKEN-REACTIVE: every color/font/radius/spacing/type is a
  * `var(--token)`; literals remain only for pure geometry (icon px, blur, curves).
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
@@ -60,8 +58,8 @@ export interface MenuItem {
 export const NOCKERL_MENU_STYLES = `
 /* the MENU surface: an elevated, lit-from-above panel (card gradient + neutral shadow + catch-light, NO glow).
    NockerlSurface (variant="panel") supplies the hairline + 12px panel radius. The gradient fill
-   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface
-   (injected later in the DOM). No level passed, so the menu keeps its own DRIFT shadow. */
+   REPLACES NockerlSurface's flat surface1, so it is demo-root prefixed to out-specify .nk-surface.
+   No level passed, so the menu keeps its own DRIFT shadow. */
 .nk-mn-menu { position: absolute; z-index: 30; min-width: var(--size-container-xs); max-width: var(--size-container-md); color: var(--color-on-card);
   box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); padding: var(--space-1); overflow: visible; transform: scale(.94); opacity: 0; transform-origin: var(--nk-mn-origin, top left); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
 .nk-mn-demo .nk-mn-menu { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
@@ -181,9 +179,8 @@ export interface NockerlMenuProps {
  * invisible outside-click scrim, with the full focus-trap / roving keyboard model
  * (↑/↓ + Home/End move, → opens a submenu, ←/Esc back, Enter activates) and a
  * nested submenu. Mounts the menu (when open) INSIDE the host's stage, clamped to
- * it; the open freezes under prefers-reduced-motion. The recipe CSS is its LAST
- * child. The host's trigger buttons (rendered via `children`) drive it through the
- * `MenuTriggerApi`.
+ * it; the open freezes under prefers-reduced-motion. The host's trigger buttons
+ * (rendered via `children`) drive it through the `MenuTriggerApi`.
  *
  * No forwardRef (API convention §9): NockerlMenu is a controller. Its `children` render-prop
  * supplies the trigger buttons and it renders a portalled <NockerlSurface> menu (+ submenu), so
@@ -476,7 +473,7 @@ export function NockerlMenu({
           )}
         </NockerlSurface>
       )}
-      <style>{NOCKERL_MENU_STYLES}</style>
+      <ComponentStyles name="menu" css={NOCKERL_MENU_STYLES} />
     </>
   );
 }

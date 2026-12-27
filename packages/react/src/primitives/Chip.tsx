@@ -16,13 +16,11 @@
  *     + transform only - never a fill/gradient tween.
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
  *   - NO glow / colored shadow / emission anywhere.
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
@@ -168,7 +166,7 @@ export const NockerlChip = forwardRef<HTMLButtonElement, NockerlChipProps>(funct
           ✕
         </span>
       )}
-      <style>{NOCKERL_CHIP_STYLES}</style>
+      <ComponentStyles name="chip" css={NOCKERL_CHIP_STYLES} />
     </>
   );
 

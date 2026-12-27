@@ -11,12 +11,10 @@
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
  *   - label is UPPERCASE, light (300), tracked -0.03em - buttons are the ONLY uppercase
  *     in the Nockerl type system (design-laws section 11).
- *
- * Injects the recipe CSS as the LAST child (a leading style node would trip a consumer's
- * first-child / adjacent-sibling selectors); identical injected blocks dedupe in effect.
  */
 import { forwardRef, useRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export type NockerlButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'destructive';
@@ -214,7 +212,7 @@ export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(f
           {trailingIcon && <span className="nk-btn__icon" aria-hidden="true">{trailingIcon}</span>}
         </>
       )}
-      <style>{NOCKERL_BUTTON_STYLES}</style>
+      <ComponentStyles name="button" css={NOCKERL_BUTTON_STYLES} />
     </button>
   );
 });
