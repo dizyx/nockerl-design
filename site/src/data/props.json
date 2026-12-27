@@ -1929,7 +1929,7 @@
           "type": "string",
           "optional": true,
           "default": "'#'",
-          "description": "Destination. Demo uses \"#\"; real links pass a URL."
+          "description": "Destination. The default <code>#</code> is a placeholder: a click on it does nothing."
         },
         {
           "name": "variant",
@@ -1975,10 +1975,10 @@
         },
         {
           "name": "onClick",
-          "type": "() => void",
+          "type": "(event: MouseEvent<HTMLAnchorElement>) => void",
           "optional": true,
           "default": null,
-          "description": "Click handler (the demo blocks navigation so \"#\" doesn't jump)."
+          "description": "Runs before the browser goes to <code>href</code>. To go there with your own router, call <code>event.preventDefault()</code> in it."
         }
       ]
     },
