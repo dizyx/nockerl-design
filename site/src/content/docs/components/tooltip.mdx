@@ -98,18 +98,22 @@ export function SessionToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlBadge
+import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlInfoTip
 
-// A short hint for a button with only an icon. This is Material's
-// tooltip around our button: a long press shows it on a phone,
-// pointing or focusing does with a mouse and keyboard.
+// An icon button shows its name by itself: a long press does it on
+// a phone, pointing or focusing does with a mouse and keyboard.
+NockerlIconButton(icon = Icons.Filled.ContentCopy, contentDescription = "Copy link", onClick = ::copyLink)
+
+// For a hint on anything else, put Material's tooltip around it.
 TooltipBox(
     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-    tooltip = { PlainTooltip { Text("Copy link") } },
+    tooltip = { PlainTooltip { Text("Runs on your own hardware") } },
     state = rememberTooltipState(),
 ) {
-    NockerlIconButton(icon = Icons.Filled.ContentCopy, contentDescription = "Copy link", onClick = ::copyLink)
+    NockerlBadge(text = "Local", tone = NockerlBadgeTone.NEUTRAL)
 }
 
 // For more than a few words, use an info tip: a small "i" that
@@ -170,8 +174,8 @@ Each trigger declares its own hint via `triggerProps(cfg: TooltipConfig)`:
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no `NockerlTooltip` on Kotlin. Material's `TooltipBox` does the job, as shown above. What we
-ship is the info tip:
+There is no `NockerlTooltip` on Kotlin. An icon button brings its own, and for everything else Material's
+`TooltipBox` does the job, as shown above. What we ship is the info tip:
 
 <PropsTable
   of="NockerlInfoTip"
@@ -214,8 +218,8 @@ A tooltip is a short hint you cannot click into. When the hint needs a button or
 use a [popover](/components/popover/).
 
 - **Web:** ships `NockerlTooltip`, which opens on pointing and on keyboard focus.
-- **Kotlin and Swift:** use the platform's own tooltip. Kotlin also opens it with a long press. iOS has
-  none.
+- **Kotlin and Swift:** use the platform's own tooltip. Kotlin also opens it with a long press, and an
+  icon button has one from the start. iOS has none.
 - **The info tip:** ships on Kotlin and Swift as `NockerlInfoTip`. Web has none.
 - **The name of the button:** a tooltip does not replace it. Always give a button with only an icon its
   accessible name as well.

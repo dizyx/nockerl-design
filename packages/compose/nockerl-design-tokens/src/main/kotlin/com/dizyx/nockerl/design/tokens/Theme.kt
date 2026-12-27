@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.tokens
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -118,6 +119,10 @@ private fun pickOn(background: Color): Color =
  * (so components can read tokens directly) AND maps the palette onto the M3
  * [ColorScheme] (so existing `colorScheme.*` usages re-theme for free).
  *
+ * **Text and icons without a color of their own use `onCanvas`,** because Compose
+ * would draw them black. Every surface inside, ours or Material's, still sets the
+ * color that belongs to it.
+ *
  * **System bars follow the canvas.** The status- and navigation-bar backgrounds
  * are painted with the palette canvas (the app draws edge-to-edge over them, and
  * the legacy bar-color fallback matches so older devices never flash a stark
@@ -167,7 +172,10 @@ fun NockerlTheme(
         }
     }
 
-    CompositionLocalProvider(LocalNockerlColors provides colors) {
+    CompositionLocalProvider(
+        LocalNockerlColors provides colors,
+        LocalContentColor provides colors.onCanvas,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = NockerlTypography,

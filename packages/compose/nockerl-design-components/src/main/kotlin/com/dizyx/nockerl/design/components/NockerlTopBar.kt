@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -35,7 +37,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param showBrand compose the brand lockup instead of the title, ONLY for
  *   shells with no nav surface (the brand-placement rule).
  * @param product the lockup's cyan product word (used when [showBrand]).
- * @param actions trailing action slot (icon buttons etc.), a [RowScope].
+ * @param actions trailing action slot (icon buttons etc.), a [RowScope]. Text and
+ *   icons without a color of their own use `onChrome`, like the title.
  */
 @Composable
 fun NockerlTopBar(
@@ -78,11 +81,13 @@ fun NockerlTopBar(
         }
         Box(modifier = Modifier.weight(1f))
         if (actions != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                content = actions,
-            )
+            CompositionLocalProvider(LocalContentColor provides colors.onChrome) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    content = actions,
+                )
+            }
         }
     }
 }

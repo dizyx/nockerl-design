@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -56,6 +57,7 @@ fun NockerlInfoTip(
             icon = Icons.Filled.Info,
             contentDescription = contentDescription,
             onClick = { open = !open },
+            modifier = Modifier.size(28.dp),
             tint = colors.onCardMuted,
             size = 28.dp,
             iconSize = 16.dp,

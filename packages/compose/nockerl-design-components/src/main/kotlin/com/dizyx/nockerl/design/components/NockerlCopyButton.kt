@@ -31,7 +31,7 @@ import kotlinx.coroutines.delay
  *
  * @param onCopy the copy action (the caller writes to the clipboard).
  * @param modifier outer modifier.
- * @param size the touch-target size (defaults to the 40dp icon-button size).
+ * @param size how large the button looks (defaults to the 40dp of an icon button).
  */
 @Composable
 fun NockerlCopyButton(
@@ -69,7 +69,7 @@ fun NockerlCopyButton(
  * @param copied `true` renders the bare cyan confirm check; `false` the copy glyph.
  * @param onClick tapped (the caller both copies AND flips [copied]).
  * @param modifier outer modifier.
- * @param size the touch-target size.
+ * @param size how large the button looks.
  */
 @Composable
 fun NockerlCopyButton(

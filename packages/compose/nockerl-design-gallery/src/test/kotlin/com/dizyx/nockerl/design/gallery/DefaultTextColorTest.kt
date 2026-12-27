@@ -1,6 +1,9 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.material3.Card
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Brush
@@ -10,6 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import com.dizyx.nockerl.design.components.NockerlAppShell
 import com.dizyx.nockerl.design.components.NockerlFormSection
+import com.dizyx.nockerl.design.components.NockerlTopBar
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -36,6 +40,37 @@ import org.robolectric.annotation.Config
 class DefaultTextColorTest {
     @Before
     fun host() = declareHostActivity()
+
+    @Test
+    fun `text directly in the theme has the color of canvas text`() =
+        check(ground = { it.canvas }, text = { it.onCanvas }) { it() }
+
+    @Test
+    fun `text in the actions of the top bar has the color of its title, also inside the app shell`() {
+        check(ground = { it.chromeSurface }, text = { it.onChrome }) { NockerlTopBar(actions = { it() }) }
+        check(ground = { it.chromeSurface }, text = { it.onChrome }) {
+            NockerlAppShell(nav = {}, topBarTitle = "Sessions", topBarActions = { it() }, animateBackground = false) {}
+        }
+    }
+
+    @Test
+    fun `the top bar does not take the color from around it`() {
+        for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
+            val (given, colors) =
+                textColor(mode) { text -> magenta { NockerlTopBar(actions = { text() }) } }
+            assertEquals("$mode", colors.onChrome, given)
+        }
+    }
+
+    @Test
+    fun `Material's own surfaces keep the color that Material gives them`() {
+        check(ground = { it.cardSurface1 }, text = { it.onCard }) { Surface { it() } }
+        check(ground = { it.cardSurface3 }, text = { it.onCard }) { Card { it() } }
+        for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
+            val (given, colors) = textColor(mode) { Surface(color = MaterialTheme.colorScheme.primary) { it() } }
+            assertEquals("$mode", colors.onAccent, given)
+        }
+    }
 
     @Test
     fun `text on a card has the color of card text`() =
@@ -108,13 +143,14 @@ class DefaultTextColorTest {
 
     private fun keepsMagenta(container: @Composable (@Composable () -> Unit) -> Unit) {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
-            val (given) =
-                textColor(mode) { text ->
-                    CompositionLocalProvider(LocalContentColor provides Color.Magenta) { container(text) }
-                }
+            val (given) = textColor(mode) { text -> magenta { container(text) } }
             assertEquals("$mode", Color.Magenta, given)
         }
     }
+
+    @Composable
+    private fun magenta(content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalContentColor provides Color.Magenta, content = content)
 
     /** In both themes: the text gets the right color, and that color is readable on the ground. */
     private fun check(

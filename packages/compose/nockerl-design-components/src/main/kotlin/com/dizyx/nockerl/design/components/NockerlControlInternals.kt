@@ -37,7 +37,10 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 /** Alpha multiplier applied to a control's colors when it is disabled. */
 internal const val DISABLED_ALPHA = 0.38f
 
-/** Minimum touch-target dimension (Material a11y guidance). */
+/**
+ * The smallest size of a control. A finger can hit 48dp: Compose widens whatever is
+ * smaller, as far as nothing else that can be tapped is in the way.
+ */
 internal val MinTouchTarget: Dp = 40.dp
 
 /** The shared label style for controls (Space Grotesk, medium weight). */
