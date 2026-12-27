@@ -48,8 +48,8 @@
     },
     "tracking": {
       "$description": "Letter-spacing scale (em). The system NEVER spreads. Uppercase is TIGHTENED, never tracked out (positive tracking reads gappy and off-brand). Three steps only: tight, snug, normal.",
-      "tight": { "$type": "dimension", "$value": "-0.03em", "$description": "Uppercase buttons, the brand lockup, and larger uppercase labels / badges / breadcrumbs. The tightened-caps look." },
-      "eyebrow": { "$type": "dimension", "$value": "0em", "$description": "Small uppercase overline / eyebrow labels (10px caps). The tiniest caps want a touch more air than buttons. 0 = the caps ceiling; tunable on its own without touching body." },
+      "tight": { "$type": "dimension", "$value": "-0.03em", "$description": "The brand lockup, and small headings at 12px, such as the title of a callout." },
+      "eyebrow": { "$type": "dimension", "$value": "0em", "$description": "Small headings at 10px, which run together when they are any tighter. 0 is the ceiling for capitals. Tunable on its own without touching body." },
       "snug": { "$type": "dimension", "$value": "-0.02em", "$description": "Large lowercase display + headings: a whisper of optical tightening so big type does not feel loose." },
       "normal": { "$type": "dimension", "$value": "0em", "$description": "Body, prose, mono, and the loosest any uppercase ever goes. The default, usually no declaration at all." }
     }

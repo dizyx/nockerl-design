@@ -29,8 +29,8 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * The **callout**: the persistent in-content aside (callout.mdx). The INVERSE
  * of the banner: a RECESSED `canvasAlt` well ("fields sink", design-laws §2)
  * with an inner top shade ([nockerlRecessedSurface]) instead of a drop shadow,
- * led by the [NockerlStatusDisc] coin and an uppercase eyebrow (the sanctioned
- * overline exception to the uppercase-is-for-buttons rule, law §11).
+ * led by the [NockerlStatusDisc] coin and an uppercase eyebrow (capitals are for
+ * small headings like this one, law §11).
  *
  * Two special tones:
  * - [NockerlCalloutTone.IMPORTANT], the nested-hairline-frames treatment (law

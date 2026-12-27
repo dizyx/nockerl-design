@@ -3,7 +3,6 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -34,17 +33,17 @@ import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
-import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
- * The standardized **segmented control**: equal segments in a recessed `canvasAlt`
- * track well ("fields sink") on the shared control radius. ONE thin cyan outline
- * marks the chosen segment, as on the web and in Swift, and it **slides** to the
- * next one: its OFFSET animates, its color never does (design-laws §7).
+ * The standardized **segmented control**, the same on every platform: equal segments
+ * inside a thin neutral line on the shared control radius, the track. ONE thin cyan
+ * outline marks the chosen segment, and it **slides** to the next one: its OFFSET
+ * animates, its color never does (design-laws §7).
  *
  * Which segment is chosen is a state, so it reads by outline and never by fill
  * (design-laws §6). The outline has the weight and the strength of every chosen
- * edge: [NockerlBorder.widthSelection] at [NockerlBorderOpacity.selection].
+ * edge: [NockerlBorder.widthSelection] at [NockerlBorderOpacity.selection]. The track
+ * has no fill either, so the words stand on whatever is behind the control.
  *
  * The chosen label is `accentPrimary` at medium weight, the others are muted canvas
  * ink, and they cross-fade. The outline's radius nests one step inside the track
@@ -78,7 +77,7 @@ fun <T> NockerlSegmented(
 ) {
     val colors = LocalNockerlColors.current
     val alpha = if (enabled) 1f else DISABLED_ALPHA
-    val trackColor = colors.canvasAlt.copy(alpha = colors.canvasAlt.alpha * alpha)
+    val trackColor = colors.divider.copy(alpha = colors.divider.alpha * alpha)
     val edgeColor = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection * alpha)
     val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
     val innerShape = nockerlRoundedShape(SEGMENT_INNER_RADIUS)
@@ -86,8 +85,7 @@ fun <T> NockerlSegmented(
     Box(
         modifier =
             modifier
-                .nockerlRecessedSurface(shape = NockerlControlShape)
-                .background(trackColor)
+                .border(TRACK_LINE, trackColor, NockerlControlShape)
                 .padding(SEGMENT_TRACK_INSET),
     ) {
         BoxWithConstraints {
@@ -162,7 +160,10 @@ fun <T> NockerlSegmented(
     }
 }
 
-/** Track inset: the outline nests 2dp inside the recessed well. */
+/** The track: a hairline around all segments. */
+private val TRACK_LINE = 1.dp
+
+/** Track inset: the outline nests 2dp inside the track, so the two lines never touch. */
 private val SEGMENT_TRACK_INSET = 2.dp
 
 /** Indicator corner radius, one step tighter than the 12dp track (12 − 2). */

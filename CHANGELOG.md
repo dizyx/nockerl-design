@@ -4,6 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.4.0
 
+### Every platform
+
+- **The cyan of the light theme is one step deeper:** `#0E7490` instead of `#0891B2`. White text on it has a contrast of 5.4 now, and had 3.7. `accentPrimary`, `engineCloud`, `statusInfo`, `dotStreaming`, `sessionChipActive` and the soft tints move along. `accentPrimaryHi`, the lighter end of a cyan fill, is the cyan that was the accent before. The dark theme does not change.
+- **A chat message has one width, for text and for code:** `size.chat.bubbleMax` is 730, and 760 on Android. It was 460. The message box on the web and on Android has the same width and grows along, so the two line up. On a phone both take the whole width, as before.
+
 ### React
 
 - **HTML in the text of `NockerlBanner`, `NockerlToast` and `NockerlCallout` is no longer run.** A string is shown exactly as it is, letter by letter. Before, a script in a text from elsewhere ran in your page. If you used HTML for a bold word or a link, pass JSX: `message={<>Deploy finished. <b>api-server</b> is live.</>}`.
@@ -25,6 +30,19 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Buttons are written in normal words.** `NockerlButton` shows its text just as you write it.
 - Text and icons on solid cyan are dark in the dark theme, like on the web and on Android. They were near-white, with a contrast of 2 to 1, and now have 7 to 1. You see it on the selected `NockerlChip`, on a solid cyan `NockerlBadge`, and on the button in `NockerlAgentTranscriptPanel` that jumps to the latest entry.
 - The words on a soft `NockerlBadge` can be read. They are half the tone and half the color of text on a card, and reach a contrast of 4.7 or more. The count on the active tab in `NockerlTabs` follows.
+
+### Android
+
+- **A row with an icon button is at least 48 dp high now.** A finger hits a `NockerlIconButton` or `NockerlCopyButton` on 48 by 48 dp, also between two others or over a list, where it was 40. They look as large as before. Where a row has to stay as it is, pass the size once more as a modifier, for example `size = 28.dp, modifier = Modifier.size(28.dp)`. A finger still has its 48 dp then, over what is next to the button.
+- **A long press on an icon button shows its name,** which is the `contentDescription`, and no longer counts as a tap. A mouse and a keyboard show it, too. If you put a `TooltipBox` around such a button, remove it, or two names appear.
+- **The logos are the ones that belong to us.** `NockerlLogo` stands on its cyan line and is a little wider at the same height, 9 to 7. `NockerlLockup(product = "Voice")` shows the microphone of Nockerl Voice instead of the peaks. "CtxMS", "Security" and "Design" bring their own sign as well, and any other word keeps the peaks. A `tone` colors the words of the lockup, too. New are `NockerlProductMark` and `NockerlProduct`, and `mark` on `NockerlLockup` for a sign of your own.
+- **The chosen segment of `NockerlSegmented` is an outline:** a thin cyan line and a cyan word, as on the web and in Swift, in a track that is a thin gray line. Nothing in it is filled any more, so the words stand on whatever is behind the control.
+- Text and icons without a color of their own can be read directly in `NockerlTheme` and in the actions of `NockerlTopBar`, also inside `NockerlAppShell`. They were black there. Material's own surfaces still set the color that belongs to them.
+- The words on a soft `NockerlBadge` can be read. They are half the tone and half `onCard`, and reach a contrast of 4.7 or more. In the pure tone, red had 2.9. A `NockerlChip` that is not selected, the state in `NockerlSpawnBlockCard` and `NockerlAgentWidget`, and the days between two dates in `NockerlDateRangePicker` follow.
+- The signs on the colored tiles of `NockerlSpawnBlockCard` and `NockerlThinking` are dark in both themes. In the light theme they were almost white.
+- `NockerlExtendedFab` shows its text just as you write it, without capitals.
+- The discs of a vertical `NockerlStepper` are round, and the line of a horizontal one runs through their middle.
+- **The cut corner is outdated.** `ChamferedCornerShape`, `NockerlChamfer` and `Radius.chamfer` are deprecated and go with 3.0, because all cards have one shape. Use `NockerlCardShape` instead.
 
 ## 2.3.0
 

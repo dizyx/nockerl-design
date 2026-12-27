@@ -141,7 +141,7 @@ fun NockerlExtendedFab(
                 )
             }
             Text(
-                text = text.uppercase(),
+                text = text,
                 style = NockerlControlTextStyle,
                 color = glyph,
             )
