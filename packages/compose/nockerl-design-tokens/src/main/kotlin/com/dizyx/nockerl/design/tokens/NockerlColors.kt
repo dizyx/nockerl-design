@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
  * - **Categorical sets**: [family] (tool families), [modelType] (cluster grid),
  *   [fileType] (file tree), [taskStatus] / [taskPriority], [notifSource] /
  *   [notifPriority], [modelBadge]. Consolidated one-off palettes.
+ * - **Code**: [code]. The words of code, for a highlighter.
  *
  * @see LocalNockerlColors
  * @see NockerlTheme
@@ -286,6 +287,9 @@ data class NockerlColors(
     val notif: NotifColors,
     /** Model-badge tier accents (Large / Medium / Small / local / other). */
     val modelBadge: ModelBadgeColors,
+    // ── Code ─────────────────────────────────────────────────────────────────
+    /** The words of code, on [canvasAlt], the box that code stands in. */
+    val code: CodeColors,
 )
 
 /**
@@ -436,4 +440,26 @@ data class ModelBadgeColors(
     val small: Color,
     val local: Color,
     val other: Color,
+)
+
+/**
+ * The words of code, by the names that a highlighter has for them. They are made for the box that
+ * code stands in, [NockerlColors.canvasAlt]: every one has a contrast of 4.5 or more there, also on
+ * a line that is highlighted, added or removed.
+ *
+ * @property keyword `fun`, `return`, `import`.
+ * @property function the name of a function, where it is written and where it is called.
+ * @property string text in quotes.
+ * @property number numbers, `true` and `false`.
+ * @property type the name of a class or a type.
+ * @property comment a comment.
+ */
+@Immutable
+data class CodeColors(
+    val keyword: Color,
+    val function: Color,
+    val string: Color,
+    val number: Color,
+    val type: Color,
+    val comment: Color,
 )

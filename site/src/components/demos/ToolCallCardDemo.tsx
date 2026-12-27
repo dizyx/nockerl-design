@@ -173,10 +173,10 @@ const STYLES = `
 .nk-tc__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-tc__pre { margin: 0; padding: var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card); white-space: pre; }
 .nk-tc__pre--error { color: var(--color-status-error); }
-.nk-tc__pre .t-key { color: var(--color-accent-secondary); }
-.nk-tc__pre .t-str { color: var(--color-status-success); }
-.nk-tc__pre .t-num { color: var(--color-core-categorical-orange400); }
-.nk-tc__pre .t-com { color: var(--color-on-card-muted); font-style: italic; }
+.nk-tc__pre .t-key { color: var(--color-code-keyword); }
+.nk-tc__pre .t-str { color: var(--color-code-string); }
+.nk-tc__pre .t-num { color: var(--color-code-number); }
+.nk-tc__pre .t-com { color: var(--color-code-comment); font-style: italic; }
 /* ── the inline DIFF well: added/removed washes + a +/- gutter (Android DiffView) ── */
 .nk-tc__diff { display: table; border-collapse: collapse; min-width: 100%; font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-20); }
 .nk-tc__drow { display: table-row; }

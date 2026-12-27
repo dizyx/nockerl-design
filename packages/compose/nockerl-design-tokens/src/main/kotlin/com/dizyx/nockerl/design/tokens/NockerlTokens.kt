@@ -160,6 +160,12 @@ object NockerlDarkColors {
     val bezel = Color(0xFF050608)
     val accentPrimaryDark = Color(0xFF0A9BB5)
     val surfaceFacetBase = Color(0xFF181B20)
+    val codeKeyword = Color(0xFF38BDF8)
+    val codeFunction = Color(0xFF2DD4BF)
+    val codeString = Color(0xFF4CAF50)
+    val codeNumber = Color(0xFFFB923C)
+    val codeType = Color(0xFFC084FC)
+    val codeComment = Color(0xFFA0A0A0)
 }
 
 /** Light-theme palette. Color(0xAARRGGBB). */
@@ -313,6 +319,12 @@ object NockerlLightColors {
     val bezel = Color(0xFFD7DAE0)
     val accentPrimaryDark = Color(0xFF155E75)
     val surfaceFacetBase = Color(0xFFC9CED5)
+    val codeKeyword = Color(0xFF075985)
+    val codeFunction = Color(0xFF115E59)
+    val codeString = Color(0xFF1B5E20)
+    val codeNumber = Color(0xFF9A3412)
+    val codeType = Color(0xFF7E22CE)
+    val codeComment = Color(0xFF5A5A5A)
 }
 
 /** Corner radii (dp). Theme-agnostic. */

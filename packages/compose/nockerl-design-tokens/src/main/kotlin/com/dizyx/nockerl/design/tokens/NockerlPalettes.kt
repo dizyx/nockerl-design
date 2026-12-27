@@ -236,6 +236,15 @@ val DarkColors =
                 local = NockerlDarkColors.modelBadgeLocal,
                 other = NockerlDarkColors.modelBadgeOther,
             ),
+        code =
+            CodeColors(
+                keyword = NockerlDarkColors.codeKeyword,
+                function = NockerlDarkColors.codeFunction,
+                string = NockerlDarkColors.codeString,
+                number = NockerlDarkColors.codeNumber,
+                type = NockerlDarkColors.codeType,
+                comment = NockerlDarkColors.codeComment,
+            ),
     )
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -386,5 +395,14 @@ val LightColors =
                 small = NockerlLightColors.modelBadgeSmall,
                 local = NockerlLightColors.modelBadgeLocal,
                 other = NockerlLightColors.modelBadgeOther,
+            ),
+        code =
+            CodeColors(
+                keyword = NockerlLightColors.codeKeyword,
+                function = NockerlLightColors.codeFunction,
+                string = NockerlLightColors.codeString,
+                number = NockerlLightColors.codeNumber,
+                type = NockerlLightColors.codeType,
+                comment = NockerlLightColors.codeComment,
             ),
     )

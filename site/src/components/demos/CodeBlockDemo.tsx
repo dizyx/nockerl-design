@@ -75,9 +75,7 @@ export interface CodeBlockProps {
 // a language is METADATA, never status, so it carries NO per-language color. The
 // component normalizes the label (trim + lowercase) so the tag reads identically everywhere.
 
-// Syntax tints reuse the agent-message code-well precedent (key → accent-secondary,
-// str → status-success), extended with fn/num/com roles. They are applied via the
-// `.t-*` classes in STYLES below, all token-backed, no per-render literals.
+// The words of the code have the six colors for code, through the `.t-*` classes in STYLES below.
 
 // The well RECEDES (darker than the canvas it sits on + an inner shadow); the
 // header bar is one step up. Highlight/diff are washes + a rail, never a glow.
@@ -126,11 +124,11 @@ const STYLES = `
 .nk-cb__row--hl .nk-cb__line { box-shadow: inset var(--space-0-5) 0 0 var(--color-accent-primary); }
 .nk-cb__row--add .nk-cb__line { color: var(--color-status-success); }
 .nk-cb__row--del .nk-cb__line { color: var(--color-status-error); }
-.nk-cb__line .t-key { color: var(--color-accent-secondary); }
-.nk-cb__line .t-str { color: var(--color-status-success); }
-.nk-cb__line .t-fn { color: var(--color-accent-tertiary); }
-.nk-cb__line .t-num { color: var(--color-core-categorical-orange400); }
-.nk-cb__line .t-com { color: var(--color-on-card-muted); font-style: italic; }
+.nk-cb__line .t-key { color: var(--color-code-keyword); }
+.nk-cb__line .t-str { color: var(--color-code-string); }
+.nk-cb__line .t-fn { color: var(--color-code-function); }
+.nk-cb__line .t-num { color: var(--color-code-number); }
+.nk-cb__line .t-com { color: var(--color-code-comment); font-style: italic; }
 /* demo scaffolding */
 .nk-cb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }

@@ -4,6 +4,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.5.0
 
+### Every platform
+
+- **Six colors for code,** for the words that a highlighter finds: `code.keyword`, `code.function`, `code.string`, `code.number`, `code.type` and `code.comment`. They are made for the sunken box that code stands in, `canvasAlt`, and reach a contrast of 4.5 or more there in both themes, also on a highlighted line. On the web they are `--color-code-keyword` and so on, on Android `LocalNockerlColors.current.code`, in Swift `codeKeyword` and so on in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass `code` now. One that copies ours with `copy()` does not.
+
 ### React
 
 - **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.

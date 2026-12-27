@@ -98,8 +98,8 @@ export const AM_STYLES = `
   flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-am-code pre { margin: 0; padding: var(--space-2); overflow-x: auto; font-family: var(--font-family-mono);
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card); }
-.nk-am-code .tok-key { color: var(--color-accent-secondary); }
-.nk-am-code .tok-str { color: var(--color-status-success); }
+.nk-am-code .tok-key { color: var(--color-code-keyword); }
+.nk-am-code .tok-str { color: var(--color-code-string); }
 /* inline tool-call panel: a lifted nested card; NO left rail. The family color rides in
    the FILLED leading disc/tile (banner/callout language), never a vertical stripe (Law 6).
    The surface recipe (cardSurface1 fill + hairline + panel radius + shadow) comes from
