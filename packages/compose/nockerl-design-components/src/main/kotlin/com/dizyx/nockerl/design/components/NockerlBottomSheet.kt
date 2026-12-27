@@ -275,6 +275,7 @@ fun NockerlSheetHeader(
                         icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                         contentDescription = backContentDescription,
                         onClick = onBack,
+                        modifier = Modifier.size(28.dp),
                         tint = colors.onCardAlt,
                         size = 28.dp,
                         iconSize = 18.dp,

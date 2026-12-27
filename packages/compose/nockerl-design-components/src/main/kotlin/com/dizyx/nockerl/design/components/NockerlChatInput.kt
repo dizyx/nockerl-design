@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
@@ -254,6 +255,9 @@ private fun ChatInputPill(
                     icon = attachIcon,
                     contentDescription = attachContentDescription,
                     onClick = onAttach,
+                    // What a finger can hit is larger than this and lies over the empty edge
+                    // of the field. The field comes later, so without the index it would win.
+                    modifier = Modifier.zIndex(1f).size(36.dp),
                     enabled = enabled,
                     tint = colors.onChromeMuted,
                     size = 36.dp,

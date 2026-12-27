@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,22 +29,25 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlBorder
+import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
-import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
- * The standardized **segmented control**: the ratified **sliding cyan pill**
- * in a recessed `canvasAlt` track well ("fields sink") on the shared
- * control radius, with ONE solid-accent indicator that **slides** between
- * segments. The fill never tweens (design-laws §7). The pill's OFFSET animates
- * (an interpolatable transform) and the labels cross-fade color; the indicator
- * wears the shared top catch-light like every solid-accent surface.
+ * The standardized **segmented control**: equal segments in a recessed `canvasAlt`
+ * track well ("fields sink") on the shared control radius. ONE thin cyan outline
+ * marks the chosen segment, as on the web and in Swift, and it **slides** to the
+ * next one: its OFFSET animates, its color never does (design-laws §7).
  *
- * The active label is `onAccent` on the solid accent; inactive labels
- * are muted canvas ink. The indicator radius nests one step inside the track
+ * Which segment is chosen is a state, so it reads by outline and never by fill
+ * (design-laws §6). The outline has the weight and the strength of every chosen
+ * edge: [NockerlBorder.widthSelection] at [NockerlBorderOpacity.selection].
+ *
+ * The chosen label is `accentPrimary` at medium weight, the others are muted canvas
+ * ink, and they cross-fade. The outline's radius nests one step inside the track
  * (control 12 − inset 2 = 10).
  *
  * @param T the option type (typically an enum).
@@ -75,7 +79,7 @@ fun <T> NockerlSegmented(
     val colors = LocalNockerlColors.current
     val alpha = if (enabled) 1f else DISABLED_ALPHA
     val trackColor = colors.canvasAlt.copy(alpha = colors.canvasAlt.alpha * alpha)
-    val pillColor = colors.accentPrimary.copy(alpha = colors.accentPrimary.alpha * alpha)
+    val edgeColor = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection * alpha)
     val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
     val innerShape = nockerlRoundedShape(SEGMENT_INNER_RADIUS)
 
@@ -87,13 +91,13 @@ fun <T> NockerlSegmented(
                 .padding(SEGMENT_TRACK_INSET),
     ) {
         BoxWithConstraints {
-            // The sliding pill needs a BOUNDED width to compute equal segments:
+            // The sliding outline needs a BOUNDED width to compute equal segments:
             // callers pass `fillMaxWidth()` (or a set width); in a degenerate
             // unbounded host the indicator is skipped rather than crashing.
             val bounded = constraints.hasBoundedWidth
             val segmentWidth = if (bounded) maxWidth / options.size else 0.dp
-            // The ONE pill: its position animates (interpolatable transform);
-            // the solid fill itself never tweens (law §7).
+            // The ONE outline: its position animates (interpolatable transform);
+            // its color never tweens (law §7).
             val indicatorOffset by animateDpAsState(
                 targetValue = segmentWidth * selectedIndex,
                 animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
@@ -108,11 +112,7 @@ fun <T> NockerlSegmented(
                                 .offset(x = indicatorOffset)
                                 .width(segmentWidth)
                                 .fillMaxHeight()
-                                .clip(innerShape)
-                                .background(pillColor)
-                                // Same surfaceHighlight token as the web (the ruling:
-                                // one identical catch-light, no per-platform drift).
-                                .nockerlLitSurface(shape = innerShape),
+                                .border(NockerlBorder.widthSelection, edgeColor, innerShape),
                     )
                 }
                 Row {
@@ -121,14 +121,9 @@ fun <T> NockerlSegmented(
                         val segmentLive = enabled && segmentEnabled(option)
                         // A disabled SEGMENT dims below the control's own alpha.
                         val segmentAlpha = if (segmentLive) alpha else alpha * DISABLED_ALPHA
-                        // Labels CROSS-FADE color as the pill slides under them.
+                        // Labels CROSS-FADE color as the outline slides to them.
                         val labelColor by animateColorAsState(
-                            targetValue =
-                                if (active) {
-                                    pickOnAccent(pillColor, colors)
-                                } else {
-                                    colors.onCanvasMuted
-                                },
+                            targetValue = if (active) colors.accentPrimary else colors.onCanvasMuted,
                             animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
                             label = "nockerlSegmentedLabel",
                         )
@@ -167,7 +162,7 @@ fun <T> NockerlSegmented(
     }
 }
 
-/** Track inset: the pill nests 2dp inside the recessed well. */
+/** Track inset: the outline nests 2dp inside the recessed well. */
 private val SEGMENT_TRACK_INSET = 2.dp
 
 /** Indicator corner radius, one step tighter than the 12dp track (12 − 2). */

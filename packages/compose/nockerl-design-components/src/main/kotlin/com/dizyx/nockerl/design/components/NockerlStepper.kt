@@ -132,8 +132,8 @@ private fun HorizontalStepper(
                         Modifier
                             .weight(1f)
                             .widthIn(min = 20.dp)
-                            // Center the 3dp line on the 32dp disc row.
-                            .padding(top = (STEP_DISC_SIZE - CONNECTOR_THICKNESS) / 2),
+                            // Center the 3dp line on the 32dp discs, below the top of their ring.
+                            .padding(top = RING_WIDTH + (STEP_DISC_SIZE - CONNECTOR_THICKNESS) / 2),
                 )
             }
             StepColumn(index, step, state, onStepClick)
@@ -156,7 +156,8 @@ private fun VerticalStepper(
             val isLast = index == steps.lastIndex
             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
                 Column(
-                    modifier = Modifier.width(STEP_DISC_SIZE),
+                    // The disc and its ring. With less room, the disc is squeezed into an oval.
+                    modifier = Modifier.width(STEP_DISC_SIZE + RING_WIDTH * 2),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     StepDisc(index, state)
