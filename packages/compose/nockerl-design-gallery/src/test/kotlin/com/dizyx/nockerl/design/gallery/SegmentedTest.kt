@@ -1,6 +1,8 @@
 package com.dizyx.nockerl.design.gallery
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,9 +31,9 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 /**
- * The chosen segment has a thin cyan edge and a cyan word, and nothing is filled. Two segments of
- * 100 dp are drawn and their real pixels are read, at 3 pixels per dp. Without words the edge is
- * all that differs from the track in the middle row.
+ * A thin gray line goes around all segments, and a thin cyan edge around the chosen one, whose word is
+ * cyan, too. Nothing is filled. Two segments of 100 dp are drawn on a card and their real pixels are
+ * read, at 3 pixels per dp. Without words, the lines are all that the middle row has.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -48,9 +50,12 @@ class SegmentedTest {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
             show(mode, words = false) { colors ->
                 val row = screenshot().middleRow()
-                val edge = colors.accentPrimary.copy(alpha = 0.45f).compositeOver(colors.canvasAlt)
-                assertEquals("$mode", LEFT_EDGE + RIGHT_EDGE, row.where { !it.isNear(colors.canvasAlt) })
-                assertTrue("$mode, the edge", (LEFT_EDGE + RIGHT_EDGE).all { row[it].isNear(edge) })
+                val edge = colors.accentPrimary.copy(alpha = 0.45f).compositeOver(colors.cardSurface1)
+                val track = colors.divider.compositeOver(colors.cardSurface1)
+                assertEquals("$mode, the edge", LEFT_EDGE + RIGHT_EDGE, row.where { it.isNear(edge) })
+                assertEquals("$mode, the track", TRACK, row.where { it.isNear(track) })
+                val lines = (LEFT_EDGE + RIGHT_EDGE + TRACK).toSet()
+                assertEquals("$mode, the rest", row.indices - lines, row.where { it.isNear(colors.cardSurface1) })
             }
         }
     }
@@ -71,7 +76,9 @@ class SegmentedTest {
     @Test
     fun `the edge slides to the new place`() =
         show(ThemeMode.DARK, words = false) { colors ->
-            fun edge() = screenshot().middleRow().where { !it.isNear(colors.canvasAlt) }.first()
+            val cyan = colors.accentPrimary.copy(alpha = 0.45f).compositeOver(colors.cardSurface1)
+
+            fun edge() = screenshot().middleRow().where { it.isNear(cyan) }.first()
             mainClock.autoAdvance = false
             assertEquals(LEFT_EDGE.first(), edge())
 
@@ -93,14 +100,16 @@ class SegmentedTest {
         setContent {
             NockerlTheme(mode = mode) {
                 colors = LocalNockerlColors.current
-                NockerlSegmented(
-                    options = listOf("List", "Grid"),
-                    selected = chosen,
-                    onSelect = { chosen = it },
-                    label = { if (words) it else "" },
-                    // Two segments of 100 dp, and 2 dp of track around them.
-                    modifier = Modifier.width(204.dp),
-                )
+                Box(modifier = Modifier.background(colors.cardSurface1)) {
+                    NockerlSegmented(
+                        options = listOf("List", "Grid"),
+                        selected = chosen,
+                        onSelect = { chosen = it },
+                        label = { if (words) it else "" },
+                        // Two segments of 100 dp, and 2 dp around them.
+                        modifier = Modifier.width(204.dp),
+                    )
+                }
             }
         }
         waitForIdle()
@@ -133,5 +142,8 @@ class SegmentedTest {
         /** 1 dp wide each, at the two ends of the first segment. */
         val LEFT_EDGE = listOf(6, 7, 8)
         val RIGHT_EDGE = listOf(303, 304, 305)
+
+        /** 1 dp wide as well, at the two ends of the control. */
+        val TRACK = listOf(0, 1, 2, 609, 610, 611)
     }
 }

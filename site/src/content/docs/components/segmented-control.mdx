@@ -142,8 +142,11 @@ Use a segmented control to switch between two and five views of the same thing. 
 its own page of content, use [tabs](/components/tabs/). When options need a description, use a
 [radio group](/components/radio-group/).
 
-The active segment has a thin cyan outline and cyan text on every platform, and no fill. The outline
-slides to the new segment, and its color never fades from one state to the other.
+The look is the same everywhere: a thin gray line around all segments, and a thin cyan one around the
+active segment, whose text is cyan, too. Nothing is filled. The cyan line slides to the new segment, and
+its color never fades from one state to the other.
 
-- **The track:** a thin outline on web and Swift, a recessed track on Kotlin.
+- **Icons without text, and segments below each other:** only on web, with `title` and `orientation`.
+- **Width:** web has `fullWidth`. On Kotlin the `modifier` decides, and on Swift the control takes all the
+  room it gets.
 </DocCallout>

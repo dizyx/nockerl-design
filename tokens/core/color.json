@@ -49,7 +49,7 @@
         }
       },
       "orange": {
-        "$description": "Brand WARM-accent ramp: the rare warm counterpart to cyan (sourced from Android's agent orange #FB923C). The ONE sanctioned warm DECORATIVE accent; used sparingly (outlines, special notices, the occasional second action). 400 reads on dark; 600 holds AA on white.",
+        "$description": "Brand WARM-accent ramp: the rare warm counterpart to cyan (sourced from Android's agent orange #FB923C). The ONE sanctioned warm DECORATIVE accent; used sparingly (outlines, special notices, the occasional second action). 400 is for dark surfaces, 600 for light ones. On white, 600 has a contrast of 3.6: enough for a sign or a line (3), not for words (4.5).",
         "400": {
           "$type": "color",
           "$value": "#fb923c",
@@ -63,7 +63,7 @@
         "600": {
           "$type": "color",
           "$value": "#ea580c",
-          "$description": "Deep orange, tuned for white surfaces, holds AA on light (orange-600)."
+          "$description": "Deep orange for light surfaces (orange-600). Its contrast on white is 3.6: enough for signs and lines, not for words."
         }
       },
       "status": {

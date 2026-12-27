@@ -135,7 +135,7 @@
     "accentWarm": {
       "$type": "color",
       "$value": "{color.core.orange.600}",
-      "$description": "SECONDARY brand accent (warm), stepped deeper to hold AA on white. TO MAKE LIGHT == DARK later, point this at {color.core.orange.400}, a one-line change. This is the ONLY place the per-theme orange value lives."
+      "$description": "SECONDARY brand accent (warm), one step deeper than in the dark theme. For signs and lines: on white it has a contrast of 3.6, and words need 4.5. TO MAKE LIGHT == DARK later, point this at {color.core.orange.400}, a one-line change. This is the ONLY place the per-theme orange value lives."
     },
     "accentSecondary": {
       "$type": "color",

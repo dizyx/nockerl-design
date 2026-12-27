@@ -27,8 +27,7 @@
  *     transform. Nothing tweens its colour.
  *   • Labels: selected is accent ink at medium weight, because with no fill beneath it the
  *     on-accent pick is moot; unselected stays muted.
- * The Compose control has the same indicator and the same labels. Its track is still a
- * recessed well.
+ * The Compose control is the same.
  *
  * Design laws encoded here (do not re-derive in a demo): which peer is active is a STATE,
  * so it reads by OUTLINE and never by fill (law 6). The indicator is ONE element whose

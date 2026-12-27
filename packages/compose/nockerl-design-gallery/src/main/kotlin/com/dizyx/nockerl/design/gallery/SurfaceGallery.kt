@@ -48,6 +48,8 @@ import com.dizyx.nockerl.design.components.NockerlDialogTone
 import com.dizyx.nockerl.design.components.NockerlEmptyState
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlFormSection
+import com.dizyx.nockerl.design.components.NockerlInfoTip
+import com.dizyx.nockerl.design.components.NockerlInfoTipPanel
 import com.dizyx.nockerl.design.components.NockerlInsetIcon
 import com.dizyx.nockerl.design.components.NockerlInsetIconTone
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
@@ -539,6 +541,22 @@ fun GalleryFormSectionSettings() {
             NockerlSettingsRow(label = "Provider", value = "Local model", onClick = {})
             NockerlSettingsRow(label = "Endpoint", value = "localhost:8080", onClick = {})
         }
+    }
+}
+
+/**
+ * The info tip: the small trigger, and the panel that it opens. The real one opens in a
+ * window of its own, which a picture cannot show, so the panel stands here by itself.
+ */
+@ShowkaseComposable(name = "InfoTip · Trigger + panel", group = GROUP)
+@Preview
+@Composable
+fun GalleryInfoTip() {
+    GalleryGroupFullWidth {
+        val title = "Local model"
+        val text = "Transcription runs on your own hardware; audio never leaves the machine."
+        NockerlInfoTip(text = text, title = title)
+        NockerlInfoTipPanel(text = text, title = title)
     }
 }
 
