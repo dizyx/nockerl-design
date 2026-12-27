@@ -6,7 +6,8 @@
  * words, close together, and a little smaller than the sign (design-laws section 11).
  *
  * The sign comes by itself. A word that is one of our products brings its own, and any other word, or
- * none, keeps the peaks. "Nockerl" takes the text color around it, so the lockup fits on any surface.
+ * none, keeps the peaks. "Nockerl" takes the text color around it. A tone sets all colors, for a surface
+ * that does not follow the theme.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
@@ -21,7 +22,7 @@ export interface NockerlLockupProps extends Omit<HTMLAttributes<HTMLSpanElement>
   product?: string;
   /** Height of the sign in pixels. The words follow it. */
   size?: number;
-  /** For a surface that does not follow the theme. It sets the ink of the sign and the cyan of the word. */
+  /** 'on-dark' or 'on-light', for a surface that does not follow the theme. It sets the colors of the sign and of both words. */
   tone?: NockerlLogoTone;
   /** Puts the words below the sign. */
   stacked?: boolean;
@@ -34,6 +35,8 @@ export const NOCKERL_LOCKUP_STYLES = `
 .nk-lock { display: inline-flex; align-items: center; gap: calc(var(--nk-lock-size) * 0.34);
   font-family: var(--font-family-sans); line-height: 1; }
 .nk-lock--stacked { flex-direction: column; gap: calc(var(--nk-lock-size) * 0.2); }
+.nk-lock--on-light { color: var(--color-core-logo-ink-hi); --nk-lock-cyan: ${CYAN['on-light']}; }
+.nk-lock--on-dark { color: var(--color-core-logo-inverse-hi); --nk-lock-cyan: ${CYAN['on-dark']}; }
 .nk-lock__words { display: inline-flex; align-items: baseline; gap: 0.14em;
   font-size: calc(var(--nk-lock-size) * 0.9); letter-spacing: var(--font-tracking-tight); white-space: nowrap; }
 .nk-lock__name { font-weight: var(--font-weight-extralight); }
@@ -67,10 +70,9 @@ export const NockerlLockup = forwardRef<HTMLSpanElement, NockerlLockupProps>(fun
   ) : (
     <NockerlLogo size={size} {...(tone && { tone })} ariaLabel={null} />
   );
-  const cls = ['nk-lock', stacked ? 'nk-lock--stacked' : '', className].filter(Boolean).join(' ');
-  const measures = { '--nk-lock-size': `${size}px`, ...(tone && { '--nk-lock-cyan': CYAN[tone] }), ...style } as CSSProperties;
+  const cls = ['nk-lock', stacked ? 'nk-lock--stacked' : '', tone ? `nk-lock--${tone}` : '', className].filter(Boolean).join(' ');
   return (
-    <span {...rest} ref={ref} className={cls} style={measures}>
+    <span {...rest} ref={ref} className={cls} style={{ '--nk-lock-size': `${size}px`, ...style } as CSSProperties}>
       {mark ?? sign}
       <span className="nk-lock__words">
         <span className="nk-lock__name">Nockerl</span>

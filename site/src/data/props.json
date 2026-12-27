@@ -2230,7 +2230,7 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "For a surface that does not follow the theme. It sets the ink of the sign and the cyan of the word."
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. It sets the colors of the sign and of both words."
         },
         {
           "name": "stacked",
@@ -2265,7 +2265,7 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "For a surface that does not follow the theme. Without it, the logo follows the theme."
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the logo follows the theme."
         },
         {
           "name": "mono",
@@ -2278,7 +2278,7 @@
           "name": "ariaLabel",
           "type": "string | null",
           "optional": true,
-          "default": "LOGO.name",
+          "default": "'Nockerl'",
           "description": "What a screen reader says. <code>null</code> hides the logo, for one that stands beside its own name."
         }
       ]
@@ -2790,7 +2790,7 @@
           "type": "NockerlProduct",
           "optional": false,
           "default": null,
-          "description": "Whose sign it is. <code>nockerl</code> is the logo itself, in the square of an app icon."
+          "description": "Whose sign it is: 'voice', 'ctxms', 'security' or 'design'. 'nockerl' is the logo itself, in the square of an app icon."
         },
         {
           "name": "size",
@@ -2804,7 +2804,7 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "For a surface that does not follow the theme. Without it, the sign follows the theme."
+          "description": "'on-dark' or 'on-light', for a surface that does not follow the theme. Without it, the sign follows the theme."
         },
         {
           "name": "ariaLabel",

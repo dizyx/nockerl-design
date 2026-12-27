@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CYAN, LOGO, SIGNS } from '../marks.js';
+import { LOGO, SIGNS } from '../marks.js';
 import { NockerlLockup } from './Lockup.js';
 import { NockerlLogo } from './Logo.js';
 import { NockerlProductMark } from './ProductMark.js';
@@ -64,8 +64,10 @@ test('the size is the height, and the line makes the logo wider than high', () =
   expect(logo.querySelector('.nk-mark__line')).not.toBeNull();
 });
 
-test('a tone reaches the sign and the word of the product', () => {
-  const lockup = draw(<NockerlLockup product="Voice" tone="on-dark" />);
-  expect(lockup.querySelector('svg')!.getAttribute('class')).toContain('nk-mark--on-dark');
-  expect(lockup.querySelector('.nk-lock')!.getAttribute('style')).toContain(`--nk-lock-cyan:${CYAN['on-dark']}`);
+test('a tone reaches the sign and the words', () => {
+  for (const product of ['Voice', 'Console']) {
+    const lockup = draw(<NockerlLockup product={product} tone="on-dark" />);
+    expect(lockup.querySelector('svg')!.classList.contains('nk-mark--on-dark')).toBe(true);
+    expect(lockup.querySelector('.nk-lock')!.classList.contains('nk-lock--on-dark')).toBe(true);
+  }
 });

@@ -15,20 +15,36 @@ final class LockupTests: XCTestCase {
     @available(macOS 13, *)
     @MainActor
     private func assertColor(
-        of lockup: NockerlLockup, in theme: ColorScheme, sign: CGFloat, x: CGFloat, y: CGFloat,
+        of lockup: NockerlLockup, in theme: ColorScheme, sign: CGFloat, x: Int, y: CGFloat,
         is token: Color, _ what: String, line: UInt = #line
     ) throws {
         let renderer = ImageRenderer(content: lockup.environment(\.colorScheme, theme))
-        let picture = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage, what, line: line))
+        let picture = try XCTUnwrap(renderer.cgImage, what, line: line)
         // The words are higher than the sign, and the sign stands in the middle of them.
-        let top = (CGFloat(picture.pixelsHigh) - sign) / 2
-        let color = picture.colorAt(x: Int(x), y: Int(top + y))
-        let seen = try XCTUnwrap(color?.usingColorSpace(.sRGB), what, line: line)
+        let top = (CGFloat(picture.height) - sign) / 2
+        let seen = try color(in: picture, x: x, y: Int(top + y))
         let wanted = try XCTUnwrap(NSColor(token).usingColorSpace(.sRGB), what, line: line)
-        XCTAssertEqual(seen.alphaComponent, 1, accuracy: 0.03, "\(what): alpha", line: line)
-        XCTAssertEqual(seen.redComponent, wanted.redComponent, accuracy: 0.03, "\(what): red", line: line)
-        XCTAssertEqual(seen.greenComponent, wanted.greenComponent, accuracy: 0.03, "\(what): green", line: line)
-        XCTAssertEqual(seen.blueComponent, wanted.blueComponent, accuracy: 0.03, "\(what): blue", line: line)
+        XCTAssertEqual(seen[0], wanted.redComponent, accuracy: 0.02, "\(what): red", line: line)
+        XCTAssertEqual(seen[1], wanted.greenComponent, accuracy: 0.02, "\(what): green", line: line)
+        XCTAssertEqual(seen[2], wanted.blueComponent, accuracy: 0.02, "\(what): blue", line: line)
+        XCTAssertEqual(seen[3], 1, accuracy: 0.02, "\(what): alpha", line: line)
+    }
+
+    /// Red, green, blue and alpha of one pixel. It is drawn into a context that is sRGB for sure,
+    /// because the color space of a rendered picture is up to the system.
+    private func color(in picture: CGImage, x: Int, y: Int) throws -> [CGFloat] {
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        )
+        // Moves the picture until the pixel lies at 0, 0. In a context, y goes up.
+        let corner = CGPoint(x: -x, y: y + 1 - picture.height)
+        context.draw(picture, in: CGRect(origin: corner, size: CGSize(width: picture.width, height: picture.height)))
+        let bytes = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: 4)
+        return (0..<4).map { CGFloat(bytes[$0]) / 255 }
     }
 
     /// The theme around a lockup, the tone it is given, and the surface it has to be drawn for.
