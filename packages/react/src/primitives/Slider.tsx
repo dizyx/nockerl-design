@@ -37,6 +37,7 @@ import { forwardRef, useCallback, useRef, useState } from 'react';
 import type { ForwardedRef, HTMLAttributes, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlSliderSize = 'sm' | 'md';
 
@@ -101,7 +102,7 @@ export const NOCKERL_SLIDER_STYLES = `
 .nk-sl__thumb { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: var(--radius-pill);
   transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0;
   background: radial-gradient(circle at 50% 32%, var(--color-card-surface3), var(--color-card-surface1));
-  box-shadow: 0 var(--elevation-level2) var(--space-2) -2px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight),
               0 0 0 var(--space-px) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);
   transition: transform .12s var(--motion-easing-standard), box-shadow .12s, filter .12s; }
@@ -123,7 +124,7 @@ export const NOCKERL_SLIDER_STYLES = `
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold); white-space: nowrap; pointer-events: none; opacity: 0;
-  box-shadow: 0 var(--elevation-level2) var(--space-3) -4px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: opacity .12s, transform .12s var(--motion-easing-standard); }
 .nk-sl__bubble::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);

@@ -49,6 +49,7 @@ import { forwardRef, useId, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type RadioSize = 'sm' | 'md';
 
@@ -187,7 +188,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
   padding: var(--space-4); border-radius: var(--radius-card);
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   flex: 1 1 0; min-width: 0;            /* equal width + height across the row */
   transition: border-color .16s, background-color .16s, transform .12s var(--motion-easing-standard), filter .12s;

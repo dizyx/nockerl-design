@@ -476,27 +476,26 @@ site-search .dialog-frame {
   vertical-align: middle;
   font-variant-numeric: tabular-nums;
 }
-.nk-status--approved {
-  background: color-mix(in srgb, var(--color-status-success) 16%, transparent);
-  color: var(--color-status-success);
-  border: 1px solid color-mix(in srgb, var(--color-status-success) 30%, transparent);
-}
+/* the wash, the edge and the disc have the tone itself, the words are half the tone and half the ink */
+.nk-status--approved { --nk-status-c: var(--color-status-success); }
+.nk-status--review { --nk-status-c: var(--color-accent-primary); }
+.nk-status--approved,
 .nk-status--review {
-  background: color-mix(in srgb, var(--color-accent-primary) 16%, transparent);
-  color: var(--color-accent-primary);
-  border: 1px solid color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+  background: color-mix(in srgb, var(--nk-status-c) 16%, transparent);
+  color: color-mix(in srgb, var(--nk-status-c) 50%, var(--color-on-card));
+  border: 1px solid color-mix(in srgb, var(--nk-status-c) 30%, transparent);
 }
 .nk-status--draft {
   background: color-mix(in srgb, var(--color-on-card) 12%, transparent);
   color: var(--color-on-card-muted);
   border: 1px solid var(--color-card-hairline);
 }
-/* the leading mark is a small filled status disc inheriting the tone color (not an emoji) */
+/* the leading mark is a small filled status disc in the tone (not an emoji) */
 .nk-status__mark {
   width: 0.5em;
   height: 0.5em;
   border-radius: 9999px;
-  background: currentColor;
+  background: var(--nk-status-c, currentColor);
   flex: 0 0 auto;
 }
 

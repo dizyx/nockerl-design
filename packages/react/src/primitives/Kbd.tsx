@@ -27,12 +27,12 @@ export interface NockerlKbdProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
 }
 
-// The raised-keycap recipe. Height + weight come from a NEUTRAL shadow stack (a hard
-// bottom edge = the key's side wall + a soft ambient drop) and an inner TOP catch-light,
-// never a thick bottom border. The cap is SLIGHTLY SMALLER (space-0-5 vertical
-// padding, space-4 min-width, a tighter ambient drop) so its TOTAL height fits a normal
-// prose line-box, so multi-line shortcut sequences no longer OVERLAP when the caps wrap
-// across lines (worst on mobile / tight line-heights). font-size-12 holds for legibility.
+// The raised-keycap recipe. Height + weight come from a NEUTRAL shadow (a hard bottom
+// edge = the key's side wall) and an inner TOP catch-light, never a thick bottom border.
+// The cap is SLIGHTLY SMALLER (space-0-5 vertical padding, space-4 min-width), and its
+// TOTAL height fits a normal prose line-box. So the caps of a long shortcut do not OVERLAP
+// when they wrap across lines (worst on mobile / tight line-heights). font-size-12 holds for
+// legibility.
 // No backticks anywhere in here.
 export const NOCKERL_KBD_STYLES = `
 .nk-kbd {
@@ -51,14 +51,11 @@ export const NOCKERL_KBD_STYLES = `
   border-radius: var(--radius-track);
   vertical-align: middle;
   user-select: none;
-  /* the lift: a 1px TOP catch-light, a hard-ish NEUTRAL bottom edge (the key's side wall),
-     and a soft ambient neutral drop beneath it. Weight lives in the shadow, not a border.
-     : the ambient drop is pulled in (space-0-5 offset) so the cap's shadow no longer
-     BLEEDS into the next line when a chord wraps. */
+  /* the lift: a 1px TOP catch-light and a hard NEUTRAL bottom edge, the key's side wall.
+     Weight lives in the shadow, not a border. */
   box-shadow:
     inset 0 var(--space-px) 0 var(--color-surface-highlight),
-    0 var(--space-0-5) 0 color-mix(in srgb, var(--color-shadow-tint) 42%, transparent),
-    0 var(--space-0-5) var(--space-1) calc(-1 * var(--space-px)) color-mix(in srgb, var(--color-shadow-tint) 34%, transparent);
+    0 var(--space-0-5) 0 color-mix(in srgb, var(--color-shadow-tint) 42%, transparent);
   transition: transform .08s, box-shadow .08s;
 }
 /* pressed: the cap travels down and the bottom weight collapses (a real key press). */

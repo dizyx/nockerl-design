@@ -5,7 +5,8 @@
 //   - count:       a solid pill carrying an unread count, capped at "99+".
 //   - dot:         a bare 8pt disc for unseen-but-uncounted activity.
 //   - label pill:  a tonal pill naming a state ("Draft", "CI"), soft (tone at the
-//                  fixed 0.15 wash + full-hue label) or solid (tone fill + picked ink).
+//                  fixed 0.15 wash + a label half in the tone, half in the card's ink)
+//                  or solid (tone fill + picked ink).
 //
 // Tones map 1:1 onto semantic palette slots, never a raw hue. The count/dot default
 // tone is `.danger`: the unread hue is RATIFIED danger-red. Client #1's
@@ -52,7 +53,8 @@ public enum NockerlBadgeTone: Equatable {
 
 /// The fill treatment of a label ``NockerlBadge``.
 public enum NockerlBadgeVariant: Equatable {
-    /// Tone at the fixed low-alpha wash with a full-hue label (the quiet default).
+    /// Tone at the fixed low-alpha wash with a label in the same tone, mixed with the
+    /// card's ink so that it can be read (the quiet default).
     case soft
     /// Solid tone fill with a contrast-picked ink (the loud form).
     case solid
@@ -86,8 +88,9 @@ public struct NockerlBadge: View {
     private static let dotSize: CGFloat = NockerlSpace.space2
     private static let countMinSize: CGFloat = NockerlSpace.space4
     // The fixed tonal wash alpha is the same 0.15 wash client #1's source pills use
-    // (design-laws §5: tints come from tokens at fixed alphas).
-    private static let softWashAlpha: Double = 0.15
+    // (design-laws §5: tints come from tokens at fixed alphas). Internal so tests can
+    // compute the contrast on it.
+    static let softWashAlpha: Double = 0.15
 
     /// A count badge: a solid pill showing [count], capped at "99+".
     /// - Parameters:
@@ -188,15 +191,15 @@ public struct NockerlBadge: View {
             case .count(let count):
                 Text(NockerlBadge.countText(count))
                     .font(.nockerl(size: NockerlFontSize.size10, weight: .medium))
-                    .foregroundColor(NockerlContrast.pickOn(hue))
+                    .foregroundColor(NockerlContrast.pickOn(hue, in: palette))
                     .padding(.horizontal, NockerlSpace.space1)
                     .frame(minWidth: NockerlBadge.countMinSize, minHeight: NockerlBadge.countMinSize)
                     .background(Capsule().fill(hue))
 
             case .label(let text, let variant, let mono):
-                let solid = variant == .solid
-                // solid = hue fill + picked ink; soft = the fixed wash + hue
-                // label; outline = CLEAR fill + hue label (the stroke below).
+                // solid = hue fill + picked ink; soft = the fixed wash + a label that is
+                // half hue, half card ink, so that it can be read; outline = CLEAR fill +
+                // hue label (the stroke below).
                 let fill: Color = {
                     switch variant {
                     case .solid: return hue
@@ -204,9 +207,16 @@ public struct NockerlBadge: View {
                     case .outline: return .clear
                     }
                 }()
+                let ink: Color = {
+                    switch variant {
+                    case .solid: return NockerlContrast.pickOn(hue, in: palette)
+                    case .soft: return NockerlContrast.softInk(hue, in: palette)
+                    case .outline: return hue
+                    }
+                }()
                 Text(text)
                     .font(mono ? .nockerlMono(size: NockerlFontSize.size10) : .nockerl(size: NockerlFontSize.size10, weight: .medium))
-                    .foregroundColor(solid ? NockerlContrast.pickOn(hue) : hue)
+                    .foregroundColor(ink)
                     .padding(.horizontal, NockerlSpace.space2)
                     .padding(.vertical, NockerlSpace.spacePx)
                     .frame(minHeight: NockerlBadge.countMinSize)

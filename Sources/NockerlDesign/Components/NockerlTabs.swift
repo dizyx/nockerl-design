@@ -342,7 +342,7 @@ public struct NockerlTabs<Panel: View>: View {
     private func countBadge(_ count: Int, isSelected: Bool, palette: NockerlPalette) -> some View {
         Text("\(count)")
             .font(.system(size: NockerlFontSize.size10, weight: .semibold))
-            .foregroundStyle(isSelected ? palette.accentPrimary : palette.onCardMuted)
+            .foregroundStyle(isSelected ? NockerlContrast.softInk(palette.accentPrimary, in: palette) : palette.onCardMuted)
             .padding(.horizontal, NockerlSpace.space1)
             .frame(minWidth: NockerlSpace.space4, minHeight: NockerlSpace.space4)
             // Soft-accent when active (NOT a status color); a quiet neutral wash at rest.

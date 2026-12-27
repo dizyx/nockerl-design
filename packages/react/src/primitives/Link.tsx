@@ -179,6 +179,8 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
       {...rest}
       ref={ref}
       href={disabled ? undefined : href}
+      // Without an href a screen reader sees no link here, and the "disabled" would be lost with it.
+      role={disabled ? 'link' : rest.role}
       className={cls}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : rest.tabIndex}

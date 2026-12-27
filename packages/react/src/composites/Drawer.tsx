@@ -17,9 +17,10 @@
  * It also composes NockerlIconButton (close). The header title/subtitle are plain text.
  *
  * Design laws encoded here (do not re-derive in a demo): the panel GROUND is the cardAlt →
- * canvasAlt gradient (the alternate plane), one solid surface that LIFTS off the dimmed app
- * with a neutral SIDEWAYS drop shadow + an inner edge catch-light, NEVER a glow / colored
- * shadow; the scrim (owned by NockerlOverlay) is a flat palette dim, not a blur halo. Flash-free
+ * canvasAlt gradient (the alternate plane), one solid surface set off from the app by its
+ * hairline + an inner edge catch-light, and by the dimmed page when it is modal. It has NO drop
+ * shadow: a shadow falls straight down, never to the side. The scrim (owned by NockerlOverlay)
+ * is a flat palette dim, not a blur halo. Flash-free
  * motion animates TRANSFORM (slide X) + OPACITY (scrim) only. The fill never tweens, and
  * prefers-reduced-motion freezes both. Cyan is the only brand accent; warm = status only.
  *
@@ -27,7 +28,7 @@
  * aria-labelledby (focus moves in, traps, restores to the opener via the consumer's close
  * handler), an INLINE panel is a role="region" that does NOT trap (app stays live); Esc +
  * scrim tap close; rings are an OUTLINE. TOKEN-REACTIVE: every color / font / radius / spacing
- * is a var(--token); literals remain only for geometry (width, slide, icon size, shadow blur).
+ * is a var(--token); literals remain only for geometry (width, slide, icon size).
  *
  * No forwardRef (API convention): NockerlDrawer composes NockerlOverlay via a render-prop (which owns
  * the panel ref) in modal mode, so there is no single root element a forwarded ref could point to.
@@ -75,14 +76,14 @@ export interface NockerlDrawerProps {
  *  drawer). AppShell composes ONE of these, not two. */
 export type NockerlNavSurfaceProps = NockerlDrawerProps;
 
-// The panel LIFTS off the dimmed app: cardAlt → canvasAlt ground + a neutral sideways
-// drop shadow + an inner edge catch-light. Motion animates transform (slide) + opacity
+// The panel stands out from the app: cardAlt → canvasAlt ground + a hairline + an inner
+// edge catch-light, and no drop shadow. Motion animates transform (slide) + opacity
 // only; the fill never tweens. The scrim + centering wrap are the NockerlOverlay primitive's
 // (.nk-ov-scrim / .nk-ov-wrap--left|right). Every value is a token.
 export const NOCKERL_DRAWER_STYLES = `
 /* The PANEL: anchored flush to one vertical edge, FULL stage height, rounded only
    on its INNER corners (the outer edge is the stage wall). cardAlt → canvasAlt
-   ground; lifts with a neutral SIDEWAYS shadow + an inner edge catch-light.
+   ground, a hairline on the inner side + an inner edge catch-light, no drop shadow.
    MODAL: sits in the NockerlOverlay wrap, slide keyed off the data-shown NockerlOverlay supplies.
    INLINE: absolutely positioned in the stage, slide keyed off its own data-shown. */
 .nk-dw-panel { position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
@@ -90,10 +91,10 @@ export const NOCKERL_DRAWER_STYLES = `
   will-change: transform; transition: transform .3s var(--motion-easing-standard); }
 .nk-dw-panel--left { left: 0; transform: translateX(-100%); border-right: var(--space-px) solid var(--color-alt-hairline);
   border-top-right-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card);
-  box-shadow: var(--elevation-sheet) 0 30px -12px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset var(--space-px) 0 0 var(--color-surface-highlight); }
+  box-shadow: inset var(--space-px) 0 0 var(--color-surface-highlight); }
 .nk-dw-panel--right { right: 0; transform: translateX(100%); border-left: var(--space-px) solid var(--color-alt-hairline);
   border-top-left-radius: var(--radius-card); border-bottom-left-radius: var(--radius-card);
-  box-shadow: calc(-1 * var(--elevation-sheet)) 0 30px -12px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
+  box-shadow: inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
 .nk-dw-panel[data-shown="true"] { transform: translateX(0); }
 
 /* HEADER: title + optional subtitle + a close button; a divider rule under it. */

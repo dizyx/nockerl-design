@@ -10,7 +10,7 @@
  * an unread count -> "99+" overflow -> a bare 8dp dot when there is only
  * unseen-but-uncounted activity), plus the small tonal status pills the app uses
  * inline (SpawnPriorityBadge, RiskBadge, SourceBadge: statusColor @ 15% fill + a
- * matching mid-tone label). Voice ships only the outlined ProviderBadge (a tiny
+ * label in the same tone). Voice ships only the outlined ProviderBadge (a tiny
  * capsule label) and has no count/dot badge. See the drift note.
  *
  * Design laws encoded here (do not re-derive in a demo):
@@ -19,7 +19,8 @@
  *     badge is also a compact pill, never the control radius of a button.
  *   - SOLID badge = a flat status/accent fill + a contrast-picked label
  *     (var(--color-on-accent) on any cyan fill); SOFT badge = the same hue at low
- *     alpha + a mid-tone label (the app's inline-pill idiom). The fill is STATIC.
+ *     alpha + words mixed half and half from the hue and the card's ink, so that they
+ *     can be read. The fill is STATIC.
  *   - status hues are WARM (info/success/warning/danger) + a neutral grey; the
  *     brand cyan is its own "accent" tone. It is never a decorative glow.
  *   - depth is a NEUTRAL drop shadow + a top catch-light; the ring that separates
@@ -34,6 +35,8 @@ import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
+import { softInk } from '../softInk.js';
 
 export type NockerlBadgeTone = 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 export type NockerlBadgeVariant = 'solid' | 'soft';
@@ -48,7 +51,7 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   dot?: boolean;
   /** Status / accent hue. Cyan is `accent`; the rest are warm status + neutral. */
   tone?: NockerlBadgeTone;
-  /** `solid` = filled hue + contrast label; `soft` = low-alpha tint + hue label. */
+  /** `solid` = filled hue + contrast label; `soft` = low-alpha tint + a label in the same tone. */
   variant?: NockerlBadgeVariant;
   /**
    * Override the tone hue with an ARBITRARY color (e.g. a per-language code color the
@@ -89,15 +92,14 @@ const SOLID: Record<NockerlBadgeTone, { bg: string; fg: string }> = {
   neutral: { bg: 'var(--color-dot-idle)', fg: 'var(--color-canvas)' },
 };
 
-// SOFT per tone: the same hue at low alpha + a mid-tone label (the app's inline
-// SpawnPriorityBadge / RiskBadge idiom, color @ ~15% fill with colored text).
-const SOFT: Record<NockerlBadgeTone, { hue: string; label: string }> = {
-  accent: { hue: 'var(--color-accent-primary)', label: 'var(--color-accent-primary)' },
-  info: { hue: 'var(--color-status-info)', label: 'var(--color-status-info)' },
-  success: { hue: 'var(--color-status-success)', label: 'var(--color-status-success)' },
-  warning: { hue: 'var(--color-status-warning)', label: 'var(--color-status-warning)' },
-  danger: { hue: 'var(--color-status-error)', label: 'var(--color-status-error)' },
-  neutral: { hue: 'var(--color-on-card)', label: 'var(--color-on-card-muted)' },
+// SOFT per tone: the hue itself, for the wash and the edge.
+const SOFT: Record<NockerlBadgeTone, string> = {
+  accent: 'var(--color-accent-primary)',
+  info: 'var(--color-status-info)',
+  success: 'var(--color-status-success)',
+  warning: 'var(--color-status-warning)',
+  danger: 'var(--color-status-error)',
+  neutral: 'var(--color-on-card-muted)',
 };
 
 // The dot uses the SOLID fill of its tone (a pure signal, no label).
@@ -140,7 +142,7 @@ export const NOCKERL_BADGE_STYLES = `
 .nk-badge-dot--md { width: 10px; height: 10px; }
 /* a solid badge is lit from above: neutral shadow + a top catch-light (no glow) */
 .nk-badge--solid {
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level2) -2px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-badge--soft { box-shadow: none; }
@@ -160,7 +162,7 @@ export const NOCKERL_BADGE_STYLES = `
 .nk-badge-anchor__badge.nk-badge--solid {
   box-shadow:
     var(--nk-ring),
-    0 var(--elevation-level1) var(--elevation-level2) -2px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+    ${dropShadow('level1')},
     inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 /* the pop-in: interpolatable only (scale + opacity), choreographed, not a pulse */
@@ -225,9 +227,9 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
     variant === 'solid'
       ? { background: color ?? SOLID[tone].bg, color: color ? 'var(--color-on-accent)' : SOLID[tone].fg }
       : {
-          background: `color-mix(in srgb, ${color ?? SOFT[tone].hue} 16%, transparent)`,
-          color: color ?? SOFT[tone].label,
-          borderColor: `color-mix(in srgb, ${color ?? SOFT[tone].hue} 30%, transparent)`,
+          background: `color-mix(in srgb, ${color ?? SOFT[tone]} 16%, transparent)`,
+          color: softInk(color ?? SOFT[tone]),
+          borderColor: `color-mix(in srgb, ${color ?? SOFT[tone]} 30%, transparent)`,
         };
 
   return (

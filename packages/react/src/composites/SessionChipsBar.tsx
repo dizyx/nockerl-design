@@ -29,6 +29,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 const IconPlus = <NockerlIcon path="M12 5v14M5 12h14" />;
 
@@ -53,7 +54,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
      BorderStroke(NockerlFloatingBorderWidth, accent)). The border rides the CONTAINER only;
      the child keycaps inside keep their own treatment. Do NOT border every child. */
   border: var(--border-width-floating) solid var(--color-accent-primary);
-  box-shadow: 0 var(--elevation-level3) 22px -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level3')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 

@@ -102,7 +102,6 @@ export const NOCKERL_TOAST_STYLES = `
   padding: var(--space-3); overflow: hidden;
   color: var(--color-on-card);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
-  box-shadow: 0 var(--space-4) var(--elevation-sheet) -10px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent), var(--nk-surface-sheen);
 }
 /* TEXT IS KING: the top row is the leading disc + the FULL-WIDTH
    message; the close X floats in the corner (out of flow) so the message reads wide, and any
@@ -265,6 +264,7 @@ export function NockerlToast({
   return (
     <NockerlSurface
       variant="panel"
+      level={4}
       role={INTENT_ASSERTIVE[intent] ? 'alert' : 'status'}
       aria-live={INTENT_ASSERTIVE[intent] ? 'assertive' : 'polite'}
       className={['nk-to', title ? 'nk-to--titled' : ''].filter(Boolean).join(' ')}

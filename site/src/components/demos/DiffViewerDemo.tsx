@@ -177,7 +177,7 @@ const STYLES = `
 .nk-dv__fold-cell { display: table-cell; padding: 0; position: sticky; left: 0; }
 .nk-dv__fold-cell .nk-btn { width: max-content; border-radius: 0; justify-content: flex-start; gap: var(--space-2);
   padding: var(--space-1) var(--space-3); min-height: 0; white-space: nowrap;
-  font-family: var(--font-family-mono); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow);
+  font-family: var(--font-family-mono); font-size: var(--font-size-10);
   color: var(--color-on-card-muted); background: color-mix(in srgb, var(--color-on-card) 5%, var(--color-canvas-alt));
   border-block: var(--space-px) solid var(--color-card-hairline); }
 .nk-dv__fold-cell .nk-btn:hover { background: color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-canvas-alt)); color: var(--color-on-card); }

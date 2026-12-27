@@ -1,20 +1,17 @@
 // NockerlButton: the one button vocabulary for SwiftUI surfaces.
 //
-// Mirrors the ratified button family (Compose `NockerlButton` / React `Button`, Design
-// Review #1, Dashboard project 96): a single cyan FILL LADDER where hierarchy reads by
-// WEIGHT, not hue. Every variant shares the 12pt control radius (never a pill; pills are
-// reserved for chips + the input bar, design-laws §4) and pulls every color from the
-// generated semantic palette via ``NockerlPalette``: no hardcoded colors, radii, or sizes.
+// Mirrors the ratified button family (Compose and React `NockerlButton`): a single cyan
+// FILL LADDER where hierarchy reads by WEIGHT, not hue. Every variant shares the 12pt
+// control radius (never a pill; pills are reserved for chips + the input bar, design-laws
+// §4) and pulls every color from the generated semantic palette via ``NockerlPalette``: no
+// hardcoded colors, radii, or sizes.
 //
-// Label rule (design-laws §11): UPPERCASE, weight `.light`, tracked −0.03em.
-// Buttons are the only uppercase CONTROL. They are not the only uppercase in the type
-// system: the eyebrow role is the sanctioned overline exception, and section headers,
-// callouts and form sections all set uppercase on it. Reach for `.eyebrow` for an overline
-// or a field label, not for the caption role and not for sentence case.
+// Label rule (design-laws §11): normal words, just as the caller writes them, in weight
+// `.light`. Capitals are for small headings only, like the ones of a section, a callout or a
+// form section, and those use the `.eyebrow` role.
 //
-// Feedback rule (design-laws §7): the fill is STATIC (the gradient never tweens); only
-// interpolatable properties (opacity / brightness / scale) animate. See
-// ``NockerlPressFeedback``.
+// Feedback rule (design-laws §7): the fill is STATIC; only interpolatable properties
+// (opacity / brightness / scale) animate. See ``NockerlPressFeedback``.
 
 import SwiftUI
 
@@ -23,7 +20,8 @@ import SwiftUI
 /// plus one red branch for destructive intent.
 public enum NockerlButtonVariant: Equatable {
     /// Filled cyan call-to-action: one per surface ("Sign in", "Approve", "Create").
-    /// A vertical `accentPrimaryHi → accentPrimary` gradient with an on-accent label.
+    /// One solid `accentPrimary`, lit by a thin catch-light along the top, with an
+    /// on-accent label.
     case primary
 
     /// Soft tonal cyan echo: the supporting action beside a primary. `accentPrimarySoft`
@@ -178,8 +176,7 @@ public struct NockerlButtonStyle: ButtonStyle {
 /// and enabled state. Kept as a small value type (not view code) so the ladder is testable
 /// and lives in one place.
 private struct ButtonVariantSpec {
-    /// The resting fill (a `LinearGradient` for primary, otherwise a solid/clear `Color`),
-    /// type-erased so all variants share one property.
+    /// The resting fill: solid, soft or clear.
     let fill: AnyShapeStyle
     /// The label ink.
     let label: Color
@@ -242,12 +239,11 @@ private struct ButtonVariantSpec {
 
 /// The unified Nockerl button. Use it for EVERY tappable label affordance on a SwiftUI
 /// surface. Renders one ``NockerlButtonVariant`` from the cyan fill ladder at the 12pt
-/// control radius, with an uppercase, light (300), −0.03em label (design-laws §11).
-/// Buttons are the only uppercase CONTROL. The eyebrow role is the other sanctioned
-/// uppercase, used for overlines and field labels; see ``NockerlTypeRole/eyebrow``.
+/// control radius, with a light (300) label in normal words (design-laws §11). Capitals are
+/// for small headings only; see ``NockerlTypeRole/eyebrow``.
 ///
-/// Fill ladder (design-laws §10; Design Review #1):
-/// - `.primary`: filled cyan vertical gradient, on-accent label.
+/// Fill ladder (design-laws §10):
+/// - `.primary`: solid cyan fill, on-accent label.
 /// - `.secondary`: soft cyan fill, cyan label, thin cyan border.
 /// - `.tertiary`: clear fill, cyan label + border.
 /// - `.ghost`: clear fill, neutral on-card label, no border.
@@ -267,7 +263,7 @@ public struct NockerlButton: View {
 
     /// Create a button.
     /// - Parameters:
-    ///   - text: the label (rendered uppercase).
+    ///   - text: the label, shown as it is written.
     ///   - variant: the fill-ladder step (defaults to ``NockerlButtonVariant/primary``).
     ///   - size: the shared sm/md/lg ramp (defaults to ``NockerlButtonSize/md``); the
     ///     touch target never drops below the ~44pt platform floor.
@@ -286,10 +282,8 @@ public struct NockerlButton: View {
 
     public var body: some View {
         Button(action: action) {
-            // Uppercase is applied here (the label content); weight/size/color come from the
-            // style. Tracking is applied only where the OS supports it (macOS-12 floor).
-            Text(text.uppercased())
-                .nockerlButtonTracking(fontSize: size.fontSize)
+            // Weight, size and color come from the style.
+            Text(text)
         }
         .buttonStyle(NockerlButtonStyle(variant: variant, size: size))
     }

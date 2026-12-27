@@ -9,7 +9,7 @@
  * Design laws encoded here (do not re-derive in a demo):
  *   - every cell is the house control (12px radius, static fill, flash-free feedback).
  *     It is a NockerlButton, so that rule lives in ONE place.
- *   - the CURRENT page reuses the button-primary SELECTED treatment (filled cyan gradient
+ *   - the CURRENT page reuses the button-primary SELECTED treatment (solid cyan
  *     lit from above, aria-current="page"); prev/next disable at the bounds (still SEEN).
  *   - ellipsis is a non-interactive truncation gap, never a button.
  *   - focus is an OUTLINE ring (from the composed NockerlButton/NockerlIconButton).

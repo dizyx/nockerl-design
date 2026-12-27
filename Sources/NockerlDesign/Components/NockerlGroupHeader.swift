@@ -8,9 +8,8 @@
 //   - The label is the §11 EYEBROW treatment: the shared `eyebrow` type role (Outfit 500 /
 //     12pt, since v1.18.0 unified the section overline to ONE role at the 500 bold cap; this
 //     header was the lone 300 outlier), UPPERCASE, with the EYEBROW tracking
-//     (`font-tracking-eyebrow` = 0em). The §11 exception: tiny overline/eyebrow caps carry
-//     their OWN neutral legibility tracking, NOT the button's −0.03em tightening (which
-//     over-condenses a small overline). Ink is `onCanvasMuted`. A header is structure, never
+//     (`font-tracking-eyebrow` = 0em): small caps are neither spread nor tightened, because
+//     tightening over-condenses them. Ink is `onCanvasMuted`. A header is structure, never
 //     status, so it stays neutral-muted (no warm, no cyan).
 //   - Rhythm: `space4` (16) ABOVE, `space2` (8) BELOW. The header sits closer to the group
 //     it opens than to the block above it.
@@ -45,9 +44,8 @@ public struct NockerlGroupHeader<Trailing: View>: View {
         let palette = NockerlPalette.resolve(colorScheme)
         HStack(alignment: .firstTextBaseline, spacing: NockerlSpace.space2) {
             Text(title.uppercased())
-                // §11 eyebrow exception: the neutral `font-tracking-eyebrow` (0em) legibility
-                // tracking, NOT the button's −0.03em tightening (which over-condenses a tiny
-                // overline). 0em IS SwiftUI's default, so no `.tracking(_:)` call is needed
+                // The neutral `font-tracking-eyebrow` (0em): small caps are neither spread nor
+                // tightened. 0em IS SwiftUI's default, so no `.tracking(_:)` call is needed
                 // (also keeps it macOS-12 safe: `Text.tracking` is macOS-13+).
                 .nockerlType(.eyebrow)
                 .foregroundColor(palette.onCanvasMuted)

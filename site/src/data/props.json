@@ -235,7 +235,7 @@
           "type": "NockerlBadgeVariant",
           "optional": true,
           "default": "'solid'",
-          "description": "<code>solid</code> = filled hue + contrast label; <code>soft</code> = low-alpha tint + hue label."
+          "description": "<code>solid</code> = filled hue + contrast label; <code>soft</code> = low-alpha tint + a label in the same tone."
         },
         {
           "name": "color",
@@ -3511,7 +3511,7 @@
           "type": "NockerlSurfaceLevel",
           "optional": true,
           "default": null,
-          "description": "Canonical neutral shadow rung 1-4. OMIT to supply your own box-shadow (panel/drift)."
+          "description": "How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow."
         },
         {
           "name": "flat",

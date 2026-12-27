@@ -60,7 +60,7 @@ const STYLES = `
 .nk-ms__values { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) 0; }
 .nk-ms__placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 /* COUNT-summary mode: a soft-cyan pill stating the running total (management at a glance) */
-.nk-ms__summary { display: inline-flex; align-items: center; gap: var(--space-1); background: var(--color-accent-primary-soft); color: var(--color-accent-primary);
+.nk-ms__summary { display: inline-flex; align-items: center; gap: var(--space-1); background: var(--color-accent-primary-soft); color: color-mix(in srgb, var(--color-accent-primary) 50%, var(--color-on-card));
   border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); line-height: 1; }
 .nk-ms__summary b { font-weight: var(--font-weight-bold); }
 /* The removable TOKEN is now the NockerlChip primitive in token mode (.nk-chip--token, self
@@ -90,8 +90,8 @@ const STYLES = `
 .nk-ms__count b { color: var(--color-accent-primary); }
 .nk-ms__count em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
 .nk-ms__actions { display: inline-flex; align-items: center; gap: var(--space-1); }
-/* Select-all / Clear-all are the NockerlButton primitive (ghost · sm). The base recipe (uppercase,
-   tracked, transparent, disabled, focus ring) comes from .nk-btn--ghost; these demo-scoped
+/* Select-all / Clear-all are the NockerlButton primitive (ghost · sm). The base recipe
+   (transparent, disabled, focus ring) comes from .nk-btn--ghost; these demo-scoped
    rules only carry the header's cyan ink + soft-cyan hover wash (a bulk-action link idiom),
    at two-selector specificity so they beat the injected NockerlButton styles regardless of order. */
 .nk-ms-demo .nk-ms__action { color: var(--color-accent-primary); }

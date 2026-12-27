@@ -15,8 +15,9 @@
  * Design laws encoded here (do not re-derive in a demo):
  *   - GROUND is the ratified vertical gradient cardAlt → canvasAlt (the alternate plane),
  *     clipped to the panel's rounded top: one solid panel; the grip rides the same ground.
- *   - depth = a neutral UPWARD drop shadow + a top catch-light hairline, NEVER a
- *     glow / colored shadow. The scrim (owned by NockerlOverlay) is a flat palette dim.
+ *   - depth = the dimmed page + a top hairline + a catch-light. NO drop shadow: a shadow
+ *     falls straight down, and below the sheet is the edge of the screen. The scrim (owned
+ *     by NockerlOverlay) is a flat palette dim.
  *   - flash-free motion: open/close animate TRANSFORM (slide) + OPACITY (scrim) only. The
  *     fill never tweens. prefers-reduced-motion freezes both.
  *   - detents are real heights (half / full); the grip is a short rounded bar in the muted
@@ -40,6 +41,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type SheetDetent = 'half' | 'full';
 
@@ -92,7 +94,7 @@ export interface NockerlBottomSheetProps {
 }
 
 // The sheet GROUND is the cardAlt → canvasAlt gradient (the ratified .sheetFix),
-// clipped to the rounded TOP. Depth = neutral upward shadow + a catch-light hairline.
+// clipped to the rounded TOP. Depth = a hairline + a catch-light over the dimmed page.
 // Motion animates transform (slide) + opacity only. The SCRIM + the bottom-anchored WRAP
 // are owned by the NockerlOverlay primitive (.nk-ov-scrim / .nk-ov-wrap--bottom); this composite
 // only supplies the pull-up panel. NockerlSurface (card variant) supplies the base surface; the
@@ -104,8 +106,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card);
   border-bottom-left-radius: 0; border-bottom-right-radius: 0;
   border: 0; border-top: var(--space-px) solid var(--color-alt-hairline); will-change: transform;
-  box-shadow: 0 calc(-1 * var(--elevation-sheet)) 30px -10px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
   background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt));
   transform: translateY(100%); transition: transform .3s var(--motion-easing-standard);
 }
@@ -129,12 +130,12 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   position: relative; z-index: 1;
   border-bottom: var(--space-px) solid var(--color-alt-hairline);
   /* the elevation cue fades in (law §7: interpolate the shadow, never a fill) when content
-     passes under; a soft NEUTRAL downward drop from the hairline. Reserved in both states. */
+     passes under; a NEUTRAL downward drop from the hairline. Reserved in both states. */
   box-shadow: 0 0 0 0 transparent;
   transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .nk-bs-head--scrolled {
-  box-shadow: 0 var(--space-2) var(--space-3) calc(-1 * var(--space-1)) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent);
+  box-shadow: ${dropShadow('level2')};
 }
 .nk-bs-head--nogrip { padding-top: var(--space-4); }
 /* OPTIONAL leading icon: a plain on-plane glyph aligned to the title line (the header
@@ -163,7 +164,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   box-shadow: 0 0 0 0 transparent;
   transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard); }
 .nk-bs-foot--scrollable {
-  box-shadow: 0 calc(-1 * var(--space-2)) var(--space-3) calc(-1 * var(--space-1)) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
+  box-shadow: ${dropShadow('level2', 'up')}; }
 /* BACK affordance: the nested-sheet chevron leads the header. */
 .nk-bs-back { flex: 0 0 auto; margin-left: calc(-1 * var(--space-2)); }
 

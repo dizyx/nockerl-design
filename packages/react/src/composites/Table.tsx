@@ -126,13 +126,13 @@ export interface NockerlTableProps<Row> {
 
 // The card lifts; the header band, rows, and hairlines are FLAT. Numeric columns are
 // right-aligned + mono so figures line up; headers align to their data edge. Bg / hairline /
-// radius / sheen come from the NockerlSurface primitive; this block keeps only the grid chrome +
-// the off-ladder drop shadow. Every visual value is a token; literals are geometry only.
+// radius / shadow come from the NockerlSurface primitive; this block keeps only the grid chrome.
+// Every visual value is a token; literals are geometry only.
 export const NOCKERL_TABLE_STYLES = `
 .nk-tbl { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 
 /* ── The containing CARD: depth lives HERE (card radius, lit from above). ── */
-.nk-tbl-card { overflow: hidden; box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), var(--nk-surface-sheen); }
+.nk-tbl-card { overflow: hidden; }
 /* The scroll region proves the STICKY header (vertical) + columns (horizontal). */
 .nk-tbl-scroll { overflow: auto; }
 .nk-tbl-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
@@ -420,7 +420,7 @@ export function NockerlTable<Row>({
 
   return (
     <div className={`nk-tbl${density === 'compact' ? ' nk-tbl--compact' : ''}${stickyHeader ? ' nk-tbl--sticky' : ''}`}>
-      <NockerlSurface className="nk-tbl-card">
+      <NockerlSurface level={2} className="nk-tbl-card">
         <div className="nk-tbl-scroll" style={maxHeight ? { maxHeight } : undefined}>
           <table className="nk-tbl-table" aria-label={ariaLabel} aria-busy={loading || undefined}>
             {caption && (

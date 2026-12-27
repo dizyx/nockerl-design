@@ -4,18 +4,19 @@
  * edit, not ~21. Composes ONLY tokens.
  *
  * Design laws encoded here (do not re-derive in a demo):
- *   - fill-ladder: primary (filled gradient) -> secondary (soft) -> tertiary (outline)
+ *   - fill-ladder: primary (solid cyan) -> secondary (soft) -> tertiary (outline)
  *     -> ghost (text) -> destructive (outline red, fill reserved for the final confirm).
  *   - 12px control radius (never a pill); the fill is STATIC - hover/active animate
  *     brightness + transform + a NEUTRAL shadow only (no fill tween, no glow).
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
- *   - label is UPPERCASE, light (300), tracked -0.03em - buttons are the ONLY uppercase
- *     in the Nockerl type system (design-laws section 11).
+ *   - the label is in normal words and light (300). Capitals are for small headings only
+ *     (design-laws section 11).
  */
 import { forwardRef, useRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'destructive';
 export type NockerlButtonSize = 'sm' | 'md' | 'lg';
@@ -61,13 +62,12 @@ export interface NockerlButtonProps
   pressed?: boolean;
 }
 
-/** The .nk-btn recipe - the canonical ladder + the uppercase/-0.03em rule, in one place. */
+/** The .nk-btn recipe - the canonical ladder, in one place. */
 export const NOCKERL_BUTTON_STYLES = `
 .nk-btn {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-light);
-  text-transform: uppercase;
-  letter-spacing: var(--font-tracking-tight);
+  letter-spacing: var(--font-tracking-normal);
   line-height: 1;
   box-sizing: border-box;
   cursor: pointer;
@@ -92,12 +92,12 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn--lg { font-size: var(--font-size-14); padding: var(--space-3) var(--space-5); height: var(--space-12); }
 .nk-btn--full { width: 100%; }
 /* primary - filled cyan, lit from above (sheen = catch-light, NOT a glow) */
-.nk-btn--primary { background: linear-gradient(180deg,var(--color-accent-primary-hi),var(--color-accent-primary)); color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-btn--primary { background: var(--color-accent-primary); color: var(--color-on-accent);
+  box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-btn--primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px);
-  box-shadow: 0 8px 18px -7px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+  box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-btn--primary:active:not(:disabled) { filter: brightness(.9); transform: translateY(0) scale(.985);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -3px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent); }
+  box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent); }
 .nk-btn--primary:disabled { background: var(--color-card-surface1); color: var(--color-on-card-muted); box-shadow: none; }
 /* secondary - cyan-soft + thin cyan border (semantic accent adapts per theme) */
 .nk-btn--secondary { background: var(--color-accent-primary-soft); color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 28%, transparent); }

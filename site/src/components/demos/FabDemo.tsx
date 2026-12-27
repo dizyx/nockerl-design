@@ -128,8 +128,6 @@ const STYLES = `
   height: calc(var(--space-12) + var(--space-2));   /* 56, matches standard */
   padding: 0 var(--space-5);
   font-size: var(--font-size-14);
-  text-transform: uppercase;
-  letter-spacing: var(--font-tracking-tight);
   font-weight: var(--font-weight-light);
 }
 .nk-fab--extended svg { width: var(--space-5); height: var(--space-5); }   /* 20; the label baseline aligns to the icon via center cross-axis */

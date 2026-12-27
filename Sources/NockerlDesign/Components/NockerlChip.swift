@@ -85,12 +85,11 @@ private struct ChipStyle: ButtonStyle {
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
-            // Ratified: selected → SOLID accent + contrast-picked ink + catch-light;
+            // Ratified: selected → SOLID accent + its own ink + catch-light;
             // unselected → the soft cyan wash + cyan ink (the cohesive chip strip).
             // The fill is static; only feedback props animate.
             let fill: Color = selected ? palette.accentPrimary : palette.accentPrimarySoft
-            let label: Color =
-                selected ? NockerlContrast.pickOn(palette.accentPrimary) : palette.accentPrimary
+            let label: Color = selected ? palette.onAccent : palette.accentPrimary
 
             configuration.label
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))

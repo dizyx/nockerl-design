@@ -117,9 +117,8 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__chev svg { display: block; width: 18px; height: 18px; }
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
 /* The LIFTED popover CARD: depth lives here (neutral drop shadow + top catch-light, never a glow).
-   bg / hairline / panel-radius / sheen come from <NockerlSurface variant="panel">; this rule adds only position + motion + the drift shadow. */
-.nk-sel__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard);
-  box-shadow: 0 var(--space-2) var(--elevation-level3) -8px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent), var(--nk-surface-sheen); }
+   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only position + motion. */
+.nk-sel__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard); }
 @keyframes nk-sel-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-sel__list { list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
@@ -334,7 +333,7 @@ export function NockerlSelect({
       </NockerlWell>
 
       {open && !disabled && (
-        <NockerlSurface variant="panel" className="nk-sel__pop">
+        <NockerlSurface variant="panel" level={3} className="nk-sel__pop">
           <ul ref={listRef} className="nk-sel__list" id={listId} role="listbox" aria-labelledby={`${id}-lbl`}>
             {rows}
           </ul>

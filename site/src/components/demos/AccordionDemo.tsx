@@ -331,7 +331,7 @@ export default function AccordionDemo() {
           </AccordionItem>
 
           <AccordionItem
-            title="Sub-agent · transcript"
+            title="Subagent · transcript"
             hint="research · 8 steps"
             open={openMany.has('agent')}
             onToggle={() => toggleMany('agent')}

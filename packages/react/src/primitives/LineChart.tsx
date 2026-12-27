@@ -31,6 +31,7 @@ import { forwardRef, useId, useMemo, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 /** One plot series: a key (React + toggle identity), a label, a token color, and its data. */
 export type ChartSeries = { key: string; label: string; color: string; data: number[] };
@@ -104,7 +105,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-tip { position: absolute; transform: translate(-50%, calc(-100% - var(--space-2))); pointer-events: none;
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); min-width: var(--size-chart-min); z-index: 2;
-  box-shadow: 0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+  box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-tip__x { font-size: var(--font-size-10); color: var(--color-on-card-muted); text-transform: uppercase; letter-spacing: var(--font-tracking-eyebrow); }
 .nk-tip__row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: var(--font-size-12); }

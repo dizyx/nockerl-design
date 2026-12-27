@@ -39,6 +39,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { softInk } from '../softInk.js';
 
 export type NockerlTabsVariant = 'underline' | 'enclosed';
 export type NockerlTabsSize = 'sm' | 'md';
@@ -138,7 +139,7 @@ export const NOCKERL_TABS_STYLES = `
   font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); line-height: 1;
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent); color: var(--color-on-card-muted);
   transition: background-color .2s, color .2s; }
-.nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: var(--color-accent-primary); }
+.nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }
 
 /* ── ENCLOSED variant: the sliding-underline row nested in a recessed well ──── */
 .nk-tb--enclosed .nk-tb__list { gap: var(--space-0-5); border-bottom: 0; padding: var(--space-0-5) var(--space-0-5) var(--space-1);
@@ -193,10 +194,8 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb__fade--r { right: 0; background: linear-gradient(270deg, var(--color-canvas), color-mix(in srgb, var(--color-canvas) 0%, transparent)); }
 
 /* ── The PANEL: aligned to the tablist, lifts off the ground (card law). Bg / hairline /
-   radius / sheen come from the NockerlSurface primitive; only margin + padding + the off-ladder
-   drop shadow stay. ─────── */
+   radius / shadow come from the NockerlSurface primitive; only margin + padding stay. ─────── */
 .nk-tb__panel { margin-top: var(--space-4);
-  box-shadow: 0 var(--space-1) var(--elevation-level2) -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent), var(--nk-surface-sheen);
   padding: var(--space-5); min-height: var(--size-panel-min); }
 .nk-tb__panel:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 /* panel content cross-fades in (opacity + a small rise: interpolatable, no fill swap) */
@@ -386,6 +385,7 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
         return (
           <NockerlSurface
             key={t.value}
+            level={2}
             role="tabpanel"
             id={`${id}-panel-${t.value}`}
             aria-labelledby={`${id}-tab-${t.value}`}

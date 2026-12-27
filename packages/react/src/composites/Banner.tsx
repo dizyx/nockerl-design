@@ -30,6 +30,7 @@ import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
 
@@ -118,7 +119,7 @@ export const NOCKERL_BANNER_STYLES = `
   color: var(--color-on-card);
   /* depth = NEUTRAL drop shadow + a top catch-light. No colored shadow, no glow. */
   box-shadow:
-    0 var(--elevation-level2) 16px -8px color-mix(in srgb, var(--color-shadow-tint) 55%, transparent),
+    ${dropShadow('level2')},
     inset 0 var(--space-px) 0 var(--color-surface-highlight);
   font-size: var(--font-size-14);
   line-height: var(--font-line-height-20);

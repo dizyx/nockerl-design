@@ -27,6 +27,7 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 
 export type StepStatus = 'done' | 'current' | 'upcoming' | 'error';
@@ -72,13 +73,13 @@ export const NOCKERL_STEPPER_STYLES = `
 /* DONE: filled CYAN (calm, no outer ring), lit from above, on-accent check. No green in
    the system; current stays distinct via its gradient + outer ring + number. */
 .nk-stp__disc--done { background: var(--color-accent-primary); color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* CURRENT: the cyan anchor, filled with a top catch-light, on-accent number + a soft outer ring */
 .nk-stp__disc--current { color: var(--color-on-accent);
   background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
   box-shadow: 0 0 0 var(--space-1) var(--color-accent-primary-soft),
-              0 var(--elevation-level2) 14px -6px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+              ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* UPCOMING: a recessed, calm muted well (inner shadow, not a lift) */
 .nk-stp__disc--upcoming { background: var(--color-canvas-alt); color: var(--color-on-card-muted);
@@ -86,7 +87,7 @@ export const NOCKERL_STEPPER_STYLES = `
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 30%, transparent); }
 /* ERROR: the danger token (+ glyph + text + aria; never color alone) */
 .nk-stp__disc--error { background: var(--color-status-error); color: var(--color-on-accent);
-  box-shadow: 0 var(--elevation-level1) var(--elevation-level3) -4px color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),
+  box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 
 /* ── A clickable (completed) stop is a REAL button: same disc, focusable, calm hover ── */

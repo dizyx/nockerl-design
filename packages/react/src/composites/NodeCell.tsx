@@ -26,6 +26,7 @@ import { NockerlSparkline } from '../primitives/Sparkline.js';
 import { NockerlProgressTrack, type ProgressTone } from '../primitives/ProgressTrack.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlNodeMetric {
   /** Metric label ("MEM", "GPU", "TEMP"). Rendered as a quiet eyebrow. */
@@ -67,7 +68,7 @@ export const NOCKERL_NODE_CELL_STYLES = `
   border-radius: var(--radius-card);
   padding: var(--space-4);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight),
-              0 var(--elevation-level2) var(--space-4) calc(-1 * var(--space-2)) color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent);
+              ${dropShadow('level2')};
 }
 .nk-nc__head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .nk-nc__name { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
