@@ -57,13 +57,15 @@ export function Thread() {
 import com.dizyx.nockerl.design.tokens.BubbleTail
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlSize
 import com.dizyx.nockerl.design.tokens.rememberBubbleShape
 
 val colors = LocalNockerlColors.current
 
-// The small corner points at whoever is speaking.
+// The small corner points at whoever is speaking. On a wide
+// screen a message stops growing at 760 dp.
 NockerlCard(
-    modifier = Modifier.widthIn(max = 320.dp),
+    modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax),
     shape = rememberBubbleShape(tail = if (message.isMine) BubbleTail.TOP_RIGHT else BubbleTail.TOP_LEFT),
     color = if (message.isMine) colors.userCard else colors.cardAlt,
 ) {

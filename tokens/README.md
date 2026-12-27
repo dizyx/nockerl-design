@@ -10,8 +10,8 @@ platform/    what one platform does differently, in web/, android/ or swift/
 
 `bun run build` stacks the layers in that order and writes CSS, Kotlin and Swift. A later layer replaces
 only the tokens it names, and everything else falls through. So colors, type and corner sizes are the
-same everywhere, unless a file under `platform/` says otherwise. Today one does: the size of the cut
-corner, which only Compose has.
+same everywhere, unless a file under `platform/` says otherwise. Today Android has two: a chat message is a
+little wider there, and only Compose has a cut corner.
 
 To change a value everywhere, edit `core/` or `semantic/`. To change it on one platform, add a file for it
 under `platform/`.

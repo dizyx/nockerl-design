@@ -55,7 +55,7 @@ check('dark cardHairline', ktColor('NockerlDarkColors','cardHairline'), 'Color(0
 
 console.log('--- Compose LIGHT ---');
 check('light canvas', ktColor('NockerlLightColors','canvas'), 'Color(0xFFF3F4F6)');
-check('light accentPrimary', ktColor('NockerlLightColors','accentPrimary'), 'Color(0xFF0891B2)');
+check('light accentPrimary', ktColor('NockerlLightColors','accentPrimary'), 'Color(0xFF0E7490)');
 check('light cardSurface1', ktColor('NockerlLightColors','cardSurface1'), 'Color(0xFFFFFFFF)');
 
 console.log('--- Compose dims ---');
@@ -70,7 +70,7 @@ check('.dark --color-card-hairline', cssVar('.dark','--color-card-hairline'), '#
 
 console.log('--- Web LIGHT (:root) ---');
 check(':root --color-canvas', cssVar(':root','--color-canvas'), '#f3f4f6');
-check(':root --color-accent-primary', cssVar(':root','--color-accent-primary'), '#0891b2');
+check(':root --color-accent-primary', cssVar(':root','--color-accent-primary'), '#0e7490');
 
 console.log('--- Elevation lift-shadow opacity ladder (shadowTintAlpha) ---');
 // Blur ladder is unchanged; the NEW opacity ladder emits as raw numbers (web),
@@ -107,6 +107,12 @@ console.log('--- Radius (unified across platforms) ---');
 check('web --radius-card (unified 16)', cssVar(':root','--radius-card'), '16px');
 check('web --radius-control', cssVar(':root','--radius-control'), '12px');
 
+console.log('--- Width of a chat message (Android has a value of its own) ---');
+check('web --size-chat-bubble-max', cssVar(':root','--size-chat-bubble-max'), '730px');
+check('kt NockerlSize.chatBubbleMax', ktDim('NockerlSize','chatBubbleMax'), '760.dp');
+check('swift NockerlSize.chatBubbleMax',
+  swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let chatBubbleMax: CGFloat = ([0-9.]+)/)?.[1], '730');
+
 console.log('--- Border (design-laws §2: cyan-stroke weight is SEMANTIC) ---');
 // The three weights must stay DISTINCT and must agree across all three platforms: collapsing
 // selection onto floating is exactly the drift this check normalizes away.
@@ -131,7 +137,7 @@ console.log('--- Swift colors (RGBA round-trip) ---');
 check('swift dark accentPrimary', swiftColor('NockerlDarkColors','accentPrimary'),
   'Color(red: 0.047, green: 0.753, blue: 0.875, opacity: 1)');
 check('swift light accentPrimary', swiftColor('NockerlLightColors','accentPrimary'),
-  'Color(red: 0.031, green: 0.569, blue: 0.698, opacity: 1)');
+  'Color(red: 0.055, green: 0.455, blue: 0.565, opacity: 1)');
 check('swift dark cardHairline (alpha)', swiftColor('NockerlDarkColors','cardHairline'),
   'Color(red: 1.000, green: 1.000, blue: 1.000, opacity: 0.0784313725490196)');
 

@@ -1,13 +1,18 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlAlertIntent
@@ -320,36 +325,51 @@ fun GalleryChatInputRecordingHud() {
 
 /**
  * Wide-stage width caps: at the UNFOLDED 840dp width the chat-input pill
- * clamps to `size.chat.bubbleMax` (460dp) and the banner to `size.chat.bannerMax`
+ * clamps to `size.chat.bubbleMax` (760dp) and the banner to `size.chat.bannerMax`
  * (540dp), both CENTERED: content never stretches edge-to-edge on wide chat
  * surfaces. (Narrow stages sit under the caps, so the other goldens are
  * unaffected; this entry is the wide proof.)
+ *
+ * The stage is drawn at a smaller scale, so that all of it fits into the picture:
+ * a cap is only proven when both ends of the pill can be seen.
  */
 @ShowkaseComposable(name = "WidthCaps · Wide stage 840dp", group = GROUP)
 @Preview
 @Composable
 fun GalleryWidthCapsWide() {
+    val density = LocalDensity.current
     GalleryGroupFullWidth {
-        Column(
-            modifier = Modifier.requiredWidth(840.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density * WIDE_STAGE_SCALE, density.fontScale),
         ) {
-            NockerlChatInput(
-                value = "Capped at bubbleMax on wide",
-                onValueChange = {},
-                onSend = {},
-                onMic = {},
-                onAttach = {},
-                modifier = Modifier.fillMaxWidth(),
-            )
-            NockerlBanner(
-                message = "Capped at bannerMax on wide surfaces.",
-                intent = NockerlAlertIntent.INFO,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(
+                modifier =
+                    Modifier
+                        .requiredWidth(840.dp)
+                        .background(LocalNockerlColors.current.canvasAlt)
+                        .padding(vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                NockerlChatInput(
+                    value = "Capped at bubbleMax on wide",
+                    onValueChange = {},
+                    onSend = {},
+                    onMic = {},
+                    onAttach = {},
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                NockerlBanner(
+                    message = "Capped at bannerMax on wide surfaces.",
+                    intent = NockerlAlertIntent.INFO,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
+
+/** Brings the 840dp stage to the 363dp that a gallery picture has inside its padding. */
+private const val WIDE_STAGE_SCALE = 0.43f
 
 /**
  * The adoption contract, integrated: the ATTACHMENTS MODEL renders the

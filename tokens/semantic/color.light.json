@@ -1,5 +1,5 @@
 {
-  "$description": "SEMANTIC color roles (LIGHT theme). Mirror of the dark roles: soft off-white grounds with white/near-white cards that lift, deep-cyan accent (#0891B2) that holds AA contrast on white. alpha colors are #RRGGBBAA (black-based on light).",
+  "$description": "SEMANTIC color roles (LIGHT theme). Mirror of the dark roles: soft off-white grounds with white/near-white cards that lift, deep-cyan accent (#0E7490) with a contrast of 5.4 on white. alpha colors are #RRGGBBAA (black-based on light).",
   "color": {
     "canvas": {
       "$type": "color",
@@ -78,8 +78,8 @@
     },
     "sessionChipActive": {
       "$type": "color",
-      "$value": "{color.core.cyan.700}",
-      "$description": "Deep cyan: white text holds AA contrast."
+      "$value": "{color.core.cyan.800}",
+      "$description": "Deep cyan: white text on it has a contrast of 5.4."
     },
     "onSessionChip": {
       "$type": "color",
@@ -130,7 +130,7 @@
     },
     "accentPrimary": {
       "$type": "color",
-      "$value": "{color.core.cyan.700}"
+      "$value": "{color.core.cyan.800}"
     },
     "accentWarm": {
       "$type": "color",
@@ -151,7 +151,7 @@
     },
     "accentPrimarySoft": {
       "$type": "color",
-      "$value": "#0891b229"
+      "$value": "#0e749029"
     },
     "accentWarmSoft": {
       "$type": "color",
@@ -159,13 +159,13 @@
     },
     "accentPrimaryHi": {
       "$type": "color",
-      "$value": "#2ba0bd",
+      "$value": "{color.core.cyan.700}",
       "$description": "Lighter deep-cyan, top of a primary fill gradient on light."
     },
     "onAccent": {
       "$type": "color",
       "$value": "#ffffff",
-      "$description": "Content/text/icon ON a cyan fill. WHITE reads on the DEEPER light-theme cyan (#0891B2)."
+      "$description": "Content/text/icon ON a cyan fill. WHITE reads on the DEEPER light-theme cyan (#0E7490), with a contrast of 5.4."
     },
     "accentSecondarySoft": {
       "$type": "color",
@@ -181,7 +181,7 @@
     },
     "engineCloud": {
       "$type": "color",
-      "$value": "{color.core.cyan.700}"
+      "$value": "{color.core.cyan.800}"
     },
     "engineNockerl": {
       "$type": "color",
@@ -189,7 +189,7 @@
     },
     "engineCloudSoft": {
       "$type": "color",
-      "$value": "#0891b229",
+      "$value": "#0e749029",
       "$description": "Engine wash (base at the canon 16%) for engine-tinted chips/tiles."
     },
     "engineNockerlSoft": {
@@ -211,11 +211,11 @@
     },
     "statusInfo": {
       "$type": "color",
-      "$value": "{color.core.cyan.700}"
+      "$value": "{color.core.cyan.800}"
     },
     "dotStreaming": {
       "$type": "color",
-      "$value": "{color.core.cyan.700}"
+      "$value": "{color.core.cyan.800}"
     },
     "dotAttention": {
       "$type": "color",
@@ -264,12 +264,12 @@
     "accentPrimaryDark": {
       "$type": "color",
       "$value": "{color.core.cyan.900}",
-      "$description": "Deeper primary cyan, the dark end of a fill gradient / pressed accent (the Hi token's dark sibling). Task 2684; retuned one ramp step deeper on light (2709: 800 sat one step from the light accentPrimary=700 and gradients read flat, while dark theme was already two steps and stays on 600)."
+      "$description": "Deeper primary cyan, the dark end of a fill gradient / pressed accent (the Hi token's dark sibling). The deepest step of the ramp, one below the light accentPrimary."
     },
     "surfaceFacetBase": {
       "$type": "color",
       "$value": "#c9ced5",
-      "$description": "The FacetedBackground's GROUND tone: the named intent the facet primitive reads (was implicitly bound to chatBg; same value, now its own token so native clients adopt it directly). Task 2684."
+      "$description": "The FacetedBackground's GROUND tone: the named intent the facet primitive reads (was implicitly bound to chatBg; same value, now its own token so native clients adopt it directly)."
     }
   }
 }

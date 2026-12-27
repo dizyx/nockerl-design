@@ -1,0 +1,12 @@
+{
+  "$description": "ANDROID platform overrides for sizes: ONLY the deltas from semantic.",
+  "size": {
+    "chat": {
+      "bubbleMax": {
+        "$type": "dimension",
+        "$value": "760px",
+        "$description": "Max width of a chat message AND of the chat-input pill on a tablet or an unfolded screen."
+      }
+    }
+  }
+}

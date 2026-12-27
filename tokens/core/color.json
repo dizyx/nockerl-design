@@ -35,17 +35,17 @@
         "700": {
           "$type": "color",
           "$value": "#0891b2",
-          "$description": "Deep cyan, tuned for white surfaces (holds AA contrast on light)."
+          "$description": "Deep cyan, the lighter end of a primary fill on light (accentPrimaryHi). On white it has a contrast of 3.7: enough for icons and large text, not for small text."
         },
         "800": {
           "$type": "color",
           "$value": "#0e7490",
-          "$description": "Deep cyan (pressed / container tones on light)."
+          "$description": "The accent of the light theme. On white, and with white on it, the contrast is 5.4."
         },
         "900": {
           "$type": "color",
           "$value": "#155e75",
-          "$description": "Deepest cyan, the dark end of a primary fill on light (accentPrimaryDark): a FULL ramp step below the light accentPrimary (700), so light gradients actually grade (800 was one step and read flat)."
+          "$description": "Deepest cyan, the dark end of a primary fill on light (accentPrimaryDark), one step below the light accentPrimary (800)."
         }
       },
       "orange": {
