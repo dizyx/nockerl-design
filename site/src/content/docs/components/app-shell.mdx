@@ -138,7 +138,7 @@ ZStack {
     { name: 'layout', type: 'NockerlAppShellLayout', default: 'EXPANDED', description: '<code>EXPANDED</code> for a full sidebar, <code>RAIL</code> for a narrow one. There is no bottom bar, on purpose.' },
     { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. <code>null</code> leaves the top bar out.' },
     { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the top bar.' },
-    { name: 'product', type: 'String?', default: 'null', description: 'The cyan product word of the lockup.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl" in the lockup, in cyan. One of our products brings its own sign, also in the narrow layout.' },
     { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still. With the animations of the system turned off, it stands still anyway.' },
     { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background show through the sidebar. <code>SOLID</code> does not.' },
     { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page itself, on top of the faceted background.' },
