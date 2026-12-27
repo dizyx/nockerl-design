@@ -1,57 +1,13 @@
 // Words on a wash of their own color can be read: a contrast of at least 4.5 in both themes, for every
 // tone. Computed from what the components really write and from the built tokens.
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { contrast, lowest, resolve } from '../../../scripts/contrast';
 import { NockerlBadge, NockerlLanguageBadge, type NockerlBadgeTone } from './index.js';
 import { NOCKERL_NAV_ITEM_STYLES } from './behaviors/NavItem.js';
 import { NOCKERL_TABS_STYLES } from './composites/Tabs.js';
 import { NOCKERL_TREE_STYLES } from './composites/Tree.js';
 import { NOCKERL_CHIP_STYLES } from './primitives/Chip.js';
-
-type Rgba = [number, number, number, number];
-type Theme = 'light' | 'dark';
-
-const tokens = JSON.parse(readFileSync(join(import.meta.dir, '../../tokens/dist/tokens.json'), 'utf8')) as Record<string, Record<Theme, string>>;
-
-/** What a CSS color comes to: a hex value, a token, or a mix of two of them. */
-function resolve(css: string, theme: Theme): Rgba {
-  const value = css.trim();
-  if (value === 'transparent') return [0, 0, 0, 0];
-  if (value.startsWith('#')) {
-    const [r, g, b, a = 255] = value.slice(1).match(/../g)!.map((pair) => parseInt(pair, 16));
-    return [r! / 255, g! / 255, b! / 255, a / 255];
-  }
-  const token = /^var\(--([\w-]+)\)$/.exec(value);
-  if (token) return resolve(tokens[token[1]!]![theme], theme);
-  const mix = /^color-mix\(in srgb, (.+) ([\d.]+)%, (.+)\)$/.exec(value);
-  if (!mix) throw new Error(`Not a color this test can read: ${value}`);
-  const [first, second, share] = [resolve(mix[1]!, theme), resolve(mix[3]!, theme), Number(mix[2]) / 100];
-  const alpha = first[3] * share + second[3] * (1 - share);
-  const channel = (i: 0 | 1 | 2): number => (first[i] * first[3] * share + second[i] * second[3] * (1 - share)) / alpha;
-  return [channel(0), channel(1), channel(2), alpha];
-}
-
-const over = (top: Rgba, ground: Rgba): Rgba => {
-  const channel = (i: 0 | 1 | 2): number => top[i] * top[3] + ground[i] * (1 - top[3]);
-  return [channel(0), channel(1), channel(2), 1];
-};
-
-function luminance(color: Rgba): number {
-  const [r, g, b] = color.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-
-function contrast(words: string, wash: string, ground: string, theme: Theme): number {
-  const background = over(resolve(wash, theme), resolve(`var(--${ground})`, theme));
-  const [bright, dim] = [luminance(over(resolve(words, theme), background)), luminance(background)].sort((a, b) => b - a);
-  return (bright! + 0.05) / (dim! + 0.05);
-}
-
-/** The lowest contrast on these grounds, over both themes. */
-const lowest = (look: { color: string; background: string }, grounds: string[]): number =>
-  Math.min(...(['light', 'dark'] as const).flatMap((theme) => grounds.map((ground) => contrast(look.color, look.background, ground, theme))));
 
 const declared = (css: string, property: string): string => new RegExp(`(?:^|[;{\\s])${property}:\\s*([^;}]+)`).exec(css)![1]!.trim();
 const inline = (element: React.ReactElement): { color: string; background: string } => {

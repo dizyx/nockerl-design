@@ -178,10 +178,10 @@ const STYLES = `
   font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-20);
   color: var(--color-on-card); white-space: pre;
 }
-.nk-md__pre-code .t-key { color: var(--color-accent-secondary); }
-.nk-md__pre-code .t-str { color: var(--color-status-success); }
-.nk-md__pre-code .t-fn { color: var(--color-accent-tertiary); }
-.nk-md__pre-code .t-com { color: var(--color-on-card-muted); font-style: italic; }
+.nk-md__pre-code .t-key { color: var(--color-code-keyword); }
+.nk-md__pre-code .t-str { color: var(--color-code-string); }
+.nk-md__pre-code .t-fn { color: var(--color-code-function); }
+.nk-md__pre-code .t-com { color: var(--color-code-comment); font-style: italic; }
 
 /* ── Table: hairlines are the divider token; columns aligned; header on a step ─ */
 .nk-md__table-wrap { overflow-x: auto; border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); }

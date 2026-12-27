@@ -119,6 +119,25 @@ without sacrificing comprehension (status stays color **+ icon + text**). Open q
 intentionally deferred. Captured here so it isn't lost, not yet decided.
 </DocCallout>
 
+## Colors for code
+
+Code stands in a dark, sunken box (`--color-canvas-alt`), which is a light gray in the light theme.
+Six colors are made for the words in it. Each has the name that a highlighter knows, and each reaches
+a contrast of 4.5 on that box, in both themes, also on a line that is highlighted, added or removed.
+
+| Token | For | Dark | Light |
+| --- | --- | --- | --- |
+| `--color-code-keyword` | `return`, `import`, `const` | `#38BDF8` | `#075985` |
+| `--color-code-function` | the name of a function | `#2DD4BF` | `#115E59` |
+| `--color-code-string` | text in quotes | `#4CAF50` | `#1B5E20` |
+| `--color-code-number` | numbers, `true` and `false` | `#FB923C` | `#9A3412` |
+| `--color-code-type` | the name of a class or a type | `#C084FC` | `#7E22CE` |
+| `--color-code-comment` | comments, in italics | `#A0A0A0` | `#5A5A5A` |
+
+On Kotlin they are `LocalNockerlColors.current.code.keyword` and so on, on Swift
+`NockerlPalette.resolve(colorScheme).codeKeyword`. The [code block](/components/code-block/) and the
+[code panel](/components/code-panel/) use them.
+
 ## The AA contrast rule
 
 Contrast is checked on **every state (including disabled and loading) in both dark and

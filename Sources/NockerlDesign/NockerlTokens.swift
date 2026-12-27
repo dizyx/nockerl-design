@@ -156,6 +156,12 @@ public enum NockerlDarkColors {
     public static let bezel = Color(red: 0.020, green: 0.024, blue: 0.031, opacity: 1)
     public static let accentPrimaryDark = Color(red: 0.039, green: 0.608, blue: 0.710, opacity: 1)
     public static let surfaceFacetBase = Color(red: 0.094, green: 0.106, blue: 0.125, opacity: 1)
+    public static let codeKeyword = Color(red: 0.220, green: 0.741, blue: 0.973, opacity: 1)
+    public static let codeFunction = Color(red: 0.176, green: 0.831, blue: 0.749, opacity: 1)
+    public static let codeString = Color(red: 0.298, green: 0.686, blue: 0.314, opacity: 1)
+    public static let codeNumber = Color(red: 0.984, green: 0.573, blue: 0.235, opacity: 1)
+    public static let codeType = Color(red: 0.753, green: 0.518, blue: 0.988, opacity: 1)
+    public static let codeComment = Color(red: 0.627, green: 0.627, blue: 0.627, opacity: 1)
 }
 
 /// Light-theme palette.
@@ -309,6 +315,12 @@ public enum NockerlLightColors {
     public static let bezel = Color(red: 0.843, green: 0.855, blue: 0.878, opacity: 1)
     public static let accentPrimaryDark = Color(red: 0.082, green: 0.369, blue: 0.459, opacity: 1)
     public static let surfaceFacetBase = Color(red: 0.788, green: 0.808, blue: 0.835, opacity: 1)
+    public static let codeKeyword = Color(red: 0.027, green: 0.349, blue: 0.522, opacity: 1)
+    public static let codeFunction = Color(red: 0.067, green: 0.369, blue: 0.349, opacity: 1)
+    public static let codeString = Color(red: 0.106, green: 0.369, blue: 0.125, opacity: 1)
+    public static let codeNumber = Color(red: 0.604, green: 0.204, blue: 0.071, opacity: 1)
+    public static let codeType = Color(red: 0.494, green: 0.133, blue: 0.808, opacity: 1)
+    public static let codeComment = Color(red: 0.353, green: 0.353, blue: 0.353, opacity: 1)
 }
 
 /// Corner radii (pt). Theme-agnostic.
