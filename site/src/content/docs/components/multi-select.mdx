@@ -1,13 +1,17 @@
 ---
 title: Multi-select
-description: The selection-management picker, with token chips, checkable rows, and bulk select-all / clear-all.
+description: Chooses several things from a list, and shows them as chips. Not in our packages yet.
 ---
 
-import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MultiSelectDemo from '../../../components/demos/MultiSelectDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, you put it
+together from [chips](/components/chip/) and [checkboxes](/components/checkbox/), as in the code below.
+
+For choosing several things from a list, like the labels of a task. When there are only a few, the checkboxes alone are enough.
+For one thing, take a [select](/components/select/).
 
 <Example caption="Live · web">
   <MultiSelectDemo client:visible />
@@ -19,30 +23,31 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { useState } from 'react';
+import { NockerlCheckbox, NockerlChip } from '@dizyx/nockerl-react';
 
-const LABELS = [
-  { value: 'bug', label: 'bug', secondary: 'Defect to fix', status: 'error' },
-  { value: 'feature', label: 'feature', secondary: 'New capability', status: 'info' },
-  { value: 'design', label: 'design', secondary: 'Design framework', status: 'success' },
-  { value: 'wontfix', label: 'wontfix', secondary: 'Locked', status: 'idle', disabled: true },
-];
-
-export function LabelPicker() {
-  const [labels, setLabels] = useState<string[]>(['bug', 'feature']);
+export function LabelPicker({ labels }: { labels: string[] }) {
+  const [chosen, setChosen] = useState(['bug']);
+  const drop = (label: string) => setChosen(chosen.filter((one) => one !== label));
   return (
-    <MultiSelect
-      label="Labels"
-      options={LABELS}
-      value={labels}
-      onChange={setLabels}
-      display="tokens"   // removable chips in the field (or "count" → "N selected")
-      maxTokens={3}      // collapse the rest to "+N more"
-      max={5}            // cap: unchecked rows lock once reached
-      filterable         // optional inline filter (secondary, not the headline)
-      placeholder="Add labels…"
-    />
+    <>
+      {/* What is chosen. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+        {chosen.map((label) => (
+          <NockerlChip key={label} text={label} onRemove={() => drop(label)} />
+        ))}
+      </div>
+
+      {/* What can be chosen. */}
+      {labels.map((label) => (
+        <NockerlCheckbox
+          key={label}
+          label={label}
+          checked={chosen.includes(label)}
+          onChange={(on) => (on ? setChosen([...chosen, label]) : drop(label))}
+        />
+      ))}
+    </>
   );
 }
 ```
@@ -51,8 +56,8 @@ export function LabelPicker() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no multi-select on Kotlin. Put it together from
-// our chips and checkboxes.
+// There is no multi-select on Kotlin. These are our chips and
+// checkboxes.
 import androidx.compose.ui.state.ToggleableState
 import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlChip
@@ -80,8 +85,8 @@ labels.forEach { label ->
 <Fragment slot="swift">
 
 ```swift
-// There is no multi-select on Swift. Put it together from
-// our chips and checkboxes.
+// There is no multi-select on Swift. These are our chips and
+// checkboxes.
 import NockerlDesign
 
 @State private var selected: Set<String> = ["bug"]
@@ -108,57 +113,3 @@ ForEach(labels, id: \.self) { label in
 
 </Fragment>
 </DocTabs>
-
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Persistent label above the trigger. Never a placeholder.' },
-    { name: 'options', type: 'MultiSelectOption[]', required: true, description: 'Full set. Each: <code>value</code>, <code>label</code>, optional <code>secondary</code> / <code>status</code> / <code>disabled</code>.' },
-    { name: 'value', type: 'string[]', required: true, description: 'The selected set (controlled).' },
-    { name: 'onChange', type: '(next: string[]) => void', required: true, description: 'Emits the next selected set on toggle, select-all, clear-all, or token removal.' },
-    { name: 'display', type: "'tokens' | 'count'", default: "'tokens'", description: '<code>tokens</code> = removable chips in the field; <code>count</code> = a "N selected" summary pill.' },
-    { name: 'maxTokens', type: 'number', default: '3', description: 'Tokens shown before collapsing the rest to <code>+N more</code> (tokens mode).' },
-    { name: 'max', type: 'number', description: 'Selection cap. Unchecked rows disable once reached; select-all fills up to it.' },
-    { name: 'filterable', type: 'boolean', default: 'false', description: 'Show the optional inline filter input. Secondary: search is the <a href="/components/combobox/">Combobox</a>’s headline, not this control’s.' },
-    { name: 'placeholder', type: 'string', description: 'Shown in the field when nothing is selected.' },
-    { name: 'helperText', type: 'string', description: 'Supporting line under the trigger. Replaced by a warm limit message at the cap.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert and <strong>clearly seen</strong> (never faded to invisible); chosen values stay readable.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no multi-select on Kotlin yet. The parts are on their own pages: [chip](/components/chip/) and
-[checkbox](/components/checkbox/).
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no multi-select on Swift yet. The parts are on their own pages: [chip](/components/chip/) and
-[checkbox](/components/checkbox/).
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Multi-select vs. Combobox: pick by emphasis">
-Both can multi-select, but they emphasize different jobs. The
-[**Combobox**](/components/combobox/) leads with **type-to-filter autocomplete**, a
-text-field well you type in, results filter live. **Multi-select** leads with
-**selection management**: a button trigger, checkable option rows, a header with a live
-count and **select-all / clear-all**, token chips with `+N more` overflow, and an
-optional `max`. Reach for the Combobox when finding the item is the hard part; reach for
-multi-select when managing the chosen set is.
-</DocCallout>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web `MultiSelect` is a spec with a live demo. On Kotlin and
-Swift, put it together from our chips and checkboxes, as shown above.
-
-- **Select all, a count and a limit:** only in the web spec.
-</DocCallout>

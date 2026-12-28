@@ -1,6 +1,6 @@
 ---
 title: Field validation
-description: The Nockerl field-level validation message, covering helper, error, warning, success, and counter.
+description: How a field says that something is wrong, that something needs a look, or that all is well.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,9 +9,18 @@ import FieldValidationDemo from '../../../components/demos/FieldValidationDemo.t
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+How a field says that something is wrong, or that all is well. It is no part of its own: our fields can do it, like the
+[text field](/components/text-field/) and the [text area](/components/text-area/). Only the list of rules in the last example is
+drawn for this page.
+
 <Example caption="Live · web">
   <FieldValidationDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="What it needs">
+- **Words.** A color and a sign only make somebody look. The words say what is wrong.
+- **A place right below the field.** There they take the place of the line that explains it.
+</DocCallout>
 
 ## Code
 
@@ -19,30 +28,29 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. NockerlTextField already has errorText and
-// status. This adds the rest around any field.
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
 
-export function SessionForm() {
+export function NotifyForm() {
   const [email, setEmail] = useState('');
-  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
-  const status = email === '' ? 'neutral' : valid ? 'success' : 'error';
-
+  const [title, setTitle] = useState('');
+  const wrong = email !== '' && !email.includes('@');
   return (
     <>
-      <ValidatedField label="Session name" required value={name} onValueChange={setName}
-        status="error" message="A session name is required." />
+      <NockerlTextField
+        label="Email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        helperText="We send a summary of each run here."
+        errorText={wrong ? 'Enter an address with an @.' : undefined}
+      />
 
-      <ValidatedField label="Notify email" type="email" leadingIcon="@"
-        value={email} onValueChange={setEmail}
-        status={status}
-        message={status === 'error' ? 'Enter a valid email address.' : 'We send run summaries here.'} />
+      {/* That all is well, or that something needs a look. */}
+      <NockerlTextField label="Workspace" value="nockerl" status="success" statusText="This name is free." />
 
-      {/* counter + over-limit error, and a multi-rule checklist */}
-      <ValidatedField label="Title" value={title} onValueChange={setTitle} maxLength={32} />
-      <ValidatedField label="New password" type="password" value={pwd} onValueChange={setPwd}
-        status={pwdOk ? 'success' : 'error'}
-        issues={[{ label: 'At least 12 characters', ok: pwd.length >= 12 }]} />
+      {/* It counts the letters, and too many are an error by themselves. */}
+      <NockerlTextField label="Title" value={title} onChange={setTitle} maxLength={32} />
     </>
   );
 }
@@ -59,7 +67,7 @@ NockerlTextField(
     onValueChange = { email = it },
     label = "Notify email",
     helperText = "We send run summaries here.",
-    errorText = emailError,          // anything but null replaces the hint and turns the field red
+    errorText = emailError,          // anything but null turns the field red, and takes the place of the line below it
     modifier = Modifier.fillMaxWidth(),
 )
 ```
@@ -79,8 +87,8 @@ VStack(alignment: .leading, spacing: NockerlSpace.space1) {
         .textFieldStyle(.plain)
         .nockerlFieldWell()
 
-    // The message is a view of your own. Color is never enough,
-    // so it has an icon and words too.
+    // The words are a view of your own. With an icon, nobody
+    // needs the color.
     if let emailError {
         Label(emailError, systemImage: "exclamationmark.triangle.fill")
             .nockerlType(.bodySmall)
@@ -99,52 +107,38 @@ VStack(alignment: .leading, spacing: NockerlSpace.space1) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Persistent visible label, bound to the input via <code>htmlFor</code> / <code>id</code>.' },
-    { name: 'value', type: 'string', required: true, description: 'Controlled value of the field.' },
-    { name: 'onValueChange', type: '(value: string) => void', description: 'Change handler. Re-run validation here to update <code>status</code> / <code>message</code> live.' },
-    { name: 'status', type: "'neutral' | 'error' | 'warning' | 'success'", default: "'neutral'", description: 'Validation state. Drives the message tone, the status glyph, and the field border. <code>neutral</code> = the resting helper line, no border recolor. Warm status tokens only, never the brand cyan.' },
-    { name: 'message', type: 'string', description: 'The single line under the field (helper / error / warning / success copy). Pairs with a glyph so it is <strong>never color alone</strong>. The error message renders <code>role="alert"</code> and is wired via <code>aria-describedby</code>.' },
-    { name: 'issues', type: '{ label: string; ok: boolean }[]', description: 'Multiple rules rendered as a live checklist (e.g. password requirements). When set, replaces <code>message</code>.' },
-    { name: 'required', type: 'boolean', default: 'false', description: 'Adds a status-colored <code>*</code> after the label and sets the input <code>required</code>.' },
-    { name: 'maxLength', type: 'number', description: 'Shows a right-aligned character counter; turns to the error treatment (counter + border) when over the cap.' },
-    { name: 'leadingIcon', type: 'string', description: 'Optional glyph inside the well, before the text.' },
-    { name: 'type', type: "'text' | 'email' | 'password' | …", default: "'text'", description: 'Underlying input type / keyboard.' },
-  ]}
-/>
+They belong to the field: `errorText`, `status`, `statusText`, `required` and `maxLength` of the
+[text field](/components/text-field/) and the [text area](/components/text-area/). A [select](/components/select/) has
+`errorText`, and a [checkbox](/components/checkbox/) and a [radio group](/components/radio-group/) have `invalid`.
 
 </Fragment>
 <Fragment slot="kotlin">
 
-The hint and the error are part of [`NockerlTextField`](/components/text-field/): `helperText` and
-`errorText`. There is no warning or success state on Kotlin yet.
+They belong to the [`NockerlTextField`](/components/text-field/): `helperText` and `errorText`. A warning, or that all is well,
+it can't say.
 
 </Fragment>
 <Fragment slot="swift">
 
-The field and its message are separate views on Swift. `.nockerlFieldWell()` draws the field, and
-`NockerlHint` is the quiet line under it:
+On Swift, the field and the words are two views. `.nockerlFieldWell()` draws the field, and `NockerlHint` is the quiet line
+below it:
 
 <PropsTable
   of="NockerlHint"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The text. Passed without a label.' },
+    { name: 'text', type: 'String', required: true, description: 'The words. Passed without a label.' },
   ]}
 />
 
-For an error, a warning or a success, use a `Label` in `statusError`, `statusWarning` or
-`statusSuccess` from the palette.
+For an error, for something that needs a look and for something that is fine, take a `Label` in `statusError`, `statusWarning`
+or `statusSuccess` of the palette.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlTextField` has `errorText`, and `status` with `statusText` for a warning or a success.
-  The separate `ValidatedField` on this page is a spec with a live demo.
-- **Kotlin:** `NockerlTextField` has `errorText` and `helperText`.
-- **Swift:** the message is a view of your own under the field.
-- **Required marks, a character counter and a list of rules:** only on web.
+- **An error:** `errorText` on the web and on Kotlin. On Swift, it is a view of your own.
+- **A warning, or that all is well:** only on the web, with `status` and `statusText`.
+- **A star for a field that can't stay empty, and counting the letters:** only on the web.
 </DocCallout>

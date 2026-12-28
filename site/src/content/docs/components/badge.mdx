@@ -1,6 +1,6 @@
 ---
 title: Badge
-description: A passive count, dot, or compact status indicator that anchors to a host or stands alone.
+description: A number, a word or a dot on something else, like "3" on a bell or "Draft" beside a name.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,10 @@ import Example from '../../../components/Example.astro';
 import BadgeDemo from '../../../components/demos/BadgeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+A number, a word or a dot that belongs to something else. Nobody can click it. For something that one chooses or takes away,
+like a filter, take a [chip](/components/chip/), and for how something is doing right now a
+[status dot](/components/status-dot/).
 
 <Example caption="Live · web">
   <BadgeDemo client:visible />
@@ -29,14 +33,14 @@ export function InboxBell({ unread }: { unread: number }) {
       aria-label={unread > 0 ? `Inbox, ${unread} unread` : 'Inbox, unseen activity'}
     >
       <BellIcon />
-      {/* anchored: a count → "99+" overflow, falling back to a bare dot at 0 */}
+      {/* On the corner. A screen reader hears the name of the button. */}
       {unread > 0 ? <NockerlBadge count={unread} tone="danger" anchored /> : <NockerlBadge dot tone="danger" anchored />}
     </button>
   );
 }
 
-// standalone status pills (passive, so name them for assistive
-// tech)
+// Alone. A number says nothing by itself, so a screen reader
+// needs words.
 <NockerlBadge label="research" tone="warning" variant="soft" />
 <NockerlBadge count={12} tone="accent" ariaLabel="12 items" />
 ```
@@ -100,21 +104,15 @@ NockerlBadge.language("Swift")
 
 ## Language tag
 
-A code **language is metadata, never status**, so its tag carries **no hue**.
-`NockerlLanguageBadge` is the first-class, hue-free tag: a quiet lowercase **monospace** pill
-(neutral soft wash + neutral ink) shared by the CodeBlock header, the header of a diff, and the
-Markdown code fence, so the tag reads identically everywhere. The label runs through the shared
-`nockerlLanguageLabel` contract (trim + lowercase, blank → nothing). It is byte-identical to
-the native rails, so `'TypeScript'` renders `typescript` on every surface.
+The language of a piece of code has a badge of its own. It is gray and in small letters for code, and it is the same in a
+[code block](/components/code-block/) and in a [diff](/components/diff/). "TypeScript" becomes `typescript` by itself.
 
 <DocCallout tone="tip" title="A color of your own, if you need one">
-The badge has no color by default, and we ship no colors for languages. On web you can pass
-your own with `color`, for example one for TypeScript and another for Kotlin. This is the one
-place where a status color is fine, because here it stands for a language and not for a state.
-Kotlin and Swift have no such setting.
+We have no colors for languages. On the web you can pass your own with `color`, for example one for TypeScript and another for
+Kotlin. Kotlin and Swift have no such setting.
 </DocCallout>
 
-<PropsTable nameLabel="Prop" component="NockerlLanguageBadge" />
+<PropsTable nameLabel="Prop" component="NockerlLanguageBadge" of="NockerlLanguageBadge" />
 
 ## Parameters
 
@@ -134,8 +132,8 @@ A badge with a count:
   rows={[
     { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'The color: <code>ACCENT · NEUTRAL · SUCCESS · WARNING · DANGER · INFO · AGENT</code>.' },
-    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says, such as "3 unread". <code>null</code> reads the number.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color: <code>ACCENT</code> and <code>INFO</code> are cyan, <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>DANGER</code> red, <code>NEUTRAL</code> gray and <code>AGENT</code> orange.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says, like "3 unread". With <code>null</code> it is only the number.' },
   ]}
 />
 
@@ -145,23 +143,23 @@ A badge with text:
   of="NockerlBadge"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The text. It is also the accessible name.' },
-    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'The color, from the same list.' },
+    { name: 'text', type: 'String', required: true, description: 'The word.' },
+    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'Its color, as above.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'variant', type: 'NockerlBadgeVariant', default: 'SOFT', description: '<code>SOFT</code> for a light wash, <code>SOLID</code> for a full fill.' },
-    { name: 'mono', type: 'Boolean', default: 'false', description: '<code>true</code> sets the text in a monospaced font, for a version or a file type.' },
+    { name: 'variant', type: 'NockerlBadgeVariant', default: 'SOFT', description: '<code>SOFT</code> has a light fill, and <code>SOLID</code> a full one.' },
+    { name: 'mono', type: 'Boolean', default: 'false', description: 'In the letters for code, for a version or a type of file.' },
   ]}
 />
 
-A plain dot:
+Only a dot:
 
 <PropsTable
   of="NockerlBadgeDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader says. A dot has no text, so it needs this.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader says. A dot has no words, so it can\'t go without.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'The color, from the same list.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color, as above.' },
   ]}
 />
 
@@ -175,8 +173,8 @@ A badge with a count:
   nameLabel="Parameter"
   rows={[
     { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: '.danger', description: 'The color: <code>.accent · .success · .warning · .danger · .info · .agent</code>, or your own with <code>.custom</code>.' },
-    { name: 'label', type: 'String?', default: 'nil', description: 'What VoiceOver reads, such as "3 unread". <code>nil</code> reads the number.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: '.danger', description: 'Its color: <code>.accent</code> and <code>.info</code> are cyan, <code>.success</code> is green, <code>.warning</code> yellow, <code>.danger</code> red and <code>.agent</code> orange. <code>.custom</code> takes one of your own.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'What a screen reader says, like "3 unread". With <code>nil</code> it is only the number.' },
   ]}
 />
 
@@ -186,23 +184,24 @@ A badge with text:
   of="NockerlBadge"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The text. It is also the accessible name. Passed without a label.' },
-    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'The color, from the same list.' },
-    { name: 'variant', type: 'NockerlBadgeVariant', default: '.soft', description: '<code>.soft</code> for a light wash, <code>.solid</code> for a full fill.' },
-    { name: 'mono', type: 'Bool', default: 'false', description: '<code>true</code> sets the text in a monospaced font, for a version or a file type.' },
+    { name: 'text', type: 'String', required: true, description: 'The word. Passed without a label.' },
+    { name: 'tone', type: 'NockerlBadgeTone', required: true, description: 'Its color, as above.' },
+    { name: 'variant', type: 'NockerlBadgeVariant', default: '.soft', description: '<code>.soft</code> has a light fill, <code>.solid</code> a full one, and <code>.outline</code> only an edge.' },
+    { name: 'mono', type: 'Bool', default: 'false', description: 'In the letters for code, for a version or a type of file.' },
   ]}
 />
 
-`NockerlBadge.dot(tone:label:)` is a plain dot. It has no text, so its label is required.
+`NockerlBadge.dot(tone:label:)` is only a dot. It has no words, so a screen reader needs the `label`.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Default look:** on web a badge is solid and cyan until you say otherwise. On Kotlin and Swift a count
-  is red, and a text badge is soft and needs a `tone`.
-- **The dot:** `dot` on web, `NockerlBadgeDot` on Kotlin, `NockerlBadge.dot(…)` on Swift.
-- **The language badge:** `NockerlLanguageBadge` on web and Kotlin, `NockerlBadge.language(…)` on Swift.
-- **Position:** only web can place itself on a corner, with `anchored`.
-- **Limit and size:** only web has `max` and `size`.
+- **What it looks like by itself:** on the web full and cyan. On Kotlin and Swift a number is red, and a word is soft and needs a
+  `tone`.
+- **The dot:** `dot` on the web, `NockerlBadgeDot` on Kotlin, `NockerlBadge.dot(…)` on Swift.
+- **The language:** `NockerlLanguageBadge` on the web and on Kotlin, `NockerlBadge.language(…)` on Swift.
+- **On a corner:** only the web puts it there by itself, with `anchored`.
+- **What not all of them have:** `max` and `size` are only on the web, orange for agents only on Kotlin and Swift, and
+  `.outline` only on Swift.
 </DocCallout>

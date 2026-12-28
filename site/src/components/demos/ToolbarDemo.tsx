@@ -285,7 +285,7 @@ export default function ToolbarDemo() {
 
       {/* 1. FORMATTING toolbar: toggle groups + separators + alignment + overflow */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Formatting: toggles stay pressed · Tab in, Arrow keys move, the ⋯ overflows</p>
+        <p className="nk-tb-demo__lbl">For a text. What is on stays marked, and the arrow keys move</p>
         <Toolbar label="Text formatting" className="nk-tb--wrap">
           {(p) => (
               <>
@@ -322,7 +322,7 @@ export default function ToolbarDemo() {
 
       {/* 2. CONTEXTUAL / SELECTION action bar */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Contextual: a selection action bar (count · actions · close)</p>
+        <p className="nk-tb-demo__lbl">For the chosen rows</p>
         <Toolbar label="Selection actions" className="nk-tb--selection">
           {(p) => (
               <>
@@ -348,7 +348,7 @@ export default function ToolbarDemo() {
 
       {/* 3. PRIMARY actions toolbar (labelled buttons + icon buttons + one primary) */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Primary actions: labelled buttons + icon buttons, one filled primary</p>
+        <p className="nk-tb-demo__lbl">With words, and one filled button</p>
         <Toolbar label="Document actions">
           {(p) => (
               <>
@@ -370,7 +370,7 @@ export default function ToolbarDemo() {
 
       {/* 4. RESPONSIVE: narrow the frame → the trailing group collapses into ⋯ */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Responsive: when space is tight, extra items fold into the overflow</p>
+        <p className="nk-tb-demo__lbl">In a narrow place, the rest goes into the menu at the end</p>
         <div className="nk-tb-frame" style={{ maxWidth: narrow ? '300px' : '560px' }}>
           <Toolbar label="Editor, responsive" className="nk-tb--full">
             {(p) => (
@@ -397,7 +397,7 @@ export default function ToolbarDemo() {
           </Toolbar>
         </div>
         <div className="nk-tb-demo__toggle">
-          <NockerlCheckbox checked={narrow} onChange={setNarrow} label="Simulate a narrow container" size="sm" />
+          <NockerlCheckbox checked={narrow} onChange={setNarrow} label="Make it narrow" size="sm" />
         </div>
       </div>
 
@@ -405,7 +405,7 @@ export default function ToolbarDemo() {
       <div className="nk-tb-demo__group">
         <div className="nk-tb-demo__split">
           <div>
-            <p className="nk-tb-demo__lbl">Vertical: Up / Down move focus</p>
+            <p className="nk-tb-demo__lbl">Below each other</p>
             <Toolbar label="Canvas tools" orientation="vertical">
               {(p) => (
                   <>
@@ -426,7 +426,7 @@ export default function ToolbarDemo() {
 
           {/* a disabled-item + read-only-ish wrapped toolbar so wrapping reads */}
           <div>
-            <p className="nk-tb-demo__lbl">Wrapping: a disabled control stays legible (skipped by arrows)</p>
+            <p className="nk-tb-demo__lbl">With one that is off</p>
             <Toolbar label="Editor, wrapping" className="nk-tb--wrap">
               {(p) => (
                   <>
@@ -445,7 +445,7 @@ export default function ToolbarDemo() {
       </div>
 
       <p className="nk-tb-demo__count">
-        Marks: <b>{Object.entries(marks).filter(([, v]) => v).map(([k]) => k).join(' · ') || 'none'}</b> · align <b>{align}</b> · last action <b>{last}</b>. Pointer + keyboard both work; the island is live.
+        On: <b>{Object.entries(marks).filter(([, v]) => v).map(([k]) => k).join(' · ') || 'none'}</b> · align <b>{align}</b> · last action <b>{last}</b>
       </p>
     </div>
   );

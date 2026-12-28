@@ -1,6 +1,6 @@
 ---
 title: Search field
-description: The search-specific input with magnifier, clear, and live filtering in place.
+description: Finds something on the screen while somebody types. Not on the web yet.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,12 @@ import PropsTable from '../../../components/PropsTable.astro';
 import SearchFieldDemo from '../../../components/demos/SearchFieldDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, a
+[text field](/components/text-field/) of the type `search` does it.
+
+For finding something in what is on the screen already, like a list of sessions: it gets shorter with every letter. To choose a
+value out of a long list, take a [combobox](/components/combobox/).
 
 <Example caption="Live · web">
   <SearchFieldDemo client:visible />
@@ -19,26 +25,16 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
 
-export function SessionFilter() {
+export function SessionFilter({ sessions }: { sessions: Session[] }) {
   const [query, setQuery] = useState('');
-  const results = sessions.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
-
+  const found = sessions.filter((session) => session.name.toLowerCase().includes(query.toLowerCase()));
   return (
     <>
-      <SearchField
-        label="Search sessions"
-        value={query}
-        onValueChange={setQuery}     // filters in place on every keystroke
-        onSubmit={runSearch}         // explicit submit on Enter
-        placeholder="Search sessions…"
-        shortcut="⌘K"                // inline key hint; Esc / the ✕ clears
-        recents={recentQueries}      // optional dropdown when focused + empty
-        onPickRecent={setQuery}
-      />
-      {results.length === 0 ? <NoMatches query={query} /> : <SessionList rows={results} />}
+      <NockerlTextField label="Search sessions" type="search" value={query} onChange={setQuery} />
+      {found.length === 0 ? <p>No session has "{query}" in its name.</p> : <SessionList sessions={found} />}
     </>
   );
 }
@@ -57,7 +53,7 @@ NockerlSearchField(
     onValueChange = { query = it },
     placeholder = "Search sessions",
     onSearch = ::runSearch,          // the search key on the keyboard
-    loading = isSearching,           // shows a spinner instead of the ✕
+    loading = isSearching,           // a ring turns where the ✕ is
     modifier = Modifier.fillMaxWidth(),
 )
 ```
@@ -73,7 +69,7 @@ import NockerlDesign
 NockerlSearchField(
     text: $query,
     placeholder: "Search transcriptions",
-    loading: isSearching,            // shows a spinner instead of the ✕
+    loading: isSearching,            // a ring turns where the ✕ is
     onSubmit: { query in runSearch(query) }
 )
 ```
@@ -84,30 +80,9 @@ NockerlSearchField(
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Accessible name for the searchbox (there is no persistent visible label). Sets <code>aria-label</code>.' },
-    { name: 'value', type: 'string', required: true, description: 'Current query (controlled).' },
-    { name: 'onValueChange', type: '(value: string) => void', description: 'Fires on every keystroke; the host filters its content live.' },
-    { name: 'onSubmit', type: '(value: string) => void', description: 'Fires on <kbd>Enter</kbd> with the current query (explicit submit).' },
-    { name: 'placeholder', type: 'string', default: "'Search…'", description: 'Ghost prompt inside the well, supplementary and never the label.' },
-    { name: 'shape', type: "'control' | 'pill'", default: "'control'", description: '12px control rectangle (default) or full-stadium pill for toolbars / the input bar.' },
-    { name: 'size', type: "'md' | 'sm'", default: "'md'", description: 'Control height: <code>md</code> (44px) or a compact <code>sm</code> (36px) for dense toolbars.' },
-    { name: 'shortcut', type: 'string', description: 'Inline keyboard hint pinned right (e.g. <code>⌘K</code> or <code>/</code>). Hidden once the query is non-empty.' },
-    { name: 'loading', type: 'boolean', default: 'false', description: 'Shows the searching spinner and sets <code>aria-busy</code> (async source in flight).' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert and <strong>clearly seen</strong> (never faded to invisible).' },
-    { name: 'recents', type: 'string[]', description: 'Recent searches; when focused + empty they drop under the field (arrow-navigable).' },
-    { name: 'onPickRecent', type: '(value: string) => void', description: 'Replay a recent query (the row sets the value + runs the search; it never selects a value).' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
-The magnifier and the ✕ are built in.
+The magnifier is there by itself, and the ✕ as soon as there is a text.
 
 <PropsTable
   of="NockerlSearchField"
@@ -116,28 +91,28 @@ The magnifier and the ✕ are built in.
     { name: 'value', type: 'String', required: true, description: 'The text in the field.' },
     { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called when the text changes.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'placeholder', type: 'String', default: '"Search"', description: 'Shown while the field is empty.' },
-    { name: 'contentDescription', type: 'String', default: 'placeholder', description: 'The accessible name. The field has no visible label, so it matters. By default it is the placeholder.' },
-    { name: 'onSearch', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody presses the search key.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
-    { name: 'loading', type: 'Boolean', default: 'false', description: 'Shows a spinner instead of the ✕.' },
-    { name: 'shape', type: 'Shape', default: 'NockerlControlShape', description: 'The outline. <code>NockerlPillShape</code> is only for a field in a toolbar.' },
+    { name: 'placeholder', type: 'String', default: '"Search"', description: 'Stands in the field while it is empty.' },
+    { name: 'contentDescription', type: 'String', default: 'placeholder', description: 'What it looks for, for a screen reader, because the field has no label.' },
+    { name: 'onSearch', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody presses the search key on the keyboard.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field, and nobody can write in it.' },
+    { name: 'loading', type: 'Boolean', default: 'false', description: 'A ring turns where the ✕ is, while you look for something.' },
+    { name: 'shape', type: 'Shape', default: 'NockerlControlShape', description: 'Its corners. <code>NockerlPillShape</code> is only for a field in a toolbar.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The magnifier and the ✕ are built in.
+The magnifier is there by itself, and the ✕ as soon as there is a text.
 
 <PropsTable
   of="NockerlSearchField"
   nameLabel="Parameter"
   rows={[
     { name: 'text', type: 'Binding<String>', required: true, description: 'The text in the field.' },
-    { name: 'placeholder', type: 'String', default: '"Search"', description: 'Shown while the field is empty.' },
-    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name. The field has no visible label, so it matters. <code>nil</code> uses the placeholder.' },
-    { name: 'loading', type: 'Bool', default: 'false', description: 'Shows a spinner instead of the ✕.' },
+    { name: 'placeholder', type: 'String', default: '"Search"', description: 'Stands in the field while it is empty.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'What it looks for, for a screen reader, because the field has no label. With <code>nil</code> it is the placeholder.' },
+    { name: 'loading', type: 'Bool', default: 'false', description: 'A ring turns where the ✕ is, while you look for something.' },
     { name: 'onSubmit', type: '((String) -> Void)?', default: 'nil', description: 'Called with the text when somebody presses Return.' },
   ]}
 />
@@ -147,19 +122,7 @@ Use SwiftUI's own `.disabled(_:)` to turn the field off.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="search-field vs. combobox vs. command-palette">
-Three search-shaped controls, one each per job. **search-field** (this page) filters
-content **in place**: magnifier + clear + optional submit, no value to commit.
-**[Combobox](/components/combobox/)** is a type-to-filter **selector**; it commits an
-option (trailing check, fills the field). **[Command palette](/components/command-palette/)**
-is the modal **⌘K launcher**, a sheet that runs actions, not an inline field. Reach for
-search-field whenever you are narrowing a visible list, not picking a value or launching a command.
-</DocCallout>
-
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship the same field. On web it is a spec with a live demo, and `@dizyx/nockerl-react`
-does not export it yet.
-
-- **Shape:** only Kotlin lets you change it.
-- **In a window's toolbar:** on Swift, SwiftUI's own `.searchable` is the better choice.
+- **Kotlin and Swift:** have the same `NockerlSearchField`. Only the one on Kotlin can be a pill.
+- **Web:** has none yet.
 </DocCallout>

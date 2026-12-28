@@ -1,6 +1,6 @@
 ---
 title: Checkbox
-description: The Nockerl checkbox, a multi-selection control with a square box, a check fill, an indeterminate state, and tri-state groups.
+description: A box to check, for yes or no, or for any number of things out of several.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,10 @@ import Example from '../../../components/Example.astro';
 import CheckboxDemo from '../../../components/demos/CheckboxDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For choosing any number of things, or none, and for a yes in a form. For exactly one of several, take a
+[radio group](/components/radio-group/). For a setting that works at once, without a button to save it, take a
+[switch](/components/switch/).
 
 <Example caption="Live · web">
   <CheckboxDemo client:visible />
@@ -19,8 +23,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// checked can be 'mixed', for a box that stands for several
-// others.
+// The first box stands for the three below it. When only some of
+// them are checked, it is 'mixed'.
 import { useState } from 'react';
 import { NockerlCheckbox } from '@dizyx/nockerl-react';
 
@@ -58,8 +62,8 @@ NockerlCheckbox(
     label = "Accept the terms of service",
 )
 
-// A parent box that stands for all, none or some of its children.
-// Tapping "some" selects all.
+// A box that stands for several others. When only some of them
+// are checked, a tap checks all of them.
 NockerlCheckbox(
     state = parentState,
     onStateChange = { setAll(it == ToggleableState.On) },
@@ -84,8 +88,8 @@ NockerlCheckbox(
     label: "Accept the terms of service"
 )
 
-// A parent box that stands for all, none or some of its children.
-// Clicking "some" selects all.
+// A box that stands for several others. When only some of them
+// are checked, a click checks all of them.
 NockerlCheckbox(
     state: parentState,
     onChange: { setAll($0 == .on) },
@@ -115,13 +119,13 @@ NockerlCheckbox(state: option.isSelected ? .on : .off)
   of="NockerlCheckbox"
   nameLabel="Parameter"
   rows={[
-    { name: 'state', type: 'ToggleableState', required: true, description: '<code>On</code>, <code>Off</code> or <code>Indeterminate</code>. This is the Compose <code>ToggleableState</code>.' },
+    { name: 'state', type: 'ToggleableState', required: true, description: '<code>On</code>, <code>Off</code> or <code>Indeterminate</code>. It is the <code>ToggleableState</code> of Compose.' },
     { name: 'onStateChange', type: '((ToggleableState) -> Unit)?', required: true, description: 'Called with the next state. From <code>Indeterminate</code> that is always <code>On</code>. Pass <code>null</code> when the row around the box handles the tap.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'label', type: 'String?', default: 'null', description: 'Text beside the box. Tapping it works too.' },
-    { name: 'description', type: 'String?', default: 'null', description: 'A smaller line under the label.' },
-    { name: 'size', type: 'NockerlCheckboxSize', default: 'MD', description: '<code>MD</code> or <code>SM</code>.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the box and stops it from responding.' },
+    { name: 'label', type: 'String?', default: 'null', description: 'The words beside the box. A tap on them counts, too.' },
+    { name: 'description', type: 'String?', default: 'null', description: 'A smaller line below the words.' },
+    { name: 'size', type: 'NockerlCheckboxSize', default: 'MD', description: '<code>SM</code> is 16 large, and <code>MD</code> 20.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the box, and nobody can change it.' },
   ]}
 />
 
@@ -134,10 +138,10 @@ NockerlCheckbox(state: option.isSelected ? .on : .off)
   rows={[
     { name: 'state', type: 'NockerlCheckedState', required: true, description: '<code>.on</code>, <code>.off</code> or <code>.mixed</code>.' },
     { name: 'onChange', type: '((NockerlCheckedState) -> Void)?', default: 'nil', description: 'Called with the next state. From <code>.mixed</code> that is always <code>.on</code>. Leave it out when the row around the box handles the click.' },
-    { name: 'label', type: 'String?', default: 'nil', description: 'Text beside the box. Clicking it works too.' },
-    { name: 'description', type: 'String?', default: 'nil', description: 'A smaller line under the label.' },
-    { name: 'size', type: 'NockerlCheckboxSize', default: '.md', description: '<code>.md</code> or <code>.sm</code>.' },
-    { name: 'enabled', type: 'Bool', default: 'true', description: '<code>false</code> dims the box and stops it from responding.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'The words beside the box. A click on them counts, too.' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A smaller line below the words.' },
+    { name: 'size', type: 'NockerlCheckboxSize', default: '.md', description: '<code>.sm</code> is 16 large, and <code>.md</code> 20.' },
+    { name: 'enabled', type: 'Bool', default: 'true', description: '<code>false</code> dims the box, and nobody can change it.' },
   ]}
 />
 
@@ -145,11 +149,7 @@ NockerlCheckbox(state: option.isSelected ? .on : .off)
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Use a checkbox when somebody can pick any number of options. For exactly one, use a
-[radio group](/components/radio-group/). For a setting that applies at once, use a
-[switch](/components/switch/).
-
-- **The third state:** `'mixed'` on web, `ToggleableState.Indeterminate` on Kotlin, `.mixed` on Swift.
-- **What you get back:** web's `onChange` gives you a boolean. Kotlin and Swift give you the next state.
-- **Invalid:** only web has `invalid`. On Kotlin and Swift, show the message next to the box.
+- **The third state:** `'mixed'` on the web, `ToggleableState.Indeterminate` on Kotlin, `.mixed` on Swift.
+- **What you get back:** `true` or `false` on the web, and the next state on Kotlin and Swift.
+- **A box that somebody has to check:** only the web has `invalid`. On Kotlin and Swift, you put the words beside the box.
 </DocCallout>

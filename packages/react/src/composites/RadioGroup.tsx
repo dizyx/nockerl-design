@@ -54,32 +54,32 @@ import { dropShadow } from '../dropShadow.js';
 export type RadioSize = 'sm' | 'md';
 
 export interface RadioOption {
-  /** Stable value submitted on selection. */
+  /** Names the option. `onChange` is called with it. */
   value: string;
-  /** Persistent visible label (the radio's accessible name carrier). */
+  /** The words of the option. */
   label: string;
-  /** Optional supporting line under the label. */
+  /** A smaller line below it that explains it. */
   description?: string | undefined;
-  /** Inert + clearly-seen (never invisible) single option. */
+  /** Shows the option, but nobody can choose it. */
   disabled?: boolean | undefined;
 }
 
 export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** Group options, rendered in order. */
+  /** What there is to choose from, in this order. */
   options: RadioOption[];
-  /** Currently selected value (controlled). */
+  /** The `value` of the chosen one. */
   value: string;
-  /** Fired with the next value. Ignored for disabled options. */
+  /** Called with the `value` of the one that somebody chooses. */
   onChange?: ((next: string) => void) | undefined;
-  /** Visible group label, wired as the radiogroup's accessible name. */
+  /** What there is to choose. It stands above the options. */
   label: string;
-  /** Stack vertically (default) or flow inline on one line. */
+  /** `horizontal` puts the options beside each other. */
   orientation?: 'vertical' | 'horizontal' | undefined;
-  /** Circle scale. `md` matches the platform default. */
+  /** `sm` has circles of 16, and `md` of 20. */
   size?: RadioSize | undefined;
-  /** Whole-group invalid: warm error ring + a required message. Color never alone. */
+  /** For a group in which somebody has to choose. The circles turn red, and "Select an option to continue" stands below. */
   invalid?: boolean | undefined;
-  /** Render each option as a selectable CARD instead of a list row. */
+  /** `card` puts each option into a card of its own. */
   variant?: 'list' | 'card' | undefined;
 }
 

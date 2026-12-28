@@ -63,10 +63,6 @@ func rename(to name: String) {}
 // == empty-state
 func reload() {}
 
-// == fab
-func SessionFeed() -> some View { Text("SessionFeed") }
-func createSession() {}
-
 // == faceted-background
 func DashboardContent() -> some View { Text("DashboardContent") }
 
@@ -109,6 +105,9 @@ func delete(_ r: Record) {}
 
 // == multi-select
 let labels = ["bug", "docs"]
+
+// == otp-input
+@State var code = ""
 
 // == panel
 func SessionSettings() -> some View { Text("SessionSettings") }

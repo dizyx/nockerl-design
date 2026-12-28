@@ -68,6 +68,10 @@ const NOT_EXPORTED = [
   /\b(?:does|do)\s+not\s+export\s+(?:it|them)\b/i,
   /\bno\s+(?:shipped|packaged|published)\s+[\w ]{0,30}\b/i,
   /\b(?:intended|proposed)\s+(?:@dizyx\/nockerl-react\s+)?API\b/i,
+  // How a page begins whose part is only drawn, and what its description says.
+  /\bdoes\s+not\s+have\s+this\s+part\b/i,
+  /\bnot\s+(?:on\s+the\s+web|in\s+our\s+packages)\s+yet\b/i,
+  /^\s*- \*\*Web\b[^*]*\*\*\s+ha(?:s|ve)\s+none\b/,
 ];
 
 /**
@@ -90,11 +94,13 @@ export function webClaims(page: string, name: string): string[] {
   const web = page.replace(/<Fragment slot="(?:kotlin|swift)">[\s\S]*?<\/Fragment>/g, '');
   const unwrapped = web.replace(/\n\s*\/\/ ?/g, ' ').replace(/([^\n])\n(?!\s*\n|\s*(?:[-#<|]|```))/g, '$1 ');
   for (const line of unwrapped.split('\n')) {
-    if (/^\s*- \*\*[^*]*\b(?:Kotlin|Swift|Android)\b[^*]*\*\*/.test(line)) continue;
+    if (/^\s*- \*\*(?!Web\b)[^*]*\b(?:Kotlin|Swift|Android)\b[^*]*\*\*/.test(line)) continue;
     for (const re of NOT_EXPORTED) {
       const m = re.exec(line);
-      if (m && !/\b(?:kotlin|swift|swiftui|android|compose|ios|macos|native)\b/i.test(line.slice(Math.max(0, m.index - 60), m.index + 60)))
-        wrong.push(`the package exports ${name}, and the page says "${m[0].trim()}"`);
+      if (!m) continue;
+      // "- **Web and Swift:** have none" is about the web, too.
+      const around = line.slice(Math.max(0, m.index - 60), m.index + 60).replace(/^\s*- \*\*Web\b[^*]*\*\*/, '');
+      if (!/\b(?:kotlin|swift|swiftui|android|compose|ios|macos|native)\b/i.test(around)) wrong.push(`the package exports ${name}, and the page says "${m[0].trim()}"`);
     }
   }
   return [...new Set(wrong)];

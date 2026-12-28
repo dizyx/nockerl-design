@@ -47,15 +47,15 @@ import type { ComposeContract } from '../compose-contract.js';
 export type SegmentSize = 'sm' | 'md';
 
 export interface Segment {
-  /** Stable value emitted on selection. */
+  /** Names the segment. `onChange` is called with it. */
   value: string;
-  /** Visible label (the segment's accessible name). Optional for icon-only. */
+  /** The words. A segment that is only an icon goes without them. */
   label?: string | undefined;
-  /** Optional leading glyph. Pairs with `label`, or stands alone (icon-only). */
+  /** An icon before the words, or alone: `list`, `grid`, `board`, `unified`, `split`, `sun`, `moon` or `auto`. */
   icon?: keyof typeof SEGMENT_ICONS | undefined;
-  /** Accessible name when icon-only (no visible label). */
+  /** What it is, for a screen reader, when it is only an icon. */
   title?: string | undefined;
-  /** Inert + clearly-seen single segment (skipped by arrow keys). */
+  /** Shows the segment, but nobody can choose it. */
   disabled?: boolean | undefined;
 }
 
@@ -70,25 +70,21 @@ export interface Segment {
  */
 export interface NockerlSegmentedControlProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The segments, left-to-right. 2-5 mutually-exclusive peers. */
+  /** The segments, from left to right. Two to five of them. */
   segments: Segment[];
-  /** The currently-active value (controlled). Exactly one is selected. */
+  /** The `value` of the chosen one. */
   value: string;
-  /** Fired with the next value. Ignored for a disabled segment. */
+  /** Called with the `value` of the one that somebody chooses. */
   onChange?: ((next: string) => void) | undefined;
-  /** Accessible name for the group (wired via aria-label). */
+  /** What there is to choose, for a screen reader. */
   label: string;
-  /** Control height + padding + type role. */
+  /** `md`, or `sm` for a small space. */
   size?: SegmentSize | undefined;
-  /**
-   * Track axis. `horizontal` (default) = segments in a row, pill slides X.
-   * `vertical` = segments stacked, pill slides Y (e.g. an AM/PM meridiem in a narrow
-   * slot). Additive: omitting it is a no-op for existing (horizontal) consumers.
-   */
+  /** `vertical` puts the segments below each other, for a narrow place. */
   orientation?: 'horizontal' | 'vertical' | undefined;
-  /** Stretch to fill the row (equal-width segments) vs. hug its content. */
+  /** As wide as what is around it, and then all segments are equally wide. */
   fullWidth?: boolean | undefined;
-  /** Dim + disable the whole control. */
+  /** Dims all of it, and nobody can choose. */
   disabled?: boolean | undefined;
 }
 

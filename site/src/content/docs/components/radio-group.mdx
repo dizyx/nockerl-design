@@ -1,6 +1,6 @@
 ---
 title: Radio group
-description: Single-choice selection from a set, rendered as a circle with a centered dot, one per group.
+description: Chooses exactly one of a few things that need an explanation.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,10 @@ import Example from '../../../components/Example.astro';
 import RadioGroupDemo from '../../../components/demos/RadioGroupDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For exactly one of a few things, when each of them needs a line that explains it. For two to five short ones, take a
+[segmented control](/components/segmented-control/), and for a long list a [select](/components/select/). When somebody may choose
+several, it is a [checkbox](/components/checkbox/) for each.
 
 <Example caption="Live · web">
   <RadioGroupDemo client:visible />
@@ -23,22 +27,21 @@ import { useState } from 'react';
 import { NockerlRadioGroup } from '@dizyx/nockerl-react';
 
 export function EngineChoice() {
-  const [engine, setEngine] = useState('api-server');
+  const [engine, setEngine] = useState('local');
   return (
     <NockerlRadioGroup
       label="Session engine"
       value={engine}
       onChange={setEngine}
       options={[
-        { value: 'cloud-agent', label: 'Cloud Agent', description: 'SDK manages context in JSONL' },
-        { value: 'api-server', label: 'Local Engine', description: 'Our lossless context management' },
+        { value: 'cloud-agent', label: 'Cloud Agent', description: 'Runs in the cloud' },
+        { value: 'local', label: 'Local Engine', description: 'Runs on your own machines' },
       ]}
     />
   );
 }
 
-// Radio cards: same control, variant="card" +
-// orientation="horizontal".
+// The same in cards that stand beside each other.
 <NockerlRadioGroup label="Default model" variant="card" orientation="horizontal"
   value={model} onChange={setModel} options={MODELS} />
 ```
@@ -47,8 +50,8 @@ export function EngineChoice() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlRadio on Kotlin. Use Material's radio
-// button in our accent color.
+// There is no NockerlRadio on Kotlin. This is the one of
+// Material, in our cyan.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Column(Modifier.selectableGroup()) {
@@ -80,8 +83,7 @@ Column(Modifier.selectableGroup()) {
 ```swift
 import NockerlDesign
 
-// One radio per option. The group is yours: write the choice in
-// onSelect.
+// One for each option. What is chosen, you keep yourself.
 NockerlRadio(
     selected: engine == .cloud,
     onSelect: { engine = .cloud },
@@ -106,12 +108,16 @@ NockerlRadio(
 
 <PropsTable nameLabel="Prop" component="NockerlRadioGroup" />
 
+Each option is a `RadioOption`:
+
+<PropsTable nameLabel="Field" component="RadioOption" of="RadioOption" />
+
 </Fragment>
 <Fragment slot="kotlin">
 
 There is no `NockerlRadio` on Kotlin. Put `Modifier.selectableGroup()` on the column and
-`Modifier.selectable(…, role = Role.RadioButton)` on each row, and pass `null` as the button's
-`onClick`. The whole row is then one control, and a screen reader knows that the rows belong together.
+`Modifier.selectable(…, role = Role.RadioButton)` on each row, and pass `null` as the `onClick` of the button. Then a tap on the
+whole row counts, and a screen reader knows that the rows belong together.
 
 </Fragment>
 <Fragment slot="swift">
@@ -120,11 +126,11 @@ There is no `NockerlRadio` on Kotlin. Put `Modifier.selectableGroup()` on the co
   of="NockerlRadio"
   nameLabel="Parameter"
   rows={[
-    { name: 'selected', type: 'Bool', required: true, description: 'Whether this option is the chosen one.' },
-    { name: 'onSelect', type: '(() -> Void)?', default: 'nil', description: 'Called when the option is chosen. Leave it out inside a row that is already clickable.' },
-    { name: 'label', type: 'String?', default: 'nil', description: 'Text beside the circle. Leave it out when the row already shows it.' },
-    { name: 'description', type: 'String?', default: 'nil', description: 'A smaller line under the label.' },
-    { name: 'enabled', type: 'Bool', default: 'true', description: '<code>false</code> dims the option and stops it from responding.' },
+    { name: 'selected', type: 'Bool', required: true, description: 'Whether this one is chosen.' },
+    { name: 'onSelect', type: '(() -> Void)?', default: 'nil', description: 'Called when somebody chooses it. Leave it out in a row that one can click already.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'The words beside the circle. Leave them out when the row has them already.' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A smaller line below them that explains it.' },
+    { name: 'enabled', type: 'Bool', default: 'true', description: '<code>false</code> dims it, and nobody can choose it.' },
   ]}
 />
 
@@ -132,11 +138,7 @@ There is no `NockerlRadio` on Kotlin. Put `Modifier.selectableGroup()` on the co
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Use a radio group when somebody picks exactly one option and the options need a description. For any
-number of options, use a [checkbox](/components/checkbox/). For two to five short ones, use a
-[segmented control](/components/segmented-control/).
-
-- **Web:** `NockerlRadioGroup` is the whole group, with arrow keys, a card variant and `invalid`.
-- **Swift:** `NockerlRadio` is one option. You build the group.
-- **Kotlin:** has no radio of its own.
+- **Web:** `NockerlRadioGroup` is the whole group. The arrow keys choose, and the options can stand in cards.
+- **Swift:** `NockerlRadio` is one option. The group is yours.
+- **Kotlin:** has none.
 </DocCallout>

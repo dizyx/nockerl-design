@@ -225,89 +225,77 @@
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Numeric count. Clamped to <code>max</code>, rendering e.g. <code>99+</code> past it."
+          "description": "A number."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Free-text label (use instead of <code>count</code> for a status badge)."
+          "description": "A word instead of a number, like \"Draft\"."
         },
         {
           "name": "dot",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render a bare dot: no number, no text (the \"unseen\" indicator)."
+          "description": "Only a dot, for something new that has no number."
         },
         {
           "name": "tone",
           "type": "NockerlBadgeTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Status / accent hue. Cyan is <code>accent</code>; the rest are warm status + neutral.",
-          "words": [
-            "accent",
-            "info",
-            "success",
-            "warning",
-            "danger",
-            "neutral"
-          ]
+          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray."
         },
         {
           "name": "variant",
           "type": "NockerlBadgeVariant",
           "optional": true,
           "default": "'solid'",
-          "description": "<code>solid</code> = filled hue + contrast label; <code>soft</code> = low-alpha tint + a label in the same tone."
+          "description": "<code>solid</code> has a full fill, and <code>soft</code> a light one."
         },
         {
           "name": "color",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Override the tone hue with an ARBITRARY color (e.g. a per-language code color the 6 fixed tones can't express). Drives the soft tint/label/border (or the solid fill). Falls back to <code>tone</code> when unset."
+          "description": "A color of your own instead of <code>tone</code>."
         },
         {
           "name": "mono",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render the label in the monospace family (for code / file-type / version pills)."
+          "description": "In the letters for code, for a version or a type of file."
         },
         {
           "name": "size",
           "type": "NockerlBadgeSize",
           "optional": true,
           "default": "'md'",
-          "description": "NockerlBadge scale.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 16 high, and <code>md</code> 20."
         },
         {
           "name": "max",
           "type": "number",
           "optional": true,
           "default": "99",
-          "description": "Overflow ceiling for <code>count</code> (e.g. 99 → <code>99+</code>)."
+          "description": "The largest number that it shows. Above it, there is a plus: \"99+\"."
         },
         {
           "name": "anchored",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Pin to the top-right corner of its parent (overlapping, ringed). The parent needs the class <code>nk-badge-anchor</code>, or <code>position: relative</code> of its own. Without it, the badge ends up in the corner of the page."
+          "description": "Puts it on the top right corner of what is around it. That needs the class <code>nk-badge-anchor</code>, or <code>position: relative</code> of its own. Without it, the badge ends up in the corner of the page."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name announced for the badge when it stands alone (e.g. \"3 unread\"). When the badge is anchored, name the HOST instead and leave this unset. The count is decorative there."
+          "description": "What a screen reader says, like \"3 unread\", when the badge stands alone. On a corner, say it in the name of the button below it instead."
         }
       ]
     },
@@ -536,89 +524,77 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Visible label."
+          "description": "The words on the button."
         },
         {
           "name": "variant",
           "type": "NockerlButtonVariant",
           "optional": true,
           "default": "'primary'",
-          "description": "Emphasis ladder.",
-          "words": [
-            "primary",
-            "secondary",
-            "tertiary",
-            "ghost",
-            "destructive"
-          ]
+          "description": "From the strongest to the quietest: <code>primary</code>, <code>secondary</code>, <code>tertiary</code>, <code>ghost</code>. And <code>destructive</code>, in red."
         },
         {
           "name": "size",
           "type": "NockerlButtonSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + padding.",
-          "words": [
-            "sm",
-            "md",
-            "lg"
-          ]
+          "description": "<code>sm</code> is 32 high, <code>md</code> 40 and <code>lg</code> 48."
         },
         {
           "name": "loading",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Shows a spinner, holds the button width, blocks re-click."
+          "description": "Shows a turning ring before the words, and nobody can click it again."
         },
         {
           "name": "leadingIcon",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional leading glyph (icon slot)."
+          "description": "An icon before the words."
         },
         {
           "name": "trailingIcon",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional trailing glyph (icon slot AFTER the label), e.g. a chevron / arrow."
+          "description": "An icon behind the words, like an arrow."
         },
         {
           "name": "loadingText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Label shown WHILE loading (e.g. \"Saving…\"); falls back to <code>text</code>."
+          "description": "Other words while it loads, like \"Saving…\". With them, the button has the same width in both states."
         },
         {
           "name": "type",
           "type": "'button' | 'submit' | 'reset'",
           "optional": true,
           "default": "'button'",
-          "description": "Native button type: <code>submit</code>/<code>reset</code> for real forms (default <code>button</code>)."
+          "description": "<code>submit</code> sends the form around it, and <code>reset</code> empties it."
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Stretch to the container width (e.g. a full-width CTA / sheet action)."
+          "description": "As wide as what is around it."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name override (when the label alone is ambiguous)."
+          "description": "Other words for a screen reader, when the ones on the button don't say enough."
         },
         {
           "name": "pressed",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "TOGGLE mode: when set, the button HOLDS state: it renders <code>aria-pressed</code> and, when true, the pressed VISUAL is the selection outline (a selection-weight cyan border plus cyan ink, and no fill, design-laws section 6), NOT a separate control. Omit it for a plain command button."
+          "description": "For a button that stays on, like \"Wrap lines\". <code>true</code> gives it a cyan outline and cyan words. A button that does something once goes without it."
         }
       ]
     },
@@ -632,130 +608,126 @@
           "type": "{ y: number; m: number }",
           "optional": false,
           "default": null,
-          "description": "The month/year this grid renders."
+          "description": "The month that it shows. <code>m</code> is 0 for January."
         },
         {
           "name": "mode",
           "type": "NockerlCalendarMode",
           "optional": true,
           "default": "'single'",
-          "description": "'single' (a <code>selected</code> day) or 'range' (a <code>range</code> of two endpoints + preview). Default 'single'.",
-          "words": [
-            "single",
-            "range"
-          ]
+          "description": "<code>single</code> is for one day, and <code>range</code> for the time from one day to another."
         },
         {
           "name": "selected",
           "type": "Day | null",
           "optional": true,
           "default": null,
-          "description": "SINGLE mode: the chosen day (accent fill)."
+          "description": "The chosen day, for <code>single</code>."
         },
         {
           "name": "range",
           "type": "{ start: Day | null; end: Day | null }",
           "optional": true,
           "default": null,
-          "description": "RANGE mode: the committed start/end endpoints (accent fill + in-range tint between them)."
+          "description": "The first and the last day, for <code>range</code>. Each is <code>null</code> until somebody has chosen it."
         },
         {
           "name": "preview",
           "type": "Day | null",
           "optional": true,
           "default": null,
-          "description": "RANGE mode: the live preview end - the hovered/focused day while only the start is chosen. Draws the lighter preview band from start toward it. Ignored once the range is full."
+          "description": "The day that somebody points at, for <code>range</code>, while only the first day is chosen. The days up to it get a light color."
         },
         {
           "name": "min",
           "type": "Day",
           "optional": true,
           "default": null,
-          "description": "Inclusive selectable bounds; days outside are disabled (still legible)."
+          "description": "The first day that somebody can choose."
         },
         {
           "name": "max",
           "type": "Day",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "The last day that somebody can choose."
         },
         {
           "name": "onPick",
           "type": "(d: Day) => void",
           "optional": false,
           "default": null,
-          "description": "Click / Enter / Space on an in-bounds day."
+          "description": "Called with the day that somebody chooses."
         },
         {
           "name": "onHover",
           "type": "(d: Day | null) => void",
           "optional": true,
           "default": null,
-          "description": "RANGE mode: hover/blur a day (drives the preview band). Optional - omit to skip preview wiring."
+          "description": "Called with the day that somebody points at, and with <code>null</code> after that. It gives you the <code>preview</code>."
         },
         {
           "name": "focusIdx",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Roving-focus cell index for THIS grid (0-41). Default: internal state seeded to today/selected."
+          "description": "Which of the 42 days the keyboard is on, counted from 0. Only for an app that moves on to another month with the keyboard. It needs <code>setFocusIdx</code> and <code>onKey</code> as well."
         },
         {
           "name": "setFocusIdx",
           "type": "(i: number) => void",
           "optional": true,
           "default": null,
-          "description": "Roving-focus setter (when the parent owns focus across multiple grids)."
+          "description": "Called when the keyboard is on another day."
         },
         {
           "name": "onKey",
           "type": "(e: KeyboardEvent<HTMLDivElement>) => void",
           "optional": true,
           "default": null,
-          "description": "Keyboard handler for the grid (when the parent owns multi-grid arrow paging)."
+          "description": "Called for each key, instead of what the calendar does by itself."
         },
         {
           "name": "gridRef",
           "type": "Ref<HTMLDivElement>",
           "optional": true,
           "default": null,
-          "description": "Forwarded ref to the day-grid element (for the parent's roving-focus queries)."
+          "description": "For the element with the days, when your app moves the keyboard in it."
         },
         {
           "name": "today",
           "type": "Day",
           "optional": true,
           "default": null,
-          "description": "Drives the today RING. Default: a fixed demo date is NOT assumed - pass the demo TODAY."
+          "description": "Which day is today. It has a cyan ring. Without it, no day has one."
         },
         {
           "name": "cellMinHeight",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Per-cell day min-height (px). DatePicker 34, DateRangePicker 32. Default 32."
+          "description": "How high a day is at least, in pixels."
         },
         {
           "name": "outsideOpacity",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Out-of-month dim opacity. DatePicker .55, DateRangePicker .5. Default .55."
+          "description": "How well one sees the days of the months before and after, from 0 to 1."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name for the day grid (e.g. \"June 2026\")."
+          "description": "What the calendar is for, for a screen reader."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class on the day grid (for a demo's column-width sizing)."
+          "description": "A class of your own for the element with the days."
         }
       ]
     },
@@ -925,60 +897,56 @@
           "type": "CheckedState",
           "optional": false,
           "default": null,
-          "description": "Tri-state checked value. <code>'mixed'</code> renders the indeterminate dash."
+          "description": "<code>true</code>, <code>false</code>, or <code>'mixed'</code> for a box that stands for several others, when only some of them are checked."
         },
         {
           "name": "onChange",
           "type": "(next: boolean) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next boolean value. Ignored while disabled."
+          "description": "Called with <code>true</code> or <code>false</code> when somebody clicks."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Persistent visible label (rendered beside the box, the box is its target)."
+          "description": "The words beside the box. A click on them counts, too."
         },
         {
           "name": "description",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Supporting line under the label."
+          "description": "A smaller line below the words."
         },
         {
           "name": "size",
           "type": "NockerlCheckboxSize",
           "optional": true,
           "default": "'md'",
-          "description": "Box scale. <code>md</code> matches the platform default.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 16 large, and <code>md</code> 20."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible) state."
+          "description": "Dims the box, and nobody can change it."
         },
         {
           "name": "invalid",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Invalid: warm error border + a \"!\" mark + a message. Color is never alone."
+          "description": "For a box that somebody has to check. Its edge turns red, and \"Required to continue\" stands below the words."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "aria-label when there is no visible <code>label</code> (standalone / inline use)."
+          "description": "What the box is for, for a screen reader, when there is no <code>label</code>."
         }
       ]
     },
@@ -2039,46 +2007,42 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The glyph to render (inline SVG node - e.g. &lt;NockerlIcon .../&gt;)."
+          "description": "The icon, like <code>&lt;NockerlIcon name=\"plus\" /&gt;</code>."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible name (REQUIRED - the only thing that names an icon-only control)."
+          "description": "What it does, for a screen reader. Nobody sees it."
         },
         {
           "name": "variant",
           "type": "NockerlIconButtonStyle",
           "optional": true,
           "default": "'plain'",
-          "description": "The icon-button idiom. Defaults to <code>plain</code>.",
-          "words": [
-            "plain",
-            "filled-circle"
-          ]
+          "description": "<code>plain</code> is only the icon. <code>filled-circle</code> is the round one for sending and stopping."
         },
         {
           "name": "accent",
           "type": "string",
           "optional": true,
           "default": "'var(--color-accent-primary)'",
-          "description": "Circle fill for <code>filled-circle</code> (defaults to the cyan accent token). Pass a var(--token)."
+          "description": "The color of the circle. <code>plain</code> ignores it."
         },
         {
           "name": "size",
           "type": "number",
           "optional": true,
           "default": "40",
-          "description": "Touch-target dimension in px. Defaults to 40 (Compose default)."
+          "description": "Its width and its height."
         },
         {
           "name": "pressed",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "TOGGLE mode: when set, the icon button HOLDS state: renders <code>aria-pressed</code> and, when true, the pressed VISUAL is the selection outline (a selection-weight cyan ring plus a cyan glyph, and no fill, design-laws section 6). The primary home for icon toggles (toolbar toggles, wrap, etc.). Omit for a plain command icon button."
+          "description": "For a button that stays on, like \"Bold\". <code>true</code> gives it a cyan outline and a cyan icon. A button that does something once goes without it."
         }
       ]
     },
@@ -2232,25 +2196,21 @@
           "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "The language name in any casing (e.g. 'TypeScript'). Normalized to a lowercase tag by the shared <code>nockerlLanguageLabel</code> contract; a blank / absent value renders nothing."
+          "description": "The name of the language, however it is written. Without one there is no badge."
         },
         {
           "name": "color",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "OPTIONAL app-side tag color: tints the soft wash + the lettering via NockerlBadge's arbitrary-color path. The APP owns the language→color mapping; the framework never hardcodes one. Unset = the neutral default."
+          "description": "A color of your own for this language. Without it, the badge is gray."
         },
         {
           "name": "size",
           "type": "NockerlBadgeSize",
           "optional": true,
           "default": "'sm'",
-          "description": "Badge scale. Defaults to <code>sm</code> (the code-header pill size).",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 16 high, and <code>md</code> 20."
         }
       ]
     },
@@ -2334,60 +2294,56 @@
           "type": "React.ReactNode",
           "optional": false,
           "default": null,
-          "description": "Visible link text."
+          "description": "The words."
         },
         {
           "name": "href",
           "type": "string",
           "optional": true,
           "default": "'#'",
-          "description": "Destination. The default <code>#</code> is a placeholder: a click on it does nothing."
+          "description": "Where it goes. With the default, a click does nothing."
         },
         {
           "name": "variant",
           "type": "NockerlLinkVariant",
           "optional": true,
           "default": "'default'",
-          "description": "Emphasis: cyan accent (default) or subtle/inherit-color (muted).",
-          "words": [
-            "default",
-            "muted"
-          ]
+          "description": "<code>default</code> is cyan. <code>muted</code> has the color of the text around it, for a link that counts less."
         },
         {
           "name": "onAccent",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Renders on a cyan accent surface, so text flips to the on-accent token."
+          "description": "For a link on a cyan ground."
         },
         {
           "name": "visited",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Force the visited (already-read) treatment regardless of history: the recede state a real visited link earns via :visited. For docs/showcase + tests."
+          "description": "Looks as if somebody had been there. The browser does that by itself, for every <code>href</code> that somebody has opened."
         },
         {
           "name": "external",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Marks the link as external: adds the ↗ glyph + target/rel + a11y hint."
+          "description": "Opens in a new tab. A small arrow behind the words says so, and a screen reader hears it."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible) state. aria-disabled, not focusable."
+          "description": "Dims the link, and it goes nowhere."
         },
         {
           "name": "leadingIcon",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional leading glyph (e.g. a download icon), baseline-aligned."
+          "description": "An icon before the words."
         },
         {
           "name": "onClick",
@@ -2408,21 +2364,21 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Primary text. Carries the row's accessible name (label.large role)."
+          "description": "The main text, on one line. What has no room is cut off."
         },
         {
           "name": "secondary",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional supporting line under the primary text (body.small role)."
+          "description": "A second line below it, smaller and gray."
         },
         {
           "name": "status",
           "type": "NockerlListItemStatus",
           "optional": true,
           "default": null,
-          "description": "Optional leading status mark: renders the canonical status ICON (shape + color dual-coding, never a bare dot) in the status color. Status colors only, never cyan.",
+          "description": "An icon at the start that says how it is doing. Each one has a shape of its own. A screen reader doesn't hear it, so say it in the words, too.",
           "words": [
             "success",
             "warning",
@@ -2436,84 +2392,84 @@
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional leading ICON (any node) for action rows (share / rename / delete). Shown in the leading slot when the row is neither selected nor carrying a status mark."
+          "description": "An icon at the start, for a row that does something, like \"Rename\". A status or the check takes its place."
         },
         {
           "name": "danger",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Destructive treatment. The primary text + leading icon go status-error (a delete row)."
+          "description": "The main text and the icon in red, for a row that deletes something."
         },
         {
           "name": "value",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional trailing value text (e.g. a count, a timestamp)."
+          "description": "A short text at the end, like a time or a number."
         },
         {
           "name": "trailing",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional trailing NODE (a NockerlBadge / NockerlChip / status pill) shown before the chevron. For rich rows: an accordion header's tone pill, a tool-card's state chip. Compose a real component (NockerlBadge / NockerlStatusDisc / NockerlChip), never a hand-rolled facsimile."
+          "description": "Something at the end, before the arrow, like a <code>NockerlBadge</code>. Nothing that one can click, because the whole row is one button."
         },
         {
           "name": "chevron",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Show a trailing NAV chevron (right-pointing, for genuinely navigational rows)."
+          "description": "An arrow to the right at the end, for a row that leads somewhere."
         },
         {
           "name": "expandable",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Make the row an accordion: trailing chevron points DOWN at rest, rotates UP when expanded; the row gets aria-expanded + aria-controls and reveals a body region below it. Mutually exclusive with the nav chevron."
+          "description": "A click opens the row and shows <code>details</code> below it. The arrow at its end points down, and up when it is open."
         },
         {
           "name": "expanded",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Expanded state for an expandable row; drives the chevron rotation + body reveal."
+          "description": "Whether an <code>expandable</code> row is open."
         },
         {
           "name": "onToggle",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Toggle handler for an expandable row (whole-row tap). Ignored while disabled."
+          "description": "Called on a click on an <code>expandable</code> row."
         },
         {
           "name": "details",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "The body of an expandable row, revealed when the row expands."
+          "description": "What stands below an <code>expandable</code> row when it is open."
         },
         {
           "name": "selected",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Selected state: a cyan edge bounding the run, cyan ink, and a LEADING check. NOT a glow, not a left-rail."
+          "description": "The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible) state."
+          "description": "Dims the row, and nobody can click it."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Activate handler (whole-row tap). Ignored while disabled."
+          "description": "Called on a click on the row. An <code>expandable</code> row calls <code>onToggle</code> instead."
         }
       ]
     },
@@ -2527,49 +2483,49 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Stable id (the listbox points aria-activedescendant here). REQUIRED."
+          "description": "Names the row in the page. With it, the list says for a screen reader which row the keyboard is on."
         },
         {
           "name": "primary",
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "Primary line: the option's accessible name. May include &lt;mark&gt; for a typed-match highlight."
+          "description": "The main text."
         },
         {
           "name": "secondary",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Supporting line under the primary (a description / hint)."
+          "description": "A second line below it, smaller and gray."
         },
         {
           "name": "selected",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Chosen state. Sets aria-selected + a cyan edge and cyan ink (single-select check / multi box fill)."
+          "description": "The row is chosen: a cyan line around it, cyan words and a check."
         },
         {
           "name": "active",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Keyboard-highlighted state (the aria-activedescendant target). Neutral highlight + cyan ring."
+          "description": "The keyboard is on this row. It has a light ground and a thin cyan line."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible)."
+          "description": "Dims the row, and nobody can choose it."
         },
         {
           "name": "status",
           "type": "NockerlListboxOptionStatus",
           "optional": true,
           "default": null,
-          "description": "Leading STATUS dot (status colors only). Ignored when <code>leadingIcon</code> is set.",
+          "description": "A dot at the start that says how it is doing. <code>leadingIcon</code> takes its place.",
           "words": [
             "success",
             "warning",
@@ -2583,21 +2539,21 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Leading ICON (any node), e.g. a command-row glyph. Takes the lead slot over <code>status</code>."
+          "description": "An icon at the start."
         },
         {
           "name": "multi",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Multi-select: render a leading CHECKBOX indicator (filled when selected) + suppress the trailing check."
+          "description": "For a list in which one can choose several. A box to check stands at the start, and no check at the end."
         },
         {
           "name": "run",
           "type": "ListboxOptionRun",
           "optional": true,
           "default": "'single'",
-          "description": "Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a selected row TOUCHES its selected neighbor so the run's shared edges drop into one block (no white notches), rounding only the run's outer corners. Only meaningful on a selected row; defaults to <code>single</code> (all corners rounded for the lone/non-run case, and every single-select consumer). See .",
+          "description": "For chosen rows that touch each other, so that one line goes around all of them. <code>listboxRun</code> finds out which one it is.",
           "words": [
             "single",
             "top",
@@ -2610,35 +2566,35 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Arbitrary trailing content (e.g. shortcut keys). Replaces the auto single-select check."
+          "description": "Something at the end, instead of the check."
         },
         {
           "name": "ariaKeyshortcuts",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "aria-keyshortcuts for the row (e.g. a command shortcut)."
+          "description": "The keys that choose this row from anywhere, for a screen reader."
         },
         {
           "name": "onActivate",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Pointer-enter: the consumer sets this row active (aria-activedescendant)."
+          "description": "Called when the mouse comes onto the row. Then it is the <code>active</code> one."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Click commits (single-select) or toggles (multi). Ignored while disabled."
+          "description": "Called on a click on the row."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class names appended to the row."
+          "description": "A class of your own."
         }
       ]
     },
@@ -3197,28 +3153,28 @@
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Current page index (0-based)."
+          "description": "Which page it is, counted from 0."
         },
         {
           "name": "count",
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Total number of pages."
+          "description": "How many pages there are."
         },
         {
           "name": "onChange",
           "type": "(page: number) => void",
           "optional": false,
           "default": null,
-          "description": "Called with the selected page index."
+          "description": "Called with the page whose dot somebody clicks."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": "'Pages'",
-          "description": "Accessible name for the group (a \"N of M\" position is appended)."
+          "description": "What the pages are, for a screen reader. It says \"2 of 4\" behind it."
         }
       ]
     },
@@ -3521,60 +3477,56 @@
           "type": "RadioOption[]",
           "optional": false,
           "default": null,
-          "description": "Group options, rendered in order."
+          "description": "What there is to choose from, in this order."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Currently selected value (controlled)."
+          "description": "The <code>value</code> of the chosen one."
         },
         {
           "name": "onChange",
           "type": "(next: string) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next value. Ignored for disabled options."
+          "description": "Called with the <code>value</code> of the one that somebody chooses."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Visible group label, wired as the radiogroup's accessible name."
+          "description": "What there is to choose. It stands above the options."
         },
         {
           "name": "orientation",
           "type": "'vertical' | 'horizontal'",
           "optional": true,
           "default": "'vertical'",
-          "description": "Stack vertically (default) or flow inline on one line."
+          "description": "<code>horizontal</code> puts the options beside each other."
         },
         {
           "name": "size",
           "type": "RadioSize",
           "optional": true,
           "default": "'md'",
-          "description": "Circle scale. <code>md</code> matches the platform default.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> has circles of 16, and <code>md</code> of 20."
         },
         {
           "name": "invalid",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Whole-group invalid: warm error ring + a required message. Color never alone."
+          "description": "For a group in which somebody has to choose. The circles turn red, and \"Select an option to continue\" stands below."
         },
         {
           "name": "variant",
           "type": "'list' | 'card'",
           "optional": true,
           "default": "'list'",
-          "description": "Render each option as a selectable CARD instead of a list row."
+          "description": "<code>card</code> puts each option into a card of its own."
         }
       ]
     },
@@ -3588,67 +3540,63 @@
           "type": "number",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The value of the left handle."
         },
         {
           "name": "high",
           "type": "number",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The value of the right handle. It is never smaller than <code>low</code>."
         },
         {
           "name": "onChange",
           "type": "(low: number, high: number) => void",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "Called with both values for each step that somebody drags or presses."
         },
         {
           "name": "min",
           "type": "number",
           "optional": true,
           "default": "0",
-          "description": ""
+          "description": "The smallest value."
         },
         {
           "name": "max",
           "type": "number",
           "optional": true,
           "default": "100",
-          "description": ""
+          "description": "The largest value."
         },
         {
           "name": "step",
           "type": "number",
           "optional": true,
           "default": "1",
-          "description": ""
+          "description": "How large one step is."
         },
         {
           "name": "unit",
           "type": "string",
           "optional": true,
           "default": "''",
-          "description": ""
+          "description": "What stands behind the number over a handle, like \"%\"."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "What the values are, for a screen reader. It says \"minimum\" or \"maximum\" behind it."
         },
         {
           "name": "size",
           "type": "NockerlSliderSize",
           "optional": true,
           "default": "'md'",
-          "description": "",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 24 high, and <code>md</code> 28."
         }
       ]
     },
@@ -3662,60 +3610,56 @@
           "type": "Segment[]",
           "optional": false,
           "default": null,
-          "description": "The segments, left-to-right. 2-5 mutually-exclusive peers."
+          "description": "The segments, from left to right. Two to five of them."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The currently-active value (controlled). Exactly one is selected."
+          "description": "The <code>value</code> of the chosen one."
         },
         {
           "name": "onChange",
           "type": "(next: string) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next value. Ignored for a disabled segment."
+          "description": "Called with the <code>value</code> of the one that somebody chooses."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible name for the group (wired via aria-label)."
+          "description": "What there is to choose, for a screen reader."
         },
         {
           "name": "size",
           "type": "SegmentSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + padding + type role.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>md</code>, or <code>sm</code> for a small space."
         },
         {
           "name": "orientation",
           "type": "'horizontal' | 'vertical'",
           "optional": true,
           "default": "'horizontal'",
-          "description": "Track axis. <code>horizontal</code> (default) = segments in a row, pill slides X. <code>vertical</code> = segments stacked, pill slides Y (e.g. an AM/PM meridiem in a narrow slot). Additive: omitting it is a no-op for existing (horizontal) consumers."
+          "description": "<code>vertical</code> puts the segments below each other, for a narrow place."
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Stretch to fill the row (equal-width segments) vs. hug its content."
+          "description": "As wide as what is around it, and then all segments are equally wide."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Dim + disable the whole control."
+          "description": "Dims all of it, and nobody can choose."
         }
       ]
     },
@@ -3943,74 +3887,70 @@
           "type": "number",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The value."
         },
         {
           "name": "onChange",
           "type": "(v: number) => void",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "Called with the new value for each step that somebody drags or presses."
         },
         {
           "name": "min",
           "type": "number",
           "optional": true,
           "default": "0",
-          "description": ""
+          "description": "The smallest value."
         },
         {
           "name": "max",
           "type": "number",
           "optional": true,
           "default": "100",
-          "description": ""
+          "description": "The largest value."
         },
         {
           "name": "step",
           "type": "number",
           "optional": true,
           "default": "1",
-          "description": ""
+          "description": "How large one step is."
         },
         {
           "name": "unit",
           "type": "string",
           "optional": true,
           "default": "''",
-          "description": ""
+          "description": "What stands behind the number over the handle, like \"%\"."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours."
         },
         {
           "name": "size",
           "type": "NockerlSliderSize",
           "optional": true,
           "default": "'md'",
-          "description": "",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 24 high, and <code>md</code> 28."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": ""
+          "description": "Dims the slider, and nobody can move it."
         },
         {
           "name": "ticks",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render tick marks + min/max tick labels under the lane (stepped slider)."
+          "description": "A small mark for each step, and the smallest and the largest value below."
         }
       ]
     },
@@ -4257,39 +4197,35 @@
           "type": "Step[]",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The steps, from the first to the last."
         },
         {
           "name": "current",
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Index of the current (active) step."
+          "description": "Which step it is now, counted from 0. All steps before it are done."
         },
         {
           "name": "orientation",
           "type": "NockerlStepperOrientation",
           "optional": true,
           "default": "'horizontal'",
-          "description": "",
-          "words": [
-            "horizontal",
-            "vertical"
-          ]
+          "description": "<code>horizontal</code> puts the steps beside each other, and <code>vertical</code> below each other."
         },
         {
           "name": "errorAt",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Index that is in an error state (only when it is also the current step)."
+          "description": "Which step has failed. It only shows when that is the current one."
         },
         {
           "name": "onStepClick",
           "type": "(index: number) => void",
           "optional": true,
           "default": null,
-          "description": "Jump handler - when set, DONE steps become real buttons."
+          "description": "Makes a button of each step that is done, for going back. The later ones never are."
         }
       ]
     },
@@ -4808,14 +4744,14 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Controlled checked state."
+          "description": "Whether it is on."
         },
         {
           "name": "onChange",
           "type": "(next: boolean) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next checked value. Ignored while disabled or loading."
+          "description": "Called with <code>true</code> or <code>false</code> when somebody switches."
         },
         {
           "name": "label",
@@ -4836,25 +4772,21 @@
           "type": "NockerlSwitchSize",
           "optional": true,
           "default": "'md'",
-          "description": "Track + thumb scale. <code>md</code> matches the Material/system default.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>sm</code> is 22 high, and <code>md</code> 26."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible) state."
+          "description": "Dims the switch, and nobody can change it."
         },
         {
           "name": "loading",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Awaiting async confirmation. Shows a spinner in the thumb and blocks re-toggle."
+          "description": "For the moment in which your app saves the setting. A ring turns in the switch, and nobody can change it."
         },
         {
           "name": "ariaLabel",
@@ -5026,64 +4958,56 @@
           "type": "TabItemDef[]",
           "optional": false,
           "default": null,
-          "description": "The tabs, left-to-right. Each owns a panel rendered via <code>renderPanel</code> or its own <code>panel</code>."
+          "description": "The tabs, from left to right."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The active tab value (controlled). Exactly one tab is selected."
+          "description": "The <code>value</code> of the open tab."
         },
         {
           "name": "onChange",
           "type": "(next: string) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next value. Ignored for a disabled tab."
+          "description": "Called with the <code>value</code> of the tab that somebody opens."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible name for the whole tablist (wired via aria-label)."
+          "description": "What the tabs are about, for a screen reader."
         },
         {
           "name": "variant",
           "type": "NockerlTabsVariant",
           "optional": true,
           "default": "'underline'",
-          "description": "Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well.",
-          "words": [
-            "underline",
-            "enclosed"
-          ]
+          "description": "<code>underline</code> puts the tabs on the page. <code>enclosed</code> puts them into a sunken bar."
         },
         {
           "name": "size",
           "type": "NockerlTabsSize",
           "optional": true,
           "default": "'md'",
-          "description": "Tab height + padding + type role.",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>md</code> is 40 high, and <code>sm</code> 32 with smaller letters."
         },
         {
           "name": "renderPanel",
           "type": "(value: string) => ReactNode",
           "optional": true,
           "default": null,
-          "description": "Renders the body for the active tab. Falls back to the tab's own <code>panel</code>."
+          "description": "Makes the content of the open tab, from its <code>value</code>. Without it, the <code>panel</code> of the tab stands there."
         },
         {
           "name": "onClose",
           "type": "(value: string) => void",
           "optional": true,
           "default": null,
-          "description": "CLOSABLE tabs (dev-tab-bar): when set, every tab grows a trailing close affordance (pointer) and DELETE / BACKSPACE closes the focused tab (the keyboard half of the ARIA deletable-tabs pattern; the X itself stays out of the tab order). The list stays CONTROLLED: this only reports the value; the host removes the tab + moves selection."
+          "description": "Gives every tab an X, and Delete or Backspace closes the one with the focus. You take the tab out of <code>tabs</code>, and say which one is open then."
         }
       ]
     },
@@ -5097,103 +5021,98 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Persistent label, bound to the field via htmlFor / id. Never a placeholder."
+          "description": "What goes into the field. It stands above it."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Current value (controlled)."
+          "description": "The text in the field."
         },
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "optional": true,
           "default": null,
-          "description": "Change handler. Ignored while disabled or read-only."
+          "description": "Called with the new text when it changes."
         },
         {
           "name": "placeholder",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Ghost prompt INSIDE the well. It is supplementary, never the label."
+          "description": "Stands in the field while it is empty."
         },
         {
           "name": "helperText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Helper text under the well. Replaced by errorText / statusText when set."
+          "description": "A line below the field. An error or <code>statusText</code> takes its place."
         },
         {
           "name": "errorText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "When set, the area renders its error treatment (red border + this message)."
+          "description": "What is wrong. The edge of the field turns red, and these words stand below it."
         },
         {
           "name": "status",
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> (and an over-cap counter) still win if set. Color is never the only signal. A glyph rides along.",
-          "words": [
-            "error",
-            "warning",
-            "success"
-          ]
+          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The message shown for <code>status</code> (ignored when <code>errorText</code> / over-cap wins)."
+          "description": "The words below the field for its <code>status</code>."
         },
         {
           "name": "required",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Marks the field required: renders the status-colored <code>*</code> after the label."
+          "description": "Puts a red star behind the label. A form can't be sent while the field is empty."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible)."
+          "description": "Dims the field, and nobody can write in it."
         },
         {
           "name": "readOnly",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Value shown, selectable, not editable."
+          "description": "Nobody can change the text, only read and copy it."
         },
         {
           "name": "maxLength",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Optional max length; drives the character counter + over-cap error."
+          "description": "Counts the letters below the field. Somebody can write more than that, and then it is an error."
         },
         {
           "name": "minRows",
           "type": "number",
           "optional": true,
           "default": "3",
-          "description": "Rows the field starts at before it auto-grows."
+          "description": "How many lines it has at the beginning."
         },
         {
           "name": "maxRows",
           "type": "number",
           "optional": true,
           "default": "8",
-          "description": "Rows it grows to before it starts scrolling instead."
+          "description": "How many lines it grows to while somebody types. After that it scrolls."
         }
       ]
     },
@@ -5207,103 +5126,98 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Persistent label, bound to the field via htmlFor / id. Never a placeholder."
+          "description": "What goes into the field. It stands above it."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Current value (controlled)."
+          "description": "The text in the field."
         },
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "optional": true,
           "default": null,
-          "description": "Change handler. Ignored while disabled or read-only."
+          "description": "Called with the new text when it changes."
         },
         {
           "name": "placeholder",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Ghost prompt INSIDE the well. It is supplementary, never the label."
+          "description": "Stands in the field while it is empty."
         },
         {
           "name": "helperText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Helper text under the well. Replaced by errorText / statusText when set."
+          "description": "A line below the field. An error or <code>statusText</code> takes its place."
         },
         {
           "name": "errorText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "When set, the field renders its error treatment (red border + this message)."
+          "description": "What is wrong. The edge of the field turns red, and these words stand below it."
         },
         {
           "name": "status",
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> still wins if both are set (back-compat). Color is never the only signal (a glyph always rides along).",
-          "words": [
-            "error",
-            "warning",
-            "success"
-          ]
+          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The message shown for <code>status</code> (ignored when <code>errorText</code> is set)."
+          "description": "The words below the field for its <code>status</code>."
         },
         {
           "name": "required",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Marks the field required: renders the status-colored <code>*</code> after the label."
+          "description": "Puts a red star behind the label. A form can't be sent while the field is empty."
         },
         {
           "name": "maxLength",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Optional max length: adds a footer row with a right-aligned character counter (help on the left, \"{len} / {max}\" on the right); over the cap = error treatment."
+          "description": "Counts the letters below the field. Somebody can write more than that, and then it is an error."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible)."
+          "description": "Dims the field, and nobody can write in it."
         },
         {
           "name": "readOnly",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Value shown, selectable, not editable."
+          "description": "Nobody can change the text, only read and copy it."
         },
         {
           "name": "leadingIcon",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional leading glyph rendered inside the well, before the text."
+          "description": "A sign before the text, like \"@\"."
         },
         {
           "name": "type",
           "type": "string",
           "optional": true,
           "default": "'text'",
-          "description": "input type (text, email, password, …)."
+          "description": "What kind of text it is, as in HTML: <code>email</code>, <code>url</code>, <code>password</code>."
         }
       ]
     },
@@ -5737,6 +5651,179 @@
     }
   },
   "types": {
+    "IntentColors": {
+      "file": "packages/react/src/alertIntents.ts",
+      "propsType": "IntentColors",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "color",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Solid intent color: filled disc, hairline border, label accent."
+        },
+        {
+          "name": "soft",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "~16% soft tint of the intent: surface wash / outline fill."
+        }
+      ]
+    },
+    "MenuItem": {
+      "file": "packages/react/src/behaviors/Menu.tsx",
+      "propsType": "MenuItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "ItemKind",
+          "optional": true,
+          "default": null,
+          "description": "",
+          "words": [
+            "action",
+            "checkbox",
+            "radio"
+          ]
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "danger",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "submenu",
+          "type": "MenuItem[]",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sectionAbove",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dividerAbove",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "MenuTriggerApi": {
+      "file": "packages/react/src/behaviors/Menu.tsx",
+      "propsType": "MenuTriggerApi",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "(trigger: string, data: MenuItem[], el: HTMLButtonElement, viaKeyboard: boolean) => void",
+          "optional": false,
+          "default": null,
+          "description": "Open anchored to a trigger (its rect, stage-local). Keyboard open focuses item 1."
+        },
+        {
+          "name": "openAt",
+          "type": "(x: number, y: number, data: MenuItem[], restoreEl: HTMLElement | null, viaKeyboard: boolean) => void",
+          "optional": false,
+          "default": null,
+          "description": "Open at a POINT (client x,y) instead of a trigger rect: a point-anchored / long-press contextual menu. <code>restoreEl</code> gets focus back on close. Keyboard open focuses item 1."
+        },
+        {
+          "name": "close",
+          "type": "(restore?: boolean) => void",
+          "optional": false,
+          "default": null,
+          "description": "Close the open menu; <code>restore</code> returns focus to the trigger."
+        },
+        {
+          "name": "toggle",
+          "type": "(trigger: string, data: MenuItem[], e: React.MouseEvent<HTMLButtonElement>) => void",
+          "optional": false,
+          "default": null,
+          "description": "toggle: same trigger closes, otherwise (re)open."
+        },
+        {
+          "name": "triggerKey",
+          "type": "(trigger: string, data: MenuItem[]) => (e: React.KeyboardEvent<HTMLButtonElement>) => void",
+          "optional": false,
+          "default": null,
+          "description": "trigger keyboard: Enter/Space/↓ opens (focusing the first item)."
+        },
+        {
+          "name": "openTrigger",
+          "type": "string | null",
+          "optional": false,
+          "default": null,
+          "description": "The trigger id of the currently-open menu (so the trigger can set aria-expanded)."
+        }
+      ]
+    },
+    "NavItemCount": {
+      "file": "packages/react/src/behaviors/NavItem.tsx",
+      "propsType": "NavItemCount",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "The number shown in the trailing pill."
+        },
+        {
+          "name": "tone",
+          "type": "'neutral' | 'attention'",
+          "optional": true,
+          "default": null,
+          "description": "neutral = mono chip (a plain count); attention = warm (needs-attention)."
+        }
+      ]
+    },
     "NockerlAttachment": {
       "file": "packages/react/src/composites/AttachmentPopover.tsx",
       "propsType": "NockerlAttachment",
@@ -6265,6 +6352,271 @@
           "optional": true,
           "default": null,
           "description": "Inert + clearly-seen (never invisible)."
+        }
+      ]
+    },
+    "OpenState": {
+      "file": "packages/react/src/behaviors/Menu.tsx",
+      "propsType": "OpenState",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "data",
+          "type": "MenuItem[]",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ax",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ay",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aw",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ah",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "viaKeyboard",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "RadioOption": {
+      "file": "packages/react/src/composites/RadioGroup.tsx",
+      "propsType": "RadioOption",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the option. <code>onChange</code> is called with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The words of the option."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A smaller line below it that explains it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Shows the option, but nobody can choose it."
+        }
+      ]
+    },
+    "Segment": {
+      "file": "packages/react/src/primitives/SegmentedControl.tsx",
+      "propsType": "Segment",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the segment. <code>onChange</code> is called with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The words. A segment that is only an icon goes without them."
+        },
+        {
+          "name": "icon",
+          "type": "keyof typeof SEGMENT_ICONS",
+          "optional": true,
+          "default": null,
+          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it is, for a screen reader, when it is only an icon."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Shows the segment, but nobody can choose it."
+        }
+      ]
+    },
+    "Step": {
+      "file": "packages/react/src/composites/Stepper.tsx",
+      "propsType": "Step",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The words of the step. No two steps have the same."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A smaller line below it. Only a <code>vertical</code> stepper shows it."
+        },
+        {
+          "name": "icon",
+          "type": "React.ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "An icon instead of the number, until the step is done."
+        }
+      ]
+    },
+    "TabItemDef": {
+      "file": "packages/react/src/composites/Tabs.tsx",
+      "propsType": "TabItemDef",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the tab. <code>onChange</code> is called with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The words on the tab."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "An icon before the words."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number behind the words."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Shows the tab, but nobody can open it."
+        },
+        {
+          "name": "dirty",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "A dot at the end of the tab, for something that is not saved yet. With <code>onClose</code>, the X takes its place under the mouse."
+        },
+        {
+          "name": "panel",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The content of the tab."
+        }
+      ]
+    },
+    "TooltipConfig": {
+      "file": "packages/react/src/behaviors/Tooltip.tsx",
+      "propsType": "TooltipConfig",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "optional": false,
+          "default": null,
+          "description": "",
+          "words": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "multiline",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
         }
       ]
     }

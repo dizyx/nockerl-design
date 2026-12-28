@@ -45,47 +45,38 @@ export type NockerlTabsVariant = 'underline' | 'enclosed';
 export type NockerlTabsSize = 'sm' | 'md';
 
 export interface TabItemDef {
-  /** Stable value emitted on selection (and used as the panel key). */
+  /** Names the tab. `onChange` is called with it. */
   value: string;
-  /** Visible label: the tab's accessible name carrier. */
+  /** The words on the tab. */
   label: string;
-  /** Optional leading glyph (any node; tints with the label via currentColor). */
+  /** An icon before the words. */
   icon?: ReactNode;
-  /** Optional trailing count badge (e.g. an unread / item count). */
+  /** A number behind the words. */
   count?: number | undefined;
-  /** Inert + clearly-seen single tab (skipped by arrow keys). */
+  /** Shows the tab, but nobody can open it. */
   disabled?: boolean | undefined;
-  /**
-   * UNSAVED marker (dev-tab-bar): a small neutral dot in the trailing slot,
-   * the editor "dirty" idiom. With `onClose` it yields to the close X on hover/focus.
-   */
+  /** A dot at the end of the tab, for something that is not saved yet. With `onClose`, the X takes its place under the mouse. */
   dirty?: boolean | undefined;
-  /** The associated tabpanel body. */
+  /** The content of the tab. */
   panel?: ReactNode;
 }
 
 export interface NockerlTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The tabs, left-to-right. Each owns a panel rendered via `renderPanel` or its own `panel`. */
+  /** The tabs, from left to right. */
   tabs: TabItemDef[];
-  /** The active tab value (controlled). Exactly one tab is selected. */
+  /** The `value` of the open tab. */
   value: string;
-  /** Fired with the next value. Ignored for a disabled tab. */
+  /** Called with the `value` of the tab that somebody opens. */
   onChange?: ((next: string) => void) | undefined;
-  /** Accessible name for the whole tablist (wired via aria-label). */
+  /** What the tabs are about, for a screen reader. */
   label: string;
-  /** Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well. */
+  /** `underline` puts the tabs on the page. `enclosed` puts them into a sunken bar. */
   variant?: NockerlTabsVariant | undefined;
-  /** Tab height + padding + type role. */
+  /** `md` is 40 high, and `sm` 32 with smaller letters. */
   size?: NockerlTabsSize | undefined;
-  /** Renders the body for the active tab. Falls back to the tab's own `panel`. */
+  /** Makes the content of the open tab, from its `value`. Without it, the `panel` of the tab stands there. */
   renderPanel?: ((value: string) => ReactNode) | undefined;
-  /**
-   * CLOSABLE tabs (dev-tab-bar): when set, every tab grows a trailing close
-   * affordance (pointer) and DELETE / BACKSPACE closes the focused tab (the keyboard half
-   * of the ARIA deletable-tabs pattern; the X itself stays out of the tab order). The list
-   * stays CONTROLLED: this only reports the value; the host removes the tab + moves
-   * selection.
-   */
+  /** Gives every tab an X, and Delete or Backspace closes the one with the focus. You take the tab out of `tabs`, and say which one is open then. */
   onClose?: ((value: string) => void) | undefined;
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Tabs
-description: A tablist of tabs, each controlling an associated tabpanel, for switching between sections of related content.
+description: A few areas of one page, of which one is open. Each tab has content of its own.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,9 @@ import PropsTable from '../../../components/PropsTable.astro';
 import TabsDemo from '../../../components/demos/TabsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For the areas of one page that nobody needs at the same time, like the overview and the files of a session. To show the same
+content in another way, or to choose one of a few values, take a [segmented control](/components/segmented-control/).
 
 <Example caption="Live · web">
   <TabsDemo client:visible />
@@ -35,14 +38,11 @@ export function SessionPanel() {
         { value: 'files', label: 'Files', icon: <FilesIcon />, count: 12 },
         { value: 'settings', label: 'Settings', icon: <SettingsIcon />, disabled: true },
       ]}
-      renderPanel={(v) => <SectionBody section={v} />}
+      // variant="enclosed" puts the tabs into a sunken bar.
+      renderPanel={(section) => <SectionBody section={section} />}
     />
   );
 }
-
-// Enclosed variant (the same cyan underline, inside a recessed
-// well). Pass variant="enclosed".
-<NockerlTabs label="Panel sections" variant="enclosed" value={tab} onChange={setTab} tabs={tabs} renderPanel={renderPanel} />
 ```
 
 </Fragment>
@@ -60,7 +60,7 @@ Column {
     SectionBody(sections[selected])   // the content below the tabs is yours
 }
 
-// The same tabs in a recessed bar.
+// The same tabs in a sunken bar.
 NockerlTabs(
     tabs = sections,
     selectedIndex = selected,
@@ -86,7 +86,7 @@ NockerlTabs(
     selection: $section,
     label: "Project sections"
 ) { value in
-    SectionBody(value)             // the content of the active tab, inside the component's panel
+    SectionBody(value)             // the content of the open tab
 }
 ```
 
@@ -100,6 +100,10 @@ NockerlTabs(
 
 <PropsTable nameLabel="Prop" component="NockerlTabs" />
 
+Each tab is a `TabItemDef`:
+
+<PropsTable nameLabel="Field" component="TabItemDef" of="TabItemDef" />
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -108,10 +112,10 @@ NockerlTabs(
   nameLabel="Parameter"
   rows={[
     { name: 'tabs', type: 'List<String>', required: true, description: 'The labels, in order.' },
-    { name: 'selectedIndex', type: 'Int', required: true, description: 'Index of the active tab.' },
+    { name: 'selectedIndex', type: 'Int', required: true, description: 'Which tab is open, counted from 0.' },
     { name: 'onSelect', type: '(Int) -> Unit', required: true, description: 'Called with the index of the tab that was tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'variant', type: 'NockerlTabsVariant', default: 'PLAIN', description: '<code>PLAIN</code> puts the underline on the page. <code>ENCLOSED</code> puts the same tabs in a recessed bar.' },
+    { name: 'variant', type: 'NockerlTabsVariant', default: 'PLAIN', description: '<code>PLAIN</code> puts the tabs on the page. <code>ENCLOSED</code> puts them into a sunken bar.' },
   ]}
 />
 
@@ -123,13 +127,13 @@ NockerlTabs(
   nameLabel="Parameter"
   rows={[
     { name: 'tabs', type: '[NockerlTabItem]', required: true, description: 'The tabs, in order.' },
-    { name: 'selection', type: 'Binding<String>', required: true, description: 'The <code>value</code> of the active tab.' },
-    { name: 'label', type: 'String', required: true, description: 'The accessible name of the whole row of tabs.' },
-    { name: 'variant', type: 'NockerlTabsVariant', default: '.underline', description: '<code>.underline</code> puts the underline on the page. <code>.enclosed</code> puts the same tabs in a recessed bar.' },
-    { name: 'size', type: 'NockerlTabsSize', default: '.md', description: '<code>.md</code> or <code>.sm</code>.' },
-    { name: 'panelStyle', type: 'NockerlTabsPanelStyle', default: '.well', description: '<code>.well</code> gives the content a recessed background that cards stand out from. <code>.card</code> gives it a lifted one, for plain content.' },
-    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'Gives every tab a close button, and the Delete key closes the active one. You remove the tab.' },
-    { name: 'panel', type: '(String) -> Panel', required: true, description: 'The content for a tab, by its <code>value</code>.' },
+    { name: 'selection', type: 'Binding<String>', required: true, description: 'The <code>value</code> of the open tab.' },
+    { name: 'label', type: 'String', required: true, description: 'What the tabs are about, for a screen reader.' },
+    { name: 'variant', type: 'NockerlTabsVariant', default: '.underline', description: '<code>.underline</code> puts the tabs on the page. <code>.enclosed</code> puts them into a sunken bar.' },
+    { name: 'size', type: 'NockerlTabsSize', default: '.md', description: '<code>.md</code> is 40 high, and <code>.sm</code> 32 with smaller letters.' },
+    { name: 'panelStyle', type: 'NockerlTabsPanelStyle', default: '.well', description: '<code>.well</code> puts the content into a sunken area, on which cards stand out. <code>.card</code> puts it into a lifted card, for content without cards.' },
+    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'Gives every tab an X, and the Delete key closes the open one. You take the tab out of <code>tabs</code>, and say which one is open then.' },
+    { name: 'panel', type: '(String) -> Panel', required: true, description: 'Makes the content of the open tab, from its <code>value</code>.' },
   ]}
 />
 
@@ -139,13 +143,13 @@ Each tab is a `NockerlTabItem`:
   of="NockerlTabItem"
   nameLabel="Parameter"
   rows={[
-    { name: 'value', type: 'String', required: true, description: 'Identifies the tab.' },
-    { name: 'label', type: 'String', required: true, description: 'The visible text.' },
-    { name: 'icon', type: 'AnyView?', default: 'nil', description: 'An icon before the text. Wrap it in <code>AnyView</code>.' },
-    { name: 'count', type: 'Int?', default: 'nil', description: 'A count after the text.' },
-    { name: 'disabled', type: 'Bool', default: 'false', description: 'Shows the tab but does not let anybody open it.' },
-    { name: 'dirty', type: 'Bool', default: 'false', description: 'Shows a neutral dot for unsaved changes.' },
-    { name: 'statusDot', type: 'NockerlStatusDotStatus?', default: 'nil', description: 'Shows a status dot, for something other than which tab is active.' },
+    { name: 'value', type: 'String', required: true, description: 'Names the tab. <code>selection</code> has the one of the open tab.' },
+    { name: 'label', type: 'String', required: true, description: 'The words on the tab.' },
+    { name: 'icon', type: 'AnyView?', default: 'nil', description: 'An icon before the words, in an <code>AnyView</code>.' },
+    { name: 'count', type: 'Int?', default: 'nil', description: 'A number behind the words.' },
+    { name: 'disabled', type: 'Bool', default: 'false', description: 'Shows the tab, but nobody can open it.' },
+    { name: 'dirty', type: 'Bool', default: 'false', description: 'A gray dot at the end of the tab, for something that is not saved yet. With <code>onClose</code>, the X stands there instead.' },
+    { name: 'statusDot', type: 'NockerlStatusDotStatus?', default: 'nil', description: 'A dot before the words that says how something is doing. It has nothing to do with which tab is open.' },
   ]}
 />
 
@@ -153,12 +157,12 @@ Each tab is a `NockerlTabItem`:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Use tabs when each choice opens its own content. To switch between views of the same content, use a
-[segmented control](/components/segmented-control/). Everywhere, one cyan underline slides to the
-active tab, and a tab never gets a colored fill.
+Everywhere, one cyan line slides to the open tab, and a tab never gets a colored ground.
 
-- **The content:** web and Swift can hold it (`renderPanel` and `panel`). On Kotlin the tabs are only
-  the row, and the content below is yours.
-- **Icons, counts, dots, disabled tabs and closing:** web and Swift. A Kotlin tab is only its text.
-- **Size:** `size` exists on web and Swift.
+- **The content:** on the web it always stands in a card below the tabs, and on Swift in a sunken area or in a card. On Kotlin the
+  tabs are only the row, and the content below is yours.
+- **When there are too many:** on the web and on Swift the row scrolls sideways, but not in the sunken bar. On Kotlin the tabs
+  share the width, so take only a few.
+- **Icons, numbers, dots, tabs that are off, and closing:** web and Swift. On Kotlin a tab is only its text.
+- **With the keyboard:** the arrow keys open the next tab on the web, and on a Mac from macOS 14.
 </DocCallout>

@@ -100,7 +100,7 @@ function body(icon: keyof typeof ICONS, title: string, sub: string, kind: Kind =
           {[40, 72, 56, 90, 48, 64, 80].map((h, i) => <span key={i} className="nk-tb-body__col" style={{ height: `${h}%` }} />)}
         </div>
       )}
-      {kind === 'empty' && <p className="nk-tb-body__empty">Nothing here yet. This panel is empty by design.</p>}
+      {kind === 'empty' && <p className="nk-tb-body__empty">Nothing here yet.</p>}
     </div>
   );
 }
@@ -135,7 +135,7 @@ const MANY_TABS: TabItemDef[] = [
   { value: 'settings', label: 'Settings' },
 ].map((t) => ({
   ...t,
-  panel: body('overview', t.label, `The "${t.label}" section. Scroll the row and the underline follows`, t.value === 'cluster' ? 'chart' : t.value === 'logs' ? 'empty' : 'rows'),
+  panel: body('overview', t.label, `What there is to see in "${t.label}"`, t.value === 'cluster' ? 'chart' : t.value === 'logs' ? 'empty' : 'rows'),
 }));
 
 /**
@@ -157,32 +157,32 @@ export default function TabsDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Underline tabs: icons + a count badge; the underline slides, the panel swaps (Tab in, Arrow keys)</p>
+        <p className="nk-tb-demo__lbl">On the page, with icons and a number. The arrow keys open the next one</p>
         <NockerlTabs label="Session sections" tabs={SESSION_TABS} value={main} onChange={setMain} />
       </div>
 
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Enclosed tabs: the sliding cyan underline, seated inside a recessed well (not a filled pill)</p>
+        <p className="nk-tb-demo__lbl">In a sunken bar</p>
         <NockerlTabs label="Panel sections" variant="enclosed" tabs={ENCLOSED_TABS} value={enclosed} onChange={setEnclosed} />
       </div>
 
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">A disabled tab: skipped by arrow keys, still legible</p>
+        <p className="nk-tb-demo__lbl">One of them is off</p>
         <NockerlTabs label="Document sections" tabs={DISABLED_TABS} value={disabled} onChange={setDisabled} />
       </div>
 
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Scrollable / overflow: many tabs scroll horizontally with edge fades</p>
+        <p className="nk-tb-demo__lbl">Many tabs scroll sideways</p>
         <NockerlTabs label="Project workspace" tabs={MANY_TABS} value={many} onChange={setMany} />
       </div>
 
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Small size: same indicator, tighter rhythm</p>
+        <p className="nk-tb-demo__lbl">The small size</p>
         <NockerlTabs label="Compact sections" size="sm" tabs={SESSION_TABS} value={small} onChange={setSmall} />
       </div>
 
       <p className="nk-tb-demo__count">
-        Active section: <b>{main}</b> · enclosed <b>{enclosed}</b> · workspace <b>{many}</b>. Each tab swaps its panel below. The island is live.
+        Open: <b>{main}</b> on the page, <b>{enclosed}</b> in the sunken bar, and <b>{many}</b> among the many.
       </p>
     </div>
   );

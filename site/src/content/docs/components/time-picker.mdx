@@ -1,6 +1,6 @@
 ---
 title: Time picker
-description: A time-of-day picker with a clock dial, hour/minute spinbuttons, and AM/PM or 24h.
+description: Chooses a time of the day. Not on the web yet.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,11 @@ import PropsTable from '../../../components/PropsTable.astro';
 import TimePickerDemo from '../../../components/demos/TimePickerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, a
+[text field](/components/text-field/) of the type `time` does it.
+
+For a time of the day, like a reminder. For a day there is the [date picker](/components/date-picker/).
 
 <Example caption="Live · web">
   <TimePickerDemo client:visible />
@@ -19,29 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
 
 export function ReminderForm() {
-  const [at, setAt] = useState<{ hour: number; minute: number }>({ hour: 14, minute: 30 });
-
-  return (
-    <>
-      {/* Field + popover, 12-hour with AM/PM. */}
-      <TimePicker label="Reminder time" value={at} onChange={setAt} />
-
-      {/* Always-open inline clock, 24-hour, 5-minute step, no past times. */}
-      <TimePicker
-        label="Run at"
-        value={at}
-        onChange={setAt}
-        inline
-        use24Hour
-        minuteStep={5}
-        min={{ hour: 9, minute: 41 }}
-      />
-    </>
-  );
+  const [at, setAt] = useState('14:30');
+  // The browser shows AM and PM where people write the time so.
+  return <NockerlTextField label="Reminder" type="time" value={at} onChange={setAt} />;
 }
 ```
 
@@ -60,7 +49,7 @@ NockerlTimePicker(
         minute = m
     },
     minuteStep = 5,
-    entryMode = NockerlPickerEntryMode.TEXT,   // type the time instead of using the dial
+    entryMode = NockerlPickerEntryMode.TEXT,   // to type the time, without the clock
 )
 ```
 
@@ -68,7 +57,7 @@ NockerlTimePicker(
 <Fragment slot="swift">
 
 ```swift
-// On Swift, picking a time is a mode of the date picker.
+// On Swift, the date picker chooses a time as well.
 import NockerlDesign
 
 @State private var reminder = Date()
@@ -87,58 +76,39 @@ NockerlDatePicker(
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Persistent field label above the trigger (never placeholder-as-label).' },
-    { name: 'value', type: '{ hour: number; minute: number } | null', required: true, description: 'Selected time, <code>hour</code> in 0 to 23 (controlled). <code>null</code> renders the empty <code>Set a time</code> prompt.' },
-    { name: 'onChange', type: '(t: { hour: number; minute: number }) => void', required: true, description: 'Fires on a dial pick, a spinbutton step/type, or an AM/PM flip.' },
-    { name: 'inline', type: 'boolean', default: 'false', description: 'When <code>true</code>, the clock panel is always open (no field trigger / popover).' },
-    { name: 'use24Hour', type: 'boolean', default: 'false', description: 'Hides the AM/PM toggle and labels the dial 0 to 23. Toggleable in-panel via the 12h/24h switch.' },
-    { name: 'minuteStep', type: 'number', default: '1', description: 'Quantises the minute (e.g. <code>5</code>); the minute ring shows the stepped marks.' },
-    { name: 'min', type: '{ hour: number; minute: number }', description: 'Inclusive earliest selectable time. Earlier picks render dimmed but legible.' },
-    { name: 'max', type: '{ hour: number; minute: number }', description: 'Inclusive latest selectable time. Later picks render dimmed but legible.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert and clearly seen (never faded to invisible). The trigger is non-interactive.' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
   of="NockerlTimePicker"
   nameLabel="Parameter"
   rows={[
-    { name: 'hour', type: 'Int', required: true, description: 'The hour to start with, 0 to 23.' },
-    { name: 'minute', type: 'Int', required: true, description: 'The minute to start with. It is rounded to <code>minuteStep</code>.' },
+    { name: 'hour', type: 'Int', required: true, description: 'The hour at the beginning, from 0 to 23.' },
+    { name: 'minute', type: 'Int', required: true, description: 'The minute at the beginning, rounded to <code>minuteStep</code>.' },
     { name: 'onTimeSelected', type: '(hour: Int, minute: Int) -> Unit', required: true, description: 'Called with the hour and the rounded minute.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: '<code>TEXT</code> lets people type the time. <code>DEFAULT</code>, <code>DIAL</code> and <code>WHEEL</code> all show the clock dial.' },
-    { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step. The dial itself still turns freely.' },
-    { name: 'is24Hour', type: 'Boolean?', default: 'null', description: '<code>true</code> for a 24-hour clock, <code>false</code> for AM and PM. <code>null</code> follows the device setting.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: 'With <code>TEXT</code> somebody types the time. The others show a clock.' },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'The minutes go in steps of so many. The hand of the clock still moves freely.' },
+    { name: 'is24Hour', type: 'Boolean?', default: 'null', description: '<code>true</code> counts to 24, and <code>false</code> has AM and PM. With <code>null</code> it follows the device.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no separate time picker on Swift. Pass `.hourAndMinute` to the
-[date picker](/components/date-picker/).
+There is no time picker of its own on Swift. Pass `.hourAndMinute` to the [date picker](/components/date-picker/).
 
 <PropsTable
   of="NockerlDatePicker"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'The visible label. Passed without a label of its own.' },
-    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen moment. Only its hour and minute change.' },
-    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>[.hourAndMinute]</code> for a time on its own.' },
-    { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: 'Only matters when a date is shown.' },
+    { name: 'label', type: 'String', required: true, description: 'What the time is for. It stands at the field. Passed without a label.' },
+    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen time. Only the hour and the minute change.' },
+    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>[.hourAndMinute]</code> for only a time.' },
+    { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: 'Only counts for a date.' },
     { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: "<code>.text</code> shows a field to type into on macOS, and a button that opens the picker on iOS. <code>.wheel</code> shows wheels on iOS. Everything else uses the platform's default." },
-    { name: 'minuteStep', type: 'Int', default: '1', description: 'Rounds the minutes to this step.' },
-    { name: 'min', type: 'Date?', default: 'nil', description: 'Earliest moment that can be picked.' },
-    { name: 'max', type: 'Date?', default: 'nil', description: 'Latest moment that can be picked.' },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'The minutes go in steps of so many.' },
+    { name: 'min', type: 'Date?', default: 'nil', description: 'The earliest time that somebody can choose.' },
+    { name: 'max', type: 'Date?', default: 'nil', description: 'The latest time that somebody can choose.' },
   ]}
 />
 
@@ -146,10 +116,7 @@ There is no separate time picker on Swift. Pass `.hourAndMinute` to the
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift put the platform's own time picker in Nockerl colors. On web it is a spec with a live
-demo, and `@dizyx/nockerl-react` does not export it yet.
-
-- **Component:** Kotlin has `NockerlTimePicker`. On Swift, `NockerlDatePicker` does both jobs.
-- **Limits:** Swift takes `min` and `max`. The Kotlin time picker has none, so check the result yourself.
-- **AM and PM:** Kotlin can force 12 or 24 hours. Swift follows the device's locale.
+- **The part:** Kotlin has `NockerlTimePicker`. On Swift, `NockerlDatePicker` is both.
+- **The earliest and the latest time:** only Swift has `min` and `max`. On Kotlin, you check what comes back.
+- **AM and PM:** only Kotlin can choose. Swift follows the device.
 </DocCallout>

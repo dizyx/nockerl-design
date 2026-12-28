@@ -1,6 +1,6 @@
 ---
 title: Combobox / autocomplete
-description: A text input + filterable dropdown listbox. Type to filter, pick, optionally multi-select with tokens.
+description: Chooses one thing from a long list, which gets shorter while somebody types. Not on the web yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,6 +9,12 @@ import ComboboxDemo from '../../../components/demos/ComboboxDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+The web package does not have this part yet. The example shows how it is drawn. Today, take a [select](/components/select/): it
+jumps to an entry as soon as somebody types its first letters.
+
+For choosing one thing from a list that nobody wants to read, like a project out of a hundred. To find something in what is on
+the screen already, take a [search field](/components/search-field/).
+
 <Example caption="Live · web">
   <ComboboxDemo client:visible />
 </Example>
@@ -16,48 +22,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 ## Code
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. A field you type in, over a list that narrows as
-// you type.
-
-const PROJECTS: ComboOption[] = [
-  { value: 'api-server', label: 'api-server', secondary: 'API · service layer', status: 'success' },
-  { value: 'credential-store', label: 'credential-store', secondary: 'Credential store', status: 'warning' },
-];
-
-export function ProjectSwitcher() {
-  const [project, setProject] = useState('api-server');
-  const [tags, setTags] = useState<string[]>(['typescript']);
-
-  return (
-    <>
-      {/* Single-select: type to filter, ↑↓ to move, Enter to pick, Esc to close. */}
-      <Combobox
-        label="Project"
-        options={PROJECTS}
-        value={project}
-        onSelect={setProject}
-        placeholder="Search projects…"
-      />
-
-      {/* Multi-select: chosen values live as removable tokens; Backspace pops the last. */}
-      <Combobox
-        label="Stack tags"
-        options={TAGS}
-        value={tags}
-        multiple
-        onSelect={(v) => setTags((t) => [...t, v])}
-        onRemove={(v) => setTags((t) => t.filter((x) => x !== v))}
-      />
-    </>
-  );
-}
-```
-
-</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -80,8 +44,8 @@ NockerlCombobox(
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlCombobox on Swift. A search field over
-// a filtered list does the same job.
+// There is no NockerlCombobox on Swift. A search field above a
+// list does the same.
 import NockerlDesign
 
 @State private var query = ""
@@ -106,68 +70,33 @@ if matches.isEmpty {
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Persistent label above the well, never a placeholder. Bound to the field via <code>htmlFor</code>.' },
-    { name: 'options', type: 'ComboOption[]', required: true, description: 'Full option set; filtered live by what is typed (case-insensitive substring of <code>label</code> / <code>secondary</code>).' },
-    { name: 'value', type: 'string | string[]', required: true, description: 'Single selected value, or the array of selected values in multi-select.' },
-    { name: 'onSelect', type: '(value: string) => void', required: true, description: 'Commit a selection (the option <code>value</code>). In multi-select, toggles the value in/out.' },
-    { name: 'multiple', type: 'boolean', default: 'false', description: 'Render selected values as removable tokens inside the well; <strong>Backspace</strong> on an empty input pops the last.' },
-    { name: 'onRemove', type: '(value: string) => void', description: 'Remove a token (multi-select). Fired by its ✕ or by Backspace.' },
-    { name: 'placeholder', type: 'string', description: 'Ghost prompt inside the well: supplementary, never the label.' },
-    { name: 'helperText', type: 'string', description: 'Quiet helper line under the well.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert + clearly seen (never faded to invisible).' },
-    { name: 'loading', type: 'boolean', default: 'false', description: 'Inline spinner in the well + a <code>Searching…</code> hint in the list (async source).' },
-    { name: 'grouped', type: 'boolean', default: 'false', description: 'Bucket options under their <code>group</code> header.' },
-  ]}
-/>
-
-<PropsTable
-  nameLabel="ComboOption"
-  rows={[
-    { name: 'value', type: 'string', required: true, description: 'Stable identity + the selected-value carrier.' },
-    { name: 'label', type: 'string', required: true, description: 'Primary line: the option’s accessible name (<code>label.large</code> role). The matched run is highlighted with a <code>&lt;mark&gt;</code>.' },
-    { name: 'secondary', type: 'string', description: 'Supporting line under the label (<code>body.small</code> role).' },
-    { name: 'status', type: "'success' | 'warning' | 'error' | 'info' | 'idle'", description: 'Leading status mark color. Status colors only, never the brand cyan (cyan is reserved for the selected check).' },
-    { name: 'group', type: 'string', description: 'Bucket name; options sharing a group render under one header when <code>grouped</code>.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Unselectable + skipped by the keyboard cursor, but still legible.' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
   of="NockerlCombobox"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'The visible label of the field.' },
-    { name: 'options', type: 'List<T>', required: true, description: 'Every choice. Typing narrows them to the ones whose text contains what was typed, ignoring case.' },
-    { name: 'selected', type: 'T?', required: true, description: 'The current choice, or <code>null</code>.' },
-    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the choice that was picked. The field fills in and the list closes.' },
-    { name: 'optionLabel', type: '(T) -> String', required: true, description: 'Turns a choice into its text.' },
+    { name: 'label', type: 'String', required: true, description: 'What there is to choose. It stands at the field.' },
+    { name: 'options', type: 'List<T>', required: true, description: 'Everything that one can choose. What somebody types can stand anywhere in the words, in large or in small letters.' },
+    { name: 'selected', type: 'T?', required: true, description: 'What is chosen, or <code>null</code>.' },
+    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the one that somebody chooses. Then it stands in the field, and the list closes.' },
+    { name: 'optionLabel', type: '(T) -> String', required: true, description: 'Makes the words of an entry.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'placeholder', type: 'String', default: '"Type to filter…"', description: 'Shown while the field is empty.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
+    { name: 'placeholder', type: 'String', default: '"Type to filter…"', description: 'Stands in the field while it is empty.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field, and nobody can write in it.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlCombobox` on Swift. The tab above uses the published
-[search field](/components/search-field/) over a plain filtered list. For a list that fits on
-screen, [`NockerlSelect`](/components/select/) is simpler, and it jumps to an option as you type.
+There is no `NockerlCombobox` on Swift. For a list that fits on the screen, [`NockerlSelect`](/components/select/) is simpler,
+and it jumps to an entry as well.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin:** ships `NockerlCombobox`, for picking one value.
-- **Swift:** has no combobox. Use a search field over a list, or a [select](/components/select/).
-- **Several values:** only the web spec shows chosen values as chips inside the field.
+- **Kotlin:** has `NockerlCombobox`, for choosing one thing.
+- **Web and Swift:** have none.
 </DocCallout>

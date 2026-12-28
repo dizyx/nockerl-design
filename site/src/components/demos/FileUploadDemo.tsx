@@ -378,7 +378,7 @@ export default function FileUploadDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-up-demo__group">
-        <p className="nk-up-demo__lbl">Dropzone: tab to it (Enter / Space), click Browse, or toggle drag-over</p>
+        <p className="nk-up-demo__lbl">Drop files here, or choose them</p>
 
         {/* The dropzone is a focusable button: keyboard opens browse; real drag
             events flip the cyan highlight (no real upload happens). */}
@@ -435,17 +435,17 @@ export default function FileUploadDemo() {
             </div>
           </>
         ) : (
-          <p className="nk-up-empty">No files selected yet. Drop files above or click Browse.</p>
+          <p className="nk-up-empty">No files yet.</p>
         )}
       </div>
 
       <div className="nk-up-demo__group">
-        <p className="nk-up-demo__lbl">Drag-over highlight: force the active state</p>
+        <p className="nk-up-demo__lbl">How it looks while somebody holds files over it</p>
         <NockerlButton
-          text={dragForced ? 'Drag-over: ON' : 'Drag-over: OFF'}
+          text={dragForced ? 'Files over it: on' : 'Files over it: off'}
           variant={dragForced ? 'primary' : 'tertiary'}
           size="sm"
-          ariaLabel={`Toggle forced drag-over highlight (currently ${dragForced ? 'on' : 'off'})`}
+          ariaLabel={`Show how it looks with files over it (now ${dragForced ? 'on' : 'off'})`}
           onClick={() => setDragForced((v) => !v)}
         />
       </div>

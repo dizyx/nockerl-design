@@ -1,33 +1,44 @@
 ---
 title: Inputs & forms
-description: Controls that capture input, with recessed wells, persistent labels, and honest validation.
+description: Where somebody writes or chooses something, and which of the parts is for what.
 ---
 
 import ComponentIndex from '../../../components/ComponentIndex.astro';
 
-Controls that **capture input**. Where cards lift, **fields sink**.
+Parts in which somebody **writes or chooses something**.
 
-### Fields sink
+### Which part is for what
 
-A field is the inverse of a card: a **recessed well**, darker surface + inner shadow,
-lit from above (see [Elevation &amp; depth](/foundations/elevation-and-depth/)). Never a
-lifted box; never a glow on focus.
+| What somebody does | The part |
+| --- | --- |
+| Writes a short text | [Text field](/components/text-field/) |
+| Writes several lines | [Text area](/components/text-area/) |
+| Looks for something on the screen | [Search field](/components/search-field/) |
+| Turns a setting on or off, and it works at once | [Switch](/components/switch/) |
+| Says yes in a form, or chooses any number of things | [Checkbox](/components/checkbox/) |
+| Chooses one of two to five short things | [Segmented control](/components/segmented-control/) |
+| Chooses one of a few things that need an explanation | [Radio group](/components/radio-group/) |
+| Chooses one thing from a list | [Select](/components/select/) |
+| Chooses one thing from a list that nobody wants to read | [Combobox](/components/combobox/) |
+| Chooses several things from a list | [Multi-select](/components/multi-select/) |
+| Drags a value between two ends | [Slider](/components/slider/) |
+| Chooses a day or a time | [Date picker](/components/date-picker/), [time picker](/components/time-picker/) |
+| Brings files along | [File upload](/components/file-upload/) |
+| Copies a code from a message | [OTP input](/components/otp-input/) |
 
-### Rules that don't bend
+Not every platform has each of them. The page of a part says which ones do.
 
-- **Persistent labels**, never placeholder-as-label. The placeholder is a hint, not the
-  name of the field.
-- **Validation is never color alone**: error = **color + icon + text**, so it survives
-  color blindness and grayscale (see [Design laws](/foundations/design-laws/)).
-- **Focus = cyan outline**, not a glow or colored shadow. One brand anchor; the outline
-  reads on every state.
-- Full keyboard operability; targets meet per-platform minimums (web ≥24px, Android 48dp,
-  macOS ~44pt).
+How fields stand together, with their buttons, is on the page [form layout](/components/form-layout/). When there are several
+pages of them, a [stepper](/components/stepper/) shows where somebody is.
 
-### Radius
+### What they have in common
 
-Controls use the **12px control radius**. The one exception: the **search / input pill**,
-one of the only two places the full pill is allowed (the other is chips).
+- **A field is sunken into the page,** and a card stands out from it.
+- **What goes into a field stands above it,** and stays there. A placeholder goes away with the first letter, so it is only an
+  example.
+- **An error says in words what is wrong.** A red edge alone tells nobody what to do. More about that is on the page
+  [field validation](/components/field-validation/).
+- **What is on or chosen is cyan:** a box, a circle, a switch, a segment.
 
 ## Components
 

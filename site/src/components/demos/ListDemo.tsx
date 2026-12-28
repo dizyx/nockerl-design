@@ -228,7 +228,7 @@ export default function ListDemo() {
         {/* 1. GROUPED-CARD (inset): section headers carry structure; rows wrapped so
             the NockerlListItem inter-row hairline is suppressed (this list has no dividers). */}
         <div>
-          <p className="nk-ls__lbl">Grouped card: sections carry structure, no inset hairlines</p>
+          <p className="nk-ls__lbl">In a card, with a heading for each group</p>
           <NockerlSurface level={2} className="nk-ls-card">
             <Section label="Running" count={RUNNING.length} />
             {RUNNING.map((r) => (
@@ -247,7 +247,7 @@ export default function ListDemo() {
 
         {/* 2b. ZEBRA (experimental): opt-in alternating-row tone on a plain card. */}
         <div>
-          <p className="nk-ls__lbl">Zebra (experimental): opt-in alternating row tone</p>
+          <p className="nk-ls__lbl">Striped rows, an experiment</p>
           <NockerlSurface level={2} className="nk-ls-card nk-ls-card--zebra">
             {FILES.map((r) => (
               <div key={r.id}>
@@ -259,7 +259,7 @@ export default function ListDemo() {
 
         {/* 2. FULL-BLEED (plain): the dense tree idiom, no card, full-width NockerlDivider rules. */}
         <div>
-          <p className="nk-ls__lbl">Full-bleed (plain): no card, edge-to-edge rules</p>
+          <p className="nk-ls__lbl">Without a card, with lines across the whole width</p>
           <div className="nk-ls-plain">
             <Section label="Project files" count={FILES.length} />
             {FILES.map((r, i) => (
@@ -276,7 +276,7 @@ export default function ListDemo() {
         {/* 3. SELECTABLE (single): a real listbox of NockerlListboxOption rows; the listbox
             keeps focus + points aria-activedescendant at the selected option. Up/Down move. */}
         <div>
-          <p className="nk-ls__lbl">Selectable · single · ↑/↓ to move, one cyan indicator</p>
+          <p className="nk-ls__lbl">To choose one, also with the arrow keys</p>
           <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-label="Active sessions" tabIndex={0}
             aria-activedescendant={`opt-${picked}`} onKeyDown={onListKey}>
             {all.map((r) => (
@@ -298,7 +298,7 @@ export default function ListDemo() {
         {/* 4. SELECTABLE (multi): a multi-select listbox of NockerlListboxOption rows with the
             leading checkbox indicator (the primitive's recessed-well tick box). */}
         <div>
-          <p className="nk-ls__lbl">Selectable · multi · leading checkboxes</p>
+          <p className="nk-ls__lbl">To choose several</p>
           <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-multiselectable="true" aria-label="Files (multi-select)">
             {FILES.map((r, i) => (
               <NockerlListboxOption
@@ -322,7 +322,7 @@ export default function ListDemo() {
       <div className="nk-ls__grid">
         {/* 5. STICKY section header in a scroll region. */}
         <div>
-          <p className="nk-ls__lbl">Sticky section header: scroll the region</p>
+          <p className="nk-ls__lbl">The heading stays while the rows scroll</p>
           <NockerlSurface level={2} className="nk-ls-card">
             <div className="nk-ls-scroll">
               <Section label="Today" count={RUNNING.length} sticky />
@@ -345,7 +345,7 @@ export default function ListDemo() {
 
         {/* 6. LOADING (skeleton rows) + EMPTY hint, side by side. */}
         <div>
-          <p className="nk-ls__lbl">Loading (skeleton) &amp; empty affordance</p>
+          <p className="nk-ls__lbl">While it loads, and when it is empty</p>
           <NockerlSurface level={2} className="nk-ls-card" aria-busy="true" aria-label="Loading sessions">
             {[0, 1, 2].map((i) => (
               <div key={i}>
@@ -371,8 +371,8 @@ export default function ListDemo() {
       </div>
 
       <p className="nk-ls__cap">
-        Selected session <b>{picked}</b> · {checked.size} file{checked.size === 1 ? '' : 's'} checked ·{' '}
-        <b>{density}</b> density. The container is live: change <b>--color-divider</b> and every hairline moves.
+        Chosen session: <b>{picked}</b> · {checked.size} file{checked.size === 1 ? '' : 's'} chosen. All lines have the color{' '}
+        <b>--color-divider</b>.
       </p>
     </div>
   );

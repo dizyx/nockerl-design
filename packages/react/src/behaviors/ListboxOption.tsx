@@ -79,41 +79,37 @@ const STATUS_COLOR: Record<NockerlListboxOptionStatus, string> = {
 
 export interface NockerlListboxOptionProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'className'> {
-  /** Stable id (the listbox points aria-activedescendant here). REQUIRED. */
+  /** Names the row in the page. With it, the list says for a screen reader which row the keyboard is on. */
   id: string;
-  /** Primary line: the option's accessible name. May include <mark> for a typed-match highlight. */
+  /** The main text. */
   primary: ReactNode;
-  /** Supporting line under the primary (a description / hint). */
+  /** A second line below it, smaller and gray. */
   secondary?: ReactNode;
-  /** Chosen state. Sets aria-selected + a cyan edge and cyan ink (single-select check / multi box fill). */
+  /** The row is chosen: a cyan line around it, cyan words and a check. */
   selected?: boolean | undefined;
-  /** Keyboard-highlighted state (the aria-activedescendant target). Neutral highlight + cyan ring. */
+  /** The keyboard is on this row. It has a light ground and a thin cyan line. */
   active?: boolean | undefined;
-  /** Inert + clearly-seen (never invisible). */
+  /** Dims the row, and nobody can choose it. */
   disabled?: boolean | undefined;
-  /** Leading STATUS dot (status colors only). Ignored when `leadingIcon` is set. */
+  /** A dot at the start that says how it is doing. `leadingIcon` takes its place. */
   status?: NockerlListboxOptionStatus | undefined;
-  /** Leading ICON (any node), e.g. a command-row glyph. Takes the lead slot over `status`. */
+  /** An icon at the start. */
   leadingIcon?: ReactNode;
-  /** Multi-select: render a leading CHECKBOX indicator (filled when selected) + suppress the trailing check. */
+  /** For a list in which one can choose several. A box to check stands at the start, and no check at the end. */
   multi?: boolean | undefined;
   /**
-   * Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a
-   * selected row TOUCHES its selected neighbor so the run's shared edges drop into one
-   * block (no white notches), rounding only the run's outer corners. Only meaningful
-   * on a selected row; defaults to `single` (all corners rounded for the lone/non-run
-   * case, and every single-select consumer). See {@link ListboxOptionRun}.
+   * For chosen rows that touch each other, so that one line goes around all of them. `listboxRun` finds out which one it is.
    */
   run?: ListboxOptionRun | undefined;
-  /** Arbitrary trailing content (e.g. shortcut keys). Replaces the auto single-select check. */
+  /** Something at the end, instead of the check. */
   trailing?: ReactNode;
-  /** aria-keyshortcuts for the row (e.g. a command shortcut). */
+  /** The keys that choose this row from anywhere, for a screen reader. */
   ariaKeyshortcuts?: string | undefined;
-  /** Pointer-enter: the consumer sets this row active (aria-activedescendant). */
+  /** Called when the mouse comes onto the row. Then it is the `active` one. */
   onActivate?: (() => void) | undefined;
-  /** Click commits (single-select) or toggles (multi). Ignored while disabled. */
+  /** Called on a click on the row. */
   onSelect?: (() => void) | undefined;
-  /** Extra class names appended to the row. */
+  /** A class of your own. */
   className?: string | undefined;
 }
 

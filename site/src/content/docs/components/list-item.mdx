@@ -1,6 +1,6 @@
 ---
 title: List item
-description: A single row in a list (leading slot, primary + supporting text, trailing value or control).
+description: One row in a list, with something at its start, one or two lines of text, and something at its end.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,26 +9,20 @@ import ListItemDemo from '../../../components/demos/ListItemDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+One row in a [list](/components/list/), for a session, a file or a setting. For a job that runs in the background there is the
+[job row](/components/job-row/), and for a setting that is on or off a [switch](/components/switch/) with words.
+
 <Example caption="Live · web">
   <ListItemDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="Collapsible / accordion variant">
-Pass `expandable` (with `expanded` + `onToggle` + a `details` body) to turn a row into a
-collapsible accordion, the pattern the native Android messages list uses: tap a row to
-reveal its message body, tap again to collapse. Key behaviours:
+<DocCallout tone="tip" title="A row that opens">
+On the web, a row with `expandable` shows on a click what is in `details` below it, and hides it on the next one.
 
-- **Affordance:** the trailing chevron points **down** at rest and **rotates up** when
-  expanded (the canonical tree disclosure, made interpolatable), *not* the right-pointing
-  `chevron`, which stays reserved for genuinely **navigational** rows.
-- **Reveal:** the body is a sibling `role="region"` below the row, revealed via an
-  interpolated `grid-template-rows: 0fr → 1fr` + opacity, never a display or fill swap;
-  `prefers-reduced-motion` drops the transition.
-- **A11y:** the row stays one `<button>` carrying `aria-expanded` + `aria-controls`; the
-  region is `aria-labelledby` the primary text and `hidden` while collapsed.
-- **Selection vs expansion:** selection now renders its cyan check in the **leading** slot
-  (a cyan edge bounding the run, cyan ink, and a leading mark), so selection and the trailing
-  nav/expand chevron no longer compete for the one trailing slot.
+- **You say whether it is open,** with `expanded`. A click calls `onToggle`.
+- **The arrow at its end** points down, and up when the row is open. The one to the right, `chevron`, is for a row that leads
+  somewhere.
+- **A chosen row has its check at the start,** so the arrow keeps its place.
 </DocCallout>
 
 ## Code
@@ -37,24 +31,25 @@ reveal its message body, tap again to collapse. Key behaviours:
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlListItem } from '@dizyx/nockerl-react';
+import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 
 export function SessionList({ sessions, activeId, onSelect }: SessionListProps) {
   return (
-    <div className="nk-card" role="listbox" aria-label="Sessions">
-      {sessions.map((s) => (
+    // The rows have square corners, so the card cuts them off.
+    <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+      {sessions.map((session) => (
         <NockerlListItem
-          key={s.id}
-          primary={s.name}
-          secondary={s.statusLine}
-          status={s.status}          // 'success' | 'warning' | 'error' | 'info', never cyan
-          value={s.timeAgo}
-          chevron
-          selected={s.id === activeId}
-          onSelect={() => onSelect(s.id)}
+          key={session.id}
+          primary={session.name}
+          secondary={session.statusLine}  // the status in words, for a screen reader
+          status={session.status}         // 'success', 'warning', 'error', 'info' or 'idle'
+          value={session.timeAgo}
+          chevron                         // it leads somewhere
+          selected={session.id === activeId}
+          onSelect={() => onSelect(session.id)}
         />
       ))}
-    </div>
+    </NockerlSurface>
   );
 }
 ```
@@ -73,7 +68,7 @@ NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
             icon = task.icon,                        // the shape says the status as well as the color
-            tint = task.color,                       // a status color, never the brand cyan
+            tint = task.color,                       // the color of the status, from our tokens
             contentDescription = task.statusName,
         )
     },
@@ -147,8 +142,8 @@ HStack(spacing: NockerlSpace.space2) {
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlListItemRow` lines up a leading mark, your content and an optional trailing part. It adds no
-height, padding, background or click of its own.
+`NockerlListItemRow` puts a mark, your content and something at the end beside each other. It adds no height, no padding, no
+background and no click.
 
 <PropsTable
   of="NockerlListItemRow"
@@ -168,7 +163,7 @@ The mark at the start is a `NockerlLeadingStatusMark`:
   nameLabel="Parameter"
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'The icon. Use a different one for each status, so the shape carries the meaning too.' },
-    { name: 'tint', type: 'Color', required: true, description: 'The status color, from the tokens.' },
+    { name: 'tint', type: 'Color', required: true, description: 'The color of the status, from the tokens.' },
     { name: 'contentDescription', type: 'String?', required: true, description: 'The status in words. Pass <code>null</code> only when text beside the mark already says it.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'size', type: 'Dp', default: 'NockerlListItemDefaults.LeadingMarkSize', description: 'Size of the icon, 18 dp by default.' },
@@ -178,17 +173,17 @@ The mark at the start is a `NockerlLeadingStatusMark`:
 </Fragment>
 <Fragment slot="swift">
 
-There is no list row component on Swift yet. Rows go in a [card](/components/card/) with a hairline
-between them, as the [list](/components/list/) page shows. A row in a sidebar is a
-[`NockerlNavRow`](/components/sidebar/).
+There is no row for a list on Swift. Rows stand in a [card](/components/card/) with a thin line between them, as on the page
+[list](/components/list/). A row in a sidebar is a [`NockerlNavRow`](/components/sidebar/).
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlListItem` is a finished row with its own padding, selection and expansion.
-- **Kotlin:** `NockerlListItemRow` only lines up the parts. Padding, click and background are yours.
-- **Swift:** has no row component yet.
-- **Selection:** only web draws it, as a cyan edge with cyan text and a check. On Kotlin and Swift, draw
-  the same thing yourself, and not a colored fill.
+- **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row, and
+  it can open.
+- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click and background are yours.
+- **Swift:** has no row.
+- **A row that is chosen:** only the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and
+  Swift you draw it yourself, and without a colored ground.
 </DocCallout>

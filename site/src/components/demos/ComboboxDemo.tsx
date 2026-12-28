@@ -393,33 +393,33 @@ export default function ComboboxDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Single-select: type to filter, ↑↓ to move, Enter to pick</p>
+        <p className="nk-cmb-demo__lbl">One thing. Type, ↑↓ moves, Enter chooses</p>
         <Combobox label="Project" options={PROJECTS} value={project} onSelect={choose(setProject)}
-          placeholder="Search projects…" helperText="Leading status mark · selected row gets a cyan check." />
+          placeholder="Search projects…" helperText="The dot says how it is doing. What is chosen has a check." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Grouped options: leading + secondary text under a header</p>
+        <p className="nk-cmb-demo__lbl">In groups</p>
         <Combobox label="Model" options={MODELS} value={model} onSelect={choose(setModel)} grouped
-          placeholder="Search models…" helperText="Cloud and local engines, bucketed." />
+          placeholder="Search models…" helperText="From the cloud, and your own." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Multi-select: removable tokens (Backspace pops the last)</p>
+        <p className="nk-cmb-demo__lbl">Several things. Backspace takes away the last one</p>
         <Combobox label="Stack tags" options={TAGS} value={tags} onSelect={addTag} onRemove={removeTag} multiple
-          placeholder={tags.length ? 'Add another…' : 'Search tags…'} helperText="Selected values live as chips inside the field." />
+          placeholder={tags.length ? 'Add another…' : 'Search tags…'} helperText="What is chosen stands in the field." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Async + disabled</p>
-        <Combobox label="Remote source (loading)" options={[]} value="" onSelect={() => {}} loading
-          placeholder="Fetching options…" helperText="Inline spinner; the list shows a Searching… hint." />
-        <Combobox label="Locked field" options={PROJECTS} value="api-server" onSelect={() => {}} disabled
-          helperText="Inert, but still legible." />
+        <p className="nk-cmb-demo__lbl">While it loads, and turned off</p>
+        <Combobox label="Models" options={[]} value="" onSelect={() => {}} loading
+          placeholder="Loading…" helperText="The list is still on its way." />
+        <Combobox label="Project" options={PROJECTS} value="api-server" onSelect={() => {}} disabled
+          helperText="Nobody can change it." />
       </div>
 
       <p className="nk-cmb-demo__count">
-        Committed <b>{picks}</b> {picks === 1 ? 'selection' : 'selections'}. The island is live.
+        Chosen <b>{picks}</b> {picks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

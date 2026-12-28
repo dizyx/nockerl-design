@@ -107,7 +107,7 @@ export default function StepperDemo() {
 
       {/* ── Horizontal · advance / retreat ── */}
       <div className="nk-stp-demo__group">
-        <p className="nk-stp-demo__lbl">Horizontal: advance / retreat, watch the connectors fill</p>
+        <p className="nk-stp-demo__lbl">Beside each other</p>
         <NockerlStepper steps={H_STEPS} current={hCurrent} orientation="horizontal" />
         <div className="nk-stp__ctl">
           <NockerlButton
@@ -131,20 +131,20 @@ export default function StepperDemo() {
 
       {/* ── Vertical · labels + descriptions ── */}
       <div className="nk-stp-demo__group">
-        <p className="nk-stp-demo__lbl">Vertical: step labels + descriptions</p>
+        <p className="nk-stp-demo__lbl">Below each other, with a line for each step</p>
         <NockerlStepper steps={V_STEPS} current={2} orientation="vertical" />
       </div>
 
       {/* ── Error stop ── */}
       <div className="nk-stp-demo__group">
-        <p className="nk-stp-demo__lbl">Error: the current step failed (color + icon + text, never color alone)</p>
+        <p className="nk-stp-demo__lbl">When the current step has failed</p>
         <NockerlStepper steps={ERR_STEPS} current={errCurrent} orientation="vertical" errorAt={errCurrent} />
       </div>
 
       {/* ── NockerlIcon-per-step + clickable completed steps ── */}
       <div className="nk-stp-demo__group">
         <p className="nk-stp-demo__lbl">
-          Icons + clickable: done steps show a check; tab / click a completed step to jump back
+          With icons. A click on a step that is done goes back to it
         </p>
         <NockerlStepper
           steps={ICON_STEPS}
@@ -166,7 +166,7 @@ export default function StepperDemo() {
 
       {/* ── Compact dots-only pager ── */}
       <div className="nk-stp-demo__group">
-        <p className="nk-stp-demo__lbl">Compact: dots-only pager indicator (onboarding / carousel)</p>
+        <p className="nk-stp-demo__lbl">Only dots, for pages without a name</p>
         {/* Compact page-dots pager - composes the NockerlPageDots primitive (page markers +
             aria-current on the active dot; distinct from NockerlStepper's numbered steps and from
             NockerlTabs, which owns tabpanels a pager has none of). */}
@@ -174,8 +174,8 @@ export default function StepperDemo() {
       </div>
 
       <p className="nk-stp-demo__count">
-        Horizontal at step <b>{hCurrent + 1}</b> of {H_STEPS.length} · icons at step <b>{iconCurrent + 1}</b> · page{' '}
-        <b>{dot + 1}</b> of {dots}. The island is live.
+        Step <b>{hCurrent + 1}</b> of {H_STEPS.length} · with icons <b>{iconCurrent + 1}</b> · page{' '}
+        <b>{dot + 1}</b> of {dots}
       </p>
     </div>
   );

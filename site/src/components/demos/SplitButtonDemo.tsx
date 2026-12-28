@@ -333,11 +333,11 @@ export default function SplitButtonDemo() {
   return (
     <div className="nk-sb-demo nk-mn-demo">
       <style>{STYLES}</style>
-      <p className="nk-sb-demo__lbl">A default action welded to a menu of alternatives. Click the label, or the caret</p>
+      <p className="nk-sb-demo__lbl">The words do the usual thing, and the arrow opens the others</p>
       <p className="nk-sb-demo__hint">
-        The <b>label</b> fires the default directly. The <b>▾</b> caret opens the menu:{' '}
+        What somebody chooses becomes the usual thing. With the keyboard, on the arrow:{' '}
         <NockerlKbd>Enter</NockerlKbd> / <NockerlKbd>↓</NockerlKbd> opens, <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd> move, <NockerlKbd>Enter</NockerlKbd>{' '}
-        runs (and that choice becomes the new default), <NockerlKbd>Esc</NockerlKbd> closes.
+        chooses, <NockerlKbd>Esc</NockerlKbd> closes.
       </p>
 
       <div className="nk-sb-stage nk-demo-overlay-stage" ref={stageRef}>
@@ -386,7 +386,7 @@ export default function SplitButtonDemo() {
       </div>
 
       <p className="nk-sb-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Disabled: the WHOLE control, always (a split never half-disables)
+        Turned off, always both halves
       </p>
       <div className="nk-sb-demo__row">
         <SplitButton
@@ -400,7 +400,7 @@ export default function SplitButtonDemo() {
       </div>
 
       <p className="nk-sb-demo__count">
-        Last action: <b>{last}</b> · defaults: send {defaults.send}, commit {defaults.commit} · pointer + keyboard both work; the island is live.
+        Last action: <b>{last}</b> · the usual ones: {defaults.send} and {defaults.commit}
       </p>
     </div>
   );

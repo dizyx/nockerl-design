@@ -1,6 +1,6 @@
 ---
 title: Switch / toggle
-description: The Nockerl switch, an instant on/off control for a single setting.
+description: Turns one setting on or off, and it works at once.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,10 @@ import Example from '../../../components/Example.astro';
 import SwitchDemo from '../../../components/demos/SwitchDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For a setting that is on or off, and works as soon as somebody touches it. In a form that somebody saves at the end, take a
+[checkbox](/components/checkbox/). When the two sides have names, like "Light" and "Dark", take a
+[segmented control](/components/segmented-control/).
 
 <Example caption="Live · web">
   <SwitchDemo client:visible />
@@ -40,8 +44,8 @@ export function SettingsRows() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlToggle on Kotlin. Use Material's
-// switch in our cyan.
+// There is no NockerlToggle on Kotlin. This is the one of
+// Material, in our cyan.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 Switch(
@@ -59,10 +63,10 @@ import NockerlDesign
 
 NockerlToggle("Launch at login", isOn: $launchAtLogin)
 
-// Without a visible label, for a row that already has the text.
+// Alone, for a row that has the words already.
 NockerlToggle(isOn: $launchAtLogin, accessibilityLabel: "Launch at login")
 
-// Or as a style, on a toggle you already have.
+// As a style, for a Toggle that is there already.
 Toggle("Notifications", isOn: $notify)
     .toggleStyle(.nockerl)
 ```
@@ -80,8 +84,8 @@ Toggle("Notifications", isOn: $notify)
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no switch of ours on Kotlin. Material's `Switch` takes `checked`, `onCheckedChange`, `enabled`
-and `colors`. For a whole settings row, put it in a [`NockerlSettingsRow`](/components/form-layout/).
+There is no switch of ours on Kotlin. For a whole row with a setting, put the one of Material into a
+[`NockerlSettingsRow`](/components/form-layout/).
 
 </Fragment>
 <Fragment slot="swift">
@@ -90,10 +94,10 @@ and `colors`. For a whole settings row, put it in a [`NockerlSettingsRow`](/comp
   of="NockerlToggle"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String?', default: 'nil', description: 'The visible label. <code>nil</code> shows the switch alone. Passed without a label.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'The words of the setting. Without them, the switch stands alone. Passed without a label.' },
     { name: 'isOn', type: 'Binding<Bool>', required: true, description: 'Whether it is on.' },
-    { name: 'size', type: 'NockerlToggleSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a dense row.' },
-    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name, for a switch without a visible label.' },
+    { name: 'size', type: 'NockerlToggleSize', default: '.md', description: '<code>.sm</code> is 22 high, and <code>.md</code> 26.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'What the setting is, for a screen reader, when the switch stands alone.' },
   ]}
 />
 
@@ -103,8 +107,7 @@ Use SwiftUI's own `.disabled(_:)` to turn the switch off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlSwitch`, and is the only one with `loading` and a `description`.
-- **Swift:** ships `NockerlToggle`, and `.nockerl` as a style for SwiftUI's own `Toggle`. It has the same
-  look as the web switch.
-- **Kotlin:** has none of its own. Material's switch keeps its own shape.
+- **Web:** `NockerlSwitch`. Only this one has `loading` and a `description`.
+- **Swift:** `NockerlToggle` looks the same. `.nockerl` is the style of it, for SwiftUI's own `Toggle`.
+- **Kotlin:** has none. The switch of Material keeps its own shape.
 </DocCallout>

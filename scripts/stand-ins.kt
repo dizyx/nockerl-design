@@ -217,6 +217,10 @@ fun onDelete() {}
 // == multi-select
 val labels = listOf("bug")
 
+// == otp-input
+var code by mutableStateOf("")
+val codeError: String? = null
+
 // == pagination
 val tasks = listOf<Task>()
 data class Task(val title: String)

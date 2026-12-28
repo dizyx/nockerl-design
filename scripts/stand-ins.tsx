@@ -135,26 +135,7 @@ declare const cloudGlyph: ReactNode;
 declare const checkGlyph: ReactNode;
 
 // == form-layout
-declare function Form(props: { onSubmit: (e: import('react').FormEvent) => void; maxWidth: 'sm' | 'md' | 'lg' | number; 'aria-label': string; children: ReactNode }): ReactNode;
-declare function FormSection(props: { title: string; description: string; optional?: boolean; children: ReactNode }): ReactNode;
-declare function FormRow(props: { columns: 1 | 2; children: ReactNode }): ReactNode;
-declare function SettingRow(props: { label: string; description: string; children: ReactNode }): ReactNode;
-declare function FormActions(props: { sticky: boolean; children: ReactNode }): ReactNode;
-declare const name: string;
-declare const handle: string;
-declare const email: string;
-declare const role: string;
-declare const roles: { value: string; label: string }[];
-declare const digest: boolean;
-declare const mentions: boolean;
-declare const saving: boolean;
-declare function setName(next: string): void;
-declare function setHandle(next: string): void;
-declare function setEmail(next: string): void;
-declare function setRole(next: string): void;
-declare function setDigest(on: boolean): void;
-declare function setMentions(on: boolean): void;
-declare function save(): void;
+declare function save(event: import('react').FormEvent): void;
 declare function cancel(): void;
 
 // == icon-button
@@ -178,15 +159,14 @@ declare function PencilIcon(): ReactNode;
 
 // == link
 declare function DownloadIcon(): ReactNode;
+declare function navigate(to: string): void;
 
 // == list
-interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info'; timeAgo: string }
-interface SessionListProps { groups: { key: string; label: string; items: Session[] }[]; activeId: string; density: 'comfortable' | 'dense'; onSelect: (id: string) => void }
-declare function List(props: { variant: 'card' | 'plain'; density: 'comfortable' | 'dense'; selection: 'none' | 'single' | 'multi'; 'aria-label': string; children: ReactNode }): ReactNode;
-declare function ListSection(props: { label: string; count: number; sticky: boolean; children: ReactNode }): ReactNode;
+interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
+interface SessionListProps { groups: { label: string; sessions: Session[] }[]; activeId: string; onSelect: (id: string) => void }
 
 // == list-item
-interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info'; timeAgo: string }
+interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
 
 // == long-press-pop
@@ -226,18 +206,16 @@ declare function setModel(next: string): void;
 interface RecorderState { phase: 'recording' | 'paused' | 'transcribing' | 'result' | 'error'; levels: number[]; elapsedSeconds: number; pasted: boolean; error: string }
 declare function RecordingHud(props: Omit<RecorderState, 'elapsedSeconds'> & { elapsed: number; mark?: ReactNode }): ReactNode;
 
+// == search-field
+interface Session { id: string; name: string }
+declare function SessionList(props: { sessions: Session[] }): ReactNode;
+
 // == segmented-control
 declare function TaskList(): ReactNode;
 declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
-
-// == slider
-declare const topP: number;
-declare const q: number;
-declare function setTopP(next: number): void;
-declare function setQ(next: number): void;
 
 // == subagents
 declare function SearchIcon(): ReactNode;
@@ -263,10 +241,6 @@ declare function SummaryRow(props: { rows: Session[] }): ReactNode;
 declare function EmptyState(): ReactNode;
 
 // == tabs
-declare const tab: string;
-declare const tabs: import('@dizyx/nockerl-react').TabItemDef[];
-declare function setTab(next: string): void;
-declare function renderPanel(value: string): ReactNode;
 declare function SectionBody(props: { section: string }): ReactNode;
 declare function OverviewIcon(): ReactNode;
 declare function ActivityIcon(): ReactNode;
@@ -293,15 +267,7 @@ declare function ClockIcon(): ReactNode;
 declare function GlobeIcon(): ReactNode;
 
 // == toolbar
-interface Roving { tab: number; reg: (index: number, el: HTMLButtonElement | null) => void; onKey: (e: import('react').KeyboardEvent, index: number) => void }
-declare function Toolbar(props: { label: string; children: (roving: Roving) => ReactNode }): ReactNode;
-declare const open: boolean;
-declare function setOpen(next: boolean): void;
-declare function createSession(): void;
-declare function BoldIcon(): ReactNode;
-declare function ItalicIcon(): ReactNode;
-declare function PlusIcon(): ReactNode;
-declare function KebabIcon(): ReactNode;
+declare function createNote(): void;
 
 // == tooltip
 declare function copyLink(): void;

@@ -247,16 +247,25 @@ function useDrag(laneRef: React.RefObject<HTMLDivElement | null>, report: (clien
  * not base div attributes, so they need no Omit.
  */
 export interface NockerlSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** The value. */
   value: number;
+  /** Called with the new value for each step that somebody drags or presses. */
   onChange: (v: number) => void;
+  /** The smallest value. */
   min?: number | undefined;
+  /** The largest value. */
   max?: number | undefined;
+  /** How large one step is. */
   step?: number | undefined;
+  /** What stands behind the number over the handle, like "%". */
   unit?: string | undefined;
+  /** What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours. */
   label: string;
+  /** `sm` is 24 high, and `md` 28. */
   size?: NockerlSliderSize | undefined;
+  /** Dims the slider, and nobody can move it. */
   disabled?: boolean | undefined;
-  /** Render tick marks + min/max tick labels under the lane (stepped slider). */
+  /** A small mark for each step, and the smallest and the largest value below. */
   ticks?: boolean | undefined;
 }
 
@@ -347,14 +356,23 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
  * range props are not base div attributes, so they need no Omit.
  */
 export interface NockerlRangeSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** The value of the left handle. */
   low: number;
+  /** The value of the right handle. It is never smaller than `low`. */
   high: number;
+  /** Called with both values for each step that somebody drags or presses. */
   onChange: (low: number, high: number) => void;
+  /** The smallest value. */
   min?: number | undefined;
+  /** The largest value. */
   max?: number | undefined;
+  /** How large one step is. */
   step?: number | undefined;
+  /** What stands behind the number over a handle, like "%". */
   unit?: string | undefined;
+  /** What the values are, for a screen reader. It says "minimum" or "maximum" behind it. */
   label: string;
+  /** `sm` is 24 high, and `md` 28. */
   size?: NockerlSliderSize | undefined;
 }
 

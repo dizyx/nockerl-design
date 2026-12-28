@@ -74,7 +74,7 @@ export default function IconButtonDemo() {
     <div className="nk-ico-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-ico-demo__lbl">Plain: toolbar / inline actions (tab, click them)</p>
+      <p className="nk-ico-demo__lbl">Only the icon</p>
       <div className="nk-ico-demo__row">
         <NockerlIconButton icon={IconMore} label="More options" onClick={bump} />
         <NockerlIconButton icon={IconAdd} label="Add session" onClick={bump} />
@@ -84,7 +84,7 @@ export default function IconButtonDemo() {
         <NockerlIconButton icon={IconTrash} label="Delete" onClick={bump} />
       </div>
 
-      <p className="nk-ico-demo__lbl" style={{ marginTop: '20px' }}>Disabled: inert, still visible</p>
+      <p className="nk-ico-demo__lbl" style={{ marginTop: '20px' }}>Turned off</p>
       <div className="nk-ico-demo__row">
         <NockerlIconButton icon={IconMore} label="More options (disabled)" disabled />
         <NockerlIconButton icon={IconAdd} label="Add session (disabled)" disabled />
@@ -92,7 +92,7 @@ export default function IconButtonDemo() {
       </div>
 
       <p className="nk-ico-demo__lbl" style={{ marginTop: '20px' }}>
-        Filled circle: the send / stop slot (the only true circle)
+        The round one, for sending and stopping
       </p>
       <div className="nk-ico-demo__row">
         <NockerlIconButton icon={IconSend} label="Send message" variant="filled-circle" size={48} onClick={bump} />
@@ -101,7 +101,7 @@ export default function IconButtonDemo() {
       </div>
 
       <p className="nk-ico-demo__count">
-        Click handler fired <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}. The island is live.
+        Clicked <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

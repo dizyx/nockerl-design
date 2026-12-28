@@ -1,13 +1,16 @@
 ---
 title: OTP / PIN input
-description: The Nockerl one-time-passcode input, a row of single-character cells with auto-advance, paste-to-fill, and validation.
+description: Takes a code that somebody gets in a message, one digit in each field. Not in our packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import OtpInputDemo from '../../../components/demos/OtpInputDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, one field for the
+whole code does it, and there one can paste it, too.
+
+For a code that somebody has to copy from a message, to sign in.
 
 <Example caption="Live · web">
   <OtpInputDemo client:visible />
@@ -19,28 +22,20 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
 import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
 
-export function VerifyStep({ onVerified }: { onVerified: (code: string) => void }) {
+export function CodeField({ error }: { error?: string }) {
   const [code, setCode] = useState('');
-  const [status, setStatus] = useState<'idle' | 'validating' | 'error' | 'success'>('idle');
-
   return (
-    <OtpInput
-      groupLabel="Verification code"
-      length={6}
+    <NockerlTextField
+      label="Code"
       value={code}
-      onValueChange={setCode}
-      onComplete={async (entered) => {
-        setStatus('validating');
-        const ok = await verifyCode(entered); // server-side check
-        setStatus(ok ? 'success' : 'error');
-        if (ok) onVerified(entered);
-      }}
-      status={status}
-      message={status === 'error' ? 'That code is incorrect.' : 'Enter the 6-digit code we sent you.'}
+      onChange={(typed) => setCode(typed.replace(/\D/g, '').slice(0, 6))}
+      inputMode="numeric"              // a phone shows digits
+      autoComplete="one-time-code"     // some browsers offer the code from the message
+      helperText="We have sent you six digits."
+      errorText={error}
     />
   );
 }
@@ -50,100 +45,32 @@ export function VerifyStep({ onVerified }: { onVerified: (code: string) => void 
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no code input on Kotlin yet. One field for each
-// digit, with our field shape, comes close.
-import com.dizyx.nockerl.design.tokens.NockerlControlShape
+// There is no code input on Kotlin. This is our text field.
+import com.dizyx.nockerl.design.components.NockerlTextField
 
-val focus = LocalFocusManager.current
-val digits = remember { mutableStateListOf("", "", "", "", "", "") }
-
-Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    digits.forEachIndexed { index, digit ->
-        OutlinedTextField(
-            value = digit,
-            onValueChange = { typed ->
-                digits[index] = typed.filter(Char::isDigit).takeLast(1)
-                if (digits[index].isNotEmpty()) focus.moveFocus(FocusDirection.Next)
-            },
-            modifier = Modifier.width(48.dp),
-            singleLine = true,
-            shape = NockerlControlShape,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        )
-    }
-}
+NockerlTextField(
+    value = code,
+    onValueChange = { code = it.filter(Char::isDigit).take(6) },
+    label = "Code",
+    helperText = "We have sent you six digits.",
+    errorText = codeError,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+)
 ```
 
 </Fragment>
 <Fragment slot="swift">
 
 ```swift
-// A proposal. There is no code input on Swift yet.
-OtpInput(
-    code: $code,
-    length: 6,
-    groupLabel: "Verification code",
-    status: status,                                   // .idle / .validating / .error / .success
-    message: status == .error ? "That code is incorrect."
-                              : "Enter the 6-digit code we sent you.",
-    onComplete: { entered in
-        Task { status = await verifyCode(entered) ? .success : .error }
-    }
-)
+// There is no code input on Swift. This is SwiftUI's own field,
+// in the look of ours.
+import NockerlDesign
+
+TextField("Code", text: $code)
+    .textFieldStyle(.plain)
+    .textContentType(.oneTimeCode)     // the system offers the code from the message
+    .nockerlFieldWell()
 ```
 
 </Fragment>
 </DocTabs>
-
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'value', type: 'string', required: true, description: 'The code so far (controlled). Shorter than <code>length</code> = partially filled.' },
-    { name: 'groupLabel', type: 'string', required: true, description: 'Accessible name for the whole row. Each cell derives <code>digit N of M</code> from it.' },
-    { name: 'onValueChange', type: '(value: string) => void', description: 'Fires on every keystroke / paste with the full string so far.' },
-    { name: 'onComplete', type: '(value: string) => void', description: 'Fires once the final cell is filled, the hook for server-side verification.' },
-    { name: 'length', type: 'number', default: '6', description: 'Number of single-character cells (e.g. <code>4</code> or <code>6</code>).' },
-    { name: 'status', type: "'idle' | 'validating' | 'error' | 'success'", default: "'idle'", description: 'Drives the cell border, the trailing glyph, and the message tone. <code>error</code> shakes (reduced-motion freezes it).' },
-    { name: 'message', type: 'string', description: 'The single line under the row (helper / error / success). Wired via <code>aria-describedby</code>; live region.' },
-    { name: 'groupAfter', type: 'number', description: 'Insert a centered separator after this many cells (e.g. <code>3</code> → a 3·3 grouped code).' },
-    { name: 'mask', type: 'boolean', default: 'false', description: 'Render each filled cell as a dot (a password-style passcode).' },
-    { name: 'numeric', type: 'boolean', default: 'true', description: 'Restrict to digits: sets <code>inputMode="numeric"</code> and strips non-digits.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert and <strong>clearly seen</strong> (never faded to invisible).' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no code input on Kotlin yet.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no code input on Swift yet. These are the parameters we propose.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'code', type: 'Binding<String>', required: true, description: 'Two-way binding to the entered code (controlled).' },
-    { name: 'length', type: 'Int', default: '6', description: 'Number of cells.' },
-    { name: 'groupLabel', type: 'String', required: true, description: 'Accessibility label for the group; each cell exposes its index.' },
-    { name: 'status', type: 'OtpStatus', default: '.idle', description: 'Enum: <code>.idle / .validating / .error / .success</code>. Drives cell tint, glyph, message tone.' },
-    { name: 'message', type: 'String?', default: 'nil', description: 'The line under the row; announced on change.' },
-    { name: 'onComplete', type: '(String) -> Void', default: '{ }', description: 'Called when the final cell fills, the verification hook.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
-tabs are proposals with the same behavior: the cursor moves on by itself, a pasted code fills every
-field, and Backspace goes back one.
-</DocCallout>

@@ -314,7 +314,7 @@ export default function DatePickerDemo() {
         onOpenChange={setOpenId}
         renderContent={() => (
           <Calendar floating view={popView} onViewChange={setPopView} selected={picked}
-            hint="Click a day · Esc / click trigger to close"
+            hint="Esc closes it"
             onPick={(d) => { setPicked(d); setPopView({ y: d.y, m: d.m }); popRef.current?.close(); }} />
         )}
       />
@@ -322,7 +322,7 @@ export default function DatePickerDemo() {
       <div className="nk-dp-demo__grid">
         {/* ── Field + popover (single) ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Field + popover · single date</p>
+          <p className="nk-dp-demo__lbl">A field that opens the calendar</p>
           <div className="nk-dp-pop">
             <div className="nk-dp-field">
               <span className="nk-dp-field__label" id="dp-trigger-lbl">Due date</span>
@@ -335,27 +335,27 @@ export default function DatePickerDemo() {
               </button>
             </div>
           </div>
-          <p className="nk-dp-demo__out">Selected: <b>{picked ? fmt(picked) : 'none'}</b></p>
+          <p className="nk-dp-demo__out">Chosen: <b>{picked ? fmt(picked) : 'none'}</b></p>
         </div>
 
         {/* ── Inline + min/max bounds (single) ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Inline · min/max bounds · today marked</p>
+          <p className="nk-dp-demo__lbl">Always open, with a first and a last day</p>
           <Calendar view={inlineView} onViewChange={setInlineView} selected={inline}
             min={minBound} max={maxBound}
-            hint="No past dates · selectable through Jun 30"
+            hint="From today to Jun 30"
             onPick={(d) => { setInline(d); setInlineView({ y: d.y, m: d.m }); }} />
-          <p className="nk-dp-demo__out">Selected: <b>{inline ? fmt(inline) : 'none'}</b></p>
+          <p className="nk-dp-demo__out">Chosen: <b>{inline ? fmt(inline) : 'none'}</b></p>
         </div>
 
         {/* ── Range selection ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Range · start → end with in-range tint</p>
+          <p className="nk-dp-demo__lbl">From one day to another</p>
           <Calendar view={rView} onViewChange={setRView} rangeStart={rStart} rangeEnd={rEnd}
-            hint="Click start, then end · click again to restart"
+            hint="First the start, then the end"
             onPick={pickRange} />
           <p className="nk-dp-demo__out">
-            Range: <b>{rStart ? fmt(rStart) : '…'}</b> → <b>{rEnd ? fmt(rEnd) : '…'}</b>
+            Chosen: <b>{rStart ? fmt(rStart) : '…'}</b> → <b>{rEnd ? fmt(rEnd) : '…'}</b>
             {rStart && rEnd ? ` · ${Math.abs((+fromDay(rEnd) - +fromDay(rStart)) / 86400000) + 1} days` : ''}
           </p>
         </div>

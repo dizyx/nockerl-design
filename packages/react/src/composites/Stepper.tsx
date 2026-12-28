@@ -34,22 +34,24 @@ export type StepStatus = 'done' | 'current' | 'upcoming' | 'error';
 export type NockerlStepperOrientation = 'horizontal' | 'vertical';
 
 export interface Step {
-  /** Short label rendered under (horizontal) / beside (vertical) the disc. */
+  /** The words of the step. No two steps have the same. */
   label: string;
-  /** Optional supporting line - vertical orientation only (body.small role). */
+  /** A smaller line below it. Only a `vertical` stepper shows it. */
   description?: string | undefined;
-  /** Optional per-step glyph; replaces the index when the step is not done/error. */
+  /** An icon instead of the number, until the step is done. */
   icon?: React.ReactNode | undefined;
 }
 
 export interface NockerlStepperProps extends HTMLAttributes<HTMLOListElement> {
+  /** The steps, from the first to the last. */
   steps: Step[];
-  /** Index of the current (active) step. */
+  /** Which step it is now, counted from 0. All steps before it are done. */
   current: number;
+  /** `horizontal` puts the steps beside each other, and `vertical` below each other. */
   orientation?: NockerlStepperOrientation | undefined;
-  /** Index that is in an error state (only when it is also the current step). */
+  /** Which step has failed. It only shows when that is the current one. */
   errorAt?: number | undefined;
-  /** Jump handler - when set, DONE steps become real buttons. */
+  /** Makes a button of each step that is done, for going back. The later ones never are. */
   onStepClick?: ((index: number) => void) | undefined;
 }
 

@@ -316,7 +316,7 @@ export default function SearchFieldDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-search-demo__group">
-        <p className="nk-search-demo__lbl">Live search: type to filter, Enter submits, ✕ / Esc clears</p>
+        <p className="nk-search-demo__lbl">Try it. Enter searches, ✕ or Esc empties it</p>
         <SearchField
           label="Search sessions"
           value={query}
@@ -349,7 +349,7 @@ export default function SearchFieldDemo() {
       </div>
 
       <div className="nk-search-demo__group">
-        <p className="nk-search-demo__lbl">Variants: shortcut hint, pill shape, compact toolbar size</p>
+        <p className="nk-search-demo__lbl">With a key that opens it, as a pill, and small for a toolbar</p>
         <SearchField label="With ⌘K hint" value="" onChange={() => {}} placeholder="Search everything…" shortcut="⌘K" />
         <SearchField label="With / hint" value="" onChange={() => {}} placeholder="Press / to search…" shortcut="/" />
         <SearchField label="Pill shape" value="" onChange={() => {}} placeholder="Search the input bar…" shape="pill" />
@@ -357,7 +357,7 @@ export default function SearchFieldDemo() {
       </div>
 
       <div className="nk-search-demo__group">
-        <p className="nk-search-demo__lbl">Recents, loading & disabled. Focus the first to see recent searches</p>
+        <p className="nk-search-demo__lbl">With the last searches, while it loads, and turned off</p>
         <SearchField label="Search history" value="" onChange={() => {}} onPickRecent={() => {}}
           placeholder="Search transcriptions…" recents={['request timeout', 'vector memory', 'model routing']} />
         <SearchField label="Searching" value="vector" onChange={() => {}} loading placeholder="Search…" />
@@ -365,7 +365,7 @@ export default function SearchFieldDemo() {
       </div>
 
       <p className="nk-search-demo__count">
-        Filtering <b>{results.length}</b> of {SESSIONS.length} sessions · submitted <b>{submits}</b> {submits === 1 ? 'time' : 'times'}. The island is live.
+        Found <b>{results.length}</b> of {SESSIONS.length} sessions · searched <b>{submits}</b> {submits === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 ---
 title: Link
-description: The Nockerl hyperlink, a navigational text link, inline or standalone.
+description: Goes somewhere, in the middle of a sentence or alone.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,9 @@ import PropsTable from '../../../components/PropsTable.astro';
 import LinkDemo from '../../../components/demos/LinkDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+Goes somewhere: to another page, or out of the app. It is always underlined, so nobody has to see the color to find it. For
+something that happens right here, take a [button](/components/button/).
 
 <Example caption="Live · web">
   <LinkDemo client:visible />
@@ -25,14 +28,19 @@ export function Footnotes() {
   return (
     <p>
       Start in the <NockerlLink href="/sessions">session console</NockerlLink>, then open the{' '}
+      {/* It opens in a new tab, and says so. */}
       <NockerlLink href="https://github.com/dizyx/nockerl-design" external>design tokens</NockerlLink>.
-      {/* external → target="_blank" rel="noopener noreferrer" + ↗ glyph + a11y hint */}
-      <NockerlLink href="/docs" variant="muted">Subtle inline reference</NockerlLink>
-      <NockerlLink href="/app.apk" leadingIcon={<DownloadIcon />}>Download the APK</NockerlLink>
-      <NockerlLink href="/upgrade" onAccent>Upgrade your plan</NockerlLink>   {/* on a cyan surface */}
+      Everything else is in the <NockerlLink href="/docs" variant="muted">docs</NockerlLink>.
     </p>
   );
 }
+
+<NockerlLink href="/app.apk" leadingIcon={<DownloadIcon />}>Download the app</NockerlLink>
+
+// With a router of your own.
+<NockerlLink href="/sessions" onClick={(event) => { event.preventDefault(); navigate('/sessions'); }}>
+  All sessions
+</NockerlLink>
 ```
 
 </Fragment>
@@ -91,29 +99,17 @@ Text("Read the [docs](https://design.nockerl.ai) first.")
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'LinkAnnotation.Url(url)', type: 'String', required: true, description: 'The destination, attached over a span via <code>withLink</code> inside <code>buildAnnotatedString</code>.' },
-    { name: 'styles', type: 'TextLinkStyles', description: 'Per-state link styling. Nockerl uses <code>SpanStyle(color = accentPrimary, textDecoration = Underline)</code>, the cyan brand accent + an underline.' },
-    { name: 'TextLinkStyles.style', type: 'SpanStyle?', description: 'Rest style. <code>color = NockerlTheme.colors.accentPrimary</code>; <code>textDecoration = TextDecoration.Underline</code>.' },
-    { name: 'TextLinkStyles.hoveredStyle', type: 'SpanStyle?', default: 'null', description: 'Pointer-hover style (desktop / Chromebook). Android touch has no hover; press is the feedback.' },
-    { name: 'TextLinkStyles.focusedStyle', type: 'SpanStyle?', default: 'null', description: 'Focus style for D-pad / keyboard traversal.' },
-    { name: 'UriHandler', type: 'LocalUriHandler', description: 'Ambient handler that opens the tapped URL; supplied by the Compose environment.' },
-    { name: 'LinkInteractionListener', type: '(LinkAnnotation) -> Unit', default: 'null', description: 'Optional override for click handling instead of the default <code>UriHandler</code> open.' },
-  ]}
-/>
+There is no link of ours on Kotlin. `TextLinkStyles` gives the one of Compose its color and its line, and can change both while
+somebody points at it or presses it.
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no link of ours on Swift. SwiftUI's `Link` and a markdown link in a `Text` both take their color
-from `.tint(_:)`.
+There is no link of ours on Swift. SwiftUI's `Link` and a markdown link in a `Text` both take their color from `.tint(_:)`.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Only web ships a link, `NockerlLink`. On Kotlin and Swift use the platform's own, in the accent color.
-It is the only color a link may have.
+Only the web has a link of ours, `NockerlLink`. On Kotlin and Swift you take the one of the platform, in our cyan.
 </DocCallout>

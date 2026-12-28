@@ -1,6 +1,6 @@
 ---
 title: Text area
-description: The Nockerl multi-line text area, a recessed input well with a character counter.
+description: A field for a text of several lines, that grows while somebody types.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,9 @@ import Example from '../../../components/Example.astro';
 import TextAreaDemo from '../../../components/demos/TextAreaDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For a text of several lines, like the task for an agent. It grows while somebody types. For one line, take a
+[text field](/components/text-field/), and to write to an agent the [chat input](/components/chat-input/).
 
 <Example caption="Live · web">
   <TextAreaDemo client:visible />
@@ -62,7 +65,7 @@ NockerlTextField(
 
 ```swift
 // There is no text area of ours on Swift. It is SwiftUI's
-// own field in our recessed well. Growing with the text needs
+// own field, in the look of ours. Growing with the text needs
 // macOS 13 or iOS 16.
 import NockerlDesign
 
@@ -95,14 +98,14 @@ There is no separate text area on Kotlin. [`NockerlTextField`](/components/text-
 </Fragment>
 <Fragment slot="swift">
 
-There is no text area of ours on Swift. `.nockerlFieldWell()` takes no parameters, and the counter is a
-text of your own.
+There is no text area of ours on Swift. `.nockerlFieldWell()` gives SwiftUI's own field the look of ours, and takes no
+parameters. The number of letters is a text of your own.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlTextArea`, with a counter and a limit built in.
-- **Kotlin:** `NockerlTextField` with `singleLine = false`.
-- **Swift:** SwiftUI's own field in our recessed well.
+- **Web:** `NockerlTextArea` counts the letters by itself, with `maxLength`.
+- **Kotlin:** `NockerlTextField` with `singleLine = false`. You count the letters.
+- **Swift:** SwiftUI's own field, in the look of ours. You count the letters.
 </DocCallout>

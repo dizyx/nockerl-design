@@ -289,15 +289,15 @@ export default function FormLayoutDemo() {
       <div className="nk-form-demo__bar">
         <NockerlSegmentedControl
           segments={[
-            { value: 'single', label: 'Single column' },
-            { value: 'two', label: 'Two column' },
+            { value: 'single', label: 'One column' },
+            { value: 'two', label: 'Two columns' },
           ]}
           value={layout}
           onChange={(n) => setLayout(n as 'single' | 'two')}
           label="Form columns"
           size="sm"
         />
-        <NockerlCheckbox checked={sticky} onChange={setSticky} label="Sticky actions footer" size="sm" />
+        <NockerlCheckbox checked={sticky} onChange={setSticky} label="The buttons stay in view" size="sm" />
         <span className="nk-form-demo__legend">
           <b aria-hidden="true">*</b> Required
         </span>
