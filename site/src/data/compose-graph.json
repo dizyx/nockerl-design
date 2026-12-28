@@ -462,7 +462,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "ProgressBar"
+        "ProgressBar",
+        "ProgressTrack.dom.test"
       ]
     },
     "ClusterGrid": {
@@ -1508,6 +1509,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "PageDots.dom.test",
         "Stepper"
       ]
     },
@@ -1618,7 +1620,8 @@
       "consumers": [
         "FileUpload",
         "NodeCell",
-        "ProgressBar"
+        "ProgressBar",
+        "ProgressTrack.dom.test"
       ]
     },
     "Prose": {
@@ -1853,7 +1856,8 @@
       "renders": [],
       "consumers": [
         "ContextGauge",
-        "ProgressBar"
+        "ProgressBar",
+        "Slider.dom.test"
       ]
     },
     "SmallButton": {
@@ -1895,6 +1899,7 @@
       "consumers": [
         "JobRow",
         "RecordingHud",
+        "StatusDot.dom.test",
         "TodoWidget"
       ]
     },
@@ -1938,6 +1943,7 @@
         "Banner",
         "Callout",
         "Dialog",
+        "StatusDot.dom.test",
         "Toast"
       ]
     },
@@ -1953,6 +1959,7 @@
       "consumers": [
         "DevStatusBar",
         "NodeCell",
+        "StatusDot.dom.test",
         "TopBar"
       ]
     },
