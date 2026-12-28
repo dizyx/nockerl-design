@@ -64,10 +64,10 @@ const IconShare = <NockerlIcon path="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M1
 const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 const IconPlus = <NockerlIcon path="M12 5v14M5 12h14" />;
 const IconFilter = <NockerlIcon path="M3 5h18l-7 8v5l-4 2v-7z" />;
-// FILLED glyph: kept inline (the NockerlIcon primitive is stroke-only; fill+no-stroke can't be expressed via props).
+// Three dots have no line, so they are no NockerlIcon. The same ones are in the example of the menu.
 const IconKebab = (
-  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 5h.01" /><path d="M12 12h.01" /><path d="M12 19h.01" />
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+    <circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" />
   </svg>
 );
 const IconTag = <NockerlIcon path="M20 12 12 20l-8-8V4h8zM7.5 7.5h.01" />;
@@ -286,7 +286,7 @@ export default function ToolbarDemo() {
       {/* 1. FORMATTING toolbar: toggle groups + separators + alignment + overflow */}
       <div className="nk-tb-demo__group">
         <p className="nk-tb-demo__lbl">Formatting: toggles stay pressed · Tab in, Arrow keys move, the ⋯ overflows</p>
-        <Toolbar label="Text formatting">
+        <Toolbar label="Text formatting" className="nk-tb--wrap">
           {(p) => (
               <>
                 <span className="nk-tb__group">
