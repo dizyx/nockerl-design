@@ -6,7 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
-- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
+- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A screen reader hears the words together with the button. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
 - **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
 - **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
 - **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
@@ -14,6 +14,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of our website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
 - **A `NockerlToast` waits while the tab is in the background,** as it does while somebody points at it. And `duration={Infinity}` stays, as `0` does. It closed at once.
 - **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
+- **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
+- **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 

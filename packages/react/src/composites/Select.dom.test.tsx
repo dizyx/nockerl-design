@@ -3,6 +3,7 @@ import { afterEach, expect, setSystemTime, test } from 'bun:test';
 import * as React from 'react';
 import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { NockerlSelect, type NockerlSelectProps } from './Select.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -107,6 +108,21 @@ test('it closes when the focus goes somewhere else', async () => {
   await act(() => button.click());
   await act(() => button.blur());
   expect(open()).toBe(false);
+});
+
+test('an app may put the focus somewhere when something is chosen, and it stays there', async () => {
+  const next = document.body.appendChild(document.createElement('input'));
+  const host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  await act(() => root!.render(<NockerlSelect label="Model" options={MODELS} value={null} onChange={() => next.focus()} />));
+  await act(() => host.querySelector('button')!.click());
+  await act(() => host.querySelector<HTMLElement>('[role=option]')!.click());
+  expect([host.querySelectorAll('[role=listbox]').length, document.activeElement === next]).toEqual([0, true]);
+});
+
+test('a server sends neither the list nor its layer', () => {
+  const sent = renderToString(<NockerlSelect label="Model" options={MODELS} value="l" onChange={() => {}} />);
+  expect([sent.includes('Large'), sent.includes('Small'), sent.includes('popover=')]).toEqual([true, false, false]);
 });
 
 test('one that is off does nothing, and neither does an entry that is off', async () => {

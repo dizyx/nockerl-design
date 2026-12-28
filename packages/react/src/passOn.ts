@@ -19,7 +19,7 @@ export function passOn(button: ReactElement, ours: Props): ReactElement {
         (own as Handler)(...args);
         (value as Handler)(...args);
       };
-    else if (name === 'aria-describedby' && own) both[name] = `${String(own)} ${String(value)}`;
+    else if ((name === 'aria-describedby' || name === 'aria-description') && own) both[name] = `${String(own)} ${String(value)}`;
     else both[name] = value;
   }
   return cloneElement(button as ReactElement<Props>, both);
