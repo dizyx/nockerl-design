@@ -9,6 +9,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Every part looks the same in an app with Tailwind and in one without.** Tailwind measures every element with its padding and its edge, and takes away what a browser does by itself. About 60 of our parts left that to the app, so without Tailwind a `NockerlBadge` was 2 to 6 pixels higher, and the number in a tab 8 pixels wider. Now each of them says itself what it needs.
 - **A vertical `NockerlDivider` is as high as its row,** also in an app with Tailwind. There it was 20 pixels high and hung from the top. And the words in a `NockerlTextArea` have the same 2 pixels of room around them everywhere.
 - **What is closed in a `NockerlListItem` cannot be reached with the keyboard** in an app without Tailwind either.
+- **A long path breaks and no longer runs out of its part:** in a card, a callout, a banner, a toast, a dialog, a sheet and a drawer, in the words around a field, a checkbox, a switch and a radio group, in steps, in a to-do list, and in the content of a tab. A normal word stays in one piece, as before. The words on a button, a badge or a tab stay on one line.
+- **A `NockerlIconButton` is as wide as its `size` says,** also in a row that is too full. It got narrower there.
 
 ## 2.6.0
 

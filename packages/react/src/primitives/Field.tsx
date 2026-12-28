@@ -130,7 +130,7 @@ export interface NockerlTextAreaProps
 // here because the err icon is a field-owned descendant of the well; the well keeps its
 // .nk-field__well class (passed through NockerlWell) so this selector still matches.
 export const NOCKERL_TEXT_FIELD_STYLES = `
-.nk-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-field { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-field + .nk-field) { margin-top: var(--space-5); }
@@ -150,7 +150,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 /* the trailing in-well status glyph tints to the active status (warning / success). */
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
 .nk-field__well.is-success .nk-field__icon--status { color: var(--color-status-success); }
-.nk-field__help { margin: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
+.nk-field__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
 .nk-field__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
@@ -167,7 +167,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 // layout, the label, the textarea, and the footer row (help + counter). The area's well
 // keeps its .nk-area__well class (passed through NockerlWell) so the DOM stays byte-identical.
 export const NOCKERL_TEXT_AREA_STYLES = `
-.nk-area { display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-area { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-area + .nk-area) { margin-top: var(--space-6); }
@@ -183,7 +183,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 /* the footer row: helper / error on the left, counter on the right. */
 .nk-area__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
-.nk-area__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
+.nk-area__help { overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-area__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
