@@ -4,6 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.6.1
 
+Released 2026-12-28. Fixes for the web, first of all for Enter in a `NockerlDialog`. There is nothing to change in your code. Android and Swift are the same as in 2.6.0.
+
+- **An app with Tailwind** looks as before, apart from a vertical divider and from long words that ran out of their part.
+- **An app without Tailwind** gets the sizes that we have drawn: a few parts get a little smaller there, like badges and tabs.
+
 ### React
 
 - **Enter on "Cancel" in a `NockerlDialog` cancels.** It said yes instead, and so did Enter on the X, or on a list inside of the dialog. Since 2.0.0 it did that, also with `tone="destructive"`. Enter still says yes from a field, and after a click on the words.
