@@ -7,16 +7,14 @@
  * so that a link in the second line works by itself. A screen reader hears one sentence, `said`, and
  * nothing of the single pieces.
  *
- * A title made of words breaks when it has no room, and what stands at the right goes below it. The name of a
- * tool and its command do not break. They are cut off, and because whatever is cut off has to open in full, `onCut`
- * says what.
+ * A title made of words breaks when it has no room. The name of a tool and its command do not. They are cut off,
+ * and because whatever is cut off has to open in full, `onCut` says what.
  */
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
-import { cutOff, firstLine, goesOn } from '../oneLine.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 
@@ -27,12 +25,7 @@ export interface CardSecondLine {
   href?: string;
   /** In the letters for code, for a command. */
   mono?: boolean;
-  /** Behind the text, in the letters for code. */
-  code?: string;
 }
-
-/** A label is gray. With `accent` it is cyan, for something that somebody should notice. */
-export type CardLabel = string | { text: string; accent: boolean };
 
 /** What the row does not show, from the first word to the last: because it has no room, or because the text has more lines. */
 export interface CardCut {
@@ -53,19 +46,17 @@ export interface CardHeadProps {
   line?: string | undefined;
   /** `code` is for a tool, in one line. `words` is for a title, and it breaks. */
   letters?: 'code' | 'words';
-  labels?: CardLabel[];
+  labels?: string[];
   secondLine?: CardSecondLine | undefined;
-  /** How it is doing, at the right. It is only for the eye. */
+  /** How it is doing, at the right. */
   end?: ReactNode;
-  /** Buttons behind that. */
-  actions?: ReactNode;
   /** All of it in one sentence, for a screen reader. */
   said: string;
   open: boolean;
   /** Without this, the row is no button and has no arrow. */
   onToggle?: (() => void) | undefined;
   /** Called when something else is cut off than before. Always the same function. */
-  onCut?: (cut: CardCut) => void;
+  onCut: (cut: CardCut) => void;
 }
 
 export const CARD_HEAD_STYLES = `
@@ -102,35 +93,37 @@ export const CARD_HEAD_STYLES = `
 .nk-head__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-on-card-muted); }
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
-/* With a title made of words, everything breaks. Each piece keeps to the left edge of the title then. The arrow stays at the right. */
-.nk-head__rest { display: contents; }
-.nk-head--words { flex-wrap: nowrap; }
-.nk-head--words .nk-head__rest { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--nk-head-gap); }
-.nk-head--words .nk-head__words { flex-basis: calc(3 * var(--space-16) + var(--space-2)); }
-.nk-head--words .nk-head__words .nk-badge { height: auto; white-space: normal; overflow-wrap: anywhere; }
-.nk-head--words .nk-head__second { white-space: normal; overflow-wrap: anywhere; }
-.nk-head--words .nk-head__end { position: relative; z-index: 1; flex-wrap: wrap; margin-left: 0; gap: var(--space-1) var(--space-2); }
-.nk-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.nk-head__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-head__code { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-head__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nk-head__all, .nk-head__arrow svg { transition: none; } }
 `;
 
+/** Of a text with several lines, the row shows the first. Read as one line, two commands would look like one. */
+const firstLine = (text: string): string => {
+  const [first, ...others] = text.trimEnd().split(/\r?\n/);
+  return others.length > 0 ? `${first} …` : text;
+};
+const goesOn = (text = ''): boolean => firstLine(text) !== text;
+
+/** Whether the words end behind their room. `scrollWidth` only knows whole pixels, and the three dots come for half of one, too. */
+function cutOff(box: Element, words: Node = box, dots = 0): boolean {
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  const { paddingRight, borderRightWidth } = getComputedStyle(box);
+  const end = box.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
+  return range.getBoundingClientRect().right > end - dots + 0.005;
+}
+
 /** The words of the second line, or its link. A card shows them inside once more, when they are cut off in the row. */
-export const SecondWords = ({ text, href, code }: CardSecondLine) =>
+export const SecondWords = ({ text, href }: CardSecondLine) =>
   href ? (
     <a className="nk-head__link" href={href} target="_blank" rel="noreferrer" aria-label={`${text} (opens in a new tab)`}>
       {text}
     </a>
   ) : (
-    <>
-      {text}
-      {code && <span className="nk-head__code">{code}</span>}
-    </>
+    text
   );
 
-export function CardHead({ color, icon, name, line, letters = 'code', labels = [], secondLine, end, actions, said, open, onToggle, onCut }: CardHeadProps) {
+export function CardHead({ color, icon, name, line, letters = 'code', labels = [], secondLine, end, said, open, onToggle, onCut }: CardHeadProps) {
   const words = useRef<HTMLSpanElement>(null);
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
@@ -149,7 +142,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
       const next = JSON.stringify(cut);
-      if (next !== known.current) onCut?.(cut);
+      if (next !== known.current) onCut(cut);
       known.current = next;
     };
     look();
@@ -159,55 +152,38 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
     return () => sizes.disconnect();
   }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
-  const arrow = <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>;
   return (
-    <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')} style={{ '--nk-head-tile': color } as CSSProperties}>
+    <div className={open ? 'nk-head nk-head--open' : 'nk-head'} style={{ '--nk-head-tile': color } as CSSProperties}>
       {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={said} onClick={onToggle} /> : <span className="nk-head__said">{said}</span>}
       <span className="nk-head__tile" aria-hidden="true">
         {icon}
       </span>
-      <span className="nk-head__rest">
-        <span ref={words} className="nk-head__words">
-          <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
-            {name}
-            {line && ' '}
-            {line && (
-              <span className="nk-head__line">
-                {letters === 'words' && '· '}
-                {firstLine(line)}
-              </span>
-            )}
-          </span>
-          {labels.map((label, i) => {
-            const { text, accent } = typeof label === 'string' ? { text: label, accent: false } : label;
-            return <NockerlBadge key={i} label={text} tone={accent ? 'accent' : 'neutral'} variant="soft" size="sm" mono />;
-          })}
-          {secondLine && (
-            <span className="nk-head__below">
-              <span className={secondLine.mono ? 'nk-head__second nk-head__second--mono' : 'nk-head__second'} aria-hidden={secondLine.href ? undefined : true}>
-                <SecondWords {...secondLine} text={firstLine(secondLine.text)} />
-              </span>
+      <span ref={words} className="nk-head__words">
+        <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
+          {name}
+          {line && ' '}
+          {line && (
+            <span className="nk-head__line">
+              {letters === 'words' && '· '}
+              {firstLine(line)}
             </span>
           )}
         </span>
-        {letters === 'code' && (
-          <span className="nk-head__end" aria-hidden="true">
-            {end}
-            {arrow}
-          </span>
-        )}
-        {letters === 'words' && (end || actions) && (
-          <span className="nk-head__end">
-            {end && (
-              <span className="nk-head__facts" aria-hidden="true">
-                {end}
-              </span>
-            )}
-            {actions}
+        {labels.map((label, i) => (
+          <NockerlBadge key={i} label={label} tone="neutral" variant="soft" size="sm" mono />
+        ))}
+        {secondLine && (
+          <span className="nk-head__below">
+            <span className={secondLine.mono ? 'nk-head__second nk-head__second--mono' : 'nk-head__second'} aria-hidden={secondLine.href ? undefined : true}>
+              <SecondWords {...secondLine} text={firstLine(secondLine.text)} />
+            </span>
           </span>
         )}
       </span>
-      {letters === 'words' && onToggle && arrow}
+      <span className="nk-head__end" aria-hidden="true">
+        {end}
+        <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>
+      </span>
       <ComponentStyles name="card-head" css={CARD_HEAD_STYLES} />
     </div>
   );

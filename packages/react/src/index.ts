@@ -50,11 +50,6 @@ export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type Nocker
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent } from './composites/Toast.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
-export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
-export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';
-export { NOCKERL_SUBAGENT_GROUP_STYLES, NockerlSubagentGroup, type NockerlSubagentGroupProps } from './composites/SubagentGroup.js';
-export { NOCKERL_SUBAGENT_STEP_STYLES, NockerlSubagentStep, type NockerlSubagentStepKind, type NockerlSubagentStepProps, type NockerlSubagentStepStatus } from './composites/SubagentStep.js';
-export { NOCKERL_SUBAGENT_TOOL_STYLES, NockerlSubagentTool, type NockerlSubagentToolProps } from './composites/SubagentTool.js';
 export { NOCKERL_THINKING_STYLES, NockerlThinking, type NockerlThinkingProps } from './composites/Thinking.js';
 export { NOCKERL_TOOL_CARD_STYLES, NockerlToolCard, type NockerlToolCardProps, type NockerlToolFamily, type NockerlToolSecondLine, type NockerlToolStatus } from './composites/ToolCard.js';
 export { NOCKERL_TREE_STYLES, NockerlTree, type NockerlTreeProps, type NockerlTreeNode, type NockerlTreeFileType, type NockerlTreeSelectable } from './composites/Tree.js';

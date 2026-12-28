@@ -218,5 +218,5 @@ private val Retry = NockerlMessageAction("Retry", Icons.Filled.Refresh) {}
 private val Discard = NockerlMessageAction("Discard", Icons.Filled.Close) {}
 
 /** The width of an opened foldable and of a tablet. Without one, a picture has the width of a phone. */
-private const val FOLDABLE = 850
-private const val TABLET = 1280
+internal const val FOLDABLE = 850
+internal const val TABLET = 1280

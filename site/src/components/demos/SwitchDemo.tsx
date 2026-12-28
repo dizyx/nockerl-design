@@ -30,30 +30,15 @@
  * curves, the spinner arc), never for color, type, radius, or spacing.
  */
 import { useState } from 'react';
-import { NockerlSwitch, type NockerlSwitchProps } from '@dizyx/nockerl-react';
+import { NockerlSwitch } from '@dizyx/nockerl-react';
 
 // Demo-only scaffolding CSS. The NockerlSwitch recipe (.nk-sw*, the recessed-well track /
 // cyan cross-fade layer / sliding thumb / focus ring / disabled / loading spinner /
 // reduced-motion) now lives in the primitive (NOCKERL_SWITCH_STYLES) and is injected by the
-// component; what stays here is the showcase chrome (card / grid / cells / captions /
-// labels) + the settings-row and inline scaffolding that composes the switch into a
-// labelled island.
+// component, and so is the row with its label. What stays here is the showcase chrome
+// (card / grid / cells / captions).
 const STYLES = `
 .nk-sw-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
-
-/* ── A settings ROW, the real usage: persistent label, control its own target ── */
-.nk-sw-row {
-  display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-}
-.nk-sw-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); color: var(--color-on-card); }
-.nk-sw-row__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
-.nk-sw-row--disabled .nk-sw-row__label { color: var(--color-on-card-muted); }
-
-/* Inline (label beside the control, no row chrome) */
-.nk-sw-inline { display: inline-flex; align-items: center; gap: var(--space-2); }
-.nk-sw-inline__label { font-size: var(--font-size-14); color: var(--color-on-card); }
 
 /* ── Showcase layout ───────────────────────────────────────────────────────── */
 .nk-sw-card {
@@ -63,6 +48,7 @@ const STYLES = `
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
   overflow: hidden; max-width: 460px;
 }
+.nk-sw-card__row { padding: var(--space-3) var(--space-4); }
 .nk-sw-card__row + .nk-sw-card__row { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-sw-demo__grid { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: center; }
 .nk-sw-demo__cell { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
@@ -75,35 +61,9 @@ const STYLES = `
 .nk-sw-demo__count b { color: var(--color-accent-primary); }
 `;
 
-/** A switch with a persistent label + optional description: a settings row. */
-function SwitchRow({
-  label,
-  description,
-  checked,
-  onChange,
-  disabled = false,
-  loading = false,
-}: NockerlSwitchProps) {
-  return (
-    <div className={`nk-sw-row${disabled ? ' nk-sw-row--disabled' : ''}`}>
-      <span className="nk-sw-row__text">
-        <span className="nk-sw-row__label">{label}</span>
-        {description && <span className="nk-sw-row__desc">{description}</span>}
-      </span>
-      <NockerlSwitch
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-        loading={loading}
-        ariaLabel={label}
-      />
-    </div>
-  );
-}
-
 /**
  * The interactive showcase mounted on the NockerlSwitch page: the canonical settings-row
- * usage (label + control as a separate target) on one lifted card, then a state
+ * usage (words and switch, a click on either switches) on one lifted card, then a state
  * matrix (off / on / disabled-off / disabled-on / loading), then sizes and an
  * inline form use. Tab to each control and toggle with Space/Enter.
  */
@@ -119,10 +79,10 @@ export default function SwitchDemo() {
     <div className="nk-sw-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-sw-demo__lbl">Settings rows: label + control (the control is its own target)</p>
+      <p className="nk-sw-demo__lbl">Settings rows: words and switch, a click on either one switches</p>
       <div className="nk-sw-card">
         <div className="nk-sw-card__row">
-          <SwitchRow
+          <NockerlSwitch
             label="Push notifications"
             description="Alerts when a session needs you"
             checked={push}
@@ -133,7 +93,7 @@ export default function SwitchDemo() {
           />
         </div>
         <div className="nk-sw-card__row">
-          <SwitchRow
+          <NockerlSwitch
             label="Haptic feedback"
             description="Vibrate on button confirms"
             checked={haptics}
@@ -144,7 +104,7 @@ export default function SwitchDemo() {
           />
         </div>
         <div className="nk-sw-card__row">
-          <SwitchRow
+          <NockerlSwitch
             label="Enable thinking"
             description="Locked by your administrator"
             checked={thinking}
@@ -153,7 +113,7 @@ export default function SwitchDemo() {
           />
         </div>
         <div className="nk-sw-card__row">
-          <SwitchRow
+          <NockerlSwitch
             label="Parallel tool calls"
             description="Saving your preference…"
             checked={streaming}
@@ -197,9 +157,7 @@ export default function SwitchDemo() {
           <NockerlSwitch checked size="md" ariaLabel="Medium on" onChange={bump} />
           <span className="nk-sw-demo__cap">Medium</span>
         </span>
-        <span className="nk-sw-inline">
-          <InlineToggle onToggle={bump} />
-        </span>
+        <InlineToggle onToggle={bump} />
       </div>
 
       <p className="nk-sw-demo__count">
@@ -209,20 +167,17 @@ export default function SwitchDemo() {
   );
 }
 
-/** A self-managing inline switch with a leading label: the compact form use. */
+/** A switch with its words in a line with other things. There the row is only as wide as it has to be. */
 function InlineToggle({ onToggle }: { onToggle: () => void }) {
   const [on, setOn] = useState(false);
   return (
-    <>
-      <span className="nk-sw-inline__label">Stream tokens</span>
-      <NockerlSwitch
-        checked={on}
-        ariaLabel="Stream tokens"
-        onChange={(v) => {
-          setOn(v);
-          onToggle();
-        }}
-      />
-    </>
+    <NockerlSwitch
+      label="Stream tokens"
+      checked={on}
+      onChange={(v) => {
+        setOn(v);
+        onToggle();
+      }}
+    />
   );
 }

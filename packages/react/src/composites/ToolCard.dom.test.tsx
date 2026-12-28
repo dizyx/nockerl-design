@@ -111,13 +111,9 @@ test('of a command with several lines the row shows the first, and all of them s
   // Also when it was told twice, as line and as full text.
   render({ line: script, fullText: script });
   expect([row(), box()]).toEqual(['cd site …', `${script}\n`]);
-  // An empty line is no second line, and the row begins with the first one that has words.
-  render({ line: '\n\n  cd site\nbun run build' });
-  expect([row(), box()]).toEqual(['  cd site …', '\n\n  cd site\nbun run build\n']);
-  for (const [line, shown] of [['bun test\n', 'bun test'], ['\n bun test\n\n', ' bun test']] as const) {
-    render({ line });
-    expect([row(), arrow()]).toEqual([shown, false]);
-  }
+  // A line break at the end is no second line.
+  render({ line: 'bun test\n' });
+  expect(arrow()).toBe(false);
   render({ secondLine: { text: script, mono: true } });
   expect([document.querySelector('.nk-head__second')!.textContent, box()]).toEqual(['cd site …', `${script}\n`]);
 });
