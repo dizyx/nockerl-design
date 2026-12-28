@@ -21,9 +21,7 @@
  *     bodyMedium lineHeight to 22sp for readability).
  *   • inline code = a quiet chip washed from the BODY TEXT color (the app's
  *     `INLINE_CODE_TINT_ALPHA = 0.10f`), mono font.
- *   • a fenced code block = a recessed mono well washed from the body text color
- *     (`CODE_PANEL_TINT_ALPHA = 0.07f`), here promoted to the dedicated
- *     code-block surface (recessed canvas-alt + inner shadow), matching CodeBlock.
+ *   • a fenced code block = the published NockerlCodeBlock.
  *   • bullets render as `•`; list indent + item spacing follow `markdownPadding`
  *     (list 8dp, listItemBottom 6dp, listIndent 8dp); block spacing is 6dp.
  *   • links use the single cyan accent + underline (the renderer's TextLinkStyles).
@@ -48,7 +46,8 @@
  * (checkbox/figure dimensions, underline thickness, transitions).
  */
 import { useState } from 'react';
-import { NockerlCheckbox, NockerlDivider, NockerlIcon, NockerlLanguageBadge, NockerlLink, NockerlSurface, NockerlSwitch, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlCheckbox, NockerlCodeBlock, NockerlDivider, NockerlIcon, NockerlLink, NockerlSurface, NockerlSwitch, type ComposeContract } from '@dizyx/nockerl-react';
+import { colored } from './_colored';
 
 export type ProseDensity = 'comfortable' | 'compact';
 
@@ -110,7 +109,7 @@ const STYLES = `
 .nk-md del { text-decoration: line-through; color: var(--color-on-card-muted); }
 
 /* ── Inline code: a quiet chip washed from the BODY color (app 0.10 alpha) ── */
-.nk-md code {
+.nk-md :not(pre) > code {
   font-family: var(--font-family-mono);
   font-size: 0.86em;                                  /* mono runs large; size to the text */
   padding: 0.12em 0.38em;
@@ -160,29 +159,6 @@ const STYLES = `
 .nk-md blockquote p { color: var(--color-on-card-muted); }
 .nk-md blockquote > * + * { margin-top: var(--space-2); }
 
-/* ── Fenced code: a RECESSED well (fields sink), matches the CodeBlock surface ─ */
-.nk-md__pre {
-  border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
-  background: var(--color-canvas-alt); overflow: hidden;
-  box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent),
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
-}
-.nk-md__pre-bar {
-  display: flex; align-items: center; gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline);
-}
-/* language tag = the shared hue-free NockerlLanguageBadge, so no per-language color. */
-.nk-md__pre-code {
-  margin: 0; padding: var(--space-3); overflow-x: auto;
-  font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-20);
-  color: var(--color-on-card); white-space: pre;
-}
-.nk-md__pre-code .t-key { color: var(--color-code-keyword); }
-.nk-md__pre-code .t-str { color: var(--color-code-string); }
-.nk-md__pre-code .t-fn { color: var(--color-code-function); }
-.nk-md__pre-code .t-com { color: var(--color-code-comment); font-style: italic; }
-
 /* ── Table: hairlines are the divider token; columns aligned; header on a step ─ */
 .nk-md__table-wrap { overflow-x: auto; border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); }
 .nk-md table { border-collapse: collapse; width: 100%; font-size: var(--type-body-medium-font-size); }
@@ -227,6 +203,11 @@ const STYLES = `
 .nk-md-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-5) 0 0; }
 .nk-md-demo__count b { color: var(--color-accent-primary); }
 `;
+
+const SNIPPET = colored(`k|await| nockerl.f|send|(
+  s|'project:nockerl-design::primary'|,
+  s|'Pick up the next ticket.'|,
+); c|// hand work to another session|`);
 
 interface TaskItem {
   id: string;
@@ -348,20 +329,7 @@ export default function MarkdownContentDemo() {
         </blockquote>
 
         <h4>Streaming snippet</h4>
-        <div className="nk-md__pre">
-          <div className="nk-md__pre-bar">
-            <NockerlLanguageBadge language="TypeScript" />
-          </div>
-          <pre className="nk-md__pre-code">
-            <code>
-              <span className="t-key">await</span> nockerl.<span className="t-fn">send</span>(
-              {'\n'}
-              {'  '}<span className="t-str">'project:nockerl-design::primary'</span>,{'\n'}
-              {'  '}<span className="t-str">'Pick up the next ticket.'</span>,{'\n'}
-              );{'  '}<span className="t-com">// hand work to another session</span>
-            </code>
-          </pre>
-        </div>
+        <NockerlCodeBlock language="TypeScript" code={SNIPPET} />
 
         <h4>NockerlSurface mapping</h4>
         <div className="nk-md__table-wrap">

@@ -2,8 +2,9 @@
  * serve.ts: puts a page of this folder together and serves it to the browser.
  */
 import { join } from 'node:path';
+import { chromium } from 'playwright-core';
 
-export async function serve(page: 'page.tsx' | 'streaming.tsx') {
+export async function serve(page: string) {
   const built = await Bun.build({
     entrypoints: [join(import.meta.dir, page)],
     define: { 'process.env.NODE_ENV': '"production"' },
@@ -20,4 +21,17 @@ export async function serve(page: 'page.tsx' | 'streaming.tsx') {
       return file ? new Response(file) : new Response('', { status: 404 });
     },
   });
+}
+
+/** Opens a page of this folder, for a test that needs a real browser. */
+export async function open(file: string) {
+  const server = await serve(file);
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto(server.url.href);
+  const close = async (): Promise<void> => {
+    await browser.close();
+    await server.stop(true);
+  };
+  return { page, close };
 }

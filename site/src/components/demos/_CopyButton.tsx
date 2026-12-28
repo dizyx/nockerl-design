@@ -12,13 +12,13 @@ export interface CopyButtonProps {
   /** Size of the button in pixels. */
   size?: number;
   className?: string;
-  /** Called after a click, for the counters in the demos. */
+  /** Called after copying, for the counters in the demos. */
   onCopied?: () => void;
 }
 
 export function CopyButton({ text, onCopied, size = 28, ...rest }: CopyButtonProps) {
-  const copy = (): void => {
-    void navigator.clipboard?.writeText(typeof text === 'function' ? text() : text);
+  const copy = async (): Promise<void> => {
+    await navigator.clipboard.writeText(typeof text === 'function' ? text() : text);
     onCopied?.();
   };
   return <NockerlCopyButton {...rest} size={size} iconSize={size === 28 ? 16 : size / 2} onCopy={copy} />;

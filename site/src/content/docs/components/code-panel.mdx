@@ -1,6 +1,6 @@
 ---
 title: Code panel
-description: The dev-console editor, CodeMirror 6 themed entirely by design tokens, in the code-block frame.
+description: The editor of the dev console. CodeMirror 6 with the look of our code block, made of design tokens.
 status: approved
 platforms: [web]
 ---
@@ -17,17 +17,13 @@ import DocCallout from '../../../components/DocCallout.astro';
   <CodePanelDemo client:visible />
 </Example>
 
-The web console's **editor panel** is a real CodeMirror 6 instance whose entire look is
-the design system: the ground is a **recessed well** (fields sink), the caret and
-selection ride the accent (selection = the sanctioned soft wash, never an opaque brand
-fill), and the gutter sits on the surface ramp. The words have the six
-[colors for code](/foundations/color/#colors-for-code), as in the
-[code block](/components/code-block/), so code looks the same whether you can edit it or not.
+The editor of the web console is a real CodeMirror 6, and it looks like our
+[code block](/components/code-block/): the same dark ground, the same letters, and the six
+[colors for code](/foundations/color/#colors-for-code). So code looks the same whether you can edit it or not.
 
-The chrome reuses the code-block **header grammar verbatim**: filename ·
-[`LanguageBadge`](/components/badge/#language-tag) · the shared CopyButton (copying the
-live document). Focus reads on the panel (an inner accent outline), never a CodeMirror
-default.
+The head is the one of the code block, too: the name of the file, the
+[language](/components/badge/#language-tag), and a copy button for what stands in the editor right now. The caret
+and the selection are cyan. When you write in it, the whole panel gets a cyan outline.
 
 <DocCallout tone="note" title="The liftable deliverable">
 The design deliverable for the dashboard is **`nockerlCodeMirrorTheme()`**

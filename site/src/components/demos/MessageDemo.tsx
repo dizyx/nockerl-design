@@ -4,7 +4,8 @@
  */
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlMessage, NockerlSwitch, NockerlTodoWidget, type NockerlMessageAction } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlCodeBlock, NockerlFacetedBackground, NockerlIcon, NockerlMessage, NockerlSwitch, NockerlTodoWidget, type NockerlMessageAction } from '@dizyx/nockerl-react';
+import { colored } from './_colored';
 
 const STYLES = `
 .nk-msgd { font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
@@ -30,11 +31,12 @@ const Stage = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-const copy = (text: string) => () => void navigator.clipboard?.writeText(text);
+const copy = (text: string) => () => navigator.clipboard.writeText(text);
 
 const REPLY =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
 const WORDS = REPLY.split(' ');
+const CODE = colored('k|fun| f|nextDelay|(attempt: t|Int|): t|Long| = minOf(n|30_000|, n|1_000| shl attempt) + Random.nextLong(n|250|)');
 /** How long a word takes, in milliseconds. */
 const PACE = 80;
 
@@ -92,6 +94,7 @@ export default function MessageDemo() {
           </NockerlMessage>
           <NockerlMessage from="agent" onCopy={copy(REPLY)} meta={['10:26 AM', 'Large 2.1', '1m 12s']}>
             <p>{REPLY}</p>
+            <NockerlCodeBlock filename="Backoff.kt" language="Kotlin" code={CODE} />
             <NockerlTodoWidget
               items={[
                 { id: 'cap', label: 'Cap the wait at 30 seconds', state: 'done' },

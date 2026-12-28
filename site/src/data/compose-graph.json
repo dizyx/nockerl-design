@@ -219,11 +219,11 @@
       "hierTier": "composite",
       "tier": "leaf",
       "slots": {},
-      "owns": [],
-      "hasContract": true,
-      "renders": [
-        "CopyButton"
+      "owns": [
+        "button"
       ],
+      "hasContract": true,
+      "renders": [],
       "consumers": []
     },
     "Combobox": {
@@ -265,7 +265,6 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "CodeBlock",
         "CodePanel",
         "IconButton",
         "KeyValue",
