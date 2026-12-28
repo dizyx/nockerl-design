@@ -40,18 +40,18 @@ const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); backgr
 const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin;';
 
 export const NOCKERL_PROSE_STYLES = `
-/* gap: between two blocks. above: over a heading. item: between two points of a list. in: how far a list is set in. */
-.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2); --nk-prose-cell: var(--space-2) var(--space-3);
-  --nk-prose-in: var(--space-6); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
+/* gap: between two blocks. above: over a heading. item: between two points of a list. in: how far a list is set in. beside: between a point and its words. */
+.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2);
+  --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
   --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
-  --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20);
+  --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
   --nk-prose-h1: var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-size-20)/var(--font-line-height-28);
   --nk-prose-h3: var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: inherit;
   /* The pure cyan cannot be read everywhere: in the light theme it has 4.3 on a message of the user, and 4.5 in a quote. */
   --nk-lnk-ink: color-mix(in srgb, var(--color-accent-primary) 85%, currentColor);
   min-width: 0; font: var(--font-weight-light) var(--nk-prose-text) var(--font-family-sans); overflow-wrap: break-word; }
-.nk-prose--compact { --nk-prose-gap: var(--space-3); --nk-prose-above: var(--space-5); --nk-prose-item: var(--space-1); --nk-prose-cell: 6px var(--space-2);
-  --nk-prose-line: var(--font-line-height-20); --nk-prose-text: var(--font-size-14)/var(--nk-prose-line); --nk-prose-small: var(--font-size-12)/var(--font-line-height-16);
+.nk-prose--compact { --nk-prose-gap: var(--space-3); --nk-prose-above: var(--space-5); --nk-prose-item: var(--space-1);
+  --nk-prose-line: var(--font-line-height-20); --nk-prose-text: var(--font-size-14)/var(--nk-prose-line); --nk-prose-small: var(--font-size-12)/var(--font-line-height-16); --nk-prose-table: var(--font-size-12)/var(--font-line-height-20);
   --nk-prose-h1: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h2: var(--nk-prose-text); --nk-prose-h3: var(--nk-prose-text);
   --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); }
 
@@ -87,6 +87,7 @@ export const NOCKERL_PROSE_STYLES = `
   h2 { font: var(--font-weight-medium) var(--nk-prose-h2) var(--font-family-sans); }
   h3 { font: var(--font-weight-medium) var(--nk-prose-h3) var(--font-family-sans); }
   h4 { font: var(--font-weight-medium) var(--nk-prose-h4) var(--font-family-sans); color: var(--nk-prose-h4-ink); }
+  ${HEADINGS} { letter-spacing: var(--font-tracking-snug); }
 
   strong, b { font-weight: var(--font-weight-medium); }
   em, i { font-style: italic; }
@@ -97,7 +98,9 @@ export const NOCKERL_PROSE_STYLES = `
 
   ul, ol { padding: 0 0 0 var(--nk-prose-in); }
   ul { list-style: var(--nk-prose-point); }
+  li { padding-left: var(--nk-prose-beside); }
   li::marker { color: var(--nk-prose-point-ink); font-variant-numeric: tabular-nums; }
+  ol > li::marker { font-weight: var(--font-weight-medium); }
 
   a { color: var(--nk-lnk-ink); font-weight: var(--nk-prose-link); text-underline-offset: var(--nk-prose-link-below);
     text-decoration: underline var(--space-px) var(--nk-prose-link-line); }
@@ -112,23 +115,27 @@ export const NOCKERL_PROSE_STYLES = `
   pre code { padding: 0; background: none; color: inherit; font: inherit; }
 
   blockquote { position: relative; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-8); border-radius: var(--radius-control); ${SUNKEN} color: var(--color-on-card-muted); }
-  blockquote::before { content: "“" / ""; position: absolute; top: var(--space-1); left: var(--space-3); color: var(--color-accent-primary); font-size: var(--font-size-24); line-height: 1; }
+  blockquote::before { content: "“" / ""; position: absolute; top: var(--space-1); left: var(--space-3); color: var(--color-accent-primary); font-size: var(--font-size-24); line-height: 1; opacity: .75; }
+  blockquote :is(strong, b) { color: var(--color-on-card); }
 
-  table { border-collapse: collapse; font: var(--font-weight-light) var(--nk-prose-small) var(--font-family-sans); }
-  th, td { padding: var(--nk-prose-cell); border: 0 solid var(--color-divider); border-width: 0 0 var(--space-px) var(--space-px); vertical-align: top; }
+  table { border-collapse: collapse; font: var(--font-weight-light) var(--nk-prose-table) var(--font-family-sans); }
+  th, td { padding: var(--space-2) var(--space-3); border: 0 solid var(--color-divider); border-width: 0 0 var(--space-px) var(--space-px); vertical-align: top; }
   :is(th, td):first-child { border-left-width: 0; }
   tbody > :last-child > * { border-bottom-width: 0; }
   th { background: var(--color-card-surface3); font-weight: var(--font-weight-medium); }
   th:not([align]) { text-align: left; }
   table:not(.nk-prose-table > table) { ${FRAME} display: block; width: fit-content; max-width: 100%; }
 
-  /* A list of tasks. The box stands where the point of the list would be. It is only a sign, so it says more than a checkbox that is switched off. */
-  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; margin-left: calc(var(--space-6) - var(--nk-prose-in)); }
+  /* A list of tasks. The box stands where the words of another point would begin, and looks like a small NockerlCheckbox. It is only a sign, so nobody
+     can click on it. What is done is struck out, but never a list below it: that has boxes of its own. */
+  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; padding-left: calc(var(--space-4) + var(--space-2)); }
   li:has(> input:checked, > p > input:checked) { color: var(--color-on-card-muted); }
+  li:has(> input:checked):not(:has(> :is(ul, ol))), li > p:has(> input:checked) { text-decoration: line-through; }
   :is(li, li > p) > input[type="checkbox"] { appearance: none; box-sizing: border-box; width: var(--space-4); height: var(--space-4); margin: 0; opacity: 1;
-    position: absolute; left: calc(-1 * var(--space-6)); top: calc((var(--nk-prose-line) - var(--space-4)) / 2);
-    border: var(--space-px) solid color-mix(in srgb, var(--color-on-card) 50%, transparent); border-radius: var(--radius-track); }
-  :is(li, li > p) > input:checked { border: 0; background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); }
+    position: absolute; left: 0; top: calc((var(--nk-prose-line) - var(--space-4)) / 2); border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-track);
+    background: var(--color-card-surface3); box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
+  :is(li, li > p) > input:checked { border: 0; background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
+    box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 68%, var(--color-shadow-tint)); }
   :is(li, li > p) > input:checked::before { content: ""; display: block; height: 100%; background: var(--color-on-accent); mask: ${CHECK} center / var(--icon-xs) no-repeat; }
 } }
 `;

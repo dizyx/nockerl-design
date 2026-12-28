@@ -52,7 +52,7 @@ const PICTURE = ':is(img, svg, .nk-av):first-child';
 export const NOCKERL_KEY_VALUE_STYLES = `
 /* column: how wide the labels are. side and above: the room around a fact. hit: how far the copy button reaches beyond its sign. */
 .nk-kv { --nk-kv-column: calc(var(--space-16) + var(--space-12)); --nk-kv-side: var(--space-4); --nk-kv-above: var(--space-3); --nk-kv-line: var(--font-line-height-20); --nk-kv-hit: var(--space-1); --nk-kv-narrow: 360px;
-  margin: 0; min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--nk-kv-line) var(--font-family-sans); }
+  container: nk-kv / inline-size; contain-intrinsic-inline-size: var(--nk-kv-narrow); margin: 0; min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--nk-kv-line) var(--font-family-sans); }
 .nk-kv__fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
 .nk-kv__fact + .nk-kv__fact { border-top: var(--space-px) solid var(--color-card-hairline); }
 /* When the list is narrower than that, the value has no room beside the label. Then it goes below, and each takes a whole row. */
@@ -63,6 +63,8 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv__own:has(> ${PICTURE}, > :first-child > ${PICTURE}) { display: flex; align-items: center; gap: var(--space-2); }
 .nk-kv--aligned .nk-kv__fact { flex-wrap: nowrap; }
 .nk-kv--stacked :is(.nk-kv__label, .nk-kv__value) { flex-basis: 100%; }
+/* Above its value, a label is a small heading. Not in a card, where it is the name of a field and has to stay as it is. */
+.nk-kv--stacked:not(.nk-kv--compact) .nk-kv__label { font-size: var(--font-size-10); text-transform: uppercase; }
 .nk-kv__own { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .nk-kv__none { color: var(--color-on-card-muted); }
 .nk-kv__value--mono { font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-regular); }
@@ -75,7 +77,7 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 }
 
 /* In a card: smaller, and the labels are only as wide as the widest of them. */
-.nk-kv--compact { --nk-kv-column: calc(var(--space-16) + var(--space-8)); --nk-kv-line: calc(var(--font-line-height-16) + var(--space-0-5)); --nk-kv-hit: calc(var(--space-1) + var(--space-px)); container: nk-kv / inline-size; contain-intrinsic-inline-size: var(--nk-kv-narrow);
+.nk-kv--compact { --nk-kv-column: calc(var(--space-16) + var(--space-8)); --nk-kv-line: calc(var(--font-line-height-16) + var(--space-0-5)); --nk-kv-hit: calc(var(--space-1) + var(--space-px));
   display: grid; grid-template-columns: fit-content(var(--nk-kv-column)) minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--font-size-12); }
 .nk-kv.nk-kv--compact .nk-kv__fact { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; padding: 0; border: 0; }
 .nk-kv--compact .nk-kv__label { font-weight: var(--font-weight-light); }
@@ -84,6 +86,7 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv.nk-kv--compact.nk-kv--stacked { row-gap: var(--space-2); }
 .nk-kv.nk-kv--compact.nk-kv--stacked .nk-kv__fact { grid-template-columns: 100%; row-gap: var(--space-0-5); }
 @container nk-kv (width < 360px) {
+  .nk-kv:not(.nk-kv--compact, .nk-kv--aligned) .nk-kv__label { font-size: var(--font-size-10); text-transform: uppercase; }
   .nk-kv.nk-kv--compact:not(.nk-kv--aligned) .nk-kv__fact { grid-template-columns: 100%; row-gap: var(--space-0-5); }
   .nk-kv.nk-kv--compact:not(.nk-kv--aligned, .nk-kv--stacked) .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-1); }
 }

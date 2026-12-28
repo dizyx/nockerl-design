@@ -50,6 +50,21 @@ test.each(['regular', 'compact'] as const)('the label stands beside its value, a
   }
 });
 
+test('above its value, a label is a small heading in capitals. In a card it stays as it is, because there it is the name of a field', async () => {
+  const label = () => page.evaluate(() => ((look) => `${look.fontSize} ${look.textTransform}`)(getComputedStyle(document.querySelector('dt')!)));
+  for (const [size, layout, width, look] of [
+    ['regular', 'auto', 360, '12px none'],
+    ['regular', 'auto', 359, '10px uppercase'],
+    ['regular', 'stacked', 700, '10px uppercase'],
+    ['regular', 'aligned', 300, '12px none'],
+    ['compact', 'auto', 300, '12px none'],
+    ['compact', 'stacked', 700, '12px none'],
+  ] as const) {
+    await show(width, FACTS, { size, layout });
+    expect(await label(), `${size} ${layout} ${width}`).toBe(look);
+  }
+});
+
 test('in a card there are 4 between two facts, and 8 when the labels stand above and around a box', async () => {
   const gaps = async () => (await boxes()).map((fact, i, all) => (i ? fact.top - all[i - 1]!.bottom : 0)).slice(1);
   await show(500, FACTS, { size: 'compact' });

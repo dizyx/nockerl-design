@@ -1579,7 +1579,7 @@
           "type": "boolean",
           "optional": true,
           "default": "size === 'regular'",
-          "description": "Numbers in front of the lines, and <code>@@</code> where a place begins. By default only in the regular size."
+          "description": "The old and the new number in front of each line, and <code>@@</code> where a place begins. By default only in the regular size."
         },
         {
           "name": "wrap",

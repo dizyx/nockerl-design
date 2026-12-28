@@ -53,6 +53,33 @@ const showList = (density: NockerlProseDensity) =>
     density,
   );
 
+/** A point, a task that is done, one in a paragraph, and one that has a list of its own below it. */
+const showTasks = (density: NockerlProseDensity) =>
+  show(
+    <ul>
+      <li>
+        <span>A point</span>
+      </li>
+      <li>
+        <input type="checkbox" checked disabled readOnly /> <span>Done</span>
+      </li>
+      <li>
+        <p>
+          <input type="checkbox" checked disabled readOnly /> <span>Done, too</span>
+        </p>
+      </li>
+      <li>
+        <input type="checkbox" checked disabled readOnly /> <span>Release</span>
+        <ul>
+          <li>
+            <input type="checkbox" disabled readOnly /> <span>Tell everybody</span>
+          </li>
+        </ul>
+      </li>
+    </ul>,
+    density,
+  );
+
 /** The settings of a model call, in a card that has little room for them. */
 const showPlain = (width: number) =>
   show(
@@ -78,4 +105,4 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showList, showPlain });
+Object.assign(globalThis, { showTable, showList, showTasks, showPlain });
