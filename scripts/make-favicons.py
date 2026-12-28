@@ -20,9 +20,13 @@ Outputs, and why each is what it is:
   apple-touch-icon.png The plate treatment, because iOS composites a home screen icon onto
                        an opaque tile and a transparent one reads as broken. This is the
                        app icon case, so it uses the app icon geometry.
+  favicon.ico          The LIGHT cut in three sizes, only in site/public. A browser asks for
+                       it on every page that names no icon, and the pages that only lead to
+                       another one name none.
 """
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -105,6 +109,17 @@ def tile(view_box, dark, px=180):
     )
 
 
+def ico(files, path):
+    """Several sizes in one file, which is only a list in front of the pictures as they are."""
+    pictures = [open(file, 'rb').read() for file in files]
+    head, place = struct.pack('<HHH', 0, 1, len(files)), 6 + 16 * len(files)
+    for picture in pictures:
+        width, height = struct.unpack('>II', picture[16:24])
+        head += struct.pack('<BBBBHHII', width, height, 0, 0, 1, 32, len(picture), place)
+        place += len(picture)
+    open(path, 'wb').write(head + b''.join(pictures))
+
+
 def main(quiet=False):
     # Every product gets a set, in the flat naming the directory already used, so nothing
     # has to learn a second layout. The adaptive SVG per product is new.
@@ -132,6 +147,7 @@ def main(quiet=False):
         render(tile(view_box, dark), 180, 'apple-touch-icon.png', folder)
         if not quiet:
             print(f'  design wired into {os.path.relpath(folder, REPO)}')
+    ico([os.path.join(FAV, f'design-light-{px}.png') for px in (16, 32, 48)], os.path.join(SITE[-1], 'favicon.ico'))
 
 
 if __name__ == '__main__':
