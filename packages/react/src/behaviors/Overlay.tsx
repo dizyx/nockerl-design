@@ -58,22 +58,22 @@ export interface NockerlOverlayProps {
   /** The contained stage element, which gates rendering so the overlay never escapes it (pass the demo stage). */
   stage: HTMLElement | null;
   /** Panel position + which wrap layout to use. Default 'center'. */
-  placement?: NockerlOverlayPlacement;
+  placement?: NockerlOverlayPlacement | undefined;
   /** ms the exit animation runs before unmount (match the panel's transition). Default 240. */
-  closeDurationMs?: number;
+  closeDurationMs?: number | undefined;
   /**
    * Consumer keydown (e.g. Dialog's Enter=confirm). Runs BEFORE the built-in Esc/Tab
    * trap; call e.preventDefault() in it to stop the trap from also acting on that key.
    */
-  onKeyDown?: (e: ReactKeyboardEvent) => void;
+  onKeyDown?: ((e: ReactKeyboardEvent) => void) | undefined;
   /** CSS selector for the preferred initial focus target inside the panel (e.g. a field). */
-  initialFocus?: string;
+  initialFocus?: string | undefined;
   /** Explicit initial focus target (used when the selector matches nothing, e.g. a confirm button ref). */
-  initialFocusRef?: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null> | undefined;
   /** Accessible name for the scrim dismiss button. Default 'Dismiss'. */
-  scrimLabel?: string;
+  scrimLabel?: string | undefined;
   /** false = a transparent (non-dimming) click-catcher instead of the modal dim. Default true. */
-  dim?: boolean;
+  dim?: boolean | undefined;
   /** Render the panel; receives the wiring api. */
   children: (api: NockerlOverlayRenderApi) => ReactNode;
 }

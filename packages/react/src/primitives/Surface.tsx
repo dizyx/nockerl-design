@@ -48,14 +48,14 @@ const SURFACE_CSS = `
 export interface NockerlSurfaceProps
   extends Omit<AllHTMLAttributes<HTMLElement>, 'className' | 'style' | 'children' | 'as'> {
   /** Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card. */
-  variant?: NockerlSurfaceVariant;
+  variant?: NockerlSurfaceVariant | undefined;
   /** How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow. */
-  level?: NockerlSurfaceLevel;
+  level?: NockerlSurfaceLevel | undefined;
   /** Drop the hairline border (depth then reads from shadow + sheen alone). */
-  flat?: boolean;
+  flat?: boolean | undefined;
   /** Element tag to render. Default 'div'. */
-  as?: ElementType;
-  className?: string;
+  as?: ElementType | undefined;
+  className?: string | undefined;
   style?: CSSProperties | undefined;
   children?: ReactNode;
 }

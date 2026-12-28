@@ -40,18 +40,18 @@ export interface NockerlPaginationProps extends Omit<HTMLAttributes<HTMLElement>
   /** Called with the next page (already clamped to 1..pageCount). */
   onChange: (page: number) => void;
   /** numbered (default) · compact · prev-next. */
-  variant?: NockerlPaginationVariant;
+  variant?: NockerlPaginationVariant | undefined;
   /** How many page cells to show either side of the current page (numbered). */
-  siblings?: number;
+  siblings?: number | undefined;
   /**
    * Color of the compact "Page X of Y" label. 'neutral' (default) keeps the WHOLE phrase in the
    * card text color (accent-restraint law); 'accent' tints the ENTIRE phrase cyan. Never a partial
    * tint: the whole phrase shares one color, never a lone cyan digit. No effect on the
    * numbered / prev-next variants.
    */
-  tone?: NockerlPaginationTone;
+  tone?: NockerlPaginationTone | undefined;
   /** Accessible name for the <nav> landmark. */
-  label?: string;
+  label?: string | undefined;
 }
 
 export const NOCKERL_PAGINATION_STYLES = `

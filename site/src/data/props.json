@@ -36,7 +36,7 @@
         },
         {
           "name": "onCancel",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": "Called when somebody says no. Without it there is no such button."
@@ -505,7 +505,7 @@
         },
         {
           "name": "onBack",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": "NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the host (swap <code>title</code>/<code>children</code> on your own state); this is the affordance + a11y."
@@ -859,7 +859,7 @@
         },
         {
           "name": "onAttach",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": "Shows the attach button, and is called when somebody clicks on it."
@@ -887,7 +887,7 @@
         },
         {
           "name": "onRemoveAttachment",
-          "type": "((index: number) => void) | undefined",
+          "type": "(index: number) => void",
           "optional": true,
           "default": null,
           "description": "Called with the place of a picture in the list, when somebody takes it away."
@@ -1422,7 +1422,7 @@
         },
         {
           "name": "onSelect",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": "Makes the segment a real button. Omitted = a plain informational span."
@@ -1829,7 +1829,7 @@
         },
         {
           "name": "onToggleExpand",
-          "type": "((next: Set<string>) => void) | undefined",
+          "type": "(next: Set<string>) => void",
           "optional": true,
           "default": null,
           "description": "Expansion changes (pass-through)."
@@ -1843,7 +1843,7 @@
         },
         {
           "name": "onSelect",
-          "type": "((id: string) => void) | undefined",
+          "type": "(id: string) => void",
           "optional": true,
           "default": null,
           "description": "Leaf activation (pass-through)."
@@ -2152,7 +2152,7 @@
         },
         {
           "name": "onSelect",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": ""
@@ -3898,7 +3898,7 @@
         },
         {
           "name": "onAdd",
-          "type": "(() => void) | undefined",
+          "type": "() => void",
           "optional": true,
           "default": null,
           "description": "Renders the trailing cyan \"+\" CTA (the real NockerlIconButton filled-circle) and wires it."
@@ -4784,7 +4784,7 @@
         },
         {
           "name": "style",
-          "type": "CSSProperties | undefined",
+          "type": "CSSProperties",
           "optional": true,
           "default": null,
           "description": ""
@@ -5080,7 +5080,7 @@
         },
         {
           "name": "onClose",
-          "type": "((value: string) => void) | undefined",
+          "type": "(value: string) => void",
           "optional": true,
           "default": null,
           "description": "CLOSABLE tabs (dev-tab-bar): when set, every tab grows a trailing close affordance (pointer) and DELETE / BACKSPACE closes the focused tab (the keyboard half of the ARIA deletable-tabs pattern; the X itself stays out of the tab order). The list stays CONTROLLED: this only reports the value; the host removes the tab + moves selection."

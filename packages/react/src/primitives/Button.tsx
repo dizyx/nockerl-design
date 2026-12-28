@@ -36,30 +36,30 @@ export interface NockerlButtonProps
   /** Visible label. */
   text: string;
   /** Emphasis ladder. */
-  variant?: NockerlButtonVariant;
+  variant?: NockerlButtonVariant | undefined;
   /** Control height + padding. */
-  size?: NockerlButtonSize;
+  size?: NockerlButtonSize | undefined;
   /** Shows a spinner, holds the button width, blocks re-click. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Optional leading glyph (icon slot). */
   leadingIcon?: ReactNode;
   /** Optional trailing glyph (icon slot AFTER the label), e.g. a chevron / arrow. */
   trailingIcon?: ReactNode;
   /** Label shown WHILE loading (e.g. "Saving…"); falls back to `text`. */
-  loadingText?: string;
+  loadingText?: string | undefined;
   /** Native button type: `submit`/`reset` for real forms (default `button`). */
-  type?: 'button' | 'submit' | 'reset';
+  type?: 'button' | 'submit' | 'reset' | undefined;
   /** Stretch to the container width (e.g. a full-width CTA / sheet action). */
-  fullWidth?: boolean;
+  fullWidth?: boolean | undefined;
   /** Accessible name override (when the label alone is ambiguous). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /**
    * TOGGLE mode: when set, the button HOLDS state: it renders `aria-pressed` and, when
    * true, the pressed VISUAL is the selection outline (a selection-weight cyan border plus
    * cyan ink, and no fill, design-laws section 6), NOT a separate control. Omit it for a
    * plain command button.
    */
-  pressed?: boolean;
+  pressed?: boolean | undefined;
 }
 
 /** The .nk-btn recipe - the canonical ladder, in one place. */

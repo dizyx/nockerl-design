@@ -140,9 +140,9 @@ export interface NockerlSessionChipProps {
   /** Context-usage ratio 0..1 → the inner line (cyan → amber → red); null = a faint empty track. */
   ratio: number | null;
   onSelect: () => void;
-  className?: string;
-  style?: CSSProperties;
-  ariaLabel?: string;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  ariaLabel?: string | undefined;
 }
 
 export interface NockerlContextChipProps {
@@ -154,8 +154,8 @@ export interface NockerlContextChipProps {
   ratio: number | null;
   /** Native hover tooltip. Named `tooltip` because `title` means heading-text
    *  everywhere else in the family. */
-  tooltip?: string;
-  ariaLabel?: string;
+  tooltip?: string | undefined;
+  ariaLabel?: string | undefined;
 }
 
 /** The pill BODY: the label row over the inner context line. Shared by both chips. */
@@ -166,7 +166,7 @@ function ChipBody({
   mark,
   ratio,
 }: {
-  dot?: NockerlSessionChipDot;
+  dot?: NockerlSessionChipDot | undefined;
   engineGlyph: ReactNode;
   name: ReactNode;
   mark?: ReactNode;

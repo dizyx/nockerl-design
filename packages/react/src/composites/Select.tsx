@@ -53,10 +53,10 @@ export type NockerlSelectSize = 'sm' | 'md';
 export interface NockerlSelectOption {
   value: string; // stable identity + the value carried into the trigger
   label: string; // primary line: the option's accessible name (label.large)
-  secondary?: string; // supporting line under the label (body.small)
-  status?: NockerlSelectStatus; // leading status mark: status colors only, never cyan
-  group?: string; // bucket; options sharing a group render under one header
-  disabled?: boolean; // inert + still legible (never invisible)
+  secondary?: string | undefined; // supporting line under the label (body.small)
+  status?: NockerlSelectStatus | undefined; // leading status mark: status colors only, never cyan
+  group?: string | undefined; // bucket; options sharing a group render under one header
+  disabled?: boolean | undefined; // inert + still legible (never invisible)
 }
 
 // Leading status dots use STATUS tokens only. Cyan is reserved for the selected
@@ -157,8 +157,8 @@ function OptionRow({ option: o, id, selected, active, onActivate, onCommit }: Op
       disabled={o.disabled ?? false}
       onActivate={onActivate}
       onSelect={onCommit}
-      {...(o.secondary !== undefined ? { secondary: o.secondary } : {})}
-      {...(o.status !== undefined ? { status: o.status } : {})}
+      secondary={o.secondary}
+      status={o.status}
     />
   );
 }
@@ -173,17 +173,17 @@ export interface NockerlSelectProps {
   /** Commit a single selection (the option value), then close the popover. */
   onChange: (value: string) => void;
   /** Shown when nothing is selected (label still persists above). */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Quiet supporting line under the well. */
-  helperText?: string;
+  helperText?: string | undefined;
   /** When set, the field reads invalid (warm border + icon + this message). */
-  errorText?: string;
+  errorText?: string | undefined;
   /** Control height + type: 'md' (44px) | 'sm' (34px). */
-  size?: NockerlSelectSize;
+  size?: NockerlSelectSize | undefined;
   /** Bucket options under their `group` header. */
-  grouped?: boolean;
+  grouped?: boolean | undefined;
   /** Inert + still legible (never invisible). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /**

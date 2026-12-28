@@ -29,31 +29,31 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   /** The name of the tool: "Bash". */
   name: string;
   /** What it does, behind the name: the command, or the file. Of several lines, the first is shown, and all of them stand inside. */
-  line?: string;
+  line?: string | undefined;
   /** The sign in the tile, an svg. */
   icon: ReactNode;
   /** What the tool is for. It decides the color of the tile. */
-  family?: NockerlToolFamily;
+  family?: NockerlToolFamily | undefined;
   /** Short facts beside the name: "in 10 min". */
-  labels?: string[];
+  labels?: string[] | undefined;
   /** Below the name: words, or `{ text, mono, href }` for a command or a link. */
-  secondLine?: string | NockerlToolSecondLine;
+  secondLine?: string | NockerlToolSecondLine | undefined;
   /** How the call is doing, as a sign, a word and a color. */
-  status?: NockerlToolStatus;
+  status?: NockerlToolStatus | undefined;
   /** Another word than ours for the status. */
-  statusText?: string;
+  statusText?: string | undefined;
   /** How long it took, ready to read: "2m 5s". */
-  time?: string;
+  time?: string | undefined;
   /** What stands behind the line in full, also with many lines: the whole command. */
-  fullText?: string;
+  fullText?: string | undefined;
   /** What the full text is: "File". Without it, it says "Command". */
-  fullTextLabel?: string;
+  fullTextLabel?: string | undefined;
   /** Whether the card is open, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Whether the card is open in the beginning. */
-  defaultExpanded?: boolean;
+  defaultExpanded?: boolean | undefined;
   /** Called when somebody opens or closes the card. */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** What is inside: values, output, a text. It is only created while the card is open. */
   children?: ReactNode;
 }
@@ -126,7 +126,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
         line,
         labels,
         secondLine: second,
-        end: (sign || shownWord || time) && <SignChip tone={tone} sign={sign} {...(shownWord && { word: shownWord })} {...(time && { time })} />,
+        end: (sign || shownWord || time) && <SignChip tone={tone} sign={sign} word={shownWord} time={time} />,
         said: sentence,
       }}
       // A full text that only says the line again is nothing to see, as long as the whole line is there.

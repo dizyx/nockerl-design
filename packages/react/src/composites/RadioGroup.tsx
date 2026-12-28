@@ -59,9 +59,9 @@ export interface RadioOption {
   /** Persistent visible label (the radio's accessible name carrier). */
   label: string;
   /** Optional supporting line under the label. */
-  description?: string;
+  description?: string | undefined;
   /** Inert + clearly-seen (never invisible) single option. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -70,17 +70,17 @@ export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivEleme
   /** Currently selected value (controlled). */
   value: string;
   /** Fired with the next value. Ignored for disabled options. */
-  onChange?: (next: string) => void;
+  onChange?: ((next: string) => void) | undefined;
   /** Visible group label, wired as the radiogroup's accessible name. */
   label: string;
   /** Stack vertically (default) or flow inline on one line. */
-  orientation?: 'vertical' | 'horizontal';
+  orientation?: 'vertical' | 'horizontal' | undefined;
   /** Circle scale. `md` matches the platform default. */
-  size?: RadioSize;
+  size?: RadioSize | undefined;
   /** Whole-group invalid: warm error ring + a required message. Color never alone. */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Render each option as a selectable CARD instead of a list row. */
-  variant?: 'list' | 'card';
+  variant?: 'list' | 'card' | undefined;
 }
 
 // The circle is a recessed WELL when off and gains a static cyan RING + a DOT that

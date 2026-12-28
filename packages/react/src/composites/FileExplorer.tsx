@@ -25,31 +25,31 @@ import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFileExplorerProps {
   /** Eyebrow title in the header strip. */
-  title?: string;
+  title?: string | undefined;
   /** Open header slot (IconButtons, a Menu trigger); the shell owns no controls. */
   actions?: ReactNode;
   /** The forest (pass-through to NockerlTree). Empty → the built-in empty state. */
   nodes: NockerlTreeNode[];
   /** Accessible name for the tree (defaults to the title). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** Controlled expanded folder ids (pass-through). */
   expandedIds: Set<string>;
   /** Expansion changes (pass-through). */
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
   /** Selected node id (single-select explorer mode; pass-through). */
-  selectedId?: string | null;
+  selectedId?: string | null | undefined;
   /** Leaf activation (pass-through). */
   onSelect?: ((id: string) => void) | undefined;
   /** Empty-state title (nodes empty). */
-  emptyTitle?: string;
+  emptyTitle?: string | undefined;
   /** Empty-state supporting message. */
-  emptyMessage?: string;
+  emptyMessage?: string | undefined;
   /** Optional empty-state action node (e.g. a NockerlButton). */
   emptyAction?: ReactNode;
   /** Cap the tree body height; overflow scrolls (the panel, not the page). */
-  maxBodyHeight?: string;
+  maxBodyHeight?: string | undefined;
   /** Extra class on the shell. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // The shell is a bordered panel: a CHROME header strip (eyebrow + actions) over the
@@ -112,9 +112,9 @@ export function NockerlFileExplorer({
             ariaLabel={ariaLabel ?? title}
             selectable="single"
             expandedIds={expandedIds}
-            {...(onToggleExpand ? { onToggleExpand } : {})}
-            {...(selectedId !== undefined ? { selectedId } : {})}
-            {...(onSelect ? { onSelect } : {})}
+            onToggleExpand={onToggleExpand}
+            selectedId={selectedId}
+            onSelect={onSelect}
           />
         ) : (
           <NockerlWell layout="area" className="nk-fx__empty">

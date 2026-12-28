@@ -15,9 +15,9 @@ export interface NockerlDiffLine {
   /** The line itself, without its line break. */
   text: string;
   /** Its number in the old text. Without it, it goes on from the line above. */
-  before?: number;
+  before?: number | undefined;
   /** Its number in the new text. */
-  after?: number;
+  after?: number | undefined;
 }
 
 /** Some lines that were replaced by others. */
@@ -26,7 +26,7 @@ interface Place {
   after: Row[];
 }
 export interface Row extends NockerlDiffLine {
-  place?: Place;
+  place?: Place | undefined;
 }
 
 /** From here on, nothing is compared any more. */
@@ -98,10 +98,10 @@ export function wordsOf(row: Row): Word[] | null {
 /** What stands between two groups of rows: where they are in the file, and how many lines are folded up. */
 export interface Band {
   /** `@@ -1,9 +1,11 @@` */
-  where?: string;
-  folded?: number;
+  where?: string | undefined;
+  folded?: number | undefined;
   /** Opens the folded lines, see `opened`. */
-  id?: number;
+  id?: number | undefined;
 }
 export type Section = { band: Band } | { rows: Row[] };
 

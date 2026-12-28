@@ -34,13 +34,13 @@ export interface NockerlBarChartProps extends HTMLAttributes<HTMLDivElement> {
   /** The bars to render, left to right. */
   bars: ChartBar[];
   /** Value formatter for the figure. Default String(value). */
-  valueFormat?: (v: number) => string;
+  valueFormat?: ((v: number) => string) | undefined;
   /** Explicit full-scale max; else the max of the values. */
-  max?: number;
+  max?: number | undefined;
   /** Strip height in px. Default 148. */
-  height?: number;
+  height?: number | undefined;
   /** Overrides the auto-generated data summary (role="img" name). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 export const NOCKERL_BAR_CHART_STYLES = `

@@ -26,18 +26,18 @@ export interface NockerlSubagentStepProps extends Omit<HTMLAttributes<HTMLDivEle
   /** What kind of step it is. It decides the sign. */
   kind: NockerlSubagentStepKind;
   /** How the tool is doing. */
-  status?: NockerlSubagentStepStatus;
+  status?: NockerlSubagentStepStatus | undefined;
   /** In the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word than "Task". */
-  name?: string;
+  name?: string | undefined;
   /** Behind the name of a tool: its command, or its file. */
-  line?: string;
+  line?: string | undefined;
   /** What it was asked to do, what it thinks, or a sentence beside the state. As text, or as your own content with code in it. */
   text?: ReactNode;
   /** Another sign, in gray, for a line that only tells something: that the output was cut off, for example. */
   icon?: ReactNode;
 }
 
-const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode; word?: string; said: string }> = {
+const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode; word?: string | undefined; said: string }> = {
   done: { tone: SUCCESS, sign: SIGNS.check, said: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, said: 'Failed' },
   running: { tone: CYAN, sign: SIGNS.dot, word: 'running', said: 'Running' },

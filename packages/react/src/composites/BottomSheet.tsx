@@ -53,24 +53,24 @@ export interface NockerlBottomSheetProps {
   /** Accessible title shown in the header (carries the dialog name). */
   title: string;
   /** Optional supporting line under the title. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /**
    * Optional LEADING ICON shown top-left beside the title (e.g. a settings cog next to
    * "Settings"). A plain functional glyph on the on-plane ink, NOT a status disc, NOT cyan.
    * It aligns to the title line; omit for the default text-only header. The header divider is
    * unchanged either way (explicitly neutral, never cyan).
    */
-  leadingIcon?: React.ReactNode;
+  leadingIcon?: React.ReactNode | undefined;
   /** Detent: a half-height peek or a near-full panel. */
-  detent?: SheetDetent;
+  detent?: SheetDetent | undefined;
   /** Show the drag grip at the top. */
-  grip?: boolean;
+  grip?: boolean | undefined;
   /**
    * OPT-IN close (X) button. Material canon: a bottom sheet has NO X by default. The
    * drag handle + scrim-tap + Esc ARE the dismissal. Set true only when a persistent,
    * always-visible dismiss affordance is genuinely warranted. Default false.
    */
-  showClose?: boolean;
+  showClose?: boolean | undefined;
   /** The contained stage element that gates rendering so the sheet never escapes it. */
   stage: HTMLElement | null;
   /**
@@ -80,7 +80,7 @@ export interface NockerlBottomSheetProps {
    * ratified CTA grammar in here (outline confirm · ghost cancel · destructive
    * outline-red, the Dialog canon). Empty = no footer, byte-identical sheet.
    */
-  footer?: React.ReactNode;
+  footer?: React.ReactNode | undefined;
   /**
    * NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back
    * chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the
@@ -88,7 +88,7 @@ export interface NockerlBottomSheetProps {
    */
   onBack?: (() => void) | undefined;
   /** Accessible name for the back affordance. Default "Back". */
-  backLabel?: string;
+  backLabel?: string | undefined;
   /** Sheet body. */
   children: React.ReactNode;
 }

@@ -57,20 +57,20 @@ export interface NockerlToastProps {
   /** Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked. */
   onClose: () => void;
   /** Drives the status color, the default icon, and the live role. */
-  intent?: NockerlToastIntent;
+  intent?: NockerlToastIntent | undefined;
   /** Optional bold heading above the message (one short line). */
-  title?: string;
+  title?: string | undefined;
   /** Show the leading status disc (defaults to on). */
-  icon?: boolean;
+  icon?: boolean | undefined;
   /** Optional quiet text button in the status color (right-aligned; e.g. Undo). */
-  actionLabel?: string;
+  actionLabel?: string | undefined;
   /** Action handler (ignored when no actionLabel). */
-  onAction?: () => void;
+  onAction?: (() => void) | undefined;
   /**
    * Auto-dismiss after this many ms. 0 / undefined → PERSISTENT (no timeout); the
    * toast then shows a "pinned" marker instead of the ring and waits for close.
    */
-  duration?: number;
+  duration?: number | undefined;
 }
 
 // Each intent maps to ONE status token (cyan only for `info`). SINGLE-SOURCED from

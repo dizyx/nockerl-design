@@ -95,9 +95,9 @@ export interface NockerlTooltipRenderArgs {
 
 export interface NockerlTooltipProps {
   /** Forced placement, or `auto` to use each trigger's own preferred side. */
-  place?: 'auto' | Side;
+  place?: 'auto' | Side | undefined;
   /** Open delay in ms before a hovered/focused tip floats in (0 = instant). */
-  delayMs?: number;
+  delayMs?: number | undefined;
   /** Render the stage + triggers; receives `{ stageRef, triggerProps, shows }`. */
   children: (args: NockerlTooltipRenderArgs) => ReactNode;
 }

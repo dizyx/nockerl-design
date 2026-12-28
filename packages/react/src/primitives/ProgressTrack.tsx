@@ -62,30 +62,30 @@ const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 /** Shared pass-through props every track form forwards to its rendered root. */
 interface TrackRootProps {
   /** Extra class names appended to the root. */
-  className?: string;
+  className?: string | undefined;
   /** Inline style merged onto the root. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** ARIA role for the root (the consumer supplies the progressbar semantics). */
-  role?: string;
-  'aria-label'?: string;
-  'aria-valuenow'?: number;
-  'aria-valuemin'?: number;
-  'aria-valuemax'?: number;
-  'aria-valuetext'?: string;
-  'aria-busy'?: boolean | 'true' | 'false';
+  role?: string | undefined;
+  'aria-label'?: string | undefined;
+  'aria-valuenow'?: number | undefined;
+  'aria-valuemin'?: number | undefined;
+  'aria-valuemax'?: number | undefined;
+  'aria-valuetext'?: string | undefined;
+  'aria-busy'?: boolean | 'true' | 'false' | undefined;
 }
 
 export interface NockerlProgressTrackProps extends HTMLAttributes<HTMLDivElement> {
   /** Determinate fill, 0-100 (clamped + rounded). Ignored when `indeterminate`. */
-  value?: number;
+  value?: number | undefined;
   /** Track height ramp: thin (the app's 3-4dp) or thick. */
-  size?: ProgressSize;
+  size?: ProgressSize | undefined;
   /** The fill tone, either the plain cyan accent (default) or a warm status hue. */
-  tone?: ProgressTone;
+  tone?: ProgressTone | undefined;
   /** A lighter secondary buffer (0-100) rendered BEHIND the primary fill. */
-  buffer?: number;
+  buffer?: number | undefined;
   /** Work of unknown length. A sliding segment travels the track (no value). */
-  indeterminate?: boolean;
+  indeterminate?: boolean | undefined;
   /** Override the fill node's children (the demo never does; kept for parity). */
   children?: ReactNode;
 }

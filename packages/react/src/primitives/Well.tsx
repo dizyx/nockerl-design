@@ -78,13 +78,13 @@ export interface NockerlWellProps
   /** Sanctioned layout: 'field' (flex row, 44px) | 'area' (block). The ONLY divergence. */
   layout: NockerlWellLayout;
   /** Element tag to render. Default 'div'. */
-  as?: ElementType;
+  as?: ElementType | undefined;
   /**
    * Consumer classes. Pass the state ladder here (is-focus / is-error / is-disabled /
    * is-readonly) plus any legacy/own class the consumer's descendant selectors need.
    */
-  className?: string;
-  style?: CSSProperties;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
   children?: ReactNode;
 }
 

@@ -37,32 +37,32 @@ export interface NockerlMessageAction {
   icon?: ReactNode;
   onClick: () => void;
   /** It cannot be used right now. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'> {
   /** Who wrote it. */
   from: NockerlMessageFrom;
   /** What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply". */
-  fromLabel?: string;
+  fromLabel?: string | undefined;
   /** Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above. */
-  position?: NockerlMessagePosition;
+  position?: NockerlMessagePosition | undefined;
   /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. */
-  status?: NockerlMessageStatus;
+  status?: NockerlMessageStatus | undefined;
   /** Other words than ours for the status, such as "Not sent: no connection". */
-  statusText?: string;
+  statusText?: string | undefined;
   /** What else there is to say about it, ready to read: the time, the model, how long it took. */
-  meta?: string[];
+  meta?: string[] | undefined;
   /** Shows a copy button at the start of the line. Write to the clipboard in here, and give back its promise. */
-  onCopy?: () => void | Promise<void>;
+  onCopy?: (() => void | Promise<void>) | undefined;
   /** What can be done about it, at the end of the line: `{ label, icon, onClick, disabled }`. */
-  actions?: NockerlMessageAction[];
+  actions?: NockerlMessageAction[] | undefined;
   /** Draws a thin cyan line around the bubble. */
-  selected?: boolean;
+  selected?: boolean | undefined;
   /** Photos and the like, above the text. */
   media?: ReactNode;
   /** Props for the bubble alone, for example an `onContextMenu` that opens a menu. */
-  bubbleProps?: HTMLAttributes<HTMLDivElement>;
+  bubbleProps?: HTMLAttributes<HTMLDivElement> | undefined;
   /** The message itself. Its parts stand below each other. */
   children?: ReactNode;
 }

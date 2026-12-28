@@ -13,7 +13,7 @@ export interface SmallButtonProps {
   sign?: ReactNode;
   /** What a screen reader hears, when the word alone does not say it. */
   label?: string | undefined;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onClick: () => void;
 }
 

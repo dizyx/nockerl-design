@@ -177,7 +177,7 @@ interface ThumbProps {
   disabled: boolean; dragging: boolean;
   onKeyDown: (e: React.KeyboardEvent) => void;
   /** Range thumbs need a per-thumb drag; the single slider lets the lane handle it. */
-  onPointerDown?: (e: React.PointerEvent) => void;
+  onPointerDown?: ((e: React.PointerEvent) => void) | undefined;
 }
 
 /** One draggable thumb with its own role="slider"; the bubble rides above it. */
@@ -249,15 +249,15 @@ function useDrag(laneRef: React.RefObject<HTMLDivElement | null>, report: (clien
 export interface NockerlSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   value: number;
   onChange: (v: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  unit?: string;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  unit?: string | undefined;
   label: string;
-  size?: NockerlSliderSize;
-  disabled?: boolean;
+  size?: NockerlSliderSize | undefined;
+  disabled?: boolean | undefined;
   /** Render tick marks + min/max tick labels under the lane (stepped slider). */
-  ticks?: boolean;
+  ticks?: boolean | undefined;
 }
 
 /** A single-value Nockerl slider, the unit the spec documents. */
@@ -350,12 +350,12 @@ export interface NockerlRangeSliderProps extends Omit<HTMLAttributes<HTMLDivElem
   low: number;
   high: number;
   onChange: (low: number, high: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  unit?: string;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  unit?: string | undefined;
   label: string;
-  size?: NockerlSliderSize;
+  size?: NockerlSliderSize | undefined;
 }
 
 /** A two-thumb range: min/max thumbs that can't cross; the fill sits BETWEEN them. */

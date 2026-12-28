@@ -66,15 +66,15 @@ export interface NockerlTreeNode {
   /** A `folder` discloses children; a `file` is a leaf. */
   kind: 'folder' | 'file';
   /** File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan. */
-  fileType?: NockerlTreeFileType;
+  fileType?: NockerlTreeFileType | undefined;
   /** Child nodes (folders). Absent/empty on a leaf; `[]` is an empty, expandable folder. */
-  children?: NockerlTreeNode[];
+  children?: NockerlTreeNode[] | undefined;
   /** Trailing count badge (modified-child / done-total). */
-  count?: number;
+  count?: number | undefined;
   /** Children resolve lazily: the first expand shows a spinner row. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 // The CARD carries the depth; rows are FLAT. Feedback animates a neutral wash + a subtle scale;
@@ -310,7 +310,7 @@ function Rails({ depth }: { depth: number }) {
 }
 
 /** A non-interactive child row: a lazily-loading spinner or an empty-folder note. */
-function PlaceholderRow({ depth, label, spinner }: { depth: number; label: string; spinner?: boolean }) {
+function PlaceholderRow({ depth, label, spinner }: { depth: number; label: string; spinner?: boolean | undefined }) {
   return (
     <div className="nk-tree__row" aria-hidden="true">
       <Rails depth={depth} />
@@ -325,21 +325,21 @@ export interface NockerlTreeProps {
   /** The recursive forest. Auto-expand root folders on first load to match the canonical behaviour. */
   nodes: NockerlTreeNode[];
   /** `single`: one selected node (a cyan ring + cyan ink, no fill). `multi`: tri-state checkboxes that propagate parent↔child. */
-  selectable?: NockerlTreeSelectable;
+  selectable?: NockerlTreeSelectable | undefined;
   /** REQUIRED accessible name for the `role="tree"` container. */
   ariaLabel: string;
   /** Controlled set of expanded folder ids. */
   expandedIds: Set<string>;
   /** Fired with the next expanded set when a chevron (or a folder row) toggles. */
-  onToggleExpand?: (next: Set<string>) => void;
+  onToggleExpand?: ((next: Set<string>) => void) | undefined;
   /** Selected node id (single-select). */
-  selectedId?: string | null;
+  selectedId?: string | null | undefined;
   /** Fired when a leaf is activated (single-select). */
-  onSelect?: (id: string) => void;
+  onSelect?: ((id: string) => void) | undefined;
   /** Checked leaf ids (multi-select). A folder reads on / off / mixed from its descendants. */
-  checkedIds?: Set<string>;
+  checkedIds?: Set<string> | undefined;
   /** Fired when a node toggles its whole leaf-subtree (multi-select). */
-  onCheckedChange?: (next: Set<string>) => void;
+  onCheckedChange?: ((next: Set<string>) => void) | undefined;
 }
 
 /**

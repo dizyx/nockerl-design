@@ -52,14 +52,14 @@ export interface TabItemDef {
   /** Optional leading glyph (any node; tints with the label via currentColor). */
   icon?: ReactNode;
   /** Optional trailing count badge (e.g. an unread / item count). */
-  count?: number;
+  count?: number | undefined;
   /** Inert + clearly-seen single tab (skipped by arrow keys). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /**
    * UNSAVED marker (dev-tab-bar): a small neutral dot in the trailing slot,
    * the editor "dirty" idiom. With `onClose` it yields to the close X on hover/focus.
    */
-  dirty?: boolean;
+  dirty?: boolean | undefined;
   /** The associated tabpanel body. */
   panel?: ReactNode;
 }
@@ -70,15 +70,15 @@ export interface NockerlTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The active tab value (controlled). Exactly one tab is selected. */
   value: string;
   /** Fired with the next value. Ignored for a disabled tab. */
-  onChange?: (next: string) => void;
+  onChange?: ((next: string) => void) | undefined;
   /** Accessible name for the whole tablist (wired via aria-label). */
   label: string;
   /** Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well. */
-  variant?: NockerlTabsVariant;
+  variant?: NockerlTabsVariant | undefined;
   /** Tab height + padding + type role. */
-  size?: NockerlTabsSize;
+  size?: NockerlTabsSize | undefined;
   /** Renders the body for the active tab. Falls back to the tab's own `panel`. */
-  renderPanel?: (value: string) => ReactNode;
+  renderPanel?: ((value: string) => ReactNode) | undefined;
   /**
    * CLOSABLE tabs (dev-tab-bar): when set, every tab grows a trailing close
    * affordance (pointer) and DELETE / BACKSPACE closes the focused tab (the keyboard half

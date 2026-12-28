@@ -35,22 +35,22 @@ export interface NockerlJobRowProps {
   /** The job / notification title (the row's accessible name). */
   title: string;
   /** Supporting detail line ("finished in 4m 12s · 3,412 documents"). */
-  detail?: string;
+  detail?: string | undefined;
   /** Job state → the leading mark: the status icon, a live spinner, or a muted clock. */
   state: NockerlJobState;
   /** Relative timestamp display label ("2m ago"), the Timeline time idiom. */
-  time?: string;
+  time?: string | undefined;
   /** Machine-readable instant for the timestamp (ISO). Surfaces as the row's title attr. */
-  dateTime?: string;
+  dateTime?: string | undefined;
   /** Unread: full-strength ink. Read rows dim. Defaults to read. */
-  unread?: boolean;
+  unread?: boolean | undefined;
   /** Grouped-notification count → a trailing accent NockerlBadge (unread only). */
-  count?: number;
+  count?: number | undefined;
   /** Extra trailing node (a NockerlChip, an action) rendered after the badge. */
   trailing?: ReactNode;
   onSelect?: (() => void) | undefined;
-  disabled?: boolean;
-  className?: string;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 // The shell only voices READ-dimming and the leading queued/running slot metrics.
@@ -115,22 +115,20 @@ export function NockerlJobRow({
       <NockerlListItem
         className={['nk-jr', unread ? 'nk-jr--unread' : 'nk-jr--read', className].filter(Boolean).join(' ')}
         primary={title}
-        {...(detail !== undefined ? { secondary: detail } : {})}
-        {...(status !== undefined ? { status } : {})}
-        {...(leading !== undefined ? { leadingIcon: leading } : {})}
-        {...(time !== undefined ? { value: time } : {})}
-        {...(badge || trailing
-          ? {
-              trailing: (
-                <>
-                  {badge}
-                  {trailing}
-                </>
-              ),
-            }
-          : {})}
-        {...(dateTime !== undefined ? { title: dateTime } : {})}
-        {...(onSelect !== undefined ? { onSelect } : {})}
+        secondary={detail}
+        status={status}
+        leadingIcon={leading}
+        value={time}
+        trailing={
+          badge || trailing ? (
+            <>
+              {badge}
+              {trailing}
+            </>
+          ) : undefined
+        }
+        title={dateTime}
+        onSelect={onSelect}
         disabled={disabled}
       />
       <ComponentStyles name="job-row" css={NOCKERL_JOB_ROW_STYLES} />

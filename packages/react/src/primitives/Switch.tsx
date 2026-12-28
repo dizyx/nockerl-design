@@ -55,19 +55,19 @@ export interface NockerlSwitchProps
   /** Controlled checked state. */
   checked: boolean;
   /** Fired with the next checked value. Ignored while disabled or loading. */
-  onChange?: (next: boolean) => void;
+  onChange?: ((next: boolean) => void) | undefined;
   /** The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too. */
-  label?: string;
+  label?: string | undefined;
   /** A second line below the label. */
-  description?: string;
+  description?: string | undefined;
   /** Track + thumb scale. `md` matches the Material/system default. */
-  size?: NockerlSwitchSize;
+  size?: NockerlSwitchSize | undefined;
   /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Awaiting async confirmation. Shows a spinner in the thumb and blocks re-toggle. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** The name for a screen reader, for a switch without a `label`. */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // The track is a recessed WELL when off and a static cyan gradient when on; the

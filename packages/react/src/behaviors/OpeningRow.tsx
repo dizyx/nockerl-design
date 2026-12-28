@@ -20,7 +20,7 @@ export interface RowAction {
   label: string;
   icon?: ReactNode;
   onClick: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export interface OpeningRowProps {

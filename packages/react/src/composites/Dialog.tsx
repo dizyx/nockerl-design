@@ -55,15 +55,15 @@ export interface NockerlDialogProps {
   /** Accessible title; carries the dialog name (aria-labelledby). */
   title: string;
   /** Confirm-button label. */
-  confirmLabel?: string;
+  confirmLabel?: string | undefined;
   /** Cancel-button label. `null` hides Cancel (a single-action alert). */
-  cancelLabel?: string | null;
+  cancelLabel?: string | null | undefined;
   /** Emphasis of the default action: primary cyan or destructive red. */
-  tone?: 'primary' | 'destructive';
+  tone?: 'primary' | 'destructive' | undefined;
   /** Optional leading header glyph key (warning for destructive, fork for branch). */
-  icon?: 'warning' | 'fork';
+  icon?: 'warning' | 'fork' | undefined;
   /** Disable the confirm action (e.g. an unsatisfied form). */
-  confirmDisabled?: boolean;
+  confirmDisabled?: boolean | undefined;
   /** The contained stage element, which gates rendering so the dialog never escapes it. */
   stage: HTMLElement | null;
   /** Body: supporting text and/or a form field. */

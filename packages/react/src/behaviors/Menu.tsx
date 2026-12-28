@@ -46,13 +46,13 @@ export interface MenuItem {
   id: string;
   label: string;
   icon?: ReactNode;
-  shortcut?: string;        // trailing ⌘-hint (mono, muted)
-  kind?: ItemKind;          // 'action' (default) | 'checkbox' | 'radio'
-  group?: string;          // radio group key (one selected per group)
-  danger?: boolean;         // destructive (danger token, divider above)
-  submenu?: MenuItem[];     // nested menu (opens to the side)
-  sectionAbove?: string;    // a SECTION LABEL rendered above this row
-  dividerAbove?: boolean;   // a separator rendered above this row
+  shortcut?: string | undefined;        // trailing ⌘-hint (mono, muted)
+  kind?: ItemKind | undefined;          // 'action' (default) | 'checkbox' | 'radio'
+  group?: string | undefined;          // radio group key (one selected per group)
+  danger?: boolean | undefined;         // destructive (danger token, divider above)
+  submenu?: MenuItem[] | undefined;     // nested menu (opens to the side)
+  sectionAbove?: string | undefined;    // a SECTION LABEL rendered above this row
+  dividerAbove?: boolean | undefined;   // a separator rendered above this row
 }
 
 export const NOCKERL_MENU_STYLES = `
@@ -142,29 +142,29 @@ export interface NockerlMenuProps {
   /** The trigger element map (id → button), shared with the host's trigger buttons. */
   triggerRefs: RefObject<Record<string, HTMLButtonElement | null>>;
   /** Which checkbox rows are checked (id → boolean). Optional in `onActivate` mode. */
-  checks?: Record<string, boolean>;
+  checks?: Record<string, boolean> | undefined;
   /** The selected radio id (one per group). Optional in `onActivate` mode. */
-  radio?: string;
+  radio?: string | undefined;
   /** Activation side-effects (state writes) owned by the host showcase. Optional in `onActivate` mode. */
-  setChecks?: (updater: (c: Record<string, boolean>) => Record<string, boolean>) => void;
-  setRadio?: (id: string) => void;
-  setLast?: (label: string) => void;
+  setChecks?: ((updater: (c: Record<string, boolean>) => Record<string, boolean>) => void) | undefined;
+  setRadio?: ((id: string) => void) | undefined;
+  setLast?: ((label: string) => void) | undefined;
   /**
    * Mark ONE item with a leading check: the CURRENT / default choice (a split-button's active
    * action). Reserves the leading-check column so action labels align. Used with `onActivate`.
    */
-  current?: string;
+  current?: string | undefined;
   /**
    * Dim the ground with a modal scrim (a point-anchored contextual menu that reads as a focused
    * surface, as in long-press-pop), instead of the default transparent non-modal outside-click catcher.
    */
-  dim?: boolean;
+  dim?: boolean | undefined;
   /**
    * Host-owned activation: called on any item activation so the host runs the side-effect (e.g.
    * run the action AND promote it to the new default). The menu then closes (a `checkbox` stays
    * open, toggled in place). When omitted, the built-in showcase checks/radio model is used.
    */
-  onActivate?: (item: MenuItem) => void;
+  onActivate?: ((item: MenuItem) => void) | undefined;
   /**
    * The host's TRIGGER buttons, authored as a render function so they stay
    * demo-owned scaffolding yet re-render with the menu's open/close state. The

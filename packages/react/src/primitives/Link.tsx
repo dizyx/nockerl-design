@@ -38,25 +38,25 @@ export interface NockerlLinkProps
   /** Visible link text. */
   children: React.ReactNode;
   /** Destination. The default `#` is a placeholder: a click on it does nothing. */
-  href?: string;
+  href?: string | undefined;
   /** Emphasis: cyan accent (default) or subtle/inherit-color (muted). */
-  variant?: NockerlLinkVariant;
+  variant?: NockerlLinkVariant | undefined;
   /** Renders on a cyan accent surface, so text flips to the on-accent token. */
-  onAccent?: boolean;
+  onAccent?: boolean | undefined;
   /** Force the visited (already-read) treatment regardless of history: the recede
    *  state a real visited link earns via :visited. For docs/showcase + tests. */
-  visited?: boolean;
+  visited?: boolean | undefined;
   /** Marks the link as external: adds the ↗ glyph + target/rel + a11y hint. */
-  external?: boolean;
+  external?: boolean | undefined;
   /** Inert + clearly-seen (never invisible) state. aria-disabled, not focusable. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Optional leading glyph (e.g. a download icon), baseline-aligned. */
-  leadingIcon?: React.ReactNode;
+  leadingIcon?: React.ReactNode | undefined;
   /**
    * Runs before the browser goes to `href`. To go there with your own router, call
    * `event.preventDefault()` in it.
    */
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
 }
 
 // Links carry emphasis through TEXT, never a fill. Feedback animates the color's

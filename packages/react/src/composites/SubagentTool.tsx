@@ -18,13 +18,13 @@ export interface NockerlSubagentToolProps extends Omit<HTMLAttributes<HTMLElemen
   /** Its sign, an svg. */
   icon: ReactNode;
   /** What it was given. */
-  input?: string;
+  input?: string | undefined;
   /** What came back. */
-  result?: string;
+  result?: string | undefined;
   /** How the call is doing. A failed one has a thin red edge. */
-  status?: NockerlToolStatus;
+  status?: NockerlToolStatus | undefined;
   /** Instead of a status, when there is none: "no result recorded". */
-  note?: string;
+  note?: string | undefined;
 }
 
 /** So many lines of an input or a result are shown at first. Long ones break, so that nobody has to scroll sideways. */
@@ -70,7 +70,7 @@ export const NockerlSubagentTool = forwardRef<HTMLElement, NockerlSubagentToolPr
             <span className="nk-subtool__said">{word ?? said}</span>
             {sign && (
               <span className="nk-subtool__how" aria-hidden="true">
-                <SignChip tone={tone} sign={sign} {...(word && { word })} />
+                <SignChip tone={tone} sign={sign} word={word} />
               </span>
             )}
           </>

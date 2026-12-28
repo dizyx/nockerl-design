@@ -31,13 +31,13 @@ export interface NockerlDevStatusSegmentProps {
   /** Optional leading glyph (12px box; currentColor). */
   icon?: ReactNode;
   /** Optional leading status dot, on the shared NockerlStatusDot semantic ladder. */
-  dot?: StatusKind;
+  dot?: StatusKind | undefined;
   /** Optional trailing keyboard hint(s), rendered as real NockerlKbd keycaps. */
-  kbd?: string[];
+  kbd?: string[] | undefined;
   /** Makes the segment a real button. Omitted = a plain informational span. */
   onSelect?: (() => void) | undefined;
   /** Accessible name override (defaults to the label + kbd hint). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 export interface NockerlDevStatusBarProps {
@@ -46,9 +46,9 @@ export interface NockerlDevStatusBarProps {
   /** Trailing segments (right-aligned). */
   end?: ReactNode;
   /** Accessible name of the bar region. Default "Status bar". */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** Extra class on the bar. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // The strip: chrome plane + a hairline TOP edge (it seats against the window bottom).
