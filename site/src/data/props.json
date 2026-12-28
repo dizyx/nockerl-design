@@ -3282,7 +3282,7 @@
           "name": "label",
           "type": "string",
           "optional": true,
-          "default": "'NockerlPagination'",
+          "default": "'Pagination'",
           "description": "Accessible name for the &lt;nav&gt; landmark."
         }
       ]

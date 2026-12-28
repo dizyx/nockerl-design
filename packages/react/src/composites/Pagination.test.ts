@@ -2,7 +2,9 @@
 // current page + total + sibling count it returns the ordered token list (numbers +
 // 'gap' where elided). Pure + deterministic.
 import { test, expect } from 'bun:test';
-import { pageTokens } from './Pagination.js';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { NockerlPagination, pageTokens } from './Pagination.js';
 
 test('renders every page (no gaps) when total is at or below the window', () => {
   // threshold is total <= 5 + siblings*2 -> for siblings 1 that is total <= 7.
@@ -59,4 +61,10 @@ test('produces gaps only as the string sentinel, numbers otherwise', () => {
   for (const t of tokens) {
     expect(t === 'gap' || typeof t === 'number').toBe(true);
   }
+});
+
+test('shows three dots for a gap, and says what it is', () => {
+  const html = renderToStaticMarkup(createElement(NockerlPagination, { page: 5, pageCount: 10, onChange: () => undefined }));
+  expect(html).toContain('aria-label="Pagination"');
+  expect(html.replace(/<style[^]*?<\/style>|<[^>]*>/g, '')).toBe('1…456…10');
 });
