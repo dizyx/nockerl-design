@@ -5,6 +5,7 @@
  *   - Behind a dialog, the rest of the page is asleep: no click, no Tab, no focus, and a screen reader does not find it.
  *     The browser's own `<dialog>` does that too, but it puts our toasts to sleep as well.
  *   - The page holds still.
+ *   - The toasts lie above all of them.
  */
 import { ANNOUNCEMENTS } from './announce.js';
 
@@ -15,16 +16,37 @@ export interface Layer {
 }
 
 const layers: Layer[] = [];
+let toasts: HTMLElement | undefined;
 
 /** Puts a layer on top of the others. What it returns takes it away again. */
 export function lift(layer: Layer): () => void {
   hearEscape();
   layers.push(layer);
+  raiseToasts();
   settle();
   return () => {
     layers.splice(layers.indexOf(layer), 1);
     settle();
   };
+}
+
+/** Keeps the layer with the toasts above all the others, and awake. */
+export function keepOnTop(element: HTMLElement): () => void {
+  toasts = element;
+  settle();
+  return () => {
+    toasts = undefined;
+    settle();
+  };
+}
+
+/** The browser puts on top what was shown last. A countdown goes on meanwhile, because nothing is drawn in between. */
+function raiseToasts(): void {
+  if (!toasts || !('showPopover' in toasts)) return;
+  const focused = document.activeElement;
+  toasts.hidePopover();
+  toasts.showPopover();
+  if (focused instanceof HTMLElement && toasts.contains(focused)) focused.focus({ preventScroll: true });
 }
 
 // ── The page behind it ──
@@ -53,11 +75,21 @@ function sleep(elements: Element[]): void {
   }
 }
 
+/**
+ * The part of the page that goes to sleep: the child of <body> in which the layer is written, usually the whole app. What
+ * else stands in the <body> belongs to others and stays awake, like the small button of a password manager that offers
+ * a password for a field in this dialog. When the layer itself stands in the <body>, nobody can tell them apart.
+ */
+function appOf(layer: HTMLElement): Element {
+  const app = [...document.body.children].find((one) => one.contains(layer));
+  return app && app !== layer ? app : document.body;
+}
+
 function settle(): void {
   const top = layers.at(-1);
-  // "Copied" has to be read out in a dialog, too.
-  const spoken = document.getElementById(ANNOUNCEMENTS);
-  sleep(top ? without([top.element, ...(spoken ? [spoken] : [])], document.body) : []);
+  // "Copied" has to be read out in a dialog, too, and somebody has to be able to close a toast.
+  const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one) => !!one);
+  sleep(top ? without([top.element, ...others], appOf(top.element)) : []);
   holdStill(!!top);
 }
 
@@ -113,7 +145,8 @@ function onEscape(e: KeyboardEvent): void {
   const top = layers.at(-1);
   if (!top) return;
   const at = e.target as Node;
-  if (top.element.contains(at)) {
+  if (toasts?.contains(at)) held = true; // it closes this one by itself
+  else if (top.element.contains(at)) {
     held = true;
     // Whoever has the focus inside comes first, and then the layer. On its way there, nobody outside gets to know the
     // key. Radix listens on the document, and would close the dialog around our layer.

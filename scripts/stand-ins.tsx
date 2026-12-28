@@ -281,7 +281,10 @@ declare const thoughts: string;
 declare const answer: ReactNode;
 
 // == toast
-declare function resend(): void;
+declare function Pages(): ReactNode;
+declare function archiveSession(id: string): Promise<void>;
+declare function restoreSession(id: string): void;
+declare function takeAway(): void;
 
 // == tool-card
 declare const command: string;

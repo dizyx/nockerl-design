@@ -37,27 +37,29 @@ function useShown(layerRef: RefObject<HTMLElement | null>): void {
   }, [layerRef]);
 }
 
+const stay = (e: SyntheticEvent): void => e.stopPropagation();
+/** What is clicked in a layer stays in it. It does not reach the row of a list in which the part is written. */
+const STAYS = { onClick: stay, onDoubleClick: stay, onContextMenu: stay, onPointerDown: stay, onMouseDown: stay };
+
 export interface AboveProps {
   /** The layer. A part reads its size from it, as it does from a stage. */
-  layerRef: RefObject<HTMLSpanElement | null>;
+  layerRef: RefObject<HTMLElement | null>;
+  /** A button with a tooltip can stand in a line of text, and a <div> can't. */
+  inline?: boolean | undefined;
   children: ReactNode;
 }
 
-/**
- * A layer that is only to be seen: the page below hears every click. It is a <span>, because a button with a tooltip can
- * stand in a line of text.
- */
-export function Above({ layerRef, children }: AboveProps) {
+/** A layer that the page does not notice: every click goes through it, apart from one on something that takes it. */
+export function Above({ layerRef, inline = false, children }: AboveProps) {
   useShown(layerRef);
+  const Tag = inline ? 'span' : 'div';
   return (
-    <span ref={layerRef} popover="manual" className="nk-above">
+    <Tag ref={layerRef as RefObject<(HTMLDivElement & HTMLSpanElement) | null>} popover="manual" className="nk-above" {...STAYS}>
       {children}
       <ComponentStyles name="above" css={ABOVE_STYLES} />
-    </span>
+    </Tag>
   );
 }
-
-const stay = (e: SyntheticEvent): void => e.stopPropagation();
 
 export interface AboveAllProps {
   layerRef: RefObject<HTMLDivElement | null>;
@@ -70,7 +72,7 @@ export interface AboveAllProps {
 
 /**
  * A layer that takes the place of the page, for a dialog. As long as it is open, the page behind it is asleep and holds
- * still, and Escape closes it. A click in it stays in it: it does not reach the row in which the dialog is written.
+ * still, and Escape closes it.
  */
 export function AboveAll({ layerRef, open, onDismiss, children }: AboveAllProps) {
   useShown(layerRef);
@@ -88,10 +90,7 @@ export function AboveAll({ layerRef, open, onDismiss, children }: AboveAllProps)
     awake(onDismiss);
   };
   return (
-    <div
-      ref={layerRef} popover="manual" className="nk-above nk-above--live" inert={!open}
-      onKeyDown={onKeyDown} onClick={stay} onDoubleClick={stay} onContextMenu={stay} onPointerDown={stay} onMouseDown={stay}
-    >
+    <div ref={layerRef} popover="manual" className="nk-above nk-above--live" inert={!open} onKeyDown={onKeyDown} {...STAYS}>
       {children}
       <ComponentStyles name="above" css={ABOVE_STYLES} />
     </div>
