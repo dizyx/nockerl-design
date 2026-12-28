@@ -26,6 +26,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **`NockerlProse` looks the way it was drawn, too:** a task that is done is struck out, and its box looks like a small `NockerlCheckbox` and is set in like a point of a list. Strong words in a quote have the full ink, a table has more room, the numbers of a list are stronger, and headings are set a little closer.
 - **`NockerlProse` keeps its numbers and its pictures in an app with Tailwind.** Its reset takes the numbers away from every list, so only an empty space was left in front of the steps. And it makes a block of every picture, so one in the middle of a sentence tore it apart.
 - **`NockerlPagination` shows "…" where pages are left out.** Since 2.0.0 it had "&;" there, because of a slip of ours. And a screen reader calls it "Pagination" now, and no longer by the name of the component.
+- **Our text fields are quiet in the console.** While somebody developed an app with a `NockerlTextField` or a `NockerlTextArea`, it said that a raw input should be one of our parts, about the input in our own part. The same goes for a `NockerlWell` with an input of yours, like a search field.
 - **Every option that can be left out also takes `undefined`.** An app with `exactOptionalPropertyTypes` can write `time={call.time}` now, also when a call has no time. Before, it did not compile. While an app runs, nothing is different.
 
 ### Android

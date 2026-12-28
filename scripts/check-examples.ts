@@ -173,9 +173,6 @@ export function swiftFile(example: Example, standIns: Line[]): Line[] {
   ];
 }
 
-/** The docs leave out the imports of React's hooks too. */
-const HOOKS = ['useCallback', 'useContext', 'useEffect', 'useId', 'useLayoutEffect', 'useMemo', 'useReducer', 'useRef', 'useState'];
-
 /** Names that examples make up and every browser has. `onClick={stop}` would quietly stop the page. */
 const BROWSER = [
   'blur', 'close', 'closed', 'confirm', 'event', 'external', 'focus', 'frames', 'history', 'length', 'location', 'name',
@@ -188,12 +185,15 @@ export const browserTypes = (lib: string): string =>
 
 const isModule = (l: Line): boolean => l.text.startsWith('declare module ');
 
+/** `ReactNode` is known in a stand-in, and only there. An example that uses it has to import it, as in an app. */
+const forStandIn = (l: Line): Line => ({ ...l, text: l.text.replace(/\bReactNode\b/g, "import('react').ReactNode") });
+
 /** What starts a new statement after a stretch of JSX. */
 const TSX_DECLARATION = /^(?:import|export|function|async|const|let|type|interface|class)\b/;
 
 /** An example can show an element, or a few, without a component around them. They go into a fragment. */
 export function webFile(example: Example, standIns: Line[]): Line[] {
-  const lines = standIns.filter((l) => !isModule(l));
+  const lines = standIns.filter((l) => !isModule(l)).map(forStandIn);
   let inJsx = false;
   for (const l of example.lines) {
     const jsx: boolean = inJsx ? !TSX_DECLARATION.test(l.text) : l.text.startsWith('<');
@@ -222,6 +222,8 @@ export function problemsIn(output: string, files: Map<string, Line[]>, lang: Lan
     if (name && problem.file !== LANGS[lang].standIns) {
       problem.hint = name.startsWith('Nockerl')
         ? 'This is one of ours, so it needs no stand-in. Is it imported, and does the package have it?'
+        : lang === 'tsx' && /^(?:use[A-Z]|React)/.test(name)
+        ? 'This comes from React. The example has to import it, as in an app.'
         : `Is ${name} a name the example makes up? Then give it a stand-in in ${LANGS[lang].standIns}, under "// == ${nameOf(problem.file)}".`;
     }
     let key = `${problem.file}:${problem.line}:${message}`;
@@ -270,14 +272,13 @@ function run(command: string[], cwd = ROOT): { ok: boolean; output: string } {
 function compile(lang: Lang, dir: string, files: string[], standIns: Line[], iosBuild?: string): { ok: boolean; output: string } {
   if (lang === 'tsx') {
     if (!existsSync(join(ROOT, 'packages/react/dist/index.d.ts'))) return { ok: false, output: 'Build the package first, with `bun run build` in packages/react.' };
-    const globals = [...HOOKS.map((hook) => `declare const ${hook}: typeof import('react').${hook};`), "type ReactNode = import('react').ReactNode;"];
-    writeFileSync(join(dir, 'globals.d.ts'), [...globals, ...standIns.filter(isModule).map((l) => l.text)].join('\n'));
+    writeFileSync(join(dir, 'modules.d.ts'), standIns.filter(isModule).map((l) => l.text).join('\n'));
     writeFileSync(join(dir, 'browser.d.ts'), browserTypes(readFileSync(join(ROOT, 'node_modules/typescript/lib/lib.dom.d.ts'), 'utf8')));
     const compilerOptions = {
-      strict: true, noEmit: true, skipLibCheck: true, jsx: 'react-jsx', target: 'ES2022', lib: ['ES2022'],
-      module: 'ESNext', moduleResolution: 'Bundler', types: [],
+      strict: true, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, noEmit: true, skipLibCheck: true,
+      jsx: 'react-jsx', target: 'ES2022', lib: ['ES2022'], module: 'ESNext', moduleResolution: 'Bundler', types: [],
     };
-    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions, files: ['browser.d.ts', 'globals.d.ts', ...files] }));
+    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions, files: ['browser.d.ts', 'modules.d.ts', ...files] }));
     // The command, and not the compiler API, which TypeScript 7 no longer has.
     const { ok, output } = run(['bunx', 'tsc', '-p', dir, '--pretty', 'false']);
     // An error can go on in the lines below it, and those often say what is really wrong.

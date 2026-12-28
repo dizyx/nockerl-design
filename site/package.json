@@ -40,6 +40,8 @@
     "eslint-plugin-astro": "^3.2.3",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "typescript": "^6.0.3"
   }
 }

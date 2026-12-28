@@ -300,7 +300,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Pin to the parent host's top-right corner (overlapping, ringed). The parent must be the positioned host (the demo's <code>Anchored</code> wrapper provides it). Else the badge renders inline."
+          "description": "Pin to the top-right corner of its parent (overlapping, ringed). The parent needs the class <code>nk-badge-anchor</code>, or <code>position: relative</code> of its own. Without it, the badge ends up in the corner of the page."
         },
         {
           "name": "ariaLabel",

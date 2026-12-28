@@ -82,6 +82,9 @@ const toolKinds: Scene = {
               <li>
                 In <code>package.json</code>
               </li>
+              <li>
+                In <code>site/package.json</code>, too
+              </li>
             </ul>
           </NockerlProse>
         </NockerlToolCard>

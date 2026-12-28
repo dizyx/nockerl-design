@@ -5,7 +5,17 @@ import { fonts } from './look';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NockerlCodeBlock, NockerlMessage, NockerlProse, NockerlProseTable, NockerlSubagentCall, type NockerlProseDensity } from '../packages/react/src/index';
+import {
+  NockerlCodeBlock,
+  NockerlIcon,
+  NockerlMessage,
+  NockerlProse,
+  NockerlProseTable,
+  NockerlSubagentCall,
+  NockerlSubagentStep,
+  NockerlToolCard,
+  type NockerlProseDensity,
+} from '../packages/react/src/index';
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
@@ -109,6 +119,46 @@ const showTasks = (density: NockerlProseDensity) =>
     density,
   );
 
+const PATH = 'packages/react/src/composites/SubagentCard/SubagentCard.tsx';
+/** Code that breaks, and code in two points of a list, right below each other. */
+const CODE = (
+  <>
+    <p>
+      It is in <code>{PATH}</code>
+    </p>
+    <ul>
+      <li>
+        <code>theme.ts</code>
+      </li>
+      <li>
+        <code>units.ts</code>
+      </li>
+    </ul>
+  </>
+);
+const showCode = (density: NockerlProseDensity) => show(CODE, density);
+const showCodeInCard = () =>
+  show(
+    <NockerlToolCard icon={<NockerlIcon name="check" />} name="Search" status="done" defaultExpanded>
+      <NockerlProse density="compact">{CODE}</NockerlProse>
+    </NockerlToolCard>,
+  );
+/** What a subagent was asked to do, on a surface of its own. */
+const showTask = () =>
+  show(
+    <NockerlSubagentStep
+      kind="task"
+      text={
+        <NockerlProse density="compact">
+          <p>
+            Look at <code>localStorage</code>.
+          </p>
+          {CODE}
+        </NockerlProse>
+      }
+    />,
+  );
+
 /** The settings of a model call, in a card that has little room for them. */
 const showPlain = (width: number) =>
   show(
@@ -134,4 +184,4 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showList, showTasks, showEverything, showPlain });
+Object.assign(globalThis, { showTable, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask });

@@ -69,9 +69,10 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 .nk-task__text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-task__text > * { white-space: normal; }
-.nk-task:not(.nk-task--open) .nk-task__text { height: var(--nk-task-line); text-overflow: ellipsis; }
+/* The box behind code reaches 2 above and below the line. There is no other line that it could touch. */
+.nk-task:not(.nk-task--open) .nk-task__text { box-sizing: border-box; height: calc(var(--nk-task-line) + var(--space-1)); margin-block: calc(-1 * var(--space-0-5)); padding-block: var(--space-0-5); text-overflow: ellipsis; }
 .nk-task:not(.nk-task--open) .nk-task__text, .nk-task:not(.nk-task--open) .nk-task__text * { white-space: pre; overflow-wrap: normal; }
-.nk-task:not(.nk-task--open) .nk-task__text :is(p, li) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-task:not(.nk-task--open) .nk-task__text :is(p, li) { overflow: clip visible; text-overflow: ellipsis; white-space: nowrap; }
 .nk-task__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); margin-top: var(--space-px); transition: transform var(--motion-duration-base); }
 .nk-task__arrow svg { display: block; width: 100%; height: 100%; }
 .nk-task--open .nk-task__arrow { transform: rotate(180deg); }
@@ -80,6 +81,7 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-task__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 /* Open, its words lie above the button, so that somebody can select them and use a link in them. */
 .nk-task--open .nk-task__text { position: relative; z-index: 1; }${smallProse('nk-task__text')}
+.nk-task:not(.nk-task--open) .nk-task__text .nk-prose { --nk-prose-code-room: var(--space-0-5) var(--space-1); }
 @media (prefers-reduced-motion: reduce) { .nk-task__all, .nk-task__arrow { transition: none; } }
 `;
 

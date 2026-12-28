@@ -76,7 +76,17 @@ check one yourself with `npm audit signatures` after installing.
    registers the family as `Outfit Variable` and would not match the token). Outfit ships
    weights 100 to 900. The Nockerl ramp is thin-forward (100 to 500), so import the weights you
    render. The Fontsource family names match the token names, so `--font-family-sans` /
-   `--font-family-mono` resolve to the loaded faces with no further wiring.
+   `--font-family-mono` resolve to the loaded faces.
+
+   Then give the page this font. Many components take it from the page around them, like the
+   words in a list, a tab or a card. Without this rule they are in the font of the system:
+
+   ```css title="src/styles/global.css"
+   body {
+     font-family: var(--font-family-sans);
+     font-weight: var(--font-weight-light);
+   }
+   ```
 
 4. **Use a component.** Each component brings its own styles, so there is **no stylesheet
    import and no bundler config** beyond the tokens above:
