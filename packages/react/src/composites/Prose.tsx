@@ -25,6 +25,8 @@ export interface NockerlProseProps extends HTMLAttributes<HTMLDivElement> {
 export interface NockerlProseTableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** What a screen reader calls the table when the keyboard reaches it. */
   label?: string;
+  /** Only thin lines and no box, in small letters: a few settings in a card. Its cells are in the letters for code, and gray from the third column on. */
+  plain?: boolean;
 }
 
 const HEADINGS = ':is(h1, h2, h3, h4, h5, h6)';
@@ -38,8 +40,10 @@ const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); backgr
 const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin;';
 
 export const NOCKERL_PROSE_STYLES = `
-/* gap: between two blocks. above: over a heading. item: between two points of a list. */
+/* gap: between two blocks. above: over a heading. item: between two points of a list. in: how far a list is set in. */
 .nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2); --nk-prose-cell: var(--space-2) var(--space-3);
+  --nk-prose-in: var(--space-6); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
+  --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20);
   --nk-prose-h1: var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-size-20)/var(--font-line-height-28);
   --nk-prose-h3: var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: inherit;
@@ -68,6 +72,12 @@ export const NOCKERL_PROSE_STYLES = `
 .nk-prose-table { ${FRAME} }
 .nk-prose-table:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-prose-table > table { width: 100%; }
+/* It stands in a card and in no text, so it has all of its looks here. */
+.nk-prose-table.nk-prose-table--plain { border: 0; border-radius: 0; }
+.nk-prose-table.nk-prose-table--plain > table { border-collapse: collapse; color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-mono); }
+.nk-prose-table.nk-prose-table--plain > table :is(th, td) { padding: calc(var(--space-1) + var(--space-px)) var(--space-2) calc(var(--space-1) + var(--space-px)) 0; border: 0; border-bottom: var(--space-px) solid var(--color-card-hairline); background: none; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.nk-prose-table.nk-prose-table--plain > table th { padding-block: var(--space-1); color: var(--color-on-card-muted); font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); }
+.nk-prose-table.nk-prose-table--plain > table td:nth-child(n + 3) { color: var(--color-on-card-muted); }
 
 /* The rest ends where another part of ours begins. It stands inside of :scope for the same reason. */
 @scope (.nk-prose) to (${PART}:not(.nk-prose-table)) { :scope {
@@ -85,19 +95,19 @@ export const NOCKERL_PROSE_STYLES = `
   hr { height: var(--space-px); border: 0; background: var(--color-divider); }
   img { max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
 
-  ul, ol { padding: 0 0 0 var(--space-6); }
-  ul { list-style: "•  "; }
-  li::marker { color: var(--color-on-card-muted); font-variant-numeric: tabular-nums; }
+  ul, ol { padding: 0 0 0 var(--nk-prose-in); }
+  ul { list-style: var(--nk-prose-point); }
+  li::marker { color: var(--nk-prose-point-ink); font-variant-numeric: tabular-nums; }
 
-  a { color: var(--nk-lnk-ink); font-weight: var(--font-weight-medium); text-underline-offset: .18em;
-    text-decoration: underline var(--space-px) color-mix(in srgb, currentColor 45%, transparent); }
+  a { color: var(--nk-lnk-ink); font-weight: var(--nk-prose-link); text-underline-offset: var(--nk-prose-link-below);
+    text-decoration: underline var(--space-px) var(--nk-prose-link-line); }
   a:hover { color: var(--color-accent-primary-hi); text-decoration-color: currentColor; }
   a:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); border-radius: var(--radius-track); }
 
   /* A bit smaller than the text around it, and in one piece again on every row when it breaks. In gray text it has more ink than the
      words around it, because it stands on a wash. */
-  code { padding: .12em .38em; border-radius: var(--radius-track); color: color-mix(in srgb, currentColor 75%, var(--color-on-card)); background: color-mix(in srgb, currentColor 10%, transparent); font-family: var(--font-family-mono);
-    font-size: .86em; line-height: 1; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  code { padding: var(--nk-prose-code-room); border-radius: var(--radius-track); color: color-mix(in srgb, currentColor 75%, var(--color-on-card)); background: color-mix(in srgb, currentColor 10%, transparent); font-family: var(--font-family-mono);
+    font-size: var(--nk-prose-code); line-height: 1; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   pre { ${FRAME} ${SUNKEN} padding: var(--space-2) var(--space-3); color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-20) var(--font-family-mono); }
   pre code { padding: 0; background: none; color: inherit; font: inherit; }
 
@@ -113,7 +123,7 @@ export const NOCKERL_PROSE_STYLES = `
   table:not(.nk-prose-table > table) { ${FRAME} display: block; width: fit-content; max-width: 100%; }
 
   /* A list of tasks. The box stands where the point of the list would be. It is only a sign, so it says more than a checkbox that is switched off. */
-  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; }
+  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; margin-left: calc(var(--space-6) - var(--nk-prose-in)); }
   li:has(> input:checked, > p > input:checked) { color: var(--color-on-card-muted); }
   :is(li, li > p) > input[type="checkbox"] { appearance: none; box-sizing: border-box; width: var(--space-4); height: var(--space-4); margin: 0; opacity: 1;
     position: absolute; left: calc(-1 * var(--space-6)); top: calc((var(--nk-prose-line) - var(--space-4)) / 2);
@@ -146,11 +156,11 @@ export const NockerlProse = forwardRef<HTMLDivElement, NockerlProseProps>(functi
  * @example
  * <NockerlProseTable><tbody><tr><td>1</td></tr></tbody></NockerlProseTable>
  */
-export const NockerlProseTable = forwardRef<HTMLTableElement, NockerlProseTableProps>(function NockerlProseTable({ label = 'Table', ...rest }, ref) {
+export const NockerlProseTable = forwardRef<HTMLTableElement, NockerlProseTableProps>(function NockerlProseTable({ label = 'Table', plain = false, ...rest }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const scrolls = useScrollsSideways(box);
   return (
-    <div ref={box} className="nk-prose-table" {...(scrolls && { role: 'group', 'aria-label': label, tabIndex: 0 })}>
+    <div ref={box} className={plain ? 'nk-prose-table nk-prose-table--plain' : 'nk-prose-table'} {...(scrolls && { role: 'group', 'aria-label': label, tabIndex: 0 })}>
       <table {...rest} ref={ref} />
       <ComponentStyles name="prose" css={NOCKERL_PROSE_STYLES} />
     </div>

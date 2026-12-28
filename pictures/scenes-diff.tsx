@@ -55,7 +55,7 @@ const diff: Scene = {
     <NockerlMessage from="agent">
       <NockerlDiff path={PATH} language="kotlin" before={BEFORE} after={AFTER} />
       <NockerlToolCard family="shellFs" icon={<NockerlIcon path="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5zM15 5l4 4" />} name="Edit" line="stream.ts" status="done" time="0.1s" defaultExpanded>
-        <NockerlDiff size="slim" before="      await sse.writeSSE({ data: JSON.stringify(ev) });" after="      await sse.writeSSE({ event: ev.type, data: JSON.stringify(ev) });" />
+        <NockerlDiff path="src/gateway/stream.ts" showLineNumbers={false} wrap before="      await sse.writeSSE({ data: JSON.stringify(ev) });" after="      await sse.writeSSE({ event: ev.type, data: JSON.stringify(ev) });" />
       </NockerlToolCard>
     </NockerlMessage>
   ),

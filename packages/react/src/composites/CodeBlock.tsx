@@ -54,7 +54,7 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   onExpandedChange?: (expanded: boolean) => void;
   /** Something else to copy than the code. */
   copyText?: string;
-  /** `slim` has no bar at the top and less space, for the input and the result inside a card. */
+  /** `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. */
   size?: 'regular' | 'slim';
   /** `error` draws the edge in a thin red. */
   tone?: 'neutral' | 'error';

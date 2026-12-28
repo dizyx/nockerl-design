@@ -3,7 +3,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { NockerlKeyValue, type NockerlKeyValueItem } from './KeyValue.js';
+import { NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './KeyValue.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => void }).act;
 let root: Root | undefined;
@@ -13,11 +13,12 @@ afterEach(() => {
 });
 
 /** The value of each fact, as elements. */
-function mount(...items: NockerlKeyValueItem[]): HTMLElement[] {
+const mount = (...items: NockerlKeyValueItem[]): HTMLElement[] => mountAs('regular', items);
+function mountAs(size: NonNullable<NockerlKeyValueProps['size']>, items: NockerlKeyValueItem[]): HTMLElement[] {
   const host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
-  act(() => root!.render(<NockerlKeyValue items={items} />));
+  act(() => root!.render(<NockerlKeyValue size={size} items={items} />));
   expect([...host.querySelectorAll('dl > div > dt')].map((label) => label.textContent)).toEqual(items.map((item) => item.label));
   return [...host.querySelectorAll<HTMLElement>('dl > div > dt + dd')];
 }
@@ -65,6 +66,13 @@ test('it copies the value, or what it was told to', async () => {
   const values = mount({ label: 'file_path', value: 'src/net/reconnect.ts', mono: true }, { label: 'limit', value: 40, mono: true }, { label: 'Tokens', value: '128,420', copyText: '128420' }, { label: 'command', value: 'cd site\nbun run build' });
   for (const value of values) await act(async () => value.querySelector<HTMLElement>('.nk-copy')!.click());
   expect(written).toEqual(['src/net/reconnect.ts', '40', '128420', 'cd site\nbun run build']);
+});
+
+test('in a card there is no button to copy with, unless somebody asks for it', () => {
+  const facts: NockerlKeyValueItem[] = [{ label: 'file_path', value: 'src/net/reconnect.ts', mono: true }, { label: 'prompt', value: PARAGRAPH }, { label: 'call', value: 'call-3', copyText: 'call-3' }];
+  expect(mountAs('compact', facts).map(copies)).toEqual([null, null, 'Copy call']);
+  // Several lines stand in a box, and that has its own.
+  expect(mountAs('compact', [{ label: 'script', value: 'cd site\nbun run build' }]).map(copies)).toEqual(['Copy code']);
 });
 
 test('several lines stand in a code box, and one line does not', () => {

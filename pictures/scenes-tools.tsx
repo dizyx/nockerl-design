@@ -20,7 +20,7 @@ const star = drawing('M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'
 const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
 const SCRIPT = 'cd packages/react\nbun run build\nbun test --only-failures';
 const OUTPUT = '> Task :app:compileDebugKotlin\n> Task :app:testDebugUnitTest';
-const output = <NockerlCodeBlock size="slim" filename="Output" code={OUTPUT} />;
+const output = <NockerlCodeBlock filename="Output" code={OUTPUT} wrap />;
 const LINK = { text: 'nockerl.ai/docs/getting-started/installation#what-you-need-before-you-start', href: 'https://nockerl.ai/docs' };
 
 /** Cards between the paragraphs of a text, as they come from an agent. */
@@ -144,10 +144,11 @@ const values: Scene = {
   ),
 };
 
-/** The facts of a session on a surface of their own, and the same ones where there is little room. */
+/** The facts of a session on a surface of their own, and the same ones where there is little room. The mouse is on the third one, which can be copied. */
 const valueKinds: Scene = {
   name: 'value-kinds',
   widths: [850],
+  mouse: '.nk-kv__fact:nth-child(3)',
   show: () => {
     const items = [
       { label: 'Status', value: <NockerlBadge label="Running" tone="success" /> },

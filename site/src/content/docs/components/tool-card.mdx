@@ -49,7 +49,7 @@ export function Calls() {
         status="running"
         time="6s"
       >
-        <NockerlCodeBlock size="slim" filename="Output" code={output} />
+        <NockerlCodeBlock filename="Output" code={output} wrap />
       </NockerlToolCard>
 
       {/* Labels stand beside the name, a second line below it. */}
@@ -82,7 +82,6 @@ export function Calls() {
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
@@ -99,7 +98,7 @@ NockerlToolCard(
     time = "6s",
     fullText = script,
 ) {
-    NockerlCodeBlock(output, filename = "Output", size = NockerlCodeBlockSize.SLIM)
+    NockerlCodeBlock(output, filename = "Output", wrap = true)
 }
 
 // Labels stand beside the name, a second line below it.
@@ -207,12 +206,13 @@ a new tab, so that the conversation stays where it is.
 
 ## What stands inside
 
-Anything can. These are made for it, each in small letters:
+Anything can. These are made for it:
 
 - **What the tool was given:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`. A command does not belong
   there, because `fullText` shows it already.
-- **What came out:** a [code block](/components/code-block/) with `size="slim"`, and `maxLines` when it can be long.
-- **What it has changed in a file:** a [diff](/components/diff/) with `size="slim"`.
+- **What came out:** a [code block](/components/code-block/) with `wrap`, so that nobody has to scroll sideways on a phone,
+  and with `maxLines` when it can be long.
+- **What it has changed in a file:** a [diff](/components/diff/) with its `path`, with `wrap`, and without numbers.
 - **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is
   `nockerlProseStyle` with `COMPACT`, and inside of a card its letters are smaller by themselves.
 

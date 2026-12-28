@@ -56,9 +56,11 @@ export function Changes() {
         status="done"
       >
         <NockerlDiff
-          size="slim"
+          path={input.file_path}
           before={input.old_string}
           after={input.new_string}
+          showLineNumbers={false}
+          wrap
         />
       </NockerlToolCard>
 
@@ -194,14 +196,17 @@ not compared. Then the new text stands there, with a row that says why.
 
 ## In a card
 
-`size="slim"` has no bar at the top, smaller rows and no numbers, since a tool rarely knows where in the file it is. Without a
-`path`, the two counts stand at its place.
+There it has the name of the file in its bar, no numbers, and `wrap`. A tool rarely knows where in the file it is, so the
+numbers would only count from 1.
 
-**Long lines break there,** so on a phone, too, all of a change can be seen before somebody allows it. A line goes on below its
-own words and not below its sign. In the regular size they scroll sideways, and `wrap` changes that. Even
+**With `wrap`, long lines break.** So on a phone, too, all of a change can be seen before somebody allows it. A line goes on
+below its own words and not below its sign. Without it, long lines scroll sideways. Even
 [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 
 A new file has everything in green. `isNew` says so in words as well.
+
+`size="slim"` has no bar at the top, smaller rows and no numbers, and long lines break there by themselves. Without a `path`,
+the two counts stand at its place.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlDiff`, and find the same changes. On Kotlin, `size` is the one of the code block.

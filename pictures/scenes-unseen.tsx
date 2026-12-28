@@ -35,7 +35,7 @@ const unseen: Scene = {
         />
       </NockerlToolCard>
       <NockerlToolCard family="shellFs" icon={file} name="Edit" line="src/access.ts" status="done" time="0.1s" defaultExpanded>
-        <NockerlDiff size="slim" before={BEFORE} after={AFTER} />
+        <NockerlDiff path="src/access.ts" before={BEFORE} after={AFTER} showLineNumbers={false} wrap />
       </NockerlToolCard>
       <NockerlCodeBlock
         filename={'src/ac\u{FEFF}cess.ts'}

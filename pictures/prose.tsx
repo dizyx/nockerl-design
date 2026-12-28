@@ -5,7 +5,7 @@ import { fonts } from './look';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NockerlCodeBlock, NockerlMessage, NockerlProse, NockerlProseTable, type NockerlProseDensity } from '../packages/react/src/index';
+import { NockerlCodeBlock, NockerlMessage, NockerlProse, NockerlProseTable, NockerlSubagentCall, type NockerlProseDensity } from '../packages/react/src/index';
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
@@ -53,4 +53,29 @@ const showList = (density: NockerlProseDensity) =>
     density,
   );
 
-Object.assign(globalThis, { showTable, showList });
+/** The settings of a model call, in a card that has little room for them. */
+const showPlain = (width: number) =>
+  show(
+    <NockerlSubagentCall name="coder-small" defaultExpanded style={{ width }}>
+      <NockerlProseTable plain label="Settings">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+            <th>Wire</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>reasoning_effort</td>
+            <td>low</td>
+            <td>sent</td>
+            <td>client</td>
+          </tr>
+        </tbody>
+      </NockerlProseTable>
+    </NockerlSubagentCall>,
+  );
+
+Object.assign(globalThis, { showTable, showList, showPlain });

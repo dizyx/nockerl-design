@@ -1,16 +1,17 @@
 /**
- * CutText shows the first lines of a text, with a button below that shows all of it. It is an inner part of the
- * list of facts and of the cards for subagents, and it is not published.
+ * CutText shows the first lines of a text, with a button below that shows all of it. Where there is little room, the
+ * text itself is the button, and "Show less" stands below it when it is open. It is an inner part of the list of facts
+ * and of the cards for subagents, and it is not published.
  *
- * It cuts only when the button is there, too. So nothing is hidden without a way to see it, also while the
- * letters are still loading.
+ * It cuts only when there is a button, too. So nothing is hidden without a way to see it, also while the letters are
+ * still loading.
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { NockerlIcon } from '../primitives/Icon.js';
+import { MoreButton } from '../primitives/MoreButton.js';
 
 export interface CutTextProps {
   /** So many lines are shown at first. */
@@ -20,6 +21,8 @@ export interface CutTextProps {
   less?: string;
   /** Which text it is. A screen reader hears it behind the words of the button. */
   about?: string;
+  /** No button below while it is closed. The text itself is what somebody clicks on. */
+  quiet?: boolean;
   children: ReactNode;
 }
 
@@ -28,17 +31,15 @@ export const CUT_TEXT_STYLES = `
 /* Every space stays, also at the beginning and several in a row. */
 .nk-cut__text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-cut__text--cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
-/* What a mouse or a finger hits reaches further than the words, and takes no room. */
-.nk-cut__more { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1));
-  border-radius: var(--space-2); color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); transition: background-color var(--motion-duration-fast); }
-.nk-cut__more:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
-.nk-cut__more:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); }
-.nk-cut__more svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-on-card-muted); transition: transform var(--motion-duration-fast); }
-.nk-cut__more[aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .nk-cut__more, .nk-cut__more svg { transition: none; } }
+/* The text is the button. It lies over the words and does not contain them. */
+.nk-cut--quiet { position: relative; }
+.nk-cut__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
+.nk-cut__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
+.nk-cut__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-px)); }
+@media (prefers-reduced-motion: reduce) { .nk-cut__all { transition: none; } }
 `;
 
-export function CutText({ lines, more = 'Show all', less = 'Show less', about, children }: CutTextProps) {
+export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, children }: CutTextProps) {
   const box = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(false);
   const [open, setOpen] = useState(false);
@@ -51,32 +52,31 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, c
     sizes.observe(text);
     return () => sizes.disconnect();
   }, [children, lines]);
+  // The button at the text and the one below it take turns, and the keyboard goes along.
+  const button = useRef<HTMLButtonElement>(null);
+  const moves = useRef(false);
+  useLayoutEffect(() => {
+    if (moves.current) button.current?.focus({ preventScroll: true });
+    moves.current = false;
+  }, [open]);
+  const toggle = (): void => {
+    comesBack();
+    moves.current = quiet;
+    setOpen(!open);
+  };
   const word = open ? less : more;
+  const label = about && `${word}: ${about}`;
 
   return (
-    <div ref={box} className="nk-cut" style={{ '--nk-cut-lines': lines } as CSSProperties}>
+    <div ref={box} className={quiet ? 'nk-cut nk-cut--quiet' : 'nk-cut'} style={{ '--nk-cut-lines': lines } as CSSProperties}>
       <div className={tall && !open ? 'nk-cut__text nk-cut__text--cut' : 'nk-cut__text'}>{children}</div>
-      {tall && (
-        <button
-          type="button"
-          className="nk-cut__more"
-          aria-expanded={open}
-          aria-label={about && `${word}: ${about}`}
-          onClick={() => {
-            comesBack();
-            setOpen(!open);
-          }}
-        >
-          {word}
-          <NockerlIcon name="chevronDown" />
-        </button>
-      )}
+      {tall && (quiet && !open ? <button ref={button} type="button" className="nk-cut__all" aria-expanded={false} aria-label={label ?? word} onClick={toggle} /> : <MoreButton ref={button} words={word} label={label} open={open} onClick={toggle} />)}
       <ComponentStyles name="cut-text" css={CUT_TEXT_STYLES} />
     </div>
   );
 }
 
-/** LEAF: a text. OWNS button: it is a line of words with an arrow, and no NockerlButton. */
+/** LEAF: a text. OWNS button: the text itself can be one. */
 export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
 
 export default CutText;

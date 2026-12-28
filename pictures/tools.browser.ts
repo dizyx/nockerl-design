@@ -54,6 +54,18 @@ test.each<[string, Card, string]>([
   expect(await count('.nk-head__all')).toBe(0);
 });
 
+test('nobody has to scroll sideways to read a whole command, and its box has a bar', async () => {
+  await show(NARROW, { name: 'Bash', line: COMMAND, fullText: `cd site\n${COMMAND}`, status: 'needsAnswer' }, { name: 'Bash', line: COMMAND, status: 'waiting' }, { name: 'Monitor', secondLine: { text: COMMAND, mono: true }, status: 'running' });
+  for (const row of await page.locator('.nk-head__all').all()) await row.click({ position: { x: 20, y: 20 } });
+  const boxes = await page.locator('.nk-code').evaluateAll((all) =>
+    all.map((box) => {
+      const words = box.querySelector('.nk-code__scroll')!;
+      return [box.querySelector('.nk-code__name')!.textContent, box.classList.contains('nk-code--slim'), words.scrollWidth - words.clientWidth];
+    }),
+  );
+  expect(boxes).toEqual([['Command', false, 0], ['Bash', false, 0], ['Command', false, 0]]);
+});
+
 test('a name that has no room stands in full above the command', async () => {
   const name = 'mcp__nockerl__nockerl_list_all_models_of_a_provider';
   await show(NARROW, { name, line: 'openrouter', fullText: 'provider: openrouter\nlimit: 20', status: 'needsAnswer' });
@@ -140,11 +152,11 @@ test('the row stays as it is when the card opens, and the signs of all cards end
 test('labels without room go below the name, and the name, the status and the arrow stay in the row', async () => {
   await show(NARROW, { name: 'Web research', labels: ['3 rounds', '12 pages', 'in German'], secondLine: 'Which Node does Astro 7 need?', status: 'needsAnswer', children: 'Output' });
   const top = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())!.y);
-  const [name, label, second] = [await top('.nk-head__name'), await top('.nk-head .nk-badge'), await top('.nk-head__second')];
+  const [name, label, second] = [await top('.nk-head__name'), await top('.nk-head .nk-label'), await top('.nk-head__second')];
   expect(label).toBeGreaterThanOrEqual(name + 16);
   expect(second).toBeGreaterThanOrEqual(label + 16);
   await resize(WIDE);
-  expect(Math.abs((await top('.nk-head .nk-badge')) - (await top('.nk-head__name')))).toBeLessThan(4);
+  expect(Math.abs((await top('.nk-head .nk-label')) - (await top('.nk-head__name')))).toBeLessThan(4);
 });
 
 test('a long title of a thought breaks, and nothing of it is cut off', async () => {

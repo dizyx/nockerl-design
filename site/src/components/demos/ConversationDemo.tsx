@@ -73,10 +73,10 @@ export default function ConversationDemo() {
             <NockerlKeyValue size="compact" items={[{ label: 'file_path', value: 'app/src/main/kotlin/net/Backoff.kt', mono: true }, { label: 'limit', value: 40 }]} />
           </NockerlToolCard>
           <NockerlToolCard family="shellFs" icon={PencilIcon} name="Edit" line="Backoff.kt" status="done" time="0.1s" defaultExpanded>
-            <NockerlDiff size="slim" before={BEFORE} after={AFTER} />
+            <NockerlDiff path="Backoff.kt" before={BEFORE} after={AFTER} showLineNumbers={false} wrap />
           </NockerlToolCard>
           <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={TEST} fullText={TEST} status="done" time="18s">
-            <NockerlCodeBlock size="slim" filename="Output" code={OUTPUT} />
+            <NockerlCodeBlock filename="Output" code={OUTPUT} wrap />
           </NockerlToolCard>
           <p>
             It waits <strong>30 seconds</strong> at most now, and all 48 tests pass.

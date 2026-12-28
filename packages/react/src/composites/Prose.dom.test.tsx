@@ -33,6 +33,13 @@ test('a table keeps its rows and its attributes', () => {
   expect([table.id, table.textContent]).toEqual(['it', '1']);
 });
 
+test('a plain table has no frame, and its words can be read', () => {
+  const [plain, normal] = [true, false].map((plain) => mount(<NockerlProseTable plain={plain} />).querySelector('.nk-prose-table')!);
+  expect([plain!.className, plain!.querySelector('table')!.attributes.length, normal!.className]).toEqual(['nk-prose-table nk-prose-table--plain', 0, 'nk-prose-table']);
+  // On the small card of a subagent, our gray has 4.45, like everywhere else on it.
+  for (const theme of THEMES) for (const ground of ['color-card-surface1', 'color-card-surface2']) expect(contrast('var(--color-on-card-muted)', 'transparent', ground, theme)).toBeGreaterThan(4.4);
+});
+
 /** What text can stand on: a reply, a card, a message of the user, a quote, the page. */
 const GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);
 const INKS = ['on-card', 'on-card-muted'].map((name) => `var(--color-${name})`);

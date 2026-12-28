@@ -1229,7 +1229,7 @@
           "type": "'regular' | 'slim'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for the input and the result inside a card."
+          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent."
         },
         {
           "name": "tone",
@@ -1586,7 +1586,7 @@
           "type": "boolean",
           "optional": true,
           "default": "size === 'slim'",
-          "description": "Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed."
+          "description": "Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed."
         },
         {
           "name": "maxLines",
@@ -1628,7 +1628,7 @@
           "type": "'regular' | 'slim'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for a card."
+          "description": "<code>slim</code> has no bar at the top and less space."
         }
       ]
     },
@@ -3501,6 +3501,13 @@
           "optional": true,
           "default": "'Table'",
           "description": "What a screen reader calls the table when the keyboard reaches it."
+        },
+        {
+          "name": "plain",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Only thin lines and no box, in small letters: a few settings in a card. Its cells are in the letters for code, and gray from the third column on."
         }
       ]
     },
@@ -4377,6 +4384,20 @@
           "optional": true,
           "default": null,
           "description": "Everything else about it: its values, its settings. It is only created while the call is open."
+        },
+        {
+          "name": "record",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What was sent and what came back, word for word. It opens below everything else, and is only created then."
+        },
+        {
+          "name": "recordLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Record'",
+          "description": "The words that open the record: \"What was sent to the model\"."
         }
       ]
     },
@@ -4526,11 +4547,25 @@
           "description": "What stands beside that word: \"2 tool calls · 30 words\"."
         },
         {
+          "name": "stepsActions",
+          "type": "NockerlMessageAction[]",
+          "optional": true,
+          "default": null,
+          "description": "What can be done about the steps, below them when they are open: <code>{ label, icon, onClick, disabled }</code>, for example \"Refresh\"."
+        },
+        {
           "name": "calls",
           "type": "ReactNode",
           "optional": true,
           "default": null,
           "description": "Its model calls, in a second row that opens."
+        },
+        {
+          "name": "callsActions",
+          "type": "NockerlMessageAction[]",
+          "optional": true,
+          "default": null,
+          "description": "What can be done about the model calls, below them when they are open: \"Load more\"."
         },
         {
           "name": "onStop",
@@ -4595,6 +4630,7 @@
           "default": null,
           "description": "What kind of step it is. It decides the sign.",
           "words": [
+            "task",
             "tool",
             "thought",
             "state"
@@ -4604,7 +4640,7 @@
           "name": "status",
           "type": "NockerlSubagentStepStatus",
           "optional": true,
-          "default": "'done'",
+          "default": null,
           "description": "How the tool is doing.",
           "words": [
             "done",
@@ -4618,7 +4654,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "In the letters for code: the name of the tool, or \"running web_fetch · 4 tools\"."
+          "description": "In the letters for code: the name of the tool, or \"running web_fetch · 4 tools\". For a task, another word than \"Task\"."
         },
         {
           "name": "line",
@@ -4629,10 +4665,10 @@
         },
         {
           "name": "text",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What it thinks, or a sentence beside the state."
+          "description": "What it was asked to do, what it thinks, or a sentence beside the state. As text, or as your own content with code in it."
         },
         {
           "name": "icon",
@@ -5810,14 +5846,14 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "In the letters for code, with a copy button: an id, a path, a number of tokens."
+          "description": "In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied."
         },
         {
           "name": "copyText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What is copied, when that is something else than the value. It always brings the button."
+          "description": "What is copied, when that is something else than the value. It brings the button, in the compact size, too."
         }
       ]
     },

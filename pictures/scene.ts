@@ -6,6 +6,8 @@ export interface Scene {
   widths: number[];
   /** What it stands on. By default the page. */
   on?: 'chat';
+  /** The mouse stands on this, a selector, for something that only comes out under it. */
+  mouse?: string;
   show: () => ReactNode;
 }
 

@@ -33,11 +33,18 @@ const LINES = 12;
 export const NOCKERL_SUBAGENT_TOOL_STYLES = `
 .nk-surface.nk-subtool { display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) var(--space-2) var(--space-2); color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-surface.nk-subtool--failed { border-color: color-mix(in srgb, var(--color-status-error) 30%, var(--color-card-hairline)); }
-.nk-subtool__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); min-height: var(--space-5); padding: 0 var(--space-1); }
+.nk-subtool__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); padding: 0 var(--space-1); }
+/* The cyan of the tools is too pale for a small sign on a light card. */
 .nk-subtool__sign { flex: 0 0 auto; color: var(--color-accent-primary); }
+:where(.dark, :root[data-theme='dark']) .nk-subtool__sign { color: var(--color-family-shell-fs); }
 .nk-subtool__sign svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-subtool__name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .nk-subtool__note { color: var(--color-on-card-muted); }
+.nk-subtool__how { display: flex; }
+/* A little more room between the lines than in another slim box, because several of them stand below each other here. */
+.nk-subtool .nk-code.nk-code--slim { --nk-code-line: calc(var(--font-line-height-16) + var(--space-px)); }
+.nk-subtool .nk-code.nk-code--slim .nk-code__head { padding-top: calc(var(--space-1) + var(--space-px)); }
+.nk-subtool .nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding: var(--space-px) 0 calc(var(--space-2) - var(--space-px)); }
 .nk-subtool__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 `;
 
@@ -62,7 +69,7 @@ export const NockerlSubagentTool = forwardRef<HTMLElement, NockerlSubagentToolPr
           <>
             <span className="nk-subtool__said">{word ?? said}</span>
             {sign && (
-              <span aria-hidden="true">
+              <span className="nk-subtool__how" aria-hidden="true">
                 <SignChip tone={tone} sign={sign} {...(word && { word })} />
               </span>
             )}

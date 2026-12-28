@@ -137,18 +137,18 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
     >
       {(cut) => {
         const full = fullText || (cut.line ? line : undefined);
-        // The box of a line that was cut off has the name of the tool, unless the name stands above it already.
-        const boxName = fullTextLabel ?? (fullText ? 'Command' : cut.name ? undefined : name);
+        // The box of a line that was cut off has the name of the tool.
+        const boxName = fullTextLabel ?? (fullText ? 'Command' : name);
         return (
           <>
-            {cut.name && <p className="nk-tool__full nk-tool__full--name">{unseen(name)}</p>}
-            {full && <NockerlCodeBlock size="slim" {...(boxName && { filename: boxName })} code={full} wrap />}
+            {cut.name && !(full && boxName === name) && <p className="nk-tool__full nk-tool__full--name">{unseen(name)}</p>}
+            {full && <NockerlCodeBlock filename={boxName} code={full} wrap />}
             {cut.labels.map((label, i) => (
               <p key={i} className="nk-tool__full">
                 {unseen(label)}
               </p>
             ))}
-            {cut.secondLine && second && (second.mono ? <NockerlCodeBlock size="slim" code={second.text} wrap /> : (
+            {cut.secondLine && second && (second.mono ? <NockerlCodeBlock filename="Command" code={second.text} wrap /> : (
               <p className="nk-tool__full">
                 <SecondWords {...second} />
               </p>

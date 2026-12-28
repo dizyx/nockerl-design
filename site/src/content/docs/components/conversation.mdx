@@ -93,10 +93,10 @@ export function Reply({ blocks }: { blocks: Block[] }) {
               >
                 {block.output && (
                   <NockerlCodeBlock
-                    size="slim"
                     filename="Output"
                     code={block.output}
                     maxLines={12}
+                    wrap
                   />
                 )}
               </NockerlToolCard>
@@ -113,7 +113,6 @@ export function Reply({ blocks }: { blocks: Block[] }) {
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlProseDensity
@@ -157,7 +156,7 @@ fun Reply(blocks: List<Block>) {
                                     code = it,
                                     filename = "Output",
                                     maxLines = 12,
-                                    size = NockerlCodeBlockSize.SLIM,
+                                    wrap = true,
                                 )
                             }
                         },

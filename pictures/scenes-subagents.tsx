@@ -4,17 +4,16 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { SCREENS, type Scene } from './scene';
 import {
-  NockerlButton,
   NockerlIcon,
   NockerlKeyValue,
   NockerlMessage,
   NockerlProse,
+  NockerlProseTable,
   NockerlSubagentCall,
   NockerlSubagentCard,
   NockerlSubagentGroup,
   NockerlSubagentStep,
   NockerlSubagentTool,
-  NockerlTable,
   type NockerlSubagentStatus,
 } from '../packages/react/src/index';
 
@@ -145,17 +144,18 @@ const subagentEnds: Scene = {
   ),
 };
 
+const refresh = { label: 'Refresh', icon: <NockerlIcon path="M3 12a9 9 0 0 1 9-9 9.8 9.8 0 0 1 6.7 2.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.8 9.8 0 0 1-6.7-2.7L3 16M8 16H3v5" />, onClick: nothing };
+
 /** What a row opens: every step with its tools, and the end of steps that were cut off. */
 const steps = (
   <>
-    <NockerlKeyValue size="compact" maxLines={1} items={[{ label: 'Task', value: 'Find every place that reads or writes localStorage.' }]} />
+    <NockerlSubagentStep kind="task" text={'Find every place that reads or writes localStorage.\nSay for each one which key it uses.'} />
     <NockerlSubagentStep kind="thought" text="First the direct calls, then the functions around them." />
     <p>Two files use the storage directly. I look at both.</p>
     <NockerlSubagentTool name="grep" icon={search} input={'{\n  "pattern": "localStorage"\n}'} result="src/lib/theme.ts:12:  localStorage.setItem(KEY, theme);" status="done" />
     <NockerlSubagentTool name="read" icon={file} input={'{\n  "path": "src/lib/unit.ts"\n}'} result="No such file: src/lib/unit.ts" status="failed" />
     <NockerlSubagentTool name="read" icon={file} input={'{\n  "path": "src/lib/theme.ts"\n}'} note="no result recorded" />
     <NockerlSubagentStep kind="state" icon={<NockerlIcon path="M4 4h16v16H4z" />} text="Aborted. The parent turn was cancelled, and the text above is only a part of what it wanted to say." />
-    <NockerlButton size="sm" variant="ghost" text="Refresh" style={{ alignSelf: 'flex-end' }} />
   </>
 );
 const calls = (
@@ -163,7 +163,7 @@ const calls = (
     <NockerlSubagentCall name="coder-small" line="local · iteration 4" when="2:04:55 PM" facts="first output 700ms · 5.2s so far" status="running">
       {closed}
     </NockerlSubagentCall>
-    <NockerlSubagentCall name="coder-small" line="local · iteration 3" when="2:03:41 PM" facts="first output 640ms · 8.4s · 12.1k in · 412 out · tool_calls · 2 tool calls: grep, read" status="done" statusText="OK" defaultExpanded>
+    <NockerlSubagentCall name="coder-small" line="local · iteration 3" when="2:03:41 PM" facts="first output 640ms · 8.4s · 12.1k in · 412 out · tool_calls · 2 tool calls: grep, read" status="done" statusText="OK" record={closed} recordLabel="What was sent to the model" defaultExpanded>
       <NockerlKeyValue
         size="compact"
         items={[
@@ -172,20 +172,28 @@ const calls = (
           { label: 'request', value: '9 messages · 6 tools · 48.2k bytes', mono: true },
         ]}
       />
-      <NockerlTable
-        density="compact"
-        columns={[
-          { key: 'setting', header: 'Setting', width: '9rem', render: (row: string[]) => row[0] },
-          { key: 'value', header: 'Value', width: '5rem', render: (row: string[]) => row[1] },
-          { key: 'source', header: 'Source', width: '9rem', render: (row: string[]) => row[2] },
-        ]}
-        rows={[
-          ['temperature', '0.6', 'registry-default'],
-          ['reasoning_effort', 'low', 'client'],
-        ]}
-        getRowId={(row: string[]) => row[0]!}
-        caption="Settings"
-      />
+      <NockerlProseTable plain label="Settings">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+            <th>Wire</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['temperature', '0.6', 'sent', 'registry-default'],
+            ['reasoning_effort', 'low', 'sent', 'client'],
+          ].map((cells) => (
+            <tr key={cells[0]}>
+              {cells.map((cell) => (
+                <td key={cell}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </NockerlProseTable>
     </NockerlSubagentCall>
     <NockerlSubagentCall name="coder-small" line="local · iteration 2" when="2:03:00 PM" facts="12.3s" error="The model server closed the connection." status="failed" statusText="Error" />
   </>
@@ -198,7 +206,7 @@ const subagentOpened: Scene = {
     <After clicks={['Stop', 'Steps', 'Model calls', 'The theme']}>
       <NockerlMessage from="agent">
         <NockerlSubagentGroup title="Spawned 1 subagent" facts="2m 5s · 8.4k tok">
-          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="running" time="2m 5s" tokens="8.4k tok" latest={thought} steps={steps} stepsFact={<>2 tool calls · 30 words · <code>agent:a-steps</code></>} calls={calls} onStop={nothing} />
+          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="running" time="2m 5s" tokens="8.4k tok" latest={thought} steps={steps} stepsFact={<>2 tool calls · 30 words · <code>agent:a-steps</code></>} stepsActions={[refresh]} calls={calls} callsActions={[{ label: 'Load more', onClick: nothing }, refresh]} onStop={nothing} />
         </NockerlSubagentGroup>
       </NockerlMessage>
     </After>

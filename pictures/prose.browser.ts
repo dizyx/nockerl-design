@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList', how: number | string): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showPlain', how: number | string): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -27,6 +27,21 @@ test('a wide one scrolls sideways with the keyboard, and the page does not', asy
   await page.waitForFunction(() => document.querySelector('.nk-prose-table')!.scrollLeft > 0);
   const { name, wide } = await page.evaluate(() => ({ name: document.activeElement!.getAttribute('aria-label'), wide: document.documentElement.scrollWidth > innerWidth }));
   expect([name, wide]).toEqual(['Files', false]);
+});
+
+test('a plain table in a narrow card keeps every word in one piece, and scrolls instead', async () => {
+  await show('showPlain', 220);
+  const [rows, hidden] = await page.evaluate(() => {
+    const box = document.querySelector('.nk-prose-table--plain')!;
+    const rowsOf = (cell: Element): number => {
+      const words = document.createRange();
+      words.selectNodeContents(cell);
+      return words.getClientRects().length;
+    };
+    return [[...box.querySelectorAll('th, td')].map(rowsOf), box.scrollWidth - box.clientWidth] as const;
+  });
+  expect(rows).toEqual(Array<number>(8).fill(1));
+  expect(hidden).toBeGreaterThan(0);
 });
 
 test.each([

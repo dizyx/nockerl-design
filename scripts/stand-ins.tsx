@@ -243,8 +243,14 @@ declare function setQ(next: number): void;
 
 // == subagents
 declare function SearchIcon(): ReactNode;
+declare function RefreshIcon(): ReactNode;
+declare function refresh(): void;
+declare function loadMore(): void;
 declare function stop(): void;
 declare const stopping: boolean;
+declare const task: string;
+declare const request: string;
+declare const endpoint: string;
 
 // == system-line
 declare function CompactIcon(): ReactNode;
