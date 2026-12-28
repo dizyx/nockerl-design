@@ -998,8 +998,8 @@
           "name": "selected",
           "type": "boolean",
           "optional": true,
-          "default": "false",
-          "description": "Whether this chip is the active selection (filter idiom)."
+          "default": null,
+          "description": "Whether it is chosen, and so filled with cyan. Pass <code>false</code> for one that somebody can choose, because a screen reader says that, too."
         },
         {
           "name": "onClick",

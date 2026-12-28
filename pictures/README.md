@@ -24,8 +24,11 @@ Add a scene to one of them. Put its states side by side into one picture, and no
 part that changes with the width of the window gets the widths where it does. We want to stay at about a
 hundred pictures, and the whole run below three minutes.
 
-A part has to look the same in an app with Tailwind, which takes a browser's own looks away, and in one without. `reset.browser.ts` takes
-every scene in both and compares them. A part without a scene that uses paragraphs, lists or fields goes into `reset.tsx`.
+A part has to look the same in every app: with Tailwind, which takes a browser's own looks away, and without, and in whichever order the app loads
+our style sheets. `reset.browser.ts` takes every scene in all of them and compares them. A part without a scene that uses paragraphs, lists or fields
+goes into `reset.tsx`.
+
+A part that draws a value, like a bar or a line, has to draw the right one. It goes into `drawn.tsx`, and `drawn.browser.ts` measures it.
 
 A part has to bring each value that it reads, like `var(--nk-sd-surface)`, or say what counts without it. Otherwise a browser leaves out the whole
 line, and nobody notices as long as our own website gives the value. `reset.browser.ts` looks for that in every scene, too.

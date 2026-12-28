@@ -3,7 +3,9 @@
  */
 import type { ReactNode } from 'react';
 import {
+  NockerlBarChart,
   NockerlClusterGrid,
+  NockerlContextChip,
   NockerlDevStatusBar,
   NockerlDevStatusSegment,
   NockerlGauge,
@@ -11,6 +13,8 @@ import {
   NockerlJobRow,
   NockerlLineChart,
   NockerlNodeCell,
+  NockerlSessionChip,
+  NockerlSessionChipsBar,
   NockerlSparkline,
   NockerlSurface,
 } from '../packages/react/src/index';
@@ -20,11 +24,28 @@ const nothing = (): void => undefined;
 const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
 const engine = <NockerlIcon path="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" size="sm" />;
 
+const check = <NockerlIcon name="check" size="sm" />;
+const CHIPS = [
+  { name: 'nockerl-design', dot: 'streaming', ratio: 0.3 },
+  { name: 'nockerl-cli', dot: 'attention', ratio: 0.7 },
+  { name: 'laurin', dot: 'unread', ratio: 0.95 },
+  { name: 'dueydo', dot: 'active', ratio: 0 },
+  { name: 'a session with a very long name', dot: 'idle', ratio: null },
+] as const;
 const consoles: Scene = {
   name: 'console',
   widths: [850],
   show: () => (
     <Column>
+      <NockerlSessionChipsBar onAdd={nothing}>
+        {CHIPS.map((chip, at) => (
+          <NockerlSessionChip key={chip.name} {...chip} active={at === 0} mark={check} engineGlyph={engine} onSelect={nothing} />
+        ))}
+      </NockerlSessionChipsBar>
+      <div className="row">
+        <NockerlContextChip name="Large" ratio={0.62} engineGlyph={engine} />
+        <NockerlContextChip name="Nothing known" ratio={null} engineGlyph={engine} />
+      </div>
       <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
         <NockerlJobRow title="Build" detail="Runs since two minutes" state="running" time="now" unread />
         <NockerlJobRow title="Tests" detail="Two of them" state="error" time="3m" unread count={2} />
@@ -80,6 +101,13 @@ const SERIES = [
   { key: 'large', label: 'Large', color: 'var(--color-accent-primary)', data: [4, 6, 5, 9, 12] },
   { key: 'small', label: 'Small', color: 'var(--color-family-agent)', data: [2, 3, 3, 4, 4] },
 ];
+const SOLD = [
+  { label: 'Large', value: 40, color: 'var(--color-accent-primary)' },
+  { label: 'With a longer name', value: 30, color: 'var(--color-family-agent)' },
+  { label: 'Small', value: 20, color: 'var(--color-family-scheduling)' },
+  { label: 'Coder', value: 10, color: 'var(--color-family-external)' },
+  { label: 'Off', value: 0, color: 'var(--color-family-default)' },
+];
 const charts: Scene = {
   name: 'charts',
   widths: [850],
@@ -102,6 +130,7 @@ const charts: Scene = {
           <NockerlSparkline data={[4, 4, 4]} showLast={false} />
         </div>
       </Column>
+      <NockerlBarChart bars={SOLD} valueFormat={(value) => `${value}k`} />
     </div>
   ),
 };
