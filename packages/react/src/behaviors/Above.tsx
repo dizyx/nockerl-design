@@ -68,8 +68,8 @@ export interface AboveAllProps {
   /** Escape. With a `buttonRef`, also a click beside the part. */
   onDismiss: () => void;
   /**
-   * The button that a list or a menu belongs to. Then the page behind it stays awake, because the focus may be on that
-   * button. It only holds still, and a click beside the part closes it and presses nothing else.
+   * The button that a list, a menu or a popover belongs to. Then the page behind it stays awake, because the focus may be
+   * on that button. It only holds still, and a click beside the part closes it and presses nothing else.
    */
   buttonRef?: RefObject<HTMLElement | null> | undefined;
   children: ReactNode;
@@ -86,7 +86,7 @@ export function AboveAll({ layerRef, open, onDismiss, buttonRef, children }: Abo
     dismiss.current = onDismiss;
   }, [onDismiss]);
   useLayoutEffect(() => {
-    if (open) return lift({ element: layerRef.current!, close: () => dismiss.current(), button: buttonRef?.current ?? undefined });
+    if (open) return lift({ element: layerRef.current!, close: () => dismiss.current(), isDialog: !buttonRef, button: buttonRef?.current });
   }, [open, layerRef, buttonRef]);
   const onKeyDown = (e: KeyboardEvent): void => {
     // Nobody inside has used it.

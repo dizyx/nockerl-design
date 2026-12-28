@@ -19,10 +19,10 @@ const show = (layer: Omit<Layer, 'close'>): void => void open.push(lift({ ...lay
 test('a list holds the page still and leaves it awake, and a dialog puts it to sleep', () => {
   const { button, first, asleep } = app();
   const holds = (): string => document.documentElement.style.overflow + document.body.style.overflow;
-  show({ element: first, button });
+  show({ element: first, button, isDialog: false });
   expect([asleep(), holds()]).toEqual([[], 'hidden']);
   open.splice(0).forEach((close) => close());
-  show({ element: first });
+  show({ element: first, isDialog: true });
   expect([asleep(), holds()]).toEqual([['button', 'second'], 'hidden']);
   open.splice(0).forEach((close) => close());
   expect([asleep(), holds()]).toEqual([[], '']);
@@ -30,12 +30,12 @@ test('a list holds the page still and leaves it awake, and a dialog puts it to s
 
 test('what opens while a dialog is open can be used, wherever it is written, and the page behind them sleeps on', () => {
   const { button, first, second, asleep } = app();
-  show({ element: first });
-  show({ element: second, button: document.getElementById('in-first')! });
+  show({ element: first, isDialog: true });
+  show({ element: second, isDialog: false });
   expect(asleep()).toEqual(['button']);
   // A second dialog puts the first one to sleep, too.
   open.pop()!();
-  show({ element: second });
+  show({ element: second, isDialog: true });
   expect(asleep()).toEqual(['button', 'first']);
   open.pop()!();
   expect([asleep(), button.hasAttribute('inert')]).toEqual([['button', 'second'], true]);
