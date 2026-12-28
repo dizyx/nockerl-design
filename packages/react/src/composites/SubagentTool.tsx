@@ -9,6 +9,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { unseen } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
 export interface NockerlSubagentToolProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
@@ -54,7 +55,7 @@ export const NockerlSubagentTool = forwardRef<HTMLElement, NockerlSubagentToolPr
         <span className="nk-subtool__sign" aria-hidden="true">
           {icon}
         </span>
-        <span className="nk-subtool__name">{name}</span>
+        <span className="nk-subtool__name">{unseen(name)}</span>
         {note ? (
           <span className="nk-subtool__note">{note}</span>
         ) : (

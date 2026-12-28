@@ -128,6 +128,20 @@ Anything can. These are made for it, each in small letters:
 - **What it has changed in a file:** a [diff](/components/diff/) with `size="slim"`.
 - **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`.
 
+## Letters that nobody sees
+
+Some letters take no room, and some turn around everything behind them. With one of those, a command that runs `notesdm.sh`
+looks as if it was about `noteshs.md`. So each of them has a small amber label with its number in its place. It has no
+effect any more, and the text around it stands in its normal order.
+
+- **Where:** in the row of this card, in a [code block](/components/code-block/), in a [list of facts](/components/key-value/),
+  in a [diff](/components/diff/), and in the cards for [subagents](/components/subagents/). Not in
+  [`NockerlProse`](/components/prose/), because nobody allows anything there.
+- **Which ones:** all that Unicode calls a control or a format character, the separators of lines and paragraphs, and
+  everything else that it says not to show. Not a tab, a line break, or what holds an emoji together.
+- **Several in a row are one label,** like "U+E0020 +19". In that way, somebody can hide a whole text behind an emoji.
+- **A screen reader** says "invisible character U+202E". Whoever copies the text gets it exactly as it came.
+
 ## When a whole session dies
 
 That is bigger than one tool that failed, and it needs no part of its own:

@@ -15,6 +15,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { unseen, unseenSaid } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
 /** What a tool is for. It decides the color of the tile. `agent` is only for subagents. */
@@ -110,7 +111,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
   useEffect(() => {
     if (status === before.current) return;
     before.current = status;
-    if (WORTH_HEARING.includes(status)) announce(`${name}: ${shownWord}`);
+    if (WORTH_HEARING.includes(status)) announce(unseenSaid(`${name}: ${shownWord}`));
   }, [announce, name, shownWord, status]);
 
   return (
@@ -140,11 +141,11 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
         const boxName = fullTextLabel ?? (fullText !== undefined ? 'Command' : cut.name ? undefined : name);
         return (
           <>
-            {cut.name && <p className="nk-tool__full nk-tool__full--name">{name}</p>}
+            {cut.name && <p className="nk-tool__full nk-tool__full--name">{unseen(name)}</p>}
             {full && <NockerlCodeBlock size="slim" {...(boxName && { filename: boxName })} code={full} wrap />}
             {cut.labels.map((label, i) => (
               <p key={i} className="nk-tool__full">
-                {label}
+                {unseen(label)}
               </p>
             ))}
             {cut.secondLine && second && (second.mono ? <NockerlCodeBlock size="slim" code={second.text} wrap /> : (

@@ -37,6 +37,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { softInk } from '../softInk.js';
+import { unseen } from '../unseen.js';
 
 export type NockerlBadgeTone = 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 export type NockerlBadgeVariant = 'solid' | 'soft';
@@ -221,7 +222,8 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
   }
 
   const isLabel = label !== undefined;
-  const content = isLabel ? label : fmtCount(count ?? 0, max);
+  // In the card of a tool, a label can come from what the tool was given.
+  const content = isLabel ? unseen(label) : fmtCount(count ?? 0, max);
   // An explicit `color` overrides the tone hue (soft tint/label/border, or solid fill).
   const ownStyle: CSSProperties =
     variant === 'solid'

@@ -140,8 +140,11 @@ export function slide(lines: readonly string[], changed: Uint8Array, others: Uin
   }
 }
 
-/** Words and numbers, spaces, and every other sign by itself. */
-const PIECES = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
+/**
+ * Words and numbers, spaces, and every other sign by itself. What belongs to a sign stays with it: an accent, a color of
+ * skin, the second half of a flag, and all that makes one emoji out of several.
+ */
+const PIECES = /[\p{L}\p{N}_][\p{L}\p{N}\p{M}_]*|\s+|(?:\p{Regional_Indicator}{2}|[^\p{L}\p{N}_\s])(?:[\p{M}\p{Emoji_Modifier}]|\u{200D}\p{Extended_Pictographic})*/gu;
 const piecesOf = (line: string): string[] => line.match(PIECES) ?? [];
 /** A line that has less than this in common with another is not the same line any more. */
 const ALIKE = 0.5;
