@@ -72,6 +72,13 @@ test('web: elements that stand on their own go into a fragment, and a comment be
   expect(text(webFile(last!, [])).at(-1)).toBe('</>);');
 });
 
+test('web: a stand-in knows ReactNode, and an example has to import it', () => {
+  const [example] = examplesIn(web('const words: ReactNode = <Icon />;'), PAGE, 'tsx');
+  const lines = text(webFile(example!, [{ text: 'declare function Icon(): ReactNode;' }]));
+  expect(lines[0]).toBe("declare function Icon(): import('react').ReactNode;");
+  expect(lines.at(-1)).toBe('const words: ReactNode = <Icon />;');
+});
+
 test('web: a forgotten `stop` is not quietly the one that every browser has', () => {
   const types = readFileSync(join(import.meta.dir, '../node_modules/typescript/lib/lib.dom.d.ts'), 'utf8');
   for (const name of ['close', 'name', 'open', 'stop', 'top']) {

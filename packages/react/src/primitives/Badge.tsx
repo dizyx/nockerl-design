@@ -67,9 +67,9 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   /** Overflow ceiling for `count` (e.g. 99 → `99+`). */
   max?: number;
   /**
-   * Pin to the parent host's top-right corner (overlapping, ringed). The parent
-   * must be the positioned host (the demo's `Anchored` wrapper provides it).
-   * Else the badge renders inline.
+   * Pin to the top-right corner of its parent (overlapping, ringed). The parent
+   * needs the class `nk-badge-anchor`, or `position: relative` of its own. Without
+   * it, the badge ends up in the corner of the page.
    */
   anchored?: boolean;
   /**

@@ -1,7 +1,9 @@
 // Stand-ins for the names that the web examples in the docs make up, one section for each page.
 // `bun run check:examples tsx` checks every example with them, and says when one is missing or no
-// longer needed. React's hooks and `ReactNode` are there already. Another package that an example
-// imports from only needs a line like `declare module 'lucide-react';`.
+// longer needed. `ReactNode` is known here. An example has to import everything itself, as in an app.
+// A package that an example imports from belongs into the dev dependencies of `site`, so that its real
+// types are checked. For a large one, a line like `declare module 'lucide-react';` is enough. The
+// compiler then accepts everything that comes from it.
 
 // == approval-content
 declare const open: boolean;
@@ -67,7 +69,6 @@ declare const input: string;
 declare const problem: string;
 
 // == conversation
-declare module 'react-markdown';
 declare function TerminalIcon(): ReactNode;
 
 // == dev-status-bar
@@ -214,9 +215,6 @@ declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
 
 // == prose
-declare module 'react-markdown';
-declare module 'remark-gfm';
-type ReactElement<P> = import('react').ReactElement<P>;
 declare const cleanHtml: string;
 
 // == radio-group

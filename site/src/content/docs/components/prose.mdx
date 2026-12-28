@@ -33,7 +33,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import Markdown from 'react-markdown';
+import type { ReactElement } from 'react';
+import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   NockerlCodeBlock,
@@ -46,21 +47,19 @@ import {
 type Code = ReactElement<{ className?: string; children: string }>;
 
 // With react-markdown. Other parsers have a place for this, too.
-const components = {
-  table: ({ children }: { children: ReactNode }) => (
+const components: Components = {
+  table: ({ children }) => (
     <NockerlProseTable>{children}</NockerlProseTable>
   ),
-  a: ({ href, children }: { href: string; children: ReactNode }) => (
+  a: ({ href = '', children }) => (
     <NockerlLink href={href} external={href.startsWith('http')}>
       {children}
     </NockerlLink>
   ),
-  pre: ({ children }: { children: Code }) => (
-    <NockerlCodeBlock
-      code={children.props.children}
-      language={children.props.className?.slice(9) ?? ''}
-    />
-  ),
+  pre: ({ children }) => {
+    const { className = '', children: code } = (children as Code).props;
+    return <NockerlCodeBlock code={code} language={className.slice(9)} />;
+  },
 };
 
 // `compact` is for a chat. A page needs no density.
