@@ -20,6 +20,7 @@ import {
   NockerlRadioGroup,
   NockerlSelect,
   NockerlSlider,
+  NockerlStatusDot,
   NockerlStepper,
   NockerlSubagentStep,
   NockerlSwitch,
@@ -86,6 +87,8 @@ const MORE: Scene[] = [
         <div className="row">
           <NockerlPagination page={2} pageCount={9} onChange={nothing} />
           <NockerlDivider orientation="vertical" />
+          <NockerlStatusDot status="success" label="Online" />
+          <NockerlStatusDot status="error" outline ariaLabel="Busy" />
         </div>
         <NockerlTodoWidget items={[{ label: 'Look at the pictures', state: 'done' }, { label: 'Say yes', state: 'pending' }]} />
         <NockerlCalendar view={{ y: 2026, m: 11 }} today={{ y: 2026, m: 11, d: 28 }} selected={{ y: 2026, m: 11, d: 30 }} onPick={nothing} />
@@ -206,5 +209,50 @@ function measure(sheets: Record<string, string>): { rules: number; left: string[
   return { rules: found.length, left: found.filter(({ names }) => !names.some((name) => measured.has(name))).map(({ rule }) => rule) };
 }
 
+/** What a rule adds to an element: something drawn, like "::before", or a state, like ":hover". */
+const EXTRA = /::[a-z-]+|(?<![(,\s>+~]):(?:hover|active|focus|focus-visible|focus-within)\b/g;
+
+/** Whether an element belongs to a `@scope`: below its start, and with none of its ends in between. */
+function belongs(element: Element, { start, end }: CSSScopeRule): boolean {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    if (at.matches(start!)) return true;
+    if (end && at.matches(end)) return false;
+  }
+  return false;
+}
+
+/**
+ * Which lines of ours read a value that nobody gives. Then a browser leaves out the whole line, as if nobody had written it. The last line about
+ * the same property counts, as in our sheets a special case comes after the general one. A state counts as if it was on.
+ */
+function read(): { lines: number; missing: string[] } {
+  const last = new Map<Element, Map<string, string>>();
+  const walk = (rules: CSSRuleList, parent: string, scope: CSSScopeRule | null): void => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
+      if (rule instanceof CSSScopeRule) walk(rule.cssRules, `:is(${rule.start})`, rule);
+      else if (rule instanceof CSSStyleRule) {
+        const own = rule.selectorText.replace(/&|:scope\b/g, parent);
+        const selector = own.replace(EXTRA, '');
+        const lines = cut(rule.style.cssText, /;/).map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('--'));
+        for (const element of lines.length > 0 && CSS.supports(`selector(${selector})`) ? document.querySelectorAll(selector) : []) {
+          if (scope && !belongs(element, scope)) continue;
+          const of = last.get(element) ?? new Map<string, string>();
+          last.set(element, of);
+          const style = getComputedStyle(element);
+          for (const line of lines) {
+            const missing = [...line.matchAll(/var\((--[\w-]+)\)/g)].some(([, name]) => style.getPropertyValue(name!) === '');
+            of.set((own.match(EXTRA)?.join('') ?? '') + line.slice(0, line.indexOf(':')), missing ? `${own} { ${line} }` : '');
+          }
+        }
+        walk(rule.cssRules, `:is(${own})`, scope);
+      } else if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList, parent, scope);
+    }
+  };
+  for (const sheet of document.styleSheets) if ((sheet.ownerNode as HTMLElement).dataset['href']?.includes('nockerl-')) walk(sheet.cssRules, '', null);
+  const lines = [...last.values()].flatMap((of) => [...of.values()]);
+  return { lines: lines.length, missing: [...new Set(lines.filter(Boolean))] };
+}
+
 SCENES.push(...MORE);
-Object.assign(globalThis, { scenes: SCENES.map(({ name, widths, mouse }) => ({ name, widths, mouse })), measure });
+Object.assign(globalThis, { scenes: SCENES.map(({ name, widths, mouse }) => ({ name, widths, mouse })), measure, read });

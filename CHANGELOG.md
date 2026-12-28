@@ -11,6 +11,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
 - **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
 - **Escape does one thing at a time.** When a dialog closes with it, nothing behind it hears the key.
+- **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
+- **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 
 ## 2.6.1
 

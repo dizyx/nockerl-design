@@ -736,6 +736,7 @@
       ],
       "consumers": [
         "Badge",
+        "Divider.dom.test",
         "List",
         "Toolbar"
       ]
