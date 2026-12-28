@@ -101,10 +101,12 @@ test.each([
   ['its look', '\u{2764}', '\u{2764}\u{FE0F}'],
   ['a color of skin', '\u{1F44B}\u{1F3FB}', '\u{1F44B}\u{1F3FD}'],
   ['a flag', '\u{1F1E6}\u{1F1F9}', '\u{1F1E6}\u{1F1FA}'],
+  ['a flag with the letters of its country behind it', '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}', '\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}'],
   ['a number on a key', '1\u{FE0F}\u{20E3}', '2\u{FE0F}\u{20E3}'],
   ['an accent', 'cafe\u{301}', 'cafe'],
 ])('a sign is never torn apart: %s', (_name, before, after) => {
-  expect(marked(`Here is a ${before} for you`, `Here is a ${after} for you`)).toEqual([`Here is a [${before}] for you`, `Here is a [${after}] for you`]);
+  const line = (sign: string): string => `Here is a ${sign} for you and for everybody else`;
+  expect(marked(line(before), line(after))).toEqual([line(`[${before}]`), line(`[${after}]`)]);
 });
 
 test('an old line finds the new one that stands for it, also when others come before', () => {

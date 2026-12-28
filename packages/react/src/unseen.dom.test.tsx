@@ -24,6 +24,8 @@ function mount(content: React.ReactNode): HTMLElement {
 }
 const labels = (host: Element): (string | null)[] => [...host.querySelectorAll('.nk-unseen')].map((one) => one.getAttribute('data-label'));
 const letter = (number: number): string => String.fromCodePoint(number);
+/** Each letter has a twin that nobody sees. */
+const twins = (text: string): string => [...text].map((one) => letter(0xe0000 + one.charCodeAt(0))).join('');
 
 test.each([
   ['what changes the direction', [0x61c, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]],
@@ -45,15 +47,17 @@ test.each([
   ['hearts, one of them on fire', '\u{2764}\u{FE0F}\u{2764}\u{FE0F}\u{200D}\u{1F525}'],
   ['a sign as a text', '\u{260E}\u{FE0E}'],
   ['the key for one, and flags', '1\u{FE0F}\u{20E3} \u{1F1E6}\u{1F1F9} \u{1F3F3}\u{FE0F}\u{200D}\u{1F308}'],
+  ['the flags of England, Scotland and Wales', ['gbeng', 'gbsct', 'gbwls'].map((place) => `\u{1F3F4}${twins(place)}\u{E007F}`).join('')],
 ])('%s stay as they are, without another element', (_name, text) => {
   expect(unseen(text)).toBe(text);
   expect(unseenSaid(text)).toBe(text);
 });
 
-test('several in a row are one label, also behind an emoji', () => {
-  const hidden = letter(0xe0048) + letter(0xe0049);
-  expect(labels(mount(unseen(`Hi \u{1F44B}${hidden}, \u{2764}\u{FE0F}\u{FE0F}\u{200D}!`)))).toEqual(['U+E0048 +1', 'U+FE0F +1']);
-  expect(unseenSaid(`Hi${hidden}`)).toBe('Hi 2 invisible characters, the first is U+E0048 ');
+test('several in a row are one label, also behind an emoji or a flag', () => {
+  expect(labels(mount(unseen(`Hi \u{1F44B}${twins('HI')}, \u{2764}\u{FE0F}\u{FE0F}\u{200D}!`)))).toEqual(['U+E0048 +1', 'U+FE0F +1']);
+  expect(unseenSaid(`Hi${twins('HI')}`)).toBe('Hi 2 invisible characters, the first is U+E0048 ');
+  expect(unseenSaid(`\u{1F3F4}${twins('gbengHI')}\u{E007F}`)).toBe('\u{1F3F4} 8 invisible characters, the first is U+E0067 ');
+  expect(unseenSaid(`\u{1F3F4}${twins('gbeng')}\u{E007F}${twins('HI')}`)).toBe(`\u{1F3F4}${twins('gbeng')}\u{E007F} 2 invisible characters, the first is U+E0048 `);
 });
 
 test('an emoji that has changed stays whole in a diff, and so it has no label', () => {
