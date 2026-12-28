@@ -103,7 +103,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
   variant = 'numbered',
   siblings = 1,
   tone = 'neutral',
-  label = 'NockerlPagination',
+  label = 'Pagination',
   className,
   ...rest
 }, ref) {
@@ -134,7 +134,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
         <ol className="nk-pg__list">
           {pageTokens(page, pageCount, siblings).map((tok, i) =>
             tok === 'gap' ? (
-              <li key={`gap-${i}`} className="nk-pg__gap" aria-hidden="true">&;</li>
+              <li key={`gap-${i}`} className="nk-pg__gap" aria-hidden="true">…</li>
             ) : (
               <li key={tok}>
                 <NockerlButton

@@ -84,7 +84,7 @@ export default function AvatarDemo() {
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="xl" /></div><p className="nk-av-demo__cap">Image</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Alex Rivera" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Mina Park" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">NockerlIcon</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">Icon</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src="https://invalid.example/x.png" name="Sam Okafor" size="xl" /></div><p className="nk-av-demo__cap">Broken src → initials</p></div>
         </div>
       </section>
