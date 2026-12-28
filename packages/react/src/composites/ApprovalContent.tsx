@@ -10,7 +10,7 @@
  * BottomSheet. The component works in all of them unchanged.
  *
  * Anatomy (top-down): optional TITLE row (for hosts without their own header) →
- * PREVIEW slot (a ToolCallCard, Markdown content, a diff…) → OPTIONS slot (RadioGroup /
+ * PREVIEW slot (a tool card, a text, a diff) → OPTIONS slot (RadioGroup /
  * Checkbox / TextField rows) → RISK-NOTE slot (a Banner / Callout) → optional inline
  * ACTIONS row.
  *
@@ -45,7 +45,7 @@ export interface NockerlApprovalContentProps {
   title?: string;
   /** Optional supporting line under the title. */
   subtitle?: string;
-  /** The PREVIEW slot: what is being approved (ToolCallCard · Markdown · diff…). */
+  /** The PREVIEW slot: what is being approved, like a tool card, a text or a diff. */
   preview?: ReactNode;
   /** The OPTIONS slot: choice rows (RadioGroup / Checkbox / TextField). */
   options?: ReactNode;

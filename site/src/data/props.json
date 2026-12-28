@@ -74,7 +74,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The PREVIEW slot: what is being approved (ToolCallCard · Markdown · diff…)."
+          "description": "The PREVIEW slot: what is being approved, like a tool card, a text or a diff."
         },
         {
           "name": "options",
@@ -1958,6 +1958,41 @@
           "optional": true,
           "default": null,
           "description": "The key legend: a glyph or short label (e.g. the cmd glyph, K, Esc, a chevron)."
+        }
+      ]
+    },
+    "NockerlKeyValue": {
+      "file": "packages/react/src/composites/KeyValue.tsx",
+      "propsType": "NockerlKeyValueProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDListElement>, 'children'>",
+      "props": [
+        {
+          "name": "items",
+          "type": "NockerlKeyValueItem[]",
+          "optional": false,
+          "default": null,
+          "description": "The facts, from the first to the last."
+        },
+        {
+          "name": "size",
+          "type": "'regular' | 'compact'",
+          "optional": true,
+          "default": "'regular'",
+          "description": "<code>regular</code> fills a surface of its own, with lines between the facts. <code>compact</code> stands in a card, in smaller letters."
+        },
+        {
+          "name": "layout",
+          "type": "'auto' | 'aligned' | 'stacked'",
+          "optional": true,
+          "default": "'auto'",
+          "description": "<code>auto</code> puts the label above the value when the list is narrower than 360 pixels. The other two never change."
+        },
+        {
+          "name": "maxLines",
+          "type": "number",
+          "optional": true,
+          "default": "4",
+          "description": "A longer value is cut after so many lines, with \"Show all\" below."
         }
       ]
     },
@@ -4509,6 +4544,118 @@
         }
       ]
     },
+    "NockerlToolCard": {
+      "file": "packages/react/src/composites/ToolCard.tsx",
+      "propsType": "NockerlToolCardProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the tool: \"Bash\"."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it does, in one line behind the name: the command, or the file."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The sign in the tile, an svg."
+        },
+        {
+          "name": "family",
+          "type": "NockerlToolFamily",
+          "optional": true,
+          "default": "'default'",
+          "description": "What the tool is for. It decides the color of the tile."
+        },
+        {
+          "name": "labels",
+          "type": "string[]",
+          "optional": true,
+          "default": "[]",
+          "description": "Short facts beside the name: \"in 10 min\"."
+        },
+        {
+          "name": "secondLine",
+          "type": "string | NockerlToolSecondLine",
+          "optional": true,
+          "default": null,
+          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link."
+        },
+        {
+          "name": "status",
+          "type": "NockerlToolStatus",
+          "optional": true,
+          "default": "'unknown'",
+          "description": "How the call is doing, as a sign, a word and a color."
+        },
+        {
+          "name": "statusText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Another word than ours for the status."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "How long it took, ready to read: \"2m 5s\"."
+        },
+        {
+          "name": "fullText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What stands behind the line in full, also with many lines: the whole command."
+        },
+        {
+          "name": "fullTextLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What the full text is: \"File\". Without it, it says \"Command\"."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the card is open, when the caller keeps track of it."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Whether the card is open in the beginning."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes the card."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is inside: values, output, a text. It is only created while the card is open."
+        }
+      ]
+    },
     "NockerlTooltip": {
       "file": "packages/react/src/behaviors/Tooltip.tsx",
       "propsType": "NockerlTooltipProps",
@@ -4646,6 +4793,470 @@
           "optional": true,
           "default": null,
           "description": ""
+        }
+      ]
+    }
+  },
+  "types": {
+    "NockerlAttachment": {
+      "file": "packages/react/src/composites/AttachmentPopover.tsx",
+      "propsType": "NockerlAttachment",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The thumbnail image source (object URL, data URI, or CDN URL)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Accessible description of the attachment (defaults to its position)."
+        }
+      ]
+    },
+    "NockerlCodePiece": {
+      "file": "packages/react/src/composites/CodeBlock.tsx",
+      "propsType": "NockerlCodePiece",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "NockerlCodeKind",
+          "optional": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlKeyValueItem": {
+      "file": "packages/react/src/composites/KeyValue.tsx",
+      "propsType": "NockerlKeyValueItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is: \"Model\", or the name of a parameter."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A text, or anything else: a badge, a link. Without it, \"Not set\" stands there."
+        },
+        {
+          "name": "mono",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "In the letters for code, with a copy button: an id, a path, a number of tokens."
+        },
+        {
+          "name": "copyText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is copied, when that is something else than the value. It always brings the button."
+        }
+      ]
+    },
+    "NockerlMessageAction": {
+      "file": "packages/react/src/composites/Message.tsx",
+      "propsType": "NockerlMessageAction",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The word for it."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The sign in front of the word, an svg."
+        },
+        {
+          "name": "onClick",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It cannot be used right now."
+        }
+      ]
+    },
+    "NockerlNodeMetric": {
+      "file": "packages/react/src/composites/NodeCell.tsx",
+      "propsType": "NockerlNodeMetric",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Metric label (\"MEM\", \"GPU\", \"TEMP\"). Rendered as a quiet eyebrow."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Display value (\"87 / 119 GB\"). Mono, tabular numerals."
+        },
+        {
+          "name": "series",
+          "type": "number[]",
+          "optional": true,
+          "default": null,
+          "description": "Trend series → a NockerlSparkline under the row (left-to-right)."
+        },
+        {
+          "name": "ratio",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "Pressure 0..1 → a NockerlProgressTrack under the row, toned by the gauge band ladder (cyan &lt; .60, amber &lt; .85, red ≥ .85). Ignored when <code>series</code> is given."
+        }
+      ]
+    },
+    "NockerlOverlayRenderApi": {
+      "file": "packages/react/src/behaviors/Overlay.tsx",
+      "propsType": "NockerlOverlayRenderApi",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "shown",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": "True once mounted + the next frame has flipped (drives the panel's enter transform)."
+        },
+        {
+          "name": "panelRef",
+          "type": "RefObject<HTMLElement | null>",
+          "optional": false,
+          "default": null,
+          "description": "Put on the panel element so the trap + initial-focus can query the focusables inside."
+        },
+        {
+          "name": "panelProps",
+          "type": "{ 'data-shown': boolean; tabIndex: number; onKeyDown: (e: ReactKeyboardEvent) => void; }",
+          "optional": false,
+          "default": null,
+          "description": "Spread onto the panel: the data-shown flag, a -1 tabindex fallback target, and the trap keydown."
+        }
+      ]
+    },
+    "NockerlPopoverHandle": {
+      "file": "packages/react/src/behaviors/Popover.tsx",
+      "propsType": "NockerlPopoverHandle",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "(id: string, side: Side, el: HTMLElement, viaKeyboard: boolean) => void",
+          "optional": false,
+          "default": null,
+          "description": "Open anchored to a trigger (its rect is read stage-local). Keyboard open focuses inside."
+        },
+        {
+          "name": "close",
+          "type": "(restore?: boolean) => void",
+          "optional": false,
+          "default": null,
+          "description": "Close the open panel; pass restore=false to skip returning focus to the trigger."
+        },
+        {
+          "name": "openId",
+          "type": "string | null",
+          "optional": false,
+          "default": null,
+          "description": "The id of the currently-open popover (or null), read by the trigger for aria-expanded."
+        }
+      ]
+    },
+    "NockerlSelectOption": {
+      "file": "packages/react/src/composites/Select.tsx",
+      "propsType": "NockerlSelectOption",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "secondary",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "NockerlSelectStatus",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlTableColumn": {
+      "file": "packages/react/src/composites/Table.tsx",
+      "propsType": "NockerlTableColumn",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Stable key that identifies the column and the sort target."
+        },
+        {
+          "name": "header",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Header label (the sort button's text when sortable)."
+        },
+        {
+          "name": "align",
+          "type": "NockerlTableAlign",
+          "optional": true,
+          "default": null,
+          "description": "Cell + header alignment: <code>start</code> (text, the default) · <code>end</code> (numbers/ids, so the header arrow leads on the data edge) · <code>center</code> (status chips / badges). Defaults smartly: a <code>mono</code> column with no explicit align right-aligns (<code>end</code>) so figures compare digit-to-digit."
+        },
+        {
+          "name": "mono",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Render the cell in mono with tabular figures so the column lines up to the digit."
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Make the header a sort button (aria-sort + a flipping arrow); clicking toggles asc/desc."
+        },
+        {
+          "name": "width",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Fixed column width for the shared &lt;colgroup&gt; (a CSS width, e.g. '20%' or '120px')."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The cell content for a row. Omit to render nothing (a spacer column)."
+        }
+      ]
+    },
+    "NockerlTableSort": {
+      "file": "packages/react/src/composites/Table.tsx",
+      "propsType": "NockerlTableSort",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dir",
+          "type": "NockerlTableSortDir",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlTodoItem": {
+      "file": "packages/react/src/composites/TodoWidget.tsx",
+      "propsType": "NockerlTodoItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Stable key. Falls back to the label."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The step text."
+        },
+        {
+          "name": "state",
+          "type": "NockerlTodoState",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Optional supporting line: a blocked row's reason, a running row's detail."
+        }
+      ]
+    },
+    "NockerlTooltipRenderArgs": {
+      "file": "packages/react/src/behaviors/Tooltip.tsx",
+      "propsType": "NockerlTooltipRenderArgs",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "stageRef",
+          "type": "React.RefObject<HTMLDivElement | null>",
+          "optional": false,
+          "default": null,
+          "description": "Ref for the contained STAGE, the clamp boundary every tip floats inside."
+        },
+        {
+          "name": "triggerProps",
+          "type": "(cfg: TooltipConfig) => NockerlTooltipTriggerProps",
+          "optional": false,
+          "default": null,
+          "description": "Wire a trigger: hover + focus SHOW, leave + blur HIDE, plus aria-describedby."
+        },
+        {
+          "name": "tip",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The live tip element. Render it as the LAST child INSIDE the stage element (so it positions + clamps against the stage, never the page). It shows nothing while nothing is open."
+        },
+        {
+          "name": "shows",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "How many times a tip has opened (the live-island proof counter)."
+        }
+      ]
+    },
+    "NockerlTreeNode": {
+      "file": "packages/react/src/composites/Tree.tsx",
+      "propsType": "NockerlTreeNode",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Stable identity: keys React, the expanded/selected/checked sets, and nav order."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The row's visible label + accessible name."
+        },
+        {
+          "name": "kind",
+          "type": "'folder' | 'file'",
+          "optional": false,
+          "default": null,
+          "description": "A <code>folder</code> discloses children; a <code>file</code> is a leaf."
+        },
+        {
+          "name": "fileType",
+          "type": "NockerlTreeFileType",
+          "optional": true,
+          "default": null,
+          "description": "File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan."
+        },
+        {
+          "name": "children",
+          "type": "NockerlTreeNode[]",
+          "optional": true,
+          "default": null,
+          "description": "Child nodes (folders). Absent/empty on a leaf; <code>[]</code> is an empty, expandable folder."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "Trailing count badge (modified-child / done-total)."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Children resolve lazily: the first expand shows a spinner row."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Inert + clearly-seen (never invisible)."
         }
       ]
     }

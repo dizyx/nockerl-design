@@ -161,6 +161,11 @@ declare module '@dizyx/nockerl-tokens/tokens.css';
 // == job-row
 declare function openNotification(): void;
 
+// == key-value
+declare const input: { file_path: string; new_string: string; replace_all: boolean };
+declare const session: { id: string; ended?: string };
+declare function PencilIcon(): ReactNode;
+
 // == link
 declare function DownloadIcon(): ReactNode;
 
@@ -256,20 +261,13 @@ declare const emailError: string;
 // == toast
 declare function resend(): void;
 
-// == tool-call-card
-interface ToolCallCardProps {
-  name: string;
-  family: 'shell-fs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
-  status: 'running' | 'success' | 'error';
-  icon: ReactNode;
-  elapsedSeconds?: number;
-  params?: { label: string; value: string }[];
-  output?: { lines: typeof readSnippet; error?: boolean };
-  diff?: { path: string; lines: typeof editDiff };
-}
-declare function ToolCallCard(props: ToolCallCardProps): ReactNode;
-declare const readSnippet: { text: string }[][];
-declare const editDiff: { type: 'added' | 'removed' | 'unchanged'; text: string }[];
+// == tool-card
+declare const command: string;
+declare const script: string;
+declare const output: string;
+declare function TerminalIcon(): ReactNode;
+declare function ClockIcon(): ReactNode;
+declare function GlobeIcon(): ReactNode;
 
 // == toolbar
 interface Roving { tab: number; reg: (index: number, el: HTMLButtonElement | null) => void; onKey: (e: import('react').KeyboardEvent, index: number) => void }

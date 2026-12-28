@@ -1,0 +1,142 @@
+---
+title: Tool card
+description: One call of a tool in a conversation. What it does, how it is doing, and what came out, with nothing that stays cut off.
+status: approved
+platforms: [web]
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import ToolCardDemo from '../../../components/demos/ToolCardDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<StatusBadge status="approved" />
+
+<Example caption="Live · web">
+  <ToolCardDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="Whatever is cut off opens in full">
+- **An arrow means that there is something to see:** a result, a longer command, or words that have no room in the row. The
+  card finds that out by itself, and again when the width changes. Without an arrow, nothing is hidden.
+- **In every status,** also while a tool waits, runs or needs an answer. That is when somebody most wants to see the whole
+  command.
+- **The row stays as it is when the card opens.** The whole text stands inside, over the full width and with a copy button.
+- **What is inside is only created while the card is open.** So a long conversation stays fast.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlCodeBlock, NockerlToolCard } from '@dizyx/nockerl-react';
+
+export function Calls() {
+  return (
+    <>
+      {/* `line` is cut off when it has no room. `fullText` is the
+          whole command, also with many lines. You format the time. */}
+      <NockerlToolCard
+        family="shellFs"
+        icon={<TerminalIcon />}
+        name="Bash"
+        line={command}
+        fullText={script}
+        status="running"
+        time="6s"
+      >
+        <NockerlCodeBlock size="slim" filename="Output" code={output} />
+      </NockerlToolCard>
+
+      {/* Labels stand beside the name, a second line below it. */}
+      <NockerlToolCard
+        family="scheduling"
+        icon={<ClockIcon />}
+        name="Wake-up"
+        labels={['in 10 min']}
+        secondLine="to look at the build again"
+        status="done"
+      />
+      <NockerlToolCard
+        family="external"
+        icon={<GlobeIcon />}
+        name="Fetch"
+        secondLine={{
+          text: 'nockerl.ai/docs',
+          href: 'https://nockerl.ai/docs',
+        }}
+        status="done"
+        time="1.2s"
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlToolCard" />
+
+</Fragment>
+</DocTabs>
+
+## How a call is doing
+
+| Status | What it says | |
+| --- | --- | --- |
+| `waiting` | Waiting | It is not its turn yet |
+| `running` | Running | |
+| `done` | A check without a word | A screen reader hears "Done" |
+| `failed` | Failed | |
+| `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
+| `needsAnswer` | Needs your answer | The only one in amber |
+| `denied` | Denied | You said no |
+| `unknown` | No sign | Its result was never written down. A screen reader hears "Result not known" |
+
+A screen reader hears the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
+while it is on the page, that is read out once. A link in the second line can be reached by itself, and it opens in a new
+tab, so that the conversation stays where it is.
+
+## What a tool is for
+
+| Family | Tools |
+| --- | --- |
+| `shellFs` | Files and commands |
+| `agent` | Only subagents. Orange means nothing else |
+| `scheduling` | Timers and everything that waits for something |
+| `planning` | Plans and to-do lists |
+| `external` | The web and other services |
+| `default` | Everything else: a skill, a worktree, a team |
+
+## What stands inside
+
+Anything can. These are made for it, each in small letters:
+
+- **What the tool was given:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`. A command does not belong
+  there, because `fullText` shows it already.
+- **What came out:** a [code block](/components/code-block/) with `size="slim"`, and `maxLines` when it can be long.
+- **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`.
+
+## When a whole session dies
+
+That is bigger than one tool that failed, and it needs no part of its own:
+
+1. A [banner](/components/banner/) says what died and why, and has "Retry" in it.
+2. Below it stands what was left behind: the card of the last tool, or a [code block](/components/code-block/) with the log.
+3. If somebody has to decide something, the [approval](/components/approval-content/) follows.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlToolCard`.
+- **Kotlin:** has none yet. For subagents it ships the [spawn cards](/components/spawn-cards/).
+- **Swift:** has none, because Nockerl Voice has no chat.
+</DocCallout>
