@@ -60,7 +60,10 @@ export interface NockerlListItemProps
   onToggle?: (() => void) | undefined;
   /** What stands below an `expandable` row when it is open. */
   details?: React.ReactNode | undefined;
-  /** The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it. */
+  /**
+   * The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it. `false` says that somebody can choose it. A
+   * row that only leads somewhere goes without it.
+   */
   selected?: boolean | undefined;
   /** Dims the row, and nobody can click it. */
   disabled?: boolean | undefined;
@@ -233,7 +236,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   expanded = false,
   onToggle,
   details,
-  selected = false,
+  selected,
   disabled = false,
   onSelect,
   className,
@@ -261,6 +264,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
         .filter(Boolean)
         .join(' ')}
       disabled={disabled}
+      // Without `selected` nobody can choose the row, so it is a plain button for a screen reader.
       aria-pressed={expandable ? undefined : selected}
       aria-expanded={expandable ? expanded : undefined}
       aria-controls={expandable ? bodyId : undefined}

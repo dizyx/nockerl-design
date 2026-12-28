@@ -76,7 +76,7 @@ const V_STEPS: Step[] = [
 const ERR_STEPS: Step[] = [
   { label: 'Credentials', description: 'Credential scope confirmed' },
   { label: 'Allowlist scope', description: 'Two repositories' },
-  { label: 'Push to remote' },
+  { label: 'Push to remote', description: 'The server refused the connection' },
   { label: 'Verify CI' },
 ];
 

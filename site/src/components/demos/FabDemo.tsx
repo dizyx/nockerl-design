@@ -137,7 +137,7 @@ const STYLES = `
   overflow: hidden;
 }
 /* Skeleton "content" lines so the FAB is visibly floating ABOVE a scroll region. */
-.nk-fab-stage__content { position: absolute; inset: 0; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.nk-fab-stage__content { position: absolute; inset: 0; padding: var(--space-10) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-fab-stage__line { height: var(--space-3); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-on-card) 8%, transparent); }
 .nk-fab-stage__line--w1 { width: 86%; } .nk-fab-stage__line--w2 { width: 64%; } .nk-fab-stage__line--w3 { width: 92%; }
 .nk-fab-stage__line--w4 { width: 48%; } .nk-fab-stage__line--w5 { width: 76%; }

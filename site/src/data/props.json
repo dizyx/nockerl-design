@@ -2454,8 +2454,8 @@
           "name": "selected",
           "type": "boolean",
           "optional": true,
-          "default": "false",
-          "description": "The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it."
+          "default": null,
+          "description": "The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it. <code>false</code> says that somebody can choose it. A row that only leads somewhere goes without it."
         },
         {
           "name": "disabled",
@@ -6505,7 +6505,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A smaller line below it. Only a <code>vertical</code> stepper shows it."
+          "description": "A smaller line below it, and what went wrong when the step has failed. Only a <code>vertical</code> stepper shows it."
         },
         {
           "name": "icon",

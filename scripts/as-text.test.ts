@@ -86,7 +86,7 @@ MadeUp()
     const text = asText('<PropsTable nameLabel="Prop" component="NockerlListItem" />');
     expect(text).toContain('**`NockerlListItem`**\n\n- `primary` (required): `string`.');
     expect(text).toMatch(/`status`: `NockerlListItemStatus`\..* One of `success`, .* or `idle`\./);
-    expect(text).toMatch(/`selected`: `boolean`, default `false`\./);
+    expect(text).toMatch(/`danger`: `boolean`, default `false`\./);
     expect(text).toEndWith('It also takes the attributes of a native `<button>`, and a `ref`.');
   });
 

@@ -50,7 +50,7 @@ export function SetupTracker({ step, onJump }: { step: number; onJump: (i: numbe
   steps={[
     { label: 'Credentials', description: 'Credential scope confirmed' },
     { label: 'Allowlist scope', description: 'Two repositories' },
-    { label: 'Push to remote' },
+    { label: 'Push to remote', description: 'The server refused the connection' },
     { label: 'Verify CI' },
   ]}
 />
@@ -174,7 +174,7 @@ For pages without a name, like the ones that somebody swipes through, there are 
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **A step that has failed:** Kotlin and Swift show its `description`. The web says "Couldn't verify, check and retry" instead,
-  and only when the steps stand below each other.
+- **A step that has failed without a `description`:** the web says "Couldn't verify, check and retry", when the steps stand below
+  each other. Kotlin and Swift say nothing.
 - **An icon instead of the number, and only dots:** only on the web.
 </DocCallout>

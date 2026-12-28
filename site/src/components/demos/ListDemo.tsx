@@ -4,7 +4,7 @@
  * This is the COLLECTION, not the row. The single row (leading mark + primary +
  * secondary + trailing) is documented by `list-item`; here we compose many rows
  * and document how the container ARRANGES them: section headers, the hairline
- * dividers BETWEEN rows, density (comfortable vs dense), grouped-card (inset) vs
+ * dividers BETWEEN rows, grouped-card (inset) vs
  * full-bleed, list-level selection (single + multi), a sticky section header in a
  * scroll region, and the loading / empty affordances.
  *
@@ -35,7 +35,6 @@
  *     NOT a glow, NOT a fill swap. Cyan is the only brand accent; the
  *     leading STATUS mark is a status-colored ICON (shape + color dual-coding, never a
  *     bare dot).
- *   • density changes spacing only (row min-height + padding), never the fill.
  *   • a selectable list is a real listbox (roles + arrow-key roving focus);
  *     focus is an OUTLINE ring, never a colored shadow.
  *
@@ -46,9 +45,8 @@
  * skeleton-shimmer keyframe, transition curves).
  */
 import { useState } from 'react';
-import { NockerlDivider, NockerlIcon, NockerlListItem, NockerlListboxOption, NockerlSegmentedControl, NockerlSurface, listboxRun, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlDivider, NockerlIcon, NockerlListItem, NockerlListboxOption, NockerlSurface, listboxRun, type ComposeContract } from '@dizyx/nockerl-react';
 
-type Density = 'comfortable' | 'dense';
 type Status = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
 // The leading STATUS mark (an ICON: shape + color dual-coding, never a bare
@@ -57,7 +55,7 @@ type Status = 'success' | 'warning' | 'error' | 'info' | 'idle';
 // live here (feeding a `leadingIcon` wrapper) moved into the primitive verbatim.
 
 // The container owns layout: section headers (muted label), hairlines BETWEEN
-// rows (inset to the content column), density (spacing only), grouped-card vs
+// rows (inset to the content column), grouped-card vs
 // full-bleed, and the selected-row cyan treatment. Rows are intentionally minimal
 // inline markup; the row's own anatomy is the `list-item` page's job.
 const STYLES = `
@@ -101,9 +99,6 @@ const STYLES = `
    wash, leading mark, trailing value/check, and selection wash. The row + divider
    recipes that used to live here (.nk-ls-row*, .nk-ls-div*) moved into those
    primitives (and the NockerlDivider primitive), so only the CONTAINER chrome remains. */
-/* DENSITY: the compact toggle now only tightens the section-header padding; the
-   NockerlListItem / NockerlListboxOption rows have no density variant (see the demo FLAG note). */
-.nk-ls--dense .nk-ls-sec { padding: var(--space-2) var(--space-3) var(--space-1); }
 
 /* ── Loading: skeleton rows (shimmer is interpolatable opacity, not a fill swap) ── */
 .nk-ls-sk { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
@@ -122,11 +117,9 @@ const STYLES = `
 .nk-ls-empty__t { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 .nk-ls-empty__s { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 
-/* ── A scrollable region (proves the sticky header + density). ──────────── */
+/* ── A scrollable region (proves the sticky header). ────────────────────── */
 .nk-ls-scroll { max-height: 224px; overflow-y: auto; }
 
-/* ── controls ──────────────────────────────────────────────────────────── */
-.nk-ls-ctl { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
 
 .nk-ls__cap { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-ls__cap b { color: var(--color-accent-primary); }
@@ -189,7 +182,6 @@ const FILES: Row[] = [
 export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default function ListDemo() {
-  const [density, setDensity] = useState<Density>('comfortable');
   const [picked, setPicked] = useState('r2');                       // single-select
   const [checked, setChecked] = useState<Set<string>>(new Set(['f1', 'f3'])); // multi
 
@@ -210,19 +202,8 @@ export default function ListDemo() {
     setChecked((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
-    <div className={`nk-ls${density === 'dense' ? ' nk-ls--dense' : ''}`}>
+    <div className="nk-ls">
       <style>{STYLES}</style>
-
-      <div className="nk-ls-ctl">
-        <span className="nk-ls__lbl" style={{ margin: 0 }}>Density</span>
-        <NockerlSegmentedControl
-          segments={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'dense', label: 'Dense' }]}
-          value={density}
-          onChange={(n) => setDensity(n as Density)}
-          label="Density"
-          size="sm"
-        />
-      </div>
 
       <div className="nk-ls__grid">
         {/* 1. GROUPED-CARD (inset): section headers carry structure; rows wrapped so

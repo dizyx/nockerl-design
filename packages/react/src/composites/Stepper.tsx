@@ -36,7 +36,7 @@ export type NockerlStepperOrientation = 'horizontal' | 'vertical';
 export interface Step {
   /** The words of the step. No two steps have the same. */
   label: string;
-  /** A smaller line below it. Only a `vertical` stepper shows it. */
+  /** A smaller line below it, and what went wrong when the step has failed. Only a `vertical` stepper shows it. */
   description?: string | undefined;
   /** An icon instead of the number, until the step is done. */
   icon?: React.ReactNode | undefined;
@@ -128,7 +128,10 @@ export const NOCKERL_STEPPER_STYLES = `
 .nk-stp__title--error { color: var(--color-status-error); }
 .nk-stp__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-stp__hint { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error);
-  display: inline-flex; align-items: center; gap: var(--space-1); }
+  display: inline-flex; align-items: flex-start; gap: var(--space-1); }
+/* The sign stands in the middle of the first line, however long the words are. */
+.nk-stp__hint svg { flex: 0 0 auto; margin-top: var(--space-px); }
+.nk-stp__why { min-width: 0; }
 
 /* ── VERTICAL: disc + label per row, connector is the rail BELOW each disc ── */
 .nk-stp--v { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-width: var(--size-container-lg); }
@@ -251,7 +254,8 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
                   </span>
                   {status === 'error' ? (
                     <span className="nk-stp__hint">
-                      {IconAlertSm} Couldn&rsquo;t verify, check and retry
+                      {IconAlertSm}
+                      <span className="nk-stp__why">{step.description || 'Couldn’t verify, check and retry'}</span>
                     </span>
                   ) : (
                     step.description && <span className="nk-stp__desc">{step.description}</span>

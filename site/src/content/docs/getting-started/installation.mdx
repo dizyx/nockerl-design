@@ -160,10 +160,12 @@ or attribute on a high ancestor (usually `<html>`):
 
 Light is the `:root` default; `.dark` **and** `[data-theme='dark']` both override it, so use
 whichever your framework toggles. Nothing switches until one is set. Paint the page surface
-with the canvas token (otherwise you get components on default white):
+with the canvas token (otherwise you get components on default white), and tell the browser that the
+page is dark. It draws a few things itself, like the scroll bars and the icon in a date field:
 
 ```css
 body { background: var(--color-canvas); color: var(--color-on-canvas); }
+.dark { color-scheme: dark; }
 ```
 
 To follow the OS preference, reflect it onto `<html>` once at startup:
