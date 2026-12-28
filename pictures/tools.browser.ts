@@ -66,6 +66,11 @@ test('a name that has no room stands in full above the command', async () => {
   expect(await count('.nk-tool__body > *')).toBe(1);
 });
 
+test('a command stands in the row with every space', async () => {
+  await show(WIDE, { name: 'Bash', line: 'echo "a   b"  >  c.txt', secondLine: { text: 'tail  -f  run.log', mono: true }, status: 'needsAnswer' });
+  expect([await page.locator('.nk-head__line').innerText(), await page.locator('.nk-head__second').innerText()]).toEqual([' echo "a   b"  >  c.txt', 'tail  -f  run.log']);
+});
+
 test('letters that load late count, too', async () => {
   await show(NARROW, { name: 'Wake-up', secondLine: 'to look at the build again', status: 'done' });
   expect(await count('.nk-head__arrow svg')).toBe(0);
