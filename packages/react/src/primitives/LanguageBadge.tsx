@@ -3,7 +3,7 @@
  * native NockerlLanguageBadge on both rails). A programming language is METADATA, never
  * status, so the tag carries NO hue: a quiet MONOSPACE lowercase pill (the neutral soft
  * badge, pill silhouette). This pill is the one home for the tag across CodeBlock,
- * DiffViewer, and the Markdown code fence, so it reads identically everywhere.
+ * the diff, and the Markdown code fence, so it reads identically everywhere.
  *
  * The label is normalized by the shared `nockerlLanguageLabel` contract (trim +
  * lowercase, blank → nothing), byte-identical to native, so 'TypeScript' → 'typescript'

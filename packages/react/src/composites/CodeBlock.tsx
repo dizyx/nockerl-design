@@ -11,17 +11,13 @@
  * A long file costs little, because only what is near the screen is drawn. The rest is there as plain text,
  * so that the search of the browser and a selection still find it.
  */
-import { Fragment, forwardRef, memo, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
-import { useBackIntoView } from '../backIntoView.js';
+import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { nockerlLanguageLabel } from '../languageLabel.js';
-import { NockerlCopyButton } from '../primitives/CopyButton.js';
-import { NockerlIcon } from '../primitives/Icon.js';
-import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
-import { useScrollsSideways } from '../scrollsSideways.js';
+import { useNear } from '../useNear.js';
 
 /** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
 export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'type' | 'comment';
@@ -68,46 +64,11 @@ const SHORT = 200;
 /** A longer file is drawn in parts of so many lines, each when it comes near. */
 const PART = 50;
 
-export const NOCKERL_CODE_BLOCK_STYLES = `
-/* bar: the small space in the bars at the top and at the bottom. hit: how far the copy button reaches beyond its sign. */
-.nk-code { --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt);
-  --nk-code-gutter: var(--space-0); --nk-code-start: var(--nk-code-side); --nk-code-bar: 6px; --nk-code-hit: 6px;
-  position: relative; box-sizing: border-box; width: 100%; min-width: 0; overflow: clip; scroll-margin: var(--space-4);
-  border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
-  background: var(--nk-code-ground); color: var(--color-on-card); box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);
-  font: var(--font-weight-regular) var(--font-size-12)/var(--nk-code-line) var(--font-family-mono); }
-.nk-code--error { border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-card-hairline)); }
-
-.nk-code__head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
-  background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
-.nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
-/* The sign takes only its own room, and what a mouse or a finger hits is larger. */
-.nk-ico.nk-code__copy { flex: 0 0 auto; margin: 0 calc(-1 * var(--nk-code-hit)); }
-.nk-ico.nk-code__copy:focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
-/* Without a head it stands on the code, beside the first line, and hides what runs below it. */
-.nk-code__corner { position: absolute; z-index: 1; top: var(--space-1); right: calc(var(--nk-code-side) - var(--nk-code-hit)); display: flex; border-radius: var(--space-2); background: var(--nk-code-ground); }
-.nk-code__corner .nk-ico.nk-code__copy { margin: 0; }
-
-/* Two classes, and everything set back: a page often has a look of its own for pre and code. */
-.nk-code .nk-code__scroll { margin: 0; padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; tab-size: 4;
-  overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
-.nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-.nk-code__part { display: block; min-width: max-content; }
-.nk-code__row, .nk-code__part--plain { display: block; box-sizing: border-box; padding: 0 var(--nk-code-side) 0 var(--nk-code-start); white-space: pre; }
-/* Room for the button in the corner, so that the end of a line is not below it. */
-.nk-code--bare :is(.nk-code__row, .nk-code__part--plain) { padding-right: var(--space-10); }
-/* A part that is not on the screen is skipped. Its height is known, and so is the width: all letters are as wide as each other. */
-.nk-code--long .nk-code__part { content-visibility: auto; contain-intrinsic-height: auto calc(var(--nk-code-part) * var(--nk-code-line)); }
-.nk-code.nk-code--long .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }
-
-.nk-code.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
-.nk-code--wrap :is(.nk-code__row, .nk-code__part--plain) { white-space: pre-wrap; overflow-wrap: anywhere; }
+const CODE_LINES_STYLES = `
 .nk-code__glue { white-space: nowrap; }
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
-.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
+.nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
 /* The code runs below the numbers when it scrolls, so they have a ground of their own. */
 .nk-code--numbered .nk-code__row::before { content: attr(data-line) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter);
   position: sticky; left: 0; margin: 0 var(--space-2) 0 calc(-1 * var(--nk-code-start)); padding-right: var(--space-3);
@@ -123,24 +84,8 @@ export const NOCKERL_CODE_BLOCK_STYLES = `
 .nk-code__number { color: var(--color-code-number); }
 .nk-code__type { color: var(--color-code-type); }
 .nk-code__comment { color: var(--color-code-comment); font-style: italic; }
-
-.nk-code__more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--nk-code-bar); width: 100%; padding: var(--nk-code-bar) var(--nk-code-side);
-  border-top: var(--space-px) solid var(--color-card-hairline); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-20) var(--font-family-sans);
-  transition: background-color var(--motion-duration-fast); }
-.nk-code__more:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
-.nk-code__more:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); border-radius: 0 0 var(--radius-control) var(--radius-control); }
-.nk-code__more svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-on-card-muted); transition: transform var(--motion-duration-fast); }
-.nk-code__more[aria-expanded="true"] svg { transform: rotate(180deg); }
-
-.nk-code--slim { --nk-code-side: calc(var(--space-2) + var(--space-0-5)); --nk-code-line: var(--font-line-height-16); --nk-code-hit: 5px; border-radius: var(--space-2); }
-.nk-code--slim .nk-code__head { padding: var(--space-1) var(--nk-code-side) 0; border-bottom: 0; background: none; color: var(--color-on-card-muted); }
-.nk-code--slim .nk-code__name { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
-.nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding-top: var(--space-0-5); }
-.nk-code--slim .nk-code__corner { color: var(--color-on-card-muted); }
-.nk-code--slim .nk-code__more { padding-block: var(--space-1); }
-
-@media (prefers-reduced-motion: reduce) { .nk-code__more, .nk-code__more svg { transition: none; } }
 `;
+export const NOCKERL_CODE_BLOCK_STYLES = CODE_FRAME_STYLES + CODE_LINES_STYLES;
 
 const textOf = (line: Line): string => (typeof line === 'string' ? line : line.map((piece) => piece.text).join(''));
 const longest = (lines: Line[]): number =>
@@ -184,19 +129,7 @@ interface PartProps {
 const Part = memo(
   function Part({ lines, first, numbered, marked, long, wrap }: PartProps) {
     const box = useRef<HTMLSpanElement>(null);
-    const [near, setNear] = useState(!long);
-    useLayoutEffect(() => {
-      const part = box.current!;
-      if (near) return;
-      // What is on the screen already is drawn before anybody sees the page. Of everything else, the browser says when it
-      // starts to draw it.
-      const { top, bottom } = part.getBoundingClientRect();
-      if ((bottom > 0 && top < innerHeight) || !('oncontentvisibilityautostatechange' in part)) return setNear(true);
-      const onChange = (event: Event): void => setNear(!(event as ContentVisibilityAutoStateChangeEvent).skipped);
-      part.addEventListener('contentvisibilityautostatechange', onChange);
-      return () => part.removeEventListener('contentvisibilityautostatechange', onChange);
-    }, [near]);
-
+    const near = useNear(box, !long);
     const style = { '--nk-code-part': lines.length } as CSSProperties;
     const show = wrap && near ? glued : (text: string) => text;
     // Text without colors, numbers and washes needs no rows, however near it is.
@@ -266,7 +199,6 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const open = expanded ?? ownOpen;
 
   const scroller = useRef<HTMLPreElement>(null);
-  const scrolls = useScrollsSideways(scroller);
   // Only the browser knows how many rows a line takes when it breaks.
   const [tall, setTall] = useState(false);
   useLayoutEffect(() => {
@@ -285,29 +217,12 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const long = shown.length > SHORT;
   const columns = useMemo(() => (long ? longest(lines) : 0), [long, lines]);
 
-  const frame = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => frame.current!, []);
-  const comesBack = useBackIntoView(frame, open);
   const toggle = (): void => {
-    comesBack();
     setOwnOpen(!open);
     onExpandedChange?.(!open);
   };
 
-  const label = nockerlLanguageLabel(language);
-  const head = Boolean(filename) || label !== null;
-  const slim = size === 'slim';
-  const copy = (
-    <NockerlCopyButton
-      className="nk-code__copy"
-      size={slim ? 24 : 28}
-      iconSize={slim ? 14 : 16}
-      label="Copy code"
-      onCopy={() => navigator.clipboard.writeText(copyText ?? lines.map(textOf).join('\n'))}
-    />
-  );
-
-  const look = { slim, wrap, cut, long, error: tone === 'error', bare: !head, numbered: showLineNumbers };
+  const look = { wrap, cut, numbered: showLineNumbers };
   const parts = Array.from({ length: Math.ceil(shown.length / PART) }, (_, i) => {
     const first = firstLine + i * PART;
     return (
@@ -323,47 +238,31 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
     );
   });
   return (
-    <div
+    <CodeFrame
       {...rest}
-      ref={frame}
-      className={['nk-code', ...Object.entries(look).map(([name, on]) => (on ? `nk-code--${name}` : '')), className].filter(Boolean).join(' ')}
+      ref={ref}
+      className={[...Object.entries(look).map(([name, on]) => (on ? `nk-code--${name}` : '')), className].filter(Boolean).join(' ')}
       style={{ '--nk-code-digits': Math.max(2, String(firstLine + lines.length - 1).length), '--nk-code-max': maxLines, ...style } as CSSProperties}
+      said={filename || 'Code'}
+      name={filename && breakable(filename, AFTER_SLASHES)}
+      language={language}
+      slim={size === 'slim'}
+      error={tone === 'error'}
+      long={long}
+      columns={columns}
+      copy={() => copyText ?? lines.map(textOf).join('\n')}
+      scroller={scroller}
+      more={more || tall ? (open ? 'Show less' : more ? `Show all ${lines.length.toLocaleString('en')} lines` : 'Show all') : undefined}
+      open={open}
+      onToggle={toggle}
     >
-      {head ? (
-        <div className="nk-code__head">
-          <span className="nk-code__name">{filename && breakable(filename, AFTER_SLASHES)}</span>
-          <span className="nk-code__tools">
-            <NockerlLanguageBadge language={label} />
-            {copy}
-          </span>
-        </div>
-      ) : (
-        <span className="nk-code__corner">{copy}</span>
-      )}
-      <pre
-        ref={scroller}
-        className="nk-code__scroll"
-        role="group"
-        aria-label={`${filename || 'Code'}${tone === 'error' ? ', error' : ''}`}
-        tabIndex={scrolls ? 0 : undefined}
-      >
-        <code className="nk-code__lines" style={{ '--nk-code-columns': columns } as CSSProperties}>
-          {parts}
-        </code>
-      </pre>
-      {(more || tall) && (
-        <button type="button" className="nk-code__more" aria-expanded={open} onClick={toggle}>
-          {open ? 'Show less' : more ? `Show all ${lines.length.toLocaleString('en')} lines` : 'Show all'}
-          <NockerlIcon name="chevronDown" />
-        </button>
-      )}
-      <ComponentStyles name="code-block" css={NOCKERL_CODE_BLOCK_STYLES} />
-    </div>
+      {parts}
+      <ComponentStyles name="code-lines" css={CODE_LINES_STYLES} />
+    </CodeFrame>
   );
 });
 
-/** LEAF: code is data and no part. OWNS button: "Show all" is a row of the box, as wide as it, and no
- *  NockerlButton. */
-export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
+/** LEAF: code is data and no part. */
+export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default NockerlCodeBlock;

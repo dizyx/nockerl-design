@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 104,
-    "withContract": 104,
+    "components": 105,
+    "withContract": 105,
     "leaf": 77,
-    "optional": 21,
+    "optional": 22,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -252,12 +252,31 @@
       "hierTier": "composite",
       "tier": "leaf",
       "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "CodeFrame"
+      ],
+      "consumers": []
+    },
+    "CodeFrame": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
       "owns": [
         "button"
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "CodeBlock",
+        "Diff"
+      ]
     },
     "Combobox": {
       "hierTier": "composite",
@@ -354,13 +373,17 @@
       "renders": [],
       "consumers": []
     },
-    "DiffViewer": {
+    "Diff": {
       "hierTier": "composite",
       "tier": "leaf",
       "slots": {},
-      "owns": [],
+      "owns": [
+        "button"
+      ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CodeFrame"
+      ],
       "consumers": []
     },
     "Divider": {

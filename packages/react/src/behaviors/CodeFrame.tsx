@@ -1,0 +1,157 @@
+/**
+ * CodeFrame is the dark, sunken box around code: the head with the name and the copy button, the part that scrolls
+ * sideways, and "Show all" below. The code box and the diff are made of it. It is an inner part, and it is not
+ * published.
+ *
+ * What stands in it comes in parts (`nk-code__part`) of some lines each. In a long file, only the parts near the
+ * screen are drawn, see `useNear`.
+ */
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefObject } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
+import { useBackIntoView } from '../backIntoView.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { nockerlLanguageLabel } from '../languageLabel.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
+import { NockerlIcon } from '../primitives/Icon.js';
+import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
+import { useScrollsSideways } from '../scrollsSideways.js';
+
+export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** What a screen reader calls it. */
+  said: string;
+  /** Stands at the left in the head. */
+  name?: ReactNode;
+  language?: string | undefined;
+  /** Stands between the language and the copy button. */
+  facts?: ReactNode;
+  slim: boolean;
+  error?: boolean;
+  /** Only the parts near the screen are drawn. */
+  long: boolean;
+  /** The letters of the longest line, when it is long. */
+  columns?: number;
+  /** The text for the clipboard. */
+  copy: () => string;
+  /** The box that scrolls sideways. */
+  scroller: RefObject<HTMLPreElement | null>;
+  /** The words of the button below, when not everything is shown at first. */
+  more?: string | undefined;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}
+
+export const CODE_FRAME_STYLES = `
+/* gutter: the room for what stands in front of the lines. start: where a line begins. bar: the small space in the bars at the top
+   and at the bottom. hit: how far the copy button reaches beyond its sign. */
+.nk-code { --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt);
+  --nk-code-gutter: var(--space-0); --nk-code-start: var(--nk-code-side); --nk-code-bar: 6px; --nk-code-hit: 6px;
+  position: relative; box-sizing: border-box; width: 100%; min-width: 0; overflow: clip; scroll-margin: var(--space-4);
+  border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
+  background: var(--nk-code-ground); color: var(--color-on-card); box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);
+  font: var(--font-weight-regular) var(--font-size-12)/var(--nk-code-line) var(--font-family-mono); }
+.nk-code--error { border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-card-hairline)); }
+
+.nk-code__head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
+  background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
+.nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
+/* The sign takes only its own room, and what a mouse or a finger hits is larger. */
+.nk-ico.nk-code__copy { flex: 0 0 auto; margin: 0 calc(-1 * var(--nk-code-hit)); }
+.nk-ico.nk-code__copy:focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
+/* Without a head it stands on the code, beside the first line, and hides what runs below it. */
+.nk-code__corner { position: absolute; z-index: 1; top: var(--space-1); right: calc(var(--nk-code-side) - var(--nk-code-hit)); display: flex; border-radius: var(--space-2); background: var(--nk-code-ground); }
+.nk-code__corner .nk-ico.nk-code__copy { margin: 0; }
+
+/* Two classes, and everything set back: a page often has a look of its own for pre and code. */
+.nk-code .nk-code__scroll { margin: 0; padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; tab-size: 4;
+  overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+.nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+.nk-code__part { display: block; min-width: max-content; }
+.nk-code__row, .nk-code__part--plain { display: block; box-sizing: border-box; padding: 0 var(--nk-code-side) 0 var(--nk-code-start); white-space: pre; }
+/* Room for the button in the corner, so that the end of a line is not below it. */
+.nk-code--bare :is(.nk-code__row, .nk-code__part--plain) { padding-right: var(--space-10); }
+/* Long lines break. */
+.nk-code.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
+.nk-code--wrap :is(.nk-code__row, .nk-code__part--plain) { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A part that is not on the screen is skipped. Its height is known, and so is the width: all letters are as wide as each other. */
+.nk-code--long .nk-code__part { content-visibility: auto; contain-intrinsic-height: auto calc(var(--nk-code-part) * var(--nk-code-line)); }
+.nk-code.nk-code--long:not(.nk-code--wrap) .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }
+
+.nk-code__more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--nk-code-bar); width: 100%; padding: var(--nk-code-bar) var(--nk-code-side);
+  border-top: var(--space-px) solid var(--color-card-hairline); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-20) var(--font-family-sans);
+  transition: background-color var(--motion-duration-fast); }
+.nk-code__more:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
+.nk-code__more:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); border-radius: 0 0 var(--radius-control) var(--radius-control); }
+.nk-code__more svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-on-card-muted); transition: transform var(--motion-duration-fast); }
+.nk-code__more[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.nk-code--slim { --nk-code-side: calc(var(--space-2) + var(--space-0-5)); --nk-code-line: var(--font-line-height-16); --nk-code-hit: 5px; border-radius: var(--space-2); }
+.nk-code--slim .nk-code__head { padding: var(--space-1) var(--nk-code-side) 0; border-bottom: 0; background: none; color: var(--color-on-card-muted); }
+.nk-code--slim .nk-code__name { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
+.nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding-top: var(--space-0-5); }
+.nk-code--slim .nk-code__corner { color: var(--color-on-card-muted); }
+.nk-code--slim .nk-code__more { padding-block: var(--space-1); }
+
+@media (prefers-reduced-motion: reduce) { .nk-code__more, .nk-code__more svg { transition: none; } }
+`;
+
+export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function CodeFrame(
+  { said, name, language, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, onToggle, className, children, ...rest },
+  ref,
+) {
+  const frame = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => frame.current!, []);
+  const comesBack = useBackIntoView(frame, open);
+  const scrolls = useScrollsSideways(scroller);
+
+  const label = nockerlLanguageLabel(language);
+  const head = Boolean(name) || Boolean(facts) || label !== null;
+  const look = { slim, long, error, bare: !head };
+  const button = (
+    <NockerlCopyButton className="nk-code__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label="Copy code" onCopy={() => navigator.clipboard.writeText(copy())} />
+  );
+  return (
+    <div {...rest} ref={frame} className={['nk-code', ...Object.entries(look).map(([part, on]) => (on ? `nk-code--${part}` : '')), className].filter(Boolean).join(' ')}>
+      {head ? (
+        <div className="nk-code__head">
+          <span className="nk-code__name">{name}</span>
+          <span className="nk-code__tools">
+            <NockerlLanguageBadge language={label} />
+            {facts}
+            {button}
+          </span>
+        </div>
+      ) : (
+        <span className="nk-code__corner">{button}</span>
+      )}
+      <pre ref={scroller} className="nk-code__scroll" role="group" aria-label={`${said}${error ? ', error' : ''}`} tabIndex={scrolls ? 0 : undefined}>
+        <code className="nk-code__lines" style={{ '--nk-code-columns': columns } as CSSProperties}>
+          {children}
+        </code>
+      </pre>
+      {more && (
+        <button
+          type="button"
+          className="nk-code__more"
+          aria-expanded={open}
+          onClick={() => {
+            comesBack();
+            onToggle();
+          }}
+        >
+          {more}
+          <NockerlIcon name="chevronDown" />
+        </button>
+      )}
+      <ComponentStyles name="code-frame" css={CODE_FRAME_STYLES} />
+    </div>
+  );
+});
+
+/** CONTAINER: its lines. OWNS button: "Show all" is a row of the box, as wide as it, and no NockerlButton. */
+export const compose = { slots: { default: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
+
+export default CodeFrame;

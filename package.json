@@ -15,7 +15,7 @@
     "test": "bun test",
     "pictures": "bun run pictures/run.ts",
     "pictures:approve": "bun run pictures/approve.ts",
-    "pictures:browser": "cd pictures && bun test ./*.browser.ts",
+    "pictures:browser": "cd pictures && for file in ./*.browser.ts; do bun test $file || exit 1; done",
     "check:size": "bun run scripts/check-file-size.ts",
     "check:links": "bun run scripts/check-links.ts",
     "pack:tokens": "bun run scripts/pack-tokens.ts",
