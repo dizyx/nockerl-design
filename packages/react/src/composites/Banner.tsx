@@ -35,24 +35,24 @@ import { dropShadow } from '../dropShadow.js';
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
 
 export interface NockerlBannerProps {
-  /**
-   * The message, which is also the alert's accessible text. A string is shown exactly as it
-   * is. For a bold word or a link, pass JSX.
-   */
+  /** What it says. A string is shown exactly as it is. For a bold word or a link, pass JSX. */
   message: ReactNode;
-  /** Semantic intent: drives the status color, the default icon, and role. */
+  /**
+   * What kind of message it is. It decides the color and the icon: `info` is cyan, `success` green, `warning` yellow, `danger` red, `notice`
+   * orange, for news, and `neutral` has no color. A screen reader says a `warning` and a `danger` at once.
+   */
   intent?: NockerlBannerIntent | undefined;
-  /** Optional bold heading above the message (a single short line). */
+  /** A short heading above the message, in the color of its kind. */
   title?: string | undefined;
-  /** Show the leading status disc. Defaults to on; turn off for a bare banner. */
+  /** The round icon at the start. `false` leaves it out. */
   icon?: boolean | undefined;
-  /** Optional inline action label (a quiet text button, right-aligned). */
+  /** The words on a button at the end. Without them, there is no button. */
   actionLabel?: string | undefined;
-  /** Action handler. Ignored when no actionLabel is given. */
+  /** Called on a click on that button. */
   onAction?: (() => void) | undefined;
-  /** Show a dismiss (X), a separate focusable control. */
+  /** Shows an X at the end. */
   dismissible?: boolean | undefined;
-  /** Dismiss handler (the X). */
+  /** Called on a click on the X. Taking the banner away is up to you. */
   onDismiss?: (() => void) | undefined;
 }
 

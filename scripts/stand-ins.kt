@@ -56,7 +56,7 @@ fun dismiss() {}
 fun confirmDelete() {}
 
 // == card
-fun openSession() {}
+fun openProject() {}
 
 // == message
 val reply = ""

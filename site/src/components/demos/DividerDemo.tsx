@@ -110,7 +110,7 @@ export default function DividerDemo() {
       <div className="nk-dv-demo__grid">
         {/* Full-bleed vs inset, between real list rows, on one card. */}
         <div>
-          <p className="nk-dv-demo__lbl">Between rows: full-bleed vs inset (toggle)</p>
+          <p className="nk-dv-demo__lbl">Between rows</p>
           <div className="nk-dv-card">
             <div className="nk-dv-row"><span className="nk-dv-row__k">Theme</span><span className="nk-dv-row__v">System</span></div>
             <NockerlDivider />
@@ -121,14 +121,14 @@ export default function DividerDemo() {
             <div className="nk-dv-row"><span className="nk-dv-row__k">Notifications</span><span className="nk-dv-row__v">On</span></div>
           </div>
           <span className="nk-dv-demo__caption" style={{ display: 'inline-flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-            <NockerlCheckbox checked={inset} onChange={setInset} ariaLabel="Inset the middle rule by --space-4" />
-            Inset the middle rule by <b>--space-4</b>
+            <NockerlCheckbox checked={inset} onChange={setInset} ariaLabel="The middle line doesn't go all the way to the sides" />
+            The middle line doesn't go all the way to the sides
           </span>
         </div>
 
         {/* Labeled: a centered "OR" + a warm status divider. */}
         <div>
-          <p className="nk-dv-demo__lbl">Labeled: centered &amp; status</p>
+          <p className="nk-dv-demo__lbl">With a word in it, also in yellow</p>
           <div className="nk-dv-card">
             <div className="nk-dv-pad">
               <p className="nk-dv-copy--head">Sign in</p>
@@ -146,7 +146,7 @@ export default function DividerDemo() {
       <div className="nk-dv-demo__grid">
         {/* Section-label divider over a settings group. */}
         <div>
-          <p className="nk-dv-demo__lbl">Section header: flush-left label + rule</p>
+          <p className="nk-dv-demo__lbl">As a small heading</p>
           <div className="nk-dv-card">
             <div className="nk-dv-pad"><NockerlDivider label="Session overrides" sectionLabel /></div>
             <div className="nk-dv-row"><span className="nk-dv-row__k">Tool mode</span><span className="nk-dv-row__v">Ask</span></div>
@@ -161,7 +161,7 @@ export default function DividerDemo() {
 
         {/* Vertical rule between inline items, matched to text height. */}
         <div>
-          <p className="nk-dv-demo__lbl">Vertical: between inline items</p>
+          <p className="nk-dv-demo__lbl">Between things beside each other</p>
           <div className="nk-dv-card">
             <div className="nk-dv-pad">
               <div className="nk-dv-inline">
@@ -196,7 +196,7 @@ export default function DividerDemo() {
       {/* The signature cyan boundary line: full-bleed, flush under a chrome bar. */}
       <div className="nk-dv-demo__grid">
         <div>
-          <p className="nk-dv-demo__lbl">Signature: the 1.5px cyan boundary line</p>
+          <p className="nk-dv-demo__lbl">The cyan line below the top bar</p>
           <div>
             <div className="nk-dv-chrome">
               <div className="nk-dv-chrome__bar">
@@ -205,32 +205,32 @@ export default function DividerDemo() {
               </div>
             </div>
             <NockerlDivider tone="accent" />
-            <div className="nk-dv-chrome__below">The chat content begins flush below the boundary.</div>
+            <div className="nk-dv-chrome__below">The content begins right below it.</div>
           </div>
         </div>
 
         {/* Tone ladder: default / alt-plane / status / accent / warm. */}
         <div>
-          <p className="nk-dv-demo__lbl">Tone ladder: same hairline, five roles</p>
+          <p className="nk-dv-demo__lbl">The five colors</p>
           <div className="nk-dv-card">
             <div className="nk-dv-pad">
               <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Default</p>
               <NockerlDivider />
             </div>
             <div className="nk-dv-pad">
-              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Alt plane (sheet)</p>
+              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>On a sheet (alt)</p>
               <NockerlDivider tone="alt" />
             </div>
             <div className="nk-dv-pad">
-              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Status (warning)</p>
+              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>A warning (status)</p>
               <NockerlDivider tone="status" />
             </div>
             <div className="nk-dv-pad">
-              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Accent (1.5px cyan)</p>
+              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Cyan (accent)</p>
               <NockerlDivider tone="accent" />
             </div>
             <div className="nk-dv-pad">
-              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Warm: rare feature line (accent.warm)</p>
+              <p className="nk-dv-copy" style={{ marginBottom: 'var(--space-2)' }}>Orange (warm), very rarely</p>
               <NockerlDivider tone="warm" />
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function DividerDemo() {
       </div>
 
       <p className="nk-dv-demo__caption">
-        One hairline, five tokens. Change <b>--color-divider</b>, <b>--color-accent-primary</b>, or <b>--color-accent-warm</b> and every rule moves.
+        Their colors are <b>--color-divider</b>, <b>--color-accent-primary</b> and <b>--color-accent-warm</b>.
       </p>
     </div>
   );

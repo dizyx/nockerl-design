@@ -33,16 +33,16 @@ import { assertComposeChildren, type ComposeContract } from '../compose-contract
 export type NockerlCalloutTone = 'note' | 'tip' | 'important' | 'warning' | 'caution' | 'notice' | 'quote';
 
 export interface NockerlCalloutProps {
-  /**
-   * The body. JSX can hold a link, inline `code` and emphasis, like real body copy. A string
-   * is shown exactly as it is.
-   */
+  /** The text. A string is shown exactly as it is. For a link, a bold word or `code`, pass JSX. */
   children: ReactNode;
-  /** Editorial tone. Drives the disc/frame color, the default eyebrow, the icon. */
+  /**
+   * What kind of remark it is: `note` and `quote` have no color, `tip` is green, `warning` yellow, `caution` red and `notice` orange.
+   * `important` has thin cyan frames around it.
+   */
   tone?: NockerlCalloutTone | undefined;
-  /** Optional eyebrow override (an uppercase lead label). Defaults per tone. */
+  /** The small heading, which is shown in capitals. Without it, it is the name of the tone, like "Note". */
   title?: string | undefined;
-  /** Show the leading disc. Defaults on; `quote` is disc-less (a quote mark instead). */
+  /** The round icon at the start. `false` leaves it out. A `quote` always has a quotation mark instead. */
   icon?: boolean | undefined;
 }
 

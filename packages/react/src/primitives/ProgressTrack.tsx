@@ -61,11 +61,11 @@ const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 /** Shared pass-through props every track form forwards to its rendered root. */
 interface TrackRootProps {
-  /** Extra class names appended to the root. */
+  /** A class of your own. */
   className?: string | undefined;
-  /** Inline style merged onto the root. */
+  /** Styles of your own. */
   style?: CSSProperties | undefined;
-  /** ARIA role for the root (the consumer supplies the progressbar semantics). */
+  /** `progressbar`. It has no role by itself. */
   role?: string | undefined;
   'aria-label'?: string | undefined;
   'aria-valuenow'?: number | undefined;
@@ -76,17 +76,17 @@ interface TrackRootProps {
 }
 
 export interface NockerlProgressTrackProps extends HTMLAttributes<HTMLDivElement> {
-  /** Determinate fill, 0-100 (clamped + rounded). Ignored when `indeterminate`. */
+  /** How far it is, from 0 to 100. */
   value?: number | undefined;
-  /** Track height ramp: thin (the app's 3-4dp) or thick. */
+  /** `thin` is 4 high, and `thick` 8. */
   size?: ProgressSize | undefined;
-  /** The fill tone, either the plain cyan accent (default) or a warm status hue. */
+  /** Its color: `accent` is cyan, `success` green, `warning` yellow and `error` red. Say in words what it means, too. */
   tone?: ProgressTone | undefined;
-  /** A lighter secondary buffer (0-100) rendered BEHIND the primary fill. */
+  /** A second, lighter bar behind the first one, from 0 to 100, for what is loaded already. */
   buffer?: number | undefined;
-  /** Work of unknown length. A sliding segment travels the track (no value). */
+  /** Nobody knows how long it takes. A piece of the bar runs along it, and `value` does nothing. */
   indeterminate?: boolean | undefined;
-  /** Override the fill node's children (the demo never does; kept for parity). */
+  /** Something of your own on the bar. With `indeterminate`, it takes the place of the piece that runs. */
   children?: ReactNode;
 }
 
@@ -180,9 +180,9 @@ export const NockerlProgressTrack = forwardRef<HTMLDivElement, NockerlProgressTr
 });
 
 export interface NockerlProgressSegmentsProps extends TrackRootProps {
-  /** Total cells. */
+  /** How many steps there are. */
   total: number;
-  /** How many leading cells are filled (cyan). */
+  /** How many of them are done. */
   filled: number;
 }
 

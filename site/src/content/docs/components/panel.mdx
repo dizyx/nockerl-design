@@ -1,26 +1,22 @@
 ---
 title: Panel
-description: The Nockerl panel, a framed, in-layout region with a header bar, body, and optional footer.
+description: An area of the page with a heading, a body and sometimes buttons below it. Not in our packages yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import PanelDemo from '../../../components/demos/PanelDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, you put it
+together on our surface, as in the code below.
+
+For an area that stays where it is and has a heading of its own, like the settings of a session or the details of a file. One thing
+in it is a [card](/components/card/). What slides in over the page is a [drawer](/components/drawer/).
 
 <Example caption="Live · web">
   <PanelDemo client:visible />
 </Example>
-
-<DocCallout tone="tip" title="The dev-console SIDE PANEL is a view, not a component">
-The web console's dockable side
-panel (inspector, outline, agent details) is a **composition of this Panel** (with its
-working splitter) beside the main surface, optionally inside a
-[`Drawer`](/components/drawer/) on narrow widths. It ships as an app VIEW; no
-`DevSidePanel` component exists or is planned. If drag-to-dock behavior is ever needed,
-it lands here as a Panel extension, never a fork.
-</DocCallout>
 
 ## Code
 
@@ -28,44 +24,48 @@ it lands here as a Panel extension, never a fork.
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import {
+  NockerlButton, NockerlDivider, NockerlIconButton, NockerlSurface,
+} from '@dizyx/nockerl-react';
+import { RotateCw } from 'lucide-react';
 
-export function Inspector() {
+const row = {
+  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+  padding: 'var(--space-3) var(--space-4)',
+};
+
+export function SettingsPanel() {
   return (
-    <Panel
-      title="Session settings"
-      subtitle="nockerl-cli · primary"
-      leadingIcon={<SettingsIcon />}
-      actions={<NockerlIconButton label="More" icon={<MoreIcon />} />}
-      footer={<><NockerlButton variant="ghost">Reset</NockerlButton><NockerlButton>Save</NockerlButton></>}
-    >
-      <p>A persistent, in-layout region: larger than a card, not an overlay.</p>
-    </Panel>
+    <NockerlSurface variant="panel" level={2}>
+      <div style={row}>
+        <h3 style={{ flex: 1 }}>Session settings</h3>
+        <NockerlIconButton
+          icon={<RotateCw />}
+          label="Refresh"
+          size={32}
+          onClick={refresh}
+        />
+      </div>
+      <NockerlDivider />
+      <div style={{ padding: 'var(--space-4)' }}>
+        <SessionSettings />
+      </div>
+      <NockerlDivider />
+      <div style={{ ...row, justifyContent: 'flex-end' }}>
+        <NockerlButton text="Reset" variant="ghost" onClick={reset} />
+        <NockerlButton text="Save" onClick={save} />
+      </div>
+    </NockerlSurface>
   );
 }
-
-// Collapsible: the header chevron toggles the body
-// (aria-expanded).
-<Panel title="Context window" collapsible defaultOpen>
-  <UsageMeter />
-</Panel>
-
-// Split pane: two panels + a draggable, keyboard-operable resize
-// handle.
-<PanelGroup direction="horizontal">
-  <Panel title="Explorer" minSize={25} defaultSize={46}><Tree /></Panel>
-  <PanelResizeHandle />
-  <Panel title="Detail"><Detail /></Panel>
-</PanelGroup>
 ```
 
 </Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlPanel on Kotlin. A panel is a card
-// with the tighter panel shape.
+// There is no panel on Kotlin. This is our card, with smaller
+// corners. Its heading opens and closes it.
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
@@ -96,8 +96,8 @@ NockerlCard(
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlPanel on Swift. A panel is our surface
-// with a header and a body.
+// There is no panel on Swift. This is our surface, with a
+// heading and a body.
 import NockerlDesign
 
 VStack(alignment: .leading, spacing: NockerlSpace.space3) {
@@ -117,62 +117,35 @@ VStack(alignment: .leading, spacing: NockerlSpace.space3) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'title', type: 'string', required: true, description: 'Header bar title. Bound to the <code>title.small</code> type role.' },
-    { name: 'subtitle', type: 'string', description: 'Optional second line under the title (muted).' },
-    { name: 'leadingIcon', type: 'ReactNode', description: 'Optional glyph rendered in the accent header tile.' },
-    { name: 'actions', type: 'ReactNode', description: 'Header-bar actions, right-aligned (icon buttons / overflow).' },
-    { name: 'toolbar', type: 'ReactNode', description: 'Optional control strip on a raised tier between the header and body.' },
-    { name: 'footer', type: 'ReactNode', description: 'Optional footer content; actions are right-aligned by convention.' },
-    { name: 'collapsible', type: 'boolean', default: 'false', description: 'Renders the header as a toggle (<code>aria-expanded</code>); the body collapses flush.' },
-    { name: 'defaultOpen', type: 'boolean', default: 'true', description: 'Initial expanded state when <code>collapsible</code>.' },
-    { name: 'children', type: 'ReactNode', description: 'Body content. Padded by the panel; never bleeds to the edge.' },
-  ]}
-/>
-
-`PanelGroup` takes `direction` (`'horizontal' | 'vertical'`); each `Panel` in a
-group accepts `minSize` / `maxSize` / `defaultSize` (percent), and
-`PanelResizeHandle` is the draggable, keyboard-operable
-(`role="separator"`, Arrow keys) splitter.
+The table of `NockerlSurface` is on the page about the [card](/components/card/). With `variant="panel"` its corners are 12 and not
+16.
 
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no `NockerlPanel`. The parameters are those of [`NockerlCard`](/components/card/), with
-`NockerlPanelShape` (12 dp corners, a step tighter than a card) and a low elevation.
+The parameters are the ones of [`NockerlCard`](/components/card/). The corners of `NockerlPanelShape` are 12 dp, and the ones of a
+card 16.
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlPanel` on Swift. `.nockerlSurface(…)` gives any view the panel's fill, edge, shadow
-and 12 pt corners. For a titled group of settings, use a [form section](/components/form-layout/).
+`.nockerlSurface(…)` gives any view the ground of a panel: its color, the thin line around it, the shadow, and corners of 12 pt. A
+group of settings with a heading is a [form section](/components/form-layout/).
 
-`NockerlSurface` is the same thing as a view that wraps its content:
+`NockerlSurface` does the same as a view around its content:
 
 <PropsTable
   of="NockerlSurface"
   nameLabel="Parameter"
   rows={[
-    { name: 'variant', type: 'NockerlSurfaceVariant', default: '.card', description: '<code>.panel</code> for 12 pt corners, <code>.card</code> for 16 pt.' },
-    { name: 'level', type: 'NockerlSurfaceLevel', default: '.level2', description: 'How far it lifts: <code>.level1 · .level2 · .level3 · .level4</code>.' },
-    { name: 'fill', type: 'AnyShapeStyle?', default: 'nil', description: 'Another fill. <code>nil</code> uses the standard card color.' },
-    { name: 'borderColor', type: 'Color?', default: 'nil', description: 'Color of the edge. <code>nil</code> uses the standard hairline.' },
-    { name: 'borderWidth', type: 'CGFloat', default: 'NockerlSpace.spacePx', description: 'Width of the edge.' },
-    { name: 'content', type: '() -> Content', required: true, description: 'The content. The surface adds no padding of its own.' },
+    { name: 'variant', type: 'NockerlSurfaceVariant', default: '.card', description: 'Its corners: <code>.card</code> has 16 pt, and <code>.panel</code> 12.' },
+    { name: 'level', type: 'NockerlSurfaceLevel', default: '.level2', description: 'How high it lies: <code>.level1</code> to <code>.level4</code>. The higher, the longer its shadow.' },
+    { name: 'fill', type: 'AnyShapeStyle?', default: 'nil', description: 'Another color than the one of a card.' },
+    { name: 'borderColor', type: 'Color?', default: 'nil', description: 'The color of the line around it. With <code>nil</code>, it is the thin gray one of a card.' },
+    { name: 'borderWidth', type: 'CGFloat', default: 'NockerlSpace.spacePx', description: 'How thick that line is.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By itself, there is no space around it.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-A panel stays in the layout and has a header. A [card](/components/card/) is a smaller tile of content,
-and a [drawer](/components/drawer/) slides in from an edge.
-
-- **Web:** `Panel` and `PanelGroup` are a spec with a live demo, and `@dizyx/nockerl-react` does not
-  export them yet.
-- **Kotlin and Swift:** build one from our surface, as shown above.
-- **Split panes you can drag, a footer, a toolbar:** only in the web spec.
-</DocCallout>

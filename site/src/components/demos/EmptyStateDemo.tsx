@@ -220,7 +220,7 @@ export default function EmptyStateDemo() {
     <div className="nk-es-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-es-demo__lbl">Variants: each owns an empty content region, centered on both axes</p>
+      <p className="nk-es-demo__lbl">In the middle of an area with nothing in it</p>
       <div className="nk-es-demo__grid">
         {/* 1 · FIRST-RUN onboarding, the same conversation glyph as "Start a conversation"
             (one canonical message-bubble across empty states), balanced/centered. */}
@@ -230,7 +230,7 @@ export default function EmptyStateDemo() {
             icon={IconChat}
             tone="brand"
             title="No sessions yet"
-            description="Spin up your first Cloud Agent session and it’ll show up here."
+            description="Start your first session, and it stands here."
             actions={
               <>
                 <NockerlButton text="Create session" variant="primary" leadingIcon={IconPlus} onClick={() => setCreated((c) => c + 1)} />
@@ -257,8 +257,8 @@ export default function EmptyStateDemo() {
             title={query.trim() ? 'No matches' : 'No results'}
             description={
               query.trim()
-                ? `Nothing matches “${query.trim()}”. Try a different search or clear the filter.`
-                : 'Type above to filter, then try a different search or clear the filter.'
+                ? `Nothing has “${query.trim()}” in its name.`
+                : 'Type something above.'
             }
             actions={
               <NockerlButton
@@ -281,7 +281,7 @@ export default function EmptyStateDemo() {
             <EmptyState
               icon={IconChat}
               title="Start a conversation"
-              description="Send a message to kick off this session. Your thread appears here."
+              description="Write a message, and the answer comes here."
               onField
             />
           </NockerlFacetedBackground>
@@ -294,7 +294,7 @@ export default function EmptyStateDemo() {
             icon={IconError}
             tone="error"
             title="Couldn’t load files"
-            description="The file tree failed to load. Check your connection and try again."
+            description="There is no connection at the moment."
             actions={
               <>
                 <NockerlButton text="Retry" variant="tertiary" leadingIcon={IconRetry} onClick={() => setRetries((r) => r + 1)} />
@@ -306,20 +306,19 @@ export default function EmptyStateDemo() {
       </div>
 
       <p className="nk-es-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Compact: a small inline empty for a short list (denser rhythm, no region chrome)
+        A smaller one, for a short list
       </p>
       <NockerlSurface level={2} className="nk-es-region" style={{ minHeight: '11rem' }}>
         <EmptyState
           icon={IconInbox}
           title="No unread notifications"
-          description="You’re all caught up."
+          description="You have read everything."
           compact
         />
       </NockerlSurface>
 
       <p className="nk-es-demo__count">
-        Created <b>{created}</b>, retried <b>{retries}</b>, filter {cleared ? 'cleared' : 'untouched'}
-        {reduced ? ' · facet frozen (reduced-motion)' : ''} · the island is live.
+        Created <b>{created}</b> · tried again <b>{retries}</b> · the filter is {cleared ? 'cleared' : 'as it was'}
       </p>
     </div>
   );

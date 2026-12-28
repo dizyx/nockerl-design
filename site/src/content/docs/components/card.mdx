@@ -1,6 +1,6 @@
 ---
 title: Card
-description: The Nockerl card, the elevated surface that lifts off the canvas.
+description: Lies on the page and holds one thing, like a session or a project. Not on the web yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,13 @@ import Example from '../../../components/Example.astro';
 import CardDemo from '../../../components/demos/CardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, take its ground,
+`NockerlSurface`, and put the content on it, as in the code below.
+
+For one thing that stands for itself, like a session, a project or a number. A whole area of the page with a heading and buttons of
+its own is a [panel](/components/panel/). Many things of the same kind stand in a [list](/components/list/), and all of them lie on
+one card.
 
 <Example caption="Live · web">
   <CardDemo client:visible />
@@ -19,23 +26,30 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { NockerlSurface } from '@dizyx/nockerl-react';
 
-export function SessionList() {
+export function ProjectCards({ openProject }: { openProject: () => void }) {
   return (
     <>
-      {/* Static container: the standard L2 plane. */}
-      <Card elevation="l2">
-        <h3>Nockerl design system</h3>
-        <p>A lifted card: neutral shadow below, catch-light on top.</p>
-      </Card>
+      {/* It has no space around its content by itself. */}
+      <NockerlSurface level={2} style={{ padding: 'var(--space-4)' }}>
+        <h3>nockerl-design</h3>
+        <p>12 sessions, and 3 of them are running.</p>
+      </NockerlSurface>
 
-      {/* Interactive. The whole surface is one tappable button. */}
-      <Card elevation="l2" interactive ariaLabel="Open session nockerl-cli" onClick={openSession}>
-        <span className="eyebrow">Session</span>
-        <h3>nockerl-cli</h3>
-      </Card>
+      {/* The whole card is one button. */}
+      <NockerlSurface
+        as="button"
+        type="button"
+        level={2}
+        onClick={openProject}
+        style={{
+          width: '100%', padding: 'var(--space-4)', textAlign: 'left',
+          font: 'inherit', color: 'inherit', cursor: 'pointer',
+        }}
+      >
+        nockerl-cli
+      </NockerlSurface>
     </>
   );
 }
@@ -50,17 +64,16 @@ import com.dizyx.nockerl.design.tokens.NockerlElevation
 
 NockerlCard(modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp)) {
-        Text("Nockerl design system")
-        Text("A lifted card: neutral shadow below, catch-light on top.")
+        Text("nockerl-design")
+        Text("12 sessions, and 3 of them are running.")
     }
 }
 
-// With onClick the whole card is one tap target, and the ripple
-// stays inside its outline.
+// With onClick the whole card is one button.
 NockerlCard(
     modifier = Modifier.fillMaxWidth(),
     elevation = NockerlElevation.Level3,
-    onClick = ::openSession,
+    onClick = ::openProject,
 ) {
     Text("nockerl-cli", Modifier.padding(16.dp))
 }
@@ -74,18 +87,18 @@ import NockerlDesign
 
 NockerlCard {
     VStack(alignment: .leading) {
-        Text("Nockerl design system")
-        Text("A lifted card: neutral shadow below, catch-light on top.")
+        Text("nockerl-design")
+        Text("12 sessions, and 3 of them are running.")
     }
     .padding(NockerlSpace.space4)
 }
 
 // With onTap the whole card is one button.
-NockerlCard(elevation: .level3, onTap: { openSession() }) {
+NockerlCard(elevation: .level3, onTap: { openProject() }) {
     Text("nockerl-cli").padding(NockerlSpace.space4)
 }
 
-// A card you can pick. The selected one gets a thin cyan edge.
+// One of several cards that somebody can choose.
 NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
     Text("Team").padding(NockerlSpace.space4)
 }
@@ -99,17 +112,9 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'elevation', type: "'l1' | 'l2' | 'l3' | 'l4'", default: "'l2'", description: 'Elevation rung. Grows the <strong>neutral shadow</strong>, never the surface lightness.' },
-    { name: 'interactive', type: 'boolean', default: 'false', description: 'Renders the surface as a <code>button</code>: hover raises, press sinks, focus shows the ring.' },
-    { name: 'borderless', type: 'boolean', default: 'false', description: 'Drop the hairline border; depth then reads from shadow + catch-light alone.' },
-    { name: 'onClick', type: '() => void', description: 'Click handler. Only meaningful when <code>interactive</code>.' },
-    { name: 'ariaLabel', type: 'string', description: 'Accessible name for an interactive card (required when its content is not a clear label).' },
-    { name: 'children', type: 'ReactNode', description: 'Card content. Padded by the card; never bleeds to the edge.' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlSurface" of="NockerlSurface" />
+
+A card in the example moves when somebody points at it or presses it. `NockerlSurface` doesn't, so that is yours.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -118,20 +123,19 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
   of="NockerlCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for size and placement.' },
-    { name: 'shape', type: 'Shape', default: 'NockerlCardShape', description: 'The outline. The shadow follows it. By default a rounded rectangle with the 16 dp card radius.' },
-    { name: 'color', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'The fill. Ignored when <code>gradient</code> is set.' },
-    { name: 'gradient', type: 'Brush?', default: 'null', description: 'A gradient fill, used instead of <code>color</code>.' },
-    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How far the card lifts. Use a <code>NockerlElevation</code> step: <code>Level1 · Level2 · Level3 · Level4</code>.' },
-    { name: 'border', type: 'Color?', default: 'LocalNockerlColors.current.cardHairline', description: 'Color of the hairline edge. <code>null</code> draws none.' },
-    { name: 'borderWidth', type: 'Dp', default: '1.dp', description: 'Width of the hairline edge.' },
-    { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole card one tap target. <code>null</code> leaves it a plain surface.' },
-    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'The content. The card adds no padding of its own.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the size and the place.' },
+    { name: 'shape', type: 'Shape', default: 'NockerlCardShape', description: 'Its outline, which the shadow follows. By itself, the corners are 16 dp.' },
+    { name: 'color', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'Its color. With a <code>gradient</code>, it does nothing.' },
+    { name: 'gradient', type: 'Brush?', default: 'null', description: 'Two colors that run into each other, instead of one.' },
+    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How high it lies: <code>Level1</code> to <code>Level4</code> of <code>NockerlElevation</code>. The higher, the longer its shadow.' },
+    { name: 'border', type: 'Color?', default: 'LocalNockerlColors.current.cardHairline', description: 'The color of the thin line around it. With <code>null</code>, there is none.' },
+    { name: 'borderWidth', type: 'Dp', default: '1.dp', description: 'How thick that line is.' },
+    { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole card one button.' },
+    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on it. By itself, there is no space around it.' },
   ]}
 />
 
-`NockerlSurface` takes the same parameters and starts without an edge. Use it for a lifted surface that is
-not a card.
+`NockerlSurface` takes the same parameters, and has no line around it by itself. It is for something else that lies on the page.
 
 </Fragment>
 <Fragment slot="swift">
@@ -140,11 +144,11 @@ not a card.
   of="NockerlCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'elevation', type: 'NockerlCardElevation', default: '.level2', description: 'How far the card lifts: <code>.level1 · .level2 · .level3 · .level4</code>.' },
-    { name: 'selected', type: 'Bool', default: 'false', description: 'For a card you can pick. The hairline edge turns cyan. The fill stays the same.' },
-    { name: 'onTap', type: '(() -> Void)?', default: 'nil', description: 'Makes the whole card one button. <code>nil</code> leaves it a plain surface.' },
-    { name: 'gradient', type: 'Bool', default: 'false', description: 'Experimental. A soft diagonal gradient instead of the flat fill.' },
-    { name: 'content', type: '() -> Content', required: true, description: 'The content. The card adds no padding of its own.' },
+    { name: 'elevation', type: 'NockerlCardElevation', default: '.level2', description: 'How high it lies: <code>.level1</code> to <code>.level4</code>. The higher, the longer its shadow.' },
+    { name: 'selected', type: 'Bool', default: 'false', description: 'The card is chosen. The line around it turns cyan, and nothing else changes.' },
+    { name: 'onTap', type: '(() -> Void)?', default: 'nil', description: 'Makes the whole card one button.' },
+    { name: 'gradient', type: 'Bool', default: 'false', description: 'An experiment: two colors that run into each other, instead of one.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By itself, there is no space around it.' },
   ]}
 />
 
@@ -152,10 +156,9 @@ not a card.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship `NockerlCard`. On web `Card` is a spec with a live demo. The surface it is
-built from ships as `NockerlSurface`. The card radius is 16 and there are four elevation steps on
-every platform.
-
-- **Selected:** Swift has `selected`. On Kotlin, pass the cyan as `border`.
-- **Shape, fill and edge:** Kotlin lets you change them. On Swift they are fixed.
+- **The part:** Kotlin and Swift have `NockerlCard`. The web has only the ground of it, with the same four heights.
+- **To choose one of several cards:** Swift has `selected`. On Kotlin, you pass the cyan as `border`. On the web, a
+  [radio group](/components/radio-group/) can look like cards.
+- **Another color or another line:** a parameter on Kotlin, and `style` on the web. On Swift, take `NockerlSurface`, which is on the
+  page about the [panel](/components/panel/).
 </DocCallout>

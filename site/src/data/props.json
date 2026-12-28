@@ -309,64 +309,56 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The message, which is also the alert's accessible text. A string is shown exactly as it is. For a bold word or a link, pass JSX."
+          "description": "What it says. A string is shown exactly as it is. For a bold word or a link, pass JSX."
         },
         {
           "name": "intent",
           "type": "NockerlBannerIntent",
           "optional": true,
           "default": "'info'",
-          "description": "Semantic intent: drives the status color, the default icon, and role.",
-          "words": [
-            "info",
-            "success",
-            "warning",
-            "danger",
-            "notice",
-            "neutral"
-          ]
+          "description": "What kind of message it is. It decides the color and the icon: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>danger</code> red, <code>notice</code> orange, for news, and <code>neutral</code> has no color. A screen reader says a <code>warning</code> and a <code>danger</code> at once."
         },
         {
           "name": "title",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional bold heading above the message (a single short line)."
+          "description": "A short heading above the message, in the color of its kind."
         },
         {
           "name": "icon",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Show the leading status disc. Defaults to on; turn off for a bare banner."
+          "description": "The round icon at the start. <code>false</code> leaves it out."
         },
         {
           "name": "actionLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional inline action label (a quiet text button, right-aligned)."
+          "description": "The words on a button at the end. Without them, there is no button."
         },
         {
           "name": "onAction",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Action handler. Ignored when no actionLabel is given."
+          "description": "Called on a click on that button."
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Show a dismiss (X), a separate focusable control."
+          "description": "Shows an X at the end."
         },
         {
           "name": "onDismiss",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Dismiss handler (the X)."
+          "description": "Called on a click on the X. Taking the banner away is up to you."
         }
       ]
     },
@@ -741,37 +733,28 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The body. JSX can hold a link, inline <code>code</code> and emphasis, like real body copy. A string is shown exactly as it is."
+          "description": "The text. A string is shown exactly as it is. For a link, a bold word or <code>code</code>, pass JSX."
         },
         {
           "name": "tone",
           "type": "NockerlCalloutTone",
           "optional": true,
           "default": "'note'",
-          "description": "Editorial tone. Drives the disc/frame color, the default eyebrow, the icon.",
-          "words": [
-            "note",
-            "tip",
-            "important",
-            "warning",
-            "caution",
-            "notice",
-            "quote"
-          ]
+          "description": "What kind of remark it is: <code>note</code> and <code>quote</code> have no color, <code>tip</code> is green, <code>warning</code> yellow, <code>caution</code> red and <code>notice</code> orange. <code>important</code> has thin cyan frames around it."
         },
         {
           "name": "title",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional eyebrow override (an uppercase lead label). Defaults per tone."
+          "description": "The small heading, which is shown in capitals. Without it, it is the name of the tone, like \"Note\"."
         },
         {
           "name": "icon",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Show the leading disc. Defaults on; <code>quote</code> is disc-less (a quote mark instead)."
+          "description": "The round icon at the start. <code>false</code> leaves it out. A <code>quote</code> always has a quotation mark instead."
         }
       ]
     },
@@ -1023,62 +1006,56 @@
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Determinate value, 0-100 (clamped + rounded)."
+          "description": "How far it is, from 0 to 100."
         },
         {
           "name": "size",
           "type": "number",
           "optional": true,
           "default": "64",
-          "description": "Outer diameter in px. Default 64."
+          "description": "How large the ring is, in pixels."
         },
         {
           "name": "thickness",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Ring stroke width in px. Defaults to ~1/8 of the size."
+          "description": "How thick the ring is, in pixels. Without it, an eighth of its size."
         },
         {
           "name": "tone",
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Arc tone: the plain cyan accent (default) or a warm status hue.",
-          "words": [
-            "accent",
-            "success",
-            "warning",
-            "error"
-          ]
+          "description": "Its color: <code>accent</code> is cyan, <code>success</code> green, <code>warning</code> yellow and <code>error</code> red. Say in words what it means, too."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible name (role=\"progressbar\"). REQUIRED."
+          "description": "What it is about, for a screen reader. It also says the percentage."
         },
         {
           "name": "showValue",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render the center % figure. Ignored when <code>centerContent</code> is supplied."
+          "description": "Shows the percentage in the middle."
         },
         {
           "name": "centerContent",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Override the center figure with custom content (e.g. a check glyph at 100%)."
+          "description": "A text of your own in the middle, like \"3/5\". Only text, because it stands in a drawing."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class names appended to the wrapper."
+          "description": "A class of your own."
         }
       ]
     },
@@ -1610,46 +1587,35 @@
           "type": "NockerlDividerOrientation",
           "optional": true,
           "default": "'horizontal'",
-          "description": "Lay the rule horizontally (default) or vertically between inline items.",
-          "words": [
-            "horizontal",
-            "vertical"
-          ]
+          "description": "<code>horizontal</code> between two things below each other, and <code>vertical</code> between two beside each other."
         },
         {
           "name": "tone",
           "type": "NockerlDividerTone",
           "optional": true,
           "default": "'default'",
-          "description": "Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line.",
-          "words": [
-            "default",
-            "alt",
-            "accent",
-            "status",
-            "warm"
-          ]
+          "description": "Its color. <code>default</code> is gray, and so is <code>alt</code>, for a sheet. <code>status</code> is yellow, for a warning. <code>accent</code> is cyan and <code>warm</code> orange, and these two are a little thicker."
         },
         {
           "name": "inset",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Symmetric inset (indent) from the container edges, in token spacing steps."
+          "description": "Space at both of its ends, like <code>var(--space-4)</code>."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional centered label (\"OR\") with balanced rules on each side."
+          "description": "A word in the middle of the line, like \"or\". It is shown in capitals."
         },
         {
           "name": "sectionLabel",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render the label flush-left as a section header (one trailing rule)."
+          "description": "Puts the <code>label</code> at the start, as a small heading, with the line behind it."
         }
       ]
     },
@@ -3362,14 +3328,14 @@
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Total cells."
+          "description": "How many steps there are."
         },
         {
           "name": "filled",
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "How many leading cells are filled (cyan)."
+          "description": "How many of them are done."
         }
       ]
     },
@@ -3383,52 +3349,42 @@
           "type": "number",
           "optional": true,
           "default": "0",
-          "description": "Determinate fill, 0-100 (clamped + rounded). Ignored when <code>indeterminate</code>."
+          "description": "How far it is, from 0 to 100."
         },
         {
           "name": "size",
           "type": "ProgressSize",
           "optional": true,
           "default": "'thin'",
-          "description": "Track height ramp: thin (the app's 3-4dp) or thick.",
-          "words": [
-            "thin",
-            "thick"
-          ]
+          "description": "<code>thin</code> is 4 high, and <code>thick</code> 8."
         },
         {
           "name": "tone",
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "The fill tone, either the plain cyan accent (default) or a warm status hue.",
-          "words": [
-            "accent",
-            "success",
-            "warning",
-            "error"
-          ]
+          "description": "Its color: <code>accent</code> is cyan, <code>success</code> green, <code>warning</code> yellow and <code>error</code> red. Say in words what it means, too."
         },
         {
           "name": "buffer",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "A lighter secondary buffer (0-100) rendered BEHIND the primary fill."
+          "description": "A second, lighter bar behind the first one, from 0 to 100, for what is loaded already."
         },
         {
           "name": "indeterminate",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Work of unknown length. A sliding segment travels the track (no value)."
+          "description": "Nobody knows how long it takes. A piece of the bar runs along it, and <code>value</code> does nothing."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Override the fill node's children (the demo never does; kept for parity)."
+          "description": "Something of your own on the bar. With <code>indeterminate</code>, it takes the place of the piece that runs."
         }
       ]
     },
@@ -4027,39 +3983,28 @@
           "type": "NockerlSpinnerSize",
           "optional": true,
           "default": "'md'",
-          "description": "Diameter step. Stroke width scales with the size (thinner when small).",
-          "words": [
-            "xs",
-            "sm",
-            "md",
-            "lg"
-          ]
+          "description": "<code>xs</code> is 14 large, <code>sm</code> 18, <code>md</code> 24 and <code>lg</code> 36."
         },
         {
           "name": "tone",
           "type": "NockerlSpinnerTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Arc color: the cyan accent (default), the on-accent label (in a primary button), or inherit.",
-          "words": [
-            "accent",
-            "onAccent",
-            "currentColor"
-          ]
+          "description": "Its color: <code>accent</code> is cyan, <code>onAccent</code> is for a cyan ground, and <code>currentColor</code> is the color of the text around it."
         },
         {
           "name": "track",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render the faint recessed track ring behind the arc."
+          "description": "Shows the whole ring in gray, behind the part that turns."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": "'Loading'",
-          "description": "Accessible name announced by assistive tech."
+          "description": "What is going on, for a screen reader."
         }
       ]
     },
@@ -4073,42 +4018,35 @@
           "type": "AlertIntent",
           "optional": false,
           "default": null,
-          "description": "Semantic intent that binds the coin fill from the shared ALERT_INTENT map.",
-          "words": [
-            "info",
-            "success",
-            "warning",
-            "error",
-            "notice"
-          ]
+          "description": "What it says. It decides the color: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>error</code> red and <code>notice</code> orange."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The knockout glyph (a FILLED/stroke svg in currentColor, which inherits the canvas ink)."
+          "description": "The icon in it, an svg in <code>currentColor</code>."
         },
         {
           "name": "color",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Raw fill override for a tone with NO shared-map peer (e.g. Banner's local <code>neutral</code> = on-card). When set it wins over <code>ALERT_INTENT[intent].color</code>."
+          "description": "Another color than the one of <code>intent</code>."
         },
         {
           "name": "lineNudge",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional CSS length for the disc's top margin, the line-box centring nudge a multi-line alert uses to align the coin to its first text line. Omit for a bare, standalone coin (no nudge)."
+          "description": "Moves it up or down by a CSS length, so that it stands beside the first line of a longer text."
         },
         {
           "name": "inset",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Render the coin RECESSED (an inset well) instead of a raised filled coin: the intent color leaves the fill for the GLYPH + a soft status wash + a whisper status border, and the lift flips to an inner top shade (the EmptyState-well treatment). The persistent inline **banner** uses this: informational + non-interactive (the icon-interactivity canon) while status still lives in a DISC (Law 6). Default false = the raised filled coin the toast / callout / transcript keep."
+          "description": "Sunk into its ground, with the color on the icon and not on the whole circle, as in the banner."
         }
       ]
     },
@@ -4122,68 +4060,56 @@
           "type": "StatusKind",
           "optional": true,
           "default": "'neutral'",
-          "description": "Which semantic state to render. The hue comes from the status / dot token ramp.",
-          "words": [
-            "success",
-            "warning",
-            "error",
-            "info",
-            "neutral"
-          ]
+          "description": "How it is doing: <code>success</code> is green, <code>warning</code> yellow, <code>error</code> red, <code>info</code> cyan and <code>neutral</code> gray."
         },
         {
           "name": "size",
           "type": "StatusSize",
           "optional": true,
           "default": "'sm'",
-          "description": "Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale).",
-          "words": [
-            "xs",
-            "sm",
-            "md"
-          ]
+          "description": "<code>xs</code> is 6 large, <code>sm</code> 8 and <code>md</code> 10. The words beside it are a little larger with <code>md</code>."
         },
         {
           "name": "label",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional visible label rendered after the dot (baseline-aligned)."
+          "description": "Words beside the dot."
         },
         {
           "name": "pulse",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Live: fade the dot's opacity (the shipped pulse). Use for streaming / recording / connected."
+          "description": "The dot fades out and in, for something that is happening right now."
         },
         {
           "name": "ping",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Live ring: an expanding concentric \"ping\" in the same hue (web-original; see the drift note)."
+          "description": "A ring grows out of the dot and fades. It says the same as <code>pulse</code>, only louder."
         },
         {
           "name": "outline",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Outline-only: a hollow ring in the hue instead of a filled dot."
+          "description": "Only a ring instead of the full dot. It needs <code>surface</code>."
         },
         {
           "name": "surface",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The host surface the dot sits ON. It fills the notch ring so the dot reads as a chip on that surface. Defaults to the canvas; pass a card token on a card."
+          "description": "The color of what is below the dot, like <code>var(--color-card-surface1)</code> on a card. It makes a thin ring of that color around the dot, which sets it off from a picture, too."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name. Required when there is no visible <code>label</code>, so the state is never conveyed by color alone (rendered as a role=\"img\" name + sr-only text)."
+          "description": "What a screen reader says. Without words beside the dot it needs one, or nobody hears the dot."
         }
       ]
     },
@@ -4684,53 +4610,49 @@
           "type": "NockerlSurfaceVariant",
           "optional": true,
           "default": "'card'",
-          "description": "Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card.",
-          "words": [
-            "card",
-            "panel"
-          ]
+          "description": "Its corners: <code>card</code> has 16, and <code>panel</code> 12."
         },
         {
           "name": "level",
           "type": "NockerlSurfaceLevel",
           "optional": true,
           "default": null,
-          "description": "How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow."
+          "description": "How high it lies. The higher, the longer its shadow: 1 for a card in a chat, 2 for any other card, 3 for what floats over the page, and 4 for a dialog or a toast. Without it, there is no shadow."
         },
         {
           "name": "flat",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Drop the hairline border (depth then reads from shadow + sheen alone)."
+          "description": "Leaves out the thin line around it."
         },
         {
           "name": "as",
           "type": "ElementType",
           "optional": true,
           "default": null,
-          "description": "Element tag to render. Default 'div'."
+          "description": "Another element, like <code>section</code>, or <code>button</code> for a card that somebody can press."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class of your own."
         },
         {
           "name": "style",
           "type": "CSSProperties",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Styles of your own, like <code>padding</code>. By itself, it has no space around its content."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "What stands on it."
         }
       ]
     },

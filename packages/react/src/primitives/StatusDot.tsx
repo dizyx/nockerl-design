@@ -45,27 +45,24 @@ export type StatusKind =
 export type StatusSize = 'xs' | 'sm' | 'md';
 
 export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Which semantic state to render. The hue comes from the status / dot token ramp. */
+  /** How it is doing: `success` is green, `warning` yellow, `error` red, `info` cyan and `neutral` gray. */
   status?: StatusKind | undefined;
-  /** Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale). */
+  /** `xs` is 6 large, `sm` 8 and `md` 10. The words beside it are a little larger with `md`. */
   size?: StatusSize | undefined;
-  /** Optional visible label rendered after the dot (baseline-aligned). */
+  /** Words beside the dot. */
   label?: string | undefined;
-  /** Live: fade the dot's opacity (the shipped pulse). Use for streaming / recording / connected. */
+  /** The dot fades out and in, for something that is happening right now. */
   pulse?: boolean | undefined;
-  /** Live ring: an expanding concentric "ping" in the same hue (web-original; see the drift note). */
+  /** A ring grows out of the dot and fades. It says the same as `pulse`, only louder. */
   ping?: boolean | undefined;
-  /** Outline-only: a hollow ring in the hue instead of a filled dot. */
+  /** Only a ring instead of the full dot. It needs `surface`. */
   outline?: boolean | undefined;
   /**
-   * The host surface the dot sits ON. It fills the notch ring so the dot reads as a
-   * chip on that surface. Defaults to the canvas; pass a card token on a card.
+   * The color of what is below the dot, like `var(--color-card-surface1)` on a card. It makes a thin ring of that color around the dot, which
+   * sets it off from a picture, too.
    */
   surface?: string | undefined;
-  /**
-   * Accessible name. Required when there is no visible `label`, so the state is
-   * never conveyed by color alone (rendered as a role="img" name + sr-only text).
-   */
+  /** What a screen reader says. Without words beside the dot it needs one, or nobody hears the dot. */
   ariaLabel?: string | undefined;
 }
 

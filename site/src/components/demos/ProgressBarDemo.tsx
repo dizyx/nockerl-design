@@ -186,7 +186,7 @@ export default function ProgressBarDemo() {
 
       {/* ── DETERMINATE: live, with a real slider + state buttons ───────────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Determinate: drag the slider; mark it complete or failed</p>
+        <p className="nk-pb-demo__lbl">How far it is. Pull the handle, or let it finish or fail</p>
         <ProgressBar
           value={phase === 'done' ? 100 : pct}
           label={liveLabel}
@@ -212,15 +212,15 @@ export default function ProgressBarDemo() {
                 min={0}
                 max={100}
                 unit="%"
-                label="Drag progress from 0 to 100 percent"
+                label="How far it is, from 0 to 100 percent"
                 disabled={phase === 'done'}
                 onChange={(v) => { setPct(clamp(v)); setPhase('live'); }}
               />
             </div>
             <span className="nk-pb-btn__group">
-              <NockerlIconButton icon={<NockerlIcon name="minus" />} label="Decrease 10 percent" size={32} onClick={() => { setPct((p) => clamp(p - 10)); setPhase('live'); }} />
-              <NockerlIconButton icon={<NockerlIcon name="plus" />} label="Increase 10 percent" size={32} onClick={() => { setPct((p) => clamp(p + 10)); setPhase('live'); }} />
-              <NockerlButton text="Complete" variant="secondary" size="sm" onClick={() => setPhase((p) => (p === 'done' ? 'live' : 'done'))} />
+              <NockerlIconButton icon={<NockerlIcon name="minus" />} label="10 percent less" size={32} onClick={() => { setPct((p) => clamp(p - 10)); setPhase('live'); }} />
+              <NockerlIconButton icon={<NockerlIcon name="plus" />} label="10 percent more" size={32} onClick={() => { setPct((p) => clamp(p + 10)); setPhase('live'); }} />
+              <NockerlButton text="Finish" variant="secondary" size="sm" onClick={() => setPhase((p) => (p === 'done' ? 'live' : 'done'))} />
               <NockerlButton text="Fail" variant="secondary" size="sm" onClick={() => setPhase((p) => (p === 'failed' ? 'live' : 'failed'))} />
             </span>
           </div>
@@ -229,25 +229,25 @@ export default function ProgressBarDemo() {
 
       {/* ── INDETERMINATE: a sliding segment; no value, aria-busy ───────────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Indeterminate: work of unknown length (streaming). Reduced-motion freezes it</p>
+        <p className="nk-pb-demo__lbl">Nobody knows how long it takes</p>
         <div className="nk-pb-read">
-          <span className="nk-pb-read__label">Connecting to gateway…</span>
-          <span className="nk-pb-read__pct nk-pb-read__pct--muted" aria-hidden="true">n/a</span>
+          <span className="nk-pb-read__label">Connecting…</span>
+          <span className="nk-pb-read__pct nk-pb-read__pct--muted" aria-hidden="true">…</span>
         </div>
         <NockerlProgressTrack
           size="thick"
           indeterminate
           role="progressbar"
-          aria-label="Connecting to gateway"
+          aria-label="Connecting"
           aria-busy="true"
         />
       </div>
 
       {/* ── BUFFER: primary fill + a lighter secondary buffer behind it ─────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Buffer: a lighter secondary track (e.g. received) ahead of the primary (played)</p>
+        <p className="nk-pb-demo__lbl">With a second bar for what is loaded already</p>
         <div className="nk-pb-read">
-          <span className="nk-pb-read__label">Streaming response</span>
+          <span className="nk-pb-read__label">Recording</span>
           <span className="nk-pb-read__pct">{clamp(pct)}%</span>
         </div>
         <NockerlProgressTrack
@@ -256,26 +256,26 @@ export default function ProgressBarDemo() {
           tone="accent"
           buffer={buffer}
           role="progressbar"
-          aria-label="Streaming response"
+          aria-label="Recording"
           aria-valuenow={clamp(pct)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuetext={`${clamp(pct)}% played, ${buffer}% buffered`}
+          aria-valuetext={`${clamp(pct)}% played, ${buffer}% loaded`}
         />
       </div>
 
       {/* ── SEGMENTED / stepped: N cells, M filled ─────────────────────────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Segmented: discrete steps (step {step} of {SEGMENTS})</p>
+        <p className="nk-pb-demo__lbl">In steps (step {step} of {SEGMENTS})</p>
         <div className="nk-pb-read">
-          <span className="nk-pb-read__label">Deploy pipeline</span>
+          <span className="nk-pb-read__label">Deploy</span>
           <span className="nk-pb-read__pct">{step} / {SEGMENTS}</span>
         </div>
         <NockerlProgressSegments
           total={SEGMENTS}
           filled={step}
           role="progressbar"
-          aria-label="Deploy pipeline"
+          aria-label="Deploy"
           aria-valuenow={step}
           aria-valuemin={0}
           aria-valuemax={SEGMENTS}
@@ -294,7 +294,7 @@ export default function ProgressBarDemo() {
 
       {/* ── SIZES: thin (app default) + thick ──────────────────────────────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Sizes: thin (the app's 3 to 4dp) and thick</p>
+        <p className="nk-pb-demo__lbl">The two sizes</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
           <ProgressBar value={72} label="Thin" size="thin" />
           <ProgressBar value={72} label="Thick" size="thick" />
@@ -303,22 +303,22 @@ export default function ProgressBarDemo() {
 
       {/* ── STATUS: complete + failed, color is never the only signal ───────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Status: complete and failed (icon + text, never color alone)</p>
+        <p className="nk-pb-demo__lbl">Done, and failed</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
           <div>
-            <ProgressBar value={100} label="Snapshot uploaded" size="thick" tone="success" />
+            <ProgressBar value={100} label="Upload" size="thick" tone="success" />
             <span className="nk-pb-meta nk-pb-meta--success">{IconCheck} Done</span>
           </div>
           <div>
-            <ProgressBar value={80} label="Build artifacts" size="thick" tone="error" />
-            <span className="nk-pb-meta nk-pb-meta--error">{IconWarn} Failed at 80%: exited 1</span>
+            <ProgressBar value={80} label="Build" size="thick" tone="error" />
+            <span className="nk-pb-meta nk-pb-meta--error">{IconWarn} Failed at 80%: the container exited with code 1</span>
           </div>
         </div>
       </div>
 
       {/* ── RING: DETERMINATE circular with a center % (NOT a spinner) ──────── */}
       <div className="nk-pb-block">
-        <p className="nk-pb-demo__lbl">Circular: determinate ring with a center % (indeterminate circular is the spinner)</p>
+        <p className="nk-pb-demo__lbl">As a ring</p>
         <div className="nk-pb-rings">
           {RINGS.map((r, i) => {
             const v = clamp(r.value);
@@ -334,7 +334,7 @@ export default function ProgressBarDemo() {
       </div>
 
       <p className="nk-pb-demo__foot">
-        Track + fill are all <b>var(--token)</b>. The track is a recessed well at <b>radius-track</b> (the app's 2dp squared shape), and the fill is the plain cyan accent with no threshold banding (that is the context gauge). The width grows; the fill never tweens. The island is live.
+        Its color is <b>--color-accent-primary</b>, and its corners are <b>--radius-track</b>.
       </p>
     </div>
   );

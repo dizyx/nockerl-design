@@ -1,6 +1,6 @@
 ---
 title: Accordion / expander
-description: A disclosure, a header that reveals a panel of content, flash-free.
+description: A few sections that somebody opens and closes at their headings. Not on the web yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,12 @@ import Example from '../../../components/Example.astro';
 import AccordionDemo from '../../../components/demos/AccordionDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, the
+[list items](/components/list-item/) with `expandable` do the same, as in the code below.
+
+For a few sections that somebody opens one by one, like the settings that hardly anybody changes. Folders in folders are a
+[tree](/components/tree/).
 
 <Example caption="Live · web">
   <AccordionDemo client:visible />
@@ -19,29 +25,28 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
 import { useState } from 'react';
+import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 
-export function SessionAdvanced() {
-  // Single-open: opening one closes the rest (Voice `expandedID`
-  // semantics).
+export function SessionDetails({ sections }: { sections: Section[] }) {
+  // One section at a time. A click on another one closes it.
   const [open, setOpen] = useState<string | null>('sampling');
   return (
-    <Accordion mode="single" value={open} onValueChange={setOpen}>
-      <AccordionItem
-        id="sampling"
-        title="Sampling"
-        hint="Temperature, top-p, penalties"
-        icon={<TuneIcon />}
-        pill={{ text: 'MODIFIED', tone: 'accent' }}
-      >
-        <SamplingSliders />
-      </AccordionItem>
-      <AccordionItem id="workspace" title="Workspace" hint="Locked by your administrator" disabled>
-        <WorkspaceFields />
-      </AccordionItem>
-    </Accordion>
+    // The rows have square corners, so the card cuts them off.
+    <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+      {sections.map((section) => (
+        <NockerlListItem
+          key={section.id}
+          primary={section.title}
+          secondary={section.hint}
+          leadingIcon={section.icon}
+          expandable
+          expanded={open === section.id}
+          onToggle={() => setOpen(open === section.id ? null : section.id)}
+          details={section.body}
+        />
+      ))}
+    </NockerlSurface>
   );
 }
 ```
@@ -64,7 +69,7 @@ NockerlAccordion(
         NockerlAccordionItem(
             id = "drafts",
             title = "Drafts",
-            headerAccessory = {   // always visible, and using it never opens the section
+            headerAccessory = {   // always there, doesn't open it
                 NockerlBadge(text = "3", tone = NockerlBadgeTone.ACCENT)
                 NockerlIconButton(icon = Icons.Filled.Delete, contentDescription = "Delete drafts", onClick = ::deleteDrafts)
             },
@@ -72,7 +77,7 @@ NockerlAccordion(
         NockerlAccordionItem(id = "archive", title = "Archive") { Text("Nothing here yet.") },
     ),
     mode = NockerlAccordionMode.SINGLE,
-    expanded = open,                     // leave both out and the accordion keeps track itself
+    expanded = open,   // without these two, it keeps track by itself
     onExpandedChange = { open = it },
     modifier = Modifier.fillMaxWidth(),
 )
@@ -91,7 +96,7 @@ NockerlAccordion(
         NockerlAccordionItem(
             id: "drafts",
             title: "Drafts",
-            headerAccessory: {   // always visible, and using it never opens the section
+            headerAccessory: {   // always there, doesn't open it
                 NockerlIconButton(systemName: "trash", label: "Delete drafts", tint: .destructive) { deleteDrafts() }
             }
         ) {
@@ -102,7 +107,7 @@ NockerlAccordion(
         },
     ],
     mode: .single,
-    expanded: $open                      // leave it out and the accordion keeps track itself
+    expanded: $open   // without it, it keeps track by itself
 )
 ```
 
@@ -114,24 +119,7 @@ NockerlAccordion(
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'mode', type: "'single' | 'multiple'", default: "'single'", description: 'Disclosure policy. <code>single</code> closes siblings on open (Voice); <code>multiple</code> lets sections stack open (Android).' },
-    { name: 'value', type: 'string | string[] | null', description: 'Controlled open id(s). A <code>string | null</code> in single mode, a <code>string[]</code> in multiple mode.' },
-    { name: 'onValueChange', type: '(value) => void', description: 'Fired on toggle with the next open id(s). Pair with <code>value</code> for a controlled accordion.' },
-    { name: 'AccordionItem.id', type: 'string', required: true, description: 'Stable identity used by <code>value</code> to track which item is open.' },
-    { name: 'AccordionItem.title', type: 'string', required: true, description: "Header label: the disclosure's accessible name (<code>label.large</code> role)." },
-    { name: 'AccordionItem.hint', type: 'string', description: 'Optional supporting line under the title (<code>body.small</code> role).' },
-    { name: 'AccordionItem.icon', type: 'ReactNode', description: 'Optional leading glyph rendered in a fixed slot, so titles align with or without it.' },
-    { name: 'AccordionItem.pill', type: "{ text: string; tone: 'accent' | 'success' | 'warning' }", description: "Optional trailing header pill. <code>accent</code> for 'modified', warm tones for status only." },
-    { name: 'AccordionItem.headerAccessory', type: 'ReactNode', description: 'Always-visible header controls pinned to the trailing edge, left of the chevron. Rendered <strong>outside</strong> the toggle button so a delete <code>IconButton</code> / count <code>Badge</code> fires independently and never toggles the row. Reserves trailing space via <code>--nk-acc-accessory-reserve</code> (default 64px). Matches the <code>headerAccessory</code> seat from FormSection / TodoWidget.' },
-    { name: 'AccordionItem.expanded', type: 'boolean', description: 'Controlled open state. When set, the item is controlled. Pair with <code>onExpandedChange</code>.' },
-    { name: 'AccordionItem.onExpandedChange', type: '(next: boolean) => void', description: 'Fired with the requested next open state on toggle (controlled).' },
-    { name: 'AccordionItem.defaultExpanded', type: 'boolean', default: 'false', description: 'Initial open state for <strong>uncontrolled</strong> usage: the item self-manages when neither <code>expanded</code> nor <code>onExpandedChange</code> is given.' },
-    { name: 'AccordionItem.disabled', type: 'boolean', default: 'false', description: 'Inert and <strong>clearly seen</strong> (never faded to invisible); header is not focusable.' },
-  ]}
-/>
+The page about the [list item](/components/list-item/) has its table.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -140,13 +128,13 @@ NockerlAccordion(
   of="NockerlAccordion"
   nameLabel="Parameter"
   rows={[
-    { name: 'items', type: 'List<NockerlAccordionItem>', required: true, description: 'The sections, in order.' },
+    { name: 'items', type: 'List<NockerlAccordionItem>', required: true, description: 'The sections, from the first to the last.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'mode', type: 'NockerlAccordionMode', default: 'SINGLE', description: '<code>SINGLE</code> closes the open section when another one opens. <code>MULTIPLE</code> lets several stay open.' },
-    { name: 'initiallyExpanded', type: 'Set<String>', default: 'emptySet()', description: 'Ids that start open when the accordion keeps track itself. Ignored when <code>expanded</code> is set.' },
-    { name: 'expanded', type: 'Set<String>?', default: 'null', description: 'Ids that are open, when you keep track. Pass <code>onExpandedChange</code> with it. <code>null</code> leaves it to the accordion.' },
-    { name: 'onExpandedChange', type: '((Set<String>) -> Unit)?', default: 'null', description: 'Called with the next set of open ids.' },
-    { name: 'zebra', type: 'Boolean', default: 'false', description: 'Experimental. Gives every second row a faint background.' },
+    { name: 'mode', type: 'NockerlAccordionMode', default: 'SINGLE', description: 'With <code>SINGLE</code>, a section closes when another one opens. With <code>MULTIPLE</code>, several can stay open.' },
+    { name: 'initiallyExpanded', type: 'Set<String>', default: 'emptySet()', description: 'The sections that are open in the beginning, while the accordion keeps track by itself.' },
+    { name: 'expanded', type: 'Set<String>?', default: 'null', description: 'The sections that are open, when you keep track. It needs <code>onExpandedChange</code>.' },
+    { name: 'onExpandedChange', type: '((Set<String>) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes a section, with all that are open then.' },
+    { name: 'zebra', type: 'Boolean', default: 'false', description: 'An experiment: every second section has a slightly gray ground.' },
   ]}
 />
 
@@ -156,10 +144,10 @@ Each section is a `NockerlAccordionItem`:
   of="NockerlAccordionItem"
   nameLabel="Parameter"
   rows={[
-    { name: 'id', type: 'String', required: true, description: 'Identifies the section in <code>expanded</code>.' },
-    { name: 'title', type: 'String', required: true, description: 'The header text.' },
-    { name: 'headerAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Controls that stay visible in the header, left of the chevron, such as a count or a delete button. Tapping them does not open the section.' },
-    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The body of the section.' },
+    { name: 'id', type: 'String', required: true, description: 'Its name in <code>expanded</code>.' },
+    { name: 'title', type: 'String', required: true, description: 'Its heading.' },
+    { name: 'headerAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'What is always there beside the heading, like a number or a button that deletes. A tap on it doesn\'t open the section.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'What is in it.' },
   ]}
 />
 
@@ -170,51 +158,33 @@ Each section is a `NockerlAccordionItem`:
   of="NockerlAccordion"
   nameLabel="Parameter"
   rows={[
-    { name: 'items', type: '[NockerlAccordionItem]', required: true, description: 'The sections, in order.' },
-    { name: 'mode', type: 'NockerlAccordionMode', default: '.single', description: '<code>.single</code> closes the open section when another one opens. <code>.multiple</code> lets several stay open.' },
-    { name: 'initiallyExpanded', type: 'Set<String>', default: '[]', description: 'Ids that start open when the accordion keeps track itself. Ignored when <code>expanded</code> is set.' },
-    { name: 'expanded', type: 'Binding<Set<String>>?', default: 'nil', description: 'Ids that are open, when you keep track. <code>nil</code> leaves it to the accordion.' },
-    { name: 'zebra', type: 'Bool', default: 'false', description: 'Experimental. Gives every second row a faint background.' },
+    { name: 'items', type: '[NockerlAccordionItem]', required: true, description: 'The sections, from the first to the last.' },
+    { name: 'mode', type: 'NockerlAccordionMode', default: '.single', description: 'With <code>.single</code>, a section closes when another one opens. With <code>.multiple</code>, several can stay open.' },
+    { name: 'initiallyExpanded', type: 'Set<String>', default: '[]', description: 'The sections that are open in the beginning, while the accordion keeps track by itself.' },
+    { name: 'expanded', type: 'Binding<Set<String>>?', default: 'nil', description: 'The sections that are open, when you keep track.' },
+    { name: 'zebra', type: 'Bool', default: 'false', description: 'An experiment: every second section has a slightly gray ground.' },
   ]}
 />
 
-Each section is a `NockerlAccordionItem`. A second initializer leaves out `headerAccessory`:
+Each section is a `NockerlAccordionItem`. `headerAccessory` can be left out:
 
 <PropsTable
   of="NockerlAccordionItem"
   nameLabel="Parameter"
   rows={[
-    { name: 'id', type: 'String', required: true, description: 'Identifies the section in <code>expanded</code>.' },
-    { name: 'title', type: 'String', required: true, description: 'The header text.' },
-    { name: 'headerAccessory', type: '() -> some View', required: true, description: 'Controls that stay visible in the header, left of the chevron, such as a count or a delete button. Tapping them does not open the section.' },
-    { name: 'content', type: '() -> some View', required: true, description: 'The body of the section.' },
+    { name: 'id', type: 'String', required: true, description: 'Its name in <code>expanded</code>.' },
+    { name: 'title', type: 'String', required: true, description: 'Its heading.' },
+    { name: 'headerAccessory', type: '() -> some View', required: true, description: 'What is always there beside the heading, like a number or a button that deletes. A tap on it doesn\'t open the section.' },
+    { name: 'content', type: '() -> some View', required: true, description: 'What is in it.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Controls in the header">
-A header can hold controls that stay visible whether the section is open or not, such as a count or
-a delete button. They sit left of the chevron and outside the part that toggles, so using one never
-opens or closes the section.
-</DocCallout>
-
-<DocCallout tone="tip" title="Experimental: striped rows">
-An opt-in **zebra** wash tones alternating rows (even rows a whisper of neutral `on-card` @
-4%, odd rows plain) on the accordion **container**, theme-following, default off, resting
-surface only (beneath hairlines / selection / hover). It is **experimental** and may change or
-go away. Kotlin and Swift offer it as `zebra`, and so does the web spec.
-</DocCallout>
-
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship `NockerlAccordion`. On web it is a spec with a live demo, and
-`@dizyx/nockerl-react` does not export it yet. Everywhere the chevron sits at the end of the row and
-turns when the section opens.
-
-- **Open sections:** Kotlin and Swift hold one set of open ids for the whole accordion. The web spec
-  can also control a single item.
-- **Header:** the web spec has an icon, a hint line and a pill. Kotlin and Swift have the title and
-  `headerAccessory`.
-- **Disabled sections:** only in the web spec.
+- **The part:** Kotlin and Swift have `NockerlAccordion`, which can keep track by itself of what is open. On the web, you do that.
+- **Beside the heading:** on Kotlin and Swift there can be a button, in `headerAccessory`. On the web there is only room for something
+  that nobody clicks, like a [badge](/components/badge/), because the whole row is one button.
+- **An icon, a second line, a section that nobody can open:** only on the web.
 </DocCallout>

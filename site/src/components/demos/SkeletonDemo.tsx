@@ -211,8 +211,8 @@ function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
           <div className="nk-ld-thumb">{IconImg}</div>
           <h4 className="nk-ld-title">Gateway refactor</h4>
           <p className="nk-ld-body">
-            Streamed the SSE handler into its own module and added back-pressure on the
-            assistant placeholder queue.
+            The answers of the server have a module of their own now, and a slow reader doesn't hold up
+            the others.
           </p>
           <div className="nk-ld-chiprow">
             <span className="nk-ld-chip">api-server</span>
@@ -330,8 +330,8 @@ function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
           <span className="nk-ld-avatar">AI</span>
           <div className="nk-sk-bubble">
             <p className="nk-ld-body" style={{ color: 'var(--color-on-card)' }}>
-              Pulled the real loading treatments from both apps, then designed the skeleton
-              from the laws so the bubble never reflows when the answer streams in.
+              I have looked at both apps. The message keeps its size while the answer comes in, so nothing
+              around it moves.
             </p>
           </div>
         </div>
@@ -384,13 +384,13 @@ export default function SkeletonDemo() {
 
       <div className="nk-sk-bar">
         <NockerlButton
-          text={loaded ? 'Show skeleton' : 'Reveal content'}
+          text={loaded ? 'Show the boxes' : 'Show the content'}
           variant="secondary"
           size="md"
           onClick={() => setLoaded((v) => !v)}
         />
         <NockerlSegmentedControl
-          label="Skeleton animation"
+          label="How it moves"
           size="sm"
           value={motion}
           onChange={(v) => setMotion(v as SkeletonMotion)}
@@ -407,7 +407,7 @@ export default function SkeletonDemo() {
       </span>
 
       <div id={regionId}>
-        <p className="nk-sk-demo__lbl">Primitive shapes: block, avatar, thumb, button, chip</p>
+        <p className="nk-sk-demo__lbl">The shapes: a line, a round picture, a button and a chip</p>
         <NockerlSurface level={2} className="nk-sk-card" aria-hidden={!loaded ? 'true' : undefined}>
           {loaded ? (
             <div className="nk-ld-card">
@@ -419,8 +419,8 @@ export default function SkeletonDemo() {
                 </span>
               </div>
               <p className="nk-ld-body" style={{ color: 'var(--color-on-card)' }}>
-                A skeleton mirrors the shape of what is loading, so nothing shifts when the
-                real data lands.
+                The boxes have the size of what is coming, so nothing moves when it is
+                there.
               </p>
               <div className="nk-ld-chiprow">
                 <span className="nk-ld-chip">primary</span>
@@ -449,7 +449,7 @@ export default function SkeletonDemo() {
         </NockerlSurface>
 
         <p className="nk-sk-demo__lbl" style={{ marginTop: 'var(--space-8)' }}>
-          Composed skeletons: same footprint as the real component
+          Put together: a card, a message, a list and a table
         </p>
         <div className="nk-sk-grid">
           <CardSpecimen loaded={loaded} motion={motion} />
@@ -460,8 +460,7 @@ export default function SkeletonDemo() {
       </div>
 
       <p className="nk-sk-note">
-        State: <b>{loaded ? 'content' : 'skeleton'}</b> · motion <b>{motion}</b>. Toggle it;
-        the footprint holds, so the layout never jumps.
+        Now: <b>{loaded ? 'the content' : 'the boxes'}</b>
       </p>
     </div>
   );

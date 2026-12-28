@@ -39,21 +39,21 @@ import { TONE_FILL, type ProgressTone } from './ProgressTrack.js';
 export type { ProgressTone };
 
 export interface NockerlCircularProgressProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Determinate value, 0-100 (clamped + rounded). */
+  /** How far it is, from 0 to 100. */
   value: number;
-  /** Outer diameter in px. Default 64. */
+  /** How large the ring is, in pixels. */
   size?: number | undefined;
-  /** Ring stroke width in px. Defaults to ~1/8 of the size. */
+  /** How thick the ring is, in pixels. Without it, an eighth of its size. */
   thickness?: number | undefined;
-  /** Arc tone: the plain cyan accent (default) or a warm status hue. */
+  /** Its color: `accent` is cyan, `success` green, `warning` yellow and `error` red. Say in words what it means, too. */
   tone?: ProgressTone | undefined;
-  /** Accessible name (role="progressbar"). REQUIRED. */
+  /** What it is about, for a screen reader. It also says the percentage. */
   label: string;
-  /** Render the center % figure. Ignored when `centerContent` is supplied. */
+  /** Shows the percentage in the middle. */
   showValue?: boolean | undefined;
-  /** Override the center figure with custom content (e.g. a check glyph at 100%). */
+  /** A text of your own in the middle, like "3/5". Only text, because it stands in a drawing. */
   centerContent?: ReactNode;
-  /** Extra class names appended to the wrapper. */
+  /** A class of your own. */
   className?: string | undefined;
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Banner / inline alert
-description: An inline status alert that sits in the layout with a tonal fill, status icon, optional action and dismiss.
+description: Says something about the page, above its content, until it is solved or somebody closes it.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,10 @@ import Example from '../../../components/Example.astro';
 import BannerDemo from '../../../components/demos/BannerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For something that counts for the whole page and stays there, like a lost connection or a session that waits for an answer. What has
+just happened is a [toast](/components/toast/), which goes away by itself. A tip in the middle of a text is a
+[callout](/components/callout/).
 
 <Example caption="Live · web">
   <BannerDemo client:visible />
@@ -24,17 +28,27 @@ import { NockerlBanner } from '@dizyx/nockerl-react';
 export function SessionBanners() {
   return (
     <>
-      <NockerlBanner intent="info" message={<>A new session was created on <b>api-server</b>.</>} />
-      <NockerlBanner intent="success" title="Memory indexed" message="1,204 messages embedded." dismissible onDismiss={ack} />
       <NockerlBanner
         intent="warning"
-        title="Local model unreachable"
-        message="Falling back to the cloud provider for this turn."
-        actionLabel="Retry"
+        title="Local model not reachable"
+        message="This answer comes from the cloud."
+        actionLabel="Try again"
         onAction={retry}
       />
-      <NockerlBanner intent="danger" message="Build failed: the container exited 1." actionLabel="Logs" onAction={openLogs} />
-      <NockerlBanner intent="neutral" icon={false} message="Read-only: this workspace is locked." />
+
+      {/* With an X. Taking the banner away is up to you. */}
+      <NockerlBanner
+        intent="success"
+        message={<><b>nockerl-design</b> is live.</>}
+        dismissible
+        onDismiss={hide}
+      />
+
+      <NockerlBanner
+        intent="neutral"
+        icon={false}
+        message="Nobody can change this project at the moment."
+      />
     </>
   );
 }
@@ -49,20 +63,22 @@ import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlStatusDisc
 
 NockerlBanner(
-    message = "Falling back to the cloud provider for this turn.",
+    message = "This answer comes from the cloud.",
     intent = NockerlAlertIntent.WARNING,
-    title = "Local model unreachable",
-    actionLabel = "Retry",
+    title = "Local model not reachable",
+    actionLabel = "Try again",
     onAction = viewModel::retry,
-    onDismiss = viewModel::dismissBanner,   // leave it out and there is no ✕
+    onDismiss = viewModel::dismissBanner,   // without it, there is no X
     modifier = Modifier.fillMaxWidth(),
 )
 
-NockerlBanner("A new session was created on api-server.", intent = NockerlAlertIntent.INFO)
-NockerlBanner("Build failed: the container exited 1.", intent = NockerlAlertIntent.DANGER)
-NockerlBanner("Read-only: this workspace is locked.", intent = NockerlAlertIntent.NOTICE, showIcon = false)
+NockerlBanner(
+    message = "Build failed: the container exited with code 1.",
+    intent = NockerlAlertIntent.DANGER,
+    showIcon = false,
+)
 
-// The round status icon on its own.
+// Only the round icon.
 NockerlStatusDisc(NockerlAlertIntent.SUCCESS)
 ```
 
@@ -73,19 +89,21 @@ NockerlStatusDisc(NockerlAlertIntent.SUCCESS)
 import NockerlDesign
 
 NockerlBanner(
-    message: "Falling back to the cloud provider for this turn.",
+    message: "This answer comes from the cloud.",
     intent: .warning,
-    title: "Local model unreachable",
-    actionLabel: "Retry",
+    title: "Local model not reachable",
+    actionLabel: "Try again",
     onAction: { retry() },
-    onDismiss: { showsBanner = false }      // leave it out and there is no ✕
+    onDismiss: { showsBanner = false }      // without it, there is no X
 )
 
-NockerlBanner(message: "A new session was created on api-server.", intent: .info)
-NockerlBanner(message: "Build failed: the container exited 1.", intent: .danger)
-NockerlBanner(message: "Read-only: this workspace is locked.", intent: .notice, showIcon: false)
+NockerlBanner(
+    message: "Build failed: the container exited with code 1.",
+    intent: .danger,
+    showIcon: false
+)
 
-// The round status icon on its own.
+// Only the round icon.
 NockerlStatusDisc(intent: .success)
 ```
 
@@ -97,7 +115,11 @@ NockerlStatusDisc(intent: .success)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlBanner" />
+<PropsTable nameLabel="Prop" component="NockerlBanner" of="NockerlBanner" />
+
+The round icon is also a part of its own. A screen reader doesn't hear it, so say in words what it means:
+
+<PropsTable nameLabel="Prop" component="NockerlStatusDisc" of="NockerlStatusDisc" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -106,27 +128,27 @@ NockerlStatusDisc(intent: .success)
   of="NockerlBanner"
   nameLabel="Parameter"
   rows={[
-    { name: 'message', type: 'String', required: true, description: 'The body of the banner. It is also what a screen reader says.' },
+    { name: 'message', type: 'String', required: true, description: 'What it says.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'intent', type: 'NockerlAlertIntent', default: 'INFO', description: '<code>INFO · SUCCESS · WARNING · DANGER · NOTICE</code>. Only <code>INFO</code> is cyan. <code>NOTICE</code> is the warm accent, for news and not for status.' },
-    { name: 'title', type: 'String?', default: 'null', description: 'A short heading above the message, in the intent color.' },
-    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'Shows the round status icon at the start.' },
-    { name: 'actionLabel', type: 'String?', default: 'null', description: 'Label of an action button at the end. Pass <code>onAction</code> with it.' },
-    { name: 'onAction', type: '(() -> Unit)?', default: 'null', description: 'Called when the action is tapped.' },
-    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'When set, the banner shows a ✕. Removing the banner, and any exit animation, is up to you.' },
+    { name: 'intent', type: 'NockerlAlertIntent', default: 'INFO', description: 'What kind of message it is. It decides the color and the icon: <code>INFO</code> is cyan, <code>SUCCESS</code> green, <code>WARNING</code> yellow, <code>DANGER</code> red, and <code>NOTICE</code> orange, for news.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'A short heading above the message, in the color of its kind.' },
+    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'The round icon at the start. <code>false</code> leaves it out.' },
+    { name: 'actionLabel', type: 'String?', default: 'null', description: 'The words on a button at the end. It needs <code>onAction</code>.' },
+    { name: 'onAction', type: '(() -> Unit)?', default: 'null', description: 'Called on a tap on that button.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to you.' },
   ]}
 />
 
-The round icon is also a component of its own. It is decoration, so say the status in words beside it:
+The round icon is also a part of its own. A screen reader doesn't hear it, so say in words what it means:
 
 <PropsTable
   of="NockerlStatusDisc"
   nameLabel="Parameter"
   rows={[
-    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'Decides the color and the icon.' },
+    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'What it says. It decides the color and the icon.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'color', type: 'Color', default: 'intent.color(LocalNockerlColors.current)', description: 'Another fill color.' },
-    { name: 'inset', type: 'Boolean', default: 'false', description: '<code>true</code> draws it recessed, with the color on the icon. Use that on a surface that is already lifted.' },
+    { name: 'color', type: 'Color', default: 'intent.color(LocalNockerlColors.current)', description: 'Another color than the one of <code>intent</code>.' },
+    { name: 'inset', type: 'Boolean', default: 'false', description: 'Sunk into its ground, with the color on the icon and not on the whole circle.' },
   ]}
 />
 
@@ -137,24 +159,24 @@ The round icon is also a component of its own. It is decoration, so say the stat
   of="NockerlBanner"
   nameLabel="Parameter"
   rows={[
-    { name: 'message', type: 'String', required: true, description: 'The body of the banner. It is also what VoiceOver reads.' },
-    { name: 'intent', type: 'NockerlAlertIntent', default: '.info', description: '<code>.info · .success · .warning · .danger · .notice</code>. Only <code>.info</code> is cyan. <code>.notice</code> is the warm accent, for news and not for status.' },
-    { name: 'title', type: 'String?', default: 'nil', description: 'A short heading above the message, in the intent color.' },
-    { name: 'showIcon', type: 'Bool', default: 'true', description: 'Shows the round status icon at the start.' },
-    { name: 'actionLabel', type: 'String?', default: 'nil', description: 'Label of an action button at the end. Pass <code>onAction</code> with it.' },
-    { name: 'onAction', type: '(() -> Void)?', default: 'nil', description: 'Called when the action is tapped.' },
-    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'When set, the banner shows a ✕. Removing the banner, and any exit animation, is up to you.' },
+    { name: 'message', type: 'String', required: true, description: 'What it says.' },
+    { name: 'intent', type: 'NockerlAlertIntent', default: '.info', description: 'What kind of message it is. It decides the color and the icon: <code>.info</code> is cyan, <code>.success</code> green, <code>.warning</code> yellow, <code>.danger</code> red, and <code>.notice</code> orange, for news.' },
+    { name: 'title', type: 'String?', default: 'nil', description: 'A short heading above the message, in the color of its kind.' },
+    { name: 'showIcon', type: 'Bool', default: 'true', description: 'The round icon at the start. <code>false</code> leaves it out.' },
+    { name: 'actionLabel', type: 'String?', default: 'nil', description: 'The words on a button at the end. It needs <code>onAction</code>.' },
+    { name: 'onAction', type: '(() -> Void)?', default: 'nil', description: 'Called on a tap on that button.' },
+    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to you.' },
   ]}
 />
 
-The round icon is also a component of its own. It is decoration, so say the status in words beside it:
+The round icon is also a part of its own. A screen reader doesn't hear it, so say in words what it means:
 
 <PropsTable
   of="NockerlStatusDisc"
   nameLabel="Parameter"
   rows={[
-    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'Decides the color and the icon.' },
-    { name: 'inset', type: 'Bool', default: 'false', description: '<code>true</code> draws it recessed, with the color on the icon. Use that on a surface that is already lifted.' },
+    { name: 'intent', type: 'NockerlAlertIntent', required: true, description: 'What it says. It decides the color and the icon.' },
+    { name: 'inset', type: 'Bool', default: 'false', description: 'Sunk into its ground, with the color on the icon and not on the whole circle.' },
   ]}
 />
 
@@ -162,14 +184,10 @@ The round icon is also a component of its own. It is decoration, so say the stat
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Message:** web takes text or JSX, for a bold word or a link. HTML in a string is shown as text.
-  Kotlin and Swift take plain text.
-- **Intents:** web also has `neutral`. On Kotlin and Swift the type is `NockerlAlertIntent`, which the
-  toast uses too.
-- **Dismissing:** web shows the ✕ when `dismissible` is set. Kotlin and Swift show it as soon as you
-  pass `onDismiss`.
-- **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
-- **Screen readers:** web and Kotlin announce a new banner, and interrupt for `warning` and `danger`.
-  Swift does not announce it, so post an announcement yourself if the message cannot wait.
-- **Width:** on Kotlin a banner stops growing on wide screens and centers itself.
+- **What it says:** on the web, it can hold a bold word or a link. On Kotlin and Swift it is only text.
+- **Kinds:** only the web has `neutral`, which has no color.
+- **The round icon:** sunk on the web, and a full circle on Kotlin and Swift.
+- **A screen reader** says a new banner on the web and on Kotlin, a warning and a danger at once. Swift doesn't say it, so post an
+  announcement yourself when it can't wait.
+- **On a wide screen:** on Kotlin it stops growing at some point, and stands in the middle.
 </DocCallout>

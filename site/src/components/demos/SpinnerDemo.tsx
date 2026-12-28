@@ -155,7 +155,7 @@ export default function SpinnerDemo() {
 
       {/* ── Sizes ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">Sizes: stroke scales with the diameter</p>
+        <p className="nk-spin-demo__lbl">The four sizes, and one with a ring behind it</p>
         <div className="nk-spin-demo__row">
           {SIZES.map((s) => (
             <span key={s} className="nk-spin-demo__size">
@@ -165,18 +165,18 @@ export default function SpinnerDemo() {
           ))}
           <span className="nk-spin-demo__size">
             <NockerlSpinner size="md" track label="Loading (with track)" />
-            <span>md · track</span>
+            <span>md, with a ring</span>
           </span>
         </div>
       </section>
 
       {/* ── With a label ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">With a label, baseline-aligned beside the arc</p>
+        <p className="nk-spin-demo__lbl">Beside words</p>
         <div className="nk-spin-demo__row" aria-live="polite">
           <span className="nk-spin-row">
             <NockerlSpinner size="sm" label="Loading" />
-            <span className="nk-spin-row__lbl">Loading sessions…</span>
+            <span className="nk-spin-row__lbl">Loading the sessions…</span>
           </span>
           <span className="nk-spin-row">
             <NockerlSpinner size="sm" label="Transcribing" />
@@ -187,23 +187,23 @@ export default function SpinnerDemo() {
 
       {/* ── Inline within text ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">Inline within a line of running text</p>
+        <p className="nk-spin-demo__lbl">In a line of text</p>
         <p className="nk-spin-inline">
           Connecting to the gateway
           <NockerlSpinner size="xs" label="Connecting" />
-          and resuming <b>nockerl-design · docs site</b>. This can take a moment.
+          and going on with <b>nockerl-design · docs site</b>. This can take a moment.
         </p>
       </section>
 
       {/* ── Centered + NockerlOverlay (two contained stages) ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">Centered in a region · NockerlOverlay over dimmed content</p>
+        <p className="nk-spin-demo__lbl">In the middle of an area, and over something that is there already</p>
         <div className="nk-spin-demo__grid">
           {/* Centered loading state; the region has no content yet */}
           <div className="nk-spin-stage" role="region" aria-label="File preview" aria-busy="true">
             <div className="nk-spin-center" aria-live="polite">
-              <NockerlSpinner size="lg" label="Loading file" />
-              <span className="nk-spin-center__lbl">Loading file…</span>
+              <NockerlSpinner size="lg" label="Loading the file" />
+              <span className="nk-spin-center__lbl">Loading the file…</span>
             </div>
           </div>
 
@@ -229,7 +229,7 @@ export default function SpinnerDemo() {
           {/* Genuine on/off toggle → the <NockerlButton> TOGGLE mode: pressed renders
               aria-pressed + the cyan SELECTION wash (design-laws section 6). */}
           <NockerlButton
-            text={overlay ? 'Hide overlay' : 'Show overlay'}
+            text="Loading"
             variant="tertiary"
             size="sm"
             pressed={overlay}
@@ -240,7 +240,7 @@ export default function SpinnerDemo() {
 
       {/* ── In-button loading ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">In a button: label swap, on-accent arc, blocks re-click</p>
+        <p className="nk-spin-demo__lbl">In a button</p>
         <div className="nk-spin-demo__row">
           <NockerlButton text="Save changes" variant="primary" loading={saving} loadingText="Saving…" onClick={runSave} />
           <NockerlButton text="Working" variant="secondary" loading />
@@ -249,19 +249,19 @@ export default function SpinnerDemo() {
 
       {/* ── Surfaces ── */}
       <section className="nk-spin-demo__sec">
-        <p className="nk-spin-demo__lbl">On a dark vs a light surface: same cyan arc</p>
+        <p className="nk-spin-demo__lbl">On the page and on a card</p>
         <div className="nk-spin-surfaces">
           <span className="nk-spin-surf nk-spin-surf--dark">
-            <NockerlSpinner size="sm" label="Loading on dark" /> on canvas
+            <NockerlSpinner size="sm" label="Loading on dark" /> on the page
           </span>
           <span className="nk-spin-surf nk-spin-surf--light">
-            <NockerlSpinner size="sm" label="Loading on light" /> on a lifted card
+            <NockerlSpinner size="sm" label="Loading on light" /> on a card
           </span>
         </div>
       </section>
 
       <p className="nk-spin-demo__count" aria-live="polite">
-        Saved <b>{saves}</b> {saves === 1 ? 'time' : 'times'} · overlay {overlay ? 'on' : 'off'}. The island is live.
+        Saved <b>{saves}</b> {saves === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

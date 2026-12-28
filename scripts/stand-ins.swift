@@ -24,7 +24,7 @@ func dismiss() {}
 func confirmDelete() {}
 
 // == card
-func openSession() {}
+func openProject() {}
 enum Plan { case team, solo }
 @State var plan = Plan.team
 
@@ -113,7 +113,7 @@ let labels = ["bug", "docs"]
 func SessionSettings() -> some View { Text("SessionSettings") }
 
 // == progress-bar
-let fraction = 0.4
+let done = 0.4
 
 // == prose
 let source = "**x**"

@@ -8,6 +8,9 @@
 // == README
 declare module '@dizyx/nockerl-tokens/tokens.css';
 
+// == accordion
+interface Section { id: string; title: string; hint: string; icon: ReactNode; body: ReactNode }
+
 // == approval-content
 declare const open: boolean;
 declare const stage: HTMLElement | null;
@@ -29,9 +32,8 @@ declare function openSettings(): void;
 declare function BellIcon(): ReactNode;
 
 // == banner
-declare function ack(): void;
 declare function retry(): void;
-declare function openLogs(): void;
+declare function hide(): void;
 
 // == bottom-sheet
 interface SheetProps { open: boolean; stage: HTMLElement | null; onDismiss: () => void }
@@ -94,11 +96,6 @@ declare const after: string;
 declare const input: { file_path: string; old_string: string; new_string: string };
 declare function PencilIcon(): ReactNode;
 
-// == divider
-declare function Card(props: { children: ReactNode }): ReactNode;
-declare function Row(props: { label: string; value: string }): ReactNode;
-declare function Inline(props: { children: ReactNode }): ReactNode;
-
 // == drawer
 declare const active: { id: string };
 declare function SessionInspector(props: { session: typeof active }): ReactNode;
@@ -109,14 +106,6 @@ declare function goFiles(): void;
 declare function ChatIcon(): ReactNode;
 declare function TasksIcon(): ReactNode;
 declare function FilesIcon(): ReactNode;
-
-// == empty-state
-declare module 'lucide-react';
-declare function EmptyState(props: { icon: ReactNode; tone?: 'neutral' | 'brand' | 'error'; title: string; description: string; actions: ReactNode }): ReactNode;
-declare const query: string;
-declare function createSession(): void;
-declare function clearFilter(): void;
-declare function reload(): void;
 
 // == file-explorer
 declare const forest: import('@dizyx/nockerl-react').NockerlTreeNode[];
@@ -193,6 +182,13 @@ declare function retry(): void;
 declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
+
+// == panel
+declare module 'lucide-react';
+declare function SessionSettings(): ReactNode;
+declare function refresh(): void;
+declare function reset(): void;
+declare function save(): void;
 
 // == prose
 declare const cleanHtml: string;

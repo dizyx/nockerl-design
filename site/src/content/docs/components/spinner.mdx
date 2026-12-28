@@ -1,6 +1,6 @@
 ---
 title: Spinner
-description: The Nockerl spinner, the indeterminate circular loader for work of unknown length.
+description: Turns while something takes a moment and nobody knows how long.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,10 @@ import PropsTable from '../../../components/PropsTable.astro';
 import SpinnerDemo from '../../../components/demos/SpinnerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For a short wait: beside a line of text, in the middle of an area, or in a button. When it is clear how far something is, take a
+[progress bar](/components/progress-bar/). When it is clear what will stand there, it is a
+[skeleton loader](/components/skeleton/).
 
 <Example caption="Live · web">
   <SpinnerDemo client:visible />
@@ -19,28 +23,19 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// For waiting without a known length. When you know it, use
-// NockerlGauge with shape="ring".
-import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlSpinner } from '@dizyx/nockerl-react';
 
-// Sizes. Stroke scales with the diameter. role="status" +
-// aria-label baked in.
-<NockerlSpinner size="md" label="Loading" />
+// Beside a line of text.
+<p>
+  <NockerlSpinner size="sm" /> Loading the sessions…
+</p>
 
-// Beside a label (the most common form).
-<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-  <NockerlSpinner size="sm" /> Loading sessions…
-</span>
-
-// Centered in a content region while it loads.
-<div className="file-preview" aria-busy>
-  <NockerlSpinner size="lg" label="Loading file" />
+// In the middle of an area.
+<div aria-busy="true" style={{ display: 'grid', placeItems: 'center' }}>
+  <NockerlSpinner size="lg" label="Loading the file" />
 </div>
 
-// In a button, the NockerlButton primitive owns its OWN loading
-// spinner (on-accent tinted) and holds its width. Pass `loading`
-// + an optional `loadingText`; do NOT nest a NockerlSpinner
-// inside it (NockerlButton takes `text`, not children).
+// A button has one of its own.
 <NockerlButton text="Save" loading loadingText="Saving…" />
 ```
 
@@ -48,19 +43,19 @@ import { NockerlSpinner, NockerlButton } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no spinner of ours on Kotlin. Material's takes
-// its cyan from NockerlTheme.
+// There is no spinner of ours on Kotlin. This is the one of
+// Material. NockerlTheme makes it cyan.
 import androidx.compose.material3.CircularProgressIndicator
 
-// Small, inside a card.
+// Beside a line of text.
 CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp)
 
-// In the middle of an empty area.
+// In the middle of an area.
 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
 }
 
-// In a button, in the color of the button's text.
+// In a button, in the color of its words.
 CircularProgressIndicator(
     modifier = Modifier.size(20.dp),
     strokeWidth = 2.dp,
@@ -72,8 +67,8 @@ CircularProgressIndicator(
 <Fragment slot="swift">
 
 ```swift
-// There is no spinner of ours on Swift. Use the system's,
-// in our cyan.
+// There is no spinner of ours on Swift. This is the one of the
+// system, in our cyan.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -94,41 +89,33 @@ HStack(spacing: NockerlSpace.space2) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlSpinner" />
+<PropsTable nameLabel="Prop" component="NockerlSpinner" of="NockerlSpinner" />
 
-The spinner is presentational (not focusable). It honors `prefers-reduced-motion`:
-the continuous spin stops and degrades to a static partial arc with a gentle opacity
-pulse, never an infinite fast spin.
+For somebody who wants less motion, it doesn't turn. It only fades a little, out and in.
 
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no spinner of ours on Kotlin. This is Material's `CircularProgressIndicator`, without its
-`progress` parameter.
+This is the `CircularProgressIndicator` of Material. With `progress` it would be a ring that fills, so leave that out.
 
 <PropsTable
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Sizing. Convention: <code>Modifier.size(12.dp)</code> inline, <code>20.dp</code> to <code>24.dp</code> in buttons / scrollback, larger when centered.' },
-    { name: 'color', type: 'Color', default: 'colorScheme.primary', description: 'Arc color, the brand cyan accent by default. Use <code>colors.accentPrimary</code> in cards, <code>LocalContentColor.current</code> inside a button.' },
-    { name: 'strokeWidth', type: 'Dp', default: '4.dp', description: 'How thick the arc is. Use <code>1.5.dp</code> at 12 dp and <code>2.dp</code> at 18 to 24 dp.' },
-    { name: 'trackColor', type: 'Color', default: 'transparent', description: 'The ring behind the arc. We leave it invisible.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Its size: 12 dp beside a line of text, 20 in a button, 24 in the middle of an area.' },
+    { name: 'color', type: 'Color', default: 'colorScheme.primary', description: 'Its color, which is our cyan. In a button, take <code>LocalContentColor.current</code>.' },
+    { name: 'strokeWidth', type: 'Dp', default: '4.dp', description: 'How thick it is: 1.5 dp for a size of 12, and 2 for the larger ones.' },
+    { name: 'trackColor', type: 'Color', default: 'transparent', description: 'The ring behind it. We leave it out.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no spinner of ours on Swift. `ProgressView()` without a value is the system's, and
-`.controlSize(_:)` makes it larger or smaller.
+`ProgressView()` without a value turns. `.controlSize(_:)` makes it larger or smaller.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-A spinner is for waiting without a known length. When you know it, use a
-[progress bar](/components/progress-bar/).
-
-Only web ships one, `NockerlSpinner`. On Kotlin use Material's `CircularProgressIndicator`, which takes
-its cyan from `NockerlTheme`. On Swift use the system's.
+Only the web has one of ours, `NockerlSpinner`. On Kotlin and Swift it is the one of the system, in our cyan.
 </DocCallout>

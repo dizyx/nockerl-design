@@ -1,6 +1,6 @@
 ---
 title: Info block / callout
-description: A persistent, in-content emphasis aside (note / tip / important / warning / caution / quote) embedded in the prose.
+description: A tip, a warning or a quote in the middle of a text.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -8,6 +8,9 @@ import PropsTable from '../../../components/PropsTable.astro';
 import CalloutDemo from '../../../components/demos/CalloutDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For something in a text that nobody should miss. It belongs to the text, so nobody can close it, and it has no button. For
+something about the whole page, take a [banner](/components/banner/).
 
 <Example caption="Live · web">
   <CalloutDemo client:visible />
@@ -21,19 +24,19 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 import { NockerlCallout, NockerlLink } from '@dizyx/nockerl-react';
 
-// The body is JSX, so it can hold a link or inline code.
 export function InstallNotes() {
   return (
     <>
-      <NockerlCallout tone="note">
-        Bind to <code>--color-accent-primary</code> rather than a literal. See the{' '}
-        <NockerlLink href="/foundations/color/">color tokens</NockerlLink>.
+      <NockerlCallout tone="tip" title="Faster">
+        <code>⌘K</code> goes to any session.
       </NockerlCallout>
-      <NockerlCallout tone="tip" title="Pro tip">Press <code>⌘K</code> to jump to any session.</NockerlCallout>
-      <NockerlCallout tone="important">Cyan is the one editorial-emphasis tone.</NockerlCallout>
-      <NockerlCallout tone="warning">Pushing squashes your local commits into one.</NockerlCallout>
-      <NockerlCallout tone="caution">Destructive actions cannot be undone.</NockerlCallout>
-      <NockerlCallout tone="quote">Bounded autonomy: autonomy calibrated by task risk.</NockerlCallout>
+      <NockerlCallout tone="warning">
+        A push makes one commit out of all of yours. More about it is on
+        the page <NockerlLink href="/git/">Git</NockerlLink>.
+      </NockerlCallout>
+      <NockerlCallout tone="important">
+        Save your key now. Nobody can show it to you again.
+      </NockerlCallout>
     </>
   );
 }
@@ -46,15 +49,16 @@ export function InstallNotes() {
 import com.dizyx.nockerl.design.components.NockerlCallout
 import com.dizyx.nockerl.design.components.NockerlCalloutTone
 
-NockerlCallout("Colors come from the theme, so they follow light and dark.")   // NOTE is the default
-NockerlCallout("Press ⌘K to jump to any session.", tone = NockerlCalloutTone.TIP, title = "Pro tip")
-NockerlCallout("Cyan is the one editorial-emphasis tone.", tone = NockerlCalloutTone.IMPORTANT)
-NockerlCallout("Pushing squashes your local commits into one.", tone = NockerlCalloutTone.WARNING)
-NockerlCallout("Destructive actions cannot be undone.", tone = NockerlCalloutTone.CAUTION)
+NockerlCallout("The colors follow the light and the dark theme.")
 NockerlCallout(
-    message = "Bounded autonomy: autonomy calibrated by task risk.",
+    message = "⌘K goes to any session.",
+    tone = NockerlCalloutTone.TIP,
+    title = "Faster",
+)
+NockerlCallout(
+    message = "Simple things should be simple.",
     tone = NockerlCalloutTone.QUOTE,
-    cite = "The design laws",
+    cite = "Alan Kay",
 )
 ```
 
@@ -64,15 +68,16 @@ NockerlCallout(
 ```swift
 import NockerlDesign
 
-NockerlCallout(message: "Colors come from the theme, so they follow light and dark.")   // .note is the default
-NockerlCallout(message: "Press ⌘K to jump to any session.", tone: .tip, title: "Pro tip")
-NockerlCallout(message: "Cyan is the one editorial-emphasis tone.", tone: .important)
-NockerlCallout(message: "Pushing squashes your local commits into one.", tone: .warning)
-NockerlCallout(message: "Destructive actions cannot be undone.", tone: .caution)
+NockerlCallout(message: "The colors follow the light and the dark theme.")
 NockerlCallout(
-    message: "Bounded autonomy: autonomy calibrated by task risk.",
+    message: "⌘K goes to any session.",
+    tone: .tip,
+    title: "Faster"
+)
+NockerlCallout(
+    message: "Simple things should be simple.",
     tone: .quote,
-    cite: "The design laws"
+    cite: "Alan Kay"
 )
 ```
 
@@ -84,46 +89,36 @@ NockerlCallout(
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlCallout" />
-
-There is no `dismissible` / `onDismiss` / `action`. A callout is **persistent**
-editorial content. For a dismissible, action-bearing, app-state alert, use the
-[Banner](/components/banner/).
+<PropsTable nameLabel="Prop" component="NockerlCallout" of="NockerlCallout" />
 
 </Fragment>
 <Fragment slot="kotlin">
-
-The callout is a recessed panel with a round tone icon at the start. It never has a colored bar down
-its side. It has no dismiss and no action: for those, use a [banner](/components/banner/).
 
 <PropsTable
   of="NockerlCallout"
   nameLabel="Parameter"
   rows={[
-    { name: 'message', type: 'String', required: true, description: 'The text, as plain text.' },
+    { name: 'message', type: 'String', required: true, description: 'The text.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'tone', type: 'NockerlCalloutTone', default: 'NOTE', description: '<code>NOTE · TIP · IMPORTANT · WARNING · CAUTION · NOTICE · QUOTE</code>. Only <code>IMPORTANT</code> is cyan, and it gets nested frames. <code>NOTE</code> and <code>QUOTE</code> have no color of their own.' },
-    { name: 'title', type: 'String?', default: 'null', description: 'The small uppercase heading. By default it is the name of the tone.' },
-    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'Shows the round tone icon. <code>QUOTE</code> always shows a quotation mark instead.' },
-    { name: 'cite', type: 'String?', default: 'null', description: 'Who is being quoted. Only used by <code>QUOTE</code>.' },
+    { name: 'tone', type: 'NockerlCalloutTone', default: 'NOTE', description: 'What kind of remark it is: <code>NOTE</code> and <code>QUOTE</code> have no color, <code>TIP</code> is green, <code>WARNING</code> yellow, <code>CAUTION</code> red and <code>NOTICE</code> orange. <code>IMPORTANT</code> has thin cyan frames around it.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'The small heading, which is shown in capitals. Without it, it is the name of the tone, like "Note".' },
+    { name: 'showIcon', type: 'Boolean', default: 'true', description: 'The round icon at the start. <code>NOTE</code> has none, and <code>QUOTE</code> always has a quotation mark.' },
+    { name: 'cite', type: 'String?', default: 'null', description: 'Who said it, for a <code>QUOTE</code>.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-The callout is a recessed panel with a round tone icon at the start. It never has a colored bar down
-its side. It has no dismiss and no action: for those, use a [banner](/components/banner/).
-
 <PropsTable
   of="NockerlCallout"
   nameLabel="Parameter"
   rows={[
-    { name: 'message', type: 'String', required: true, description: 'The text, as plain text.' },
-    { name: 'tone', type: 'NockerlCalloutTone', default: '.note', description: '<code>.note · .tip · .important · .warning · .caution · .notice · .quote</code>. Only <code>.important</code> is cyan, and it gets nested frames. <code>.note</code> and <code>.quote</code> have no color of their own.' },
-    { name: 'title', type: 'String?', default: 'nil', description: 'The small uppercase heading. By default it is the name of the tone.' },
-    { name: 'showIcon', type: 'Bool', default: 'true', description: 'Shows the round tone icon. <code>.quote</code> always shows a quotation mark instead.' },
-    { name: 'cite', type: 'String?', default: 'nil', description: 'Who is being quoted. Only used by <code>.quote</code>.' },
+    { name: 'message', type: 'String', required: true, description: 'The text.' },
+    { name: 'tone', type: 'NockerlCalloutTone', default: '.note', description: 'What kind of remark it is: <code>.note</code> and <code>.quote</code> have no color, <code>.tip</code> is green, <code>.warning</code> yellow, <code>.caution</code> red and <code>.notice</code> orange. <code>.important</code> has thin cyan frames around it.' },
+    { name: 'title', type: 'String?', default: 'nil', description: 'The small heading, which is shown in capitals. Without it, it is the name of the tone, like "Note".' },
+    { name: 'showIcon', type: 'Bool', default: 'true', description: 'The round icon at the start. <code>.note</code> has none, and <code>.quote</code> always has a quotation mark.' },
+    { name: 'cite', type: 'String?', default: 'nil', description: 'Who said it, for a <code>.quote</code>.' },
   ]}
 />
 
@@ -131,11 +126,7 @@ its side. It has no dismiss and no action: for those, use a [banner](/components
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Body:** web takes text or JSX, so it can hold links and inline code. Kotlin and Swift take plain
-  text.
-- **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
-- **Citation:** only Kotlin and Swift have `cite`.
-
-A callout is not a [banner](/components/banner/). A banner is lifted, reacts to something that just
-happened, and can be dismissed. A callout is part of the page.
+- **The text:** on the web, it can hold a link, a bold word or `code`. On Kotlin and Swift it is only text.
+- **The round icon:** on the web, a note has one, too.
+- **Who said a quote:** on Kotlin and Swift that is `cite`. On the web, write it below the quote.
 </DocCallout>
