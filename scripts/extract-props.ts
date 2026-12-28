@@ -41,8 +41,11 @@
  *         "props": [ { "name": "text", "type": "string", "optional": false, "default": null, "description": "Visible label." }, … ]
  *       },
  *       …
- *     }
+ *     },
+ *     "types": { "NockerlKeyValueItem": { …the same… } }
  *   }
+ *
+ * `types` has the exported interfaces that are no props: what one item of a list looks like, for a table of its own.
  *
  * Usage:  bun run scripts/extract-props.ts            (write + census)
  *         bun run scripts/extract-props.ts --json      (print the JSON only)
@@ -254,11 +257,14 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
 // ── run ─────────────────────────────────────────────────────────────────────────
 const files = componentFiles();
 const components: Record<string, ComponentOut> = {};
+const types: Record<string, ComponentOut> = {};
 const skipped: string[] = [];
 
 for (const abs of files) {
   const sf = ts.createSourceFile(abs, readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   for (const sig of signaturesOf(sf)) {
+    // Every part that is published has a name like NockerlButton. The others are inner parts.
+    if (!sig.name.startsWith('Nockerl')) continue;
     const comp = extractComponent(sf, sig);
     if (!comp) {
       skipped.push(`${sig.name} (${disp(abs)}${sig.propsType ? `: ${sig.propsType} not found` : ': no props type'})`);
@@ -271,12 +277,17 @@ for (const abs of files) {
     }
     components[sig.name] = comp;
   }
+  for (const st of sf.statements) {
+    if (!ts.isInterfaceDeclaration(st) || !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    const name = st.name.text;
+    if (name.startsWith('Nockerl') && !name.endsWith('Props')) types[name] = extractComponent(sf, { name, propsType: name, defaults: {} })!;
+  }
 }
 
-const sorted: Record<string, ComponentOut> = {};
-for (const k of Object.keys(components).sort()) sorted[k] = components[k]!;
+const byName = (all: Record<string, ComponentOut>): Record<string, ComponentOut> => Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1)));
+const sorted = byName(components);
 
-const out = { generated: 'scripts/extract-props.ts', components: sorted };
+const out = { generated: 'scripts/extract-props.ts', components: sorted, types: byName(types) };
 
 if (JSON_ONLY) {
   console.log(JSON.stringify(out, null, 2));

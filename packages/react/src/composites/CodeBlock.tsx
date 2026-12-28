@@ -11,9 +11,11 @@
  * A long file costs little, because only what is near the screen is drawn. The rest is there as plain text,
  * so that the search of the browser and a selection still find it.
  */
-import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, memo, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useBackIntoView } from '../backIntoView.js';
+import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { nockerlLanguageLabel } from '../languageLabel.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
@@ -283,14 +285,11 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const long = shown.length > SHORT;
   const columns = useMemo(() => (long ? longest(lines) : 0), [long, lines]);
 
-  // Closed again, the box is much shorter, and somebody at its end would be somewhere far below it.
-  const closedByHand = useRef(false);
-  useLayoutEffect(() => {
-    if (closedByHand.current && !open) scroller.current!.parentElement!.scrollIntoView({ block: 'nearest' });
-    closedByHand.current = false;
-  }, [open]);
+  const frame = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => frame.current!, []);
+  const comesBack = useBackIntoView(frame, open);
   const toggle = (): void => {
-    closedByHand.current = open;
+    comesBack();
     setOwnOpen(!open);
     onExpandedChange?.(!open);
   };
@@ -326,21 +325,13 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={frame}
       className={['nk-code', ...Object.entries(look).map(([name, on]) => (on ? `nk-code--${name}` : '')), className].filter(Boolean).join(' ')}
       style={{ '--nk-code-digits': Math.max(2, String(firstLine + lines.length - 1).length), '--nk-code-max': maxLines, ...style } as CSSProperties}
     >
       {head ? (
         <div className="nk-code__head">
-          <span className="nk-code__name">
-            {/* A long path breaks after a slash, where there is one. */}
-            {filename?.split(/(?<=[/\\])/).map((part, i) => (
-              <Fragment key={i}>
-                <wbr />
-                {part}
-              </Fragment>
-            ))}
-          </span>
+          <span className="nk-code__name">{filename && breakable(filename, AFTER_SLASHES)}</span>
           <span className="nk-code__tools">
             <NockerlLanguageBadge language={label} />
             {copy}
