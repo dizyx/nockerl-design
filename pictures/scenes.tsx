@@ -14,6 +14,7 @@ import {
   NockerlLanguageBadge,
   NockerlLockup,
   NockerlLogo,
+  NockerlMessage,
   NockerlProductMark,
   NockerlSegmentedControl,
   NockerlSurface,
@@ -24,8 +25,13 @@ export interface Scene {
   name: string;
   /** The widths of the window, in pixels. A part that looks the same in every width needs one. */
   widths: number[];
+  /** What it stands on. By default the page. */
+  on?: 'chat';
   show: () => ReactNode;
 }
+
+/** A folded and an open Fold, a tablet, and a big window. For parts that change with the width. */
+const SCREENS = [411, 850, 1280, 1680];
 
 const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
 const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
@@ -200,4 +206,91 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs];
+const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
+const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
+const LONG =
+  'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
+
+const message: Scene = {
+  name: 'message',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>
+        Cap the retry count at 3.
+      </NockerlMessage>
+      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '1m 12s']}>
+        <p>{LONG}</p>
+        <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
+          A card, as wide as the message
+        </NockerlSurface>
+        <p>The tests run now.</p>
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" meta={['10:28 AM']}>
+        Do the tests pass?
+      </NockerlMessage>
+      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:28 AM', 'Large 2.1', '4s']}>
+        Yes, all 48.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
+        Then write a short note for the others about what you changed and why, and how they can try it on their own machines.
+      </NockerlMessage>
+    </>
+  ),
+};
+
+const messageStates: Scene = {
+  name: 'message-states',
+  widths: [560],
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlMessage from="user" status="sending" meta={['10:26 AM']}>
+        Use exponential backoff.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="unsure" actions={[RETRY, DISCARD]}>
+        Add a metric for it, too.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="notSent" actions={[{ ...RETRY, disabled: true }, DISCARD]}>
+        Then try it once more.
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="working" meta={['12s']} />
+      <NockerlMessage from="agent" status="stopped" meta={['10:30 AM']} onCopy={() => {}}>
+        I look at the reconnect loop first.
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="failed" statusText="Reply failed: the gateway closed the connection" onCopy={() => {}} actions={[RETRY]}>
+        I look at the reconnect loop first.
+      </NockerlMessage>
+      {(['agent', 'user'] as const).map((from) =>
+        (['first', 'middle', 'last'] as const).map((position) => (
+          <NockerlMessage key={from + position} from={from} position={position} selected={position === 'middle'}>
+            The {position} one of a run
+          </NockerlMessage>
+        )),
+      )}
+      <NockerlMessage from="user" media={<div style={{ width: 160, height: 90, borderRadius: 12, background: 'var(--color-accent-tertiary)' }} />}>
+        With a photo
+      </NockerlMessage>
+    </>
+  ),
+};
+
+/** Twice as large, as for somebody who has set their browser to 200 %. Nothing may be cut off. */
+const messageLarge: Scene = {
+  name: 'message-large',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <div style={{ zoom: 2 }}>
+      <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
+        Cap the retry count at 3.
+      </NockerlMessage>
+      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '1m 12s']}>
+        See com.dizyx.nockerl.design.components.NockerlMessage
+      </NockerlMessage>
+    </div>
+  ),
+};
+
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge];

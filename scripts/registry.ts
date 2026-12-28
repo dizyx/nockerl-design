@@ -30,7 +30,7 @@ export const TIER: Record<string, number> = {
   Example: 5, PropsTable: 5, StatusBadge: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5, ComponentIndex: 5,
   // tier 1: primitives
   Icon: 1, Surface: 1, Field: 1, StatusDisc: 1, Well: 1, ProgressTrack: 1,
-  Button: 1, IconButton: 1, Link: 1, Chip: 1, Badge: 1, Avatar: 1, StatusDot: 1, Spinner: 1,
+  Button: 1, IconButton: 1, CopyButton: 1, Link: 1, Chip: 1, Badge: 1, Avatar: 1, StatusDot: 1, Spinner: 1,
   ProgressBar: 1, Slider: 1, Divider: 1, Checkbox: 1, Switch: 1, Card: 1, TextField: 1, TextArea: 1, Kbd: 1,
   FacetedBackground: 1, SegmentedControl: 1, Skeleton: 1, Sparkline: 1, Gauge: 1,
   LineChart: 1, BarChart: 1, CircularProgress: 1, PageDots: 1, DefinitionTrigger: 1,
@@ -39,8 +39,8 @@ export const TIER: Record<string, number> = {
   // tier 3: composites
   Dialog: 3, Drawer: 3, BottomSheet: 3, Banner: 3, Callout: 3, Toast: 3, SplitButton: 3, Combobox: 3,
   Select: 3, MultiSelect: 3, DatePicker: 3, DateRangePicker: 3, TimePicker: 3, SearchField: 3,
-  Pagination: 3, Tabs: 3, Breadcrumbs: 3, Accordion: 3, Stepper: 3, Table: 3, Tree: 3, ChatBubble: 3,
-  AgentMessage: 3, ToolCallCard: 3, StatCard: 3, KeyValue: 3, ContextGauge: 3, DiffViewer: 3,
+  Pagination: 3, Tabs: 3, Breadcrumbs: 3, Accordion: 3, Stepper: 3, Table: 3, Tree: 3, Message: 3,
+  ToolCallCard: 3, StatCard: 3, KeyValue: 3, ContextGauge: 3, DiffViewer: 3,
   FileUpload: 3, EmptyState: 3, RecordingHud: 3, CodeBlock: 3, OtpInput: 3, FieldValidation: 3,
   MarkdownContent: 3, List: 3, Fab: 3, RadioGroup: 3, Chart: 3, Timeline: 3,
   // The FloatingPills canon promoted into the package as two composites

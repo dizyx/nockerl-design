@@ -2,7 +2,7 @@
  * CodeBlockDemo: the live, interactive Nockerl code-block island for the web.
  *
  * This is the DEDICATED, reusable code-display surface, distinct from the inline
- * code panel that `agent-message` / `chat-bubble` render inside a bubble. It pulls
+ * code panel that a message has inside its bubble. It pulls
  * the REAL look from the shipped Android app:
  *   • the file viewer (files/ui/FileViewer.kt → `CodeBody` + `LanguageBadge`): a
  *     recessed monospace well on the DARKEST layer (`surfaceContainerLowest` =

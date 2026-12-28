@@ -21,8 +21,8 @@
  * from the touch point + the caller's onLongPress (which opens the menu); the chat
  * `MessageBubble.kt` long-press itself copies via combinedClickable(onLongClick).
  * Voice `UI/HistoryView.swift` uses `.contextMenu { NockerlButton("Copy"); NockerlButton("Delete",
- * role: .destructive) }`. Selection look + trigger copy reused from ChatBubbleDemo
- * ("Long-press / tap to select me" → a cyan ring, no wash); scrim + lifted-card +
+ * role: .destructive) }`. The look of a chosen one is that of NockerlMessage (a cyan ring,
+ * no wash); scrim + lifted-card +
  * focus-trap vocabulary reused from Dialog / Bottom sheet.
  *
  * Laws: DEPTH = neutral tinted shadow + top catch-light, NEVER a glow. The lifted

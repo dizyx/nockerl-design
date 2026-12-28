@@ -150,9 +150,8 @@ exist, and is not a component of its own:
    [Approval content](/components/approval-content/) CTA row.
 
 Stack them in that order in the transcript column: banner first (the verdict), the
-evidence collapsed beneath (this card's collapse idiom). Compose; **invent nothing**:
-the failure expression must stay byte-identical with the ChatBubble send-failure and
-the AgentMessage stream-failure, which bind to the same banner grammar.
+evidence collapsed beneath (this card's collapse idiom). Compose; **invent nothing**. A
+[message](/components/message/) that failed is another case: it keeps its words, and says so below them.
 
 ## Parameters
 
@@ -209,5 +208,5 @@ proposals. The Kotlin one comes from our own app.
   [spawn cards](/components/spawn-cards/).
 - **Colors:** every family of tools has its own: files and shell, agents, scheduling, planning, external
   services, and the rest.
-- **In a conversation:** the [agent message](/components/agent-message/) shows these cards inside an answer.
+- **In a conversation:** a [message](/components/message/) holds these cards between its texts.
 </DocCallout>

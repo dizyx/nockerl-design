@@ -1,0 +1,150 @@
+---
+title: Message
+description: One message of a conversation, from the user or from the agent, with a line below it that says how it is doing.
+status: approved
+platforms: [web]
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import MessageDemo from '../../../components/demos/MessageDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<StatusBadge status="approved" />
+
+<Example caption="Live · web">
+  <MessageDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="The words always stay">
+- **Everything about a message stands below it,** outside of the bubble: whether it arrived, when, by which
+  model, and what can be done about it. So the words stay where they are, also when something went wrong.
+- **A reply has one width,** for text and for code, from its first word on: the whole column, up to
+  `--size-chat-bubble-max`. Nothing moves while it is written. A message of the user is only as wide as
+  its words.
+- **A message takes any parts:** text, a to-do list, a tool card, text again.
+- **It brings its space along,** 16 above it, or 8 inside a run. So the list around it leaves nothing free
+  between its items.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage } from '@dizyx/nockerl-react';
+
+export function Conversation() {
+  return (
+    <>
+      <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>
+        Do the tests pass?
+      </NockerlMessage>
+
+      <NockerlMessage
+        from="agent"
+        onCopy={() => navigator.clipboard.writeText(reply)}
+        meta={['10:26 AM', 'Large 2.1', '4s']}   // ready to read: you format the time
+      >
+        {reply}
+      </NockerlMessage>
+
+      {/* While it is written, and when something went wrong. */}
+      <NockerlMessage from="agent" status="working" meta={['12s']}>
+        {textSoFar}
+      </NockerlMessage>
+      <NockerlMessage
+        from="user"
+        status="notSent"
+        statusText="Not sent: no connection"      // or our words, "Not sent"
+        actions={[
+          { label: 'Retry', icon: <RetryIcon />, onClick: retry },
+          { label: 'Discard', icon: <DiscardIcon />, onClick: discard },
+        ]}
+      >
+        Then try it once more.
+      </NockerlMessage>
+
+      {/* Several in a row from the same side are closer together. */}
+      <NockerlMessage from="agent" position="first">Reading the reconnect loop.</NockerlMessage>
+      <NockerlMessage from="agent" position="last">Running the tests again.</NockerlMessage>
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no message in the package yet. Our bubble shape and
+// card make one.
+import com.dizyx.nockerl.design.tokens.BubbleTail
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlSize
+import com.dizyx.nockerl.design.tokens.rememberBubbleShape
+
+val colors = LocalNockerlColors.current
+
+// The small corner points at whoever is speaking. On a wide
+// screen a message stops growing at 760 dp.
+NockerlCard(
+    modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax),
+    shape = rememberBubbleShape(tail = if (message.isMine) BubbleTail.TOP_RIGHT else BubbleTail.TOP_LEFT),
+    color = if (message.isMine) colors.userCard else colors.cardAlt,
+) {
+    Text(
+        text = message.text,
+        color = if (message.isMine) colors.onUserCard else colors.onCard,
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+    )
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlMessage" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+There is no message in the package yet. `rememberBubbleShape` takes the `tail` (`TOP_LEFT` or
+`TOP_RIGHT`) and two corner sizes, `radius` and `tailRadius`. For a reply that failed, use
+[`NockerlFailedTurn`](/components/transcript-panel/).
+
+</Fragment>
+</DocTabs>
+
+## How it is doing
+
+| Status | Our word | For |
+| --- | --- | --- |
+| `sending` | Sending. The bubble is a little paler until it has arrived | user |
+| `sent` | Sent | user |
+| `unsure` | May not have sent. Nobody knows whether it arrived | user |
+| `notSent` | Not sent | user |
+| `working` | Working | agent |
+| `stopped` | Stopped | agent |
+| `failed` | Reply failed | agent |
+
+A reply that is done needs no status. Its time, its model and how long it took say enough.
+
+A screen reader hears who wrote a message, then the message, then the line below it. When a message
+changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, that is read out once.
+Good news and progress are not.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlMessage`.
+- **Kotlin:** ships the shape, `rememberBubbleShape`. The tab uses it on our card.
+- **Swift:** has no message, because Nockerl Voice has no chat.
+</DocCallout>

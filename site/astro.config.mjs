@@ -24,9 +24,11 @@ export default defineConfig({
   // deleted stays live at its old address.
   redirects: {
     '/components/date-range-picker/': '/components/date-picker/',
+    '/components/chat-bubble/': '/components/message/',
+    '/components/agent-message/': '/components/message/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
-  // (it was a floating pill baked into the committed baselines). See docs/audit-2-runtime.md.
+  // (it was a floating pill baked into the committed baselines).
   devToolbar: { enabled: false },
   // The site is CLIENT #1 of @dizyx/nockerl-react. Its published surface is dist/, but
   // in this monorepo the docs resolve the package name to its SOURCE for instant HMR +

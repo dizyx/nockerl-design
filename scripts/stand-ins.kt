@@ -58,7 +58,7 @@ fun confirmDelete() {}
 // == card
 fun openSession() {}
 
-// == chat-bubble
+// == message
 data class Message(val text: String, val isMine: Boolean)
 val message = Message("", true)
 

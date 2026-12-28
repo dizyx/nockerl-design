@@ -143,6 +143,7 @@ declare function cancel(): void;
 
 // == icon-button
 declare module 'lucide-react';
+declare const sessionId: string;
 declare function openMenu(): void;
 declare function createSession(): void;
 declare function send(): void;
@@ -167,9 +168,30 @@ declare function ListSection(props: { label: string; count: number; sticky: bool
 interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info'; timeAgo: string }
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
 
+// == long-press-pop
+interface Message { text: string }
+interface PopAction { id: string; label: string; icon: ReactNode; tone?: 'danger'; onSelect: () => void }
+declare function LongPressPop(props: { actions: PopAction[]; children: ReactNode }): ReactNode;
+declare function copy(message: Message): void;
+declare function select(message: Message): void;
+declare function share(message: Message): void;
+declare function remove(message: Message): void;
+declare function CopyIcon(): ReactNode;
+declare function CheckIcon(): ReactNode;
+declare function ShareIcon(): ReactNode;
+declare function TrashIcon(): ReactNode;
+
 // == menu
 declare function run(id: string): void;
 declare function MoreIcon(): ReactNode;
+
+// == message
+declare const reply: string;
+declare const textSoFar: string;
+declare function retry(): void;
+declare function discard(): void;
+declare function RetryIcon(): ReactNode;
+declare function DiscardIcon(): ReactNode;
 
 // == radio-group
 declare const MODELS: { value: string; label: string; description: string }[];

@@ -34,6 +34,7 @@ export { NOCKERL_DIALOG_STYLES, NockerlDialog, type NockerlDialogProps } from '.
 export { NOCKERL_FILE_EXPLORER_STYLES, NockerlFileExplorer, type NockerlFileExplorerProps } from './composites/FileExplorer.js';
 export { NOCKERL_DRAWER_STYLES, NockerlDrawer, NockerlNavSurface, type NockerlDrawerProps, type NockerlNavSurfaceProps, type DrawerEdge, type DrawerMode, type NavSurfaceMode, type NavSurfaceSide } from './composites/Drawer.js';
 export { NOCKERL_JOB_ROW_STYLES, NockerlJobRow, type NockerlJobRowProps, type NockerlJobState } from './composites/JobRow.js';
+export { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageAction, type NockerlMessageFrom, type NockerlMessagePosition, type NockerlMessageProps, type NockerlMessageStatus } from './composites/Message.js';
 export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, type NockerlNodeMetric } from './composites/NodeCell.js';
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioOption, type RadioSize } from './composites/RadioGroup.js';
@@ -55,6 +56,7 @@ export { NOCKERL_BUTTON_STYLES, NockerlButton, type NockerlButtonProps, type Noc
 export { NOCKERL_CHECKBOX_STYLES, NockerlCheckbox, type NockerlCheckboxProps, type NockerlCheckboxSize, type CheckedState } from './primitives/Checkbox.js';
 export { NOCKERL_CHIP_STYLES, NockerlChip, type NockerlChipProps } from './primitives/Chip.js';
 export { NOCKERL_CIRCULAR_PROGRESS_STYLES, NockerlCircularProgress, type NockerlCircularProgressProps } from './primitives/CircularProgress.js';
+export { NOCKERL_COPY_BUTTON_STYLES, NockerlCopyButton, type NockerlCopyButtonProps } from './primitives/CopyButton.js';
 export { NOCKERL_DEFINITION_TRIGGER_STYLES, NockerlDefinitionTrigger, type NockerlDefinitionTriggerProps } from './primitives/DefinitionTrigger.js';
 export { NOCKERL_DIVIDER_STYLES, NockerlDivider, type NockerlDividerOrientation, type NockerlDividerProps, type NockerlDividerTone } from './primitives/Divider.js';
 export { NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground, type NockerlFacetedBackgroundProps } from './primitives/FacetedBackground.js';

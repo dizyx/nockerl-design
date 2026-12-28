@@ -354,12 +354,8 @@
         "slug": "components/approval-content"
       },
       {
-        "label": "Chat message bubble",
-        "slug": "components/chat-bubble"
-      },
-      {
-        "label": "Gateway / agent message",
-        "slug": "components/agent-message"
+        "label": "Message",
+        "slug": "components/message"
       },
       {
         "label": "Tool-call card",

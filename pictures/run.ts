@@ -14,6 +14,7 @@ import { PNG } from 'pngjs';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { compare } from './compare';
 import { SCENES, type Scene } from './scenes';
+import { serve } from './serve';
 
 export const APPROVED = join(import.meta.dir, 'approved');
 const OUT = join(import.meta.dir, 'out');
@@ -36,22 +37,6 @@ function shotsOf(names: string[]): Shot[] {
       THEMES.map((theme) => ({ file: [scene.name, ...(scene.widths.length > 1 ? [width] : []), theme, 'png'].join('.'), scene, width, theme })),
     ),
   );
-}
-
-/** Puts the page with the scenes together and serves it. */
-async function servePage() {
-  const built = await Bun.build({ entrypoints: [join(import.meta.dir, 'page.tsx')], define: { 'process.env.NODE_ENV': '"production"' } });
-  const files = new Map<string, Blob>(built.outputs.map((file) => [file.path.replace(/^\.?\//, '/'), file]));
-  files.set('/tokens.css', Bun.file(join(import.meta.dir, '../build/web/tokens.css')));
-  files.set('/', Bun.file(join(import.meta.dir, 'index.html')));
-  return Bun.serve({
-    port: 0,
-    hostname: '127.0.0.1',
-    fetch: (request) => {
-      const file = files.get(new URL(request.url).pathname);
-      return file ? new Response(file) : new Response('', { status: 404 });
-    },
-  });
 }
 
 async function openWindow(browser: Browser, address: string): Promise<Page> {
@@ -90,7 +75,7 @@ if (import.meta.main) {
   await rm(OUT, { recursive: true, force: true });
   await Promise.all(['before', 'after', 'difference'].map((folder) => mkdir(join(OUT, folder), { recursive: true })));
 
-  const server = await servePage();
+  const server = await serve('page.tsx');
   const browser = await chromium.launch();
   const found: { file: string; what: string }[] = [];
   const waiting = [...shots];

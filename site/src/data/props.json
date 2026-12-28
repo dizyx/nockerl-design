@@ -1107,6 +1107,48 @@
         }
       ]
     },
+    "NockerlCopyButton": {
+      "file": "packages/react/src/primitives/CopyButton.tsx",
+      "propsType": "NockerlCopyButtonProps",
+      "extendsClause": "Omit<NockerlIconButtonProps, 'icon' | 'label' | 'variant' | 'accent' | 'pressed' | 'onClick' | 'onCopy'>",
+      "props": [
+        {
+          "name": "onCopy",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody clicks. Write to the clipboard here."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Copy'",
+          "description": "Its name for a screen reader."
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Copied'",
+          "description": "What a screen reader says after a click."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true,
+          "default": "40",
+          "description": "How large it is, in pixels."
+        },
+        {
+          "name": "iconSize",
+          "type": "number",
+          "optional": true,
+          "default": "size / 2",
+          "description": "How large its sign is, in pixels. By default half of the button."
+        }
+      ]
+    },
     "NockerlDefinitionTrigger": {
       "file": "packages/react/src/primitives/DefinitionTrigger.tsx",
       "propsType": "NockerlDefinitionTriggerProps",
@@ -2364,6 +2406,97 @@
           "optional": false,
           "default": null,
           "description": "The host's TRIGGER buttons, authored as a render function so they stay demo-owned scaffolding yet re-render with the menu's open/close state. The menu surface + scrim render after them (inside the same stage)."
+        }
+      ]
+    },
+    "NockerlMessage": {
+      "file": "packages/react/src/composites/Message.tsx",
+      "propsType": "NockerlMessageProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'>",
+      "props": [
+        {
+          "name": "from",
+          "type": "NockerlMessageFrom",
+          "optional": false,
+          "default": null,
+          "description": "Who wrote it."
+        },
+        {
+          "name": "fromLabel",
+          "type": "string",
+          "optional": true,
+          "default": "from === 'user' ? 'You' : 'Reply'",
+          "description": "What a screen reader says before the message, such as the name of the agent. By default \"You\" or \"Reply\"."
+        },
+        {
+          "name": "position",
+          "type": "NockerlMessagePosition",
+          "optional": true,
+          "default": "'alone'",
+          "description": "Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above."
+        },
+        {
+          "name": "status",
+          "type": "NockerlMessageStatus",
+          "optional": true,
+          "default": null,
+          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>stopped</code> or <code>failed</code>."
+        },
+        {
+          "name": "statusText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Other words than ours for the status, such as \"Not sent: no connection\"."
+        },
+        {
+          "name": "meta",
+          "type": "string[]",
+          "optional": true,
+          "default": "[]",
+          "description": "What else there is to say about it, ready to read: the time, the model, how long it took."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows a copy button at the start of the line. Write to the clipboard in here."
+        },
+        {
+          "name": "actions",
+          "type": "NockerlMessageAction[]",
+          "optional": true,
+          "default": "[]",
+          "description": "What can be done about it, at the end of the line: <code>{ label, icon, onClick, disabled }</code>."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Draws a thin cyan line around the bubble."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Photos and the like, above the text."
+        },
+        {
+          "name": "bubbleProps",
+          "type": "HTMLAttributes<HTMLDivElement>",
+          "optional": true,
+          "default": null,
+          "description": "Props for the bubble alone, for example an <code>onContextMenu</code> that opens a menu."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The message itself. Its parts stand below each other."
         }
       ]
     },
