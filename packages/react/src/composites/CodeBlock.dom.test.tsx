@@ -68,7 +68,7 @@ test('numbers begin where the caller says, and a highlighted line is meant by it
   expect(all('.nk-code__lines')[0]!.textContent).toBe('line 1\nline 2\nline 3\n');
   await render({ code: lines(3), highlightLines: [1] });
   expect(numbers()).toEqual([undefined, undefined, undefined]);
-  expect(all('.nk-code__row--marked')).toHaveLength(1);
+  expect(all('.nk-code__row--marked').length).toBe(1);
 });
 
 test('the head is only there when it has something to say', async () => {
@@ -108,7 +108,7 @@ test('what is cut off opens with a click, and closes again', async () => {
 
 test('nothing to open when everything fits', async () => {
   const { more, render } = await mount({ code: lines(12), maxLines: 12 });
-  expect(more()).toBeUndefined();
+  expect(more() === undefined).toBe(true);
   await render({ code: lines(13), maxLines: 12 });
   expect(more()!.textContent).toBe('Show all 13 lines');
 });

@@ -37,8 +37,8 @@ test('any other word keeps the peaks, and so does none', () => {
 
 test('a sign of your own wins', () => {
   const lockup = draw(<NockerlLockup product="Voice" mark={<img src="mine.svg" alt="" />} />);
-  expect(lockup.querySelector('img')).not.toBeNull();
-  expect(lockup.querySelector('svg')).toBeNull();
+  expect(lockup.querySelectorAll('img').length).toBe(1);
+  expect(lockup.querySelectorAll('svg').length).toBe(0);
 });
 
 test('the words say the name, and the sign beside them is decoration', () => {
@@ -60,8 +60,8 @@ test('alone, a logo has a name', () => {
 test('the size is the height, and the line makes the logo wider than high', () => {
   const logo = svg(<NockerlLogo size={56} />);
   expect([logo.getAttribute('width'), logo.getAttribute('height')]).toEqual(['72', '56']);
-  expect(logo.querySelectorAll('polygon')).toHaveLength(3);
-  expect(logo.querySelector('.nk-mark__line')).not.toBeNull();
+  expect(logo.querySelectorAll('polygon').length).toBe(3);
+  expect(logo.querySelectorAll('.nk-mark__line').length).toBe(1);
 });
 
 test('a tone reaches the sign and the words', () => {

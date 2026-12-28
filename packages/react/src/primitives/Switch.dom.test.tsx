@@ -40,7 +40,7 @@ test('a click on the words switches, too, unless the switch is disabled', async 
 
 test('without a label there is only the switch', async () => {
   const { host, control } = await show({ ariaLabel: 'Push', className: 'mine', style: { opacity: 0.5 } });
-  expect(host.firstElementChild).toBe(control);
+  expect(host.firstElementChild === control).toBe(true);
   expect([control.getAttribute('aria-label'), control.classList.contains('mine'), control.style.opacity]).toEqual(['Push', true, '0.5']);
   expect([control.hasAttribute('id'), control.hasAttribute('aria-describedby')]).toEqual([false, false]);
 });
