@@ -105,7 +105,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__placeholder { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 /* the trailing chevron flips when open (transform, an interpolatable prop). Mirrors Android ArrowDropDown / Swift chevron. */
-.nk-sel__chev { flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
+.nk-sel__chev { box-sizing: border-box; flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
 .nk-sel__trigger.is-open .nk-sel__chev { transform: rotate(180deg); }
 /* An OPEN trigger is a SELECTION state ("a choice is in progress"), not a focus state,
    so its EDGE takes the thin selection weight, matching the Swift/Compose twins and the
@@ -120,13 +120,13 @@ export const NOCKERL_SELECT_STYLES = `
    all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only position + motion. */
 .nk-sel__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard); }
 @keyframes nk-sel-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
-.nk-sel__list { list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
+.nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
-.nk-sel__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
-.nk-sel__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
+.nk-sel__help { margin: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-status-error); }
 .nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {

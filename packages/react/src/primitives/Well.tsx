@@ -40,6 +40,7 @@ export type NockerlWellLayout = 'field' | 'area';
 // per-variant difference; every state below is shared. Every value is a token.
 export const NOCKERL_WELL_STYLES = `
 .nk-well {
+  box-sizing: border-box;
   background: var(--color-canvas-alt);
   border: var(--space-px) solid var(--color-outline-subtle);
   border-radius: var(--radius-control);

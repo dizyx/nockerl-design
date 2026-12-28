@@ -104,20 +104,20 @@ const DIFF_STYLES = `
 .nk-diff__band { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--space-1) 0; border-block: var(--space-px) solid var(--color-card-hairline); user-select: none; color: var(--color-on-card-muted); background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-diff__band:first-child, .nk-diff__heads + .nk-diff__band, .nk-diff__band + .nk-diff__band { border-top: 0; }
 .nk-diff__band:last-child { border-bottom: 0; }
-.nk-diff__place { padding: var(--space-0-5) 0; color: color-mix(in srgb, var(--color-accent-primary) 85%, var(--color-on-card)); background: color-mix(in srgb, var(--color-accent-primary) 8%, transparent); font: var(--font-weight-regular) var(--font-size-10)/var(--font-line-height-20) var(--font-family-mono); }
+.nk-diff__place { box-sizing: border-box; padding: var(--space-0-5) 0; color: color-mix(in srgb, var(--color-accent-primary) 85%, var(--color-on-card)); background: color-mix(in srgb, var(--color-accent-primary) 8%, transparent); font: var(--font-weight-regular) var(--font-size-10)/var(--font-line-height-20) var(--font-family-mono); }
 button.nk-diff__band { cursor: pointer; transition: background-color var(--motion-duration-fast); }
 button.nk-diff__band:hover { background: color-mix(in srgb, var(--color-on-card) 10%, transparent); }
 button.nk-diff__band:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-diff__words { position: sticky; left: 0; display: flex; width: max-content; align-items: center; gap: var(--nk-code-bar); padding: 0 var(--nk-code-side); font: inherit; }
+.nk-diff__words { box-sizing: border-box; position: sticky; left: 0; display: flex; width: max-content; align-items: center; gap: var(--nk-code-bar); padding: 0 var(--nk-code-side); font: inherit; }
 .nk-diff__more { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); color: var(--color-on-card); }
 .nk-diff__words svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); }
 
 /* Two halves. Long lines break here, because two texts that scroll sideways by themselves cannot be compared. */
 .nk-diff__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.nk-diff__pair > * + * { border-left: var(--space-px) solid var(--color-card-hairline); }
+.nk-diff__pair > * + * { box-sizing: border-box; border-left: var(--space-px) solid var(--color-card-hairline); }
 .nk-diff__nothing { --nk-code-ground: color-mix(in srgb, var(--color-on-card) 3%, var(--color-canvas-alt)); background: var(--nk-code-ground); }
 .nk-diff__heads { color: var(--color-on-card-muted); font-size: var(--font-size-10); text-transform: uppercase; user-select: none; }
-.nk-diff__heads > * { padding: var(--space-1) var(--nk-code-side); border-bottom: var(--space-px) solid var(--color-card-hairline); background: color-mix(in srgb, var(--color-on-card) 4%, transparent); }
+.nk-diff__heads > * { box-sizing: border-box; padding: var(--space-1) var(--nk-code-side); border-bottom: var(--space-px) solid var(--color-card-hairline); background: color-mix(in srgb, var(--color-on-card) 4%, transparent); }
 
 @media (prefers-reduced-motion: reduce) { button.nk-diff__band { transition: none; } }
 `;

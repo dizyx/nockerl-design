@@ -164,7 +164,7 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
 .nk-opt__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a typed-match highlight inside the primary (combobox / command palette). */
-.nk-opt__primary mark { background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }
+.nk-opt__primary mark { box-sizing: border-box; background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }
 .nk-opt__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-opt__check { flex: 0 0 auto; width: var(--space-4); color: var(--color-accent-primary); display: inline-flex; align-items: center; justify-content: center; }

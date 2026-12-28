@@ -59,7 +59,7 @@ export const NOCKERL_PROSE_STYLES = `
    but not into them. [class] makes these rules stronger than the ones that a page has for its own text, and :where() makes all of them
    equally strong. So the last one that fits wins. */
 @scope (.nk-prose) to (${PART} > *) { :scope[class] {
-  > *, :where(p, ul, ol, blockquote, pre, table, hr) { margin: 0; }
+  > *, :where(p, ul, ol, dl, dd, figure, blockquote, pre, table, hr, ${HEADINGS}) { margin: 0; }
   > * + * { margin-top: var(--nk-prose-gap); }
   > :where(${HEADINGS}) + * { margin-top: var(--space-2); }
   > * + :where(${HEADINGS}) { margin-top: var(--nk-prose-above); }
@@ -69,18 +69,19 @@ export const NOCKERL_PROSE_STYLES = `
   :where(li) > ${BOX}, :where(li) > ${BOX} + *, :where(li:has(> ${BOX}:last-child)) + * { margin-top: var(--space-2); }
 } }
 
-.nk-prose-table { ${FRAME} }
+.nk-prose-table { box-sizing: border-box; ${FRAME} }
 .nk-prose-table:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-prose-table > table { width: 100%; }
 /* It stands in a card and in no text, so it has all of its looks here. */
 .nk-prose-table.nk-prose-table--plain { border: 0; border-radius: 0; }
 .nk-prose-table.nk-prose-table--plain > table { border-collapse: collapse; color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-mono); }
-.nk-prose-table.nk-prose-table--plain > table :is(th, td) { padding: calc(var(--space-1) + var(--space-px)) var(--space-2) calc(var(--space-1) + var(--space-px)) 0; border: 0; border-bottom: var(--space-px) solid var(--color-card-hairline); background: none; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.nk-prose-table.nk-prose-table--plain > table :is(th, td) { box-sizing: border-box; padding: calc(var(--space-1) + var(--space-px)) var(--space-2) calc(var(--space-1) + var(--space-px)) 0; border: 0; border-bottom: var(--space-px) solid var(--color-card-hairline); background: none; text-align: left; vertical-align: top; overflow-wrap: normal; }
 .nk-prose-table.nk-prose-table--plain > table th { padding-block: var(--space-1); color: var(--color-on-card-muted); font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); }
 .nk-prose-table.nk-prose-table--plain > table td:nth-child(n + 3) { color: var(--color-on-card-muted); }
 
 /* The rest ends where another part of ours begins. It stands inside of :scope for the same reason. */
 @scope (.nk-prose) to (${PART}:not(.nk-prose-table)) { :scope {
+  ul, ol, li, code, pre, blockquote, table, th, td { box-sizing: border-box; }
   ${HEADINGS} { font: var(--font-weight-medium) var(--nk-prose-small) var(--font-family-sans); color: var(--color-on-card-muted); }
   h1, h2, h3 { color: inherit; }
   h1 { font: var(--font-weight-medium) var(--nk-prose-h1) var(--font-family-sans); }
@@ -92,12 +93,19 @@ export const NOCKERL_PROSE_STYLES = `
   strong, b { font-weight: var(--font-weight-medium); }
   em, i { font-style: italic; }
   del, s { color: var(--color-on-card-muted); }
-  sup, sub { font-size: .75em; line-height: 0; }
+  sup, sub { position: relative; font-size: .75em; line-height: 0; vertical-align: baseline; }
+  sup { top: -.5em; }
+  sub { bottom: -.25em; }
+  small { font-size: 80%; }
+  kbd, samp { font-family: var(--font-family-mono); font-size: 1em; }
   hr { height: var(--space-px); border: 0; background: var(--color-divider); }
-  img { max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
+  /* In the line, like a letter. Tailwind makes a block of it, and that tears a sentence apart. */
+  img { display: inline; max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
 
   ul, ol { padding: 0 0 0 var(--nk-prose-in); }
   ul { list-style: var(--nk-prose-point); }
+  /* A browser has the numbers by itself, but Tailwind takes them away. A list with a type of its own, such as letters, keeps it. */
+  ol:not([type]) { list-style: decimal; }
   li { padding-left: var(--nk-prose-beside); }
   li::marker { color: var(--nk-prose-point-ink); font-variant-numeric: tabular-nums; }
   ol > li::marker { font-weight: var(--font-weight-medium); }
@@ -111,7 +119,7 @@ export const NOCKERL_PROSE_STYLES = `
      words around it, because it stands on a wash. */
   code { padding: var(--nk-prose-code-room); border-radius: var(--radius-track); color: color-mix(in srgb, currentColor 75%, var(--color-on-card)); background: color-mix(in srgb, currentColor 10%, transparent); font-family: var(--font-family-mono);
     font-size: var(--nk-prose-code); line-height: 1; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  pre { ${FRAME} ${SUNKEN} padding: var(--space-2) var(--space-3); color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-20) var(--font-family-mono); }
+  pre { ${FRAME} ${SUNKEN} tab-size: 4; padding: var(--space-2) var(--space-3); color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-20) var(--font-family-mono); }
   pre code { padding: 0; background: none; color: inherit; font: inherit; }
 
   blockquote { position: relative; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-8); border-radius: var(--radius-control); ${SUNKEN} color: var(--color-on-card-muted); }

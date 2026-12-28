@@ -71,7 +71,7 @@ const FAMILY: Record<NockerlToolFamily, string> = {
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
 export const NOCKERL_TOOL_CARD_STYLES = `
-.nk-tool__full { white-space: pre-wrap; }
+.nk-tool__full { white-space: pre-wrap; tab-size: 4; }
 .nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 

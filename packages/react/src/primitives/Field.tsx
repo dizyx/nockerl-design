@@ -137,6 +137,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-field__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-field__input {
+  box-sizing: border-box;
   flex: 1 1 auto; min-width: 0;
   background: transparent; border: 0; outline: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
@@ -149,14 +150,14 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 /* the trailing in-well status glyph tints to the active status (warning / success). */
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
 .nk-field__well.is-success .nk-field__icon--status { color: var(--color-status-success); }
-.nk-field__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
+.nk-field__help { margin: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
 .nk-field__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-field__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 /* the NockerlTextField footer row (added ONLY when maxLength is set): help left, counter right. */
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
-.nk-field__footer .nk-field__help { min-height: 0; margin: 0; }
+.nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
 `;
@@ -173,7 +174,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-area__input {
-  display: block; width: 100%; box-sizing: border-box;
+  display: block; width: 100%; box-sizing: border-box; padding: 0;
   background: transparent; border: 0; outline: none; resize: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   overflow-y: auto;

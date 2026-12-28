@@ -98,6 +98,7 @@ export const NOCKERL_TOAST_STYLES = `
    ONLY in the leading disc. Neutral surface (never a wash); the border is a WHISPER of
    intent; depth = a NEUTRAL sheet drop shadow + a top catch-light (no glow, no tint). */
 .nk-to {
+  box-sizing: border-box;
   position: relative; display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-3); overflow: hidden;
   color: var(--color-on-card);
@@ -138,7 +139,7 @@ export const NOCKERL_TOAST_STYLES = `
   background: conic-gradient(var(--to-c) var(--nk-to-sweep, 360deg), transparent 0); }
 .nk-to__ring::before { content: ""; z-index: -1; background: color-mix(in srgb, var(--to-c) 22%, transparent); }
 /* text column: title (status color, semibold) over message (on-card / muted). */
-.nk-to__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
+.nk-to__body { box-sizing: border-box; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
   padding-block: 1px; padding-right: var(--space-8); }   /* clear the floating corner X () */
 .nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
   line-height: var(--font-line-height-20); color: var(--to-c); }

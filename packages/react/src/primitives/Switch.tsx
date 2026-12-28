@@ -88,6 +88,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* The TRACK is a recessed well (fields sink): darker than the card + inner shadow. */
 .nk-sw__track {
+  box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   background: var(--color-card-surface3);
   border: var(--space-px) solid var(--color-divider);
@@ -137,6 +138,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* While loading, a spinner rides inside the thumb; rotation is interpolatable. */
 .nk-sw__spin {
+  box-sizing: border-box;
   width: calc(var(--sw-thumb) - var(--space-2)); height: calc(var(--sw-thumb) - var(--space-2));
   border-radius: var(--radius-pill); border: var(--space-px) solid var(--color-card-surface3);
   border-top-color: var(--color-accent-primary); animation: nk-sw-spin .7s linear infinite;

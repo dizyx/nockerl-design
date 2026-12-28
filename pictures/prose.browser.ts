@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showPlain', how: number | string): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showLists' | 'showTasks' | 'showPlain', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -42,6 +42,17 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
   });
   expect(rows).toEqual(Array<number>(8).fill(1));
   expect(hidden).toBeGreaterThan(0);
+});
+
+test('a list has its points and its numbers, also in an app that takes them away from every list', async () => {
+  const marks = () => page.evaluate(() => [...document.querySelectorAll('.nk-prose li')].map((point) => getComputedStyle(point).listStyleType));
+  await show('showLists');
+  const alone = await marks();
+  expect(alone).toEqual(['"•  "', 'decimal', 'decimal', 'lower-alpha']);
+  // As in Tailwind's reset.
+  const reset = await page.addStyleTag({ content: '@layer base { ol, ul, menu { list-style: none; } }' });
+  expect((await marks()).slice(0, 3)).toEqual(alone.slice(0, 3));
+  await reset.evaluate((sheet) => (sheet as unknown as { remove: () => void }).remove());
 });
 
 test.each(['compact', 'comfortable'] as const)('the box of a task stands at 24, and its words 8 behind it. What is done is struck out, but no list below it: %s', async (density) => {

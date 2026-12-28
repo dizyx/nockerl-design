@@ -48,6 +48,7 @@ export interface NockerlAttachmentPopoverProps {
 // floating-border weight. The remove badge is a real <button> on the status-error fill.
 export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
 .nk-ap {
+  box-sizing: border-box;
   display: flex; align-items: flex-end; gap: var(--space-2);
   /* SHADOW SAFE-AREA: overflow-x:auto forces the block axis to a
      clip too (CSS spec), which was cutting the tiles' L3 drop shadow at a HARD LINE.
@@ -66,6 +67,7 @@ export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
   width: calc(var(--space-12) + var(--space-2)); height: calc(var(--space-12) + var(--space-2)); }
 /* the 52 image tile: panel radius, L3 float, the WARM dismissable edge. */
 .nk-ap__tile {
+  box-sizing: border-box;
   position: absolute; left: 0; bottom: 0; display: block;
   width: calc(var(--space-12) + var(--space-1)); height: calc(var(--space-12) + var(--space-1));
   object-fit: cover; border-radius: var(--radius-panel);

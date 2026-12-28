@@ -59,17 +59,17 @@ export const NOCKERL_MENU_STYLES = `
 /* the MENU surface: an elevated, lit-from-above panel (card gradient + neutral shadow + catch-light, NO glow).
    NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px panel radius and the shadow.
    The gradient fill REPLACES its flat surface1, which takes both classes. */
-.nk-mn-menu { position: absolute; z-index: 30; min-width: var(--size-container-xs); max-width: var(--size-container-md); color: var(--color-on-card);
+.nk-mn-menu { box-sizing: border-box; position: absolute; z-index: 30; min-width: var(--size-container-xs); max-width: var(--size-container-md); color: var(--color-on-card);
   padding: var(--space-1); overflow: visible; transform: scale(.94); opacity: 0; transform-origin: var(--nk-mn-origin, top left); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
 .nk-mn-menu.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-mn-menu[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-mn-menu--sub { z-index: 31; }
 /* a SECTION LABEL: small, muted, uppercase; the menu's wayfinding (Voice's caption row). */
-.nk-mn-section { padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+.nk-mn-section { box-sizing: border-box; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
 /* a SEPARATOR: a full-width hairline (Compose HorizontalDivider / Swift NockerlDivider). */
 .nk-mn-sep { height: var(--space-px); margin: var(--space-1) var(--space-2); background: var(--color-card-hairline); }
 /* an ITEM ROW: [check col] · [icon col] · label · [shortcut / chevron]. One row = one name. */
-.nk-mn-item { width: 100%; display: flex; align-items: center; gap: var(--space-2); font: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); text-align: left; cursor: pointer; color: var(--color-on-card); background: transparent; border: 0; border-radius: var(--radius-control); padding: var(--space-2) var(--space-2); min-height: calc(var(--space-8) + var(--space-1)); transition: background-color .1s, color .1s; }
+.nk-mn-item { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: var(--space-2); font: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); text-align: left; cursor: pointer; color: var(--color-on-card); background: transparent; border: 0; border-radius: var(--radius-control); padding: var(--space-2) var(--space-2); min-height: calc(var(--space-8) + var(--space-1)); transition: background-color .1s, color .1s; }
 /* the leading CHECK column, fixed width so labels align whether or not a row is checkable. */
 .nk-mn-item__check { flex: 0 0 auto; width: var(--space-5); display: inline-flex; align-items: center; justify-content: center; color: var(--color-accent-primary); }
 .nk-mn-item__check svg { display: block; width: 16px; height: 16px; }
@@ -77,8 +77,8 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-item__ico svg { display: block; width: 17px; height: 17px; }
 .nk-mn-item__lbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the trailing SHORTCUT hint: mono + muted (Swift's .keyboardShortcut surfaced visually). */
-.nk-mn-item__kbd { flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); letter-spacing: var(--font-tracking-normal); padding-left: var(--space-2); }
-.nk-mn-item__chev { flex: 0 0 auto; display: inline-flex; color: var(--color-on-card-muted); padding-left: var(--space-1); }
+.nk-mn-item__kbd { box-sizing: border-box; flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card-muted); letter-spacing: var(--font-tracking-normal); padding-left: var(--space-2); }
+.nk-mn-item__chev { box-sizing: border-box; flex: 0 0 auto; display: inline-flex; color: var(--color-on-card-muted); padding-left: var(--space-1); }
 .nk-mn-item__chev svg { display: block; width: 16px; height: 16px; }
 /* active (roving) / hover: an accent-SOFT wash (not a fill swap, not a glow). */
 .nk-mn-item:hover, .nk-mn-item[data-active="true"] { background: var(--color-accent-primary-soft); color: var(--color-on-card); }

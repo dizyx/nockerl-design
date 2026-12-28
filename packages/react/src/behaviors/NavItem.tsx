@@ -92,10 +92,11 @@ export interface NockerlNavItemProps
 /** The .nk-nav recipe: the chrome nav-row ladder + the section-6 active treatment, in one place. */
 export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav {
+  box-sizing: border-box;
   position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%;
   min-height: var(--space-10); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   background: transparent; border: var(--border-width-selection) solid transparent; border-radius: var(--radius-control);
-  text-align: left; color: var(--color-on-chrome-muted); cursor: pointer; font-family: inherit;
+  text-align: left; color: var(--color-on-chrome-muted); cursor: pointer; font: inherit;
   font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   transition: background-color .12s, color .12s, transform .12s var(--motion-easing-standard), border-color .12s;
 }
@@ -142,7 +143,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav--nolabel .nk-nav__label { display: none; }
 
 /* trailing count pill: neutral (mono) or attention (warm). */
-.nk-nav__count { flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
+.nk-nav__count { box-sizing: border-box; flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
   font-weight: var(--font-weight-bold); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }

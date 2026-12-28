@@ -105,4 +105,25 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showList, showTasks, showPlain });
+/** Every kind of list. */
+const showLists = () =>
+  show(
+    <>
+      <ul>
+        <li>
+          A point
+          <ol>
+            <li>and a step in it</li>
+          </ol>
+        </li>
+      </ul>
+      <ol start={3}>
+        <li>The third step</li>
+      </ol>
+      <ol type="a">
+        <li>With letters</li>
+      </ol>
+    </>,
+  );
+
+Object.assign(globalThis, { showTable, showList, showLists, showTasks, showPlain });

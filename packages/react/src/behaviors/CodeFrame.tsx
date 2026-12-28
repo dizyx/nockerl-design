@@ -60,7 +60,7 @@ export const CODE_FRAME_STYLES = `
 .nk-code { --nk-code-letter: max(1ch, min(.612em, (.51em - 1ch) * 9999)); --nk-code-ratio: tan(atan2(var(--nk-code-letter), 1em)); }
 .nk-code--error { border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-card-hairline)); }
 
-.nk-code__head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
+.nk-code__head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
   background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
@@ -72,7 +72,7 @@ export const CODE_FRAME_STYLES = `
 .nk-code__corner .nk-ico.nk-code__copy { margin: 0; }
 
 /* Two classes, and everything set back: a page often has a look of its own for pre and code. */
-.nk-code .nk-code__scroll { margin: 0; padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; tab-size: 4;
+.nk-code .nk-code__scroll { box-sizing: border-box; margin: 0; padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; tab-size: 4;
   overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }

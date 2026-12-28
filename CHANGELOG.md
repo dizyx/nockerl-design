@@ -2,6 +2,17 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.6.1
+
+### React
+
+- **Every part looks the same in an app with Tailwind and in one without.** Tailwind measures every element with its padding and its edge, and takes away what a browser does by itself. 59 of our parts left that to the app, so without Tailwind a `NockerlBadge` was 2 pixels higher, and the number in a tab 8 pixels wider. Now each of them says itself what it needs. In an app with Tailwind, only what was broken there looks different:
+  - A numbered list in `NockerlProse` has its numbers. Tailwind took them away.
+  - A picture in the middle of a sentence stays in the line, and two badges stand beside each other. They were torn apart before.
+  - A vertical `NockerlDivider` is as high as its row. It was 20 pixels high and hung from the top.
+- **What is closed in a `NockerlListItem` cannot be reached with the keyboard** in an app without Tailwind either.
+- **The words in a `NockerlTextArea` begin where those in a `NockerlTextField` do.** Without Tailwind they were 2 pixels further to the right.
+
 ## 2.6.0
 
 ### Every platform
@@ -21,6 +32,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Tables and trees from a command are straight** in `NockerlCodeBlock`, and in the new diff. Space Mono has no signs for their lines, and those of another font are a little wider or narrower. So a table of 60 letters ended one letter too early on a Mac. What stands behind an emoji or a Chinese letter is in its column as well: both have the room of two letters, as in a terminal.
 - **New: `plain` on `NockerlProseTable`,** a table with thin lines and no box, for a few settings in a card.
 - **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
+- **A numbered list in `NockerlProse` has its numbers in an app with Tailwind, too.** Tailwind takes them away from every list, and there was only empty room in front of the words.
 - **The sign for copying is larger on a code box and below a message,** as it was drawn from the beginning. The button itself is as large as before, and nothing around it moves.
 - **Several messages in a row have the corners that they were drawn with:** the first one is round on all sides, one in the middle has two small corners, and the last one has one. In 2.5.0 the first one had two.
 - **`NockerlProse` looks the way it was drawn, too:** a task that is done is struck out, and its box looks like a small `NockerlCheckbox` and is set in like a point of a list. Strong words in a quote have the full ink, a table has more room, the numbers of a list are stronger, and headings are set a little closer.

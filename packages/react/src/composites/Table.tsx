@@ -142,7 +142,7 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl-table tbody th[scope="row"], .nk-tbl-table tbody td.nk-tbl-cell { overflow: hidden; text-overflow: ellipsis; }
 
 /* ── HEADER: a recessed strong band; sticky so it stays flush while rows scroll. ── */
-.nk-tbl-table thead th { background: var(--color-card-alt2);
+.nk-tbl-table thead th { box-sizing: border-box; background: var(--color-card-alt2);
   color: var(--color-on-card-muted); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   font-weight: var(--font-weight-semibold); text-align: left; white-space: nowrap; padding: var(--space-3) var(--space-4);
   border-bottom: var(--space-px) solid var(--color-divider); }
@@ -168,7 +168,7 @@ export const NOCKERL_TABLE_STYLES = `
 
 /* BODY ROWS: flat (card carries depth, hairlines carry structure); the primary cell is a
    <th scope="row"> so style td + th together. */
-.nk-tbl-table tbody td, .nk-tbl-table tbody th { padding: var(--space-3) var(--space-4); text-align: left;
+.nk-tbl-table tbody td, .nk-tbl-table tbody th { box-sizing: border-box; padding: var(--space-3) var(--space-4); text-align: left;
   font-size: var(--font-size-13); font-weight: var(--font-weight-regular); color: var(--color-on-card);
   vertical-align: middle; white-space: nowrap; border-bottom: var(--space-px) solid var(--color-divider); } /* hairline separator */
 .nk-tbl-table tbody tr:last-child td, .nk-tbl-table tbody tr:last-child th { border-bottom: 0; } /* footer owns the final rule */
@@ -214,7 +214,7 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl-sel { width: var(--space-10); }
 
 /* FOOTER summary row: a recessed band, sticky at the bottom of the scroll region. */
-.nk-tbl-table tfoot td, .nk-tbl-table tfoot th { background: var(--color-card-alt2); white-space: nowrap;
+.nk-tbl-table tfoot td, .nk-tbl-table tfoot th { box-sizing: border-box; background: var(--color-card-alt2); white-space: nowrap;
   border-top: var(--space-px) solid var(--color-divider); padding: var(--space-3) var(--space-4); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tbl--sticky tfoot td, .nk-tbl--sticky tfoot th { position: sticky; bottom: 0; z-index: 1; }
 /* a footer row-header is a label. Default it LEFT (a bare <th> is browser-centered), matching the
@@ -231,7 +231,7 @@ export const NOCKERL_TABLE_STYLES = `
 @keyframes nk-tbl-shimmer { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
 
 /* ── EMPTY state: a centered icon + sparse copy. ── */
-.nk-tbl-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+.nk-tbl-empty { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   text-align: center; padding: var(--space-10) var(--space-4); color: var(--color-on-card-muted); }
 .nk-tbl-empty svg { width: 30px; height: 30px; opacity: .5; }
 

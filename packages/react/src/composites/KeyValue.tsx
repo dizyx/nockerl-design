@@ -53,7 +53,7 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 /* column: how wide the labels are. side and above: the room around a fact. hit: how far the copy button reaches beyond its sign. */
 .nk-kv { --nk-kv-column: calc(var(--space-16) + var(--space-12)); --nk-kv-side: var(--space-4); --nk-kv-above: var(--space-3); --nk-kv-line: var(--font-line-height-20); --nk-kv-hit: var(--space-1); --nk-kv-narrow: 360px;
   container: nk-kv / inline-size; contain-intrinsic-inline-size: var(--nk-kv-narrow); margin: 0; min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--nk-kv-line) var(--font-family-sans); }
-.nk-kv__fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
+.nk-kv__fact { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
 .nk-kv__fact + .nk-kv__fact { border-top: var(--space-px) solid var(--color-card-hairline); }
 /* When the list is narrower than that, the value has no room beside the label. Then it goes below, and each takes a whole row. */
 .nk-kv__label { flex: 1 0 var(--nk-kv-column); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }

@@ -118,8 +118,9 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 /* THE FIELD: transparent, part of the pill (never a recessed well-in-a-pill). Ink on
    the chrome on-tokens; caret is the accent; grows 1 -> 5 lines then scrolls. */
 .nk-ci__field {
+  box-sizing: border-box;
   flex: 1 1 auto; min-width: 0; resize: none; border: 0; outline: 0; background: transparent;
-  font-family: var(--font-family-sans); font-size: var(--font-size-14);
+  font: inherit; font-family: var(--font-family-sans); font-size: var(--font-size-14);
   line-height: var(--font-line-height-20); color: var(--color-on-chrome);
   caret-color: var(--color-accent-primary);
   padding: var(--space-2) var(--space-1);

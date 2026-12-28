@@ -63,7 +63,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv--horizontal { height: 1px; width: 100%; }     /* 1px: hairline geometry */
 /* Vertical rule lives inside an inline flex row. It must NOT flex-grow, or the
    declared hairline width gets overridden and it swells into a filled block. */
-.nk-dv--vertical   { flex: 0 0 auto; width: 1px; align-self: stretch; min-height: var(--space-5); }
+.nk-dv--vertical   { flex: 0 0 auto; width: 1px; height: auto; align-self: stretch; min-height: var(--space-5); }
 .nk-dv--alt    { background: var(--color-alt-hairline); }
 .nk-dv--status { background: color-mix(in srgb, var(--color-status-warning) 30%, transparent); }
 /* Only the SIGNATURE cyan boundary line carries the brand. The apps ship it at

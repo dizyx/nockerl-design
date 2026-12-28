@@ -84,7 +84,7 @@ export function buildGrid(y: number, m: number): Day[] {
 export const NOCKERL_CALENDAR_STYLES = `
 /* weekday headers - over their columns, optically centered */
 .nk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-px); }
-.nk-cal-wd { text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
+.nk-cal-wd { box-sizing: border-box; text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
 
 /* the animated body - month change tweens transform + opacity only (no fill swap) */
 .nk-cal-body { animation: nk-cal-in .18s var(--motion-easing-standard); }
@@ -93,9 +93,10 @@ export const NOCKERL_CALENDAR_STYLES = `
 /* a day CELL - square, number optically centered; flat unless selected/endpoint */
 .nk-cal-cell { position: relative; display: flex; }
 .nk-cal-day {
+  box-sizing: border-box;
   position: relative; z-index: 1;
   width: 100%; aspect-ratio: 1 / 1; min-height: var(--nk-cal-cell-min, var(--space-8));
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
   font: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
   color: var(--color-on-card); cursor: pointer;
   background: transparent; border: var(--space-px) solid transparent;

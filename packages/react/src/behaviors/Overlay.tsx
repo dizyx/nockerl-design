@@ -90,7 +90,7 @@ export const NOCKERL_OVERLAY_STYLES = `
 .nk-ov-scrim--clear { background: transparent; cursor: default; }
 .nk-ov-scrim[data-shown="true"] { opacity: 1; }
 /* WRAP: positions the panel inside the stage; clicks pass through to the scrim (the panel re-enables pointer events). */
-.nk-ov-wrap { position: absolute; inset: 0; z-index: 6; display: flex; pointer-events: none; }
+.nk-ov-wrap { box-sizing: border-box; position: absolute; inset: 0; z-index: 6; display: flex; pointer-events: none; }
 .nk-ov-wrap > * { pointer-events: auto; }
 .nk-ov-wrap--center { align-items: center; justify-content: center; padding: var(--space-5); }
 .nk-ov-wrap--bottom { align-items: flex-end; justify-content: center; }

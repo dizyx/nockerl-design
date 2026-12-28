@@ -32,6 +32,7 @@ export type NockerlSurfaceLevel = 1 | 2 | 3 | 4;
 
 const SURFACE_CSS = `
 .nk-surface{
+  box-sizing: border-box;
   background: var(--color-card-surface1);
   border-radius: var(--radius-card);
   border: var(--space-px) solid var(--color-card-hairline);

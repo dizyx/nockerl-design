@@ -45,7 +45,7 @@ export interface NockerlBarChartProps extends HTMLAttributes<HTMLDivElement> {
 
 export const NOCKERL_BAR_CHART_STYLES = `
 /* Bar chart, a flat flex strip over a baseline axis, flat fills inside the card. */
-.nk-bars { display: flex; align-items: flex-end; gap: var(--space-3); padding-top: var(--space-2);
+.nk-bars { box-sizing: border-box; display: flex; align-items: flex-end; gap: var(--space-3); padding-top: var(--space-2);
   border-bottom: var(--space-px) solid var(--color-outline-subtle); }
 .nk-bar { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); height: 100%; }
 /* Rise-in: ONLY the interpolatable transform (scaleY) animates (the law). The top

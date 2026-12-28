@@ -157,6 +157,7 @@ button.nk-av:disabled { cursor: not-allowed; }
 
 /* the presence dot is a SHAPE in a notch, bottom-right; status color, never a glow */
 .nk-av__dot {
+  box-sizing: border-box;
   position: absolute; right: 0; bottom: 0;
   width: var(--nk-av-dot); height: var(--nk-av-dot); border-radius: var(--radius-pill);
   background: var(--nk-av-presence, var(--color-dot-idle));

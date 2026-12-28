@@ -50,6 +50,7 @@ export interface NockerlTodoWidgetProps {
 
 export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw {
+  box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);

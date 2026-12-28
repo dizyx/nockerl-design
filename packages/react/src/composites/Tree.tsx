@@ -83,7 +83,7 @@ export interface NockerlTreeNode {
 // literals are pure geometry (icon boxes, 20px indent, curves).
 export const NOCKERL_TREE_STYLES = `
 /* The containing CARD: depth lives here (card radius, lit from above, never a glow). */
-.nk-tree { overflow: hidden; padding: var(--space-2) 0; }
+.nk-tree { box-sizing: border-box; overflow: hidden; padding: var(--space-2) 0; }
 /* The tree CONTAINER never shows a ring (roving tabindex lives on the rows). Suppress its
    native outline on any focus (it draws nothing) while the visible keyboard ring is drawn
    by .nk-tree__row:focus-visible below, so keyboard users still see focus on the active row. */
@@ -91,7 +91,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree [role="group"] { padding: 0; margin: 0; }
 
 /* A ROW: flat, no shadow; flex keeps chevron + icon + label aligned per depth. */
-.nk-tree__row { position: relative; display: flex; align-items: center; gap: var(--space-2);
+.nk-tree__row { box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--space-2);
   min-height: calc(var(--space-6) + var(--space-1)); padding-right: var(--space-3);   /* 28: dense tree row */
   background: transparent; color: var(--color-on-card); cursor: pointer; user-select: none;
   transition: background-color .12s, filter .12s, transform .12s var(--motion-easing-standard); }
@@ -125,7 +125,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__chev svg { display: block; width: 16px; height: 16px; }
 
 /* Multi-select checkbox: tri-state (the check / indeterminate idiom), on accent. */
-.nk-tree__cb { flex: 0 0 auto; width: 16px; height: 16px; border-radius: var(--radius-track);
+.nk-tree__cb { box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: var(--radius-track);
   border: var(--space-px) solid var(--color-divider); background: color-mix(in srgb, var(--color-on-card) 6%, transparent);
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 30%, transparent);
   display: inline-flex; align-items: center; justify-content: center;
@@ -145,13 +145,13 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
 
 /* Trailing count badge: accent-soft wash + a cyan label mixed with the card's ink (modified-child / done-total). */
-.nk-tree__badge { flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
   font-family: var(--font-family-mono); line-height: 1; padding: var(--space-0-5) var(--space-1);
   border-radius: var(--radius-track); color: ${softInk('var(--color-accent-primary)')}; background: var(--color-accent-primary-soft);
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 26%, transparent); }
 
 /* A lazily-loading child row is a small spinner on the muted track. */
-.nk-tree__spin { width: 13px; height: 13px; border-radius: var(--radius-pill);
+.nk-tree__spin { box-sizing: border-box; width: 13px; height: 13px; border-radius: var(--radius-pill);
   border: var(--space-0-5) solid var(--color-on-card-muted); border-top-color: transparent;
   display: inline-block; animation: nk-tree-sp .7s linear infinite; }
 @keyframes nk-tree-sp { to { transform: rotate(360deg); } }
