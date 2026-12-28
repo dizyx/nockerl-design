@@ -201,6 +201,11 @@ data class NockerlColors(
     val accentWarm: Color,
     /** Low-alpha [accentWarm] tint (the notice wash). */
     val accentWarmSoft: Color,
+    /**
+     * What an agent thinks before it answers: purple, the same in both themes. Only for that, so
+     * that nobody takes it for a subagent (orange) or for something that waits (amber).
+     */
+    val thinking: Color,
     // ── Engine / harness identity ────────────────────────────────────────────
     /**
      * Harness-identity accent for **Cloud Agent ("cloud")** sessions. Drives the

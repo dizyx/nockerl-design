@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.6.0
+
+### Every platform
+
+- **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
+
 ## 2.5.0
 
 Released 2026-12-28. The parts for a chat, on the web and on Android: a message with everything about it below the bubble, a quiet line from the system, the look of text from a parser, and one box for all code. What to look at when you update:
