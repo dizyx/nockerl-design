@@ -3,7 +3,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { lowest } from '../../../../scripts/contrast';
+import { contrast, lowest, resolve, THEMES } from '../../../../scripts/contrast';
 import { softInk } from '../softInk.js';
 import { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageStatus } from './Message.js';
 
@@ -90,4 +90,17 @@ test('the words of every status can be read on the ground of a chat', () => {
     expect(word).toBe(softInk(tone!, 'var(--color-on-canvas)'));
     expect(lowest({ color: word!, background: 'transparent' }, ['color-chat-bg', 'color-canvas'])).toBeGreaterThan(4.5);
   }
+});
+
+test('they can be read on every facet of the background, and so can the gray words', () => {
+  // In NockerlFacetedBackground, a facet is up to 0.05 (the wave) and 0.022 (the grain) darker or lighter than the ground.
+  const furthest = 0.05 + 0.022;
+  const inks = [...NOCKERL_MESSAGE_STYLES.matchAll(/--nk-msg-word: (.+?);/g)].map(([, word]) => word!);
+  for (const theme of THEMES)
+    for (const by of [-furthest, furthest]) {
+      const channels = resolve('var(--color-surface-facet-base)', theme).slice(0, 3);
+      const facet = `#${channels.map((c) => Math.round((c + by) * 255).toString(16).padStart(2, '0')).join('')}`;
+      for (const ink of [...inks, 'var(--color-on-canvas-muted)'])
+        expect(contrast(ink, facet, 'color-chat-bg', theme), `${ink} on ${facet}`).toBeGreaterThan(4.5);
+    }
 });
