@@ -1,10 +1,12 @@
+/** The lines of a text, without the empty ones at its beginning and at its end. */
+const linesOf = (text: string): string[] => text.trimEnd().replace(/^\s*\n/, '').split(/\r?\n/);
 /** Of a text with several lines, a row shows the first. Read as one line, two commands would look like one. */
 export const firstLine = (text: string): string => {
-  const [first, ...others] = text.trimEnd().split(/\r?\n/);
-  return others.length > 0 ? `${first} …` : text;
+  const [first, ...others] = linesOf(text);
+  return others.length > 0 ? `${first} …` : first!;
 };
 /** Whether a text has more lines than the first. */
-export const goesOn = (text = ''): boolean => firstLine(text) !== text;
+export const goesOn = (text = ''): boolean => linesOf(text).length > 1;
 
 /**
  * Whether the words end behind their room. `scrollWidth` only knows whole pixels, and the three dots come for half of
