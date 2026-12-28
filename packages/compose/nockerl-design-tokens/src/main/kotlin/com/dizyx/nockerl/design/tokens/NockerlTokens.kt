@@ -261,7 +261,7 @@ object NockerlLightColors {
     val chatBg = Color(0xFFC9CED5)
     val canvasEdge = Color(0xFFD7DAE0)
     val onCanvas = Color(0xFF1A1A1A)
-    val onCanvasMuted = Color(0xFF575757)
+    val onCanvasMuted = Color(0xFF525252)
     val cardSurface1 = Color(0xFFFFFFFF)
     val cardSurface2 = Color(0xFFFAFBFC)
     val cardSurface3 = Color(0xFFF0F2F5)

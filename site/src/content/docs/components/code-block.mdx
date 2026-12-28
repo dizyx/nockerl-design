@@ -83,6 +83,7 @@ import com.dizyx.nockerl.design.components.NockerlCopyButton
 import com.dizyx.nockerl.design.components.NockerlLanguageBadge
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 NockerlCard {
     Column {
@@ -98,7 +99,7 @@ NockerlCard {
                 .background(LocalNockerlColors.current.canvasAlt)
                 .horizontalScroll(rememberScrollState())
                 .padding(16.dp),
-            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.bodySmall.nockerlMono(),
             softWrap = false,   // long lines scroll sideways
         )
     }

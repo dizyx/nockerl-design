@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -31,6 +30,7 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /**
  * One plan step (mirror of the react `NockerlTodoItem`).
@@ -124,8 +124,7 @@ fun NockerlTodoWidget(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "$done / ${items.size}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.labelSmall.nockerlMono(),
                     color = colors.onCardMuted,
                 )
                 if (headerTrailing != null) {

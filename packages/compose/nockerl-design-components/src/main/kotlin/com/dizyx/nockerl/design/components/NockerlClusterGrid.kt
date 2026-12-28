@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,6 +29,7 @@ import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /**
  * The **cluster status grid**, the compose mirror of the react
@@ -164,8 +164,7 @@ private fun NodeMetricRow(
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = metric.value,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall.nockerlMono(),
                 color = colors.onCard,
             )
         }

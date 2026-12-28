@@ -24,8 +24,8 @@
     },
     "onCanvasMuted": {
       "$type": "color",
-      "$value": "#575757",
-      "$description": "A little darker than the muted ink on a card, so that it reaches 4.5 on the ground of the chat, too."
+      "$value": "#525252",
+      "$description": "A little darker than the muted ink on a card, because the ground of the chat is darker than a card. It has a contrast of 4.9 there."
     },
     "cardSurface1": {
       "$type": "color",

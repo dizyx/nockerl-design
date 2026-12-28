@@ -39,7 +39,7 @@ android {
         compose = true
     }
 
-    // Every library resource (bundled Outfit fonts) is prefixed to avoid consumer
+    // Every library resource (the bundled fonts) is prefixed to avoid consumer
     // resource collisions.
     resourcePrefix = "nockerl_"
 

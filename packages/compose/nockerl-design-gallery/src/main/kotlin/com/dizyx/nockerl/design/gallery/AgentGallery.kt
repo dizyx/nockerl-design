@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
@@ -39,6 +38,7 @@ import com.dizyx.nockerl.design.components.NockerlTodoState
 import com.dizyx.nockerl.design.components.NockerlTodoWidget
 import com.dizyx.nockerl.design.components.NockerlTranscriptItem
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /**
  * Gallery entries for the **agent & spawn family**, tool-card-family
@@ -229,8 +229,7 @@ fun GalleryApprovalContent() {
                 preview = {
                     Text(
                         text = "rm -rf build/ && ./gradlew clean",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodySmall.nockerlMono(),
                         color = colors.onCard,
                         modifier =
                             Modifier
