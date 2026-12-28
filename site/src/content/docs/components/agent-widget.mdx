@@ -1,16 +1,11 @@
 ---
 title: Agent widget
 description: One agent at work, in a small card. Who it is, on which model, how it is doing, and what it does right now.
-status: approved
-platforms: [android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import DocTabs from '../../../components/DocTabs.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/agentwidget-lifecycle.png';
-
-<StatusBadge status="approved" />
 
 <img src={goldenDark.src} alt="Three agent-run widgets: running with detail, done, and failed" style="border-radius: 12px;" />
 

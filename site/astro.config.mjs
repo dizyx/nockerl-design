@@ -30,6 +30,8 @@ export default defineConfig({
     '/components/tool-call-card/': '/components/tool-card/',
     '/components/diff-viewer/': '/components/diff/',
     '/components/spawn-cards/': '/components/subagents/',
+    '/foundations/conformance/': '/foundations/design-laws/',
+    '/review-queue/': '/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).
@@ -91,8 +93,8 @@ export default defineConfig({
         // The introduction page's title IS the brand lockup rather than plain text.
         // Every other page delegates to Starlight's own heading. See PageTitle.astro.
         PageTitle: './src/components/PageTitle.astro',
-        // Prepend an honest "Kotlin/Swift = canonical-app API reference" note on every
-        // page whose frontmatter declares an android/swift platform.
+        // Each component page ends with a note that says whether its Kotlin and Swift tabs show
+        // the package that you can install.
         MarkdownContent: './src/components/MarkdownContent.astro',
       },
       // Brand accent (cyan) + grey ramp drive Starlight's generated palette;
@@ -141,7 +143,6 @@ export default defineConfig({
             { label: 'Iconography', slug: 'foundations/iconography' },
             { label: 'Design laws', slug: 'foundations/design-laws' },
             { label: 'Platform gotchas', slug: 'foundations/platform-gotchas' },
-            { label: 'Conformance', slug: 'foundations/conformance' },
           ],
         },
         {

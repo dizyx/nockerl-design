@@ -1,18 +1,13 @@
 ---
 title: Approval content
 description: What somebody is asked to approve, with a preview, options, a note about the risk, and the two buttons. It fits in a sheet, a dialog or a panel.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ApprovalContentDemo from '../../../components/demos/ApprovalContentDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ApprovalContentDemo client:visible />

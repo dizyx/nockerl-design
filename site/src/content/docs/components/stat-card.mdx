@@ -1,18 +1,13 @@
 ---
 title: Stat / metric card
 description: The single-KPI tile, with a big number, a label, an optional delta and inline sparkline.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import StatCardDemo from '../../../components/demos/StatCardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <StatCardDemo client:visible />

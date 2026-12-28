@@ -1,18 +1,13 @@
 ---
 title: Message
 description: One message of a conversation, from the user or from the agent, with a line below it that says how it is doing.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MessageDemo from '../../../components/demos/MessageDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <MessageDemo client:visible />

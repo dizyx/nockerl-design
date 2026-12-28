@@ -1,17 +1,12 @@
 ---
 title: Transcript panel
 description: The list around a conversation. It follows the newest message, says where a new day begins, and stays fast when it is long.
-status: approved
-platforms: [android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/transcriptpanel-shell.png';
-
-<StatusBadge status="approved" />
 
 <img src={goldenDark.src} alt="A conversation with a line that says Saturday between two days, and a round button that jumps to the newest row" style="border-radius: var(--radius-panel);" />
 
