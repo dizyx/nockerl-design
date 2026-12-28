@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -216,13 +215,14 @@ fun NockerlMessage(
                         if (selected) this.selected = true
                     },
             )
+            val words = MaterialTheme.typography.bodyMedium.withFullLines()
             CompositionLocalProvider(
                 LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
-                LocalTextStyle provides MaterialTheme.typography.bodyMedium.withFullLines(),
+                LocalTextStyle provides words,
             ) {
                 Column(
                     // A reply without any words yet is as high as one with a single line.
-                    modifier = Modifier.padding(Space.space3).heightIn(min = oneLine()),
+                    modifier = Modifier.padding(Space.space3).heightIn(min = words.lineInDp()),
                     verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
                 ) {
                     media?.invoke(this)
@@ -341,16 +341,6 @@ private fun Modifier.palerWhile(sending: Boolean): Modifier {
 
 private fun darker(brightness: Float): ColorFilter =
     ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(brightness, brightness, brightness, 1f) })
-
-/**
- * As high as one line of the text. When somebody has set a larger font, Android enlarges small sizes
- * more than large ones, and Compose keeps the ratio between the letters and their line.
- */
-@Composable
-private fun oneLine(): Dp =
-    with(LocalDensity.current) {
-        MaterialTheme.typography.bodyMedium.run { fontSize.toDp() * (lineHeight.value / fontSize.value) }
-    }
 
 /** Between two parts of a message, like a text and a tool card. */
 private val PARTS_GAP = 10.dp
