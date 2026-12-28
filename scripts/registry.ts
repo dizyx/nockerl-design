@@ -42,7 +42,7 @@ export const TIER: Record<string, number> = {
   Pagination: 3, Tabs: 3, Breadcrumbs: 3, Accordion: 3, Stepper: 3, Table: 3, Tree: 3, Message: 3,
   ToolCallCard: 3, StatCard: 3, KeyValue: 3, ContextGauge: 3, DiffViewer: 3,
   FileUpload: 3, EmptyState: 3, RecordingHud: 3, CodeBlock: 3, OtpInput: 3, FieldValidation: 3,
-  MarkdownContent: 3, List: 3, Fab: 3, RadioGroup: 3, Chart: 3, Timeline: 3,
+  Prose: 3, List: 3, Fab: 3, RadioGroup: 3, Chart: 3, Timeline: 3,
   // The FloatingPills canon promoted into the package as two composites
   // (the demo file keeps the FloatingPills name but is a package-backed harness now).
   SessionChip: 3, SessionChipsBar: 3,

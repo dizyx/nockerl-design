@@ -3123,6 +3123,34 @@
         }
       ]
     },
+    "NockerlProse": {
+      "file": "packages/react/src/composites/Prose.tsx",
+      "propsType": "NockerlProseProps",
+      "extendsClause": "HTMLAttributes<HTMLDivElement>",
+      "props": [
+        {
+          "name": "density",
+          "type": "NockerlProseDensity",
+          "optional": true,
+          "default": "'comfortable'",
+          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a page."
+        }
+      ]
+    },
+    "NockerlProseTable": {
+      "file": "packages/react/src/composites/Prose.tsx",
+      "propsType": "NockerlProseTableProps",
+      "extendsClause": "TableHTMLAttributes<HTMLTableElement>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Table'",
+          "description": "What a screen reader calls the table when the keyboard reaches it."
+        }
+      ]
+    },
     "NockerlRadioGroup": {
       "file": "packages/react/src/composites/RadioGroup.tsx",
       "propsType": "NockerlRadioGroupProps",

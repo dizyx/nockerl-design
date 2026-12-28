@@ -199,6 +199,12 @@ declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
 
+// == prose
+declare module 'react-markdown';
+declare module 'remark-gfm';
+type ReactElement<P> = import('react').ReactElement<P>;
+declare const cleanHtml: string;
+
 // == radio-group
 declare const MODELS: { value: string; label: string; description: string }[];
 declare const model: string;

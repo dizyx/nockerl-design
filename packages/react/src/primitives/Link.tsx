@@ -65,7 +65,7 @@ export interface NockerlLinkProps
 export const NOCKERL_LINK_STYLES = `
 /* ── The anchor ─────────────────────────────────────────────────────────── */
 .nk-lnk {
-  color: var(--color-accent-primary);
+  color: var(--nk-lnk-ink, var(--color-accent-primary));
   font-family: inherit;
   font-weight: var(--font-weight-medium);
   cursor: pointer;

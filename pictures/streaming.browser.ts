@@ -4,21 +4,22 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
 
-const REPLY = `Yes.
+const REPLY = `Yes, and it is easy to repair
 The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness.
-The file is packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt`;
+The file is packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt
+The tests run now`;
 
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('streaming.tsx')));
 afterAll(() => close());
 
-/** Where the bubble is, and where the first letter of each paragraph is. */
+/** Where the bubble is, and where the first letter of each block is. */
 const look = (text: string) =>
   page.evaluate(async (words) => {
     await (globalThis as unknown as { write: (text: string) => Promise<void> }).write(words);
     const bubble = document.querySelector('.nk-msg__bubble')!.getBoundingClientRect();
-    const starts = [...document.querySelectorAll('.nk-msg__bubble p')].map((line) => {
+    const starts = [...document.querySelectorAll('.nk-prose :is(h2, p, li)')].map((line) => {
       const range = document.createRange();
       range.setStart(line.firstChild ?? line, 0);
       const { x, y } = range.getBoundingClientRect();

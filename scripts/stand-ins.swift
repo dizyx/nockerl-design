@@ -107,9 +107,6 @@ let record = Record()
 func open(_ r: Record) {}
 func delete(_ r: Record) {}
 
-// == markdown-content
-let source = "**x**"
-
 // == multi-select
 let labels = ["bug", "docs"]
 
@@ -118,6 +115,9 @@ func SessionSettings() -> some View { Text("SessionSettings") }
 
 // == progress-bar
 let fraction = 0.4
+
+// == prose
+let source = "**x**"
 
 // == radio-group
 enum Engine { case cloud, local }
