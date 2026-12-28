@@ -5597,25 +5597,32 @@
       "extendsClause": null,
       "props": [
         {
+          "name": "text",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The words. With them, <code>children</code> is the one button that they are about. Without any words, it is only the button."
+        },
+        {
           "name": "place",
           "type": "'auto' | Side",
           "optional": true,
           "default": "'auto'",
-          "description": "Forced placement, or <code>auto</code> to use each trigger's own preferred side."
+          "description": "The side on which it stands, as long as there is room. <code>auto</code> is below, or what a trigger says for itself."
         },
         {
           "name": "delayMs",
           "type": "number",
           "optional": true,
           "default": "600",
-          "description": "Open delay in ms before a hovered/focused tip floats in (0 = instant)."
+          "description": "How long somebody has to point at the button, in milliseconds. <code>0</code> is at once."
         },
         {
           "name": "children",
-          "type": "(args: NockerlTooltipRenderArgs) => ReactNode",
+          "type": "ReactElement | ((args: NockerlTooltipRenderArgs) => ReactNode)",
           "optional": false,
           "default": null,
-          "description": "Render the stage + triggers; receives <code>{ stageRef, triggerProps, shows }</code>."
+          "description": "The button. Or a function for several triggers, which gets <code>{ stageRef, triggerProps, tip, shows }</code>."
         }
       ]
     },
@@ -6168,10 +6175,10 @@
       "props": [
         {
           "name": "stageRef",
-          "type": "React.RefObject<HTMLDivElement | null>",
+          "type": "RefObject<HTMLDivElement | null>",
           "optional": false,
           "default": null,
-          "description": "Ref for the contained STAGE, the clamp boundary every tip floats inside."
+          "description": "Ref for the STAGE that no tip leaves. Use it nowhere, and the tips stand above the whole page."
         },
         {
           "name": "triggerProps",
@@ -6185,7 +6192,7 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The live tip element. Render it as the LAST child INSIDE the stage element (so it positions + clamps against the stage, never the page). It shows nothing while nothing is open."
+          "description": "The tip itself. With a stage, render it as the LAST child inside of it. It shows nothing while nothing is open."
         },
         {
           "name": "shows",

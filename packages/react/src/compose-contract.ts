@@ -139,6 +139,13 @@ function warnOnceCompose(key: string, message: string): void {
   console.warn(message);
 }
 
+/** A button with a tooltip around it is still that button. */
+function insideOfTooltip(child: ReactNode): ReactNode {
+  if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+  const isTooltip = typeof child.type === 'function' && child.type.name === 'NockerlTooltip';
+  return isTooltip && isValidElement(child.props.children) ? child.props.children : child;
+}
+
 /**
  * Dev-only composition guard. Call it in a container's render:
  *   assertComposeChildren('Toolbar', ['NockerlButton', 'NockerlIconButton', 'NockerlDivider'], children);
@@ -156,7 +163,8 @@ export function assertComposeChildren(
   raw: readonly string[] = [],
 ): void {
   if (process.env.NODE_ENV === 'production') return;
-  Children.forEach(children, (child) => {
+  Children.forEach(children, (each) => {
+    const child = insideOfTooltip(each);
     if (!isValidElement(child)) return;
     const type = child.type as string | { displayName?: string | undefined; name?: string | undefined };
     if (typeof type === 'string') {
