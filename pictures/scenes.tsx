@@ -10,6 +10,7 @@ import { CHAT } from './scenes-chat';
 import { DIFFS } from './scenes-diff';
 import { SUBAGENTS } from './scenes-subagents';
 import { TOOLS } from './scenes-tools';
+import { UNSEEN } from './scenes-unseen';
 import {
   NockerlBadge,
   NockerlButton,
@@ -198,4 +199,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

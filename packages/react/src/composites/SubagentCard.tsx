@@ -25,6 +25,7 @@ import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
 import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { unseen } from '../unseen.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
 
 /** How a subagent is doing, or how it ended. */
@@ -188,7 +189,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   const text = (what: string, content: ReactNode, ink: string): ReactNode =>
     content && (
       <CutText lines={LINES} more={`Show the whole ${what}`}>
-        <div className={`nk-sub__own ${ink}`}>{content}</div>
+        <div className={`nk-sub__own ${ink}`}>{typeof content === 'string' ? unseen(content) : content}</div>
       </CutText>
     );
   // Nothing is broken when somebody has stopped it, so the words are gray, too.
@@ -231,7 +232,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
             {stop}
           </span>
         </div>
-        <div className="nk-sub__title">{title}</div>
+        <div className="nk-sub__title">{unseen(title)}</div>
         {text('result', result, 'nk-sub__gray')}
         {why}
         {short}
