@@ -70,7 +70,7 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
 const tone = (color: string): string => `--nk-msg-tone: ${color}; --nk-msg-word: ${softInk(color, 'var(--color-on-canvas)')};`;
 
 export const NOCKERL_MESSAGE_STYLES = `
-.nk-msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding-top: var(--space-4);
+.nk-msg { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding-top: var(--space-4);
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-msg--middle, .nk-msg--last { padding-top: var(--space-2); }
 .nk-msg--user { align-items: flex-end; }
@@ -108,7 +108,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__words { gap: var(--space-1) var(--space-4); }
 .nk-msg__about { gap: 0 6px; }
 .nk-msg--user :is(.nk-msg__words, .nk-msg__about) { justify-content: flex-end; }
-.nk-msg__status, .nk-msg__meta { padding: var(--space-0-5) 0; min-width: 0; }
+.nk-msg__status, .nk-msg__meta { box-sizing: border-box; padding: var(--space-0-5) 0; min-width: 0; }
 .nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-medium); }
 /* As high as the first line, so that the sign stays beside it when the words break. */
 .nk-msg__sign { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--type-body-small-line-height); }

@@ -45,13 +45,13 @@ const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode;
 };
 
 export const NOCKERL_SUBAGENT_STEP_STYLES = `
-.nk-step { position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-0-5) 0; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+.nk-step { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-0-5) 0; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); --nk-sign-tone: var(--nk-step-tone); }
 .nk-step__sign svg { display: block; width: 100%; height: auto; }
 /* The purple is too pale for a small sign on a light card. */
 .nk-step__sign--thought { color: color-mix(in srgb, var(--color-thinking) 60%, var(--color-on-card)); }
 :where(.dark, :root[data-theme='dark']) .nk-step__sign--thought { color: var(--color-thinking); }
-.nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
 .nk-step__words--all { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-step__name, .nk-step__line { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-step__name { color: var(--color-on-card); }
@@ -64,10 +64,10 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-step__all { transition: none; } }
 
 /* The task has an edge of its own and an arrow. Closed, it is one line, whatever stands in it. */
-.nk-task { position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control);
+.nk-task { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control);
   color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); --nk-task-line: calc(var(--font-line-height-16) + var(--space-0-5)); }
 .nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-medium); }
-.nk-task__text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nk-task__text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-task__text > * { white-space: normal; }
 /* The box behind code reaches 2 above and below the line. There is no other line that it could touch. */
 .nk-task:not(.nk-task--open) .nk-task__text { box-sizing: border-box; height: calc(var(--nk-task-line) + var(--space-1)); margin-block: calc(-1 * var(--space-0-5)); padding-block: var(--space-0-5); text-overflow: ellipsis; }

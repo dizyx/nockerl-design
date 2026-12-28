@@ -87,6 +87,9 @@ const STYLES = `
 /* ── The brand at the START. The primary and the condensed header have <NockerlLockup>, the ones with
    a centered title or a breadcrumb only the logo. The color here is the one of the word "Nockerl". ── */
 .nk-tb__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; min-width: 0; color: var(--color-on-chrome); }
+/* On a phone, the name has no room beside all five actions. The sign alone says it as well. */
+.nk-tb-stage { container-type: inline-size; }
+@container (max-width: 25rem) { .nk-tb:has(.nk-tb__search) .nk-lock__words { display: none; } }
 
 /* ── Title slot: left-aligned default, or centered (the Android idiom) ── */
 .nk-tb__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

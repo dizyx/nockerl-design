@@ -127,6 +127,7 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 /* the optional PING ring: a concentric circle in the same hue that expands + fades.
    It is web-original (see the drift note). A real ring, NOT a blurred halo. */
 .nk-sd__ping {
+  box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   border: var(--space-px) solid var(--nk-sd-hue);
   animation: nk-sd-ping 1.6s cubic-bezier(0,0,.2,1) infinite;

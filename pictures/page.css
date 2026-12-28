@@ -8,3 +8,5 @@ body { margin: 0; }
 .column { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+/* A heading that an app puts into a card. The rule is as weak as it can be, so a picture shows it when one of ours reaches the heading, too. */
+:where(.own) { margin: 0; font-size: 1.17em; font-weight: 700; }

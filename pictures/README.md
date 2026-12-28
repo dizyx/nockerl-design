@@ -24,6 +24,11 @@ Add a scene to one of them. Put its states side by side into one picture, and no
 part that changes with the width of the window gets the widths where it does. We want to stay at about a
 hundred pictures, and the whole run below three minutes.
 
+A part has to look the same in an app with Tailwind, which takes a browser's own looks away, and in one without. `reset.browser.ts` takes
+every scene in both and compares them. A part without a scene that uses paragraphs, lists or fields goes into `reset.tsx`.
+
+A long path has to break, and may never run out of a part. A new one goes into `narrow.tsx`, with such a path in every text that an app gives it.
+
 A moving thing stands still in a picture, so a scene does not have to stop it. Never show the time of day
 or anything else that is different on every run.
 
