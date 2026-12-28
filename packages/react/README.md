@@ -127,4 +127,6 @@ use *your* React instance, not one of its own.)
 
 ---
 
-MIT. The full text ships in this package as [`LICENSE`](./LICENSE).
+MIT. The full text ships in this package as [`LICENSE`](./LICENSE). Some of the signs come from Lucide, Feather and
+Google's Material Icons. Their licenses are in [`licenses`](./licenses), and
+[`THIRD-PARTY.md`](https://github.com/dizyx/nockerl-design/blob/main/THIRD-PARTY.md) names each sign.

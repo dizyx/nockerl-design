@@ -102,6 +102,7 @@ const stroke = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
+// Feather: list, menu, moon. Lucide: layout-grid, sun.
 export const SEGMENT_ICONS = {
   list: <NockerlIcon path="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   grid: (

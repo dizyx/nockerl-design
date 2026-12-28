@@ -379,7 +379,7 @@ private fun ChatActionButton(
  * The **mic glyph** as a self-contained [ImageVector] (the standard Material mic
  * path): the send/mic circle needs a microphone, but `Icons.Filled.Mic` lives in
  * the BANNED icons-extended artifact. Built here from the path data so the
- * published module stays on icons-core; `Icon` tints the black fill.
+ * published module stays on icons-core; `Icon` tints the black fill. Material Icons: mic.
  */
 private val NockerlMicIcon: ImageVector =
     ImageVector

@@ -155,6 +155,7 @@ const IconAlert = (
     <path d="M12 16.5h.01" />
   </NockerlIcon>
 );
+// Lucide: circle-alert.
 const IconAlertSm = (
   <NockerlIcon size={14} strokeWidth={2.4}>
     <circle cx="12" cy="12" r="9" />

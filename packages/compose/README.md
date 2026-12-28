@@ -113,5 +113,6 @@ there are **no hardcoded design values** in the module.
 
 ---
 
-MIT, see the repo-root [`LICENSE`](../../LICENSE). The two fonts are under the SIL Open Font License 1.1,
-and `design-tokens` brings their license texts in `META-INF/nockerl-design`. See [`FONTS.md`](../../FONTS.md).
+MIT, see the repo-root [`LICENSE`](../../LICENSE). The two fonts and some of the signs
+come from others and have licenses of their own. Both packages bring the texts in `META-INF/nockerl-design`, and
+[`THIRD-PARTY.md`](../../THIRD-PARTY.md) says what comes from whom.

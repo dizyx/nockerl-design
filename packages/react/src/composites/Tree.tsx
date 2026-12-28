@@ -166,7 +166,7 @@ export const NOCKERL_TREE_STYLES = `
 // ChevronRight → ExpandMore, made interpolatable).
 const IconChevron = <NockerlIcon path="m9 6 6 6-6 6" />;
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
-// FolderOpen vs Folder: the open/closed disclosure icon (canonical FileTreeRow).
+// FolderOpen vs Folder: the open/closed disclosure icon (canonical FileTreeRow). Feather: folder.
 const IconFolder = (open: boolean) =>
   open ? (
     <NockerlIcon>
@@ -177,6 +177,7 @@ const IconFolder = (open: boolean) =>
     <NockerlIcon path="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
   );
 const IconCode = <NockerlIcon path="m8 7-5 5 5 5m8-10 5 5-5 5" />;   // shared code glyph (ts / kotlin / css)
+// Lucide: code, braces. Feather: image, file-text.
 const FILE_ICON: Record<NockerlTreeFileType, React.ReactNode> = {
   folder: IconFolder(false), typescript: IconCode, kotlin: IconCode, css: IconCode,
   json: <NockerlIcon path="M7 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2M17 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2" />,

@@ -68,7 +68,7 @@ export const NOCKERL_JOB_ROW_STYLES = `
 .nk-jr__queued { display: inline-flex; color: var(--color-on-card-muted); }
 `;
 
-// A muted clock for `queued`: waiting is not a status (no warm color, no cyan).
+// A muted clock for `queued`: waiting is not a status (no warm color, no cyan). Lucide: clock.
 const IconClock = (
   <NockerlIcon>
     <circle cx="12" cy="12" r="9" />

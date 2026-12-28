@@ -30,6 +30,8 @@ export type IconSizeToken = keyof typeof ICON_SIZE;
  * Registry of common stroke glyphs (Lucide geometry, viewBox 0 0 24 24). Use a `name`
  * ONLY when the demo's path matches exactly; otherwise pass the exact `path` so the
  * migration stays a no-op. Grow this as repeated exact paths are promoted from demos.
+ *
+ * Lucide: chevron-right, chevron-left, chevron-down, chevron-up, x, check, plus, minus.
  */
 export const ICONS = {
   chevronRight: 'm9 6 6 6-6 6',

@@ -137,6 +137,7 @@ export const NOCKERL_SELECT_STYLES = `
 
 // ─── Inline glyphs (stroke icons in currentColor, so each slot tints correctly) ──
 const IconChevron = <NockerlIcon path="m6 9 6 6 6-6" />;
+// Feather: alert-triangle.
 const IconWarn = <NockerlIcon><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></NockerlIcon>;
 
 interface OptionRowProps {

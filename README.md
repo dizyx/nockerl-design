@@ -100,5 +100,5 @@ token layers fit together and what the build expects.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The two fonts, Outfit and Space Mono, are under the SIL Open Font
-License 1.1, see [FONTS.md](FONTS.md).
+MIT, see [LICENSE](LICENSE). The two fonts and some of the signs come from others and have licenses
+of their own, see [THIRD-PARTY.md](THIRD-PARTY.md).

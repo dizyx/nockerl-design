@@ -185,13 +185,13 @@ const IconPlus = <NockerlIcon path="M12 5v14M5 12h14" />;
 // the SEND glyph, the Material filled send (aims RIGHT, exactly the
 // Icons.AutoMirrored.Filled.Send the native circle draws). A FILLED path, so it stays a
 // bespoke fill-based svg (the NockerlIcon shell is stroke-based), the same sanctioned
-// inline-fill exception as the HUD's stop square.
+// inline-fill exception as the HUD's stop square. Material Icons: send.
 const IconSend = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
   </svg>
 );
-// the standard mic, which mirrors the native NockerlMicIcon path grammar.
+// the standard mic, which mirrors the native NockerlMicIcon path grammar. Lucide: mic.
 const IconMic = (
   <NockerlIcon>
     <rect x="9" y="2" width="6" height="12" rx="3" />

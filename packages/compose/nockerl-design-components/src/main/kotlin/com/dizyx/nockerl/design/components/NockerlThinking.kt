@@ -155,7 +155,7 @@ private const val THINKING_BORDER_MIX = 0.30f
  * The **brain glyph** as a self-contained [ImageVector] (the standard Material
  * `psychology` path). `Icons.Filled.Psychology` (what the app uses) lives in the
  * BANNED icons-extended artifact, so it's built here to keep the module on
- * icons-core; `Icon` tints the black fill.
+ * icons-core; `Icon` tints the black fill. Material Icons: psychology.
  */
 private val NockerlBrainIcon: ImageVector =
     ImageVector

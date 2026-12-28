@@ -208,7 +208,7 @@ private const val READ_SECONDARY_MIX = 0.75f
 /**
  * The **queued clock** as a self-contained [ImageVector] (the Material
  * `schedule` path): the extended artifact is banned; built here to keep the
- * module on icons-core.
+ * module on icons-core. Material Icons: schedule.
  */
 private val NockerlJobClockIcon: ImageVector =
     ImageVector

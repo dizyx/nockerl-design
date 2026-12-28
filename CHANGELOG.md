@@ -9,7 +9,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
 - **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
 - **Every name with its sign as a plain SVG,** for a README or a slide, where no component can stand. They are in [`logos/lockups`](https://github.com/dizyx/nockerl-design/tree/main/logos), for a light and for a dark surface. The words are drawings, so nobody needs our font.
-- **`LICENSE` has only the text of the MIT license now,** so GitHub and every tool that looks for a license call it by its name. What belongs to the two fonts is in `FONTS.md`. And the Android package `design-tokens` brings the licenses of its fonts with it, in `META-INF/nockerl-design`. Until 2.5.0 they were only in the repository.
+- **`LICENSE` has only the text of the MIT license now,** so GitHub and every tool that looks for a license call it by its name. What comes from others is in `THIRD-PARTY.md`: our two fonts, and the signs that we took from Lucide, Feather and Google's Material Icons. Every package brings the licenses of what is in it. Until 2.5.0, the Android package came without those of the fonts, and nobody was told about the signs.
 
 ### React
 
