@@ -1,6 +1,6 @@
 ---
 title: Agent widget
-description: The compact agent-run card, with an identity header + the shared lifecycle chip.
+description: One agent at work, in a small card. Who it is, on which model, how it is doing, and what it does right now.
 status: approved
 platforms: [android, swift]
 ---
@@ -14,11 +14,11 @@ import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/s
 
 <img src={goldenDark.src} alt="Three agent-run widgets: running with detail, done, and failed" style="border-radius: 12px;" />
 
-The compact "an agent is working" card, a tool-card-family sibling that is
-**identity-led** (avatar initials + name + mono model badge) where the
-[Spawn block](/components/subagents/) is mechanism-led (family tile). Siblings, not
-twins. The **lifecycle chip** (dot + label + elapsed) is the same `NockerlSpawnStatus`
-ladder; an optional one-line `detail` carries the current step or last output.
+For a place where somebody only wants to know **who is working and how it goes**, like a list of all sessions. The name of
+the agent comes first, with its initials in front of it, and `detail` has one line about what it does right now.
+
+In a conversation, an agent that another one has started is a [subagent](/components/subagents/). That card says what it was
+asked to do, and shows its steps and its result. All parts of a chat are on the page [Conversation](/components/conversation/).
 
 ## Code
 

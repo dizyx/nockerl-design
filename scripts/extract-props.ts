@@ -24,6 +24,8 @@
  *   • default     : the destructuring default in the component signature, else a
  *                   `@default` JSDoc tag if present.
  *   • description : the leading JSDoc comment text (HTML-escaped; `code` spans preserved).
+ *   • words       : for a type like `NockerlButtonVariant`, which is a name for some words, those words. A reader
+ *                   sees only the name of the type otherwise. Left out when the description says them all.
  *
  * Inherited members from an `extends Omit<HTMLAttributes<…>, …>` clause are intentionally
  * NOT expanded; those are native DOM passthrough attributes, not the component's authored
@@ -71,6 +73,7 @@ interface PropOut {
   optional: boolean;
   default: string | null;
   description: string;
+  words?: string[];
 }
 interface ComponentOut {
   file: string;
@@ -202,6 +205,19 @@ function signaturesOf(sf: ts.SourceFile): Sig[] {
   return sigs;
 }
 
+// ── types that are a name for some words ─────────────────────────────────────────
+/** `type NockerlButtonSize = 'sm' | 'md' | 'lg'`, wherever it stands in the package. */
+const WORDS = new Map<string, string[]>();
+for (const rel of new Glob('**/*.{ts,tsx}').scanSync(SRC_ROOT)) {
+  if (rel.includes('.test.')) continue;
+  const sf = ts.createSourceFile(rel, readFileSync(join(SRC_ROOT, rel), 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const st of sf.statements) {
+    if (!ts.isTypeAliasDeclaration(st) || !ts.isUnionTypeNode(st.type)) continue;
+    const words = st.type.types.flatMap((one) => (ts.isLiteralTypeNode(one) && ts.isStringLiteral(one.literal) ? [one.literal.text] : []));
+    if (words.length === st.type.types.length) WORDS.set(st.name.text, words);
+  }
+}
+
 // ── props interface extraction ────────────────────────────────────────────────
 function interfaceByName(sf: ts.SourceFile, name: string): ts.InterfaceDeclaration | ts.TypeAliasDeclaration | null {
   for (const st of sf.statements) {
@@ -251,7 +267,9 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
     }
     const { description, jsdocDefault } = docOf(sf, m);
     const def = sig.defaults[name] ?? jsdocDefault ?? null;
-    props.push({ name, type: typeStr, optional, default: def, description });
+    const words = WORDS.get(typeStr.replace(/\[\]$/, ''));
+    const silent = words?.some((word) => !description.includes(`<code>${word}</code>`));
+    props.push({ name, type: typeStr, optional, default: def, description, ...(silent && { words: words! }) });
   }
   return { file: disp(sf.fileName), propsType: sig.propsType, extendsClause, props };
 }

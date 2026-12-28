@@ -10,7 +10,9 @@ export type NockerlDiffKind = 'same' | 'added' | 'removed';
 
 /** A line of a diff that was compared already, for example a patch of Git. */
 export interface NockerlDiffLine {
+  /** What happened to it: `same`, `added` or `removed`. */
   kind: NockerlDiffKind;
+  /** The line itself, without its line break. */
   text: string;
   /** Its number in the old text. Without it, it goes on from the line above. */
   before?: number;
