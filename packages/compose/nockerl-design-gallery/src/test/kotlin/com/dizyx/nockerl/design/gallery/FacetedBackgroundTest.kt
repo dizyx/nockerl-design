@@ -6,12 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Recomposer
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ComposeUiTest
@@ -41,15 +36,6 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-mdpi")
 class FacetedBackgroundTest {
-    /** The system setting, the way Compose passes it on. It is 0 when somebody turned animations off. */
-    private class AnimationScale(
-        now: Float,
-    ) : MotionDurationScale {
-        override var scaleFactor by mutableFloatStateOf(now)
-
-        fun change(to: Float) = Snapshot.withMutableSnapshot { scaleFactor = to }
-    }
-
     @Before
     fun host() = declareHostActivity()
 

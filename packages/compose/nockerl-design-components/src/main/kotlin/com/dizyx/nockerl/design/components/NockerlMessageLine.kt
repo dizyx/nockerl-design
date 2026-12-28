@@ -1,0 +1,266 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSizeIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.Space
+
+/**
+ * The line below a [NockerlMessage]: copy, how the message is doing, what else there is to say
+ * about it, and what can be done. It is 20dp high and takes no more room for a finger. What a
+ * finger can hit is 48dp by 48dp all the same, and lies over the empty edge of the bubble and
+ * over the space below.
+ */
+@Composable
+internal fun NockerlMessageLine(
+    side: Alignment.Horizontal,
+    status: NockerlMessageStatus?,
+    isNews: Boolean,
+    statusText: String?,
+    meta: List<String>,
+    onCopy: (() -> Unit)?,
+    actions: List<NockerlMessageAction>,
+) {
+    Row(
+        // A group, because what a finger can hit reaches over the bubble. Without it, a screen reader
+        // would read the actions before the message.
+        modifier = Modifier.padding(horizontal = Space.space2).semantics { isTraversalGroup = true },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (onCopy != null) {
+            NockerlCopyButton(
+                onCopy = onCopy,
+                modifier = Modifier.size(width = SIGN.grown(), height = LINE.grown() + LINE_ROOM * 2),
+                size = 28.dp,
+                copyContentDescription = "Copy message",
+                iconSize = SIGN.grown(),
+            )
+        }
+        if (status != null || meta.isNotEmpty() || actions.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Space.space4, side),
+                verticalArrangement = Arrangement.spacedBy(Space.space2),
+            ) {
+                if (status != null || meta.isNotEmpty()) {
+                    FlowRow(
+                        // One stop for a screen reader: "Sent, 10:25 AM".
+                        modifier = Modifier.semantics(mergeDescendants = true) {},
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, side),
+                    ) {
+                        if (status != null) StatusWord(status, isNews, text = statusText ?: status.label)
+                        if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
+                    }
+                }
+                for (action in actions) ActionWord(action)
+            }
+        }
+    }
+}
+
+/** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
+@Composable
+private fun StatusWord(
+    status: NockerlMessageStatus,
+    isNews: Boolean,
+    text: String,
+) {
+    val colors = LocalNockerlColors.current
+    val tone = status.tone(colors)
+    val ink = softInk(tone, colors, on = colors.onCanvas)
+    Row(
+        modifier = Modifier.padding(vertical = LINE_ROOM),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        // As high as one line, so that the sign stays beside the first one when the words break.
+        Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
+            when (val sign = status.sign) {
+                // A dot has the pure tone. It pulses, because something is going on.
+                null -> NockerlStatusDot(color = tone, contentDescription = null, size = DOT.grown(), pulse = true)
+                else -> LineSign(sign, ink)
+            }
+        }
+        Text(
+            text = text,
+            modifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
+            style = LineStyle,
+            fontWeight = FontWeight.Medium,
+            color = ink,
+        )
+    }
+}
+
+@Composable
+private fun MetaText(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(vertical = LINE_ROOM),
+        style = LineStyle,
+        color = LocalNockerlColors.current.onCanvasMuted,
+    )
+}
+
+/** One thing that can be done. It takes only the room of its sign and its word. */
+@Composable
+private fun ActionWord(action: NockerlMessageAction) {
+    val colors = LocalNockerlColors.current
+    val ink = if (action.enabled) colors.onCanvas else colors.onCanvas.copy(alpha = DISABLED_ALPHA)
+    val touches = remember { MutableInteractionSource() }
+    Box {
+        Row(
+            modifier = Modifier.padding(vertical = LINE_ROOM).clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            if (action.icon != null) {
+                Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
+                    LineSign(action.icon, ink)
+                }
+            }
+            Text(text = action.label, style = LineStyle, color = ink)
+        }
+        // What shows a touch is a little larger than the words, and what feels it is larger still.
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .beyond(Space.space2)
+                    .clip(NockerlControlShape)
+                    .indication(touches, LocalIndication.current),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
+                    .semantics { text = AnnotatedString(action.label) }
+                    .clickable(
+                        interactionSource = touches,
+                        indication = null,
+                        enabled = action.enabled,
+                        role = Role.Button,
+                        onClick = action.onClick,
+                    ),
+        )
+    }
+}
+
+private val LineStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.bodySmall.withFullLines()
+
+@Composable
+private fun LineSign(
+    sign: ImageVector,
+    color: Color,
+) {
+    // The word beside it says the same.
+    Icon(imageVector = sign, contentDescription = null, modifier = Modifier.size(SIGN.grown()), tint = color)
+}
+
+/** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
+private fun Modifier.beyond(by: Dp): Modifier =
+    layout { measurable, place ->
+        val more = by.roundToPx()
+        val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * more, place.maxHeight + 2 * more))
+        layout(place.maxWidth, place.maxHeight) { larger.place(-more, -more) }
+    }
+
+/**
+ * Whether somebody who can't see the message should hear about [status]: only when it changed to
+ * something that needs attention while the message was on the screen. A message that was like this
+ * already, for example one from yesterday, says it when it is its turn.
+ */
+@Composable
+internal fun isNews(status: NockerlMessageStatus?): Boolean {
+    val wasShown = remember { booleanArrayOf(false) }
+    val news = remember(status) { wasShown[0] && status in WORTH_HEARING }
+    SideEffect { wasShown[0] = true }
+    return news
+}
+
+private val WORTH_HEARING =
+    setOf(
+        NockerlMessageStatus.UNSURE,
+        NockerlMessageStatus.NOT_SENT,
+        NockerlMessageStatus.STOPPED,
+        NockerlMessageStatus.FAILED,
+    )
+
+private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
+    when (this) {
+        NockerlMessageStatus.SENDING, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
+        NockerlMessageStatus.SENT -> colors.statusSuccess
+        NockerlMessageStatus.UNSURE -> colors.statusWarning
+        NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> colors.statusError
+        NockerlMessageStatus.WORKING -> colors.accentPrimary
+    }
+
+/** The sign for a status, or `null` for the two that have a dot because something is going on. */
+private val NockerlMessageStatus.sign: ImageVector?
+    get() =
+        when (this) {
+            NockerlMessageStatus.SENDING, NockerlMessageStatus.WORKING -> null
+            NockerlMessageStatus.SENT -> CheckSign
+            NockerlMessageStatus.UNSURE -> TriangleSign
+            NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> AlertSign
+            NockerlMessageStatus.STOPPED -> SquareSign
+        }
+
+/**
+ * What stands beside the words grows with them when somebody has set a larger font. How much is up
+ * to the size of the letters: Android enlarges small ones more than large ones.
+ */
+@Composable
+private fun Dp.grown(): Dp = this * with(LocalDensity.current) { LETTERS.toDp() / LETTERS.value.dp }
+
+private val LETTERS = 12.sp
+
+/** One line of them. */
+private val LINE = 16.dp
+
+/** Free above and below it, so that the whole line is 20dp high. */
+private val LINE_ROOM = 2.dp
+
+private val SIGN = 13.dp
+
+private val DOT = 7.dp
+
+/** What a finger needs, in both directions. */
+private val FINGER = 48.dp

@@ -1,0 +1,52 @@
+package com.dizyx.nockerl.design.gallery
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onRoot
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+/** Compose only works out what a screen reader needs while one is running. Call this before showing anything. */
+internal fun turnScreenReaderOn() {
+    val manager = RuntimeEnvironment.getApplication().getSystemService(AccessibilityManager::class.java)
+    shadowOf(manager).apply {
+        setEnabled(true)
+        setTouchExplorationEnabled(true)
+        setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+    }
+}
+
+/** What a screen reader comes by when somebody goes through the screen, one after the other. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.readingOrder(): List<String> {
+    val root = onRoot().fetchSemanticsNode()
+    val nodes = root.withEverythingInIt().associateBy { it.id }
+    val screen = (root.root as ViewRootForTest).view.accessibilityNodeProvider
+    val next =
+        nodes.keys.associateWith { id ->
+            screen.createAccessibilityNodeInfo(id)?.let { node ->
+                screen.addExtraDataToAccessibilityNodeInfo(id, node, IS_READ_BEFORE, null)
+                node.extras.getInt(IS_READ_BEFORE, -1).takeIf { it in nodes }
+            }
+        }
+    val first = next.keys.first { next[it] != null && it !in next.values }
+    return generateSequence(first) { next[it] }.map { nodes.getValue(it).words() }.filter { it.isNotEmpty() }.toList()
+}
+
+private fun SemanticsNode.withEverythingInIt(): List<SemanticsNode> =
+    listOf(this) + children.flatMap { it.withEverythingInIt() }
+
+private fun SemanticsNode.words(): String {
+    val names = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+    val texts = config.getOrNull(SemanticsProperties.Text).orEmpty()
+    return (names + texts).joinToString()
+}
+
+/** Under this name, Compose tells its own tests which one is read next. */
+private const val IS_READ_BEFORE = "android.view.accessibility.extra.EXTRA_DATA_TEST_TRAVERSALBEFORE_VAL"

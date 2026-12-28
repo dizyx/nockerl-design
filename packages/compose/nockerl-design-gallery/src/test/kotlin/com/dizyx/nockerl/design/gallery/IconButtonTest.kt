@@ -18,8 +18,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.longClick
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlAgentTranscriptPanel
 import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlCopyButton
 import com.dizyx.nockerl.design.components.NockerlFormSection
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlInfoTip
@@ -151,6 +156,20 @@ class IconButtonTest {
             NockerlAgentTranscriptPanel(items = messages, autoFollow = false)
         }
     }
+
+    @Test
+    fun `a copy button says for two seconds that it has copied`() =
+        show({ NockerlCopyButton(onCopy = { taps++ }) }) {
+            val spoken = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Copy").assert(!spoken).performTouchInput { click() }
+            waitForIdle()
+            mainClock.advanceTimeBy(1_900)
+            onNodeWithContentDescription("Copied").assert(spoken)
+            mainClock.advanceTimeBy(300)
+            onNodeWithContentDescription("Copy").assert(!spoken)
+            assertEquals("taps", 1, taps)
+        }
 
     @Test
     fun `the modifier reaches the outside`() =

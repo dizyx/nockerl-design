@@ -59,8 +59,13 @@ fun confirmDelete() {}
 fun openSession() {}
 
 // == message
-data class Message(val text: String, val isMine: Boolean)
-val message = Message("", true)
+val reply = ""
+val textSoFar = ""
+val replyRuns = false
+fun copy(text: String) {}
+fun openMenu() {}
+fun retry() {}
+fun discard() {}
 
 // == chat-input
 var draft by mutableStateOf("")

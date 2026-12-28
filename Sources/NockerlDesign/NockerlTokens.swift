@@ -257,7 +257,7 @@ public enum NockerlLightColors {
     public static let chatBg = Color(red: 0.788, green: 0.808, blue: 0.835, opacity: 1)
     public static let canvasEdge = Color(red: 0.843, green: 0.855, blue: 0.878, opacity: 1)
     public static let onCanvas = Color(red: 0.102, green: 0.102, blue: 0.102, opacity: 1)
-    public static let onCanvasMuted = Color(red: 0.353, green: 0.353, blue: 0.353, opacity: 1)
+    public static let onCanvasMuted = Color(red: 0.341, green: 0.341, blue: 0.341, opacity: 1)
     public static let cardSurface1 = Color(red: 1.000, green: 1.000, blue: 1.000, opacity: 1)
     public static let cardSurface2 = Color(red: 0.980, green: 0.984, blue: 0.988, opacity: 1)
     public static let cardSurface3 = Color(red: 0.941, green: 0.949, blue: 0.961, opacity: 1)

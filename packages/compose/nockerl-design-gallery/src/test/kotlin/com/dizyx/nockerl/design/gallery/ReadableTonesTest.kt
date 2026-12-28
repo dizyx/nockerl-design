@@ -1,14 +1,10 @@
 package com.dizyx.nockerl.design.gallery
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -129,27 +125,6 @@ class ReadableTonesTest {
                 }
             }
         }
-    }
-
-    /** Between the color that fills most of [area] and the one that stands out most, which is the ink. */
-    private fun Bitmap.contrastIn(area: Rect): Float {
-        val seen = colors(area).groupingBy { it }.eachCount()
-        val ground = Color(seen.maxBy { it.value }.key)
-        return seen.keys.maxOf { contrast(Color(it), ground) }
-    }
-
-    private fun Bitmap.colors(area: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat())): List<Int> {
-        val (left, top) = area.left.toInt() to area.top.toInt()
-        val (wide, high) = area.width.toInt() to area.height.toInt()
-        return IntArray(wide * high).also { getPixels(it, 0, wide, left, top, wide, high) }.asList()
-    }
-
-    private fun contrast(
-        one: Color,
-        other: Color,
-    ): Float {
-        val (dark, light) = listOf(one.luminance(), other.luminance()).sorted()
-        return (light + 0.05f) / (dark + 0.05f)
     }
 
     private companion object {

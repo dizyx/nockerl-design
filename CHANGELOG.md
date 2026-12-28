@@ -7,6 +7,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Every platform
 
 - **Six colors for code,** for the words that a highlighter finds: `code.keyword`, `code.function`, `code.string`, `code.number`, `code.type` and `code.comment`. They are made for the sunken box that code stands in, `canvasAlt`, and reach a contrast of 4.5 or more there in both themes, also on a highlighted line. On the web they are `--color-code-keyword` and so on, on Android `LocalNockerlColors.current.code`, in Swift `codeKeyword` and so on in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass `code` now. One that copies ours with `copy()` does not.
+- **Gray words on the page are a little darker in the light theme:** `onCanvasMuted` is `#575757` and was `#5A5A5A`. On the ground of a chat they had a contrast of 4.4, and now they have 4.6.
 
 ### React
 
@@ -14,6 +15,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlSystemLine`,** a quiet gray line between two messages, about the conversation itself: "Context compacted".
 - **New: `NockerlCopyButton`,** an icon button that shows a check for two seconds after copying. A screen reader says "Copied".
 - **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.
+
+### Android
+
+- **New: `NockerlMessage`,** one message of a conversation, with the same options as on the web. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. A reply has one width from its first word on, up to 760 dp, and nothing moves while it is written. A finger hits copy and each action on 48 by 48 dp. A screen reader says who wrote a message, and that one was not sent, that a reply failed, or that it was stopped. With 200 messages in a list, one more takes 2 ms on a computer.
+- **`NockerlCopyButton` shows its check for two seconds,** as on the web, and a screen reader says "Copied". It was one and a half. New is `iconSize`, for a button with a small sign.
+- `NockerlStatusDot` with `pulse` stands still in its full color when animations are turned off in the settings of Android. It had stopped where it is palest, at 30 percent. While it pulses, it only draws and no longer recomposes.
 
 ## 2.4.0
 

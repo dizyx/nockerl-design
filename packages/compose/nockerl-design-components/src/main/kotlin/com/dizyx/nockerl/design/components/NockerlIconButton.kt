@@ -88,6 +88,34 @@ fun NockerlIconButton(
     tint: Color = LocalNockerlColors.current.onCanvas,
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
+) = NockerlIconButton(
+    icon = icon,
+    contentDescription = contentDescription,
+    onClick = onClick,
+    modifier = modifier,
+    style = style,
+    enabled = enabled,
+    accent = accent,
+    tint = tint,
+    size = size,
+    iconSize = iconSize,
+    iconModifier = Modifier,
+)
+
+/** The same button for our own parts, which can add something to the sign in it. */
+@Composable
+internal fun NockerlIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    iconModifier: Modifier,
+    modifier: Modifier = Modifier,
+    style: NockerlIconButtonStyle = NockerlIconButtonStyle.PLAIN,
+    enabled: Boolean = true,
+    accent: Color = LocalNockerlColors.current.engineCloud,
+    tint: Color = LocalNockerlColors.current.onCanvas,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
 ) {
     val isCircle = style == NockerlIconButtonStyle.FILLED_CIRCLE
     val fill = if (isCircle) accent else Color.Transparent
@@ -118,7 +146,7 @@ fun NockerlIconButton(
                     imageVector = icon,
                     contentDescription = contentDescription,
                     tint = resolvedGlyph,
-                    modifier = Modifier.size(iconSize),
+                    modifier = iconModifier.size(iconSize),
                 )
             }
         }
