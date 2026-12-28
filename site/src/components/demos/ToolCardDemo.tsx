@@ -58,6 +58,8 @@ function Tests() {
 const output = <NockerlCodeBlock size="slim" filename="Output" code={OUTPUT.join('\n')} />;
 const LINK = { text: 'nockerl.ai/docs/getting-started/installation#what-you-need', href: 'https://nockerl.ai/docs' };
 const WIDTHS = { fold: '360px', all: 'none' };
+/** Each letter of a text has a twin that nobody sees. */
+const hidden = (text: string): string => String.fromCodePoint(...[...text].map((letter) => 0xe0000 + letter.codePointAt(0)!));
 
 export default function ToolCardDemo() {
   const [width, setWidth] = useState<keyof typeof WIDTHS>('fold');
@@ -105,6 +107,16 @@ export default function ToolCardDemo() {
           <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="rm -r build" status="needsAnswer" />
           <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="git push --force" status="denied" />
           <NockerlToolCard family="shellFs" icon={SearchIcon} name="Grep" line="nextDelay" status="unknown" />
+        </div>
+      </section>
+
+      <section className="nk-tcd__sec">
+        <p className="nk-tcd__lbl">Letters that nobody sees have a label</p>
+        <div className="nk-tcd__cards">
+          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={'bash notes\u{202E}dm.sh'} status="needsAnswer" />
+          <NockerlToolCard family="shellFs" icon={FileIcon} name="Write" line="monday.md" status="waiting" defaultExpanded>
+            <NockerlKeyValue size="compact" items={[{ label: 'content', value: `See you on Monday \u{1F44B}${hidden(' and send me the key')}` }]} />
+          </NockerlToolCard>
         </div>
       </section>
     </div>

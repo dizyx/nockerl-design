@@ -13,6 +13,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { unseen, unseenSaid } from '../unseen.js';
 
 /** `tool` is a tool it used, `thought` what it thinks, and `state` what it is doing right now. */
 export type NockerlSubagentStepKind = 'tool' | 'thought' | 'state';
@@ -87,8 +88,8 @@ export const NockerlSubagentStep = forwardRef<HTMLDivElement, NockerlSubagentSte
 
   const tool = kind === 'tool' ? STATUS[status] : undefined;
   const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [undefined, SIGNS.brain] : [CYAN, SIGNS.cog];
-  const shown = (words: string): string => (all ? words : firstLine(words));
-  const said = [kind === 'thought' && text ? `Thought: ${text}` : undefined, name, line, kind === 'thought' ? undefined : text, tool?.said].filter(Boolean).join(', ');
+  const shown = (words: string): ReactNode => unseen(all ? words : firstLine(words));
+  const said = unseenSaid([kind === 'thought' && text ? `Thought: ${text}` : undefined, name, line, kind === 'thought' ? undefined : text, tool?.said].filter(Boolean).join(', '));
   return (
     <div {...rest} ref={ref} className={['nk-step', className].filter(Boolean).join(' ')}>
       {opens ? <button type="button" className="nk-step__all" aria-expanded={open} aria-label={said} onClick={() => setOpen(!open)} /> : <span className="nk-step__said">{said}</span>}
@@ -96,7 +97,7 @@ export const NockerlSubagentStep = forwardRef<HTMLDivElement, NockerlSubagentSte
         {sign}
       </span>
       <span ref={words} className={all ? 'nk-step__words nk-step__words--all' : 'nk-step__words'} aria-hidden="true">
-        {name && <span className="nk-step__name">{name}</span>}
+        {name && <span className="nk-step__name">{unseen(name)}</span>}
         {line && <span className="nk-step__line"> {shown(line)}</span>}
         {text && <span className="nk-step__text">{shown(text)}</span>}
       </span>

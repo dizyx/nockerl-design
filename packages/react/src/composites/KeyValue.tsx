@@ -14,6 +14,7 @@ import { CutText } from '../behaviors/CutText.js';
 import { AFTER_SLASHES, BETWEEN_WORDS, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
+import { unseen } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
 /** A fact. */
@@ -93,7 +94,7 @@ function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValue
         <div className="nk-kv__own">{value}</div>
       ) : (
         <CutText lines={maxLines} about={label}>
-          {mono ? breakable(text, AFTER_SLASHES) : text}
+          {mono ? breakable(text, AFTER_SLASHES) : unseen(text)}
         </CutText>
       )}
       {copy !== undefined && (
