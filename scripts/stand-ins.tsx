@@ -161,6 +161,11 @@ declare module '@dizyx/nockerl-tokens/tokens.css';
 // == job-row
 declare function openNotification(): void;
 
+// == key-value
+declare const input: { file_path: string; new_string: string; replace_all: boolean };
+declare const session: { id: string; ended?: string };
+declare function PencilIcon(): ReactNode;
+
 // == link
 declare function DownloadIcon(): ReactNode;
 

@@ -1,0 +1,131 @@
+/**
+ * NockerlKeyValue is a list of facts about one thing, each a label and its value: what a tool was given, or
+ * what is known about a session. For many things with the same facts there is NockerlTable.
+ *
+ * The label stands beside its value, and above it where there is little room. A value of several lines stands
+ * in a code box. A long one is cut after a few lines, with "Show all" below, and it can always be copied.
+ *
+ * What a tool was given has to stand here exactly as it is, because somebody may have to allow it.
+ */
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
+import { CutText } from '../behaviors/CutText.js';
+import { AFTER_SLASHES, BETWEEN_WORDS, breakable } from '../breakable.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
+import { NockerlCodeBlock } from './CodeBlock.js';
+
+/** A fact. */
+export interface NockerlKeyValueItem {
+  /** What it is: "Model", or the name of a parameter. */
+  label: string;
+  /** A text, a number, a list of them, or anything else: a badge, a link. Without it, "Not set" stands there, and an empty text says "Empty". */
+  value?: ReactNode;
+  /** In the letters for code, with a copy button: an id, a path, a number of tokens. */
+  mono?: boolean;
+  /** What is copied, when that is something else than the value. It always brings the button. */
+  copyText?: string;
+}
+
+export interface NockerlKeyValueProps extends Omit<HTMLAttributes<HTMLDListElement>, 'children'> {
+  /** The facts, from the first to the last. */
+  items: NockerlKeyValueItem[];
+  /** `regular` fills a surface of its own, with lines between the facts. `compact` stands in a card, in smaller letters. */
+  size?: 'regular' | 'compact';
+  /** `auto` puts the label above the value when the list is narrower than 360 pixels. The other two never change. */
+  layout?: 'auto' | 'aligned' | 'stacked';
+  /** A longer value is cut after so many lines, with "Show all" below. */
+  maxLines?: number;
+}
+
+/** From here on, a text is long enough that somebody may want to copy it. */
+const LONG = 80;
+
+/** What a value can begin with, alone or in something. */
+const PICTURE = ':is(img, svg, .nk-av):first-child';
+
+export const NOCKERL_KEY_VALUE_STYLES = `
+/* column: how wide the labels are. side and above: the room around a fact. hit: how far the copy button reaches beyond its sign. */
+.nk-kv { --nk-kv-column: calc(var(--space-16) + var(--space-12)); --nk-kv-side: var(--space-4); --nk-kv-above: var(--space-3); --nk-kv-line: var(--font-line-height-20); --nk-kv-hit: 6px; --nk-kv-narrow: 360px;
+  margin: 0; min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--nk-kv-line) var(--font-family-sans); }
+.nk-kv__fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
+.nk-kv__fact + .nk-kv__fact { border-top: var(--space-px) solid var(--color-card-hairline); }
+/* When the list is narrower than that, the value has no room beside the label. Then it goes below, and each takes a whole row. */
+.nk-kv__label { flex: 1 0 var(--nk-kv-column); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
+.nk-kv__value { flex: 9999 1 calc(var(--nk-kv-narrow) - 2 * var(--nk-kv-side) - var(--nk-kv-column) - var(--space-4)); min-width: 0; margin: 0; display: flex; align-items: flex-start; gap: var(--space-2); }
+/* A picture has no line of words for the label to stand on. So the label goes to its middle, and the words of the value stand beside it. */
+.nk-kv__fact:has(.nk-kv__own > ${PICTURE}, .nk-kv__own > :first-child > ${PICTURE}) { align-items: center; }
+.nk-kv__own:has(> ${PICTURE}, > :first-child > ${PICTURE}) { display: flex; align-items: center; gap: var(--space-2); }
+.nk-kv--aligned .nk-kv__fact { flex-wrap: nowrap; }
+.nk-kv--stacked :is(.nk-kv__label, .nk-kv__value) { flex-basis: 100%; }
+.nk-kv__own { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.nk-kv__none { color: var(--color-on-card-muted); }
+.nk-kv__value--mono { font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-regular); }
+/* The sign ends where the row ends. What a mouse or a finger hits is larger, and takes no room. */
+.nk-ico.nk-kv__copy { flex: 0 0 auto; margin: calc(-1 * var(--space-1)) calc(-1 * var(--nk-kv-hit)); }
+.nk-ico.nk-copy.nk-kv__copy:not(.is-copied) { color: var(--color-on-card-muted); }
+
+.nk-kv--compact { --nk-kv-column: calc(var(--space-16) + var(--space-8)); --nk-kv-side: var(--space-0); --nk-kv-above: var(--space-0); --nk-kv-line: var(--font-line-height-16); --nk-kv-hit: 5px; font-size: var(--font-size-12); }
+/* A percentage here is the width of the list. So there are 4 between two facts, and 8 when the labels stand above, to show what belongs together. */
+.nk-kv--compact .nk-kv__fact + .nk-kv__fact { padding-top: clamp(var(--space-1), (var(--nk-kv-narrow) - 100%) * 999, var(--space-2)); border-top: 0; }
+.nk-kv--compact.nk-kv--aligned .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-1); }
+.nk-kv--compact.nk-kv--stacked .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-2); }
+/* A box needs more room, also to its own label. */
+.nk-kv__fact:has(.nk-code) { row-gap: var(--space-1); }
+.nk-kv.nk-kv--compact .nk-kv__fact:is(:has(.nk-code) + *, * + :has(.nk-code)) { padding-top: var(--space-2); }
+`;
+
+/** What says itself. React would show `false` as nothing at all, and a list of texts as one long word. */
+const isPlain = (value: unknown): boolean => ['string', 'number', 'bigint', 'boolean'].includes(typeof value);
+const textOf = (value: ReactNode): string | undefined => (isPlain(value) ? String(value) : Array.isArray(value) && value.every(isPlain) ? value.join(', ') : undefined);
+
+function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValueItem & { maxLines: number; slim: boolean }) {
+  const text = textOf(value);
+  if (value === undefined || value === null) return <span className="nk-kv__none">Not set</span>;
+  // An empty text is a value, too. In a change of a file it means that something goes.
+  if (text === '') return <span className="nk-kv__none">Empty</span>;
+  if (text?.includes('\n')) return <NockerlCodeBlock size="slim" code={text} wrap maxLines={maxLines} {...(copyText !== undefined && { copyText })} />;
+  const copy = copyText ?? (mono || (text && text.length > LONG) ? text : undefined);
+  return (
+    <>
+      {text === undefined ? (
+        <div className="nk-kv__own">{value}</div>
+      ) : (
+        <CutText lines={maxLines} about={label}>
+          {mono ? breakable(text, AFTER_SLASHES) : text}
+        </CutText>
+      )}
+      {copy !== undefined && (
+        <NockerlCopyButton className="nk-kv__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label={`Copy ${label}`} onCopy={() => navigator.clipboard.writeText(copy)} />
+      )}
+    </>
+  );
+}
+
+/**
+ * Facts about one thing.
+ *
+ * @example
+ * <NockerlKeyValue size="compact" items={[{ label: 'path', value: '/etc/hosts', mono: true }, { label: 'limit', value: 40 }]} />
+ */
+export const NockerlKeyValue = forwardRef<HTMLDListElement, NockerlKeyValueProps>(function NockerlKeyValue({ items, size = 'regular', layout = 'auto', maxLines = 4, className, ...rest }, ref) {
+  return (
+    <dl {...rest} ref={ref} className={['nk-kv', size === 'compact' ? 'nk-kv--compact' : '', layout === 'auto' ? '' : `nk-kv--${layout}`, className].filter(Boolean).join(' ')}>
+      {items.map((item, i) => (
+        <div key={i} className="nk-kv__fact">
+          <dt className="nk-kv__label">{breakable(item.label, BETWEEN_WORDS)}</dt>
+          <dd className={item.mono ? 'nk-kv__value nk-kv__value--mono' : 'nk-kv__value'}>
+            <Value {...item} maxLines={maxLines} slim={size === 'compact'} />
+          </dd>
+        </div>
+      ))}
+      <ComponentStyles name="key-value" css={NOCKERL_KEY_VALUE_STYLES} />
+    </dl>
+  );
+});
+
+/** CONTAINER: a value can be any part. */
+export const compose = { slots: { items: { accepts: '*' } } } satisfies ComposeContract;
+
+export default NockerlKeyValue;

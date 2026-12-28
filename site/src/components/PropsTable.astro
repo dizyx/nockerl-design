@@ -37,7 +37,7 @@ interface ExtractedComponent {
 interface Props {
   /** Explicit, hand-authored rows (Kotlin / Swift tabs). Mutually exclusive with `component`. */
   rows?: PropRow[];
-  /** Component name to load CODE-DERIVED rows for from props.json (the React/TS tab). */
+  /** A component, or the type of an item like `NockerlKeyValueItem`, to load CODE-DERIVED rows for from props.json (the React/TS tab). */
   component?: string;
   /** Column header for the name column (e.g. "Prop" for web, "Parameter" for Compose). */
   nameLabel?: string;
@@ -51,7 +51,7 @@ interface Props {
 
 const { rows: explicitRows, component, nameLabel = 'Prop', of } = Astro.props;
 
-const catalog = (propsData as { components: Record<string, ExtractedComponent> }).components;
+const catalog: Record<string, ExtractedComponent> = { ...propsData.types, ...propsData.components };
 
 // Resolve the derived component (if any) up front so we can fail LOUDLY at build time
 // when a page references a name the extractor did not produce. A broken reference must
@@ -85,7 +85,7 @@ function nativeElementNote(clause: string | null): string | null {
   if (!m) return null;
   const el = m[3]!.replace(/Element$/, '');
   const tag =
-    { Button: 'button', Anchor: 'a', Input: 'input', TextArea: 'textarea', OList: 'ol', Div: 'div', Span: 'span', HR: 'hr', SVGSVG: 'svg' }[
+    { Button: 'button', Anchor: 'a', Input: 'input', TextArea: 'textarea', OList: 'ol', DList: 'dl', Div: 'div', Span: 'span', HR: 'hr', SVGSVG: 'svg' }[
       el
     ] ?? el.toLowerCase();
   return tag;

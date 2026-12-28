@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { SCREENS, type Scene } from './scene';
-import { NockerlCodeBlock, NockerlIcon, NockerlMessage, NockerlProse, NockerlToolCard, type NockerlToolStatus } from '../packages/react/src/index';
+import { NockerlAvatar, NockerlBadge, NockerlCodeBlock, NockerlIcon, NockerlKeyValue, NockerlLink, NockerlMessage, NockerlProse, NockerlSurface, NockerlToolCard, type NockerlToolStatus } from '../packages/react/src/index';
 
 const drawing = (path: string, more?: ReactNode) => (
   <NockerlIcon>
@@ -107,4 +107,73 @@ const toolLarge: Scene = {
   ),
 };
 
-export const TOOLS: Scene[] = [tools, toolKinds, toolLarge];
+const PROMPT =
+  'Find every place in the web app that reads or writes localStorage. Say for each one which key it uses, whether a full storage is caught, and what happens in a private window. Do not change anything. When you are done, give me a list with the file, the line and one sentence each, and say which of them you would repair first and why.';
+
+/** What two tools were given: a path, texts with many lines, a long one, a number, a switch, and nothing at all. */
+const values: Scene = {
+  name: 'values',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent">
+      <NockerlToolCard family="shellFs" icon={file} name="Edit" line="src/net/reconnect.ts" status="done" time="0.1s" defaultExpanded>
+        <NockerlKeyValue
+          size="compact"
+          items={[
+            { label: 'file_path', value: '/home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts', mono: true },
+            { label: 'old_string', value: 'const wait = 1000;\nawait sleep(wait);' },
+            { label: 'new_string', value: 'const wait = Math.min(\n  30_000,\n  1000 * 2 ** attempt,\n);\nawait sleep(wait);\nattempt += 1;' },
+            { label: 'replace_all', value: false },
+          ]}
+        />
+      </NockerlToolCard>
+      <NockerlToolCard family="agent" icon={star} name="Agent" status="running" time="12s" defaultExpanded>
+        <NockerlKeyValue
+          size="compact"
+          items={[
+            { label: 'description', value: 'Find all uses of the storage' },
+            { label: 'prompt', value: PROMPT },
+            { label: 'timeout_ms', value: 600000, mono: true },
+            { label: 'dangerouslyDisableSandbox', value: true },
+            { label: 'model' },
+          ]}
+        />
+      </NockerlToolCard>
+    </NockerlMessage>
+  ),
+};
+
+/** The facts of a session on a surface of their own, and the same ones where there is little room. */
+const valueKinds: Scene = {
+  name: 'value-kinds',
+  widths: [850],
+  show: () => {
+    const items = [
+      { label: 'Status', value: <NockerlBadge label="Running" tone="success" /> },
+      { label: 'Model', value: 'Large 2.1' },
+      { label: 'Session', value: 'sess_3kPq9veL2mZ', mono: true },
+      { label: 'Tokens', value: '128,420 in · 9,310 out', mono: true, copyText: '137730' },
+      { label: 'Owner', value: <><NockerlAvatar name="Ada Lovelace" size="xs" /> Ada Lovelace</> },
+      { label: 'Repository', value: <NockerlLink href="#repository">dizyx/nockerl-design</NockerlLink> },
+      { label: 'Last question', value: PROMPT },
+      { label: 'Domains', value: ['docs.astro.build', 'nodejs.org'] },
+      { label: 'Note', value: '' },
+      { label: 'Ended' },
+    ];
+    return (
+      <div className="grid">
+        <NockerlSurface level={2}>
+          <NockerlKeyValue items={items} />
+        </NockerlSurface>
+        <div className="column">
+          <NockerlSurface level={2}>
+            <NockerlKeyValue layout="stacked" maxLines={2} items={items.slice(2, 7)} />
+          </NockerlSurface>
+        </div>
+      </div>
+    );
+  },
+};
+
+export const TOOLS: Scene[] = [tools, toolKinds, toolLarge, values, valueKinds];

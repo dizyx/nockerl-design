@@ -1,8 +1,8 @@
 ---
-title: Key-value / description list
-description: Read-only label → value pairs for one record's properties, a description list.
+title: Key-value
+description: Facts about one thing, each a label and its value. What a tool was given, or what is known about a session.
 status: approved
-platforms: [web, android, swift]
+platforms: [web]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -18,78 +18,65 @@ import DocCallout from '../../../components/DocCallout.astro';
   <KeyValueDemo client:visible />
 </Example>
 
+<DocCallout tone="tip" title="Every value can be read to its end">
+- **A long text is cut after four lines,** with "Show all" below it. `maxLines` changes the four.
+- **Several lines stand in a [code box](/components/code-block/),** as a script or a part of a file. That happens by itself when
+  the text has a line break.
+- **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. It is always
+  there, also on a phone, where no mouse could bring it out.
+- **It stands there exactly as it is,** with every space, because somebody may have to allow it. `false` and `0` are values,
+  a list has ", " between its texts, and an empty text says "Empty". Only what is not there says "Not set".
+</DocCallout>
+
 ## Code
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. It renders a <dl> with one <dt> and <dd> for
-// each field of a single record.
+import {
+  NockerlBadge,
+  NockerlKeyValue,
+  NockerlSurface,
+  NockerlToolCard,
+} from '@dizyx/nockerl-react';
 
-export function SessionInspector({ session }) {
+export function Facts() {
   return (
-    <KeyValueList title="Session details" labelWidth={112}>
-      <KeyValueRow label="Status">
-        <StatusValue status="info">Streaming</StatusValue>
-      </KeyValueRow>
-      <KeyValueRow label="Model">{session.model}</KeyValueRow>
-      <KeyValueRow label="Session ID" mono copyText={session.id}>
-        {session.id}
-      </KeyValueRow>
-      <KeyValueRow label="Tokens" mono>{session.tokens}</KeyValueRow>
-      <KeyValueRow label="Repo">
-        <a href={session.repoUrl}>{session.repo}</a>
-      </KeyValueRow>
-      <KeyValueRow label="Ended" />{/* empty → renders a muted "-" */}
-    </KeyValueList>
+    <>
+      {/* In a card: what a tool was given. */}
+      <NockerlToolCard
+        family="shellFs"
+        icon={<PencilIcon />}
+        name="Edit"
+        status="done"
+      >
+        <NockerlKeyValue
+          size="compact"
+          items={[
+            { label: 'file_path', value: input.file_path, mono: true },
+            { label: 'new_string', value: input.new_string },
+            { label: 'replace_all', value: input.replace_all },
+          ]}
+        />
+      </NockerlToolCard>
+
+      {/* On a surface of its own. A value can be anything. */}
+      <NockerlSurface level={2}>
+        <NockerlKeyValue
+          items={[
+            {
+              label: 'Status',
+              value: <NockerlBadge label="Running" tone="success" />,
+            },
+            { label: 'Session', value: session.id, mono: true },
+            { label: 'Ended', value: session.ended },
+          ]}
+        />
+      </NockerlSurface>
+    </>
   );
 }
-```
-
-</Fragment>
-<Fragment slot="kotlin">
-
-```kotlin
-// There is no key-value row on Kotlin. It is a row with a
-// label and a value.
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-
-Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Text(
-        text = "Session",
-        modifier = Modifier.weight(1f),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalNockerlColors.current.onCardMuted,
-    )
-    Text("nockerl-cli", style = MaterialTheme.typography.labelMedium)
-}
-```
-
-</Fragment>
-<Fragment slot="swift">
-
-```swift
-// There is no key-value row on Swift. It is a stack with a
-// label and a value.
-import NockerlDesign
-
-@Environment(\.colorScheme) private var colorScheme
-
-HStack {
-    Text("Session")
-        .foregroundStyle(NockerlPalette.resolve(colorScheme).onCardMuted)
-    Spacer()
-    Text("nockerl-cli")
-        .monospacedDigit()          // keeps ids and numbers lined up
-}
-.nockerlType(.bodySmall)
-.padding(.horizontal, NockerlSpace.space4)
-.padding(.vertical, NockerlSpace.space3)
 ```
 
 </Fragment>
@@ -100,34 +87,38 @@ HStack {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'The key, rendered as the muted <code>&lt;dt&gt;</code> in the aligned label column.' },
-    { name: 'children', type: 'ReactNode', description: 'The value (<code>&lt;dd&gt;</code>): text, a <code>StatusValue</code> pill, a link, an avatar+name. Omit / empty → a muted <code>-</code>.' },
-    { name: 'mono', type: 'boolean', default: 'false', description: 'Render the value in the <code>font.family.mono</code> token (ids, token counts, hashes, commits).' },
-    { name: 'multiline', type: 'boolean', default: 'false', description: 'Let the value wrap across lines (paths, descriptions) instead of staying on one baseline.' },
-    { name: 'copyText', type: 'string', description: 'Reveals a copy button (a separate focusable target) that writes this string and confirms <code>Copied</code> for 2s.' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlKeyValue" of="NockerlKeyValue" />
 
-<p><code>KeyValueList</code> wraps the rows in the lifted card + semantic <code>&lt;dl&gt;</code>. Props: <code>title?</code>, <code>labelWidth?</code> (aligned column, px), <code>variant?: 'aligned' | 'stacked'</code> (stacked puts the label above the value for narrow panes).</p>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no key-value row on Kotlin yet.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no key-value row on Swift. SwiftUI's own `LabeledContent` does the same thing from macOS 13 and
-iOS 16.
+<PropsTable nameLabel="Field" component="NockerlKeyValueItem" of="NockerlKeyValueItem" />
 
 </Fragment>
 </DocTabs>
 
+## Where it stands
+
+| | `size="compact"` | `size="regular"` |
+| --- | --- | --- |
+| **For** | A card, a popover | A surface of its own, a panel |
+| **Values** | 12 pixels, `96` for the labels | 14 pixels, `112` for the labels |
+| **Between two facts** | A little space | A thin line |
+| **At its sides** | Nothing, because the card has room of its own | 16, so give it a surface without room of its own |
+
+**The label stands beside its value.** When the list is narrower than 360 pixels, it goes above it, so that the value gets
+the whole width. That happens by itself, and depends on the list and not on the window. `layout` turns it off.
+
+A value that begins with a picture has its words beside it, so an avatar and a name need nothing around them:
+`<><NockerlAvatar name={name} size="xs" /> {name}</>`.
+
+A parameter can have an object inside, and React shows no objects. `JSON.stringify(value, null, 2)` makes a text with several
+lines of it, and that stands in a code box.
+
+## Key-value or a table
+
+One thing with many facts is a key-value list. Many things with the same facts are a [table](/components/table/), because
+there somebody wants to compare them.
+
 <DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web `KeyValue` is a spec with a live demo. On Kotlin and
-Swift a label, a space and a value are enough.
+- **Web:** ships `NockerlKeyValue`.
+- **Kotlin:** has none yet.
+- **Swift:** has none. `LabeledContent` of SwiftUI does the same from macOS 13 on.
 </DocCallout>

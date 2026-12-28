@@ -3,7 +3,7 @@
  * on the page is the published part.
  */
 import { useEffect, useState } from 'react';
-import { NockerlButton, NockerlCodeBlock, NockerlFacetedBackground, NockerlMessage, NockerlProse, NockerlSegmentedControl, NockerlToolCard, type NockerlToolStatus } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlCodeBlock, NockerlFacetedBackground, NockerlKeyValue, NockerlMessage, NockerlProse, NockerlSegmentedControl, NockerlToolCard, type NockerlToolStatus } from '@dizyx/nockerl-react';
 import { ClockIcon, FileIcon, GlobeIcon, PulseIcon, SearchIcon, StarIcon, TerminalIcon } from './_toolIcons';
 
 const STYLES = `
@@ -41,6 +41,7 @@ function Tests() {
           <NockerlProse density="compact">
             <p>The wait is capped. I look at the file once more, and then I run the tests.</p>
             <NockerlToolCard family="shellFs" icon={FileIcon} name="Read" line="SseClient.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
+              <NockerlKeyValue size="compact" items={[{ label: 'file_path', value: 'app/src/main/kotlin/net/SseClient.kt', mono: true }, { label: 'limit', value: 40 }]} />
               <NockerlCodeBlock size="slim" filename="Result" code={'suspend fun reconnect(attempt: Int) {\n  delay(nextDelay(attempt)) // at most 30 s\n}'} />
             </NockerlToolCard>
             <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={COMMAND} fullText={COMMAND} status={status} {...(seconds >= 0 && { time: `${seconds}s` })}>
