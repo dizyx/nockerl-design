@@ -1,0 +1,296 @@
+/**
+ * NockerlSubagentCard is one subagent: what it does, on which model and where, its last steps, and how it ended.
+ *
+ * Alone it is as large as the card of a tool, with its prompt and its result. In a NockerlSubagentGroup it is smaller
+ * and has no prompt, because several of them stand below each other there.
+ *
+ * What belongs to it but is long, all of its steps and its model calls, stands in rows that open. Their content is only
+ * created then.
+ */
+import { createContext, forwardRef, useContext, useEffect, useRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
+import { useAnnounce } from '../announce.js';
+import { CARD_FRAME_STYLES } from '../behaviors/CardFrame.js';
+import { CardHead } from '../behaviors/CardHead.js';
+import { CutText } from '../behaviors/CutText.js';
+import { OpeningRow } from '../behaviors/OpeningRow.js';
+import { StopButton } from '../behaviors/StopButton.js';
+import { BETWEEN_WORDS, breakable } from '../breakable.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { NockerlBadge } from '../primitives/Badge.js';
+import { SIGNS, SignChip } from '../primitives/SignChip.js';
+import { NockerlSurface } from '../primitives/Surface.js';
+import { smallProse } from '../smallProse.js';
+import { softInk } from '../softInk.js';
+import { spokenTime } from '../spokenTime.js';
+import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { NockerlSubagentStep } from './SubagentStep.js';
+
+/** How a subagent is doing, or how it ended. */
+export type NockerlSubagentStatus =
+  | 'queued'
+  | 'running'
+  | 'done'
+  | 'failed'
+  | 'rateLimited'
+  | 'timedOut'
+  | 'aborted'
+  | 'stoppedByYou'
+  | 'truncated'
+  | 'depthGate'
+  | 'invalidSpec'
+  | 'unknown';
+
+export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
+  /** What it does: "Find all uses of the storage". */
+  title: string;
+  /** What kind of subagent it is: "code-explore". */
+  type?: string;
+  /** The model it runs on. */
+  model?: string;
+  /** Where the model runs: "local". */
+  place?: string;
+  /** The place is another one than usual. It is cyan then. */
+  placeDiffers?: boolean;
+  /** Its number. Only alone, below the title. */
+  id?: string;
+  /** How it is doing, as a sign, a word and a color. */
+  status?: NockerlSubagentStatus;
+  /** Another word than ours for the status. */
+  statusText?: string;
+  /** How long it took, ready to read: "2m 5s". */
+  time?: string;
+  /** How much it used, ready to read: "8.4k tok". */
+  tokens?: string;
+  /** What it was asked to do, as text or as your own content. Only alone. */
+  prompt?: ReactNode;
+  /** What it found, as text or as your own content. */
+  result?: ReactNode;
+  /** Why it did not end well. */
+  error?: ReactNode;
+  /** Says that its output was shortened, and where all of it is. */
+  trimmed?: string;
+  /** Its last steps, each a `NockerlSubagentStep`. */
+  latest?: ReactNode;
+  /** All of its steps. They stand in a row that opens, and are only created then. */
+  steps?: ReactNode;
+  /** The word on that row: "3 earlier steps". */
+  stepsLabel?: string;
+  /** What stands beside that word: "2 tool calls · 30 words". */
+  stepsFact?: ReactNode;
+  /** Its model calls, in a second row that opens. */
+  calls?: ReactNode;
+  /** Shows "Stop", which asks back first. Called after a "Yes". */
+  onStop?: () => void;
+  /** It is stopping already. Then there is nothing to press. */
+  stopping?: boolean;
+}
+
+const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
+  queued: { tone: MUTED, sign: SIGNS.clock, word: 'Queued' },
+  running: { tone: CYAN, sign: SIGNS.dot, word: 'Running' },
+  done: { tone: SUCCESS, sign: SIGNS.check, word: 'Done' },
+  failed: { tone: ERROR, sign: SIGNS.x, word: 'Failed' },
+  rateLimited: { tone: ERROR, sign: SIGNS.x, word: 'Rate-limited' },
+  timedOut: { tone: ERROR, sign: SIGNS.x, word: 'Timed out' },
+  aborted: { tone: MUTED, sign: SIGNS.square, word: 'Aborted' },
+  stoppedByYou: { tone: MUTED, sign: SIGNS.square, word: 'Stopped by you' },
+  truncated: { tone: MUTED, sign: SIGNS.scissors, word: 'Truncated' },
+  depthGate: { tone: ERROR, sign: SIGNS.x, word: 'Depth gate' },
+  invalidSpec: { tone: ERROR, sign: SIGNS.x, word: 'Invalid spec' },
+  unknown: { tone: MUTED, word: 'Unknown' },
+};
+
+/** Whether a card stands in a group. NockerlSubagentGroup says so. */
+export const InGroup = createContext(false);
+
+/** So many lines of a prompt or a result are shown at first. */
+const LINES = 2;
+
+export const NOCKERL_SUBAGENT_CARD_STYLES = `
+.nk-sub { color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
+.nk-sub__gray { color: var(--color-on-card-muted); }
+.nk-sub__red { color: ${softInk(ERROR)}; }
+.nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
+
+/* Alone: one part below the other, each with a line above it. */
+.nk-sub__part { padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-sub__part--steps { padding: var(--space-1) var(--space-3) 0; }
+.nk-sub__part--steps > .nk-opens:first-child { border-top: 0; }
+.nk-sub__part--steps > .nk-sub__latest:last-child { padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-sub__latest:has(+ .nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-0-5)); }
+
+/* In a group: smaller, on a ground of its own. */
+.nk-surface.nk-sub--small { min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2); background: var(--color-card-surface2); }
+.nk-surface.nk-sub--small:has(> .nk-opens) { padding-bottom: var(--space-0-5); }
+/* When there is no room for everything, what stands at the right goes below, and nothing is cut off. */
+.nk-sub__first { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: calc(var(--space-5) + var(--space-0-5)); }
+.nk-sub__who { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); min-width: 0; }
+.nk-sub__what { overflow-wrap: anywhere; }
+.nk-sub__who .nk-badge { height: auto; line-height: var(--font-line-height-14); white-space: normal; overflow-wrap: anywhere; }
+.nk-sub__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.nk-sub__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
+.nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-medium) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
+.nk-sub--small > :is(.nk-cut, .nk-step, .nk-sub__latest) { margin-top: var(--space-0-5); }
+.nk-surface.nk-sub--small > :has(+ .nk-opens):not(.nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-px)); }
+.nk-sub__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+`;
+
+/**
+ * One subagent.
+ *
+ * @example
+ * <NockerlSubagentCard title="Find all uses of the storage" type="Explore" status="done" time="2m 5s" prompt={prompt} result={result} />
+ */
+export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardProps>(function NockerlSubagentCard(
+  {
+    title,
+    type,
+    model,
+    place,
+    placeDiffers = false,
+    id,
+    status = 'unknown',
+    statusText,
+    time,
+    tokens,
+    prompt,
+    result,
+    error,
+    trimmed,
+    latest,
+    steps,
+    stepsLabel = 'Steps',
+    stepsFact,
+    calls,
+    onStop,
+    stopping = false,
+    className,
+    ...rest
+  },
+  ref,
+) {
+  const small = useContext(InGroup);
+  const { tone, sign, word } = STATUS[status];
+  const shownWord = statusText ?? word;
+
+  // That something went wrong is read out once. The others can wait until somebody comes by.
+  const announce = useAnnounce();
+  const before = useRef(status);
+  useEffect(() => {
+    if (status === before.current) return;
+    before.current = status;
+    if (tone === ERROR) announce(`${title}: ${shownWord}`);
+  }, [announce, shownWord, status, title, tone]);
+
+  const text = (what: string, content: ReactNode, ink: string): ReactNode =>
+    content && (
+      <CutText lines={LINES} more={`Show the whole ${what}`}>
+        <div className={`nk-sub__own ${ink}`}>{content}</div>
+      </CutText>
+    );
+  // Nothing is broken when somebody has stopped it, so the words are gray, too.
+  const why = text('error', error, tone === ERROR ? 'nk-sub__red' : 'nk-sub__gray');
+  const short = trimmed && <NockerlSubagentStep kind="state" icon={SIGNS.scissors} text={trimmed} />;
+  const last = latest && <div className="nk-sub__latest">{latest}</div>;
+  const rows = (
+    <>
+      {steps && (
+        <OpeningRow sign={SIGNS.robot} word={stepsLabel} fact={stepsFact}>
+          {steps}
+        </OpeningRow>
+      )}
+      {calls && (
+        <OpeningRow sign={SIGNS.chip} word="Model calls">
+          {calls}
+        </OpeningRow>
+      )}
+    </>
+  );
+  const chip = <SignChip tone={tone} sign={sign} word={shownWord} {...(time && { time })} />;
+  const ending = [shownWord, time && spokenTime(time)].filter(Boolean).join(', ');
+  const stop = (onStop || stopping) && <StopButton about={title} onStop={() => onStop?.()} stopping={stopping} />;
+
+  if (small) {
+    const who = [type, model].filter(Boolean).join(' · ');
+    return (
+      <NockerlSurface {...rest} ref={ref} variant="panel" role="group" aria-label={title} className={['nk-sub', 'nk-sub--small', className].filter(Boolean).join(' ')}>
+        <div className="nk-sub__first">
+          <span className="nk-sub__who">
+            {who && <span className="nk-sub__fact nk-sub__what">{breakable(who, BETWEEN_WORDS)}</span>}
+            {place && <NockerlBadge label={place} tone={placeDiffers ? 'accent' : 'neutral'} variant="soft" size="sm" mono />}
+            {/* A badge is only for the eye. */}
+            {place && <span className="nk-sub__said">{place}</span>}
+          </span>
+          <span className="nk-sub__end">
+            {tokens && <span className="nk-sub__fact">{tokens}</span>}
+            <span aria-hidden="true">{chip}</span>
+            <span className="nk-sub__said">{ending}</span>
+            {stop}
+          </span>
+        </div>
+        <div className="nk-sub__title">{title}</div>
+        {text('result', result, 'nk-sub__gray')}
+        {why}
+        {short}
+        {last}
+        {rows}
+        <ComponentStyles name="subagent-card" css={NOCKERL_SUBAGENT_CARD_STYLES} />
+      </NockerlSurface>
+    );
+  }
+
+  const part = (name: string, content: ReactNode): ReactNode =>
+    content && (
+      <div className="nk-sub__part">
+        <div className="nk-sub__name">{name}</div>
+        {content}
+      </div>
+    );
+  return (
+    <NockerlSurface {...rest} ref={ref} variant="panel" level={1} className={['nk-frame', 'nk-sub', className].filter(Boolean).join(' ')}>
+      <CardHead
+        color="var(--color-family-agent)"
+        icon={SIGNS.robot}
+        letters="words"
+        name={title}
+        labels={[...(type ? [type] : []), ...(model ? [model] : []), ...(place ? [{ text: place, accent: placeDiffers }] : [])]}
+        secondLine={id ? { text: 'Subagent · ', code: id } : undefined}
+        end={
+          <>
+            {tokens && <span className="nk-head__fact">{tokens}</span>}
+            {chip}
+          </>
+        }
+        actions={stop}
+        said={[title, type, model, place, id && `Subagent ${id}`, tokens, ending].filter(Boolean).join(', ')}
+        open
+      />
+      {part('Prompt', text('prompt', prompt, 'nk-sub__gray'))}
+      {(last || steps || calls) && (
+        <div className="nk-sub__part nk-sub__part--steps">
+          {last}
+          {rows}
+        </div>
+      )}
+      {part('Result', (result || trimmed) && (
+        <>
+          {text('result', result, '')}
+          {short}
+        </>
+      ))}
+      {part('Error', why)}
+      <ComponentStyles name="card-frame" css={CARD_FRAME_STYLES} />
+      <ComponentStyles name="subagent-card" css={NOCKERL_SUBAGENT_CARD_STYLES} />
+    </NockerlSurface>
+  );
+});
+
+/** CONTAINER: its texts, its steps and its calls can be any parts. */
+export const compose = {
+  slots: { prompt: { accepts: '*' }, result: { accepts: '*' }, error: { accepts: '*' }, latest: { accepts: ['NockerlSubagentStep'] }, steps: { accepts: '*' }, calls: { accepts: '*' } },
+} satisfies ComposeContract;
+
+export default NockerlSubagentCard;

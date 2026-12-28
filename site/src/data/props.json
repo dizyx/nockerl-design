@@ -4019,6 +4019,377 @@
         }
       ]
     },
+    "NockerlSubagentCall": {
+      "file": "packages/react/src/composites/SubagentCall.tsx",
+      "propsType": "NockerlSubagentCallProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The model: \"coder-small\"."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Behind the model, in gray: \"local · iteration 3\"."
+        },
+        {
+          "name": "status",
+          "type": "NockerlToolStatus",
+          "optional": true,
+          "default": "'unknown'",
+          "description": "How the call is doing."
+        },
+        {
+          "name": "statusText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Another word than ours for the status: \"OK\"."
+        },
+        {
+          "name": "when",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When it was, ready to read: \"2:03:41 PM\"."
+        },
+        {
+          "name": "facts",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is known about it, in one line: \"first output 640ms · 8.4s\"."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What went wrong."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the call is open, when the caller keeps track of it."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Whether the call is open in the beginning."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes the call."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Everything else about it: its values, its settings. It is only created while the call is open."
+        }
+      ]
+    },
+    "NockerlSubagentCard": {
+      "file": "packages/react/src/composites/SubagentCard.tsx",
+      "propsType": "NockerlSubagentCardProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it does: \"Find all uses of the storage\"."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What kind of subagent it is: \"code-explore\"."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The model it runs on."
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Where the model runs: \"local\"."
+        },
+        {
+          "name": "placeDiffers",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "The place is another one than usual. It is cyan then."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its number. Only alone, below the title."
+        },
+        {
+          "name": "status",
+          "type": "NockerlSubagentStatus",
+          "optional": true,
+          "default": "'unknown'",
+          "description": "How it is doing, as a sign, a word and a color."
+        },
+        {
+          "name": "statusText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Another word than ours for the status."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "How long it took, ready to read: \"2m 5s\"."
+        },
+        {
+          "name": "tokens",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "How much it used, ready to read: \"8.4k tok\"."
+        },
+        {
+          "name": "prompt",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What it was asked to do, as text or as your own content. Only alone."
+        },
+        {
+          "name": "result",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What it found, as text or as your own content."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Why it did not end well."
+        },
+        {
+          "name": "trimmed",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Says that its output was shortened, and where all of it is."
+        },
+        {
+          "name": "latest",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Its last steps, each a <code>NockerlSubagentStep</code>."
+        },
+        {
+          "name": "steps",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "All of its steps. They stand in a row that opens, and are only created then."
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Steps'",
+          "description": "The word on that row: \"3 earlier steps\"."
+        },
+        {
+          "name": "stepsFact",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands beside that word: \"2 tool calls · 30 words\"."
+        },
+        {
+          "name": "calls",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Its model calls, in a second row that opens."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows \"Stop\", which asks back first. Called after a \"Yes\"."
+        },
+        {
+          "name": "stopping",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "It is stopping already. Then there is nothing to press."
+        }
+      ]
+    },
+    "NockerlSubagentGroup": {
+      "file": "packages/react/src/composites/SubagentGroup.tsx",
+      "propsType": "NockerlSubagentGroupProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'title'>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What was started: \"Spawning 3 subagents\"."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Beside the title: \"interactive\"."
+        },
+        {
+          "name": "facts",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is known about all of them, ready to read: \"2m 5s · 12.9k tok\"."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A <code>NockerlSubagentCard</code> for each. As long as there is none, a line says that the first one has not said anything yet."
+        }
+      ]
+    },
+    "NockerlSubagentStep": {
+      "file": "packages/react/src/composites/SubagentStep.tsx",
+      "propsType": "NockerlSubagentStepProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "kind",
+          "type": "NockerlSubagentStepKind",
+          "optional": false,
+          "default": null,
+          "description": "What kind of step it is. It decides the sign."
+        },
+        {
+          "name": "status",
+          "type": "NockerlSubagentStepStatus",
+          "optional": true,
+          "default": "'done'",
+          "description": "How the tool is doing."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "In the letters for code: the name of the tool, or \"running web_fetch · 4 tools\"."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Behind the name of a tool: its command, or its file."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it thinks, or a sentence beside the state."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Another sign, in gray, for a line that only tells something: that the output was cut off, for example."
+        }
+      ]
+    },
+    "NockerlSubagentTool": {
+      "file": "packages/react/src/composites/SubagentTool.tsx",
+      "propsType": "NockerlSubagentToolProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the tool: \"grep\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its sign, an svg."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it was given."
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What came back."
+        },
+        {
+          "name": "status",
+          "type": "NockerlToolStatus",
+          "optional": true,
+          "default": "'unknown'",
+          "description": "How the call is doing. A failed one has a thin red edge."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Instead of a status, when there is none: \"no result recorded\"."
+        }
+      ]
+    },
     "NockerlSurface": {
       "file": "packages/react/src/primitives/Surface.tsx",
       "propsType": "NockerlSurfaceProps",
@@ -4061,7 +4432,7 @@
         },
         {
           "name": "style",
-          "type": "CSSProperties",
+          "type": "CSSProperties | undefined",
           "optional": true,
           "default": null,
           "description": ""

@@ -1,33 +1,73 @@
 ---
-title: Spawn cards
-description: The agent-spawn block + child cards, tool-card-family siblings with the lifecycle chip.
+title: Subagents
+description: What a subagent does, on which model and where, its last steps, and how it ended. Alone, or several that were started together.
 status: approved
-platforms: [android, swift]
+platforms: [web, android, swift]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
+import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
+import SubagentsDemo from '../../../components/demos/SubagentsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/spawncards-block-children.png';
 
 <StatusBadge status="approved" />
 
-<img src={goldenDark.src} alt="Spawn block card with three children across the lifecycle ladder, plus a completed standalone block" style="border-radius: var(--radius-panel);" />
+<Example caption="Live · web">
+  <SubagentsDemo client:visible />
+</Example>
 
-The spawn surfaces are **tool-card-family siblings**, and that classification is
-settled: the agent-family **tile** leads (the spawn glyph knocked out of a filled
-`family.agent` square; color rides a filled tile, never bare), the **lifecycle chip**
-trails (dot + label + elapsed, so color never stands alone), and spawned children stack
-inside at the card rhythm.
-
-The lifecycle ladder is shared with the [Agent widget](/components/agent-widget/):
-`RUNNING` (info-cyan, pulsing dot), `SUCCESS`, `ERROR`. Pass `animate = false` to freeze
-the pulse (reduced motion, deterministic snapshots).
+<DocCallout tone="tip" title="Nothing about a subagent is hidden">
+- **Its last steps are there without a click.** All of its steps and its model calls stand in two rows that open, and their
+  content is only created then. So a long conversation stays fast.
+- **What is cut off opens in full with a click:** a step that has no room, a long prompt, a long result.
+- **On a narrow screen a row breaks.** The type, the model, the place and the tokens can always be read.
+- **"Stop" asks back first,** and two quick clicks stop nothing.
+- **Orange is only for subagents.** Nothing else in a conversation has it.
+</DocCallout>
 
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import {
+  NockerlSubagentCard,
+  NockerlSubagentGroup,
+  NockerlSubagentStep,
+} from '@dizyx/nockerl-react';
+
+export function Subagents() {
+  return (
+    <NockerlSubagentGroup title="Spawning 1 subagent" facts="42s">
+      <NockerlSubagentCard
+        title="Find all uses of the storage"
+        type="code-explore"
+        model="coder-small"
+        place="local"
+        status="running"
+        latest={
+          <NockerlSubagentStep
+            kind="tool"
+            status="running"
+            name="bash"
+            line="bun test src/search"
+          />
+        }
+        stepsLabel="3 earlier steps"
+        steps={<AllSteps />}
+        calls={<ModelCalls />}
+        onStop={stop}
+        stopping={stopping}
+      />
+    </NockerlSubagentGroup>
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -77,6 +117,19 @@ NockerlSpawnBlockCard(
 ## Parameters
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlSubagentCard" of="NockerlSubagentCard" />
+
+<PropsTable nameLabel="Prop" component="NockerlSubagentGroup" of="NockerlSubagentGroup" />
+
+<PropsTable nameLabel="Prop" component="NockerlSubagentStep" of="NockerlSubagentStep" />
+
+<PropsTable nameLabel="Prop" component="NockerlSubagentTool" of="NockerlSubagentTool" />
+
+<PropsTable nameLabel="Prop" component="NockerlSubagentCall" of="NockerlSubagentCall" />
+
+</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -141,6 +194,43 @@ A second `NockerlSpawnBlockCard` initializer leaves out `children`:
 </Fragment>
 </DocTabs>
 
+## How a subagent is doing
+
+| Status | What it says | |
+| --- | --- | --- |
+| `queued` | Queued | |
+| `running` | Running | The dot pulses |
+| `done` | Done | |
+| `failed`, `rateLimited`, `timedOut` | Failed, Rate-limited, Timed out | Red, and `error` says why |
+| `depthGate`, `invalidSpec` | Depth gate, Invalid spec | Red. It was never started |
+| `aborted`, `stoppedByYou` | Aborted, Stopped by you | Gray, and so is `error`, because nothing is broken |
+| `truncated` | Truncated | Gray. The model came to its limit |
+| `unknown` | Unknown | For a status that you do not know |
+
+When something goes wrong while the card is on the page, a screen reader reads it out once.
+
+## Alone or in a group
+
+**Alone** it is as large as the card of a tool, with its number, its prompt and its result. **In a `NockerlSubagentGroup`** it
+is smaller. The cards know that by themselves. There is no prompt and no number then, because the group already says what
+was asked for.
+
+Before the first card is there, the group says "Waiting for the first sign of life".
+
+## What the two rows open
+
+`steps` and `calls` take anything. These parts are made for it:
+
+- **A tool with its input and its result:** `NockerlSubagentTool`.
+- **A thought, and a line that only tells something:** `NockerlSubagentStep`. In the opened list it is never cut off. With an
+  `icon` of your own it is gray, for "Cut off here" or "Aborted".
+- **The task and the facts of a model call:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`.
+- **A model call:** `NockerlSubagentCall`, with everything else about it inside.
+- **The settings of a call:** [`NockerlTable`](/components/table/) with `density="compact"`. Give each column a `width`. Then
+  the table scrolls sideways on a phone and cuts nothing off.
+- **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`.
+
 <DocCallout tone="note" title="Where the platforms differ">
-These cards ship for Kotlin and Swift. There is no web version yet.
+- **Web:** ships the five parts above.
+- **Kotlin and Swift:** ship `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, which know three states and show no steps.
 </DocCallout>

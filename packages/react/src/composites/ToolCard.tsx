@@ -12,14 +12,14 @@ import { useAnnounce } from '../announce.js';
 import { CardFrame } from '../behaviors/CardFrame.js';
 import { SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { SIGNS, SignChip } from '../primitives/SignChip.js';
+import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
+import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
 /** What a tool is for. It decides the color of the tile. `agent` is only for subagents. */
 export type NockerlToolFamily = 'shellFs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
-/** How a call is doing. `unknown` is for one whose result was never written down. */
-export type NockerlToolStatus = 'waiting' | 'running' | 'done' | 'failed' | 'stopped' | 'needsAnswer' | 'denied' | 'unknown';
+export type { NockerlToolStatus } from '../toolStatus.js';
 /** The second line of a card: `mono` is for a command, and `href` makes it a link. */
 export type NockerlToolSecondLine = CardSecondLine;
 
@@ -65,19 +65,6 @@ const FAMILY: Record<NockerlToolFamily, string> = {
   default: 'var(--color-family-default)',
 };
 
-const MUTED = 'var(--color-on-card-muted)';
-/** `word` is what everybody sees, and `said` what a screen reader hears where there is no word. */
-const STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?: string; said?: string }> = {
-  waiting: { tone: MUTED, sign: SIGNS.clock, word: 'Waiting' },
-  running: { tone: 'var(--color-accent-primary)', sign: SIGNS.dot, word: 'Running' },
-  done: { tone: 'var(--color-status-success)', sign: SIGNS.check, said: 'Done' },
-  failed: { tone: 'var(--color-status-error)', sign: SIGNS.x, word: 'Failed' },
-  stopped: { tone: MUTED, sign: SIGNS.square, word: 'Stopped' },
-  needsAnswer: { tone: 'var(--color-status-warning)', sign: SIGNS.hand, word: 'Needs your answer' },
-  denied: { tone: MUTED, sign: SIGNS.ban, word: 'Denied' },
-  unknown: { tone: MUTED, said: 'Result not known' },
-};
-
 /** A change to one of these is read out. The others can wait until somebody comes by. */
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
@@ -114,7 +101,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
   const second = typeof secondLine === 'string' ? { text: secondLine } : secondLine;
   const inside = children !== undefined && children !== null && children !== false;
 
-  const { tone, sign, word, said } = STATUS[status];
+  const { tone, sign, word, said } = TOOL_STATUS[status];
   const shownWord = statusText ?? word;
   const sentence = [name, line, ...labels, second && !second.href && second.text, shownWord ?? said, time && spokenTime(time)].filter(Boolean).join(', ');
 

@@ -56,7 +56,7 @@ export interface NockerlSurfaceProps
   /** Element tag to render. Default 'div'. */
   as?: ElementType;
   className?: string;
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   children?: ReactNode;
 }
 
