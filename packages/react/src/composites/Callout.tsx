@@ -135,7 +135,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    knockout ink) is owned there, single-sourced. */
 
 /* body column: eyebrow (uppercase, tracked) over the rich prose. */
-.nk-co__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.nk-co__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; line-height: var(--font-line-height-16); }
 .nk-co__eyebrow--colored { color: var(--co-c); }

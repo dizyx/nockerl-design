@@ -96,7 +96,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro {
   box-sizing: border-box;
   --rd-circle: 20px; --rd-dot: 8px;
-  display: flex; align-items: flex-start; gap: var(--space-3);
+  display: flex; align-items: flex-start; gap: var(--space-3); max-width: 100%;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   border: 0; background: none; padding: 0; margin: 0; text-align: left;
   font-family: inherit; color: inherit;
@@ -177,7 +177,9 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro--disabled.nk-ro--on .nk-ro__circle::before { opacity: .5; }   /* but keep the chosen ring readable */
 
 /* The text block beside the circle. */
-.nk-ro__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.nk-ro__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; overflow-wrap: break-word; }
+/* Cards beside each other can be narrower than a normal word, and that one stays in one piece. */
+.nk-rg--horizontal .nk-ro--card .nk-ro__text { overflow-wrap: normal; }
 .nk-ro__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-ro--sm .nk-ro__label { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
@@ -223,7 +225,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
   font-size: var(--font-size-10); font-weight: var(--font-weight-bold); line-height: 1; }
 
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
-.nk-rg__legend { display: block; font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+.nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
   color: var(--color-on-card); margin: 0 0 var(--space-3); }
 .nk-rg__req { color: var(--color-status-error); margin-left: var(--space-1); }
 

@@ -50,7 +50,7 @@ export interface NockerlTodoWidgetProps {
 
 export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw {
-  box-sizing: border-box;
+  box-sizing: border-box; overflow-wrap: break-word;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
@@ -61,8 +61,8 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
   font-family: var(--font-family-sans);
 }
 .nk-tw__head { display: flex; align-items: center; gap: var(--space-2); }
-.nk-tw__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
-.nk-tw__count { margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
+.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
+.nk-tw__count { flex-shrink: 0; margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tw__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-tw__item { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; }

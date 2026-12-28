@@ -209,7 +209,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
-  color: var(--color-on-card-muted);
+  color: var(--color-on-card-muted); overflow-wrap: break-word;
 }
 @media (prefers-reduced-motion: reduce) {
   .nk-li, .nk-li__chev--expand, .nk-li__body { transition: none; }

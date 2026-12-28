@@ -85,7 +85,7 @@ export const NOCKERL_NODE_CELL_STYLES = `
 .nk-nc__mvalue { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card); white-space: nowrap; }
 .nk-nc__spark { display: block; width: 100%; height: var(--space-6); color: var(--color-accent-primary); }
-.nk-nc__foot { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.nk-nc__foot { overflow-wrap: anywhere; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 `;
 
 /**
