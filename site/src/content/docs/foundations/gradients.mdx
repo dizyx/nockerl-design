@@ -92,29 +92,21 @@ the field is "active, not busy." It is **not a CSS gradient**. It is a token-col
 that paints a flat ground, then re-tints each facet per frame. It has **one codified look**:
 no intensity / density / speed knobs and no variants.
 
-It lives in **one** primitive, [`FacetedBackground`](/components/faceted-background/)
-(`site/src/components/primitives/FacetedBackground.tsx`), which is the web mirror of the two
-shipped native implementations, the canonical truth being Android:
+Web, Kotlin and Swift each have it as one part, [`NockerlFacetedBackground`](/components/faceted-background/).
+All three draw it with the same numbers, and none of them can be changed from outside. So the field looks
+the same everywhere:
 
-- **Android (canonical):** `chat/ui/ChatFeedBackground.kt` (Compose Canvas)
-- **Voice (Swift port):** `UI/FacetBackground.swift` (SwiftUI Canvas)
+| What | Value |
+| --- | --- |
+| Size of a cell | 128 |
+| How far a corner may stray from its place | 34 % of a cell |
+| How much one facet differs from the next | 0.022 |
+| How strong the wave is | 0.05 |
+| How long one wave takes | 18 seconds |
+| The line between two facets | 5 % of the edge color |
 
-Every visual parameter is a **frozen constant** pulled 1:1 from those native sources. Editing
-the look means editing these in lock-step everywhere. There is deliberately no runtime
-control, so the field looks identical on every platform by construction:
-
-| Constant | Value | Native name | Role |
-| --- | --- | --- | --- |
-| `CELL_PX` | `128` | `FACET_CELL_SIZE` (`128.dp`; Swift port `130`) | mesh cell size |
-| `JITTER_FRACTION` | `0.34` | n/a | point stray as a fraction of the cell |
-| `STATIC_JITTER` | `0.022` | `STATIC_FACET_JITTER` | baked per-facet tonal grain |
-| `AMPLITUDE` | `0.05` | `WAVE_AMPLITUDE` | peak tone-wave luminance swing |
-| `PERIOD_MS` | `18000` | `WAVE_PERIOD_MILLIS` | one full diagonal wave cycle (~18s) |
-| `EDGE_WIDTH` | `0.75` | n/a | facet hairline width (device px) |
-| `EDGE_ALPHA` | `0.05` | `EDGE_ALPHA` | barely-there facet hairline |
-
-Color is **token-only**: the canvas reads the live computed `--color-chat-bg` (facet base,
-`#181B20` dark) and `--color-canvas-edge` (hairline, `#2A2D33` dark) via `getComputedStyle`,
+Color is **token-only**: the canvas reads the live `--color-surface-facet-base` (the ground, `#181B20` in the
+dark theme) and `--color-canvas-edge` (the line, `#2A2D33` in the dark theme),
 so a token edit re-tints the whole field and it themes light/dark. The mesh is built from a
 deterministic hash (`jitter01`) so it never re-rolls or shimmers, and each cell's diagonal
 alternates by `(col+row)` parity so the field never looks like a striped lattice.

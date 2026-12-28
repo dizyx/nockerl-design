@@ -3,9 +3,9 @@
 Build the favicons of every product, and the docs site's own from the Nockerl Design icon.
 
 The site is the documentation for one product, so it leads with that product's icon
-rather than the parent mark. A favicon has to be a standalone file at a fixed URL, so it
-cannot import the source the way a component does. Generating it here instead of copying
-it by hand keeps the provenance explicit and makes a refresh one command.
+rather than the parent mark. Its files are made twice: site/src/icons is what the pages link
+to, because the build gives each of them a name that changes when the icon does. The same
+files in site/public are for whoever asks for one at its fixed address.
 
     bun run marks        (this script, and everything else that is made from the logos)
 
@@ -28,7 +28,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONS = os.path.join(REPO, 'logos', 'app-icons')
-OUT = os.path.join(REPO, 'site', 'public')
+SITE = [os.path.join(REPO, 'site', 'src', 'icons'), os.path.join(REPO, 'site', 'public')]
 PLATE_DARK = '#15171a'
 
 # Shared with make-appiconset.py: Apple's plate margin and corner radius, and the largest
@@ -124,12 +124,14 @@ def main(quiet=False):
     # one (bookmark lists, history, older browsers) are predominantly light.
     view_box, light, name = read('design', None)
     _, dark, _ = read('design', 'on-dark')
-    open(os.path.join(OUT, 'favicon.svg'), 'w').write(adaptive_svg(view_box, light, dark, name))
-    for px in (16, 32):
-        render(bare(view_box, light, name), px, f'favicon-{px}.png', OUT)
-    render(tile(view_box, dark), 180, 'apple-touch-icon.png', OUT)
-    if not quiet:
-        print(f'  design wired into {os.path.relpath(OUT, REPO)}')
+    for folder in SITE:
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, 'favicon.svg'), 'w').write(adaptive_svg(view_box, light, dark, name))
+        for px in (16, 32):
+            render(bare(view_box, light, name), px, f'favicon-{px}.png', folder)
+        render(tile(view_box, dark), 180, 'apple-touch-icon.png', folder)
+        if not quiet:
+            print(f'  design wired into {os.path.relpath(folder, REPO)}')
 
 
 if __name__ == '__main__':

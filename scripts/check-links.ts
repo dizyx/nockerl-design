@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 /**
- * check-links.ts: every link inside the docs site leads somewhere.
+ * check-links.ts: every link inside the docs site leads somewhere, and the icons of the browser tab
+ * have a name that changes when they do.
  *
  * It reads the built site and not the sources, because a link can come from a page, the menu, a
  * demo or a table we generate. It has to end at a page we built, and a link with a `#part` at an
@@ -49,6 +50,21 @@ export function deadLinks(files: Set<string>, read: (file: string) => string): {
   return { checked, dead };
 }
 
+/**
+ * The links to an icon that is not there, or that has the same name for ever. Browsers keep an icon for 30
+ * days, so a new one needs a new name. The build puts such files into `_astro`.
+ */
+export function staleIcons(files: Set<string>, read: (file: string) => string): string[] {
+  const wrong = new Set<string>();
+  for (const page of [...files].filter((f) => f.endsWith('.html'))) {
+    for (const [tag] of read(page).matchAll(/<link\s[^>]*?rel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>/g)) {
+      const href = /href="([^"]*)"/.exec(tag)?.[1] ?? '';
+      if (!/^\/_astro\/[\w-]+\.[\w-]{8,}\.\w+$/.test(href) || !fileOf(href, files)) wrong.add(href);
+    }
+  }
+  return [...wrong].sort();
+}
+
 if (import.meta.main) {
   const dist = join(import.meta.dir, '../site/dist');
   if (!existsSync(join(dist, 'index.html'))) {
@@ -56,10 +72,17 @@ if (import.meta.main) {
     process.exit(2);
   }
   const files = new Set([...new Glob('**/*').scanSync(dist)].map((f) => f.split('\\').join('/')));
-  const { checked, dead } = deadLinks(files, (f) => readFileSync(join(dist, f), 'utf8'));
+  const read = (f: string): string => readFileSync(join(dist, f), 'utf8');
+  const { checked, dead } = deadLinks(files, read);
   if (dead.length) {
     console.log(`✗ ${dead.length} dead link(s) in the docs site:`);
     for (const d of dead) console.log(`\n  ${d.on}\n    links to ${d.href}\n    ${d.why}`);
+    process.exit(1);
+  }
+  const stale = staleIcons(files, read);
+  if (stale.length) {
+    console.log('✗ the pages link to icons that are not there, or whose name never changes (site/src/icons.ts):');
+    for (const href of stale) console.log(`  ${href}`);
     process.exit(1);
   }
   console.log(`✓ all ${checked} links inside the docs site lead somewhere`);

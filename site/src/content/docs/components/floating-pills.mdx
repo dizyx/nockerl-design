@@ -95,11 +95,11 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlSessionChipsBar" />
+<PropsTable nameLabel="Prop" component="NockerlSessionChipsBar" of="NockerlSessionChipsBar" />
 
-<PropsTable nameLabel="Prop" component="NockerlSessionChip" />
+<PropsTable nameLabel="Prop" component="NockerlSessionChip" of="NockerlSessionChip" />
 
-<PropsTable nameLabel="Prop" component="NockerlContextChip" />
+<PropsTable nameLabel="Prop" component="NockerlContextChip" of="NockerlContextChip" />
 
 The scroll-to-bottom key on this page is the site-level `_ScrollToBottom` composition
 (a lifted circle + the same floating border + an unread-count badge), not yet a

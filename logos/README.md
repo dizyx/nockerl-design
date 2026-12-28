@@ -57,7 +57,7 @@ stayed behind, was changed by hand, or has a color that is no longer the one of 
 | React components | `packages/react/src/marks.ts` |
 | Swift components | `Sources/NockerlDesign/NockerlLogoDrawing.swift` and `Sources/NockerlDesign/Resources/Marks.xcassets` |
 | Android components | `MarkDrawings.kt` in `packages/compose/nockerl-design-components` |
-| The icons of the docs | `site/public/favicon*`, `site/public/apple-touch-icon.png` |
+| The icons of the docs | `site/src/icons/`, and once more in `site/public/` for whoever asks for one at its fixed address |
 
 ### The macOS icon sets
 

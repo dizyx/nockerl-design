@@ -48,10 +48,10 @@ def main():
     count = 0
     with tempfile.TemporaryDirectory() as tmp:
         favicons, icons = load('make-favicons'), load('make-appiconset')
-        fresh = {'logos/favicons': os.path.join(tmp, 'favicons'), 'site/public': os.path.join(tmp, 'public')}
+        fresh = {folder: os.path.join(tmp, folder) for folder in ('logos/favicons', 'site/src/icons', 'site/public')}
         for folder in fresh.values():
             os.makedirs(folder)
-        favicons.FAV, favicons.OUT = fresh['logos/favicons'], fresh['site/public']
+        favicons.FAV, *favicons.SITE = fresh.values()
         favicons.main(quiet=True)
         for product in favicons.PRODUCTS:
             folder = f'logos/app-icons/{product}.appiconset'
