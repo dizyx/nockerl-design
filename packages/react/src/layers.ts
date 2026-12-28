@@ -75,11 +75,21 @@ function sleep(elements: Element[]): void {
   }
 }
 
+/**
+ * The part of the page that goes to sleep: the child of <body> in which the layer is written, usually the whole app. What
+ * else stands in the <body> belongs to others and stays awake, like the small button of a password manager that offers
+ * a password for a field in this dialog. When the layer itself stands in the <body>, nobody can tell them apart.
+ */
+function appOf(layer: HTMLElement): Element {
+  const app = [...document.body.children].find((one) => one.contains(layer));
+  return app && app !== layer ? app : document.body;
+}
+
 function settle(): void {
   const top = layers.at(-1);
   // "Copied" has to be read out in a dialog, too, and somebody has to be able to close a toast.
   const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one) => !!one);
-  sleep(top ? without([top.element, ...others], document.body) : []);
+  sleep(top ? without([top.element, ...others], appOf(top.element)) : []);
   holdStill(!!top);
 }
 

@@ -90,6 +90,20 @@ test('behind it, the page is not there: no click, no focus, no Tab, and nobody f
   if (isChromium) expect(await found()).toEqual(['Open', 'Below', 'Copy', 'A field of the page']);
 });
 
+test('what somebody else has put into the page can be used, like the button of a password manager', async () => {
+  // It stands in the <body> before the dialog opens, and comes up above it.
+  await page.evaluate(() => {
+    const button = Object.assign(document.createElement('button'), { id: 'password', textContent: 'Use a password', popover: 'manual', onclick: () => button.setAttribute('data-used', '') });
+    document.body.append(button);
+  });
+  await openRow();
+  await page.evaluate(() => document.querySelector<HTMLElement>('#password')!.showPopover());
+  await page.click('#password');
+  expect(await page.evaluate(() => [document.querySelector('#password')!.hasAttribute('data-used'), document.querySelectorAll('[role=dialog]').length])).toEqual([true, 1]);
+  // The app itself is asleep as before.
+  expect(await page.evaluate(() => ['#opener', '[name=page-field]'].map((one) => !!document.querySelector(one)!.closest('[inert]')))).toEqual([true, true]);
+});
+
 test('Escape does one thing at a time, first for whoever is inside, and the page never hears it', async () => {
   await openRow();
   await page.click('#edit');
