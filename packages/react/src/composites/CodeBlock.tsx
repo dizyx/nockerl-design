@@ -12,7 +12,7 @@
  * so that the search of the browser and a selection still find it.
  */
 import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { nockerlLanguageLabel } from '../languageLabel.js';
@@ -102,6 +102,7 @@ export const NOCKERL_CODE_BLOCK_STYLES = `
 
 .nk-code.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
 .nk-code--wrap :is(.nk-code__row, .nk-code__part--plain) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.nk-code__glue { white-space: nowrap; }
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
 .nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
@@ -149,6 +150,18 @@ function linesOf(code: string | NockerlCodePiece[][]): Line[] {
   return lines.length > 1 && textOf(lines.at(-1)!) === '' ? lines.slice(0, -1) : lines;
 }
 
+/** A browser breaks after a hyphen, so `--tests` could end one row as `--` and begin the next as `tests`. This keeps each hyphen with what follows. */
+const glued = (text: string): ReactNode =>
+  text.split(/(-{1,3}[^\s-])/u).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="nk-code__glue">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 const sameLine = (a: Line, b: Line): boolean =>
   a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every(({ text, kind }, i) => text === b[i]!.text && kind === b[i]!.kind));
 
@@ -161,11 +174,13 @@ interface PartProps {
   marked: string;
   /** It belongs to a long file. */
   long: boolean;
+  /** Its long lines break. */
+  wrap: boolean;
 }
 
 /** Some lines in a row. While code is being written, only the part that grows is drawn again. */
 const Part = memo(
-  function Part({ lines, first, numbered, marked, long }: PartProps) {
+  function Part({ lines, first, numbered, marked, long, wrap }: PartProps) {
     const box = useRef<HTMLSpanElement>(null);
     const [near, setNear] = useState(!long);
     useLayoutEffect(() => {
@@ -181,11 +196,12 @@ const Part = memo(
     }, [near]);
 
     const style = { '--nk-code-part': lines.length } as CSSProperties;
+    const show = wrap && near ? glued : (text: string) => text;
     // Text without colors, numbers and washes needs no rows, however near it is.
     if (!near || (!numbered && marked === '' && lines.every((line) => typeof line === 'string'))) {
       return (
         <span ref={box} className="nk-code__part nk-code__part--plain" style={style}>
-          {lines.map((line) => `${textOf(line)}\n`).join('')}
+          {show(lines.map((line) => `${textOf(line)}\n`).join(''))}
         </span>
       );
     }
@@ -197,16 +213,10 @@ const Part = memo(
           return (
             <span key={i} className={marks.includes(number) ? 'nk-code__row nk-code__row--marked' : 'nk-code__row'} data-line={numbered ? number : undefined}>
               {typeof line === 'string'
-                ? line
-                : line.map(({ text, kind }, k) =>
-                    kind ? (
-                      <span key={k} className={`nk-code__${kind}`}>
-                        {text}
-                      </span>
-                    ) : (
-                      text
-                    ),
-                  )}
+                ? show(line)
+                : line.map(({ text, kind }, k) => (
+                    <Fragment key={k}>{kind ? <span className={`nk-code__${kind}`}>{show(text)}</span> : show(text)}</Fragment>
+                  ))}
               {'\n'}
             </span>
           );
@@ -219,6 +229,7 @@ const Part = memo(
     a.numbered === b.numbered &&
     a.marked === b.marked &&
     a.long === b.long &&
+    a.wrap === b.wrap &&
     a.lines.length === b.lines.length &&
     a.lines.every((line, i) => sameLine(line, b.lines[i]!)),
 );
@@ -308,6 +319,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
         numbered={showLineNumbers}
         marked={highlightLines.filter((line) => line >= first && line < first + PART).join(' ')}
         long={long}
+        wrap={wrap}
       />
     );
   });

@@ -132,6 +132,31 @@ test('one long line that breaks is cut off after so many rows', async () => {
   expect([await page.locator('.nk-code__more').count(), await height()]).toEqual([0, 40]);
 });
 
+test('a command breaks between its words, and never after a hyphen', async () => {
+  const code = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace -Pfoo=bar -x lint src/net/reconnect-loop.ts';
+  await show({ code, wrap: true });
+  for (let width = 260; width <= 850; width += 15) {
+    await page.setViewportSize({ width, height: 900 });
+    const torn = await page.evaluate(() => {
+      const letters: { letter: string; top: number }[] = [];
+      const texts = document.createTreeWalker(document.querySelector('.nk-code__lines')!, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text;
+        for (let i = 0; i < text.length; i++) {
+          const one = document.createRange();
+          one.setStart(text, i);
+          one.setEnd(text, i + 1);
+          letters.push({ letter: text.data[i]!, top: one.getBoundingClientRect().top });
+        }
+      }
+      return letters.filter(({ letter, top }, i) => i > 0 && letters[i - 1]!.letter === '-' && letter.trim() !== '' && top !== letters[i - 1]!.top).length;
+    });
+    expect(torn, `at ${width} pixels`).toBe(0);
+  }
+  await page.setViewportSize({ width: 850, height: 900 });
+  expect((await file()).text).toBe(`${code}\n`);
+});
+
 test('while code is written, the lines that are there do not move', async () => {
   const start = () =>
     page.evaluate(() => {
