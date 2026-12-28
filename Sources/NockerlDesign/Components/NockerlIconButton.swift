@@ -1,12 +1,11 @@
 // NockerlIconButton: the one icon-affordance vocabulary for SwiftUI surfaces.
 //
-// Mirrors the ratified icon-button (Compose `NockerlIconButton` / React `IconButton`,
-// Design Review #1). Four idioms:
+// The same icon button as on Android and on the web. Four idioms:
 //   - .plain:         a transparent glyph (toolbar / inline actions), control radius so any
 //                      press wash matches every other control.
 //   - .outline:       a neutral GRAY divider border + glyph, NO fill, control radius. This
 //                      is the emphasis MIDDLE (the top-right "+" / add slot). Reduce-fills:
-//                      state by outline (the pre-law .tonal soft-fill is retired). (/#5)
+//                      state by outline.
 //   - .accentOutline: a CYAN accentPrimary border + cyan glyph, NO fill, control radius.
 //                      The ACTIVE pole of `.outline`'s gray resting (the empty→active "+"
 //                      flip). Accent-locked.
@@ -47,8 +46,7 @@ public enum NockerlIconButtonStyle: Equatable {
     /// A NEUTRAL GRAY outline (a `divider`-weight border) with NO fill on the control
     /// radius, the emphasis MIDDLE between `.plain` and `.filledCircle` (the canonical
     /// top-right "+" / add slot). Reduce-fills: state by outline, not fill; the glyph reads
-    /// the `tint` like `.plain` (neutral default). Retires the pre-law `.tonal` soft-fill.
-    /// (/#5)
+    /// the `tint` like `.plain` (neutral default).
     case outline
 
     /// A CYAN `accentPrimary` outline (accent border) with a cyan `accentPrimary` glyph, NO
@@ -190,9 +188,9 @@ private struct IconButtonStyle: ButtonStyle {
     static let disabledAlpha: Double = 0.38
 
     /// Per-style visual quad (fill / glyph / radius / border), resolved HERE, not inside the
-    /// ViewBuilder `body` (a `switch` statement can't live there). `.outline` (/#5) slots
-    /// between `.plain` and `.filledCircle`; `.plain` / `.filledCircle` stay byte-identical to
-    /// the pre-#5 boolean path. Tint shapes `.plain` + `.outline`; `.filledCircle` accent-locks.
+    /// ViewBuilder `body` (a `switch` statement can't live there). `.outline` slots
+    /// between `.plain` and `.filledCircle`. Tint shapes `.plain` + `.outline`; `.filledCircle`
+    /// accent-locks.
     static func appearance(
         for style: NockerlIconButtonStyle,
         palette: NockerlPalette,
@@ -231,10 +229,9 @@ private struct IconButtonStyle: ButtonStyle {
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
-            // Per-style fill / glyph / radius / border (/#5). Resolved by `appearance(…)`
-            // OUTSIDE the ViewBuilder (a `switch` statement can't live in `body`). `.outline`
-            // slots between `.plain` and `.filledCircle`, ADDITIVE: `.plain` / `.filledCircle`
-            // stay byte-identical. Tint shapes `.plain` + `.outline`; `.filledCircle` locks.
+            // Per-style fill / glyph / radius / border. Resolved by `appearance(…)`
+            // OUTSIDE the ViewBuilder (a `switch` statement can't live in `body`).
+            // Tint shapes `.plain` + `.outline`; `.filledCircle` locks.
             let look = IconButtonStyle.appearance(for: style, palette: palette, tint: tint)
             let fill = look.fill
             let glyph = look.glyph

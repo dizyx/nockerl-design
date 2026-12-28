@@ -1,6 +1,6 @@
 // NockerlBadge: the count / dot / tonal-pill badge vocabulary for SwiftUI surfaces.
 //
-// Mirrors the ratified badge (badge.mdx, Design Review): a badge is a PASSIVE state
+// The same badge as on Android and on the web: a PASSIVE state
 // marker, never a control. Three content forms:
 //   - count:       a solid pill carrying an unread count, capped at "99+".
 //   - dot:         a bare 8pt disc for unseen-but-uncounted activity.
@@ -9,9 +9,7 @@
 //                  or solid (tone fill + picked ink).
 //
 // Tones map 1:1 onto semantic palette slots, never a raw hue. The count/dot default
-// tone is `.danger`: the unread hue is RATIFIED danger-red. Client #1's
-// agent-orange inbox badge conforms at swap time (`.agent` stays available for
-// categorical uses).
+// tone is `.danger`: what is unread is red. `.agent` is there for categorical uses.
 //
 // A11y (law §13): a bare dot carries no text, so its accessible name is REQUIRED; the
 // count form names itself from the count when no label is given. Never color alone.

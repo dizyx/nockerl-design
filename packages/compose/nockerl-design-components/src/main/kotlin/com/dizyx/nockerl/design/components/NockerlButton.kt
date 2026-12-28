@@ -20,14 +20,12 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 
 /**
- * The one button vocabulary for the app: a token-driven **cyan fill ladder**
- * that retires the audit's "~9 button languages / 7+ radii" finding.
+ * The one button vocabulary for the app: a token-driven **cyan fill ladder**.
  *
  * Every variant shares the single control radius (the NockerlButtonRadius,
  * 12dp, via [NockerlControlShape]) and pulls every color from the semantic
  * [NockerlColors] palette: no hardcoded `Color(0x...)`, no raw dp radii, no
- * dependence on Material's `secondary`/tonal slots. Ratified in Nockerl Design
- * Review #1 (Dashboard project 96).
+ * dependence on Material's `secondary`/tonal slots.
  *
  * The ladder is intentionally cyan-locked so hierarchy reads by *weight*, not by
  * hue: a solid cyan call-to-action, a soft tonal echo, a quiet outline, a

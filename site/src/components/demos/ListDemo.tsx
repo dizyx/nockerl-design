@@ -9,8 +9,7 @@
  * scroll region, and the loading / empty affordances.
  *
  * Sourced verbatim from the shipped apps (never the web dashboard):
- *   • Android Compose carries the two ratified list IDENTITIES (Design Review #1,
- *     Decision 4): the DENSE flat **tree** (`TaskTreeList`: a `LazyColumn` whose
+ *   • Android Compose carries two list IDENTITIES: the DENSE flat **tree** (`TaskTreeList`: a `LazyColumn` whose
  *     `groups.forEach { item(header) + items(children) }` builds section headers
  *     + rows; `contentPadding(vertical = 4.dp)`, full-bleed, no card) and the
  *     lifted collapsible **cards** (`InboxList`: `LazyColumn(spacedBy = 6.dp)`).

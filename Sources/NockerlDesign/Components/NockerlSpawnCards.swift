@@ -242,7 +242,7 @@ private struct SpawnFamilyTile: View {
                 )
             Image(systemName: "point.3.connected.trianglepath.dotted")
                 .font(.system(size: NockerlFontSize.size12, weight: .medium))
-                .foregroundColor(palette.canvas)
+                .foregroundColor(NockerlContrast.signOnTile)
         }
         .frame(width: 28, height: 28)
     }

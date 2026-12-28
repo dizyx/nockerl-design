@@ -53,7 +53,7 @@ private fun colorSchemeFrom(c: NockerlColors): ColorScheme {
         primaryContainer = c.accentPrimarySoft,
         onPrimaryContainer = c.accentPrimary,
         // Secondary is mapped to the brand CYAN accent, not the teal tertiary.
-        // Rationale (Design Review #1, Decision 1): M3's tonal controls
+        // M3's tonal controls
         // (`FilledTonalButton`, `secondaryContainer` chips) read their fill from
         // this slot, and pointing it at the teal `accentTertiary` is exactly what
         // made raw M3 buttons render teal while custom buttons rendered cyan. The
