@@ -94,6 +94,16 @@ internal fun softInk(
 ): Color = tone.copy(alpha = 0.5f).compositeOver(on)
 
 /**
+ * The ink for a small sign on a card. In the dark theme it is the pure [tone]. On a light card that would be too pale,
+ * so it has only this [part] of it there, and the rest is `onCard`.
+ */
+internal fun signInk(
+    tone: Color,
+    part: Float,
+    colors: NockerlColors,
+): Color = if (colors.onCard.luminance() > 0.5f) tone else tone.copy(alpha = part).compositeOver(colors.onCard)
+
+/**
  * Every line is as high as the style says, as on the web. Otherwise Compose takes a little away from
  * the first and the last one, and a text of one line is not as high as one line of a longer text.
  */

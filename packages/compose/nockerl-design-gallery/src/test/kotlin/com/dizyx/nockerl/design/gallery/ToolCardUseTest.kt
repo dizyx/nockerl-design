@@ -1,15 +1,12 @@
 package com.dizyx.nockerl.design.gallery
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -58,7 +55,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.math.abs
 
 /** Opening and closing the card for a tool, and what a screen reader says about it. One dp is one pixel here. */
 @OptIn(ExperimentalTestApi::class)
@@ -95,49 +91,10 @@ class ToolCardUseTest {
 
     @Test
     fun `when it opens and closes, its row stays below the finger, in every kind of list`() {
-        val screen = Modifier.height(891.dp)
-        val lists: Map<String, @Composable (LazyListState, ScrollState, @Composable () -> Unit) -> Unit> =
-            mapOf(
-                "a list" to { list, _, card -> LazyColumn(screen, list) { around(card) } },
-                "a chat" to { list, _, card -> LazyColumn(screen, list, reverseLayout = true) { around(card) } },
-                "a page" to { _, page, card ->
-                    Column(screen.verticalScroll(page)) {
-                        repeat(20) { Text("before $it", Modifier.height(100.dp)) }
-                        card()
-                        repeat(20) { Text("after $it", Modifier.height(100.dp)) }
-                    }
-                },
-            )
-        for ((name, show) in lists) {
-            for (high in listOf(300, 3_000)) {
-                val (list, page) = LazyListState() to ScrollState(0)
-                showInChat(content = {
-                    show(list, page) {
-                        NockerlMessage(from = AGENT) {
-                            NockerlToolCard("Bash", TerminalIcon, status = DONE) { Box(Modifier.height(high.dp)) }
-                        }
-                    }
-                }) {
-                    runOnIdle {
-                        runBlocking { if (name == "a page") page.scrollTo(1_700) else list.scrollToItem(20, -300) }
-                    }
-                    mainClock.autoAdvance = false
-                    for (round in listOf("opens", "closes", "opens again", "closes again")) {
-                        val before = row().fetchSemanticsNode().place.top
-                        row().performTouchInput {
-                            down(center)
-                            up()
-                        }
-                        val places = mutableListOf<Float>()
-                        repeat(30) {
-                            mainClock.advanceTimeByFrame()
-                            waitForIdle()
-                            val now = onAllNodes(hasContentDescription("Bash", substring = true)).fetchSemanticsNodes()
-                            places += now.firstOrNull()?.place?.top ?: -9999f
-                        }
-                        val farthest = places.maxOf { abs(it - before) }
-                        assertTrue("$name, $high, $round: $before, then $places", farthest <= 1f)
-                    }
+        for (high in listOf(300, 3_000)) {
+            staysBelowTheFinger(hasContentDescription("Bash", substring = true)) {
+                NockerlMessage(from = AGENT) {
+                    NockerlToolCard("Bash", TerminalIcon, status = DONE) { Box(Modifier.height(high.dp)) }
                 }
             }
         }
@@ -398,12 +355,6 @@ class ToolCardUseTest {
         onExpandedChange = onExpandedChange,
         content = content,
     )
-
-    private fun LazyListScope.around(card: @Composable () -> Unit) {
-        items(20) { Text("before $it", Modifier.height(100.dp)) }
-        item { card() }
-        items(20) { Text("after $it", Modifier.height(100.dp)) }
-    }
 
     private fun ComposeUiTest.row() = onNode(hasContentDescription("Bash", substring = true))
 

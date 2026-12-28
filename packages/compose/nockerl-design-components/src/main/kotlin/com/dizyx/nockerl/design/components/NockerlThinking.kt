@@ -105,7 +105,6 @@ private fun ThinkingCard(
             CardLook(
                 ground = colors.thinking.copy(alpha = WASH).compositeOver(colors.cardAlt),
                 edge = colors.thinking.copy(alpha = EDGE_WASH).compositeOver(colors.cardHairline),
-                isLifted = false,
             ),
         canOpen = { !text.isNullOrBlank() },
         expanded = expanded,

@@ -62,7 +62,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   'radio-group': { swift: ['NockerlRadio'] },
   'segmented-control': { kotlin: ['NockerlSegmented'], swift: ['NockerlSegmented'] },
   sidebar: { kotlin: ['NockerlNavSurface'], swift: ['NockerlNavRow'] },
-  subagents: { kotlin: ['NockerlSpawnBlockCard', 'NockerlSpawnChildCard'] },
+  subagents: { kotlin: ['NockerlSubagentCard', 'NockerlSubagentGroup', 'NockerlSubagentStep', 'NockerlSubagentTool', 'NockerlSubagentCall'] },
   switch: { swift: ['NockerlToggle'] },
   'time-picker': { swift: ['NockerlDatePicker'] },
   tooltip: { kotlin: ['NockerlInfoTip'], swift: ['NockerlInfoTip'] },

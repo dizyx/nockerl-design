@@ -255,6 +255,10 @@ var drawerOpen by mutableStateOf(false)
 // == stepper
 var step by mutableStateOf(0)
 
+// == subagents
+val isStopping = false
+fun stop() {}
+
 // == switch
 var pushEnabled by mutableStateOf(false)
 

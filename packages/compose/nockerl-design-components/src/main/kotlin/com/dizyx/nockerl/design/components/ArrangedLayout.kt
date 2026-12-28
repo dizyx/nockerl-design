@@ -1,9 +1,11 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
@@ -11,6 +13,7 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
@@ -125,3 +128,62 @@ internal class Part(
 
 /** What is left of the room. Somebody may ask how wide something would like to be, and then there is no end to it. */
 internal fun Int.without(width: Int): Int = if (this == Constraints.Infinity) this else maxOf(0, this - width)
+
+/** Puts parts beside each other, and into the next row when there is no room. */
+internal fun inRows(
+    parts: List<Part>,
+    room: Int,
+    gap: Int,
+): List<List<Part>> {
+    val rows = mutableListOf<MutableList<Part>>()
+    var free = 0
+    for (part in parts) {
+        if (rows.isEmpty() || free < gap + part.width) {
+            rows += mutableListOf(part)
+            free = room - part.width
+        } else {
+            rows.last() += part
+            free -= gap + part.width
+        }
+    }
+    return rows
+}
+
+/** Parts beside each other. What has no room goes into the next row, and nothing is ever cut off. */
+@Composable
+internal fun InRows(
+    layout: RowsLayout,
+    content: @Composable () -> Unit,
+) = Layout(contents = listOf(content), measurePolicy = layout)
+
+/**
+ * The parts of a row stand in the middle of it. Compose has a `FlowRow` for this, but that often says a wrong height
+ * beforehand.
+ *
+ * @param gap between two parts.
+ * @param betweenRows between two rows.
+ */
+internal class RowsLayout(
+    private val gap: Dp,
+    private val betweenRows: Dp,
+) : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val gap = gap.roundToPx()
+        var (wide, y) = 0 to 0
+        for (row in inRows(parts.single().map { it.fit(width) }, width, gap)) {
+            if (y > 0) y += betweenRows.roundToPx()
+            val high = row.maxOf { it.height }
+            var x = 0
+            for (part in row) {
+                part.at(x, y + (high - part.height) / 2)
+                x += part.width + gap
+            }
+            wide = maxOf(wide, x - gap)
+            y += high
+        }
+        return IntSize(wide, y)
+    }
+}

@@ -185,7 +185,7 @@ fun NockerlToolCard(
         }
     val isNews = isNews(status, status.isWorthHearing, said)
     CardFrame(
-        look = CardLook(ground = colors.cardSurface1, edge = colors.cardHairline, isLifted = true),
+        look = liftedCard(colors),
         canOpen = canOpen,
         expanded = expanded,
         defaultExpanded = defaultExpanded,

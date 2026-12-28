@@ -40,6 +40,9 @@ import com.dizyx.nockerl.design.tokens.nockerlMono
  * Android takes it for a picture when it looks for the direction of the text.
  */
 
+/** With its styles, when it has some. */
+internal fun CharSequence.annotated(): AnnotatedString = this as? AnnotatedString ?: AnnotatedString(toString())
+
 /** The text with labels. `Text` gets what they look like from [labelsIn]. */
 internal fun AnnotatedString.withLabels(): AnnotatedString {
     val unseen = text.unseen()

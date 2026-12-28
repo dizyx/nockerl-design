@@ -1,3 +1,6 @@
+// The old cards for subagents stay here until they go with 3.0.
+@file:Suppress("DEPRECATION")
+
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.background
