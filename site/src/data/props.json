@@ -4857,7 +4857,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "A text, or anything else: a badge, a link. Without it, \"Not set\" stands there."
+          "description": "A text, a number, a list of them, or anything else: a badge, a link. Without it, \"Not set\" stands there, and an empty text says \"Empty\"."
         },
         {
           "name": "mono",

@@ -157,6 +157,8 @@ const valueKinds: Scene = {
       { label: 'Owner', value: <><NockerlAvatar name="Ada Lovelace" size="xs" /> Ada Lovelace</> },
       { label: 'Repository', value: <NockerlLink href="#repository">dizyx/nockerl-design</NockerlLink> },
       { label: 'Last question', value: PROMPT },
+      { label: 'Domains', value: ['docs.astro.build', 'nodejs.org'] },
+      { label: 'Note', value: '' },
       { label: 'Ended' },
     ];
     return (

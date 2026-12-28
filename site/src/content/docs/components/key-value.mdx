@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   the text has a line break.
 - **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. It is always
   there, also on a phone, where no mouse could bring it out.
-- **Nothing at all says "Not set".** `false` and `0` are values, and stand there as they are.
+- **It stands there exactly as it is,** with every space, because somebody may have to allow it. `false` and `0` are values,
+  a list has ", " between its texts, and an empty text says "Empty". Only what is not there says "Not set".
 </DocCallout>
 
 ## Code
@@ -107,6 +108,9 @@ the whole width. That happens by itself, and depends on the list and not on the 
 
 A value that begins with a picture has its words beside it, so an avatar and a name need nothing around them:
 `<><NockerlAvatar name={name} size="xs" /> {name}</>`.
+
+A parameter can have an object inside, and React shows no objects. `JSON.stringify(value, null, 2)` makes a text with several
+lines of it, and that stands in a code box.
 
 ## Key-value or a table
 
