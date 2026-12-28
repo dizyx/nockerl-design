@@ -26,6 +26,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlToolCard`,** one call of a tool, with the same options as on the web: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a tap, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside only exists while it is open. In a list, the row stays below the finger when the card opens and closes, also in a list that is built from the bottom up. With 200 cards on the screen, one more takes 11 ms on a computer.
 - **Letters that nobody sees have a label now,** as on the web: in the row of a tool, in a code block and the name above it, and in a badge. In its place, each has a small amber label with its number, "U+202E", and no effect on the text around it any more. The copy button and a selection still take the exact text. An emoji stays as it is.
 - **A text from a parser has smaller letters in a card.** `nockerlProseStyle` with `COMPACT` finds out by itself that it is inside of one.
+- **The packages are made for Kotlin 2.3,** and ask for `kotlin-stdlib` 2.3.0. In 2.5.0 they asked for 2.4.21. The compiler of an app with Kotlin 2.3 could read them, but other tools in its build could not, like Hilt 2.59.
 
 ### Swift
 
