@@ -895,7 +895,9 @@
         "Tree",
         "Well"
       ],
-      "consumers": []
+      "consumers": [
+        "Tree.dom.test"
+      ]
     },
     "FileUpload": {
       "hierTier": "composite",
@@ -1261,6 +1263,7 @@
         "CommandPalette",
         "List",
         "MultiSelect",
+        "NavItem.dom.test",
         "SearchField",
         "Select"
       ]
@@ -1427,6 +1430,7 @@
       ],
       "consumers": [
         "AppShell",
+        "NavItem.dom.test",
         "Sidebar"
       ]
     },
@@ -2260,7 +2264,9 @@
         "SegmentedControl",
         "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Table.dom.test"
+      ]
     },
     "Tabs": {
       "hierTier": "composite",
@@ -2412,7 +2418,8 @@
       ],
       "consumers": [
         "Conversation",
-        "Message"
+        "Message",
+        "TodoWidget.dom.test"
       ]
     },
     "ToolCard": {
@@ -2524,7 +2531,8 @@
         "Surface"
       ],
       "consumers": [
-        "FileExplorer"
+        "FileExplorer",
+        "Tree.dom.test"
       ]
     },
     "Well": {

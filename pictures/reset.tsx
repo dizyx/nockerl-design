@@ -235,7 +235,7 @@ function read(): { lines: number; missing: string[] } {
         const own = rule.selectorText.replace(/&|:scope\b/g, parent);
         const selector = own.replace(EXTRA, '');
         const lines = cut(rule.style.cssText, /;/).map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('--'));
-        for (const element of lines.length > 0 && CSS.supports(`selector(${selector})`) ? document.querySelectorAll(selector) : []) {
+        for (const element of lines.length > 0 && CSS.supports(`selector(:is(${selector}))`) ? document.querySelectorAll(selector) : []) {
           if (scope && !belongs(element, scope)) continue;
           const of = last.get(element) ?? new Map<string, string>();
           last.set(element, of);
