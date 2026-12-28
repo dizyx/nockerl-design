@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -243,12 +242,8 @@ private val NockerlMessageStatus.sign: ImageVector?
             NockerlMessageStatus.STOPPED -> SquareSign
         }
 
-/**
- * What stands beside the words grows with them when somebody has set a larger font. How much is up
- * to the size of the letters: Android enlarges small ones more than large ones.
- */
 @Composable
-private fun Dp.grown(): Dp = this * with(LocalDensity.current) { LETTERS.toDp() / LETTERS.value.dp }
+private fun Dp.grown(): Dp = grownWith(LETTERS)
 
 private val LETTERS = 12.sp
 

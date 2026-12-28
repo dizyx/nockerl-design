@@ -1,0 +1,322 @@
+package com.dizyx.nockerl.design.gallery
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.airbnb.android.showkase.annotation.ShowkaseComposable
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
+import com.dizyx.nockerl.design.components.NockerlProseBlock
+import com.dizyx.nockerl.design.components.NockerlProseBlock.BOX
+import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
+import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
+import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
+import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProsePoint
+import com.dizyx.nockerl.design.components.NockerlProseQuote
+import com.dizyx.nockerl.design.components.NockerlProseStyle
+import com.dizyx.nockerl.design.components.NockerlProseTable
+import com.dizyx.nockerl.design.components.NockerlProseTask
+import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.nockerlProseStyle
+
+/**
+ * Gallery entries for **formatted text**. We bring no parser, so the text is written out by hand here,
+ * with the values and the parts that a library would get. It is the same text as on the web.
+ */
+
+/** Everything that a parser makes, in a reply. */
+@ShowkaseComposable(name = "Prose · In a message", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProse() = ChatStage { NockerlMessage(from = AGENT) { Everything(NockerlProseDensity.COMPACT) } }
+
+@ShowkaseComposable(name = "Prose · In a message 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GalleryProseFoldable() = ChatStage { NockerlMessage(from = AGENT) { Everything(NockerlProseDensity.COMPACT) } }
+
+@ShowkaseComposable(name = "Prose · In a message 1280dp", group = GROUP, widthDp = TABLET)
+@Preview(widthDp = TABLET)
+@Composable
+fun GalleryProseTablet() = ChatStage { NockerlMessage(from = AGENT) { Everything(NockerlProseDensity.COMPACT) } }
+
+/** The same text on a page, with larger letters and more space. */
+@ShowkaseComposable(name = "Prose · On a page", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProsePage() = GalleryGroupFullWidth { Everything(NockerlProseDensity.COMFORTABLE) }
+
+/** A message of the user, boxes inside of a list and of a quote, and a table that is too wide for a phone. */
+@ShowkaseComposable(name = "Prose · Boxes and other kinds", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProseKinds() {
+    ChatStage {
+        NockerlMessage(from = USER) {
+            val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+            Blocks(
+                prose,
+                TEXT to {
+                    val words = prose.withEverything("Do ", "this", " with ", "bun test", ", see ")
+                    NockerlProseText(words, style = prose.text)
+                },
+                LIST to {
+                    Points(prose, TEXT) {
+                        NockerlProsePoint("•", style = prose) { Text("one") }
+                        NockerlProseTask(done = true, style = prose) { Text("two") }
+                    }
+                },
+                BOX to { NockerlProseQuote { Text("As it is written there.", style = prose.text) } },
+            )
+        }
+        NockerlMessage(from = AGENT) {
+            val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+            Blocks(prose, LIST to { BoxesInAList(prose) }, BOX to { BoxesInAQuote(prose) }, BOX to { WideTable(prose) })
+        }
+    }
+}
+
+/** With a font twice as large, a table with three columns scrolls, and the marks of a list have more room. */
+@ShowkaseComposable(name = "Prose · Large font", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProseLargeFont() {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+        ChatStage {
+            NockerlMessage(from = AGENT) {
+                val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+                Blocks(
+                    prose,
+                    HEADING to { Text("What is left", style = prose.h1) },
+                    LIST to {
+                        Points(prose, TEXT, TEXT) {
+                            NockerlProsePoint("9.", style = prose) { Text("The ninth") }
+                            NockerlProsePoint("10.", style = prose) { Text("The tenth, in two rows") }
+                            NockerlProseTask(done = true, style = prose) { Text("Done") }
+                        }
+                    },
+                    BOX to { Files(prose) },
+                    BOX to { NockerlProseQuote { Text("A quote.", style = prose.text) } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Everything(density: NockerlProseDensity) {
+    val prose = nockerlProseStyle(density)
+    Blocks(
+        prose,
+        HEADING to { Text("The title", style = prose.h1) },
+        TEXT to { NockerlProseText(prose.paragraph(), style = prose.text) },
+        HEADING to { Text("A second heading", style = prose.h2) },
+        HEADING to { Text("and a third one right below it", style = prose.h3) },
+        LIST to { Dots(prose) },
+        LIST to { Numbers(prose) },
+        HEADING to { Text("What is left", style = prose.h4) },
+        LIST to { Tasks(prose) },
+        BOX to {
+            NockerlProseQuote {
+                Text(prose.withEverything("A quote with ", "", "", "", ""), style = prose.text)
+                Text("And its second paragraph.", style = prose.text)
+            }
+        },
+        BOX to { Files(prose) },
+        HEADING to { Text("A small heading", style = prose.h5) },
+        TEXT to { Text("Text below it.", style = prose.text) },
+        TEXT to { HorizontalDivider(color = prose.line) },
+        TEXT to { Text("The end.", style = prose.text) },
+    )
+}
+
+@Composable
+private fun Dots(prose: NockerlProseStyle) {
+    Points(prose, TEXT, TEXT, TEXT) {
+        NockerlProsePoint("•", style = prose) { Text("One point") }
+        NockerlProsePoint("•", style = prose) {
+            // In a chat, a list is closer to the words above it than another paragraph is.
+            Column(verticalArrangement = Arrangement.spacedBy(prose.spaceAboveInside(LIST, after = TEXT))) {
+                Text("A list in a list")
+                NockerlProsePoint("•", style = prose) {
+                    Text("with a point that needs more than one row, because it has a lot to say about very little")
+                }
+            }
+        }
+        NockerlProsePoint("•", style = prose) {
+            Text("A point with two paragraphs.")
+            Text("This is the second one.")
+        }
+    }
+}
+
+@Composable
+private fun Numbers(prose: NockerlProseStyle) {
+    Points(prose, TEXT) {
+        NockerlProsePoint("9.", style = prose) { Text("The ninth") }
+        NockerlProsePoint("10.", style = prose) {
+            Text("The tenth, which needs more than one row, too, so that you see where the second one begins")
+        }
+    }
+}
+
+@Composable
+private fun Tasks(prose: NockerlProseStyle) {
+    Points(prose, TEXT) {
+        NockerlProseTask(done = true, style = prose) {
+            NockerlProseText(
+                buildAnnotatedString {
+                    append("Done, with ")
+                    withStyle(prose.code) { append("code") }
+                    append(" in it")
+                },
+            )
+        }
+        NockerlProseTask(done = false, style = prose) { Text("Still to do") }
+    }
+}
+
+@Composable
+private fun Files(prose: NockerlProseStyle) {
+    val why =
+        buildAnnotatedString {
+            append("The ")
+            withStyle(prose.strong) { append("cap") }
+            append(", and ")
+            withLink(LinkAnnotation.Url(LINK, prose.link)) { append("why") }
+        }
+    NockerlProseTable(
+        head = listOf("File", "Lines", "What"),
+        rows =
+            listOf(
+                listOf(prose.file("backoff.ts"), "12", why),
+                listOf(prose.file("reconnect.ts"), "214", "Uses it"),
+            ),
+        align = listOf(TextAlign.Start, TextAlign.End),
+        style = prose,
+    )
+}
+
+@Composable
+private fun WideTable(prose: NockerlProseStyle) {
+    NockerlProseTable(
+        head = listOf("Client", "Before", "Now", "Randomness", "What a user sees"),
+        rows =
+            listOf(
+                listOf("Phone", "64 seconds", "30 seconds", "up to 250 ms", "\"Connecting\" for half a minute at most"),
+                listOf("Tablet", "64 seconds", "30 seconds", "up to 250 ms", "the same"),
+            ),
+        style = prose,
+    )
+}
+
+/** Each box is 8dp away from the words above it, and from the next point. */
+@Composable
+private fun BoxesInAList(prose: NockerlProseStyle) {
+    Points(prose, BOX, BOX) {
+        NockerlProsePoint("1.", style = prose) {
+            Text("These are the files:")
+            NockerlProseTable(emptyList(), listOf(listOf(prose.file("backoff.ts"), "12 lines")), style = prose)
+        }
+        NockerlProsePoint("2.", style = prose) {
+            Text("And a quote:")
+            NockerlProseQuote { Text("It is enough.", style = prose.text) }
+        }
+        NockerlProsePoint("3.", style = prose) { Text("Then open the page.") }
+    }
+}
+
+@Composable
+private fun BoxesInAQuote(prose: NockerlProseStyle) {
+    NockerlProseQuote {
+        Text("Somebody wrote:", style = prose.text)
+        NockerlProseTable(emptyList(), listOf(listOf(prose.file("backoff.ts"), "12 lines")), style = prose)
+    }
+}
+
+/** Puts the blocks of a text below each other, with the space that our style gives for each. */
+@Composable
+private fun Blocks(
+    prose: NockerlProseStyle,
+    vararg blocks: Pair<NockerlProseBlock, @Composable () -> Unit>,
+) {
+    Column {
+        for ((index, block) in blocks.withIndex()) {
+            val space = if (index == 0) 0.dp else prose.spaceAbove(block.first, after = blocks[index - 1].first)
+            Box(modifier = Modifier.padding(top = space)) { block.second() }
+        }
+    }
+}
+
+/** A list. [endings] says what each point but the last one ends with. */
+@Composable
+private fun Points(
+    prose: NockerlProseStyle,
+    vararg endings: NockerlProseBlock,
+    content: @Composable () -> Unit,
+) {
+    val space = endings.maxOfOrNull { prose.spaceToNextItem(it) } ?: prose.betweenItems
+    Column(verticalArrangement = Arrangement.spacedBy(space)) { content() }
+}
+
+private fun NockerlProseStyle.paragraph(): AnnotatedString =
+    buildAnnotatedString {
+        append("A paragraph with ")
+        withStyle(strong) { append("strong") }
+        append(", ")
+        withStyle(emphasis) { append("slanted") }
+        append(" and ")
+        withStyle(deleted) { append("deleted") }
+        append(" words, ")
+        withLink(LinkAnnotation.Url(LINK, link)) { append("a link") }
+        append(" and ")
+        withStyle(code) { append("code in a line") }
+        append(". A long one breaks: ")
+        withStyle(code) {
+            append("packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/NockerlMessage.kt")
+        }
+    }
+
+private fun NockerlProseStyle.withEverything(
+    before: String,
+    bold: String,
+    between: String,
+    command: String,
+    after: String,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(before)
+        withStyle(strong) { append(bold) }
+        append(between)
+        withStyle(code) { append(command) }
+        append(after)
+        withLink(LinkAnnotation.Url(LINK, link)) { append("the guide") }
+        append(".")
+    }
+
+private fun NockerlProseStyle.file(name: String): AnnotatedString =
+    buildAnnotatedString { withStyle(code) { append(name) } }
+
+private const val LINK = "https://design.nockerl.ai"
+
+/** Higher than a phone, so that the whole text is in the picture. */
+private const val TALL = 1600

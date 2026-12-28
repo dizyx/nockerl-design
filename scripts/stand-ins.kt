@@ -210,6 +210,9 @@ fun loadMore() {}
 val done = 1
 val total = 2
 
+// == prose
+val guide = "https://example.com"
+
 // == radio-group
 data class Engine(val label: String)
 val engines = listOf(Engine("a"))
