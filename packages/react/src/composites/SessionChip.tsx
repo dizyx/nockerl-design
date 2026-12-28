@@ -62,6 +62,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 /* The BODY is a column: a label ROW over the per-chip context LINE, both INSIDE the
    pill so the line reads as part of the chip. This is the whole point of the unify. */
 .nk-cchip__body {
+  box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-1);
   padding: var(--space-2) var(--space-3); min-height: var(--space-10);
   border-radius: var(--radius-pill); font-size: var(--font-size-12);

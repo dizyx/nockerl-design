@@ -1,16 +1,16 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 115,
-    "withContract": 115,
-    "leaf": 82,
-    "optional": 27,
+    "components": 121,
+    "withContract": 121,
+    "leaf": 85,
+    "optional": 30,
     "required": 6,
     "violations": 0,
     "byType": {}
   },
   "coverage": {
-    "opaqueSlotFills": 0
+    "opaqueSlotFills": 1
   },
   "components": {
     "Accordion": {
@@ -28,7 +28,14 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Badge",
+        "Chip",
+        "Icon",
+        "IconButton",
+        "ListItem",
+        "Surface"
+      ],
       "consumers": []
     },
     "AppShell": {
@@ -37,8 +44,65 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Avatar",
+        "FacetedBackground",
+        "Icon",
+        "IconButton",
+        "Lockup",
+        "NavItem",
+        "ProductMark",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
+    },
+    "ApprovalContent": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "preview": {
+          "accepts": "*",
+          "required": false
+        },
+        "options": {
+          "accepts": "*",
+          "required": false
+        },
+        "riskNote": {
+          "accepts": "*",
+          "required": false
+        },
+        "actions": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "BottomSheet",
+        "Button",
+        "CodeBlock",
+        "RadioGroup",
+        "SegmentedControl",
+        "StatusDisc",
+        "TextField"
+      ],
+      "consumers": []
+    },
+    "AttachmentPopover": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "ChatInput"
+      ]
     },
     "Avatar": {
       "hierTier": "primitive",
@@ -48,8 +112,15 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "AppShell",
+        "KeyValue",
+        "Popover",
+        "TopBar"
+      ]
     },
     "Badge": {
       "hierTier": "primitive",
@@ -57,8 +128,24 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Divider",
+        "Icon",
+        "LanguageBadge"
+      ],
+      "consumers": [
+        "Accordion",
+        "ClusterGrid",
+        "Diff",
+        "JobRow",
+        "KeyValue",
+        "LanguageBadge",
+        "NodeCell",
+        "TopBar",
+        "softInk.test",
+        "unseen.dom.test"
+      ]
     },
     "Banner": {
       "hierTier": "composite",
@@ -66,8 +153,15 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "StatusDisc"
+      ],
+      "consumers": [
+        "textIsText.dom.test"
+      ]
     },
     "BarChart": {
       "hierTier": "primitive",
@@ -76,7 +170,9 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Chart"
+      ]
     },
     "BottomSheet": {
       "hierTier": "composite",
@@ -93,8 +189,19 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "ListItem",
+        "Overlay",
+        "SegmentedControl",
+        "Surface",
+        "Switch"
+      ],
+      "consumers": [
+        "ApprovalContent"
+      ]
     },
     "Breadcrumbs": {
       "hierTier": "composite",
@@ -114,7 +221,47 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent",
+        "Badge",
+        "Banner",
+        "BottomSheet",
+        "Button.dom.test",
+        "CommandPalette",
+        "ComponentStyles.dom.test",
+        "ContextGauge",
+        "DevTabBar",
+        "Dialog",
+        "Drawer",
+        "EmptyState",
+        "Fab",
+        "FileExplorer",
+        "FileUpload",
+        "FormLayout",
+        "Menu",
+        "Message",
+        "MultiSelect",
+        "Pagination",
+        "Panel",
+        "Popover",
+        "ProgressBar",
+        "RecordingHud",
+        "Sidebar",
+        "Skeleton",
+        "Spinner",
+        "StatusDot",
+        "Stepper",
+        "Table",
+        "Thinking",
+        "Timeline",
+        "Toast",
+        "TodoWidget",
+        "ToolCard",
+        "Toolbar",
+        "Tooltip",
+        "TopBar",
+        "Wizard"
+      ]
     },
     "Calendar": {
       "hierTier": "behavior",
@@ -140,8 +287,14 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "Link",
+        "StatusDisc"
+      ],
+      "consumers": [
+        "textIsText.dom.test"
+      ]
     },
     "Card": {
       "hierTier": "primitive",
@@ -154,7 +307,9 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Surface"
+      ],
       "consumers": []
     },
     "CardFrame": {
@@ -169,7 +324,8 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CardHead"
+        "CardHead",
+        "Surface"
       ],
       "consumers": [
         "Thinking",
@@ -186,7 +342,8 @@
       ],
       "hasContract": true,
       "renders": [
-        "CardLabel"
+        "CardLabel",
+        "Icon"
       ],
       "consumers": [
         "CardFrame",
@@ -212,7 +369,34 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "BarChart",
+        "Chip",
+        "Gauge",
+        "Icon",
+        "IconButton",
+        "LineChart",
+        "Sparkline"
+      ],
+      "consumers": []
+    },
+    "ChatInput": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "textarea",
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "AttachmentPopover",
+        "FacetedBackground",
+        "Icon",
+        "IconButton",
+        "Message",
+        "RecordingHud"
+      ],
       "consumers": []
     },
     "Checkbox": {
@@ -224,7 +408,14 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Divider",
+        "FormLayout",
+        "ListboxOption",
+        "Popover",
+        "Table",
+        "Toolbar"
+      ]
     },
     "Chip": {
       "hierTier": "primitive",
@@ -235,7 +426,12 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Accordion",
+        "Chart",
+        "Combobox",
+        "MultiSelect"
+      ]
     },
     "CircularProgress": {
       "hierTier": "primitive",
@@ -246,10 +442,12 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ProgressBar"
+      ]
     },
     "ClusterGrid": {
-      "hierTier": "pattern",
+      "hierTier": "composite",
       "tier": "required",
       "slots": {
         "default": {
@@ -261,7 +459,11 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Badge",
+        "NodeCell",
+        "SegmentedControl"
+      ],
       "consumers": []
     },
     "CodeBlock": {
@@ -271,9 +473,26 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CodeFrame"
+        "CodeFrame",
+        "FacetedBackground",
+        "Message",
+        "Surface",
+        "Switch"
       ],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent",
+        "CodeBlock.dom.test",
+        "Conversation",
+        "CopyButton.dom.test",
+        "KeyValue",
+        "Message",
+        "SubagentTool",
+        "Subagents",
+        "ToolCard",
+        "_ReplyText",
+        "unseen.dom.test",
+        "wide.test"
+      ]
     },
     "CodeFrame": {
       "hierTier": "behavior",
@@ -288,7 +507,11 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "CopyButton",
+        "Icon",
+        "LanguageBadge"
+      ],
       "consumers": [
         "CodeBlock",
         "Diff"
@@ -302,7 +525,13 @@
         "input"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Chip",
+        "Icon",
+        "ListboxOption",
+        "Surface",
+        "Well"
+      ],
       "consumers": []
     },
     "CommandPalette": {
@@ -313,7 +542,14 @@
         "input"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "Kbd",
+        "ListboxOption",
+        "Overlay",
+        "Surface"
+      ],
       "consumers": []
     },
     "ContextGauge": {
@@ -322,7 +558,13 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Gauge",
+        "Icon",
+        "Slider",
+        "Surface"
+      ],
       "consumers": []
     },
     "CopyButton": {
@@ -331,11 +573,19 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "IconButton"
+      ],
       "consumers": [
+        "CodeFrame",
         "CodePanel",
+        "CopyButton.dom.test",
         "IconButton",
-        "Panel"
+        "KeyValue",
+        "Message",
+        "Panel",
+        "_CopyButton"
       ]
     },
     "CutText": {
@@ -363,7 +613,10 @@
       ],
       "hasContract": true,
       "renders": [
-        "Calendar"
+        "Calendar",
+        "Icon",
+        "Popover",
+        "Surface"
       ],
       "consumers": []
     },
@@ -376,6 +629,32 @@
       ],
       "hasContract": true,
       "renders": [],
+      "consumers": [
+        "Tooltip"
+      ]
+    },
+    "DevStatusBar": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "start": {
+          "accepts": "*",
+          "required": false
+        },
+        "end": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "Kbd",
+        "StatusDot"
+      ],
       "consumers": []
     },
     "Dialog": {
@@ -389,7 +668,16 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "Overlay",
+        "SegmentedControl",
+        "StatusDisc",
+        "Surface",
+        "TextField"
+      ],
       "consumers": []
     },
     "Diff": {
@@ -401,9 +689,18 @@
       ],
       "hasContract": true,
       "renders": [
-        "CodeFrame"
+        "Badge",
+        "CodeFrame",
+        "Icon",
+        "SegmentedControl",
+        "ToolCard"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Diff.dom.test",
+        "unseen.dom.test",
+        "wide.test"
+      ]
     },
     "Divider": {
       "hierTier": "primitive",
@@ -413,8 +710,14 @@
         "hr"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Checkbox"
+      ],
+      "consumers": [
+        "Badge",
+        "List",
+        "Toolbar"
+      ]
     },
     "Drawer": {
       "hierTier": "composite",
@@ -434,7 +737,13 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "Overlay",
+        "SegmentedControl"
+      ],
       "consumers": []
     },
     "EmptyState": {
@@ -452,7 +761,11 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "SearchField"
+        "Button",
+        "FacetedBackground",
+        "Icon",
+        "SearchField",
+        "Surface"
       ],
       "consumers": []
     },
@@ -465,7 +778,11 @@
         "role=menu"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "Overlay"
+      ],
       "consumers": []
     },
     "FacetedBackground": {
@@ -480,7 +797,22 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "AppShell",
+        "ChatInput",
+        "CodeBlock",
+        "Conversation",
+        "EmptyState",
+        "FacetedBackground.dom.test",
+        "FloatingPills",
+        "LongPressPop",
+        "Message",
+        "Prose",
+        "Sidebar",
+        "SystemLine",
+        "Thinking",
+        "ToolCard"
+      ]
     },
     "Field": {
       "hierTier": "primitive",
@@ -491,7 +823,9 @@
         "textarea"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Well"
+      ],
       "consumers": []
     },
     "FieldValidation": {
@@ -500,7 +834,35 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "TextField"
+      ],
+      "consumers": []
+    },
+    "FileExplorer": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "actions": {
+          "accepts": "*",
+          "required": false
+        },
+        "emptyAction": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "SegmentedControl",
+        "Tree",
+        "Well"
+      ],
       "consumers": []
     },
     "FileUpload": {
@@ -509,7 +871,12 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "ProgressTrack"
+      ],
       "consumers": []
     },
     "FormLayout": {
@@ -531,7 +898,18 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Checkbox",
+        "Icon",
+        "IconButton",
+        "SegmentedControl",
+        "Select",
+        "Surface",
+        "Switch",
+        "TextArea",
+        "TextField"
+      ],
       "consumers": []
     },
     "Gauge": {
@@ -541,7 +919,10 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Chart",
+        "ContextGauge"
+      ]
     },
     "Icon": {
       "hierTier": "primitive",
@@ -550,7 +931,82 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Accordion",
+        "AppShell",
+        "Avatar",
+        "Badge",
+        "Banner",
+        "BottomSheet",
+        "Callout",
+        "CardHead",
+        "Chart",
+        "ChatInput",
+        "CodeFrame",
+        "Combobox",
+        "CommandPalette",
+        "ContextGauge",
+        "Conversation",
+        "CopyButton",
+        "DatePicker",
+        "DevStatusBar",
+        "DevTabBar",
+        "Dialog",
+        "Diff",
+        "Drawer",
+        "EmptyState",
+        "Fab",
+        "FieldValidation",
+        "FileExplorer",
+        "FileUpload",
+        "FloatingPills",
+        "FormLayout",
+        "IconButton",
+        "JobRow",
+        "Link",
+        "List",
+        "ListItem",
+        "ListboxOption",
+        "LongPressPop",
+        "Menu",
+        "Message",
+        "MoreButton",
+        "MultiSelect",
+        "NavItem",
+        "OpeningRow",
+        "OtpInput",
+        "Pagination",
+        "Panel",
+        "Popover",
+        "ProgressBar",
+        "RecordingHud",
+        "SearchField",
+        "SegmentedControl",
+        "Select",
+        "SessionChipsBar",
+        "Sidebar",
+        "SignChip",
+        "Skeleton",
+        "SplitButton",
+        "StatCard",
+        "Stepper",
+        "SubagentCall",
+        "SubagentStep",
+        "SystemLine",
+        "Table",
+        "Tabs",
+        "TimePicker",
+        "Timeline",
+        "Toast",
+        "Toolbar",
+        "Tooltip",
+        "TopBar",
+        "Tree",
+        "Wizard",
+        "_Breadcrumbs",
+        "_ScrollToBottom",
+        "_toolIcons"
+      ]
     },
     "IconButton": {
       "hierTier": "primitive",
@@ -561,9 +1017,37 @@
       ],
       "hasContract": true,
       "renders": [
-        "CopyButton"
+        "CopyButton",
+        "Icon"
       ],
-      "consumers": []
+      "consumers": [
+        "Accordion",
+        "AppShell",
+        "Banner",
+        "BottomSheet",
+        "Chart",
+        "ChatInput",
+        "CopyButton",
+        "Dialog",
+        "Drawer",
+        "FileExplorer",
+        "FileUpload",
+        "FormLayout",
+        "LongPressPop",
+        "Menu",
+        "Pagination",
+        "Panel",
+        "Popover",
+        "ProgressBar",
+        "RecordingHud",
+        "SearchField",
+        "SessionChipsBar",
+        "Toast",
+        "Toolbar",
+        "Tooltip",
+        "TopBar",
+        "_Breadcrumbs"
+      ]
     },
     "JobRow": {
       "hierTier": "composite",
@@ -576,7 +1060,12 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Badge",
+        "Icon",
+        "ListItem",
+        "Spinner"
+      ],
       "consumers": []
     },
     "Kbd": {
@@ -586,7 +1075,17 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "CommandPalette",
+        "ComponentStyles.dom.test",
+        "DevStatusBar",
+        "LongPressPop",
+        "Menu",
+        "Popover",
+        "SearchField",
+        "SplitButton",
+        "Tooltip"
+      ]
     },
     "KeyValue": {
       "hierTier": "composite",
@@ -600,9 +1099,40 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CutText"
+        "Avatar",
+        "Badge",
+        "CodeBlock",
+        "CopyButton",
+        "CutText",
+        "Link",
+        "SegmentedControl",
+        "Surface",
+        "ToolCard"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "CopyButton.dom.test",
+        "KeyValue.dom.test",
+        "Subagents",
+        "ToolCard",
+        "unseen.dom.test"
+      ]
+    },
+    "LanguageBadge": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Badge"
+      ],
+      "consumers": [
+        "Badge",
+        "CodeFrame",
+        "CodePanel",
+        "softInk.test"
+      ]
     },
     "LineChart": {
       "hierTier": "primitive",
@@ -611,7 +1141,9 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Chart"
+      ]
     },
     "Link": {
       "hierTier": "primitive",
@@ -621,8 +1153,18 @@
         "a"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "Callout",
+        "KeyValue",
+        "Link.dom.test",
+        "Popover",
+        "TopBar",
+        "_Breadcrumbs",
+        "_ReplyText"
+      ]
     },
     "List": {
       "hierTier": "composite",
@@ -630,7 +1172,14 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Divider",
+        "Icon",
+        "ListItem",
+        "ListboxOption",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
     },
     "ListItem": {
@@ -650,8 +1199,18 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "Surface",
+        "Switch"
+      ],
+      "consumers": [
+        "Accordion",
+        "BottomSheet",
+        "JobRow",
+        "List",
+        "Wizard"
+      ]
     },
     "ListboxOption": {
       "hierTier": "behavior",
@@ -659,8 +1218,18 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Checkbox",
+        "Icon"
+      ],
+      "consumers": [
+        "Combobox",
+        "CommandPalette",
+        "List",
+        "MultiSelect",
+        "SearchField",
+        "Select"
+      ]
     },
     "Lockup": {
       "hierTier": "primitive",
@@ -668,8 +1237,17 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Logo",
+        "ProductMark"
+      ],
+      "consumers": [
+        "AppShell",
+        "Lockup.dom.test",
+        "Sidebar",
+        "TopBar",
+        "TypeSpecimen"
+      ]
     },
     "Logo": {
       "hierTier": "primitive",
@@ -678,7 +1256,12 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Lockup",
+        "Lockup.dom.test",
+        "RecordingHud",
+        "TopBar"
+      ]
     },
     "LongPressPop": {
       "hierTier": "pattern",
@@ -691,7 +1274,13 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "FacetedBackground",
+        "Icon",
+        "IconButton",
+        "Kbd",
+        "Menu"
+      ],
       "consumers": []
     },
     "Menu": {
@@ -704,8 +1293,18 @@
         "role=menuitem"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "Kbd",
+        "Surface"
+      ],
+      "consumers": [
+        "LongPressPop",
+        "SplitButton",
+        "Toolbar"
+      ]
     },
     "Message": {
       "hierTier": "composite",
@@ -724,8 +1323,27 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "CodeBlock",
+        "CopyButton",
+        "FacetedBackground",
+        "Icon",
+        "Switch",
+        "TodoWidget"
+      ],
+      "consumers": [
+        "ChatInput",
+        "CodeBlock",
+        "Conversation",
+        "CopyButton.dom.test",
+        "FloatingPills",
+        "Message.dom.test",
+        "Prose",
+        "SystemLine",
+        "Thinking",
+        "ToolCard"
+      ]
     },
     "MoreButton": {
       "hierTier": "primitive",
@@ -735,7 +1353,9 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon"
+      ],
       "consumers": [
         "CutText",
         "SubagentCall"
@@ -750,7 +1370,13 @@
       ],
       "hasContract": true,
       "renders": [
-        "SearchField"
+        "Button",
+        "Chip",
+        "Icon",
+        "ListboxOption",
+        "Popover",
+        "SearchField",
+        "SegmentedControl"
       ],
       "consumers": []
     },
@@ -762,8 +1388,13 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "AppShell",
+        "Sidebar"
+      ]
     },
     "NodeCell": {
       "hierTier": "composite",
@@ -776,8 +1407,15 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Badge",
+        "ProgressTrack",
+        "Sparkline",
+        "StatusDot"
+      ],
+      "consumers": [
+        "ClusterGrid"
+      ]
     },
     "OpeningRow": {
       "hierTier": "behavior",
@@ -793,6 +1431,7 @@
       ],
       "hasContract": true,
       "renders": [
+        "Icon",
         "SmallButton"
       ],
       "consumers": [
@@ -807,7 +1446,9 @@
         "input"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon"
+      ],
       "consumers": []
     },
     "Overlay": {
@@ -824,7 +1465,13 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "BottomSheet",
+        "CommandPalette",
+        "Dialog",
+        "Drawer",
+        "Fab"
+      ]
     },
     "PageDots": {
       "hierTier": "primitive",
@@ -835,7 +1482,9 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Stepper"
+      ]
     },
     "Pagination": {
       "hierTier": "composite",
@@ -843,8 +1492,15 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "Select"
+      ],
+      "consumers": [
+        "Table"
+      ]
     },
     "Panel": {
       "hierTier": "pattern",
@@ -860,7 +1516,11 @@
       ],
       "hasContract": true,
       "renders": [
-        "CopyButton"
+        "Button",
+        "CopyButton",
+        "Icon",
+        "IconButton",
+        "Surface"
       ],
       "consumers": []
     },
@@ -872,8 +1532,23 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Avatar",
+        "Button",
+        "Checkbox",
+        "Icon",
+        "IconButton",
+        "Kbd",
+        "Link",
+        "SegmentedControl",
+        "Surface",
+        "TextField"
+      ],
+      "consumers": [
+        "DatePicker",
+        "MultiSelect",
+        "TimePicker"
+      ]
     },
     "ProductMark": {
       "hierTier": "primitive",
@@ -882,7 +1557,13 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "AppShell",
+        "Lockup",
+        "Lockup.dom.test",
+        "RecordingHud",
+        "Sidebar"
+      ]
     },
     "ProgressBar": {
       "hierTier": "primitive",
@@ -890,7 +1571,14 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "CircularProgress",
+        "Icon",
+        "IconButton",
+        "ProgressTrack",
+        "Slider"
+      ],
       "consumers": []
     },
     "ProgressTrack": {
@@ -902,7 +1590,11 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "FileUpload",
+        "NodeCell",
+        "ProgressBar"
+      ]
     },
     "Prose": {
       "hierTier": "composite",
@@ -915,8 +1607,19 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "FacetedBackground",
+        "Message",
+        "SegmentedControl",
+        "Surface"
+      ],
+      "consumers": [
+        "Conversation",
+        "Prose.dom.test",
+        "Subagents",
+        "Thinking",
+        "ToolCard"
+      ]
     },
     "RadioGroup": {
       "hierTier": "composite",
@@ -928,7 +1631,10 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent",
+        "Wizard"
+      ]
     },
     "RecordingHud": {
       "hierTier": "composite",
@@ -936,7 +1642,15 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "Logo",
+        "ProductMark",
+        "SegmentedControl",
+        "Spinner"
+      ],
       "consumers": [
         "ChatInput"
       ]
@@ -949,7 +1663,14 @@
         "input"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "IconButton",
+        "Kbd",
+        "ListboxOption",
+        "Surface",
+        "Well"
+      ],
       "consumers": [
         "EmptyState",
         "MultiSelect",
@@ -966,8 +1687,33 @@
         "role=radio"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "Surface"
+      ],
+      "consumers": [
+        "AppShell",
+        "ApprovalContent",
+        "BottomSheet",
+        "ClusterGrid",
+        "Dialog",
+        "Diff",
+        "Drawer",
+        "FileExplorer",
+        "FormLayout",
+        "KeyValue",
+        "List",
+        "MultiSelect",
+        "Popover",
+        "Prose",
+        "RecordingHud",
+        "Sidebar",
+        "Skeleton",
+        "Table",
+        "TimePicker",
+        "ToolCard",
+        "Tooltip"
+      ]
     },
     "Select": {
       "hierTier": "composite",
@@ -975,8 +1721,17 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "ListboxOption",
+        "Surface",
+        "Well"
+      ],
+      "consumers": [
+        "FormLayout",
+        "Pagination",
+        "Wizard"
+      ]
     },
     "SessionChip": {
       "hierTier": "composite",
@@ -987,7 +1742,9 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "FloatingPills"
+      ]
     },
     "SessionChipsBar": {
       "hierTier": "composite",
@@ -1002,8 +1759,13 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "IconButton"
+      ],
+      "consumers": [
+        "FloatingPills"
+      ]
     },
     "Sidebar": {
       "hierTier": "pattern",
@@ -1011,7 +1773,16 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "FacetedBackground",
+        "Icon",
+        "Lockup",
+        "NavItem",
+        "ProductMark",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
     },
     "SignChip": {
@@ -1020,7 +1791,9 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon"
+      ],
       "consumers": [
         "SubagentCall",
         "SubagentCard",
@@ -1034,7 +1807,12 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
     },
     "Slider": {
@@ -1047,7 +1825,10 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ContextGauge",
+        "ProgressBar"
+      ]
     },
     "SmallButton": {
       "hierTier": "primitive",
@@ -1070,7 +1851,11 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Chart",
+        "NodeCell",
+        "StatCard"
+      ]
     },
     "Spinner": {
       "hierTier": "primitive",
@@ -1078,8 +1863,14 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button"
+      ],
+      "consumers": [
+        "JobRow",
+        "RecordingHud",
+        "TodoWidget"
+      ]
     },
     "SplitButton": {
       "hierTier": "composite",
@@ -1089,7 +1880,11 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "Kbd",
+        "Menu"
+      ],
       "consumers": []
     },
     "StatCard": {
@@ -1098,7 +1893,11 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "Sparkline",
+        "Surface"
+      ],
       "consumers": []
     },
     "StatusDisc": {
@@ -1108,7 +1907,13 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent",
+        "Banner",
+        "Callout",
+        "Dialog",
+        "Toast"
+      ]
     },
     "StatusDot": {
       "hierTier": "primitive",
@@ -1116,8 +1921,14 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button"
+      ],
+      "consumers": [
+        "DevStatusBar",
+        "NodeCell",
+        "TopBar"
+      ]
     },
     "Stepper": {
       "hierTier": "composite",
@@ -1127,8 +1938,14 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "PageDots"
+      ],
+      "consumers": [
+        "Wizard"
+      ]
     },
     "StopButton": {
       "hierTier": "behavior",
@@ -1161,10 +1978,15 @@
       ],
       "hasContract": true,
       "renders": [
+        "Icon",
         "MoreButton",
-        "SignChip"
+        "SignChip",
+        "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Subagent.dom.test",
+        "Subagents"
+      ]
     },
     "SubagentCard": {
       "hierTier": "composite",
@@ -1205,9 +2027,16 @@
         "CutText",
         "OpeningRow",
         "SignChip",
-        "StopButton"
+        "StopButton",
+        "SubagentStep",
+        "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Subagent.dom.test",
+        "Subagents",
+        "unseen.dom.test"
+      ]
     },
     "SubagentGroup": {
       "hierTier": "composite",
@@ -1223,9 +2052,15 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CardHead"
+        "CardHead",
+        "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Subagent.dom.test",
+        "Subagents",
+        "unseen.dom.test"
+      ]
     },
     "SubagentStep": {
       "hierTier": "composite",
@@ -1240,8 +2075,16 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "Conversation",
+        "Subagent.dom.test",
+        "SubagentCard",
+        "Subagents",
+        "unseen.dom.test"
+      ]
     },
     "SubagentTool": {
       "hierTier": "composite",
@@ -1250,9 +2093,16 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "SignChip"
+        "CodeBlock",
+        "SignChip",
+        "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Subagent.dom.test",
+        "Subagents",
+        "unseen.dom.test"
+      ]
     },
     "Surface": {
       "hierTier": "primitive",
@@ -1266,7 +2116,47 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Accordion",
+        "AppShell",
+        "BottomSheet",
+        "Card",
+        "CardFrame",
+        "CodeBlock",
+        "Combobox",
+        "CommandPalette",
+        "ComponentStyles.dom.test",
+        "ContextGauge",
+        "DatePicker",
+        "Dialog",
+        "EmptyState",
+        "FeatureCards",
+        "FormLayout",
+        "KeyValue",
+        "List",
+        "ListItem",
+        "Menu",
+        "Panel",
+        "Popover",
+        "Prose",
+        "SearchField",
+        "SegmentedControl",
+        "Select",
+        "Sidebar",
+        "Skeleton",
+        "StatCard",
+        "SubagentCall",
+        "SubagentCard",
+        "SubagentGroup",
+        "SubagentTool",
+        "Table",
+        "Tabs",
+        "TimePicker",
+        "Toast",
+        "Tree",
+        "Wizard",
+        "_Breadcrumbs"
+      ]
     },
     "Switch": {
       "hierTier": "primitive",
@@ -1278,7 +2168,14 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "BottomSheet",
+        "CodeBlock",
+        "FormLayout",
+        "ListItem",
+        "Message",
+        "Switch.dom.test"
+      ]
     },
     "SystemLine": {
       "hierTier": "primitive",
@@ -1286,8 +2183,15 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "FacetedBackground",
+        "Icon",
+        "Message"
+      ],
+      "consumers": [
+        "Conversation",
+        "SystemLine.dom.test"
+      ]
     },
     "Table": {
       "hierTier": "composite",
@@ -1304,7 +2208,14 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Checkbox",
+        "Icon",
+        "Pagination",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
     },
     "Tabs": {
@@ -1317,8 +2228,14 @@
         "role=tablist"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "Surface"
+      ],
+      "consumers": [
+        "DevTabBar",
+        "Tabs.dom.test"
+      ]
     },
     "TextArea": {
       "hierTier": "primitive",
@@ -1329,7 +2246,10 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "FormLayout",
+        "compose-contract.test"
+      ]
     },
     "TextField": {
       "hierTier": "primitive",
@@ -1340,7 +2260,15 @@
       ],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent",
+        "Dialog",
+        "FieldValidation",
+        "FormLayout",
+        "Popover",
+        "Wizard",
+        "compose-contract.test"
+      ]
     },
     "Thinking": {
       "hierTier": "composite",
@@ -1349,9 +2277,16 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CardFrame"
+        "Button",
+        "CardFrame",
+        "FacetedBackground",
+        "Message",
+        "Prose"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Thinking.dom.test"
+      ]
     },
     "TimePicker": {
       "hierTier": "composite",
@@ -1361,7 +2296,12 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Icon",
+        "Popover",
+        "SegmentedControl",
+        "Surface"
+      ],
       "consumers": []
     },
     "Timeline": {
@@ -1372,7 +2312,10 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon"
+      ],
       "consumers": []
     },
     "Toast": {
@@ -1381,8 +2324,16 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Icon",
+        "IconButton",
+        "StatusDisc",
+        "Surface"
+      ],
+      "consumers": [
+        "textIsText.dom.test"
+      ]
     },
     "TodoWidget": {
       "hierTier": "composite",
@@ -1395,8 +2346,14 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Button",
+        "Spinner"
+      ],
+      "consumers": [
+        "Conversation",
+        "Message"
+      ]
     },
     "ToolCard": {
       "hierTier": "composite",
@@ -1410,10 +2367,23 @@
       "owns": [],
       "hasContract": true,
       "renders": [
+        "Button",
         "CardFrame",
+        "CodeBlock",
+        "FacetedBackground",
+        "KeyValue",
+        "Message",
+        "Prose",
+        "SegmentedControl",
         "SignChip"
       ],
-      "consumers": []
+      "consumers": [
+        "Conversation",
+        "Diff",
+        "KeyValue",
+        "ToolCard.dom.test",
+        "unseen.dom.test"
+      ]
     },
     "Toolbar": {
       "hierTier": "pattern",
@@ -1432,7 +2402,14 @@
       },
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Checkbox",
+        "Divider",
+        "Icon",
+        "IconButton",
+        "Menu"
+      ],
       "consumers": []
     },
     "Tooltip": {
@@ -1441,7 +2418,14 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "DefinitionTrigger",
+        "Icon",
+        "IconButton",
+        "Kbd",
+        "SegmentedControl"
+      ],
       "consumers": []
     },
     "TopBar": {
@@ -1451,7 +2435,16 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "SearchField"
+        "Avatar",
+        "Badge",
+        "Button",
+        "Icon",
+        "IconButton",
+        "Link",
+        "Lockup",
+        "Logo",
+        "SearchField",
+        "StatusDot"
       ],
       "consumers": []
     },
@@ -1463,8 +2456,13 @@
         "button"
       ],
       "hasContract": true,
-      "renders": [],
-      "consumers": []
+      "renders": [
+        "Icon",
+        "Surface"
+      ],
+      "consumers": [
+        "FileExplorer"
+      ]
     },
     "Well": {
       "hierTier": "primitive",
@@ -1478,7 +2476,14 @@
       "owns": [],
       "hasContract": true,
       "renders": [],
-      "consumers": []
+      "consumers": [
+        "Combobox",
+        "Field",
+        "FileExplorer",
+        "SearchField",
+        "Select",
+        "compose-contract.test"
+      ]
     },
     "Wizard": {
       "hierTier": "pattern",
@@ -1486,7 +2491,16 @@
       "slots": {},
       "owns": [],
       "hasContract": true,
-      "renders": [],
+      "renders": [
+        "Button",
+        "Icon",
+        "ListItem",
+        "RadioGroup",
+        "Select",
+        "Stepper",
+        "Surface",
+        "TextField"
+      ],
       "consumers": []
     }
   },
