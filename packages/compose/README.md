@@ -113,6 +113,5 @@ there are **no hardcoded design values** in the module.
 
 ---
 
-MIT, see the repo-root [`LICENSE`](../../LICENSE). The two bundled typefaces are licensed separately
-under the SIL Open Font License 1.1: [Outfit](nockerl-design-tokens/src/third_party/OFL.txt) and
-[Space Mono](nockerl-design-tokens/src/third_party/OFL-SpaceMono.txt).
+MIT, see the repo-root [`LICENSE`](../../LICENSE). The two fonts are under the SIL Open Font License 1.1,
+and `design-tokens` brings their license texts in `META-INF/nockerl-design`. See [`FONTS.md`](../../FONTS.md).
