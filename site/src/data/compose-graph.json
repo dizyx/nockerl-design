@@ -189,7 +189,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "Chart"
+        "Chart",
+        "LineChart.dom.test"
       ]
     },
     "BottomSheet": {
@@ -488,7 +489,9 @@
         "NodeCell",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "CodeBlock": {
       "hierTier": "composite",
@@ -679,7 +682,9 @@
         "Kbd",
         "StatusDot"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "Dialog": {
       "hierTier": "composite",
@@ -1100,7 +1105,9 @@
         "ListItem",
         "Spinner"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "Kbd": {
       "hierTier": "primitive",
@@ -1176,7 +1183,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "Chart"
+        "Chart",
+        "LineChart.dom.test"
       ]
     },
     "Link": {
@@ -1448,7 +1456,8 @@
         "StatusDot"
       ],
       "consumers": [
-        "ClusterGrid"
+        "ClusterGrid",
+        "JobRow.dom.test"
       ]
     },
     "OpeningRow": {
@@ -1783,7 +1792,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "FloatingPills"
+        "FloatingPills",
+        "SessionChip.dom.test"
       ]
     },
     "SessionChipsBar": {
@@ -1804,7 +1814,8 @@
         "IconButton"
       ],
       "consumers": [
-        "FloatingPills"
+        "FloatingPills",
+        "SessionChip.dom.test"
       ]
     },
     "Sidebar": {
