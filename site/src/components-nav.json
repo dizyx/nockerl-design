@@ -362,8 +362,8 @@
         "slug": "components/system-line"
       },
       {
-        "label": "Tool-call card",
-        "slug": "components/tool-call-card"
+        "label": "Tool card",
+        "slug": "components/tool-card"
       },
       {
         "label": "Spawn cards",

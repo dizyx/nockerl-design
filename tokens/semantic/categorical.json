@@ -7,7 +7,8 @@
       "agent": { "$type": "color", "$value": "{color.core.categorical.orange400}" },
       "scheduling": { "$type": "color", "$value": "{color.core.categorical.indigo400}" },
       "planning": { "$type": "color", "$value": "{color.core.categorical.sky400}" },
-      "external": { "$type": "color", "$value": "{color.core.categorical.fuchsia400}" }
+      "external": { "$type": "color", "$value": "{color.core.categorical.fuchsia400}" },
+      "default": { "$type": "color", "$value": "#9e9e9e", "$description": "A tool of no family: a skill, a worktree, a team." }
     },
     "modelType": {
       "$description": "Cluster-grid model-type accents.",

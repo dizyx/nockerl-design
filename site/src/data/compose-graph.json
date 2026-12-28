@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 99,
-    "withContract": 99,
-    "leaf": 75,
-    "optional": 18,
+    "components": 101,
+    "withContract": 101,
+    "leaf": 76,
+    "optional": 19,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -157,6 +157,20 @@
       "renders": [],
       "consumers": []
     },
+    "CardHead": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button",
+        "a"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "ToolCard"
+      ]
+    },
     "Chart": {
       "hierTier": "composite",
       "tier": "leaf",
@@ -268,8 +282,7 @@
         "CodePanel",
         "IconButton",
         "KeyValue",
-        "Panel",
-        "ToolCallCard"
+        "Panel"
       ]
     },
     "DatePicker": {
@@ -889,6 +902,17 @@
       "renders": [],
       "consumers": []
     },
+    "SignChip": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "ToolCard"
+      ]
+    },
     "Skeleton": {
       "hierTier": "primitive",
       "tier": "leaf",
@@ -1110,14 +1134,20 @@
       "renders": [],
       "consumers": []
     },
-    "ToolCallCard": {
+    "ToolCard": {
       "hierTier": "composite",
-      "tier": "leaf",
-      "slots": {},
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CopyButton"
+        "CardHead",
+        "SignChip"
       ],
       "consumers": []
     },

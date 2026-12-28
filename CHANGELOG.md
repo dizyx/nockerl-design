@@ -2,6 +2,16 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.6.0
+
+### Every platform
+
+- **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
+
+### React
+
+- **New: `NockerlToolCard`,** one call of a tool: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a click, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside is only created while it is open. With 200 cards on the page, one more takes 9 ms.
+
 ## 2.5.0
 
 ### Every platform

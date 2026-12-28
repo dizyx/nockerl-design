@@ -27,6 +27,7 @@ export default defineConfig({
     '/components/chat-bubble/': '/components/message/',
     '/components/agent-message/': '/components/message/',
     '/components/markdown-content/': '/components/prose/',
+    '/components/tool-call-card/': '/components/tool-card/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).
