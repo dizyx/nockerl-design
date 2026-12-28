@@ -7,6 +7,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Scene } from './scene';
 import { CHAT } from './scenes-chat';
+import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { LISTS } from './scenes-lists';
@@ -202,4 +203,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...CONSOLE, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
