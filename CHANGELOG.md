@@ -36,6 +36,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The sign for copying is larger on a code box and below a message,** as it was drawn from the beginning. The button itself is as large as before, and nothing around it moves.
 - **Several messages in a row have the corners that they were drawn with:** the first one is round on all sides, one in the middle has two small corners, and the last one has one. In 2.5.0 the first one had two.
 - **`NockerlProse` looks the way it was drawn, too:** a task that is done is struck out, and its box looks like a small `NockerlCheckbox` and is set in like a point of a list. Strong words in a quote have the full ink, a table has more room, the numbers of a list are stronger, and headings are set a little closer.
+- **`NockerlProse` keeps its numbers and its pictures in an app with Tailwind.** Its reset takes the numbers away from every list, so only an empty space was left in front of the steps. And it makes a block of every picture, so one in the middle of a sentence tore it apart.
 - **`NockerlPagination` shows "…" where pages are left out.** Since 2.0.0 it had "&;" there, because of a slip of ours. And a screen reader calls it "Pagination" now, and no longer by the name of the component.
 
 ### Android

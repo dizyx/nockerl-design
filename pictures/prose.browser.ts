@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showLists' | 'showTasks' | 'showPlain', how: number | string = ''): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -44,14 +44,25 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
   expect(hidden).toBeGreaterThan(0);
 });
 
-test('a list has its points and its numbers, also in an app that takes them away from every list', async () => {
-  const marks = () => page.evaluate(() => [...document.querySelectorAll('.nk-prose li')].map((point) => getComputedStyle(point).listStyleType));
-  await show('showLists');
-  const alone = await marks();
-  expect(alone).toEqual(['"•  "', 'decimal', 'decimal', 'lower-alpha']);
-  // As in Tailwind's reset.
-  const reset = await page.addStyleTag({ content: '@layer base { ol, ul, menu { list-style: none; } }' });
-  expect((await marks()).slice(0, 3)).toEqual(alone.slice(0, 3));
+test('points, numbers, a picture in a sentence and a heading in a quote are the same with and without the reset of Tailwind', async () => {
+  const look = () =>
+    page.evaluate(() => {
+      const [box, picture, heading, below] = ['blockquote', 'img', 'blockquote h3', 'blockquote p'].map((one) => document.querySelector(`.nk-prose ${one}`)!.getBoundingClientRect());
+      return {
+        marks: [...document.querySelectorAll('.nk-prose li')].map((point) => getComputedStyle(point).listStyleType),
+        // Words before and behind the picture.
+        line: Math.round(document.querySelector('.nk-prose p:has(img)')!.getBoundingClientRect().height),
+        picture: Math.round(picture!.width),
+        // From the edge of the quote to the heading, and from there to the words below it.
+        heading: [heading!.top - box!.top, below!.top - heading!.bottom].map(Math.round),
+      };
+    });
+  await show('showEverything');
+  const alone = await look();
+  expect(alone).toEqual({ marks: ['"•  "', 'decimal', 'decimal', 'lower-alpha'], line: 20, picture: 16, heading: [13, 8] });
+  const reset = await page.addStyleTag({ content: '@layer base { *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; } ol, ul, menu { list-style: none; } img { display: block; vertical-align: middle; } }' });
+  // A type of its own is nothing that a style sheet can bring back.
+  expect(await look()).toEqual({ ...alone, marks: ['"•  "', 'decimal', 'decimal', 'none'] });
   await reset.evaluate((sheet) => (sheet as unknown as { remove: () => void }).remove());
 });
 
