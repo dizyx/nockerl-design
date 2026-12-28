@@ -38,6 +38,9 @@ export function Example() {
 No stylesheet import from this package is required. Every component brings its styles along, and
 React puts each sheet into the page once, however many of these components there are.
 
+Every component and its parameters are at [design.nockerl.ai](https://design.nockerl.ai), and as
+plain text in [llms.txt](https://design.nockerl.ai/llms.txt).
+
 To change how a component looks, give it a class of your own and name both classes in your CSS.
 That wins wherever the two sheets stand in the page:
 

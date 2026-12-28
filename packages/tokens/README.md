@@ -34,6 +34,8 @@ properties automatically:
 }
 ```
 
+What each token is for is at [design.nockerl.ai](https://design.nockerl.ai/foundations/color/).
+
 ## Fonts
 
 The type tokens name **Outfit** (`--font-family-sans`) and **Space Mono**

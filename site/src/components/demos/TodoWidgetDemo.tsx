@@ -44,7 +44,7 @@ export default function TodoWidgetDemo() {
     if (i < cursor) return { ...p, state: 'done' };
     if (i === cursor) {
       if (blocked)
-        return { ...p, state: 'blocked', detail: 'ESLint max-warnings tripped, waiting on a ruling' };
+        return { ...p, state: 'blocked', detail: 'ESLint max-warnings tripped, waiting for a decision' };
       return { ...p, state: 'running' };
     }
     return { ...p, state: 'pending' };

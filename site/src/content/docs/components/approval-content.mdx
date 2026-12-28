@@ -200,10 +200,10 @@ NockerlApprovalContent(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The parts and their names are the same on web and Kotlin. There is no Swift version yet.
-
 - **The sheet:** Kotlin has `NockerlApprovalSheet`, with the title and buttons already in place. On web
   you put the content in a [bottom sheet](/components/bottom-sheet/) yourself.
+- **A line below the heading:** `subtitle` on web. On Kotlin only the sheet has one, `subheading`.
 - **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin.
 - **Cancel:** web hides the button for `cancelLabel={null}`. Kotlin always shows it.
+- **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>
