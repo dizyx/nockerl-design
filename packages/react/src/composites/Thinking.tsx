@@ -10,7 +10,7 @@ import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CardFrame } from '../behaviors/CardFrame.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { NockerlIcon } from '../primitives/Icon.js';
+import { SIGNS } from '../primitives/SignChip.js';
 
 export interface NockerlThinkingProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The title. */
@@ -34,10 +34,6 @@ export const NOCKERL_THINKING_STYLES = `
 .nk-think__text { white-space: pre-wrap; }
 `;
 
-const BRAIN = (
-  <NockerlIcon path="M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8" />
-);
-
 /**
  * What an agent thinks.
  *
@@ -53,7 +49,7 @@ export const NockerlThinking = forwardRef<HTMLElement, NockerlThinkingProps>(fun
         ref={ref}
         flat
         className={['nk-think', className].filter(Boolean).join(' ')}
-        head={{ color: 'var(--color-thinking)', icon: BRAIN, name: label, line: detail, letters: 'words', said: detail ? `${label}, ${detail}` : label }}
+        head={{ color: 'var(--color-thinking)', icon: SIGNS.brain, name: label, line: detail, letters: 'words', said: detail ? `${label}, ${detail}` : label }}
         filled={thoughts !== ''}
         expanded={expanded}
         defaultExpanded={defaultExpanded}

@@ -370,8 +370,8 @@
         "slug": "components/thinking"
       },
       {
-        "label": "Spawn cards",
-        "slug": "components/spawn-cards"
+        "label": "Subagents",
+        "slug": "components/subagents"
       },
       {
         "label": "Agent widget",

@@ -238,6 +238,12 @@ declare const q: number;
 declare function setTopP(next: number): void;
 declare function setQ(next: number): void;
 
+// == subagents
+declare function AllSteps(): ReactNode;
+declare function ModelCalls(): ReactNode;
+declare function stop(): void;
+declare const stopping: boolean;
+
 // == system-line
 declare function CompactIcon(): ReactNode;
 
