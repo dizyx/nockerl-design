@@ -90,12 +90,11 @@ export const NOCKERL_MESSAGE_STYLES = `
 /* A short reply is as wide as a long one. Without this line it is only as wide as its words. */
 .nk-msg--agent .nk-msg__bubble { width: 100%; }
 
-/* The small corners are on the side of the one who wrote it: one at the top, and one at the bottom where the
-   next message of the run follows. */
-.nk-msg--agent .nk-msg__bubble { border-top-left-radius: var(--radius-bubble-tail); }
-.nk-msg--user .nk-msg__bubble { border-top-right-radius: var(--radius-bubble-tail); }
-.nk-msg--agent:is(.nk-msg--first, .nk-msg--middle) .nk-msg__bubble { border-bottom-left-radius: var(--radius-bubble-tail); }
-.nk-msg--user:is(.nk-msg--first, .nk-msg--middle) .nk-msg__bubble { border-bottom-right-radius: var(--radius-bubble-tail); }
+/* The small corner is on the side of the one who wrote it, at the top. In a run, the first message has none, and one in the middle has two. */
+.nk-msg--agent:not(.nk-msg--first) .nk-msg__bubble { border-top-left-radius: var(--radius-bubble-tail); }
+.nk-msg--user:not(.nk-msg--first) .nk-msg__bubble { border-top-right-radius: var(--radius-bubble-tail); }
+.nk-msg--agent.nk-msg--middle .nk-msg__bubble { border-bottom-left-radius: var(--radius-bubble-tail); }
+.nk-msg--user.nk-msg--middle .nk-msg__bubble { border-bottom-right-radius: var(--radius-bubble-tail); }
 
 .nk-msg--sending .nk-msg__bubble { opacity: .82; filter: brightness(.92); }
 .nk-msg--selected .nk-msg__bubble { outline-offset: var(--space-0-5);

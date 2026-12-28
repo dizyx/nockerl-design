@@ -22,6 +22,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `plain` on `NockerlProseTable`,** a table with thin lines and no box, for a few settings in a card.
 - **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
 - **The sign for copying is larger on a code box and below a message,** as it was drawn from the beginning. The button itself is as large as before, and nothing around it moves.
+- **Several messages in a row have the corners that they were drawn with:** the first one is round on all sides, one in the middle has two small corners, and the last one has one. In 2.5.0 the first one had two.
 - **`NockerlProse` looks the way it was drawn, too:** a task that is done is struck out, and its box looks like a small `NockerlCheckbox` and is set in like a point of a list. Strong words in a quote have the full ink, a table has more room, the numbers of a list are stronger, and headings are set a little closer.
 
 ### Android
