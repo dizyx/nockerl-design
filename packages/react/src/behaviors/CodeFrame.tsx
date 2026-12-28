@@ -16,7 +16,6 @@ import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
 import { useScrollsSideways } from '../scrollsSideways.js';
-import { unseenSaid } from '../unseen.js';
 
 export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What a screen reader calls it. */
@@ -129,7 +128,7 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
       ) : (
         <span className="nk-code__corner">{button}</span>
       )}
-      <pre ref={scroller} className="nk-code__scroll" role="group" aria-label={unseenSaid(`${said}${error ? ', error' : ''}`)} tabIndex={scrolls ? 0 : undefined}>
+      <pre ref={scroller} className="nk-code__scroll" role="group" aria-label={`${said}${error ? ', error' : ''}`} tabIndex={scrolls ? 0 : undefined}>
         <code className="nk-code__lines" style={{ '--nk-code-columns': columns } as CSSProperties}>
           {children}
         </code>

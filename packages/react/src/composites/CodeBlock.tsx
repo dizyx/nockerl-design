@@ -12,13 +12,12 @@
  * so that the search of the browser and a selection still find it.
  */
 import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { glued } from '../glued.js';
-import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
 
 /** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
@@ -120,7 +119,7 @@ const Part = memo(
     const box = useRef<HTMLSpanElement>(null);
     const near = useNear(box, !long);
     const style = { '--nk-code-part': lines.length } as CSSProperties;
-    const show = (text: string): ReactNode => (near ? unseen(text, wrap ? glued : undefined) : text);
+    const show = wrap && near ? glued : (text: string) => text;
     // Text without colors, numbers and washes needs no rows, however near it is.
     if (!near || (!numbered && marked === '' && lines.every((line) => typeof line === 'string'))) {
       return (

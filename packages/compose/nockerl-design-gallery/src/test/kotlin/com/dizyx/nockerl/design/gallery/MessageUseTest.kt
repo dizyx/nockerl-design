@@ -1,8 +1,13 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -42,6 +47,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -156,6 +162,26 @@ class MessageUseTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `a finger also hits what is at the end of a very long message`() {
+        val page = ScrollState(0)
+        showInChat(content = {
+            Column(Modifier.height(891.dp).verticalScroll(page)) {
+                NockerlMessage(from = AGENT, bubbleModifier = pressable) {
+                    Spacer(Modifier.height(100_000.dp))
+                    Text("The end.", Modifier.clickable { done += "the end" })
+                }
+            }
+        }) {
+            runOnIdle { runBlocking { page.scrollTo(page.maxValue) } }
+            waitForIdle()
+            onNodeWithText("The end.").performTouchInput { click() }
+            onNodeWithContentDescription("Reply").performTouchInput { click(Offset(200f, height - 60f)) }
+            waitForIdle()
+            assertEquals(listOf("the end", "bubble"), done)
         }
     }
 

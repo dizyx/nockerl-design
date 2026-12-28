@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
-import com.dizyx.nockerl.design.tokens.nockerlShadow
 
 /**
  * The **floating action button**, the one floating affordance (fab.mdx), on the
@@ -63,7 +63,7 @@ fun NockerlFab(
     // Disabled FABs stay visible but GROUNDED: the lift disappears (fab.mdx).
     val lifted =
         if (enabled) {
-            modifier.nockerlShadow(elevation = NockerlElevation.Level3, shape = CircleShape)
+            modifier.nockerlHardShadow(elevation = NockerlElevation.Level3, shape = CircleShape)
         } else {
             modifier
         }
@@ -112,7 +112,7 @@ fun NockerlExtendedFab(
     val glyph = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     val lifted =
         if (enabled) {
-            modifier.nockerlShadow(elevation = NockerlElevation.Level3, shape = NockerlControlShape)
+            modifier.nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlControlShape)
         } else {
             modifier
         }
@@ -211,7 +211,7 @@ private fun NockerlFabMenuRow(action: NockerlFabAction) {
             Modifier
                 // One lift, one surface, one catch-light: the whole row is the
                 // affordance (not a label chip + a separate icon button).
-                .nockerlShadow(elevation = NockerlElevation.Level2, shape = NockerlControlShape)
+                .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = NockerlControlShape)
                 .clip(NockerlControlShape)
                 .background(colors.cardSurface1)
                 .nockerlLitSurface(shape = NockerlControlShape)

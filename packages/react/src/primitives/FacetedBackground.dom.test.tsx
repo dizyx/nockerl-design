@@ -338,8 +338,8 @@ test('a host without matchMedia renders instead of throwing (server-rendered mar
   delete (window as any).matchMedia;
   try {
     const m = mount(<NockerlFacetedBackground />);
-    expect(m.host.querySelector('.nk-fb-surface')).not.toBeNull();
-    expect(m.host.querySelector('canvas.nk-fb-canvas')).not.toBeNull();
+    expect(m.host.querySelectorAll('.nk-fb-surface').length).toBe(1);
+    expect(m.host.querySelectorAll('canvas.nk-fb-canvas').length).toBe(1);
     m.unmount();
   } finally {
     (window as unknown as { matchMedia: typeof window.matchMedia }).matchMedia = saved;
@@ -348,8 +348,8 @@ test('a host without matchMedia renders instead of throwing (server-rendered mar
 
 test('the surface still renders its chrome, canvas and overlay children', () => {
   const m = mount(<NockerlFacetedBackground><span>on the field</span></NockerlFacetedBackground>);
-  expect(m.host.querySelector('.nk-fb-surface')).not.toBeNull();
-  expect(m.host.querySelector('canvas.nk-fb-canvas')).not.toBeNull();
+  expect(m.host.querySelectorAll('.nk-fb-surface').length).toBe(1);
+  expect(m.host.querySelectorAll('canvas.nk-fb-canvas').length).toBe(1);
   expect(m.host.querySelector('.nk-fb-overlay')!.textContent).toContain('on the field');
   m.unmount();
 });

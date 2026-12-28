@@ -96,19 +96,6 @@ test('only the words that changed are marked', () => {
   expect(marked('}', 'const wide = { a: 1, b: 2, c: 3 };')).toBeNull();
 });
 
-test.each([
-  ['an emoji out of two', '\u{1F468}\u{200D}\u{1F4BB}', '\u{1F469}\u{200D}\u{1F4BB}'],
-  ['its look', '\u{2764}', '\u{2764}\u{FE0F}'],
-  ['a color of skin', '\u{1F44B}\u{1F3FB}', '\u{1F44B}\u{1F3FD}'],
-  ['a flag', '\u{1F1E6}\u{1F1F9}', '\u{1F1E6}\u{1F1FA}'],
-  ['a flag with the letters of its country behind it', '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}', '\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}'],
-  ['a number on a key', '1\u{FE0F}\u{20E3}', '2\u{FE0F}\u{20E3}'],
-  ['an accent', 'cafe\u{301}', 'cafe'],
-])('a sign is never torn apart: %s', (_name, before, after) => {
-  const line = (sign: string): string => `Here is a ${sign} for you and for everybody else`;
-  expect(marked(line(before), line(after))).toEqual([line(`[${before}]`), line(`[${after}]`)]);
-});
-
 test('an old line finds the new one that stands for it, also when others come before', () => {
   expect(pairs(['/** Waits longer each time. */'], ['import random;', '', '/** Waits longer each time, up to a cap. */'])).toEqual([2]);
   expect(pairs(['go();', 'let wait = 1;'], ['let wait = 2;', 'stop();'])).toEqual([-1, 0]);

@@ -1,0 +1,103 @@
+package com.dizyx.nockerl.design.gallery
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlProsePoint
+import com.dizyx.nockerl.design.components.NockerlProseQuote
+import com.dizyx.nockerl.design.components.NockerlProseTable
+import com.dizyx.nockerl.design.components.NockerlProseTask
+import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.NockerlSystemLine
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A thin line beside a list of steps is as high as the list. For that, Compose asks everything in the
+ * list how high it would like to be, before it exists. Some layouts cannot say it, and the app crashes.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class AskedBeforehandTest {
+    @Before
+    fun host() = declareHostActivity()
+
+    private val chatParts =
+        mapOf<String, @Composable () -> Unit>(
+            "code" to { NockerlCodeBlock(code = SCRIPT, filename = "Input") },
+            "code with broken lines" to { NockerlCodeBlock(code = SCRIPT, filename = "Command", wrap = true) },
+            "without a bar" to { NockerlCodeBlock(code = SCRIPT, wrap = true) },
+            "with numbers" to { NockerlCodeBlock(code = SCRIPT, showLineNumbers = true, firstLine = 98, wrap = true) },
+            "in a card" to { NockerlCodeBlock(code = SCRIPT, filename = "Command", size = SLIM, wrap = true) },
+            "in a card without a name" to { NockerlCodeBlock(code = SCRIPT, size = SLIM, wrap = true) },
+            "cut off" to { NockerlCodeBlock(code = SCRIPT, maxLines = 2, wrap = true) },
+            "cut off in a card" to { NockerlCodeBlock(code = SCRIPT, size = SLIM, maxLines = 2, wrap = true) },
+            "opened" to { NockerlCodeBlock(code = SCRIPT, maxLines = 2, expanded = true, wrap = true) },
+            "one short line" to { NockerlCodeBlock(code = "bun test", wrap = true) },
+            "a message" to { NockerlMessage(from = AGENT) { NockerlCodeBlock(code = SCRIPT, wrap = true) } },
+            "a line from the system" to { NockerlSystemLine("Context compacted") },
+            "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
+            "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
+            "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
+            "a quote" to { NockerlProseQuote { Text("It is enough.") } },
+            "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+        )
+
+    @Test
+    fun `every chat part says beforehand how high it will be`() {
+        for ((name, part) in chatParts) {
+            for (fontScale in listOf(1f, 1.3f, 2f)) {
+                showInChat(density = 2.625f, fontScale = fontScale, content = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Beside(Modifier.testTag("alone"), part)
+                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                    }
+                }) {
+                    val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
+                    assertEquals("$name, letters $fontScale times as large", alone, asked)
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Beside(
+        modifier: Modifier,
+        part: @Composable () -> Unit,
+    ) = Row(modifier) {
+        Box(Modifier.width(2.dp).fillMaxHeight())
+        Box { part() }
+    }
+
+    private companion object {
+        const val SCRIPT =
+            "cd packages/compose\n" +
+                "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
+                "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
+    }
+}

@@ -19,7 +19,6 @@ import { dropShadow } from '../dropShadow.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
-import { unseen, unseenSaid } from '../unseen.js';
 
 /** The second line: words, a command, or a link. */
 export interface CardSecondLine {
@@ -121,13 +120,13 @@ export const CARD_HEAD_STYLES = `
 /** The words of the second line, or its link. A card shows them inside once more, when they are cut off in the row. */
 export const SecondWords = ({ text, href, code }: CardSecondLine) =>
   href ? (
-    <a className="nk-head__link" href={href} target="_blank" rel="noreferrer" aria-label={`${unseenSaid(text)} (opens in a new tab)`}>
-      {unseen(text)}
+    <a className="nk-head__link" href={href} target="_blank" rel="noreferrer" aria-label={`${text} (opens in a new tab)`}>
+      {text}
     </a>
   ) : (
     <>
-      {unseen(text)}
-      {code && <span className="nk-head__code">{unseen(code)}</span>}
+      {text}
+      {code && <span className="nk-head__code">{code}</span>}
     </>
   );
 
@@ -140,13 +139,11 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-badge')];
     const second = words.current!.querySelector('.nk-head__second');
-    // The name ends before the space in front of the line.
-    const until = name.querySelector('.nk-head__line')?.previousSibling;
     const look = (): void => {
       const noRoom = cutOff(name);
       const cut: CardCut = {
         // The three dots take the place of the last letters.
-        name: noRoom && cutOff(name, { dots: parseFloat(getComputedStyle(name).fontSize), until }),
+        name: noRoom && cutOff(name, name.firstChild!, parseFloat(getComputedStyle(name).fontSize)),
         line: noRoom || lineGoesOn,
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
@@ -165,19 +162,19 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
   const arrow = <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>;
   return (
     <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')} style={{ '--nk-head-tile': color } as CSSProperties}>
-      {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={unseenSaid(said)} onClick={onToggle} /> : <span className="nk-head__said">{unseenSaid(said)}</span>}
+      {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={said} onClick={onToggle} /> : <span className="nk-head__said">{said}</span>}
       <span className="nk-head__tile" aria-hidden="true">
         {icon}
       </span>
       <span className="nk-head__rest">
         <span ref={words} className="nk-head__words">
           <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
-            {unseen(name)}
+            {name}
             {line && ' '}
             {line && (
               <span className="nk-head__line">
                 {letters === 'words' && '· '}
-                {unseen(firstLine(line))}
+                {firstLine(line)}
               </span>
             )}
           </span>

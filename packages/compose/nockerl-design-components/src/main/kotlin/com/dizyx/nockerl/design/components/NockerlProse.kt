@@ -1,0 +1,237 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlMono
+import com.dizyx.nockerl.design.tokens.Space
+
+/** How large the letters of a formatted text are, and how much space there is between them. */
+enum class NockerlProseDensity {
+    /** For a message in a chat. */
+    COMPACT,
+
+    /** For a page. */
+    COMFORTABLE,
+}
+
+/** What a formatted text is made of, as far as the space between its parts is concerned. */
+enum class NockerlProseBlock {
+    /** A paragraph, a picture, a line. */
+    TEXT,
+
+    /** A heading, no matter which one. */
+    HEADING,
+
+    /** A list, with or without numbers. */
+    LIST,
+
+    /** What stands in a box of its own: code, a table, a quote. */
+    BOX,
+}
+
+/**
+ * The look of **text that comes from a parser**, like Markdown: a style for each element, and the
+ * space between them. We bring no parser. Hand these values to the library that you use, and take the
+ * same ones for a text that is still being written. So a heading has its final size from its first
+ * letter.
+ *
+ * [nockerlProseStyle] makes one. What needs more than values has a part of its own:
+ * [NockerlProseText] for code in a line, [NockerlProsePoint] and [NockerlProseTask] for lists,
+ * [NockerlProseQuote] and [NockerlProseTable].
+ */
+@Immutable
+data class NockerlProseStyle(
+    /** The color of the text, for a library that asks for it. The styles without a color take it from around them. */
+    val ink: Color,
+    /** Paragraphs, and the points of a list. */
+    val text: TextStyle,
+    val h1: TextStyle,
+    val h2: TextStyle,
+    val h3: TextStyle,
+    val h4: TextStyle,
+    val h5: TextStyle,
+    val h6: TextStyle,
+    /** The words of a quote. */
+    val quote: TextStyle,
+    /** The words in a table. */
+    val table: TextStyle,
+    /** The words in the first row of a table. */
+    val tableHead: TextStyle,
+    /** The dot or the number in front of a point: gray, and as large as the text. */
+    val listMark: TextStyle,
+    /** Code in the middle of a text. [NockerlProseText] draws the box behind it. */
+    val code: SpanStyle,
+    /** Bold words. */
+    val strong: SpanStyle,
+    /** Slanted words. */
+    val emphasis: SpanStyle,
+    /** Words that are struck through. */
+    val deleted: SpanStyle,
+    /** Links, in all their states. */
+    val link: TextLinkStyles,
+    /** The lines in a table, and a line between two paragraphs. */
+    val line: Color,
+    /** For a picture in a text. It is as wide as the text at most. */
+    val pictureShape: Shape,
+    /** Between two blocks. */
+    val betweenBlocks: Dp,
+    /** Above a heading. */
+    val aboveHeading: Dp,
+    /** Between a heading and what belongs to it. */
+    val belowHeading: Dp,
+    /** Between two points of a list. */
+    val betweenItems: Dp,
+    /** Between two blocks inside of a point or of a quote. */
+    val insideItem: Dp,
+    /** How far a list stands in from the left. The dots and numbers are in this space. */
+    val listIndent: Dp,
+    /** Around the words in a cell of a table. */
+    val cell: PaddingValues,
+) {
+    /**
+     * What stays free above a [block] that comes [after] another one. The first block of a text has
+     * nothing above it, and the last one nothing below.
+     */
+    fun spaceAbove(
+        block: NockerlProseBlock,
+        after: NockerlProseBlock,
+    ): Dp =
+        when {
+            block == NockerlProseBlock.HEADING -> aboveHeading
+            after == NockerlProseBlock.HEADING -> belowHeading
+            else -> betweenBlocks
+        }
+
+    /**
+     * The same inside of a point of a list. A box also has this space when it comes right below the
+     * words, as in "Run this:" with a command. A [NockerlProseQuote] does this by itself.
+     */
+    fun spaceAboveInside(
+        block: NockerlProseBlock,
+        after: NockerlProseBlock,
+    ): Dp = if (block == NockerlProseBlock.LIST && after != NockerlProseBlock.BOX) betweenItems else insideItem
+
+    /** Between a point that ends with the block [last], and the next point. */
+    fun spaceToNextItem(last: NockerlProseBlock): Dp =
+        if (last == NockerlProseBlock.BOX) maxOf(insideItem, betweenItems) else betweenItems
+}
+
+/**
+ * The values for a text of this [density], on the surface that it is on.
+ *
+ * @param density [NockerlProseDensity.COMPACT] in a chat, [NockerlProseDensity.COMFORTABLE] on a page.
+ * @param ink the color of the text. Inside of a [NockerlMessage] or of a card, it is the right one by itself.
+ */
+@Composable
+fun nockerlProseStyle(
+    density: NockerlProseDensity = NockerlProseDensity.COMFORTABLE,
+    ink: Color = LocalContentColor.current,
+): NockerlProseStyle {
+    val colors = LocalNockerlColors.current
+    val type = MaterialTheme.typography
+    val indent = Space.space6.grownWith(type.bodyMedium.fontSize)
+    return remember(density, ink, colors, type, indent) { proseStyle(density, ink, colors, type, indent) }
+}
+
+internal fun proseStyle(
+    density: NockerlProseDensity,
+    ink: Color,
+    colors: NockerlColors,
+    type: Typography,
+    listIndent: Dp = Space.space6,
+): NockerlProseStyle {
+    val inChat = density == NockerlProseDensity.COMPACT
+    val muted = colors.onCardMuted
+    val text = (if (inChat) type.bodyMedium else type.bodyLarge.copy(lineHeight = 26.sp)).withFullLines()
+    val small = (if (inChat) type.bodySmall else type.bodyMedium).withFullLines()
+
+    fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium)
+    return NockerlProseStyle(
+        ink = ink,
+        text = text,
+        h1 = (if (inChat) type.titleMedium else type.headlineMedium).asHeading(),
+        h2 = (if (inChat) type.titleSmall else type.headlineSmall).asHeading(),
+        h3 = (if (inChat) type.titleSmall else type.titleLarge).asHeading(),
+        h4 = if (inChat) type.titleSmall.asHeading().copy(color = muted) else type.titleMedium.asHeading(),
+        h5 = small.asHeading().copy(color = muted),
+        h6 = small.asHeading().copy(color = muted),
+        quote = text.copy(color = muted),
+        table = small,
+        tableHead = small.copy(fontWeight = FontWeight.Medium),
+        listMark = text.copy(color = muted),
+        code =
+            SpanStyle(
+                background = ink.copy(alpha = CODE_WASH),
+                fontFamily = NockerlMono,
+                fontWeight = FontWeight.Normal,
+                // Space Mono looks larger than Outfit. So it is a bit smaller than the text around it.
+                fontSize = 0.86.em,
+            ),
+        strong = SpanStyle(fontWeight = FontWeight.Medium),
+        emphasis = SpanStyle(fontStyle = FontStyle.Italic),
+        deleted = SpanStyle(color = muted, textDecoration = TextDecoration.LineThrough),
+        link = linkStyles(ink, colors),
+        line = colors.divider,
+        pictureShape = NockerlControlShape,
+        betweenBlocks = if (inChat) Space.space3 else Space.space4,
+        aboveHeading = if (inChat) Space.space5 else Space.space6,
+        belowHeading = Space.space2,
+        betweenItems = if (inChat) Space.space1 else Space.space2,
+        insideItem = Space.space2,
+        listIndent = listIndent,
+        cell =
+            if (inChat) {
+                PaddingValues(horizontal = Space.space2, vertical = 6.dp)
+            } else {
+                PaddingValues(horizontal = Space.space3, vertical = Space.space2)
+            },
+    )
+}
+
+/**
+ * A little of the ink is in the cyan of a link. The pure one is hard to read in some places, like in a
+ * message of the user in the light theme, where it has a contrast of 4.3.
+ */
+private fun linkStyles(
+    ink: Color,
+    colors: NockerlColors,
+): TextLinkStyles {
+    val link =
+        SpanStyle(
+            color = colors.accentPrimary.copy(alpha = LINK_TONE).compositeOver(ink),
+            fontWeight = FontWeight.Medium,
+            textDecoration = TextDecoration.Underline,
+        )
+    val touched = SpanStyle(color = colors.accentPrimaryHi)
+    return TextLinkStyles(
+        style = link,
+        // The keyboard has to show where it is.
+        focusedStyle = SpanStyle(background = colors.accentPrimarySoft),
+        hoveredStyle = touched,
+        pressedStyle = touched,
+    )
+}
+
+private const val CODE_WASH = 0.1f
+private const val LINK_TONE = 0.85f

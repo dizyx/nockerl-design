@@ -1,9 +1,5 @@
-/** The lines of a text, without the empty ones at its beginning and at its end. Only spaces, tabs and line breaks are nothing: a letter that nobody sees has to be shown. */
-function linesOf(text: string): string[] {
-  let end = text.length;
-  while (end > 0 && ' \t\r\n'.includes(text[end - 1]!)) end--;
-  return text.slice(0, end).replace(/^[ \t\r\n]*\n/, '').split(/\r?\n/);
-}
+/** The lines of a text, without the empty ones at its beginning and at its end. */
+const linesOf = (text: string): string[] => text.trimEnd().replace(/^\s*\n/, '').split(/\r?\n/);
 /** Of a text with several lines, a row shows the first. Read as one line, two commands would look like one. */
 export const firstLine = (text: string): string => {
   const [first, ...others] = linesOf(text);
@@ -14,12 +10,11 @@ export const goesOn = (text = ''): boolean => linesOf(text).length > 1;
 
 /**
  * Whether the words end behind their room. `scrollWidth` only knows whole pixels, and the three dots come for half of
- * one, too. With `dots` it counts as cut off when there is less room than that left. `until` is where to stop looking.
+ * one, too. With `dots` it counts as cut off when there is less room than that left.
  */
-export function cutOff(box: Element, { dots = 0, until }: { dots?: number; until?: Node | null | undefined } = {}): boolean {
+export function cutOff(box: Element, words: Node = box, dots = 0): boolean {
   const range = document.createRange();
-  range.selectNodeContents(box);
-  if (until) range.setEndBefore(until);
+  range.selectNodeContents(words);
   const { paddingRight, borderRightWidth } = getComputedStyle(box);
   const end = box.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
   return range.getBoundingClientRect().right > end - dots + 0.005;

@@ -18,7 +18,6 @@ import { glued } from '../glued.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
-import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
 
 export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
@@ -76,9 +75,8 @@ const DIFF_STYLES = `
 .nk-diff__old { color: ${softInk(ERROR)}; }
 .nk-diff__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them.
-   The label of a letter that nobody sees has the ground of the box. On two washes of green, amber could not be read. */
-.nk-diff .nk-code__row { --nk-unseen-ground: var(--color-canvas-alt); position: relative; background: var(--nk-code-ground); text-decoration: none; }
+/* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them. */
+.nk-diff .nk-code__row { position: relative; background: var(--nk-code-ground); text-decoration: none; }
 .nk-diff .nk-code__row::before { content: attr(data-front) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter); position: sticky; left: 0;
   margin-left: calc(-1 * var(--nk-code-start)); margin-right: 1ch; padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
 /* A line that breaks goes on below its own words and not below its sign. So nobody takes a hyphen in it for the sign of the next line. */
@@ -140,7 +138,7 @@ interface LineProps {
 function Line({ row, numbers, digits, wrap, hidden }: LineProps) {
   const Tag = TAG[row.kind];
   const words = wordsOf(row) ?? [{ text: row.text, changed: false }];
-  const show = (text: string): ReactNode => unseen(text, wrap ? glued : undefined);
+  const show = wrap ? glued : (text: string) => text;
   return (
     <Tag className={row.kind === 'same' ? 'nk-code__row' : `nk-code__row nk-code__row--${row.kind}`} data-front={frontOf(row, numbers, digits)} aria-hidden={hidden}>
       {words.map(({ text, changed }, i) =>
@@ -291,7 +289,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     <>
       <span className="nk-diff__folder">{breakable(folder!, AFTER_SLASHES)}</span>
       <wbr />
-      <span className="nk-diff__file">{unseen(file!)}</span>
+      <span className="nk-diff__file">{file}</span>
     </>
   );
   const changes = compared && (
