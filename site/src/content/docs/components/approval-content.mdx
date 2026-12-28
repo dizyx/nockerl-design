@@ -23,9 +23,9 @@ moment an agent stops and asks (a tool call, a plan, an `AskUserQuestion`) rende
 same anatomy, top-down:
 
 1. **Title row** *(optional)*. Only for hosts without their own header (inline panels).
-2. **Preview slot.** *What is being approved*: a [tool card](/components/tool-card/), a command in a
-   [code block](/components/code-block/), a [diff](/components/diff/), or a plan as
-   [Markdown](/components/prose/).
+2. **Preview slot.** *What is being approved*: a
+   [tool card](/components/tool-card/), [Markdown](/components/prose/)
+   plan content, a diff, a mono command in a sunken well.
 3. **Options slot.** Choice rows: the real [`RadioGroup`](/components/radio-group/),
    [`Checkbox`](/components/checkbox/), [`TextField`](/components/text-field/).
 4. **Risk-note slot.** Caveats, as a [`Banner`](/components/banner/) or a
@@ -35,9 +35,6 @@ same anatomy, top-down:
    [dialog](/components/dialog/): **outline confirm** (`tertiary` cyan) ·
    **ghost cancel** · destructive confirm = **outline-red**, never a filled primary on a
    lifted surface. Confirm can hold `confirmDisabled` until the options slot is satisfied.
-
-**Somebody has to see all of what he approves.** So a command stands in a code block with `wrap`. Nothing of it is cut off
-there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 
 ## Host-agnostic by design
 
@@ -64,7 +61,7 @@ Per the component-vs-view rule, the three console approval moments are
 
 | View | `preview` | `options` | `riskNote` | Confirm |
 |------|-----------|-----------|-----------|---------|
-| **Tool approval** | [tool card](/components/tool-card/), or the command in a [code block](/components/code-block/) | n/a | `Banner` on destructive/write commands | `Approve` · destructive commands flip `tone="destructive"` |
+| **Tool approval** | [tool card](/components/tool-card/) (or a mono command `Well`) | n/a | `Banner` on destructive/write commands | `Approve` · destructive commands flip `tone="destructive"` |
 | **Plan approval** | [Markdown](/components/prose/) plan body | n/a | n/a | `Approve plan` / cancel `Keep planning` |
 | **AskUserQuestion** | optional context | `RadioGroup` (+ `Checkbox` multi-select, `TextField` "other") | n/a | `Submit`, `confirmDisabled` until answered |
 
@@ -78,7 +75,6 @@ import {
   NockerlApprovalActions,
   NockerlApprovalContent,
   NockerlBottomSheet,
-  NockerlCodeBlock,
   NockerlRadioGroup,
 } from '@dizyx/nockerl-react';
 
@@ -92,10 +88,7 @@ import {
   subtitle="This command modifies the working tree"
   footer={<NockerlApprovalActions tone="destructive" confirmLabel="Run anyway" onConfirm={approve} onCancel={deny} />}
 >
-  <NockerlApprovalContent
-    preview={<NockerlCodeBlock size="slim" code="rm -rf build/" wrap />}
-    riskNote={<RiskBanner />}
-  />
+  <NockerlApprovalContent preview={<CommandWell cmd="rm -rf build/" />} riskNote={<RiskBanner />} />
 </NockerlBottomSheet>
 
 // INLINE PANEL host: the content carries its own title row +

@@ -33,7 +33,7 @@
  *   • a real control: role="switch", aria-checked, Space/Enter toggles, >=24px hit.
  */
 
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -56,9 +56,9 @@ export interface NockerlSwitchProps
   checked: boolean;
   /** Fired with the next checked value. Ignored while disabled or loading. */
   onChange?: (next: boolean) => void;
-  /** Accessible name. Rendered as a persistent label when `label` is set, else required. */
+  /** The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too. */
   label?: string;
-  /** Supporting line under the label (label rows only). */
+  /** A second line below the label. */
   description?: string;
   /** Track + thumb scale. `md` matches the Material/system default. */
   size?: NockerlSwitchSize;
@@ -66,7 +66,7 @@ export interface NockerlSwitchProps
   disabled?: boolean;
   /** Awaiting async confirmation. Shows a spinner in the thumb and blocks re-toggle. */
   loading?: boolean;
-  /** aria-label when there is no visible `label` (icon-only / inline use). */
+  /** The name for a screen reader, for a switch without a `label`. */
   ariaLabel?: string;
 }
 
@@ -143,6 +143,14 @@ export const NOCKERL_SWITCH_STYLES = `
 }
 @keyframes nk-sw-spin { to { transform: rotate(360deg); } }
 
+/* With a label it is a row: the words at the start, the switch at the end. */
+.nk-sw-row { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-family-sans); color: var(--color-on-card); }
+.nk-sw-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
+.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); cursor: pointer; }
+.nk-sw-row__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
+.nk-sw-row:has(> .nk-sw:disabled) .nk-sw-row__label { cursor: not-allowed; }
+.nk-sw-row--disabled .nk-sw-row__label { color: var(--color-on-card-muted); }
+
 @media (prefers-reduced-motion: reduce) {
   .nk-sw__track, .nk-sw__track::after, .nk-sw__thumb { transition: none; }
   .nk-sw__spin { animation-duration: 1.4s; }
@@ -152,8 +160,8 @@ export const NOCKERL_SWITCH_STYLES = `
 /**
  * A single Nockerl switch: the unit the spec documents. The track is a recessed
  * well that lifts to a static cyan gradient when on; the thumb is a lifted disc
- * that slides. role="switch" + aria-checked; Space/Enter toggle; the control is
- * always its own focusable target (a label row keeps the control separate).
+ * that slides. role="switch" + aria-checked; Space/Enter toggle. With a `label` it is a
+ * whole row. `className` and `style` are then for the row, and everything else for the switch.
  */
 export const NockerlSwitch = forwardRef<HTMLButtonElement, NockerlSwitchProps>(function NockerlSwitch({
   checked,
@@ -162,30 +170,36 @@ export const NockerlSwitch = forwardRef<HTMLButtonElement, NockerlSwitchProps>(f
   disabled = false,
   loading = false,
   ariaLabel,
-  // label / description are consumed by a higher-level label row, not this leaf; pull
-  // them out of `rest` so they never leak onto the <button> as invalid DOM attributes.
-  label: _label,
-  description: _description,
+  label,
+  description,
   className,
+  style,
+  id,
+  'aria-describedby': describedBy,
   ...rest
 }, ref) {
+  const ownId = useId();
+  const switchId = id ?? ownId;
   const inert = disabled || loading;
   const stateClass = disabled
     ? checked
       ? 'nk-sw--on-disabled'
       : 'nk-sw--off-disabled'
     : '';
-  return (
+  const control = (
     <button
       {...rest}
       ref={ref}
+      id={label ? switchId : id}
       type="button"
       role="switch"
       aria-checked={checked}
       aria-busy={loading || undefined}
-      aria-label={ariaLabel}
+      aria-label={label ? undefined : ariaLabel}
+      aria-describedby={[describedBy, label && description ? `${switchId}-description` : ''].filter(Boolean).join(' ') || undefined}
       disabled={inert}
-      className={['nk-sw', `nk-sw--${size}`, stateClass, className].filter(Boolean).join(' ')}
+      className={['nk-sw', `nk-sw--${size}`, stateClass, label ? '' : className].filter(Boolean).join(' ')}
+      style={label ? undefined : style}
       onClick={inert ? undefined : () => onChange?.(!checked)}
     >
       <span className="nk-sw__track" aria-hidden="true" />
@@ -194,6 +208,22 @@ export const NockerlSwitch = forwardRef<HTMLButtonElement, NockerlSwitchProps>(f
       </span>
       <ComponentStyles name="switch" css={NOCKERL_SWITCH_STYLES} />
     </button>
+  );
+  if (!label) return control;
+  return (
+    <div className={['nk-sw-row', disabled ? 'nk-sw-row--disabled' : '', className].filter(Boolean).join(' ')} style={style}>
+      <span className="nk-sw-row__text">
+        <label className="nk-sw-row__label" htmlFor={switchId}>
+          {label}
+        </label>
+        {description && (
+          <span className="nk-sw-row__desc" id={`${switchId}-description`}>
+            {description}
+          </span>
+        )}
+      </span>
+      {control}
+    </div>
   );
 });
 

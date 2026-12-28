@@ -18,7 +18,6 @@ import { OpeningRow } from '../behaviors/OpeningRow.js';
 import { StopButton } from '../behaviors/StopButton.js';
 import { BETWEEN_WORDS, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { isFilled } from '../isFilled.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { SIGNS, SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
@@ -55,7 +54,7 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   place?: string;
   /** The place is another one than usual. It is cyan then. */
   placeDiffers?: boolean;
-  /** Its id, below the title. Only alone. */
+  /** Its number. Only alone, below the title. */
   id?: string;
   /** How it is doing, as a sign, a word and a color. */
   status?: NockerlSubagentStatus;
@@ -188,7 +187,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   }, [announce, shownWord, status, title, tone]);
 
   const text = (what: string, content: ReactNode, ink: string): ReactNode =>
-    isFilled(content) && (
+    content && (
       <CutText lines={LINES} more={`Show the whole ${what}`}>
         <div className={`nk-sub__own ${ink}`}>{typeof content === 'string' ? unseen(content) : content}</div>
       </CutText>
@@ -196,16 +195,15 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   // Nothing is broken when somebody has stopped it, so the words are gray, too.
   const why = text('error', error, tone === ERROR ? 'nk-sub__red' : 'nk-sub__gray');
   const short = trimmed && <NockerlSubagentStep kind="state" icon={SIGNS.scissors} text={trimmed} />;
-  const last = isFilled(latest) && <div className="nk-sub__latest">{latest}</div>;
-  const [hasSteps, hasCalls] = [isFilled(steps), isFilled(calls)];
+  const last = latest && <div className="nk-sub__latest">{latest}</div>;
   const rows = (
     <>
-      {hasSteps && (
+      {steps && (
         <OpeningRow sign={SIGNS.robot} word={stepsLabel} fact={stepsFact}>
           {steps}
         </OpeningRow>
       )}
-      {hasCalls && (
+      {calls && (
         <OpeningRow sign={SIGNS.chip} word="Model calls">
           {calls}
         </OpeningRow>
@@ -272,13 +270,13 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
         open
       />
       {part('Prompt', text('prompt', prompt, 'nk-sub__gray'))}
-      {(last || hasSteps || hasCalls) && (
+      {(last || steps || calls) && (
         <div className="nk-sub__part nk-sub__part--steps">
           {last}
           {rows}
         </div>
       )}
-      {part('Result', (isFilled(result) || trimmed) && (
+      {part('Result', (result || trimmed) && (
         <>
           {text('result', result, '')}
           {short}

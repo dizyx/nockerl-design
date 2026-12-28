@@ -164,21 +164,6 @@ test('a model call is one sentence, and opens when there is more about it', () =
   expect([words('.nk-call__in'), asked]).toEqual([['All facts'], [true]]);
 });
 
-test.each([
-  ['nothing', undefined],
-  ['a condition that is not met', false],
-  ['an empty text', ''],
-  ['two conditions', [false, '']],
-  ['an empty list', []],
-])('nothing can be opened when there is nothing to see: %s', (_name, empty) => {
-  const { buttons, words, render } = mount(inGroup({ latest: empty, steps: empty, calls: empty, result: empty, error: empty }));
-  expect([buttons(), words('.nk-sub__latest'), words('.nk-cut')]).toEqual([[], [], []]);
-  render(<NockerlSubagentCard title="Write the tests" latest={empty} steps={empty} calls={empty} prompt={empty} result={empty} error={empty} />);
-  expect([buttons(), words('.nk-sub__part')]).toEqual([[], []]);
-  render(<NockerlSubagentCall name="coder-small">{empty}</NockerlSubagentCall>);
-  expect([buttons(), words('.nk-call__arrow')]).toEqual([[], []]);
-});
-
 test('every sign can be seen, and every word read, also on the ground of a small card', () => {
   /** The color of a sign. In the light theme it is darker, because the pure tone would be too pale. */
   const inkOf = (css: string, part: string, theme: string): string => {

@@ -13,6 +13,7 @@ declare function approve(): void;
 declare function deny(): void;
 declare function submit(): void;
 declare function cancel(): void;
+declare function CommandWell(props: { cmd: string }): ReactNode;
 declare function RiskBanner(): ReactNode;
 
 // == avatar
@@ -65,10 +66,6 @@ declare const output: string;
 declare const command: string;
 declare const input: string;
 declare const problem: string;
-
-// == conversation
-declare module 'react-markdown';
-declare function TerminalIcon(): ReactNode;
 
 // == dev-status-bar
 declare const branchIcon: ReactNode;
@@ -242,7 +239,8 @@ declare function setTopP(next: number): void;
 declare function setQ(next: number): void;
 
 // == subagents
-declare function SearchIcon(): ReactNode;
+declare function AllSteps(): ReactNode;
+declare function ModelCalls(): ReactNode;
 declare function stop(): void;
 declare const stopping: boolean;
 

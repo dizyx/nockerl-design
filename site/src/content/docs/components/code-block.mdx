@@ -77,33 +77,47 @@ export function Reply() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no code block on Kotlin yet. The badge and the
-// copy button ship, and these lines do the rest.
-import com.dizyx.nockerl.design.components.NockerlCopyButton
-import com.dizyx.nockerl.design.components.NockerlLanguageBadge
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlCard
-import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlCodeBlockTone
+import com.dizyx.nockerl.design.components.NockerlCodeKind
+import com.dizyx.nockerl.design.components.NockerlCodePiece
 
-NockerlCard {
-    Column {
-        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Backoff.kt", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-            NockerlLanguageBadge("Kotlin")
-            NockerlCopyButton(onCopy = ::copySource)
-        }
-        Text(
-            text = source,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(LocalNockerlColors.current.canvasAlt)
-                .horizontalScroll(rememberScrollState())
-                .padding(16.dp),
-            style = MaterialTheme.typography.bodySmall.nockerlMono(),
-            softWrap = false,   // long lines scroll sideways
-        )
-    }
-}
+// The colors come from your highlighter: a list of lines, and each
+// line is a list of pieces. A piece without a kind is plain text.
+val file = listOf(
+    listOf(
+        NockerlCodePiece("const", NockerlCodeKind.KEYWORD),
+        NockerlCodePiece(" limit = "),
+        NockerlCodePiece("30_000", NockerlCodeKind.NUMBER),
+        NockerlCodePiece(";"),
+    ),
+    listOf(NockerlCodePiece("// in milliseconds", NockerlCodeKind.COMMENT)),
+)
+
+NockerlCodeBlock(
+    code = file,
+    filename = "src/net/backoff.ts",
+    language = "TypeScript",
+    showLineNumbers = true,
+    firstLine = 12,
+    highlightLines = listOf(12), // by the number that stands in front of it
+)
+
+// Your highlighter gives you an AnnotatedString? Then pass that.
+// Plain text is fine as well.
+NockerlCodeBlock(code = highlighted, filename = "Backoff.kt")
+NockerlCodeBlock(code = output, filename = "Output", maxLines = 12)
+NockerlCodeBlock(code = command, filename = "Command", wrap = true)
+
+// Input and result inside a card.
+NockerlCodeBlock(input, filename = "Input", size = NockerlCodeBlockSize.SLIM)
+NockerlCodeBlock(
+    code = problem,
+    filename = "Result",
+    size = NockerlCodeBlockSize.SLIM,
+    tone = NockerlCodeBlockTone.ERROR,
+)
 ```
 
 </Fragment>
@@ -136,8 +150,32 @@ NockerlCodeBlock(longLine, wrap: true)
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no code block on Kotlin yet. Its parts are on the pages for the [badge](/components/badge/) and the
-[icon button](/components/icon-button/).
+<PropsTable
+  of="NockerlCodeBlock"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'code', type: 'CharSequence', required: true, description: 'The code, shown exactly as it is. In an <code>AnnotatedString</code> it brings its colors along. A second <code>NockerlCodeBlock</code> takes lines of colored pieces here, a <code>List&lt;List&lt;NockerlCodePiece&gt;&gt;</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'filename', type: 'String?', default: 'null', description: 'Stands in the bar at the top: the name of the file, or a word like "Output" or "Command".' },
+    { name: 'language', type: 'String?', default: 'null', description: 'A small label in the bar, in any spelling. Without it and a <code>filename</code> there is no bar.' },
+    { name: 'showLineNumbers', type: 'Boolean', default: 'false', description: 'Numbers in front of the lines. They stay where they are when the code scrolls sideways.' },
+    { name: 'firstLine', type: 'Int', default: '1', description: 'The number of the first line, for a part of a file.' },
+    { name: 'highlightLines', type: 'List<Int>', default: 'emptyList()', description: 'The lines to point out, by the numbers that stand in front of them.' },
+    { name: 'wrap', type: 'Boolean', default: 'false', description: 'Breaks long lines. Without it they scroll sideways.' },
+    { name: 'maxLines', type: 'Int', default: 'Int.MAX_VALUE', description: 'Shows only so many lines, with "Show all 214 lines" below.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether all lines are shown, when the app keeps track of it.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody taps "Show all" or "Show less".' },
+    { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the code.' },
+    { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top and less space, for the input and the result inside a card.' },
+    { name: 'tone', type: 'NockerlCodeBlockTone', default: 'NockerlCodeBlockTone.NEUTRAL', description: '<code>ERROR</code> draws the edge in a thin red, and a screen reader says "error" after the name.' },
+  ]}
+/>
+
+The box puts the code on the clipboard by itself. Android refuses a very long one. Then there is no check, and a screen
+reader says "Not copied".
+
+**In a list it keeps its place.** When a long box closes, "Show less" stays below the finger, in a normal list and in one
+that is built from the bottom up.
 
 </Fragment>
 <Fragment slot="swift">
@@ -163,19 +201,22 @@ The header also has a copy button. The code is set in the system's monospaced fo
 
 - **The kinds of a piece** are `keyword`, `function`, `string`, `number`, `type` and `comment`. They have the six
   [colors for code](/foundations/color/#colors-for-code).
+- **Tables and trees from a command stay straight on Android.** Space Mono has no lines for them, and the phone takes them
+  from other fonts, where they are wider. There, each sign gets the room of one letter, or of two for an emoji, as in a
+  terminal.
 - **A file with 5,000 lines** is on the screen as fast as a short one, because only what is near the screen is drawn. The
-  rest is there as plain text, so the search of the browser finds it.
+  rest is there as plain text, so the search of the browser finds it. On Android it is empty room of the right height.
 - **While code is written,** the lines that are there stay where they are.
 - **[Letters that nobody sees](/components/tool-card/#letters-that-nobody-sees)** have a small amber label with their number,
   and no effect on the text around them.
-- **A screen reader** says the name of the box and then the code, without the line numbers. "Show all" says whether
+- **A screen reader** hears the name of the box and then the code, without the line numbers. "Show all" says whether
   the box is open. Code that scrolls sideways can be reached with the Tab key.
 - **For changes in a file** there is the [diff](/components/diff/), and for code that somebody can edit the
   [code panel](/components/code-panel/).
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlCodeBlock`, with colors for the code.
+- **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On Kotlin, `code` can also be an
+  `AnnotatedString`.
 - **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
-- **Kotlin:** has none yet, but ships the language badge and the copy button for it.
-- **Font:** the web uses Space Mono, and Swift the monospaced font of the system.
+- **Font:** the web and Kotlin use Space Mono, and Swift the monospaced font of the system.
 </DocCallout>

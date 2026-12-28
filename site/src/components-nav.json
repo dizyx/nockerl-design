@@ -314,51 +314,6 @@
     ]
   },
   {
-    "label": "Conversation",
-    "items": [
-      {
-        "label": "Overview",
-        "slug": "components/conversation"
-      },
-      {
-        "label": "Message",
-        "slug": "components/message"
-      },
-      {
-        "label": "System line",
-        "slug": "components/system-line"
-      },
-      {
-        "label": "Tool card",
-        "slug": "components/tool-card"
-      },
-      {
-        "label": "Thinking",
-        "slug": "components/thinking"
-      },
-      {
-        "label": "Subagents",
-        "slug": "components/subagents"
-      },
-      {
-        "label": "Todo widget",
-        "slug": "components/todo-widget"
-      },
-      {
-        "label": "Approval content",
-        "slug": "components/approval-content"
-      },
-      {
-        "label": "Chat input",
-        "slug": "components/chat-input"
-      },
-      {
-        "label": "Transcript panel",
-        "slug": "components/transcript-panel"
-      }
-    ]
-  },
-  {
     "label": "Dev console",
     "items": [
       {
@@ -391,8 +346,40 @@
         "slug": "components/nockerl-surfaces"
       },
       {
+        "label": "Chat input",
+        "slug": "components/chat-input"
+      },
+      {
+        "label": "Approval content",
+        "slug": "components/approval-content"
+      },
+      {
+        "label": "Message",
+        "slug": "components/message"
+      },
+      {
+        "label": "System line",
+        "slug": "components/system-line"
+      },
+      {
+        "label": "Tool card",
+        "slug": "components/tool-card"
+      },
+      {
+        "label": "Thinking",
+        "slug": "components/thinking"
+      },
+      {
+        "label": "Subagents",
+        "slug": "components/subagents"
+      },
+      {
         "label": "Agent widget",
         "slug": "components/agent-widget"
+      },
+      {
+        "label": "Transcript panel",
+        "slug": "components/transcript-panel"
       },
       {
         "label": "Faceted background",
@@ -421,6 +408,10 @@
       {
         "label": "Cluster status grid",
         "slug": "components/cluster-grid"
+      },
+      {
+        "label": "Todo widget",
+        "slug": "components/todo-widget"
       },
       {
         "label": "Brand mark / logo",

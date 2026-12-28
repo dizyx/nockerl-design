@@ -8,7 +8,6 @@ import { forwardRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { isFilled } from '../isFilled.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
@@ -73,7 +72,7 @@ export const NockerlSubagentCall = forwardRef<HTMLElement, NockerlSubagentCallPr
   ref,
 ) {
   const [ownOpen, setOwnOpen] = useState(defaultExpanded);
-  const filled = isFilled(children);
+  const filled = children !== undefined && children !== null && children !== false;
   const open = filled && (expanded ?? ownOpen);
   const { tone, sign, word, said } = TOOL_STATUS[status];
   const shownWord = statusText ?? word;

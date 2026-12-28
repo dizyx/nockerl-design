@@ -12,7 +12,6 @@ import { useAnnounce } from '../announce.js';
 import { CardFrame } from '../behaviors/CardFrame.js';
 import { SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { isFilled } from '../isFilled.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
@@ -101,6 +100,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
   ...rest
 }, ref) {
   const second = typeof secondLine === 'string' ? { text: secondLine } : secondLine;
+  const inside = children !== undefined && children !== null && children !== false;
 
   const { tone, sign, word, said } = TOOL_STATUS[status];
   const shownWord = statusText ?? word;
@@ -130,15 +130,15 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
         said: sentence,
       }}
       // A full text that only says the line again is nothing to see, as long as the whole line is there.
-      filled={isFilled(children) || (Boolean(fullText) && fullText !== line)}
+      filled={inside || (fullText !== undefined && fullText !== line)}
       expanded={expanded}
       defaultExpanded={defaultExpanded}
       onExpandedChange={onExpandedChange}
     >
       {(cut) => {
-        const full = fullText || (cut.line ? line : undefined);
+        const full = fullText ?? (cut.line ? line : undefined);
         // The box of a line that was cut off has the name of the tool, unless the name stands above it already.
-        const boxName = fullTextLabel ?? (fullText ? 'Command' : cut.name ? undefined : name);
+        const boxName = fullTextLabel ?? (fullText !== undefined ? 'Command' : cut.name ? undefined : name);
         return (
           <>
             {cut.name && <p className="nk-tool__full nk-tool__full--name">{unseen(name)}</p>}

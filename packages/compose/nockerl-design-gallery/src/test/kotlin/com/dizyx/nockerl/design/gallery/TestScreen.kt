@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
@@ -92,6 +93,21 @@ internal val SemanticsNode.lines: TextLayoutResult
         return results.single()
     }
 
+/** Where the letters of a text are, without the empty space beside them. */
+internal val SemanticsNode.letters: Rect
+    get() = lines.run { getPathForRange(0, layoutInput.text.length).getBounds() }.translate(positionInRoot)
+
+/** The texts that don't have enough room for their words. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.cutOff(): List<String> {
+    val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+    val tooLarge =
+        texts.fetchSemanticsNodes().map { it.lines }.filter { lines ->
+            lines.didOverflowHeight || (0 until lines.lineCount).maxOf { lines.getLineRight(it) } > lines.size.width
+        }
+    return tooLarge.map { it.layoutInput.text.text }
+}
+
 /** The system setting for animations, the way Compose passes it on. It is 0 when somebody turned them off. */
 internal class AnimationScale(
     now: Float,
@@ -107,11 +123,14 @@ internal fun Bitmap.colors(area: Rect = Rect(0f, 0f, width.toFloat(), height.toF
     return IntArray(wide * high).also { getPixels(it, 0, wide, left, top, wide, high) }.asList()
 }
 
-/** Between the color that fills most of [area] and the one that stands out most, which is the ink. */
-internal fun Bitmap.contrastIn(area: Rect): Float {
+/** Between the ground in [area] and its ink. */
+internal fun Bitmap.contrastIn(area: Rect): Float = groundAndInk(area).let { (ground, ink) -> contrast(ground, ink) }
+
+/** The color that fills most of [area], and the one that stands out most from it. */
+internal fun Bitmap.groundAndInk(area: Rect): Pair<Color, Color> {
     val seen = colors(area).groupingBy { it }.eachCount()
     val ground = Color(seen.maxBy { it.value }.key)
-    return seen.keys.maxOf { contrast(Color(it), ground) }
+    return ground to seen.keys.map { Color(it) }.maxBy { contrast(it, ground) }
 }
 
 internal fun contrast(

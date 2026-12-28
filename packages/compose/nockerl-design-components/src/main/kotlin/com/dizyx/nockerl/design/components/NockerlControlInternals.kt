@@ -12,13 +12,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
@@ -96,6 +102,31 @@ internal fun TextStyle.withFullLines(): TextStyle =
         lineHeightStyle =
             LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
     )
+
+/**
+ * How high one line of this style is on the screen. When somebody has set a larger font, Android
+ * enlarges small sizes more than large ones, and Compose keeps the ratio between the letters and
+ * their line.
+ */
+@Composable
+internal fun TextStyle.lineInDp(): Dp =
+    with(LocalDensity.current) { fontSize.toDp() * (lineHeight.value / fontSize.value) }
+
+/** What stands beside [letters] of this size grows with them when somebody has set a larger font. */
+@Composable
+internal fun Dp.grownWith(letters: TextUnit): Dp =
+    this * with(LocalDensity.current) { letters.toDp() / letters.value.dp }
+
+/**
+ * Cuts off what is drawn outside of [shape]. `clip` does the same, but it also decides what a finger
+ * hits. When the corners of a shape differ, it gets that wrong far down in something very high, like
+ * a long reply, and nothing there can be tapped any more.
+ */
+internal fun Modifier.cutTo(shape: Shape): Modifier =
+    drawWithCache {
+        val edge = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        onDrawWithContent { clipPath(edge) { this@onDrawWithContent.drawContent() } }
+    }
 
 /**
  * The sign on a colored tile, like the one of an agent. The tiles are bright in both themes,
