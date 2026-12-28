@@ -70,7 +70,7 @@ const PART = 50;
 const CODE_LINES_STYLES = `
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
-.nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
+.nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * var(--nk-code-letter) + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
 /* The code runs below the numbers when it scrolls, so they have a ground of their own. */
 .nk-code--numbered .nk-code__row::before { content: attr(data-line) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter);
   position: sticky; left: 0; margin: 0 var(--space-2) 0 calc(-1 * var(--nk-code-start)); padding-right: var(--space-3);

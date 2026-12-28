@@ -50,6 +50,7 @@
         "@types/pngjs": "^6.0.5",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
+        "space-mono-6": "npm:@fontsource/space-mono@6.0.1",
       },
     },
     "site": {
@@ -1235,6 +1236,8 @@
     "smol-toml": ["smol-toml@1.9.1", "", {}, "sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ=="],
 
     "source-map-js": ["source-map-js@1.3.0", "", {}, "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=="],
+
+    "space-mono-6": ["@fontsource/space-mono@6.0.1", "", {}, "sha512-nGO8IzWRprRnL1EuolgRSycvjPeGSmli3AkEr88lF2L5/eAVcHDOKjAq4oIdQ4YTYDWGUebWUZZxynC+JK4+Gg=="],
 
     "space-separated-tokens": ["space-separated-tokens@2.0.2", "", {}, "sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q=="],
 
