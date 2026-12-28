@@ -33,10 +33,26 @@ The colors are the ones of our tokens:
 In an app, take the components. They follow the theme, and a lockup finds the sign of a product by
 itself: `NockerlLogo`, `NockerlProductMark` and `NockerlLockup`.
 
-Everywhere else, take a file from here. `nockerl-mark.svg` and `nockerl-mark-on-dark.svg` are the logo
-as it stands beside text, 72 wide and 56 high. Pick the file by the surface below it, and don't change
-its colors. Leave half its height free on every side, and don't go below 16 pixels, because the three
-grays can't be told apart there.
+Everywhere else, take a file from here:
+
+| | On a light surface | On a dark surface |
+|--|--------------------|-------------------|
+| "Nockerl" with its logo | `lockups/nockerl.svg` | `lockups/nockerl-on-dark.svg` |
+| A product with its sign, such as "Nockerl Voice" | `lockups/voice.svg` | `lockups/voice-on-dark.svg` |
+| The logo alone, as it stands beside text | `nockerl-mark.svg` | `nockerl-mark-on-dark.svg` |
+
+The words are drawings in these files, so they look right without our font. Pick the file by the surface
+below it, and don't change its colors. Leave half its height free on every side, and don't go below 16
+pixels, because the three grays can't be told apart there.
+
+A README on GitHub can follow the theme of the reader:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logos/lockups/design-on-dark.svg">
+  <img alt="Nockerl Design" src="logos/lockups/design.svg" height="64">
+</picture>
+```
 
 ## Changing one
 
@@ -52,6 +68,7 @@ stayed behind, was changed by hand, or has a color that is no longer the one of 
 | What is made from the drawings | Where |
 |--------------------------------|-------|
 | The logo beside text | `nockerl-mark.svg`, `nockerl-mark-on-dark.svg` |
+| Every name beside its sign | `lockups/` |
 | Web icons at 16, 32, 48 and 180 pixels, and an SVG that follows light and dark | `favicons/` |
 | macOS icon sets, both scales of every size, with `Contents.json` | `app-icons/<product>.appiconset/` |
 | React components | `packages/react/src/marks.ts` |

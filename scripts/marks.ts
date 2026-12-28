@@ -12,6 +12,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { KOTLIN_FILE, kotlinSource } from './marks-kotlin';
+import { svgFiles } from './marks-svg';
 
 export const REPO = join(import.meta.dir, '..');
 const ART = 'logos/app-icons';
@@ -174,17 +175,6 @@ export async function readArt(): Promise<Art> {
 
 const pairs = (peak: Point[]): string => peak.map((point) => point.join(',')).join(' ');
 
-/** `logos/nockerl-mark.svg` and its counterpart for dark surfaces: the logo as it stands beside text. */
-function logoSvg({ name, box, peaks, line, ink, cyan }: Logo, cut: Cut): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" width="${box.width}" height="${box.height}" role="img" aria-label="${name}">
-  <title>${name}</title>
-  <!-- For a ${cut === 'on-dark' ? 'DARK' : 'LIGHT'} surface. Made from ${fileOf('nockerl', cut)} by scripts/sync-marks.ts, so change that one. -->
-${peaks.map((peak, i) => `  <polygon points="${pairs(peak)}" fill="${ink[cut][i]}" />`).join('\n')}
-  <path d="M${line.x1} ${line.y} L${line.x2} ${line.y}" fill="none" stroke="${cyan[cut]}" stroke-width="${line.width}" stroke-linecap="round" />
-</svg>
-`;
-}
-
 /** The drawings for the React components. */
 function reactSource({ logo, signs }: Art): string {
   const { box, line } = logo;
@@ -264,8 +254,7 @@ const imageset = (product: Product): string =>
 export async function markFiles(): Promise<Map<string, string>> {
   const art = await readArt();
   const files = new Map<string, string>([
-    ['logos/nockerl-mark.svg', logoSvg(art.logo, 'on-light')],
-    ['logos/nockerl-mark-on-dark.svg', logoSvg(art.logo, 'on-dark')],
+    ...(await svgFiles(art, REPO, PRODUCTS, CUTS, fileOf)),
     ['packages/react/src/marks.ts', reactSource(art)],
     ['Sources/NockerlDesign/NockerlLogoDrawing.swift', swiftSource(art)],
     [KOTLIN_FILE, kotlinSource(art)],

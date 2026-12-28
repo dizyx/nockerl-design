@@ -46,6 +46,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "happy-dom": "^21.0.4",
+    "opentype.js": "^2.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "style-dictionary": "^5.8.1",

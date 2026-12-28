@@ -14,6 +14,7 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CATALOG, CUTS, PRODUCTS, REPO, fileOf, markFiles, readArt } from './marks';
+import { LOCKUPS } from './marks-svg';
 
 const problems: string[] = [];
 const files = await markFiles();
@@ -33,8 +34,8 @@ for (const name of await readdir(join(REPO, 'logos/app-icons'))) {
 }
 
 // An image without a drawing would ship a logo that no longer exists.
-if (existsSync(join(REPO, CATALOG))) {
-  for (const entry of await readdir(join(REPO, CATALOG), { recursive: true, withFileTypes: true })) {
+for (const folder of [CATALOG, LOCKUPS].filter((one) => existsSync(join(REPO, one)))) {
+  for (const entry of await readdir(join(REPO, folder), { recursive: true, withFileTypes: true })) {
     const path = join(entry.parentPath, entry.name).slice(REPO.length + 1);
     if (entry.isFile() && !files.has(path)) problems.push(`${path} has no drawing in logos/app-icons`);
   }

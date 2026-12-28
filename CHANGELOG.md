@@ -8,6 +8,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
 - **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
+- **Every name with its sign as a plain SVG,** for a README or a slide, where no component can stand. They are in [`logos/lockups`](https://github.com/dizyx/nockerl-design/tree/main/logos), for a light and for a dark surface. The words are drawings, so nobody needs our font.
 
 ### React
 

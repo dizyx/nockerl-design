@@ -12,11 +12,12 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { CATALOG, REPO, markFiles } from './marks';
+import { LOCKUPS } from './marks-svg';
 
 export async function syncMarks(): Promise<string[]> {
   const files = await markFiles();
-  // From scratch each time, so that a product whose drawing is gone leaves the catalog as well.
-  await rm(join(REPO, CATALOG), { recursive: true, force: true });
+  // From scratch each time, so that a product whose drawing is gone leaves these folders as well.
+  for (const folder of [CATALOG, LOCKUPS]) await rm(join(REPO, folder), { recursive: true, force: true });
   for (const [path, content] of files) {
     await mkdir(dirname(join(REPO, path)), { recursive: true });
     await writeFile(join(REPO, path), content, 'utf8');
