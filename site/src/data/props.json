@@ -3858,6 +3858,27 @@
         }
       ]
     },
+    "NockerlSystemLine": {
+      "file": "packages/react/src/primitives/SystemLine.tsx",
+      "propsType": "NockerlSystemLineProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What happened, in normal words."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A small sign in front of the text, an svg."
+        }
+      ]
+    },
     "NockerlTable": {
       "file": "packages/react/src/composites/Table.tsx",
       "propsType": "NockerlTableProps",
