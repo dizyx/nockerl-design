@@ -287,7 +287,55 @@ const prosePage: Scene = {
   ),
 };
 
-/** Text of the user, and a parser that gives only HTML, so that nothing of ours is in the table and in the code. */
+const install = <NockerlCodeBlock language="bash" code="bun install --frozen-lockfile" />;
+const files = (
+  <NockerlProseTable>
+    <tbody>
+      <tr>
+        <td>
+          <code>backoff.ts</code>
+        </td>
+        <td>12 lines</td>
+      </tr>
+    </tbody>
+  </NockerlProseTable>
+);
+
+/** Boxes in a list and in a quote. Without empty lines between its points, a list has its words right inside of the point. */
+const BoxesInText = () => (
+  <>
+    <ol>
+      <li>Install the packages:{install}</li>
+      <li>
+        <p>Start it:</p>
+        {install}
+        <p>Then open the page.</p>
+      </li>
+      <li>These are the files:{files}</li>
+      <li>
+        And a quote:
+        <blockquote>
+          <p>It is enough.</p>
+        </blockquote>
+      </li>
+      <li>
+        Two points in a point:
+        <ul>
+          <li>one, with a box below it{install}</li>
+          <li>two</li>
+        </ul>
+      </li>
+    </ol>
+    <blockquote>
+      <p>Somebody wrote:</p>
+      {install}
+      {files}
+    </blockquote>
+    <blockquote>{install}</blockquote>
+  </>
+);
+
+/** Text of the user, boxes inside of a list and a quote, and a parser that gives only HTML, so that nothing of ours is in the table and in the code. */
 const proseKinds: Scene = {
   name: 'prose-kinds',
   widths: [560],
@@ -306,6 +354,11 @@ const proseKinds: Scene = {
             </li>
           </ul>
           <blockquote>As it is written there.</blockquote>
+        </NockerlProse>
+      </NockerlMessage>
+      <NockerlMessage from="agent">
+        <NockerlProse density="compact">
+          <BoxesInText />
         </NockerlProse>
       </NockerlMessage>
       <NockerlMessage from="agent">
