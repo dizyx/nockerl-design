@@ -7,7 +7,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Every platform
 
 - **Six colors for code,** for the words that a highlighter finds: `code.keyword`, `code.function`, `code.string`, `code.number`, `code.type` and `code.comment`. They are made for the sunken box that code stands in, `canvasAlt`, and reach a contrast of 4.5 or more there in both themes, also on a highlighted line. On the web they are `--color-code-keyword` and so on, on Android `LocalNockerlColors.current.code`, in Swift `codeKeyword` and so on in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass `code` now. One that copies ours with `copy()` does not.
-- **Gray words on the page are a little darker in the light theme:** `onCanvasMuted` is `#575757` and was `#5A5A5A`. On the ground of a chat they had a contrast of 4.4, and now they have 4.6.
+- **Gray words on the page are a little darker in the light theme:** `onCanvasMuted` is `#525252` and was `#5A5A5A`. On the ground of a chat they had a contrast of 4.4, and now they have 4.9.
 
 ### React
 
@@ -20,8 +20,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Android
 
 - **New: `NockerlMessage`,** one message of a conversation, with the same options as on the web. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. A reply has one width from its first word on, up to 760 dp, and nothing moves while it is written. A finger hits copy and each action on 48 by 48 dp. A screen reader says who wrote a message, and that one was not sent, that a reply failed, or that it was stopped. With 200 messages in a list, one more takes 2 ms on a computer.
+- **Code and technical words are in Space Mono now,** our font for them on every platform: labels with `mono`, `NockerlLanguageBadge`, the timer of `NockerlRecordingHud`, the numbers in `NockerlNodeCell` and the count in `NockerlTodoWidget`. They were in the phone's own font. The `design-tokens` package brings Space Mono with its italic, about 220 KB. For your own texts use `nockerlMono()`, for example `MaterialTheme.typography.bodySmall.nockerlMono()`. It keeps size and line height, so no row grows.
+- **Outfit has its weight 400 on Android, too.** Whoever asked for it got 500. The product name in `NockerlLockup`, the segments that are not chosen, read rows in `NockerlJobRow` and the steps to come in `NockerlStepper` are a little lighter now, as on the web.
 - **`NockerlCopyButton` shows its check for two seconds,** as on the web, and a screen reader says "Copied". It was one and a half. New is `iconSize`, for a button with a small sign.
-- `NockerlStatusDot` with `pulse` stands still in its full color when animations are turned off in the settings of Android. It had stopped where it is palest, at 30 percent. While it pulses, it only draws and no longer recomposes.
+- `NockerlStatusDot` with `pulse` stands still in its full color when animations are turned off in the settings of Android. It had stopped where it is palest, at 30 percent. While it pulses, it only draws and no longer recomposes. The red dot of `NockerlRecordingHud` stands still in the same way.
 
 ## 2.4.0
 

@@ -67,10 +67,11 @@ export function ShortcutLegend() {
 // There is no keycap on Kotlin. A shortcut is muted text in
 // a monospaced font.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 Text(
     text = "⌘K",
-    fontFamily = FontFamily.Monospace,
+    style = MaterialTheme.typography.labelMedium.nockerlMono(),
     color = LocalNockerlColors.current.onCardMuted,
 )
 ```

@@ -182,8 +182,7 @@ fun NockerlMessage(
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
     val isNews = isNews(status)
-    // A short reply is as wide as a long one. If it should only be as wide as its words, like a
-    // message of the user, this is the line to change.
+    // A short reply is as wide as a long one, so the width never changes from one to the next.
     val width = if (fromUser) Modifier else Modifier.fillMaxWidth()
 
     Column(

@@ -15,11 +15,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /**
  * The standardized **badge**: a PASSIVE state marker, never a control
@@ -104,8 +104,7 @@ fun NockerlBadge(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = if (mono) FontFamily.Monospace else null,
+            style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
             color = if (solid) pickOnAccent(hue, colors) else softInk(hue, colors),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
@@ -219,8 +218,7 @@ fun NockerlLanguageBadge(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.labelSmall.nockerlMono(),
             color = colors.onCanvasMuted,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),

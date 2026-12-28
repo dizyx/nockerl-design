@@ -129,6 +129,7 @@ const LEGAL_EXEMPT = new Set([
   'Sources/NockerlDesign/Resources/Fonts/OFL-Outfit.txt',
   'Sources/NockerlDesign/Resources/Fonts/OFL-SpaceMono.txt',
   'packages/compose/nockerl-design-tokens/src/third_party/OFL.txt',
+  'packages/compose/nockerl-design-tokens/src/third_party/OFL-SpaceMono.txt',
 ]);
 
 /** Binary and generated formats we never read as text. */

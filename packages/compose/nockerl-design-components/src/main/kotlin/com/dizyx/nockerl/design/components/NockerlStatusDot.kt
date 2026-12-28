@@ -94,7 +94,7 @@ private fun pulsingAlpha(): State<Float> =
  * then jumps to its last value and stays there, and for a pulse that is the palest one.
  */
 @Composable
-private fun animationsAreOff(): Boolean =
+internal fun animationsAreOff(): Boolean =
     rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor == 0f
 
 /**

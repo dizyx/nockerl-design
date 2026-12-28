@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +41,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
+import com.dizyx.nockerl.design.tokens.nockerlMono
 import com.dizyx.nockerl.design.tokens.nockerlShadow
 import kotlin.math.ln
 
@@ -196,7 +197,7 @@ private fun HudContent(
             val dotAlpha =
                 if (paused) {
                     0.5f
-                } else if (animate) {
+                } else if (animate && !animationsAreOff()) {
                     val transition = rememberInfiniteTransition(label = "nockerlRecPulse")
                     transition
                         .animateFloat(
@@ -229,9 +230,7 @@ private fun HudContent(
                 // The timer: MONO + tabular (never jitters), THEME INK (never red).
                 Text(
                     text = elapsedLabel,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodySmall.nockerlMono(),
                     color = if (paused) colors.onChromeMuted else colors.onCanvas,
                 )
                 if (amplitudes.isNotEmpty()) {
