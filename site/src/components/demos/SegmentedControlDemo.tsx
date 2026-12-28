@@ -3,7 +3,7 @@
  * The CANONICAL connected single-track view/mode switch: touching segments on
  * one flat hairline track with ONE sliding cyan outline gliding to the active
  * segment. It makes the inline toggles already shipped in App shell (layout) and
- * Diff viewer (Unified / Split) into one reusable component.
+ * the diff (Unified / Split) into one reusable component.
  *
  * DELIBERATELY DISTINCT from its neighbours:
  *   • NOT tabs: no associated tabpanels, not page/section wayfinding; it flips a

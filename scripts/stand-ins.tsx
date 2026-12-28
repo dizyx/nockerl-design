@@ -81,6 +81,12 @@ declare function closeFile(path: string): void;
 // == dialog
 interface Props { open: boolean; name: string; stage: HTMLElement | null; onCancel: () => void; onDelete: () => void }
 
+// == diff
+declare const before: string;
+declare const after: string;
+declare const input: { file_path: string; old_string: string; new_string: string };
+declare function PencilIcon(): ReactNode;
+
 // == divider
 declare function Card(props: { children: ReactNode }): ReactNode;
 declare function Row(props: { label: string; value: string }): ReactNode;

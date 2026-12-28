@@ -82,6 +82,8 @@ interface ComponentOut {
 // ── source discovery ───────────────────────────────────────────────────────────
 function componentFiles(): string[] {
   const out: string[] = [];
+  // Beside the components: the types of some items, like `NockerlDiffLine`.
+  for (const rel of new Glob('*.ts').scanSync(SRC_ROOT)) out.push(join(SRC_ROOT, rel));
   for (const dir of SUBDIRS) {
     const root = join(SRC_ROOT, dir);
     for (const rel of new Glob('*.tsx').scanSync(root)) out.push(join(root, rel));

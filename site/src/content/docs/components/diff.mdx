@@ -1,0 +1,118 @@
+---
+title: Diff
+description: What has changed in a file. New lines, old lines and the words that are different in them, in one column or side by side.
+status: approved
+platforms: [web]
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import DiffDemo from '../../../components/demos/DiffDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<StatusBadge status="approved" />
+
+<Example caption="Live · web">
+  <DiffDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="What has changed is easy to find">
+- **The words that changed are marked,** and not only their lines. An old line finds the new one that took its place, also when
+  others came before it.
+- **Unchanged lines fold up.** Three stay beside each change, and a click brings back the others.
+- **Every changed line has a sign,** so nobody needs the colors. A screen reader says which lines are new and which are old.
+- **Below 640 pixels there is one column,** whatever `view` says. That depends on the width of the diff and not of the window.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlDiff, NockerlToolCard } from '@dizyx/nockerl-react';
+
+export function Changes() {
+  return (
+    <>
+      {/* Two texts. It compares them. */}
+      <NockerlDiff
+        path="src/net/backoff.ts"
+        language="TypeScript"
+        before={before}
+        after={after}
+        view="split"
+      />
+
+      {/* What a tool has changed, in its card. */}
+      <NockerlToolCard
+        family="shellFs"
+        icon={<PencilIcon />}
+        name="Edit"
+        line={input.file_path}
+        status="done"
+      >
+        <NockerlDiff
+          size="slim"
+          before={input.old_string}
+          after={input.new_string}
+        />
+      </NockerlToolCard>
+
+      {/* Lines that Git has compared. */}
+      <NockerlDiff
+        path="src/net/backoff.ts"
+        lines={[
+          { kind: 'same', text: 'const wait = 1000;', before: 118, after: 120 },
+          { kind: 'removed', text: 'await sleep(wait);' },
+          { kind: 'added', text: 'await sleep(Math.min(wait, 30_000));' },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlDiff" of="NockerlDiff" />
+
+<PropsTable nameLabel="Field" component="NockerlDiffLine" of="NockerlDiffLine" />
+
+</Fragment>
+</DocTabs>
+
+## Two texts, or lines that were compared already
+
+With `before` and `after` it does everything by itself. It finds the fewest changes, in the same way as Git, and a new block
+begins with its own first line and not with the bracket before it.
+
+With `lines` it takes what somebody else has found, for example a patch. Only the first line of each place in a file needs
+its two numbers, and the others go on counting. Where a place begins, a row says so: `@@ -118,2 +120,2 @@`.
+
+**5,000 lines are compared and on the screen in 25 ms,** because only what is near it is drawn. Longer texts are not compared.
+Then the new text stands there, with a row that says why.
+
+## In a card
+
+`size="slim"` has no bar at the top, smaller rows and no numbers, since a tool rarely knows where in the file it is. Without a
+`path`, the two counts stand at its place.
+
+**Long lines break there,** so on a phone, too, all of a change can be seen before somebody allows it. A line goes on below its
+own words and not below its sign. In the regular size they scroll sideways, and `wrap` changes that.
+
+A new file has everything in green. `isNew` says so in words as well.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** ships `NockerlDiff`.
+- **Kotlin:** has none yet.
+- **Swift:** has none, because Nockerl Voice shows no code.
+</DocCallout>

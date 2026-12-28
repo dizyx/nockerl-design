@@ -259,8 +259,8 @@
         "slug": "components/code-block"
       },
       {
-        "label": "Diff viewer",
-        "slug": "components/diff-viewer"
+        "label": "Diff",
+        "slug": "components/diff"
       },
       {
         "label": "Prose",

@@ -39,6 +39,9 @@ The new pictures are in `pictures/out/after`. That is good for a quick look, but
 letters and corners in another way than GitHub's does. So only the check on GitHub counts, and only its
 pictures can be approved.
 
+`bun run pictures:browser` runs the tests that need a real browser, the files `*.browser.ts`. Each file has a process of its
+own, because a second browser in the same one stalls at random when a lot of data goes through.
+
 ## A new version of the browser
 
 The version of `playwright-core` in `package.json` says which browser takes the pictures. Move it in a pull
