@@ -12,6 +12,13 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.6.0
 
+Released 2026-12-28. The cards for an agent in a chat, on the web and on Android: one for each of its tools, one for its subagents, and one for what it thinks. With them come a list of facts, and a diff of what has changed in a file. What to look at when you update:
+
+- **Web and Android:** text from a parser and several messages in a row look a little different than in 2.5.0, because that version had left the look that was drawn for them.
+- **Web:** nothing to change in your code.
+- **Android:** an app that builds a `NockerlColors` of its own has to pass `thinking`. `NockerlThinking` is purple now. Its old call and the two old cards for subagents still work until 3.0, with a warning.
+- **Swift:** the two old cards for subagents still work until 3.0, with a warning.
+
 ### Every platform
 
 - **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
