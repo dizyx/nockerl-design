@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
@@ -241,7 +243,7 @@ fun GalleryEmptyState() {
     }
 }
 
-/** Sheet header: the persistent hairline (resting) + the on-scroll elevation cue. */
+/** The header of a sheet: a thin line, and a hard shadow as well when something has scrolled below it. */
 @ShowkaseComposable(name = "SheetHeader · Scroll-under separation", group = GROUP)
 @Preview
 @Composable
@@ -250,23 +252,20 @@ fun GallerySheetHeader() {
         val colors = LocalNockerlColors.current
         val gradient = Brush.verticalGradient(listOf(colors.cardAlt, colors.canvasAlt))
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            // RESTING: only the neutral hairline separates the header.
-            Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(gradient),
-            ) {
-                NockerlSheetHeader(title = "Settings", subheading = "Resting - hairline only")
-                Spacer(modifier = Modifier.height(48.dp))
-            }
-            // SCROLLED-UNDER: the elevation cue fades in below the hairline.
-            Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(gradient),
-            ) {
-                NockerlSheetHeader(
-                    title = "Cluster",
-                    subheading = "Content scrolled beneath - cue on",
-                    scrolledUnder = true,
-                )
-                Spacer(modifier = Modifier.height(48.dp))
+            for (isScrolled in listOf(false, true)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(gradient),
+                ) {
+                    NockerlSheetHeader(
+                        title = "Cluster",
+                        subheading = "Six nodes",
+                        scrolledUnder = isScrolled,
+                    )
+                    val list = rememberScrollState(if (isScrolled) 45 else 0)
+                    Column(Modifier.height(64.dp).verticalScroll(list).padding(horizontal = 20.dp)) {
+                        for (node in 1..6) Text("Node $node", modifier = Modifier.padding(vertical = 8.dp))
+                    }
+                }
             }
         }
     }
@@ -595,11 +594,8 @@ fun GalleryVocabRowComposition() {
 }
 
 /**
- * Sheet footer + nested-back header: the header leads with the back
- * chevron; the PINNED footer never scrolls away. Its inverted separation cue
- * (hairline on top + shadow fading UP, shown engaged here) signals content
- * still scrolls beneath. Actions carry the ratified CTA grammar (outline
- * confirm / ghost cancel).
+ * A header with an arrow back, and a footer that never scrolls away. Its shadow falls upwards, because something goes
+ * on below it.
  */
 @ShowkaseComposable(name = "SheetFooter · Pinned actions + back", group = GROUP)
 @Preview
@@ -616,7 +612,9 @@ fun GallerySheetFooter() {
                 subheading = "Nested view - back returns to the parent sheet",
                 onBack = {},
             )
-            Spacer(modifier = Modifier.height(56.dp))
+            Column(Modifier.height(72.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                for (step in 1..3) Text("Step $step", modifier = Modifier.padding(vertical = 8.dp))
+            }
             NockerlSheetFooter(scrolledUnder = true) {
                 NockerlButton(text = "Cancel", onClick = {}, variant = NockerlButtonVariant.GHOST)
                 NockerlButton(text = "Approve", onClick = {}, variant = NockerlButtonVariant.TERTIARY)

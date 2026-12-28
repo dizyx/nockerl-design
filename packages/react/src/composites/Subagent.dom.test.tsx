@@ -190,7 +190,6 @@ test('every sign can be seen, and every word read, also on the ground of a small
     for (const [sign, color] of Object.entries(signs)) expect(contrast(color, 'transparent', 'color-card-surface2', theme), `${sign} ${theme}`).toBeGreaterThan(3);
     const red = /nk-sub__red \{ color: (.+?); \}/.exec(NOCKERL_SUBAGENT_CARD_STYLES)![1]!;
     expect(contrast(red, 'transparent', 'color-card-surface2', theme), `error ${theme}`).toBeGreaterThan(4.5);
-    // 4.5 as soon as the gray of the dark theme is #a3a3a3. With it, this has 4.61.
-    expect(contrast('var(--color-on-card-muted)', 'transparent', 'color-card-surface2', theme), `gray ${theme}`).toBeGreaterThan(4.4);
+    expect(contrast('var(--color-on-card-muted)', 'transparent', 'color-card-surface2', theme), `gray ${theme}`).toBeGreaterThan(4.5);
   }
 });

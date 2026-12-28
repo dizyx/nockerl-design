@@ -97,7 +97,7 @@ internal class CodeHead(
     /** What a screen reader calls the box. Red is no word. */
     val label: String
         get() {
-            val name = if (filename.isNullOrEmpty()) "Code" else filename
+            val name = if (filename.isNullOrEmpty()) "Code" else AnnotatedString(filename).withLabels().said()
             return if (isError) "$name, error" else name
         }
 }
@@ -206,7 +206,11 @@ private fun Body(
                 head = head,
                 shape = RoundedCornerShape(bottomStart = radius, bottomEnd = radius),
             ) {
-                if (isOpen) place.willClose(less = (rows.size - size.most) * size.letters.height) else place.willOpen()
+                if (isOpen) {
+                    place.willCloseAbove(less = (rows.size - size.most) * size.letters.height)
+                } else {
+                    place.willChange()
+                }
                 onToggle()
             }
         }
@@ -223,6 +227,7 @@ private fun Head(
     val colors = LocalNockerlColors.current
     val small = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp)
     val style = if (head.isSlim) small.withFullLines() else small.nockerlMono()
+    val name = remember(head.filename) { AnnotatedString(head.filename.orEmpty()).withLabels() }
     val bar =
         Modifier
             .background(colors.cardSurface3, RoundedCornerShape(topStart = radius, topEnd = radius))
@@ -238,11 +243,13 @@ private fun Head(
                 .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = Space.space1, end = 10.dp) else bar),
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
     ) {
+        val said = if (head.isError) Modifier.saying(head.label) else Modifier.sayingLabels(name)
         Text(
-            text = head.filename.orEmpty(),
-            modifier = Modifier.weight(1f).then(if (head.isError) Modifier.saying(head.label) else Modifier),
+            text = name,
+            modifier = Modifier.weight(1f).then(said),
             style = style,
             color = head.color,
+            inlineContent = labelsIn(name),
         )
         Row(
             modifier = Modifier.height(style.lineInDp()),
@@ -366,7 +373,7 @@ private fun Modifier.shadeAtTop(
     }
 
 /** A thin line at the upper or the lower edge. */
-private fun Modifier.line(
+internal fun Modifier.line(
     color: Color,
     atTop: Boolean,
 ): Modifier =

@@ -108,7 +108,7 @@ object NockerlDarkColors {
     val cardSurface2 = Color(0xFF333942)
     val cardSurface3 = Color(0xFF3A414A)
     val onCard = Color(0xFFE8E8E8)
-    val onCardMuted = Color(0xFFA0A0A0)
+    val onCardMuted = Color(0xFFA3A3A3)
     val cardHairline = Color(0x14FFFFFF)
     val chromeSurface = Color(0xFF15171A)
     val chromeActive = Color(0xFF1D2024)
@@ -167,7 +167,7 @@ object NockerlDarkColors {
     val codeString = Color(0xFF4CAF50)
     val codeNumber = Color(0xFFFB923C)
     val codeType = Color(0xFFC084FC)
-    val codeComment = Color(0xFFA0A0A0)
+    val codeComment = Color(0xFFA3A3A3)
 }
 
 /** Light-theme palette. Color(0xAARRGGBB). */

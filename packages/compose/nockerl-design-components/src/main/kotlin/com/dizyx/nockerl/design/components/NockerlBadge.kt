@@ -10,12 +10,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -95,6 +99,7 @@ fun NockerlBadge(
     val colors = LocalNockerlColors.current
     val hue = tone.color(colors)
     val solid = variant == NockerlBadgeVariant.SOLID
+    val label = remember(text) { AnnotatedString(text).withLabels() }
     Box(
         modifier =
             modifier
@@ -104,11 +109,12 @@ fun NockerlBadge(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text,
+            text = label,
             style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
             color = if (solid) pickOnAccent(hue, colors) else softInk(hue, colors),
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+            inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )
     }
 }
@@ -208,6 +214,16 @@ fun NockerlLanguageBadge(
     modifier: Modifier = Modifier,
 ) {
     val label = nockerlLanguageLabel(language) ?: return
+    EdgedPill(remember(label) { AnnotatedString(label).withLabels() }, modifier)
+}
+
+/** A short fact in the letters for code, on a soft gray pill with a thin edge. */
+@Composable
+internal fun EdgedPill(
+    label: AnnotatedString,
+    modifier: Modifier = Modifier,
+    onTextLayout: (TextLayoutResult) -> Unit = {},
+) {
     val colors = LocalNockerlColors.current
     val gray = colors.onCardMuted
     Box(
@@ -216,7 +232,7 @@ fun NockerlLanguageBadge(
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
                 .background(gray.copy(alpha = BADGE_SOFT_WASH_ALPHA))
-                .border(width = 1.dp, color = gray.copy(alpha = LANGUAGE_EDGE_ALPHA), shape = NockerlPillShape),
+                .border(width = 1.dp, color = gray.copy(alpha = PILL_EDGE_ALPHA), shape = NockerlPillShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -224,7 +240,10 @@ fun NockerlLanguageBadge(
             style = MaterialTheme.typography.labelSmall.nockerlMono(),
             color = softInk(gray, colors),
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+            overflow = TextOverflow.Ellipsis,
+            inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
+            onTextLayout = onTextLayout,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )
     }
 }
@@ -250,5 +269,5 @@ private val BADGE_MIN_SIZE = 16.dp
 /** The fixed tonal wash: the same 0.15 wash client #1's source pills use (law §5). */
 private const val BADGE_SOFT_WASH_ALPHA = 0.15f
 
-/** The edge of the language badge. */
-private const val LANGUAGE_EDGE_ALPHA = 0.3f
+/** The edge of a pill in the letters for code. */
+private const val PILL_EDGE_ALPHA = 0.3f

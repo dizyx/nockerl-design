@@ -28,7 +28,7 @@ import com.dizyx.nockerl.design.tokens.Space
 
 /** How large the letters of a formatted text are, and how much space there is between them. */
 enum class NockerlProseDensity {
-    /** For a message in a chat. */
+    /** For a message in a chat. Inside of a card, the letters are smaller still. */
     COMPACT,
 
     /** For a page. */
@@ -151,7 +151,10 @@ fun nockerlProseStyle(
     val colors = LocalNockerlColors.current
     val type = MaterialTheme.typography
     val indent = Space.space6.grownWith(type.bodyMedium.fontSize)
-    return remember(density, ink, colors, type, indent) { proseStyle(density, ink, colors, type, indent) }
+    val inCard = LocalInCard.current
+    return remember(density, ink, colors, type, indent, inCard) {
+        proseStyle(density, ink, colors, type, indent, inCard)
+    }
 }
 
 internal fun proseStyle(
@@ -160,20 +163,38 @@ internal fun proseStyle(
     colors: NockerlColors,
     type: Typography,
     listIndent: Dp = Space.space6,
+    inCard: Boolean = false,
 ): NockerlProseStyle {
     val inChat = density == NockerlProseDensity.COMPACT
+
+    fun <T> pick(
+        card: T,
+        chat: T,
+        page: T,
+    ): T =
+        when {
+            !inChat -> page
+            inCard -> card
+            else -> chat
+        }
     val muted = colors.onCardMuted
-    val text = (if (inChat) type.bodyMedium else type.bodyLarge.copy(lineHeight = 26.sp)).withFullLines()
+    val words =
+        pick(
+            card = type.bodySmall.copy(lineHeight = 18.sp),
+            chat = type.bodyMedium,
+            page = type.bodyLarge.copy(lineHeight = 26.sp),
+        )
+    val text = words.withFullLines()
     val small = (if (inChat) type.bodySmall else type.bodyMedium).withFullLines()
 
     fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium)
     return NockerlProseStyle(
         ink = ink,
         text = text,
-        h1 = (if (inChat) type.titleMedium else type.headlineMedium).asHeading(),
-        h2 = (if (inChat) type.titleSmall else type.headlineSmall).asHeading(),
-        h3 = (if (inChat) type.titleSmall else type.titleLarge).asHeading(),
-        h4 = if (inChat) type.titleSmall.asHeading().copy(color = muted) else type.titleMedium.asHeading(),
+        h1 = pick(type.titleSmall, type.titleMedium, type.headlineMedium).asHeading(),
+        h2 = (if (inChat) words else type.headlineSmall).asHeading(),
+        h3 = (if (inChat) words else type.titleLarge).asHeading(),
+        h4 = if (inChat) words.asHeading().copy(color = muted) else type.titleMedium.asHeading(),
         h5 = small.asHeading().copy(color = muted),
         h6 = small.asHeading().copy(color = muted),
         quote = text.copy(color = muted),
@@ -194,8 +215,8 @@ internal fun proseStyle(
         link = linkStyles(ink, colors),
         line = colors.divider,
         pictureShape = NockerlControlShape,
-        betweenBlocks = if (inChat) Space.space3 else Space.space4,
-        aboveHeading = if (inChat) Space.space5 else Space.space6,
+        betweenBlocks = pick(Space.space2, Space.space3, Space.space4),
+        aboveHeading = pick(Space.space3, Space.space5, Space.space6),
         belowHeading = Space.space2,
         betweenItems = if (inChat) Space.space1 else Space.space2,
         insideItem = Space.space2,

@@ -277,6 +277,11 @@ var minute by mutableStateOf(1)
 var showsToast by mutableStateOf(true)
 fun resend() {}
 
+// == tool-card
+val command = ""
+val script = ""
+val output = ""
+
 // == toolbar
 var bold by mutableStateOf(false)
 fun openMenu() {}

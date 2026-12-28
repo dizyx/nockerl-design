@@ -178,6 +178,7 @@ val DarkColors =
                 scheduling = NockerlDarkColors.familyScheduling,
                 planning = NockerlDarkColors.familyPlanning,
                 external = NockerlDarkColors.familyExternal,
+                default = NockerlDarkColors.familyDefault,
             ),
         modelType =
             ModelTypeColors(
@@ -339,6 +340,7 @@ val LightColors =
                 scheduling = NockerlLightColors.familyScheduling,
                 planning = NockerlLightColors.familyPlanning,
                 external = NockerlLightColors.familyExternal,
+                default = NockerlLightColors.familyDefault,
             ),
         modelType =
             ModelTypeColors(

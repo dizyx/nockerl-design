@@ -18,16 +18,15 @@ import androidx.compose.ui.layout.positionInWindow
 import kotlin.math.abs
 
 /**
- * For something that opens and closes by a button at its end. When it closes, a normal list keeps the
- * place of what is at the top of the screen. That is somewhere in the middle of it, where nothing is
- * any more. So the list would go on to something far below. This lets the list scroll along, and
- * the button stays below the finger.
+ * For something in a list that opens and closes by a button. The button should stay below the finger. But
+ * when something gets higher or lower, a list only keeps one end of it in its place, and the button can be
+ * at the other one. Then this lets the list scroll along.
  *
- * A list that is built from the bottom up, like most chats, keeps the end of it in its place by
- * itself. Which one it is in shows when it opens: either its top stays where it was, or its end does.
+ * A normal list keeps the beginning, and one that is built from the bottom up, like most chats, the end.
+ * Which one it is in shows as soon as the height changes: either the top stays where it was, or it does not.
  */
 internal class KeepsItsPlace(
-    private val topStays: MutableState<Boolean>,
+    private val topStays: MutableState<Boolean?>,
 ) {
     private val scrolls = NestedScrollDispatcher()
     private var place: LayoutCoordinates? = null
@@ -40,25 +39,51 @@ internal class KeepsItsPlace(
                 place = now
                 val (top, height) = before ?: return@onGloballyPositioned
                 if (now.size.height == height) return@onGloballyPositioned
-                topStays.value = abs(now.positionInWindow().y - top) < 1f
+                topStays.value = abs(now.positionInWindow().y - top) < 0.5f
                 before = null
             }
 
-    fun willOpen() {
-        before = place?.takeIf { it.isAttached }?.let { it.positionInWindow().y to it.size.height }
+    /** Before its height changes. */
+    fun willChange() {
+        topStays.value = null
+        before = attached()?.let { it.positionInWindow().y to it.size.height }
     }
 
-    /** @param less so many pixels lower it will be. */
-    fun willClose(less: Int) {
-        val now = place?.takeIf { it.isAttached } ?: return
+    /**
+     * For a button at the end, before what is above it goes away. A normal list would keep what is at the
+     * top of the screen, and that is somewhere in the middle of it. So it would go on to something far below.
+     *
+     * @param less so many pixels lower it will be.
+     */
+    fun willCloseAbove(less: Int) {
+        val now = attached() ?: return
         val isTopHidden = now.boundsInWindow().top > now.positionInWindow().y
-        if (!topStays.value || !isTopHidden) return
-        scrolls.dispatchPostScroll(Offset.Zero, Offset(0f, less.toFloat()), NestedScrollSource.UserInput)
+        if (topStays.value == true && isTopHidden) scroll(less)
+    }
+
+    /**
+     * For a button at the beginning, before what is below it gets so much higher, or lower.
+     *
+     * @return how much of [wanted] is possible now. The rest has to wait for the next frame. At first it is
+     *   one pixel, to see which end stays. A list that keeps the end scrolls before it knows the new height.
+     *   When it had to go further than what can be seen of the card, it would lose the card.
+     */
+    fun willGrowBelow(wanted: Int): Int {
+        if (topStays.value == true) return wanted
+        val seen = attached()?.boundsInWindow()?.height ?: return wanted
+        if (topStays.value == null) return wanted.coerceIn(-1, 1)
+        return minOf(wanted, seen.toInt() - 1).also(::scroll)
+    }
+
+    private fun attached(): LayoutCoordinates? = place?.takeIf { it.isAttached }
+
+    private fun scroll(by: Int) {
+        scrolls.dispatchPostScroll(Offset.Zero, Offset(0f, by.toFloat()), NestedScrollSource.SideEffect)
     }
 }
 
 @Composable
 internal fun rememberKeepsItsPlace(): KeepsItsPlace {
-    val topStays = rememberSaveable { mutableStateOf(false) }
+    val topStays = rememberSaveable { mutableStateOf<Boolean?>(null) }
     return remember { KeepsItsPlace(topStays) }
 }
