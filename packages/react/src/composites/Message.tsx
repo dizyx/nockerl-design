@@ -113,7 +113,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-medium); }
 /* As high as the first line, so that the sign stays beside it when the words break. */
 .nk-msg__sign { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--type-body-small-line-height); }
-:is(.nk-msg__sign, .nk-msg__action) svg { flex: 0 0 auto; display: block; width: 13px; height: 13px; }
+.nk-msg__sign svg { display: block; width: 13px; height: 13px; }
 .nk-msg__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--nk-msg-tone);
   animation: nk-msg-pulse var(--motion-duration-pulse) ease-in-out infinite alternate; }
 @keyframes nk-msg-pulse { from { opacity: 1; } to { opacity: .3; } }
@@ -129,6 +129,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__action { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: var(--space-6);
   margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-2)); padding: 0 var(--space-2); border-radius: var(--space-2);
   color: var(--color-on-canvas); font-weight: var(--font-weight-regular); transition: background-color var(--motion-duration-fast); }
+.nk-msg__action svg { flex: 0 0 auto; display: block; width: 13px; height: 13px; }
 .nk-msg__action:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-canvas) 8%, transparent); }
 .nk-msg__action:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); }
 .nk-msg__action:disabled { cursor: not-allowed; opacity: .45; }

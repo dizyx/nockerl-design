@@ -11,7 +11,6 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### React
 
 - **New: `NockerlMessage`,** one message of a conversation, from the user or from the agent. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. So the words always stay, also when something went wrong. A reply has one width from its first word on, and nothing moves while it is written. It takes any parts: text, a to-do list, a tool card, text again. With 200 messages on the page, one more takes 6 ms.
-- **New: `NockerlSystemLine`,** a quiet gray line between two messages, about the conversation itself: "Context compacted".
 - **New: `NockerlCopyButton`,** an icon button that shows a check for two seconds after copying. A screen reader says "Copied".
 - **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.
 

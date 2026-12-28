@@ -358,10 +358,6 @@
         "slug": "components/message"
       },
       {
-        "label": "System line",
-        "slug": "components/system-line"
-      },
-      {
         "label": "Tool-call card",
         "slug": "components/tool-call-card"
       },

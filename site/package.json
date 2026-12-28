@@ -19,7 +19,7 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.4",
+    "@codemirror/view": "^6.44.5",
     "@dizyx/nockerl-react": "workspace:*",
     "@dizyx/nockerl-tokens": "workspace:*",
     "@fontsource/outfit": "^5.3.1",
