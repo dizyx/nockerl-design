@@ -70,7 +70,13 @@ export const CODE_FRAME_STYLES = `
   overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-.nk-code__part { display: block; min-width: max-content; }
+/* Space Mono has no lines and blocks for the tables and trees of a command, so they come from another font. That one is made exactly as wide here,
+   or the rows would not end below each other. Only here: words in Outfit would get another size, too. And a "font" in this rule would take it back. */
+.nk-code__part { display: block; min-width: max-content; font-size-adjust: ch-width from-font; }
+/* A Chinese letter is as wide as it is high, and it gets the room of two others. An emoji has that already, as long as nothing makes it narrower:
+   some browsers would adjust it to one letter as well, and some take a black sign from the font for code. */
+.nk-code__wide { font-size-adjust: none; letter-spacing: calc(2ch - 1em); }
+.nk-code__emoji { font-size-adjust: none; font-variant-emoji: emoji; }
 .nk-code__row, .nk-code__part--plain { display: block; box-sizing: border-box; padding: 0 var(--nk-code-side) 0 var(--nk-code-start); white-space: pre; }
 /* Room for the button in the corner, so that the end of a line is not below it. */
 .nk-code--bare :is(.nk-code__row, .nk-code__part--plain) { padding-right: var(--space-10); }

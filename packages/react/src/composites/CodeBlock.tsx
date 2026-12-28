@@ -20,6 +20,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { glued } from '../glued.js';
 import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
+import { wide } from '../wide.js';
 
 /** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
 export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'type' | 'comment';
@@ -120,7 +121,7 @@ const Part = memo(
     const box = useRef<HTMLSpanElement>(null);
     const near = useNear(box, !long);
     const style = { '--nk-code-part': lines.length } as CSSProperties;
-    const show = (text: string): ReactNode => (near ? unseen(text, wrap ? glued : undefined) : text);
+    const show = (text: string): ReactNode => (near ? unseen(text, (seen) => wide(seen, wrap ? glued : undefined)) : text);
     // Text without colors, numbers and washes needs no rows, however near it is.
     if (!near || (!numbered && marked === '' && lines.every((line) => typeof line === 'string'))) {
       return (
