@@ -148,7 +148,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
 `;
 
 // The recessed WELL recipe (fill / border / radius / inner shadow / focus OUTLINE /
@@ -178,7 +178,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
 `;
 
 /** A single Nockerl text field, the unit the spec documents. */

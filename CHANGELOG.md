@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.7.0
+
+### React
+
+- **An app with Tailwind 4 gets its own bold text back.** Our tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as our README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component of ours uses the two names any more, so they look the same whichever wins.
+- **`--font-weight-semibold` and `--font-weight-bold` go with 3.0.** Take `--font-weight-medium` instead, it is 500 on both sides.
+- **Load all five weights of Outfit,** 100 to 500. Our README named only 300, 400 and 500. Without 100 and 200, large headings and the name beside a logo are thicker than they should be.
+
 ## 2.6.1
 
 Released 2026-12-28. Fixes for the web, first of all for Enter in a `NockerlDialog`. There is nothing to change in your code. Android and Swift are the same as in 2.6.0.

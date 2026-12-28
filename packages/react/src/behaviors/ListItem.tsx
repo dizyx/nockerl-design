@@ -149,7 +149,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   width: 28px; height: 28px; border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
 }
 .nk-li__lead--avatar { width: 28px; }
 /* leading ICON (action rows), sized like the row's other glyphs; tints via currentColor. */

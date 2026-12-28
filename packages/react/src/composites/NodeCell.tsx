@@ -75,13 +75,13 @@ export const NOCKERL_NODE_CELL_STYLES = `
 .nk-nc__name { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-nc__state { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
 .nk-nc__head-gap { flex: 1 1 auto; }
 .nk-nc__metrics { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-nc__metric { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .nk-nc__mrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .nk-nc__mlabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
 .nk-nc__mvalue { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card); white-space: nowrap; }
 .nk-nc__spark { display: block; width: 100%; height: var(--space-6); color: var(--color-accent-primary); }

@@ -67,7 +67,7 @@ export const NOCKERL_FILE_EXPLORER_STYLES = `
   border-bottom: var(--space-px) solid var(--color-chrome-hairline); min-height: var(--space-8); }
 .nk-fx__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-chrome-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-chrome-muted); font-weight: var(--font-weight-medium); }
 .nk-fx__actions { display: inline-flex; align-items: center; gap: var(--space-1); flex: 0 0 auto; }
 /* body: the tree scrolls inside the panel */
 .nk-fx__body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
@@ -75,7 +75,7 @@ export const NOCKERL_FILE_EXPLORER_STYLES = `
 /* the built-in EMPTY state: the packaged recessed well, centered + quiet */
 .nk-fx__empty { box-sizing: border-box; margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
   gap: var(--space-1); padding: var(--space-6) var(--space-4); text-align: center; }
-.nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 .nk-fx__empty-msg { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-fx__empty-act { margin-top: var(--space-2); }
 `;

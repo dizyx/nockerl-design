@@ -136,7 +136,7 @@ export const NOCKERL_CALLOUT_STYLES = `
 
 /* body column: eyebrow (uppercase, tracked) over the rich prose. */
 .nk-co__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-2); }
-.nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+.nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; line-height: var(--font-line-height-16); }
 .nk-co__eyebrow--colored { color: var(--co-c); }
 .nk-co__eyebrow--muted { color: var(--color-on-card-muted); }
@@ -145,7 +145,7 @@ export const NOCKERL_CALLOUT_STYLES = `
 .nk-co__prose { color: var(--color-on-card); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-co__prose p { margin: 0; }
 .nk-co__prose p + p { margin-top: var(--space-2); }
-.nk-co__prose :is(b, strong) { font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-co__prose :is(b, strong) { font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 /* inline code: the quiet body-text tint wash (verbatim the markdown inline-code
    treatment), so the callout reads as embedded prose, not a control. */
 .nk-co__prose code {
@@ -172,7 +172,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    reasoning aside). Still recessed, but text leans editorial. */
 .nk-co--quote .nk-co__prose { font-style: italic; color: var(--color-on-card-muted); }
 .nk-co--quote .nk-co__quotemark { flex: 0 0 auto; color: color-mix(in srgb, var(--co-c) 45%, transparent);
-  font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-36);
+  font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-36);
   line-height: var(--font-line-height-20); height: var(--font-line-height-20); display: inline-flex; align-items: center; }
 /* a quote can attribute a source with a small, muted, non-italic cite line. */
 .nk-co__cite { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-style: normal; }

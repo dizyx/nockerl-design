@@ -22,7 +22,7 @@
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   • the INDICATOR is ONE element whose static cyan fill NEVER tweens. It SLIDES
- *     (translateX) + resizes (width) to the active tab; labels cross-fade color/weight
+ *     (translateX) + resizes (width) to the active tab; labels cross-fade their color
  *     only. 12px control radius on the enclosed track + pill (never a stadium).
  *   • cyan is the SELECTION signal only; count badges reuse the soft-accent badge
  *     treatment (NOT a status color).
@@ -82,7 +82,7 @@ export interface NockerlTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 
 // The TABLIST is a baseline strip with a full-width hairline; the active tab's UNDERLINE
 // is ONE static cyan line that SLIDES + resizes over it. The enclosed variant nests tabs
-// in a recessed well with ONE soft-cyan pill that slides. Labels cross-fade color/weight
+// in a recessed well with ONE soft-cyan pill that slides. Labels cross-fade their color
 // only. No fill ever tweens. All values are tokens; literals are pure geometry / curves.
 export const NOCKERL_TABS_STYLES = `
 /* ── The TABS wrapper (tablist + panel share one width) ───────────────────── */
@@ -104,13 +104,13 @@ export const NOCKERL_TABS_STYLES = `
   pointer-events: none; z-index: 1; }
 .nk-tb__ind--hidden { opacity: 0; }   /* before first measure / no selection */
 
-/* A TAB: centered both axes; inactive = muted, no cyan; only color/weight cross-fade. */
+/* A TAB: centered both axes; inactive = muted, no cyan; only the color cross-fades. */
 .nk-tb__tab { box-sizing: border-box; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: 0; background: transparent; cursor: pointer; white-space: nowrap;
   font: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
-  transition: color .2s, background-color .2s, font-weight .2s; }
-.nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+  transition: color .2s, background-color .2s; }
+.nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); }
 .nk-tb__tab:not([aria-selected="true"]):not(:disabled):hover { color: var(--color-on-card);
   background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-tb__tab:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); border-radius: var(--radius-control); }
@@ -129,7 +129,7 @@ export const NOCKERL_TABS_STYLES = `
 /* count badge: soft-accent treatment (NOT a status color); brightens on the active tab. */
 .nk-tb__badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border-radius: var(--radius-pill);
-  font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); line-height: 1;
+  font-size: var(--font-size-10); font-weight: var(--font-weight-medium); line-height: 1;
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent); color: var(--color-on-card-muted);
   transition: background-color .2s, color .2s; }
 .nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }
@@ -146,8 +146,8 @@ export const NOCKERL_TABS_STYLES = `
    spacing step, since only the bar's thickness is a border-weight decision). */
 .nk-tb--enclosed .nk-tb__ind { top: auto; bottom: var(--space-0-5); height: var(--border-width-indicator); left: 0;
   border-radius: var(--radius-pill); background: var(--color-accent-primary); border: 0; box-shadow: none; }
-.nk-tb--enclosed .nk-tb__tab { border-radius: calc(var(--radius-control) - var(--space-0-5)); font-weight: var(--font-weight-medium); }
-.nk-tb--enclosed .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+.nk-tb--enclosed .nk-tb__tab { border-radius: calc(var(--radius-control) - var(--space-0-5)); }
+.nk-tb--enclosed .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); }
 .nk-tb--enclosed .nk-tb__tab:not([aria-selected="true"]):not(:disabled):hover { background: color-mix(in srgb, var(--color-on-card-alt) 6%, transparent); color: var(--color-on-card-alt); }
 /* : the sm/md enclosed min-heights pointed at UNDEFINED tokens (--space-7/--space-9, which
    the scale skips) and have resolved to auto since birth; removed rather than silently

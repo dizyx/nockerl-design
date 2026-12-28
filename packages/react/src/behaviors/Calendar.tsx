@@ -84,7 +84,7 @@ export function buildGrid(y: number, m: number): Day[] {
 export const NOCKERL_CALENDAR_STYLES = `
 /* weekday headers - over their columns, optically centered */
 .nk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-px); }
-.nk-cal-wd { box-sizing: border-box; text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
+.nk-cal-wd { box-sizing: border-box; text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-medium); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
 
 /* the animated body - month change tweens transform + opacity only (no fill swap) */
 .nk-cal-body { animation: nk-cal-in .18s var(--motion-easing-standard); }
@@ -111,7 +111,7 @@ export const NOCKERL_CALENDAR_STYLES = `
 /* TODAY - a cyan RING (a shape, not a glow) */
 .nk-cal-day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 var(--space-px) var(--color-accent-primary); color: var(--color-accent-primary); }
 /* SELECTED / endpoints - static cyan accent fill + on-accent label (the brand accent) */
-.nk-cal-day.is-selected { background: var(--color-accent-primary); color: var(--color-on-accent); font-weight: var(--font-weight-semibold); }
+.nk-cal-day.is-selected { background: var(--color-accent-primary); color: var(--color-on-accent); }
 .nk-cal-day.is-selected:hover { background: var(--color-accent-primary); filter: brightness(1.06); }
 
 /* IN-RANGE / PREVIEW tint - a soft cyan band drawn BEHIND the day (edges round) */

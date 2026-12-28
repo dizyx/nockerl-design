@@ -135,12 +135,12 @@ export const NOCKERL_BANNER_STYLES = `
 
 /* text column: title (status color, semibold) over message (on-card / muted). */
 .nk-bn__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-1); }
-.nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
-.nk-bn__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-bn__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 
 /* trailing controls, RIGHT-aligned; the action is a ghost <NockerlButton> and the
    dismiss is a plain <NockerlIconButton>, both composed from the primitive layer. */

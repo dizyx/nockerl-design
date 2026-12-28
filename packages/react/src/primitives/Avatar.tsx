@@ -136,7 +136,7 @@ export const NOCKERL_AVATAR_STYLES = `
 }
 .nk-av__img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .nk-av__initials {
-  font-weight: var(--font-weight-semibold); font-size: var(--nk-av-font);
+  font-weight: var(--font-weight-medium); font-size: var(--nk-av-font);
   line-height: 1; letter-spacing: var(--font-tracking-normal); user-select: none;
   display: flex; align-items: center; justify-content: center; height: 1em;
 }
@@ -179,7 +179,7 @@ button.nk-av:disabled { cursor: not-allowed; }
   position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   width: var(--nk-av-size); height: var(--nk-av-size); border-radius: var(--radius-pill);
   background: var(--color-card-surface3); color: var(--color-on-card-muted);
-  font-weight: var(--font-weight-semibold); font-size: var(--nk-av-font);
+  font-weight: var(--font-weight-medium); font-size: var(--nk-av-font);
   box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 12%, transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }

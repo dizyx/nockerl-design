@@ -145,7 +145,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
 
 /* Trailing count badge: accent-soft wash + a cyan label mixed with the card's ink (modified-child / done-total). */
-.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-medium);
   font-family: var(--font-family-mono); line-height: 1; padding: var(--space-0-5) var(--space-1);
   border-radius: var(--radius-track); color: ${softInk('var(--color-accent-primary)')}; background: var(--color-accent-primary-soft);
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 26%, transparent); }

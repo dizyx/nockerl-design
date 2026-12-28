@@ -68,7 +68,7 @@ export const NOCKERL_CIRCULAR_PROGRESS_STYLES = `
 .nk-cp__track { fill: none; stroke: var(--color-card-hairline); }
 /* Flat stroke per tone; only the dash OFFSET animates (interpolatable). */
 .nk-cp__val { fill: none; stroke-linecap: round; transition: stroke-dashoffset .35s var(--motion-easing-standard); }
-.nk-cp__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold);
+.nk-cp__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-medium);
   fill: var(--color-on-card); font-size: var(--font-size-20); text-anchor: middle; }
 
 @media (prefers-reduced-motion: reduce) {

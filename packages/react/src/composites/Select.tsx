@@ -122,7 +122,7 @@ export const NOCKERL_SELECT_STYLES = `
 @keyframes nk-sel-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
-.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */

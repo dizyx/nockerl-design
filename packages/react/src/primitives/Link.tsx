@@ -103,7 +103,7 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk--muted:hover { color: var(--color-accent-primary); text-decoration-color: currentColor; filter: none; }
 
 /* On an ON-ACCENT surface, the cyan tile flips link text to the contrast label */
-.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-semibold);
+.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-medium);
   text-decoration-color: color-mix(in srgb, var(--color-on-accent) 55%, transparent); }
 .nk-lnk--on-accent:hover { color: var(--color-on-accent); filter: brightness(1.12); text-decoration-color: currentColor; }
 .nk-lnk--on-accent:focus-visible { outline-color: var(--color-on-accent); }

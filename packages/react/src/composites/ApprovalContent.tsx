@@ -63,7 +63,7 @@ export interface NockerlApprovalContentProps {
 export const NOCKERL_APPROVAL_CONTENT_STYLES = `
 .nk-ac { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; overflow-wrap: break-word; }
 .nk-ac__head { display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-ac__title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-semibold);
+.nk-ac__title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-24); color: var(--color-on-card); }
 .nk-ac__sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-ac__actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }

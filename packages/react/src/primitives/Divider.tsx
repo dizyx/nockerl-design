@@ -103,7 +103,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled--section .nk-dv-labeled__lbl {
   font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-normal);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 `;
 

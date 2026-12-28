@@ -121,7 +121,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
    the unselected row takes is deliberately NOT reused here: on an already-cyan edge it would
    read as a downgrade, and a selected row that answers nothing at all reads as disabled. */
 .nk-nav--on { color: var(--color-accent-primary);
-  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); font-weight: var(--font-weight-semibold); }
+  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 .nk-nav--on:hover:not(:disabled) { border-color: var(--color-accent-primary); }
 .nk-nav--on .nk-nav__ico, .nk-nav--on .nk-nav__chev { color: var(--color-accent-primary); }
 /* FLAT active carries no row-level mark at all: the bar owns the selection indicator (a
@@ -145,7 +145,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 /* trailing count pill: neutral (mono) or attention (warm). */
 .nk-nav__count { box-sizing: border-box; flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
-  font-weight: var(--font-weight-bold); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
+  font-weight: var(--font-weight-medium); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }
 .nk-nav__count--attention { color: ${softInk('var(--color-dot-attention)', 'var(--color-on-chrome)')}; background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
 

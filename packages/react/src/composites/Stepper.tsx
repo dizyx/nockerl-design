@@ -67,7 +67,7 @@ export const NOCKERL_STEPPER_STYLES = `
   width: var(--space-8); height: var(--space-8);          /* 32: clears the 24px web target */
   border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums; line-height: 1;
   border: var(--space-px) solid transparent;
   transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--motion-easing-standard), box-shadow .2s;

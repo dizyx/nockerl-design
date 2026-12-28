@@ -83,7 +83,7 @@ export const NOCKERL_GAUGE_STYLES = `
 .nk-gauge__track { fill: none; stroke: var(--color-canvas-edge); }
 /* Static stroke color per band; only the dash OFFSET animates (interpolatable). */
 .nk-gauge__val { fill: none; stroke-linecap: round; transition: stroke-dashoffset .35s var(--motion-easing-standard), stroke .2s; }
-.nk-gauge__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold);
+.nk-gauge__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-medium);
   fill: var(--color-on-card); font-size: var(--font-size-20); text-anchor: middle; }
 .nk-gauge__cap { font-family: var(--font-family-sans); font-size: var(--font-size-10);
   fill: var(--color-on-card-muted); text-anchor: middle; letter-spacing: var(--font-tracking-normal); }

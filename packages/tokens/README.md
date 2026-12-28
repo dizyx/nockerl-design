@@ -34,6 +34,17 @@ properties automatically:
 }
 ```
 
+**With Tailwind 4,** import them above Tailwind and in a layer of their own:
+
+```css
+@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);
+@import "tailwindcss";
+```
+
+Both have `--font-weight-semibold` and `--font-weight-bold`: 500 here, 600 and 700 in Tailwind. In the layer, your
+own bold text is as bold as Tailwind says, as long as `dark` is on `<html>`. The two go from our tokens with 3.0, so
+take `--font-weight-medium` for 500.
+
 What each token is for is at [design.nockerl.ai](https://design.nockerl.ai/foundations/color/).
 
 ## Fonts
@@ -48,7 +59,9 @@ npm install @fontsource/outfit @fontsource/space-mono
 ```
 
 ```ts
-import '@fontsource/outfit/300.css';         // sans (import the weights you render, 100-500)
+import '@fontsource/outfit/100.css';         // sans, all five weights that Nockerl draws in
+import '@fontsource/outfit/200.css';
+import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
 import '@fontsource/outfit/500.css';
 import '@fontsource/space-mono/400.css';     // mono

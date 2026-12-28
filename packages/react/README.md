@@ -48,6 +48,19 @@ That wins wherever the two sheets stand in the page:
 .my-card.nk-surface { background: var(--color-card-surface2); }
 ```
 
+## With Tailwind 4
+
+Import the tokens in your style sheet and not in a script, above Tailwind and in a layer of their own:
+
+```css
+@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);
+@import "tailwindcss";
+```
+
+Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in our tokens, 600 and 700 in Tailwind. In the
+layer, your own bold text is as bold as Tailwind says, as long as `dark` is on `<html>`. Our components don't use
+the two, and they go from our tokens with 3.0.
+
 ## Load the brand fonts
 
 The tokens name **Outfit** (`--font-family-sans`) and **Space Mono** (`--font-family-mono`),
@@ -60,12 +73,17 @@ npm install @fontsource/outfit @fontsource/space-mono
 ```
 
 ```ts
-import '@fontsource/outfit/300.css';         // Outfit (sans): thin-forward ramp
+import '@fontsource/outfit/100.css';         // Outfit (sans)
+import '@fontsource/outfit/200.css';
+import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
 import '@fontsource/outfit/500.css';
 import '@fontsource/space-mono/400.css';     // Space Mono: code / mono
 import '@fontsource/space-mono/700.css';
 ```
+
+Nockerl draws in all five weights from 100 to 500. Without 100 and 200, large headings and the name beside a
+logo are thicker than they should be.
 
 Use `@fontsource/outfit` (family `Outfit`), **not** `@fontsource-variable/outfit` (whose
 family is `Outfit Variable` and won't match the token). Any other Outfit / Space Mono

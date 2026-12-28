@@ -5,6 +5,9 @@
 // types are checked. For a large one, a line like `declare module 'lucide-react';` is enough. The
 // compiler then accepts everything that comes from it.
 
+// == README
+declare module '@dizyx/nockerl-tokens/tokens.css';
+
 // == approval-content
 declare const open: boolean;
 declare const stage: HTMLElement | null;
@@ -145,9 +148,6 @@ declare function openMenu(): void;
 declare function createSession(): void;
 declare function send(): void;
 declare function stop(): void;
-
-// == installation
-declare module '@dizyx/nockerl-tokens/tokens.css';
 
 // == job-row
 declare function openNotification(): void;

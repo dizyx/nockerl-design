@@ -134,21 +134,21 @@ export const NOCKERL_POPOVER_STYLES = `
 .nk-pp-pop[data-side="left"] .nk-pp-arrow { right: calc(-6px - var(--space-px)); top: var(--nk-pp-arrow, 50%); margin-top: -6px; border-left: 0; border-bottom: 0; }
 
 /* ── rich content blocks (free-form, the whole point of a popover) ── */
-.nk-pp-title { margin: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-pp-title { margin: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-pp-body { margin: var(--space-2) 0 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 /* profile card header: avatar + name/role */
 .nk-pp-id { display: flex; align-items: center; gap: var(--space-3); }
-.nk-pp-id__face { box-sizing: border-box; width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-pp-id__face { box-sizing: border-box; width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-medium); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-pp-id__name { min-width: 0; }
-.nk-pp-id__name strong { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-pp-id__name strong { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-pp-id__name span { display: block; font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-pp-meta { box-sizing: border-box; display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-meta div { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
-.nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 /* the ACTION ROW is right-aligned (the confirm convention) */
 .nk-pp-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
 .nk-pp-actions--split { justify-content: space-between; }
-.nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); }
+.nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); margin: 0 0 var(--space-1); }
 
 /* SCRIM: invisible click-catcher that closes on an outside click (NO dim; a popover is non-modal). */
 .nk-pp-scrim { position: absolute; inset: 0; z-index: 20; border: 0; padding: 0; margin: 0; background: transparent; cursor: default; }

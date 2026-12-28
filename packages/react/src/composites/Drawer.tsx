@@ -100,7 +100,7 @@ export const NOCKERL_DRAWER_STYLES = `
 /* HEADER: title + optional subtitle + a close button; a divider rule under it. */
 .nk-dw-head { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); }
 .nk-dw-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-dw-title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
+.nk-dw-title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-dw-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 .nk-dw-rule { flex: 0 0 auto; height: var(--space-px); background: var(--color-alt-hairline); margin: 0 var(--space-4); }
 
