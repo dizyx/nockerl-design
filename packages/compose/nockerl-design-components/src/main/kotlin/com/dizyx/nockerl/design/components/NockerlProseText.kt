@@ -77,6 +77,9 @@ internal val LocalStruckOut = compositionLocalOf { false }
  *
  * In a card, code is as large as the words around it, and links look like the one in the row of the card. That is so
  * wherever the text comes from, also when its styles were made outside of the card.
+ *
+ * @param isOneRow whether there is never a second row, also not in a text right below it. Then the box around code in a
+ *   card is a little higher.
  */
 @Composable
 internal fun TextWithCode(
@@ -87,13 +90,14 @@ internal fun TextWithCode(
     inlineContent: Map<String, InlineTextContent>,
     maxLines: Int,
     softWrap: Boolean = true,
+    isOneRow: Boolean = false,
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     val around = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
     val colors = LocalNockerlColors.current
-    val look = if (LocalInCard.current) CodeLook.IN_CARD else CodeLook.IN_TEXT
+    val look = if (LocalInCard.current) (if (isOneRow) CodeLook.IN_ONE_ROW else CodeLook.IN_CARD) else CodeLook.IN_TEXT
     val boxes = remember(text) { text.spanStyles.filter { it.item.background.isSpecified && it.start < it.end } }
-    val links = remember(text, look) { if (look == CodeLook.IN_CARD) text.underlined() else emptyList() }
+    val links = remember(text, look) { if (look.isInCard) text.underlined() else emptyList() }
     val strong = LocalStrongInk.current
     val isStruckOut = LocalStruckOut.current
     val words =
@@ -135,12 +139,23 @@ internal fun TextWithCode(
 private enum class CodeLook(
     /** Inside of a box, at both sides of the code, for letters of 1. */
     val room: Float,
+    /** In a card, a box is so much higher than its letters, above and below. */
+    val beside: Float = 0f,
 ) {
     /** The box stays inside of its line: 2.8dp at the sides of letters of 14, and 1.5dp free above and below it. */
     IN_TEXT(room = 0.2f),
 
-    /** The box is a little higher than its line: 4dp at the sides of letters of 12, and 2dp above and below them. */
+    /**
+     * The box is as high as its letters, and that is nearly the whole line. So two boxes below each other don't overlap.
+     * There are 4dp at the sides of letters of 12.
+     */
     IN_CARD(room = 1 / 3f),
+
+    /** The same with 2dp more above and below. */
+    IN_ONE_ROW(room = 1 / 3f, beside = 1 / 6f),
+    ;
+
+    val isInCard: Boolean get() = this != IN_TEXT
 }
 
 /** The links with a line below them. */
@@ -202,7 +217,7 @@ private fun AnnotatedString.withRoomFor(
             val span = part.item as? SpanStyle
             if (span == null || !span.background.isSpecified) return@mapAnnotations part
             val color = span.color.takeOrElse { more.compositeOver(colorAround(part, around)) }
-            val size = if (look == CodeLook.IN_CARD && span.fontSize.isEm) 1.em else span.fontSize
+            val size = if (look.isInCard && span.fontSize.isEm) 1.em else span.fontSize
             val code = span.copy(color = color, background = Color.Unspecified, fontSize = size)
             AnnotatedString.Range(code, part.start, part.end)
         }
@@ -278,9 +293,9 @@ private fun TextLayoutResult.boxIn(
     look: CodeLook,
     letters: Float,
 ): Pair<Float, Float> {
-    if (look == CodeLook.IN_CARD) {
+    if (look.isInCard) {
         val feet = getLineBaseline(line)
-        return feet - letters * (ASCENT + BESIDE_LETTERS) to feet + letters * (DESCENT + BESIDE_LETTERS)
+        return feet - letters * (ASCENT + look.beside) to feet + letters * (DESCENT + look.beside)
     }
     val (top, bottom) = getLineTop(line) to getLineBottom(line)
     val free = (bottom - top) * ROW_GAP
@@ -303,9 +318,6 @@ private const val ROW_GAP = 0.075f
 /** How far Space Mono reaches above and below the feet of its letters, for letters of 1. */
 private const val ASCENT = 1.12f
 private const val DESCENT = 0.361f
-
-/** In a card, a box is so much higher than that, above and below: 2dp for letters of 12. */
-private const val BESIDE_LETTERS = 1 / 6f
 
 /** So much of the full ink is in the color of the code. Gray words and links are too pale on a box without it. */
 private const val MORE_INK = 0.4f
