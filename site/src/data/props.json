@@ -492,9 +492,9 @@
         {
           "name": "stage",
           "type": "HTMLElement | null",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "The contained stage element that gates rendering so the sheet never escapes it."
+          "description": "Leave it out, and the sheet lies above the whole page. With an element it stays inside of it. <code>null</code> shows nothing yet."
         },
         {
           "name": "footer",
@@ -1507,9 +1507,9 @@
         {
           "name": "stage",
           "type": "HTMLElement | null",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "The contained stage element, which gates rendering so the dialog never escapes it."
+          "description": "Leave it out, and the dialog lies above the whole page. With an element it stays inside of it. <code>null</code> shows nothing yet."
         },
         {
           "name": "children",
@@ -1746,9 +1746,9 @@
         {
           "name": "stage",
           "type": "HTMLElement | null",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "The contained stage element, which gates rendering so the drawer never escapes it."
+          "description": "Leave it out, and the drawer lies above the whole page. With an element it stays inside of it. <code>null</code> shows nothing yet."
         },
         {
           "name": "children",
@@ -3114,14 +3114,14 @@
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler: scrim tap + Esc call this; the consumer typically also restores trigger focus here."
+          "description": "Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless you put it somewhere here."
         },
         {
           "name": "stage",
           "type": "HTMLElement | null",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "The contained stage element, which gates rendering so the overlay never escapes it (pass the demo stage)."
+          "description": "Leave it out, and the overlay lies above the whole page. With an element it stays inside of it. <code>null</code> shows nothing yet."
         },
         {
           "name": "placement",

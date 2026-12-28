@@ -1,0 +1,134 @@
+/**
+ * What is open above the page, the last one on top. Here is what all of these parts have to agree on:
+ *
+ *   - Escape closes one of them, and nothing else happens with that key.
+ *   - Behind a dialog, the rest of the page is asleep: no click, no Tab, no focus, and a screen reader does not find it.
+ *     The browser's own `<dialog>` does that too, but it puts our toasts to sleep as well.
+ *   - The page holds still.
+ */
+import { ANNOUNCEMENTS } from './announce.js';
+
+export interface Layer {
+  element: HTMLElement;
+  /** What Escape does when the focus is nowhere. With the focus inside, the layer hears the key by itself. */
+  close: () => void;
+}
+
+const layers: Layer[] = [];
+
+/** Puts a layer on top of the others. What it returns takes it away again. */
+export function lift(layer: Layer): () => void {
+  hearEscape();
+  layers.push(layer);
+  settle();
+  return () => {
+    layers.splice(layers.indexOf(layer), 1);
+    settle();
+  };
+}
+
+// ── The page behind it ──
+
+const asleep = new Set<Element>();
+
+/** Everything below `parent`, apart from these and what leads to them. */
+function without(awake: Element[], parent: Element): Element[] {
+  return [...parent.children].flatMap((child) => {
+    if (awake.includes(child)) return [];
+    return awake.some((one) => child.contains(one)) ? without(awake, child) : [child];
+  });
+}
+
+function sleep(elements: Element[]): void {
+  const still = new Set(elements);
+  for (const one of asleep) {
+    if (still.has(one)) continue;
+    one.removeAttribute('inert');
+    asleep.delete(one);
+  }
+  for (const one of elements) {
+    if (one.hasAttribute('inert')) continue; // it is ours already, or the app did it and has its reasons
+    one.setAttribute('inert', '');
+    asleep.add(one);
+  }
+}
+
+function settle(): void {
+  const top = layers.at(-1);
+  // "Copied" has to be read out in a dialog, too.
+  const spoken = document.getElementById(ANNOUNCEMENTS);
+  sleep(top ? without([top.element, ...(spoken ? [spoken] : [])], document.body) : []);
+  holdStill(!!top);
+}
+
+/**
+ * Runs something of the app that may close a layer, like its `onDismiss`. The page is awake meanwhile, so the app can
+ * put the focus somewhere there. When the layer is still open afterwards, the page goes back to sleep.
+ */
+export function awake(run: () => void): void {
+  sleep([]);
+  run();
+  // React takes the layer away in a microtask of its own, and that one comes first.
+  queueMicrotask(settle);
+}
+
+let letGo: (() => void) | undefined;
+
+function holdStill(still: boolean): void {
+  if (still === !!letGo) return;
+  if (letGo) {
+    letGo();
+    letGo = undefined;
+    return;
+  }
+  const root = document.documentElement;
+  // The window scrolls as the <html> says, or as the <body> says when the <html> says nothing.
+  const scrolls = getComputedStyle(root).overflowY === 'visible' ? document.body : root;
+  const before = [scrolls.style.overflow, root.style.scrollbarGutter] as const;
+  // The scroll bar goes away and its room stays, or the whole page would move to the side.
+  if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
+  scrolls.style.overflow = 'hidden';
+  letGo = () => {
+    [scrolls.style.overflow, root.style.scrollbarGutter] = before;
+  };
+}
+
+// ── Escape ──
+
+let hears = false;
+/** An Escape that has done its work and is still held down. */
+let held = false;
+
+function hearEscape(): void {
+  if (hears) return;
+  hears = true;
+  window.addEventListener('keydown', onEscape, true);
+}
+
+/** The first place that a key reaches, before the page and every other library. */
+function onEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape' || e.isComposing) return;
+  if (!e.repeat) held = false;
+  else if (held) return spend(e);
+  const top = layers.at(-1);
+  if (!top) return;
+  const at = e.target as Node;
+  if (top.element.contains(at)) {
+    held = true;
+    // Whoever has the focus inside comes first, and then the layer. On its way there, nobody outside gets to know the
+    // key. Radix listens on the document, and would close the dialog around our layer.
+    Object.defineProperty(e, 'key', { configurable: true, value: 'Unidentified' });
+    top.element.addEventListener('keydown', () => Reflect.deleteProperty(e, 'key'), { capture: true, once: true });
+  } else if (at === document.body || at === document.documentElement) {
+    held = true;
+    spend(e);
+    awake(top.close);
+  }
+  // With the focus anywhere else, it belongs to somebody else.
+}
+
+/** For everybody further out, this key has done its work. */
+export function spend(e: Pick<Event, 'preventDefault' | 'stopPropagation'>): void {
+  e.preventDefault();
+  e.stopPropagation();
+}
