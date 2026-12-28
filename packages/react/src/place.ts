@@ -60,6 +60,24 @@ export function place(button: Box, part: Size, room: Size, wish: Wish): { side: 
   return { side, left, top, beak };
 }
 
+/** Where a list opens: below its button, or above it when it has more room there. */
+export interface Dropdown {
+  side: 'bottom' | 'top';
+  /** Where the list begins, measured from the top of the room. When it stands above the button, that is its lower edge. */
+  from: number;
+  /** The most that it can have there. A list that is higher gets lower, and scrolls. */
+  high: number;
+}
+
+export function dropdown(button: Pick<Box, 'top' | 'height'>, list: number, room: number, { gap, edge }: Pick<Wish, 'gap' | 'edge'>): Dropdown {
+  // When the button is outside of the window, the list still stands inside.
+  const below = within(edge, button.top + button.height + gap, room - edge);
+  const above = within(edge, button.top - gap, room - edge);
+  const under = room - edge - below;
+  const over = above - edge;
+  return list <= under || under >= over ? { side: 'bottom', from: below, high: under } : { side: 'top', from: above, high: over };
+}
+
 /** Where the button is in the window, as one text. Undefined while it is hidden, because a hidden thing is nowhere. */
 function whereabouts(button: Element): string | undefined {
   const { left, top, width, height } = button.getBoundingClientRect();

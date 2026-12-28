@@ -65,32 +65,47 @@ export interface AboveAllProps {
   layerRef: RefObject<HTMLDivElement | null>;
   /** False while it goes away: it can still be seen, but it is not there any more. */
   open: boolean;
-  /** Escape. */
+  /** Escape. With a `buttonRef`, also a click beside the part. */
   onDismiss: () => void;
+  /**
+   * The button that a list or a menu belongs to. Then the page behind it stays awake, because the focus may be on that
+   * button. It only holds still, and a click beside the part closes it and presses nothing else.
+   */
+  buttonRef?: RefObject<HTMLElement | null> | undefined;
   children: ReactNode;
 }
 
 /**
- * A layer that takes the place of the page, for a dialog. As long as it is open, the page behind it is asleep and holds
- * still, and Escape closes it.
+ * A layer that takes the place of the page, for a dialog or for a list. As long as it is open, the page behind it holds
+ * still, and Escape closes it. Behind a dialog, the page is asleep.
  */
-export function AboveAll({ layerRef, open, onDismiss, children }: AboveAllProps) {
+export function AboveAll({ layerRef, open, onDismiss, buttonRef, children }: AboveAllProps) {
   useShown(layerRef);
   const dismiss = useRef(onDismiss);
   useEffect(() => {
     dismiss.current = onDismiss;
   }, [onDismiss]);
   useLayoutEffect(() => {
-    if (open) return lift({ element: layerRef.current!, close: () => dismiss.current() });
-  }, [open, layerRef]);
+    if (open) return lift({ element: layerRef.current!, close: () => dismiss.current(), button: buttonRef?.current ?? undefined });
+  }, [open, layerRef, buttonRef]);
   const onKeyDown = (e: KeyboardEvent): void => {
     // Nobody inside has used it.
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     spend(e);
     awake(onDismiss);
   };
+  /** The layer itself is what somebody hits beside the part. A dialog draws a ground of its own there. */
+  const beside = (run?: () => void) => (e: SyntheticEvent): void => {
+    e.stopPropagation();
+    if (!buttonRef || e.target !== e.currentTarget) return;
+    e.preventDefault(); // the focus stays where it is
+    run?.();
+  };
   return (
-    <div ref={layerRef} popover="manual" className="nk-above nk-above--live" inert={!open} onKeyDown={onKeyDown} {...STAYS}>
+    <div
+      ref={layerRef} popover="manual" className="nk-above nk-above--live" inert={!open} onKeyDown={onKeyDown} {...STAYS}
+      onMouseDown={beside()} onClick={beside(onDismiss)} onContextMenu={beside(onDismiss)}
+    >
       {children}
       <ComponentStyles name="above" css={ABOVE_STYLES} />
     </div>

@@ -233,12 +233,15 @@ export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }
   }
 
   const cfg = { key: 'button', text: text ?? '', side: 'bottom', multiline: true } as const;
+  const its = children.props as { text?: unknown; label?: unknown; 'aria-label'?: unknown; 'aria-describedby'?: unknown };
+  // A screen reader reads a button as soon as the focus comes to it, and by then the words are not in the page yet. So the
+  // button carries them itself. When it points at a description of its own, only that one counts, and ours goes behind it.
+  const described = its['aria-describedby'] ? { 'aria-describedby': open ? tipId : undefined } : { 'aria-description': text };
   // Nobody has to hear the name of a button twice.
-  const its = children.props as { label?: unknown; 'aria-label'?: unknown };
-  const saysMore = its.label !== text && its['aria-label'] !== text;
+  const saysMore = ![its.text, its.label, its['aria-label']].includes(text);
   const button = text
     ? passOn(children, {
-        'aria-describedby': open && saysMore ? tipId : undefined,
+        ...(saysMore && described),
         onPointerEnter: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') show(cfg, e.currentTarget); },
         onPointerLeave: hide,
         onPointerDown: hide,

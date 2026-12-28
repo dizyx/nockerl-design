@@ -1,7 +1,7 @@
 /**
  * scenes-fields.tsx: the parts that somebody fills in or chooses from, and the rows of a list.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   NockerlBadge,
   NockerlCheckbox,
@@ -118,12 +118,12 @@ const MODELS = [
   { value: 'coder', label: 'Coder', group: 'On your own machines', status: 'success' as const },
   { value: 'old', label: 'Old', group: 'On your own machines', status: 'error' as const, disabled: true },
 ];
-/** A list only opens on a click. */
-function Open({ children }: { children: ReactNode }) {
+/** A list only opens on a click, and only one at a time. */
+function Open({ children, style }: { children: ReactNode; style: CSSProperties }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current!.querySelector('button')!.click(), []);
   return (
-    <div ref={box} style={{ height: 330 }}>
+    <div ref={box} style={style}>
       {children}
     </div>
   );
@@ -133,12 +133,13 @@ const select: Scene = {
   widths: [850],
   show: () => (
     <Three>
-      <Open>
+      <Open style={{ height: 330 }}>
         <NockerlSelect label="In groups" options={MODELS} value="large" onChange={nothing} grouped />
       </Open>
-      <Open>
+      <div className="column">
         <NockerlSelect label="Small" options={MODELS} value={null} onChange={nothing} size="sm" />
-      </Open>
+        <NockerlSelect label="Small, with its state" options={MODELS} value="coder" onChange={nothing} size="sm" />
+      </div>
       <div className="column">
         <NockerlSelect label="Nothing chosen" options={MODELS} value={null} onChange={nothing} placeholder="Choose a model" helperText="For all new sessions" />
         <NockerlSelect label="With its state" options={MODELS} value="coder" onChange={nothing} />
@@ -146,6 +147,17 @@ const select: Scene = {
         <NockerlSelect label="Turned off" options={MODELS} value="small" onChange={nothing} disabled />
       </div>
     </Three>
+  ),
+};
+
+// At the lower edge of the window, where the list has no room below its field.
+const selectAbove: Scene = {
+  name: 'select-above',
+  widths: [411],
+  show: () => (
+    <Open style={{ height: 768, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+      <NockerlSelect label="Model" options={MODELS} value={null} onChange={nothing} size="sm" helperText="For all new sessions" />
+    </Open>
   ),
 };
 
@@ -187,4 +199,4 @@ const listItem: Scene = {
   ),
 };
 
-export const FIELDS: Scene[] = [textField, choices, select, listItem];
+export const FIELDS: Scene[] = [textField, choices, select, selectAbove, listItem];
