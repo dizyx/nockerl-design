@@ -12,11 +12,12 @@
  * so that the search of the browser and a selection still find it.
  */
 import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { glued } from '../glued.js';
 import { useNear } from '../useNear.js';
 
 /** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
@@ -65,7 +66,6 @@ const SHORT = 200;
 const PART = 50;
 
 const CODE_LINES_STYLES = `
-.nk-code__glue { white-space: nowrap; }
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
 .nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
@@ -96,18 +96,6 @@ function linesOf(code: string | NockerlCodePiece[][]): Line[] {
   // A file ends with a line break, and that is not one more line.
   return lines.length > 1 && textOf(lines.at(-1)!) === '' ? lines.slice(0, -1) : lines;
 }
-
-/** A browser breaks after a hyphen, so `--tests` could end one row as `--` and begin the next as `tests`. This keeps each hyphen with what follows. */
-const glued = (text: string): ReactNode =>
-  text.split(/(-{1,3}[^\s-])/u).map((part, i) =>
-    i % 2 ? (
-      <span key={i} className="nk-code__glue">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
 
 const sameLine = (a: Line, b: Line): boolean =>
   a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every(({ text, kind }, i) => text === b[i]!.text && kind === b[i]!.kind));

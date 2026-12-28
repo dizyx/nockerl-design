@@ -48,6 +48,35 @@ test('when the code scrolls sideways, the numbers and the words of a band stay, 
   expect(await look()).toEqual(before);
 });
 
+test('in a card long lines break beside their sign, and nobody has to scroll', async () => {
+  const [before, after] = ['curl --silent --show-error https://nockerl.ai/docs - --output docs.html', 'curl --silent --show-error --fail https://nockerl.ai/docs - --output docs.html'];
+  await show(300, { size: 'slim', before, after });
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('.nk-code__row')].map((row) => {
+      const words = document.createRange();
+      words.selectNodeContents(row);
+      const all = [...words.getClientRects()].filter((box) => box.width > 0);
+      const lines = [...new Set(all.map((box) => Math.round(box.top)))];
+      // Where the words of each line begin, seen from the row. The sign stands before that.
+      return { lines: lines.length, starts: lines.map((top) => Math.round(Math.min(...all.filter((box) => Math.round(box.top) === top).map((box) => box.left)) - row.getBoundingClientRect().left)) };
+    }),
+  );
+  expect(rows.length).toBe(2);
+  for (const { lines, starts } of rows) {
+    expect(lines).toBeGreaterThan(1);
+    expect(new Set(starts).size).toBe(1);
+    expect(starts[0]!).toBeGreaterThan(10 + 7);
+  }
+  expect(await page.evaluate(() => document.querySelector('.nk-code__scroll')!.scrollWidth - document.querySelector('.nk-code__scroll')!.clientWidth)).toBe(0);
+  // A hyphen stays with its word, as in the code box.
+  expect(await page.locator('ins .nk-code__glue').allInnerTexts()).toContain('--f');
+  // In the regular size they scroll, if nobody says otherwise.
+  await show(300, { before, after });
+  expect(await page.evaluate(() => document.querySelector('.nk-code__scroll')!.scrollWidth)).toBeGreaterThan(400);
+  await show(300, { before, after, wrap: true });
+  expect(await page.evaluate(() => document.querySelector('.nk-code__scroll')!.scrollWidth)).toBeLessThan(300);
+});
+
 test('side by side, both halves of a row are equally high, and nothing scrolls sideways', async () => {
   await show(700, { before: BEFORE, after: AFTER, view: 'split' });
   const rows = await page.evaluate(() =>
