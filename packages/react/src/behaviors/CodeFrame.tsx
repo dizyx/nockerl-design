@@ -52,6 +52,12 @@ export const CODE_FRAME_STYLES = `
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
   background: var(--nk-code-ground); color: var(--color-on-card); box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);
   font: var(--font-weight-regular) var(--font-size-12)/var(--nk-code-line) var(--font-family-mono); }
+/* letter: how wide a letter of the font for code is. That is 1ch, the width of its zero. But Space Mono comes in several files, and only one of them has a
+   zero. A browser that looks into another one takes half of the size, and then it is .612 of the size. ratio: the same without a unit, because a font
+   cannot be adjusted to a length. */
+@property --nk-code-letter { syntax: "<length>"; inherits: true; initial-value: 0; }
+@property --nk-code-ratio { syntax: "<number>"; inherits: true; initial-value: .612; }
+.nk-code { --nk-code-letter: max(1ch, min(.612em, (.51em - 1ch) * 9999)); --nk-code-ratio: tan(atan2(var(--nk-code-letter), 1em)); }
 .nk-code--error { border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-card-hairline)); }
 
 .nk-code__head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
@@ -70,13 +76,14 @@ export const CODE_FRAME_STYLES = `
   overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+.nk-code__part { display: block; min-width: max-content; }
 /* Space Mono has no lines and blocks for the tables and trees of a command, so they come from another font. That one is made exactly as wide here,
-   or the rows would not end below each other. Only here: words in Outfit would get another size, too. And a "font" in this rule would take it back. */
-.nk-code__part { display: block; min-width: max-content; font-size-adjust: ch-width from-font; }
-/* A Chinese letter is as wide as it is high, and it gets the room of two others. An emoji has that already, as long as nothing makes it narrower:
-   some browsers would adjust it to one letter as well, and some take a black sign from the font for code. */
-.nk-code__wide { font-size-adjust: none; letter-spacing: calc(2ch - 1em); }
-.nk-code__emoji { font-size-adjust: none; font-variant-emoji: emoji; }
+   or the rows would not end below each other. It must not make a row higher. */
+.nk-code__other { font-size-adjust: ch-width var(--nk-code-ratio); line-height: 0; }
+/* A Chinese letter is as wide as it is high, and it gets the room of two others. An emoji has that already, but some browsers take a black sign from
+   the font for code. */
+.nk-code__wide { letter-spacing: calc(2 * var(--nk-code-letter) - 1em); }
+.nk-code__emoji { font-variant-emoji: emoji; }
 .nk-code__row, .nk-code__part--plain { display: block; box-sizing: border-box; padding: 0 var(--nk-code-side) 0 var(--nk-code-start); white-space: pre; }
 /* Room for the button in the corner, so that the end of a line is not below it. */
 .nk-code--bare :is(.nk-code__row, .nk-code__part--plain) { padding-right: var(--space-10); }
@@ -86,7 +93,7 @@ export const CODE_FRAME_STYLES = `
 .nk-code__glue { white-space: nowrap; }
 /* A part that is not on the screen is skipped. Its height is known, and so is the width: all letters are as wide as each other. */
 .nk-code--long .nk-code__part { content-visibility: auto; contain-intrinsic-height: auto calc(var(--nk-code-part) * var(--nk-code-line)); }
-.nk-code.nk-code--long:not(.nk-code--wrap) .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }
+.nk-code.nk-code--long:not(.nk-code--wrap) .nk-code__lines { min-width: calc(var(--nk-code-columns) * var(--nk-code-letter) + var(--nk-code-start) + var(--space-10)); }
 
 .nk-code__more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--nk-code-bar); width: 100%; padding: var(--nk-code-bar) var(--nk-code-side);
   border-top: var(--space-px) solid var(--color-card-hairline); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-20) var(--font-family-sans);

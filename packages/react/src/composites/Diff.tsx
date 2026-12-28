@@ -70,7 +70,7 @@ const ERROR = 'var(--color-status-error)';
 const lineInk = (color: string): string => `color-mix(in srgb, ${color} 75%, var(--color-on-card))`;
 
 const DIFF_STYLES = `
-.nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * 1ch); --nk-code-start: calc(var(--nk-code-gutter) + 1ch); }
+.nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * var(--nk-code-letter)); --nk-code-start: calc(var(--nk-code-gutter) + var(--nk-code-letter)); }
 /* On the bar, the plain gray would be hard to read in the dark theme. */
 .nk-diff__folder { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
 .nk-diff__file { color: var(--color-on-card); }
@@ -83,7 +83,7 @@ const DIFF_STYLES = `
    The label of a letter that nobody sees has the ground of the box. On two washes of green, amber could not be read. */
 .nk-diff .nk-code__row { --nk-unseen-ground: var(--color-canvas-alt); position: relative; background: var(--nk-code-ground); text-decoration: none; }
 .nk-diff .nk-code__row::before { content: attr(data-front) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter); position: sticky; left: 0;
-  margin-left: calc(-1 * var(--nk-code-start)); margin-right: 1ch; padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
+  margin-left: calc(-1 * var(--nk-code-start)); margin-right: var(--nk-code-letter); padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
 /* A line that breaks goes on below its own words and not below its sign. So nobody takes a hyphen in it for the sign of the next line. */
 .nk-diff.nk-code--wrap .nk-code__row::before { position: absolute; margin: 0; }
 .nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${lineInk(SUCCESS)}; }

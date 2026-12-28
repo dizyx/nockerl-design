@@ -10,6 +10,7 @@
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["src"],
+  // The types of a tool that reads fonts.
+  "include": ["src", "../../scripts/opentype.d.ts"],
   "exclude": []
 }
