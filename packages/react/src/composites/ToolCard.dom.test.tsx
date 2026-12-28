@@ -25,7 +25,7 @@ function mount(props: Partial<NockerlToolCardProps>) {
     render,
     button: () => host.querySelector<HTMLButtonElement>('.nk-head__all'),
     body: () => host.querySelector('.nk-frame__body'),
-    // The words of it. A test compares words and never elements: when it fails, all of the page would be printed.
+    // The words of it, for an expect.
     inside: () => host.querySelector('.nk-frame__body')?.textContent,
     arrow: () => host.querySelector('.nk-head__arrow svg') !== null,
     // What a screen reader finds: the button by its name, and everything that is not hidden from it.
@@ -100,6 +100,22 @@ test('the full text comes first, in a box with its name', () => {
   expect([...body()!.children].map((one) => one.className || one.textContent)).toEqual([expect.stringContaining('nk-code'), 'Asked at 10:26']);
   expect(body()!.querySelector('.nk-code__name')!.textContent).toBe('Command');
   expect(body()!.querySelector('.nk-code__lines')!.textContent).toBe('rm -r build\nrm -r dist\n');
+});
+
+test('of a command with several lines the row shows the first, and all of them stand inside', () => {
+  const script = 'cd site\nbun run build';
+  const { arrow, body, render } = mount({ line: script, defaultExpanded: true });
+  const row = () => document.querySelector('.nk-head__line')!.textContent;
+  const box = () => body()!.querySelector('.nk-code__lines')!.textContent;
+  expect([row(), box()]).toEqual(['cd site …', `${script}\n`]);
+  // Also when it was told twice, as line and as full text.
+  render({ line: script, fullText: script });
+  expect([row(), box()]).toEqual(['cd site …', `${script}\n`]);
+  // A line break at the end is no second line.
+  render({ line: 'bun test\n' });
+  expect(arrow()).toBe(false);
+  render({ secondLine: { text: script, mono: true } });
+  expect([document.querySelector('.nk-head__second')!.textContent, box()]).toEqual(['cd site …', `${script}\n`]);
 });
 
 test('the caller can keep track of whether it is open', () => {

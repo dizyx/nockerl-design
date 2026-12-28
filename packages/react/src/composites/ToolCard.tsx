@@ -26,7 +26,7 @@ export type NockerlToolSecondLine = CardSecondLine;
 export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The name of the tool: "Bash". */
   name: string;
-  /** What it does, in one line behind the name: the command, or the file. */
+  /** What it does, behind the name: the command, or the file. Of several lines, the first is shown, and all of them stand inside. */
   line?: string;
   /** The sign in the tile, an svg. */
   icon: ReactNode;
@@ -82,7 +82,8 @@ const STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?:
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
 export const NOCKERL_TOOL_CARD_STYLES = `
-.nk-tool__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
+.nk-tool__full { white-space: pre-wrap; }
+.nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 
 /**
@@ -152,13 +153,15 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
         const boxName = fullTextLabel ?? (fullText !== undefined ? 'Command' : cut.name ? undefined : name);
         return (
           <>
-            {cut.name && <p className="nk-tool__name">{name}</p>}
+            {cut.name && <p className="nk-tool__full nk-tool__full--name">{name}</p>}
             {full && <NockerlCodeBlock size="slim" {...(boxName && { filename: boxName })} code={full} wrap />}
             {cut.labels.map((label, i) => (
-              <p key={i}>{label}</p>
+              <p key={i} className="nk-tool__full">
+                {label}
+              </p>
             ))}
             {cut.secondLine && second && (second.mono ? <NockerlCodeBlock size="slim" code={second.text} wrap /> : (
-              <p>
+              <p className="nk-tool__full">
                 <SecondWords {...second} />
               </p>
             ))}
