@@ -3952,14 +3952,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name. Rendered as a persistent label when <code>label</code> is set, else required."
+          "description": "The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too."
         },
         {
           "name": "description",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Supporting line under the label (label rows only)."
+          "description": "A second line below the label."
         },
         {
           "name": "size",
@@ -3987,7 +3987,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "aria-label when there is no visible <code>label</code> (icon-only / inline use)."
+          "description": "The name for a screen reader, for a switch without a <code>label</code>."
         }
       ]
     },
