@@ -26,7 +26,13 @@ android {
     }
 
     kotlin {
+        // An app with Kotlin 2.3 can use this. The compiler here is newer, and the catalog says why.
+        coreLibrariesVersion =
+            libs.versions.app.kotlin
+                .get()
         compilerOptions {
+            languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
+            apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
             allWarningsAsErrors = true
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
         }
