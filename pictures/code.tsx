@@ -3,7 +3,8 @@
  */
 import { fonts } from './look';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server.browser';
 import { NockerlCodeBlock, NockerlMessage, type NockerlCodeBlockProps } from '../packages/react/src/index';
 
 const picture = document.getElementById('picture')!;
@@ -25,7 +26,22 @@ async function show(props: NockerlCodeBlockProps, key = 'box'): Promise<void> {
       </div>,
     ),
   );
-  for (let i = 0; i < 4; i++) await new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn)));
+  await frames();
 }
 
-Object.assign(globalThis, { show });
+const frames = async (): Promise<void> => {
+  for (let i = 0; i < 4; i++) await new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn)));
+};
+
+/** The same box from a server: its HTML is on the page for a while before React takes over. */
+async function showFromServer(props: NockerlCodeBlockProps): Promise<void> {
+  await fonts;
+  root.unmount();
+  const box = <NockerlCodeBlock {...props} />;
+  picture.innerHTML = renderToString(box);
+  await frames();
+  hydrateRoot(picture, box);
+  await frames();
+}
+
+Object.assign(globalThis, { show, showFromServer });

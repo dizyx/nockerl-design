@@ -11,7 +11,7 @@
  * A long file costs little, because only what is near the screen is drawn. The rest is there as plain text,
  * so that the search of the browser and a selection still find it.
  */
-import { Fragment, forwardRef, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -168,11 +168,13 @@ const Part = memo(
   function Part({ lines, first, numbered, marked, long }: PartProps) {
     const box = useRef<HTMLSpanElement>(null);
     const [near, setNear] = useState(!long);
-    useEffect(() => {
+    useLayoutEffect(() => {
       const part = box.current!;
       if (near) return;
-      // The browser says when it starts to draw a part that it has skipped until then.
-      if (!('oncontentvisibilityautostatechange' in part)) return setNear(true);
+      // What is on the screen already is drawn before anybody sees the page. Of everything else, the browser says when it
+      // starts to draw it.
+      const { top, bottom } = part.getBoundingClientRect();
+      if ((bottom > 0 && top < innerHeight) || !('oncontentvisibilityautostatechange' in part)) return setNear(true);
       const onChange = (event: Event): void => setNear(!(event as ContentVisibilityAutoStateChangeEvent).skipped);
       part.addEventListener('contentvisibilityautostatechange', onChange);
       return () => part.removeEventListener('contentvisibilityautostatechange', onChange);
