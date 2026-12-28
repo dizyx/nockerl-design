@@ -25,7 +25,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
 import { unseen } from '../unseen.js';
 import type { NockerlMessageAction } from './Message.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
