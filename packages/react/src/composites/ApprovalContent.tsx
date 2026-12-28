@@ -61,7 +61,7 @@ export interface NockerlApprovalContentProps {
 // A quiet content column: the SLOTS carry the real components; this recipe only
 // spaces them and voices the optional title row. Actions right-align (the CTA row).
 export const NOCKERL_APPROVAL_CONTENT_STYLES = `
-.nk-ac { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.nk-ac { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; overflow-wrap: break-word; }
 .nk-ac__head { display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-ac__title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-semibold);
   line-height: var(--font-line-height-24); color: var(--color-on-card); }

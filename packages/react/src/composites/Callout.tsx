@@ -113,6 +113,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    The canvas-alt ground + a NEUTRAL inner top shadow (the catch-light, inverted).
    Never an outer drop shadow, never a glow, never a status wash. */
 .nk-co {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: flex-start;             /* disc TOP-aligns to the first text line */
@@ -134,7 +135,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    knockout ink) is owned there, single-sourced. */
 
 /* body column: eyebrow (uppercase, tracked) over the rich prose. */
-.nk-co__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.nk-co__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; line-height: var(--font-line-height-16); }
 .nk-co__eyebrow--colored { color: var(--co-c); }
@@ -148,6 +149,7 @@ export const NOCKERL_CALLOUT_STYLES = `
 /* inline code: the quiet body-text tint wash (verbatim the markdown inline-code
    treatment), so the callout reads as embedded prose, not a control. */
 .nk-co__prose code {
+  box-sizing: border-box;
   font-family: var(--font-family-mono); font-size: var(--font-size-12);
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent);
   color: var(--color-on-card); padding: var(--space-0-5) var(--space-1);
@@ -180,7 +182,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    two inner concentric frames stepping inward with FALLING opacity + small inset
    gaps, for real dimensional depth. The callout inside keeps its disc. NOT a left
    rail: these are full concentric rectangles. The frame width + step are tokens. */
-.nk-co-frame { position: relative; border-radius: var(--radius-card); padding: var(--space-2);
+.nk-co-frame { box-sizing: border-box; position: relative; border-radius: var(--radius-card); padding: var(--space-2);
   /* outer frame: the strongest tone hairline. */
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 55%, transparent);
   /* a faint neutral catch-light on the outer frame so the stack reads dimensional. */
@@ -188,11 +190,11 @@ export const NOCKERL_CALLOUT_STYLES = `
 }
 /* inner frame 1: a TIGHT 2px step in (a subtle doubling, not a wide moat), opacity falls.
    Radius nests to the outer per the radius law (outer radius − inset). */
-.nk-co-frame::before { content: ""; position: absolute; inset: var(--space-0-5);
+.nk-co-frame::before { box-sizing: border-box; content: ""; position: absolute; inset: var(--space-0-5);
   border-radius: calc(var(--radius-card) - var(--space-0-5)); pointer-events: none;
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 32%, transparent); }
 /* inner frame 2: another 2px step in (deepest layer, opacity falls further). */
-.nk-co-frame::after { content: ""; position: absolute; inset: var(--space-1);
+.nk-co-frame::after { box-sizing: border-box; content: ""; position: absolute; inset: var(--space-1);
   border-radius: calc(var(--radius-card) - var(--space-1)); pointer-events: none;
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 16%, transparent); }
 /* inside the frame stack the callout sits on the lifted card surface (it reads as

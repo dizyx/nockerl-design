@@ -102,7 +102,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-pt:focus-visible .nk-pt__ring { stroke: var(--color-accent-primary); stroke-width: 2; }
 .nk-plot__cursor { stroke: var(--color-outline-subtle); stroke-width: var(--space-px); stroke-dasharray: 3 3; }
 /* NockerlTooltip: a small lifted card, status role for SR. */
-.nk-tip { position: absolute; transform: translate(-50%, calc(-100% - var(--space-2))); pointer-events: none;
+.nk-tip { box-sizing: border-box; position: absolute; transform: translate(-50%, calc(-100% - var(--space-2))); pointer-events: none;
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); min-width: var(--size-chart-min); z-index: 2;
   box-shadow: ${dropShadow('level2')},

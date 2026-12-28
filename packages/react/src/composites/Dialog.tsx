@@ -31,9 +31,9 @@
  *
  * A11y: every action is a real <button>; role="dialog" aria-modal + aria-labelledby (title) +
  * aria-describedby (body); opening focuses a sensible control (the field, else the confirm);
- * Esc cancels; Enter fires the default action (unless typing a multi-line field or
- * confirmDisabled); focus is trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE:
- * every color/font/radius/spacing is a var(--token); literals remain only for pure geometry.
+ * Esc cancels; Enter confirms from a field, and on a button it presses that button; focus is
+ * trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE: every color/font/radius/spacing
+ * is a var(--token); literals remain only for pure geometry.
  */
 import { useCallback, useId, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
@@ -50,7 +50,7 @@ export interface NockerlDialogProps {
   open: boolean;
   /** Dismiss handler: scrim tap, Esc, Cancel, or the close (X) button. */
   onDismiss: () => void;
-  /** Default-action handler: the confirm button + Enter. */
+  /** Default-action handler: the confirm button, and Enter in a field. */
   onConfirm: () => void;
   /** Accessible title; carries the dialog name (aria-labelledby). */
   title: string;
@@ -87,14 +87,14 @@ export const NOCKERL_DIALOG_STYLES = `
    A header icon (destructive OR fork) renders the shared NockerlStatusDisc coin, ONE
    circular grammar with the alert family (Banner / Callout / Toast); the intent color
    rides only in the coin (error = red, fork = info cyan). No bespoke square plate. */
-.nk-dlg-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
-.nk-dlg-head__txt { flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
+.nk-dlg-head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
+.nk-dlg-head__txt { box-sizing: border-box; flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
 .nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card); }
 /* BODY: supporting copy + optional form field, title-aligned (left). */
-.nk-dlg-body { padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
+.nk-dlg-body { box-sizing: border-box; padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
 /* ACTIONS: right-aligned row of Cancel (ghost) + Confirm OUTLINE (tertiary cyan | destructive
    red). A lifted modal keeps OUTLINE actions (the emphasis budget), never a filled CTA. */
-.nk-dlg-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
+.nk-dlg-actions { box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
 @media (prefers-reduced-motion: reduce) {
   .nk-dlg-card { transition: none; transform: scale(1); }   /* no scale pop: appear in place */
 }
@@ -120,6 +120,9 @@ const IconForkKnockout = (
   </svg>
 );
 
+/** The fields in which Enter has no meaning of its own. */
+const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"])';
+
 /**
  * A single Nockerl centered modal dialog: a lifted card pinned to the stage centre over
  * a flat scrim, with a left-aligned title (+ optional NockerlStatusDisc coin), body text and/or a
@@ -139,17 +142,15 @@ export function NockerlDialog({
   const bodyId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  // Enter fires the default action (unless typing a multi-line field or the confirm is
-  // disabled). NockerlOverlay owns Esc + the Tab focus-trap; this only adds Enter=confirm.
+  // Enter confirms from a field, and when nothing in the dialog has the focus. On anything else it does what it
+  // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        const tag = (e.target as HTMLElement).tagName;
-        if (tag !== 'TEXTAREA' && !confirmDisabled) {
-          e.preventDefault();
-          onConfirm();
-        }
-      }
+      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || e.nativeEvent.isComposing || confirmDisabled) return;
+      const at = e.target as HTMLElement;
+      if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
+      e.preventDefault();
+      onConfirm();
     },
     [onConfirm, confirmDisabled],
   );

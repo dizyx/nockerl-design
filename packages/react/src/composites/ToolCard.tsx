@@ -15,13 +15,13 @@ import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
-import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
 /** What a tool is for. It decides the color of the tile. `agent` is only for subagents. */
 export type NockerlToolFamily = 'shellFs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
-export type { NockerlToolStatus } from '../toolStatus.js';
+export type { NockerlToolStatus } from './toolStatus.js';
 /** The second line of a card: `mono` is for a command, and `href` makes it a link. */
 export type NockerlToolSecondLine = CardSecondLine;
 
@@ -71,7 +71,7 @@ const FAMILY: Record<NockerlToolFamily, string> = {
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
 export const NOCKERL_TOOL_CARD_STYLES = `
-.nk-tool__full { white-space: pre-wrap; }
+.nk-tool__full { white-space: pre-wrap; tab-size: 4; }
 .nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 

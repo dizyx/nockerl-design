@@ -14,7 +14,7 @@ import { MoreButton } from '../primitives/MoreButton.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { softInk } from '../softInk.js';
-import { ERROR, TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { ERROR, TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 
 export interface NockerlSubagentCallProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The model: "coder-small". */
@@ -60,7 +60,7 @@ export const NOCKERL_SUBAGENT_CALL_STYLES = `
 .nk-call__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); margin-top: var(--space-0-5); color: var(--color-on-card-muted); transition: transform var(--motion-duration-base); }
 .nk-call__arrow svg { display: block; width: 100%; height: 100%; }
 .nk-call--open .nk-call__arrow { transform: rotate(180deg); }
-.nk-call__in { display: flex; flex-direction: column; gap: calc(var(--space-2) + var(--space-0-5)); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-call__in { box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--space-2) + var(--space-0-5)); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-call__in > * { min-width: 0; }
 .nk-call__in > p { margin: 0; }
 /* The words begin where everything else begins, and end where their arrow ends. */
