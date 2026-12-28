@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -355,7 +356,7 @@ private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp
 private fun CopyCode(
     head: CodeHead,
     copyText: () -> String,
-) {
+) = CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
     CopySign(
         text = copyText,
         name = "Copy code",
@@ -404,7 +405,7 @@ internal fun ShowAll(
             Icon(
                 imageVector = ChevronSign,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp.grownWith(LETTERS)).rotate(turn),
+                modifier = Modifier.size(14.dp.grownWith(LETTERS)).rotate(turn),
                 tint = colors.onCardMuted,
             )
         }

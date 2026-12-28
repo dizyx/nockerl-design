@@ -36,6 +36,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `plain` on `NockerlProseTable`,** a table with thin lines and no box, for a few settings in a card.
 - **A text from a parser has smaller letters in a card.** `nockerlProseStyle` with `COMPACT` finds out by itself that it is inside of one. Its links look like the one in the row of the card there, with a thin cyan line, and the points of a list have a cyan dot. The dot and the line need `NockerlProsePoint` and `NockerlProseText`.
 - **A path stays in one piece in `NockerlCodeBlock`** when it has room in a row. With `wrap`, it could break after a slash before.
+- **The sign for copying is another one on a code box and below a message,** the same as on the web, as it was drawn from the beginning. The arrow of "Show all" on a code box is a little smaller. The buttons are as large as before, and nothing around them moves. `NockerlCopyButton` keeps its own sign.
 - **The packages are made for Kotlin 2.3,** and ask for `kotlin-stdlib` 2.3.0. In 2.5.0 they asked for 2.4.21. The compiler of an app with Kotlin 2.3 could read them, but other tools in its build could not, like Hilt 2.59.
 
 ### Swift
