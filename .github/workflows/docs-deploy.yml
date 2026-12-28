@@ -96,19 +96,24 @@ jobs:
           HOST: ${{ secrets.BUNNY_STORAGE_HOST }}
         run: |
           set -euo pipefail
-          uploaded=0
-          while IFS= read -r -d '' f; do
-            rel="${f#./}"
-            code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+          put() {
+            code=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' -X PUT \
               -H "AccessKey: $PASSWORD" \
-              --data-binary "@$f" \
-              "https://$HOST/$ZONE/$rel")
+              --data-binary "@$1" \
+              "https://$HOST/$ZONE/${1#./}") || true
             if [ "$code" != "201" ] && [ "$code" != "200" ]; then
-              echo "FAILED $rel ($code)"; exit 1
+              echo "FAILED ${1#./} ($code)"
+              exit 255 # xargs starts no other upload then
             fi
-            uploaded=$((uploaded+1))
-          done < <(find . -type f -print0)
-          echo "uploaded $uploaded files"
+          }
+          export -f put
+          # The pages go last. A new page asks for styles and scripts with new names, so without them it
+          # stands there without its look. The old ones stay, so an old page still works in the meantime.
+          # The search has such a page as well: pagefind-entry.json names the newest index.
+          last=(-name '*.html' -o -name pagefind-entry.json)
+          find . -type f ! \( "${last[@]}" \) -print0 | xargs -0 -n 1 -P 8 bash -c 'put "$0"'
+          find . -type f \( "${last[@]}" \) -print0 | xargs -0 -n 1 -P 8 bash -c 'put "$0"'
+          echo "uploaded $(find . -type f | wc -l) files"
 
       - name: Purge the CDN cache
         if: ${{ steps.configured.outputs.go == 'true' && env.API_KEY != '' }}

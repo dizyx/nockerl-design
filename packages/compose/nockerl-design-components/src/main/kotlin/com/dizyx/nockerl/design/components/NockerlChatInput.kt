@@ -51,7 +51,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
-import com.dizyx.nockerl.design.tokens.nockerlShadow
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
  * The **chat input**: the canonical FLOATING PILL bottom-of-chat input, brought
@@ -239,7 +239,7 @@ private fun ChatInputPill(
             (if (capWidth) Modifier.widthIn(max = NockerlSize.chatBubbleMax) else Modifier)
                 .fillMaxWidth()
                 // L3: floating chrome the message cards scroll UNDER.
-                .nockerlShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape),
+                .nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape),
     ) {
         Row(
             // The pill's rounded ends eat horizontal space, so the trailing circle

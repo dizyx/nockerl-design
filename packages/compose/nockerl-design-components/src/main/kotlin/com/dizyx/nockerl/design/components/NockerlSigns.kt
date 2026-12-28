@@ -30,6 +30,9 @@ internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
 
+/** Opens something below it. */
+internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
+
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(
     name: String,

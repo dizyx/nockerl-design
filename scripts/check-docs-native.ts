@@ -58,6 +58,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   list: { swift: ['NockerlGroupHeader'] },
   'list-item': { kotlin: ['NockerlListItemRow', 'NockerlLeadingStatusMark'] },
   'progress-bar': { swift: ['NockerlProgressRing'] },
+  prose: { kotlin: ['NockerlProseText', 'NockerlProsePoint', 'NockerlProseTask', 'NockerlProseQuote', 'NockerlProseTable'] },
   'radio-group': { swift: ['NockerlRadio'] },
   'segmented-control': { kotlin: ['NockerlSegmented'], swift: ['NockerlSegmented'] },
   sidebar: { kotlin: ['NockerlNavSurface'], swift: ['NockerlNavRow'] },

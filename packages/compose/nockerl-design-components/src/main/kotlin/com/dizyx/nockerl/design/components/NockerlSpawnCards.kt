@@ -28,8 +28,8 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
-import com.dizyx.nockerl.design.tokens.nockerlShadow
 
 /**
  * The **spawn cards**: the agent-spawn surfaces as TOOL-CARD-FAMILY
@@ -253,7 +253,7 @@ private fun SpawnFamilyTile() {
         modifier =
             Modifier
                 .size(28.dp)
-                .nockerlShadow(elevation = NockerlElevation.Level1, shape = NockerlControlShape)
+                .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = NockerlControlShape)
                 .clip(NockerlControlShape)
                 .background(colors.family.agent)
                 .nockerlLitSurface(shape = NockerlControlShape),

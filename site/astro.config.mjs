@@ -28,7 +28,6 @@ export default defineConfig({
     '/components/agent-message/': '/components/message/',
     '/components/markdown-content/': '/components/prose/',
     '/components/tool-call-card/': '/components/tool-card/',
-    '/components/diff-viewer/': '/components/diff/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).

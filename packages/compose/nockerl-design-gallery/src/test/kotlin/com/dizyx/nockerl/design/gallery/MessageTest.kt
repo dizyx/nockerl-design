@@ -182,15 +182,9 @@ class MessageTest {
                     actions = listOf(retry, retry.copy(label = "Discard")),
                 ) { Text("Yes.") }
             }) {
+                assertEquals("$from", emptyList<String>(), cutOff())
                 val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), true)
-                val nodes = texts.fetchSemanticsNodes()
-                for (node in nodes) {
-                    val lines = node.lines
-                    val widest = (0 until lines.lineCount).maxOf { lines.getLineRight(it) }
-                    val fits = !lines.didOverflowHeight && widest <= lines.size.width
-                    assertTrue("$from, all of \"${lines.layoutInput.text}\"", fits)
-                }
-                val places = nodes.map { it.place }
+                val places = texts.fetchSemanticsNodes().map { it.place }
                 assertTrue("$from, inside of the screen: $places", places.all { it.left >= 0 && it.right <= 411 })
                 for ((index, place) in places.withIndex()) {
                     assertTrue("$from, over each other: $places", places.drop(index + 1).none { it.overlaps(place) })

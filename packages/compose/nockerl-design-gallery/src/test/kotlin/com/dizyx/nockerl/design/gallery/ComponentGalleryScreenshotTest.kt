@@ -47,7 +47,8 @@ import org.robolectric.annotation.GraphicsMode
  * deterministic across machines AND the captured PNGs are 3x the dp size: crisp
  * when the design site downscales them, not an upscaled 1x bitmap. An entry with a
  * `widthDp` of its own is taken on a screen of that width, at 1.5x, so that the
- * picture of a tablet does not get huge.
+ * picture of a tablet does not get huge. One with a `heightDp` has a higher screen,
+ * because everything below the end of the screen is missing in the picture.
  *
  * ### Output layout (the contract the design site consumes)
  * Golden PNGs are version-controlled under
@@ -77,6 +78,7 @@ class ComponentGalleryScreenshotTest(
     fun captureGalleryComponent() {
         // Higher than it is wide, or Robolectric turns the screen around and swaps the two.
         case.component.widthDp?.let { RuntimeEnvironment.setQualifiers("+w${it}dp-h${it * 2}dp-hdpi") }
+        case.component.heightDp?.let { RuntimeEnvironment.setQualifiers("+h${it}dp") }
         captureRoboImage(filePath = case.filePath()) {
             ThemedGalleryEntry(mode = case.theme, content = case.component.component)
         }

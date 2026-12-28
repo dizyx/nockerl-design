@@ -1436,118 +1436,6 @@
         }
       ]
     },
-    "NockerlDiff": {
-      "file": "packages/react/src/composites/Diff.tsx",
-      "propsType": "NockerlDiffProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
-      "props": [
-        {
-          "name": "path",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": "The file. Its folder is gray, and its name is not."
-        },
-        {
-          "name": "language",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": "A small label in the head, in any spelling."
-        },
-        {
-          "name": "before",
-          "type": "string",
-          "optional": true,
-          "default": "''",
-          "description": "The old text, which is compared with <code>after</code>."
-        },
-        {
-          "name": "after",
-          "type": "string",
-          "optional": true,
-          "default": "''",
-          "description": "The new text."
-        },
-        {
-          "name": "lines",
-          "type": "NockerlDiffLine[]",
-          "optional": true,
-          "default": null,
-          "description": "The lines, when they were compared already. Then <code>before</code> and <code>after</code> are not needed."
-        },
-        {
-          "name": "view",
-          "type": "'unified' | 'split'",
-          "optional": true,
-          "default": "'unified'",
-          "description": "<code>split</code> has the old text at the left and the new one at the right. Below 640 pixels it is always <code>unified</code>."
-        },
-        {
-          "name": "collapseContext",
-          "type": "number",
-          "optional": true,
-          "default": "3",
-          "description": "So many unchanged lines stay beside a change. When more than that are behind them, they fold up. <code>Infinity</code> folds nothing."
-        },
-        {
-          "name": "showLineNumbers",
-          "type": "boolean",
-          "optional": true,
-          "default": "size === 'regular'",
-          "description": "Numbers in front of the lines, and <code>@@</code> where a place begins. By default only in the regular size."
-        },
-        {
-          "name": "wrap",
-          "type": "boolean",
-          "optional": true,
-          "default": "size === 'slim'",
-          "description": "Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed."
-        },
-        {
-          "name": "maxLines",
-          "type": "number",
-          "optional": true,
-          "default": null,
-          "description": "Shows only so many lines, with \"Show all 214 lines\" below."
-        },
-        {
-          "name": "expanded",
-          "type": "boolean",
-          "optional": true,
-          "default": null,
-          "description": "Whether all lines are shown, when the caller keeps track of it."
-        },
-        {
-          "name": "onExpandedChange",
-          "type": "(expanded: boolean) => void",
-          "optional": true,
-          "default": null,
-          "description": "Called when somebody clicks on \"Show all\" or \"Show less\"."
-        },
-        {
-          "name": "isNew",
-          "type": "boolean",
-          "optional": true,
-          "default": "false",
-          "description": "Says \"new file\" in the head."
-        },
-        {
-          "name": "copyText",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": "Something else to copy than the new text."
-        },
-        {
-          "name": "size",
-          "type": "'regular' | 'slim'",
-          "optional": true,
-          "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for a card."
-        }
-      ]
-    },
     "NockerlDivider": {
       "file": "packages/react/src/primitives/Divider.tsx",
       "propsType": "NockerlDividerProps",
@@ -4099,14 +3987,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name. Rendered as a persistent label when <code>label</code> is set, else required."
+          "description": "The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too."
         },
         {
           "name": "description",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Supporting line under the label (label rows only)."
+          "description": "A second line below the label."
         },
         {
           "name": "size",
@@ -4134,7 +4022,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "aria-label when there is no visible <code>label</code> (icon-only / inline use)."
+          "description": "The name for a screen reader, for a switch without a <code>label</code>."
         }
       ]
     },
@@ -4998,41 +4886,6 @@
           "optional": true,
           "default": null,
           "description": ""
-        }
-      ]
-    },
-    "NockerlDiffLine": {
-      "file": "packages/react/src/diffRows.ts",
-      "propsType": "NockerlDiffLine",
-      "extendsClause": null,
-      "props": [
-        {
-          "name": "kind",
-          "type": "NockerlDiffKind",
-          "optional": false,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "text",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "before",
-          "type": "number",
-          "optional": true,
-          "default": null,
-          "description": "Its number in the old text. Without it, it goes on from the line above."
-        },
-        {
-          "name": "after",
-          "type": "number",
-          "optional": true,
-          "default": null,
-          "description": "Its number in the new text."
         }
       ]
     },
