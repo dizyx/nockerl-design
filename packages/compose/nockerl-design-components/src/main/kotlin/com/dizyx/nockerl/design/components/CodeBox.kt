@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -53,6 +52,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -79,6 +79,16 @@ internal class CodeHead(
     val isEmpty: Boolean get() = filename.isNullOrEmpty() && language == null
     val hasBar: Boolean get() = !isEmpty && !isSlim
     val isError: Boolean get() = tone == NockerlCodeBlockTone.ERROR
+
+    /** Free at the left and at the right of the code, and above it. */
+    val side: Dp get() = if (isSlim) 10.dp else Space.space3
+    val aboveCode: Dp get() = if (isSlim && !isEmpty) Space.space05 else Space.space2
+
+    /** Free at the end of a line: room for the copy button, when that stands in the corner. */
+    val end: Dp get() = if (isEmpty) Space.space10 else side
+
+    /** Free above and below the words of "Show all". */
+    val besideShowAll: Dp get() = if (isSlim) Space.space1 else BAR
 
     /** In a card, what stands above the code is quiet. */
     val color: Color
@@ -112,6 +122,9 @@ internal fun CodeBox(
     val edge = colors.statusError.copy(alpha = red).compositeOver(colors.cardHairline)
     val shape = RoundedCornerShape(radius)
     val place = rememberKeepsItsPlace()
+    var isOpenHere by rememberSaveable { mutableStateOf(false) }
+    val isOpen = expanded ?: isOpenHere
+    val size = rememberCodeSize(head, code, firstNumber, maxLines)
     Box(
         modifier =
             modifier
@@ -129,54 +142,47 @@ internal fun CodeBox(
         Column(modifier = Modifier.padding(EDGE)) {
             val inner = radius - EDGE
             if (!head.isEmpty) Head(head, inner, copyText)
-            val body: @Composable (Float?) -> Unit = { room ->
-                Body(head, code, firstNumber, marked, room, maxLines, expanded, onExpandedChange, inner, place)
+            val body: @Composable (Int?) -> Unit = { width ->
+                Body(head, size, width, firstNumber, marked, isOpen, inner, place) {
+                    isOpenHere = !isOpen
+                    onExpandedChange?.invoke(!isOpen)
+                }
             }
-            if (wrap) BoxWithConstraints { body(constraints.maxWidth.toFloat()) } else body(null)
+            if (wrap) {
+                BoxWithConstraints(AnswersEarly(size, isOpen)) { body(constraints.maxWidth) }
+            } else {
+                body(null)
+            }
         }
         if (head.isEmpty) Corner(head, copyText, Modifier.align(Alignment.TopEnd))
     }
 }
 
-/** The code, and "Show all" below it. With a [room], in pixels, long lines break there. */
+/** The code, and "Show all" below it. With a [width], in pixels, long lines break there. */
 @Composable
 private fun Body(
     head: CodeHead,
-    code: CodeLines,
+    size: CodeSize,
+    width: Int?,
     firstNumber: Int?,
     marked: Set<Int>,
-    room: Float?,
-    maxLines: Int,
-    expanded: Boolean?,
-    onExpandedChange: ((Boolean) -> Unit)?,
+    isOpen: Boolean,
     radius: Dp,
     place: KeepsItsPlace,
+    onToggle: () -> Unit,
 ) {
-    val type = MaterialTheme.typography.bodySmall
-    val line = if (head.isSlim) 16.sp else 20.sp
-    val letters = rememberCodeLetters(remember(type, line) { type.copy(lineHeight = line).nockerlMono() })
-    val side = if (head.isSlim) 10.dp else Space.space3
-    // Room for the copy button, so that the end of a line is not below it.
-    val end = if (head.isEmpty) Space.space10 else side
-
-    var isOpenHere by rememberSaveable { mutableStateOf(false) }
-    val isOpen = expanded ?: isOpenHere
-    val numbers = if (firstNumber == null) 0.dp else numbersWidth(last = firstNumber + code.size - 1, letters)
-    val start = if (firstNumber == null) side else numbers + Space.space2
-    val inRow = room?.let { with(LocalDensity.current) { (it - start.toPx() - end.toPx()) / letters.width }.toInt() }
-    val rows = remember(code, inRow) { rowsOf(code, inRow, ::columnsOf) }
-    val most = maxLines.coerceAtLeast(1)
-    val isCut = rows.size > most
+    val rows = size.rows(width)
+    val isCut = size.isCut(rows)
     val view =
         CodeView(
-            code = code,
+            code = size.code,
             rows = rows,
-            count = if (isCut && !isOpen) most else rows.size,
-            letters = letters,
+            count = size.shown(rows, isOpen),
+            letters = size.letters,
             firstNumber = firstNumber ?: 1,
-            numbers = numbers,
+            numbers = size.numbers,
             marked = remember(rows, marked) { if (marked.isEmpty()) emptyList() else rows.partsOf(marked) },
-            wrap = room != null,
+            wrap = width != null,
         )
     val above = if (head.isEmpty) radius else 0.dp
     val below = if (isCut) 0.dp else radius
@@ -185,24 +191,23 @@ private fun Body(
             view = view,
             label = head.label,
             shape = RoundedCornerShape(above, above, below, below),
-            top = if (head.isSlim && !head.isEmpty) Space.space05 else Space.space2,
-            side = side,
-            end = end,
+            top = head.aboveCode,
+            side = head.side,
+            end = head.end,
             modifier = Modifier.semantics { group(AFTER_COPY) },
         )
         if (isCut) {
             // A few lines can break into many rows. Then there is nothing to count.
-            val all = if (code.size > most) "Show all %,d lines".format(Locale.US, code.size) else "Show all"
+            val lines = size.code.size
+            val all = if (lines > size.most) "Show all %,d lines".format(Locale.US, lines) else "Show all"
             ShowAll(
                 text = if (isOpen) "Show less" else all,
                 isOpen = isOpen,
-                isSlim = head.isSlim,
-                side = side,
+                head = head,
                 shape = RoundedCornerShape(bottomStart = radius, bottomEnd = radius),
             ) {
-                if (isOpen) place.willClose(less = (rows.size - most) * letters.height) else place.willOpen()
-                isOpenHere = !isOpen
-                onExpandedChange?.invoke(!isOpen)
+                if (isOpen) place.willClose(less = (rows.size - size.most) * size.letters.height) else place.willOpen()
+                onToggle()
             }
         }
     }
@@ -293,8 +298,7 @@ private fun CopyCode(
 private fun ShowAll(
     text: String,
     isOpen: Boolean,
-    isSlim: Boolean,
-    side: Dp,
+    head: CodeHead,
     shape: Shape,
     onClick: () -> Unit,
 ) {
@@ -314,17 +318,14 @@ private fun ShowAll(
                     .line(colors.cardHairline, atTop = true)
                     .indication(touches, LocalIndication.current)
                     .padding(top = EDGE)
-                    .padding(horizontal = side, vertical = if (isSlim) Space.space1 else BAR)
+                    .padding(horizontal = head.side, vertical = head.besideShowAll)
                     .clearAndSetSemantics {},
             horizontalArrangement = Arrangement.spacedBy(BAR),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = text,
-                style =
-                    MaterialTheme.typography.bodySmall
-                        .copy(lineHeight = 20.sp)
-                        .withFullLines(),
+                style = showAllStyle(),
                 color = colors.onCard,
             )
             Icon(
@@ -348,6 +349,12 @@ private fun ShowAll(
     }
 }
 
+@Composable
+internal fun showAllStyle(): TextStyle =
+    MaterialTheme.typography.bodySmall
+        .copy(lineHeight = 20.sp)
+        .withFullLines()
+
 /** The same shade as in a well: it falls from the upper edge into the box. */
 private fun Modifier.shadeAtTop(
     tint: Color,
@@ -368,13 +375,6 @@ private fun Modifier.line(
         drawRect(color, topLeft = Offset(0f, if (atTop) 0f else size.height - high), size = Size(size.width, high))
     }
 
-/** How wide the numbers are, with the room at both sides. There is always room for two digits. */
-@Composable
-private fun numbersWidth(
-    last: Int,
-    letters: CodeLetters,
-): Dp = with(LocalDensity.current) { (maxOf(2, "$last".length) * letters.width).toDp() } + Space.space3 * 2
-
 /** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
 private fun Modifier.roomFor(sign: Dp): Modifier =
     layout { measurable, _ ->
@@ -391,7 +391,7 @@ private fun SemanticsPropertyReceiver.group(index: Float) {
     traversalIndex = index
 }
 
-private val EDGE = 1.dp
+internal val EDGE = 1.dp
 
 /** Free above and below the words in the bars at the top and at the bottom. */
 private val BAR = 6.dp
