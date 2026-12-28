@@ -18,7 +18,12 @@ const PARTS = join(import.meta.dir, '../packages/react/src');
 const OUT = join(import.meta.dir, 'out/tailwind');
 
 type Shown = Pick<Scene, 'name' | 'widths' | 'mouse'>;
-type OnPage = { scenes: Shown[]; show: (name: string, theme: string) => Promise<void>; measure: (sheets: Record<string, string>) => { rules: number; left: string[] } };
+type OnPage = {
+  scenes: Shown[];
+  show: (name: string, theme: string) => Promise<void>;
+  measure: (sheets: Record<string, string>) => { rules: number; left: string[] };
+  read: () => { lines: number; missing: string[] };
+};
 
 let server: Awaited<ReturnType<typeof serve>>;
 let browser: Browser;
@@ -91,6 +96,18 @@ test('what is closed cannot be reached with the keyboard', async () => {
     }
     expect(links.filter(Boolean)).toEqual(['#open']);
   }
+});
+
+test('every part brings each value that it reads', async () => {
+  const missing = new Set<string>();
+  let lines = 0;
+  for (const { name } of await alone.evaluate(() => (globalThis as unknown as OnPage).scenes)) {
+    const found = await alone.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark').then(() => (globalThis as unknown as OnPage).read()), name);
+    lines += found.lines;
+    for (const one of found.missing) missing.add(one);
+  }
+  expect(lines).toBeGreaterThan(30_000);
+  expect([...missing]).toEqual([]);
 });
 
 /** Every style sheet of the package by its name, also of parts that are in no picture. */

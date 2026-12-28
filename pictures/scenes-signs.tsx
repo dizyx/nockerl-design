@@ -81,7 +81,7 @@ const status: Scene = {
           <NockerlStatusDot key={state} status={state} ariaLabel={state} size="md" />
         ))}
         {STATES.map((state) => (
-          <NockerlStatusDot key={state} status={state} ariaLabel={state} size="md" outline surface="var(--color-canvas)" />
+          <NockerlStatusDot key={state} status={state} ariaLabel={state} size="md" outline />
         ))}
         <NockerlStatusDot status="info" size="xs" label="Small" pulse />
         <NockerlStatusDot status="error" size="md" label="Louder" pulse ping />

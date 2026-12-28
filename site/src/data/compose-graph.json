@@ -152,6 +152,7 @@
       ],
       "consumers": [
         "Accordion",
+        "Badge.dom.test",
         "ClusterGrid",
         "Diff",
         "JobRow",
@@ -428,6 +429,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "Checkbox.dom.test",
         "Divider",
         "FormLayout",
         "ListboxOption",
@@ -448,6 +450,7 @@
       "consumers": [
         "Accordion",
         "Chart",
+        "Chip.dom.test",
         "Combobox",
         "MultiSelect"
       ]
@@ -737,6 +740,7 @@
       ],
       "consumers": [
         "Badge",
+        "Divider.dom.test",
         "List",
         "Toolbar"
       ]
@@ -851,7 +855,9 @@
       "renders": [
         "Well"
       ],
-      "consumers": []
+      "consumers": [
+        "Field.dom.test"
+      ]
     },
     "FieldValidation": {
       "hierTier": "composite",
@@ -1058,6 +1064,7 @@
         "FileExplorer",
         "FileUpload",
         "FormLayout",
+        "IconButton.dom.test",
         "LongPressPop",
         "Menu",
         "Pagination",
@@ -1661,6 +1668,7 @@
       "renders": [],
       "consumers": [
         "ApprovalContent",
+        "RadioGroup.dom.test",
         "Wizard"
       ]
     },
@@ -1735,6 +1743,7 @@
         "Popover",
         "Prose",
         "RecordingHud",
+        "SegmentedControl.dom.test",
         "Sidebar",
         "Skeleton",
         "Table",
@@ -1758,6 +1767,7 @@
       "consumers": [
         "FormLayout",
         "Pagination",
+        "Select.dom.test",
         "Tooltip.dom.test",
         "Wizard"
       ]
