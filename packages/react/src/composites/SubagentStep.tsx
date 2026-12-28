@@ -14,7 +14,7 @@ import { cutOff, firstLine, goesOn } from '../oneLine.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { smallProse } from '../smallProse.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
 /** `task` is what it was asked to do, `tool` a tool it used, `thought` what it thinks, and `state` what it is doing right now. */

@@ -14,7 +14,7 @@ import { MoreButton } from '../primitives/MoreButton.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { softInk } from '../softInk.js';
-import { ERROR, TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { ERROR, TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 
 export interface NockerlSubagentCallProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The model: "coder-small". */

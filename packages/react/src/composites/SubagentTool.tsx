@@ -8,7 +8,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
-import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 import { unseen } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
