@@ -149,7 +149,17 @@ const refresh = { label: 'Refresh', icon: <NockerlIcon path="M3 12a9 9 0 0 1 9-9
 /** What a row opens: every step with its tools, and the end of steps that were cut off. */
 const steps = (
   <>
-    <NockerlSubagentStep kind="task" text={'Find every place that reads or writes localStorage.\nSay for each one which key it uses.'} />
+    <NockerlSubagentStep
+      kind="task"
+      text={
+        <NockerlProse density="compact">
+          <p>
+            Find every place that reads or writes <code>localStorage</code>.
+          </p>
+          <p>Say for each one which key it uses.</p>
+        </NockerlProse>
+      }
+    />
     <NockerlSubagentStep kind="thought" text="First the direct calls, then the functions around them." />
     <p>Two files use the storage directly. I look at both.</p>
     <NockerlSubagentTool name="grep" icon={search} input={'{\n  "pattern": "localStorage"\n}'} result="src/lib/theme.ts:12:  localStorage.setItem(KEY, theme);" status="done" />
