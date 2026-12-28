@@ -9,7 +9,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('columns.tsx', ['--font-render-hinting=none'])));
 afterAll(() => close());
 
-type OnPage = { boxes: string[]; endsOf: (box: string, text: string) => Promise<number[]> };
+type OnPage = { boxes: string[]; endsOf: (box: string, text: string) => Promise<number[]>; roomOf: (box: string, letter: string) => Promise<number> };
 const BOXES = ['plain text', 'with numbers', 'in color', 'in a card, where long lines break', 'a diff', 'a diff in a card'];
 
 /** Every row has as many columns as the digits in the first one. */
@@ -33,11 +33,11 @@ src                  3 files
 build ██████████░░░░░░  60 %
 tests ████████████████ 100 %
 fonts ▁▂▃▄▅▆▇█ → ✓ ✗ ● ■ ▶ …`,
-  'Chinese letters and emoji': `
+  'a table with emoji': `
 0123456789012345678901234567
-│ Größe, 漢字     │ ✅ 3ms │
+│ Größe           │ ✅ 3ms │
 │ ⚡ fast         │ 👍🏽 1ms │
-│ ☕ 世界，東京   │ ⚠️ 20s │
+│ ☕ slow         │ ⚠️ 20s │
 │ 🇦🇹 here         │ 👩‍💻 9ms │`,
 };
 
@@ -56,3 +56,8 @@ for (const [what, printed] of Object.entries(PRINTED)) {
     expect(rows[0]).toBeCloseTo(28, 1);
   });
 }
+
+// Not every machine has a font for these letters. But in every one of them they are as wide as they are high.
+test.each(BOXES)('a Chinese letter has the room of two others: %s', async (box) => {
+  expect(await page.evaluate((where) => (globalThis as unknown as OnPage).roomOf(where, '漢'), box)).toBeCloseTo(2, 2);
+});

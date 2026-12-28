@@ -18,12 +18,33 @@ const BOXES: Record<string, (text: string) => ReactNode> = {
   'a diff in a card': (text) => <NockerlDiff before={text} after={text.slice(0, -1)} size="slim" />,
 };
 
-/** Shows a text in a box, and says for each of its lines how many letters behind its beginning it ends. */
-async function endsOf(box: string, text: string): Promise<number[]> {
+async function show(box: string, text: string): Promise<Element> {
   await fonts;
   flushSync(() => root.render(<div key={box + text}>{BOXES[box]!(text)}</div>));
   await new Promise((next) => requestAnimationFrame(() => setTimeout(next)));
-  const lines = document.querySelector('.nk-code__lines')!;
+  return document.querySelector('.nk-code__lines')!;
+}
+
+/** How wide a letter for code is. */
+function letterIn(lines: Element): number {
+  const letters = document.createElement('span');
+  letters.textContent = '0'.repeat(100);
+  lines.append(letters);
+  const { width } = letters.getBoundingClientRect();
+  letters.remove();
+  return width / 100;
+}
+
+/** How many letters of room a letter has that is as wide as it is high. */
+async function roomOf(box: string, letter: string): Promise<number> {
+  const lines = await show(box, letter);
+  const { fontSize, letterSpacing } = getComputedStyle(lines.querySelector('.nk-code__wide')!);
+  return (parseFloat(fontSize) + parseFloat(letterSpacing)) / letterIn(lines);
+}
+
+/** Shows a text in a box, and says for each of its lines how many letters behind its beginning it ends. */
+async function endsOf(box: string, text: string): Promise<number[]> {
+  const lines = await show(box, text);
   const words = document.createTreeWalker(lines, NodeFilter.SHOW_TEXT, (node) => (node.parentElement!.closest('.nk-diff__band') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
   const ends: number[] = [];
   let start: number | undefined;
@@ -44,10 +65,7 @@ async function endsOf(box: string, text: string): Promise<number[]> {
       }
     }
   }
-  const letter = document.createElement('span');
-  letter.textContent = '0'.repeat(100);
-  lines.append(letter);
-  return ends.map((width) => (width * 100) / letter.getBoundingClientRect().width);
+  return ends.map((width) => width / letterIn(lines));
 }
 
-Object.assign(globalThis, { endsOf, boxes: Object.keys(BOXES) });
+Object.assign(globalThis, { endsOf, roomOf, boxes: Object.keys(BOXES) });
