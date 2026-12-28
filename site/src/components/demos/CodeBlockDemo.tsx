@@ -30,6 +30,15 @@ k|export async function| f|reconnect|(attempt: t|number|) {
   k|if| (attempt > n|12|) k|throw new| t|Error|(s|'The gateway does not answer'|);
 }`);
 
+const TABLE = `┌─────────────────┬─────────┬────────┐
+│ test            │ time    │ result │
+├─────────────────┼─────────┼────────┤
+│ waits 30 s      │ 12 ms   │ ✓      │
+│ Größe, 漢字     │ 3 ms    │ ✅     │
+└─────────────────┴─────────┴────────┘
+src/net
+├── wait.ts
+└── send.ts`;
 const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
 const OUTPUT = ['> Task :app:compileDebugKotlin', '> Task :app:testDebugUnitTest', ...Array.from({ length: 211 }, (_, i) => `ChatListTest > case ${i + 1} PASSED`), 'BUILD SUCCESSFUL in 18s'].join('\n');
 
@@ -66,6 +75,11 @@ export default function CodeBlockDemo() {
       <section className="nk-cbd__sec">
         <p className="nk-cbd__lbl">Without a head</p>
         <NockerlCodeBlock code="bun add @dizyx/nockerl-react" />
+      </section>
+
+      <section className="nk-cbd__sec">
+        <p className="nk-cbd__lbl">What a command prints, straight as in a terminal</p>
+        <NockerlCodeBlock filename="Output" code={TABLE} />
       </section>
 
       <section className="nk-cbd__sec">

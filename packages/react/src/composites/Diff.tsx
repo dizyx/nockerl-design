@@ -20,6 +20,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
 import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
+import { wide } from '../wide.js';
 
 export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
 
@@ -140,7 +141,7 @@ interface LineProps {
 function Line({ row, numbers, digits, wrap, hidden }: LineProps) {
   const Tag = TAG[row.kind];
   const words = wordsOf(row) ?? [{ text: row.text, changed: false }];
-  const show = (text: string): ReactNode => unseen(text, wrap ? glued : undefined);
+  const show = (text: string): ReactNode => unseen(text, (seen) => wide(seen, wrap ? glued : undefined));
   return (
     <Tag className={row.kind === 'same' ? 'nk-code__row' : `nk-code__row nk-code__row--${row.kind}`} data-front={frontOf(row, numbers, digits)} aria-hidden={hidden}>
       {words.map(({ text, changed }, i) =>

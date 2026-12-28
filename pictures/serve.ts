@@ -23,10 +23,10 @@ export async function serve(page: string) {
   });
 }
 
-/** Opens a page of this folder, for a test that needs a real browser. */
-export async function open(file: string) {
+/** Opens a page of this folder, for a test that needs a real browser. `args` are for the browser itself. */
+export async function open(file: string, args: string[] = []) {
   const server = await serve(file);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args });
   const page = await browser.newPage();
   await page.goto(server.url.href);
   const close = async (): Promise<void> => {

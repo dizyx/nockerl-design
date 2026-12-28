@@ -40,10 +40,11 @@ test.each(PLACES)('nothing is turned around, the row stays as high, and a select
   }
 });
 
-test('a letter that has a width takes no room beside its label', async () => {
-  // Some of them have ink in a few alphabets. This one is a large ring.
-  const [[narrow], [wide]] = [(await on('code', text('\u{200B}'))).labels, (await on('code', text('\u{6DD}'))).labels];
-  expect(wide![0]).toBe(narrow![0]);
+test.each(['code', 'code in a card', 'new words', 'line', 'value in a card'])('a letter that has a width takes no room beside its label: %s', async (place) => {
+  const widthOf = async (letter: string): Promise<number> => (await on(place, text(letter))).labels[0]![0];
+  const label = await widthOf('\u{200B}');
+  // Some have ink in a few alphabets, like a large ring. And where no font has one, a browser draws an empty box.
+  for (const letter of ['\u{6DD}', '\u{600}', '\u{FFF9}', '\u{7}', '\u{1B}', '\u{85}', '\u{3164}']) expect(await widthOf(letter), JSON.stringify(letter)).toBeCloseTo(label, 0);
 });
 
 test('in a diff the label has a ground of its own, because amber cannot be read on green', async () => {

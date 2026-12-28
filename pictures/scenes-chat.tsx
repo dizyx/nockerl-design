@@ -175,6 +175,34 @@ const codeKinds: Scene = {
   ),
 };
 
+/** What a command prints. Its lines and signs come from other fonts, and still everything stands in its column. */
+const PRINTED = `┌──────────────┬───────┬────────┐
+│ test         │ time  │ result │
+├──────────────┼───────┼────────┤
+│ waits 30 s   │ 12 ms │ ✓      │
+│ Größe        │ 3 ms  │ ✅     │
+│ ⚡ fast      │ 1 ms  │ ⚠️ new │
+└──────────────┴───────┴────────┘
+
+src                      3 files
+├── net                  2 files
+│   ├── wait.ts           1.2 kB
+│   └── send.ts           0.8 kB
+└── index.ts              0.3 kB
+
+build  ████████████░░░░░░   66 %`;
+const codePrinted: Scene = {
+  name: 'code-printed',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent">
+      <NockerlCodeBlock filename="Output" code={PRINTED} />
+      <NockerlCodeBlock size="slim" code={PRINTED} wrap maxLines={7} />
+    </NockerlMessage>
+  ),
+};
+
 const codeLarge: Scene = {
   name: 'code-large',
   widths: [411],
@@ -387,4 +415,4 @@ const proseKinds: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, code, codeKinds, codeLarge, prose, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, code, codeKinds, codePrinted, codeLarge, prose, prosePage, proseKinds];
