@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import android.content.ClipData
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
@@ -7,11 +8,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -19,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The **copy button**: the ONE copy affordance for every "copy code / copy
@@ -88,20 +95,87 @@ fun NockerlCopyButton(
     copyContentDescription: String = "Copy",
     copiedContentDescription: String = "Copied",
     iconSize: Dp = 20.dp,
+) = CopyButton(
+    copied = copied,
+    name = if (copied) copiedContentDescription else copyContentDescription,
+    isNews = copied,
+    onClick = onClick,
+    color = LocalNockerlColors.current.onChromeMuted,
+    modifier = modifier,
+    size = size,
+    iconSize = iconSize,
+)
+
+/**
+ * A copy button that puts the [text] on the clipboard by itself. Android refuses a very long one. Then
+ * there is no check, and a screen reader says "Not copied".
+ */
+@Composable
+internal fun CopyTextButton(
+    text: () -> String,
+    name: String,
+    color: Color,
+    size: Dp,
+    iconSize: Dp,
 ) {
-    val colors = LocalNockerlColors.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var isDone by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(isDone) {
+        if (isDone != null) {
+            delay(COPY_CONFIRM_MS)
+            isDone = null
+        }
+    }
+    val now =
+        when (isDone) {
+            null -> name
+            true -> "Copied"
+            false -> "Not copied"
+        }
+    CopyButton(
+        copied = isDone == true,
+        name = now,
+        isNews = isDone != null,
+        onClick = { scope.launch { isDone = clipboard.take(text()) } },
+        color = color,
+        size = size,
+        iconSize = iconSize,
+    )
+}
+
+/** Whether the clipboard has it now. */
+private suspend fun Clipboard.take(text: String): Boolean =
+    try {
+        setClipEntry(ClipEntry(ClipData.newPlainText("Code", text)))
+        true
+    } catch (_: RuntimeException) {
+        false
+    }
+
+@Composable
+private fun CopyButton(
+    copied: Boolean,
+    name: String,
+    isNews: Boolean,
+    onClick: () -> Unit,
+    color: Color,
+    size: Dp,
+    iconSize: Dp,
+    modifier: Modifier = Modifier,
+) {
     NockerlIconButton(
         icon = if (copied) Icons.Filled.Check else NockerlCopyIcon,
-        contentDescription = if (copied) copiedContentDescription else copyContentDescription,
+        contentDescription = name,
         onClick = onClick,
         modifier = modifier,
         style = NockerlIconButtonStyle.PLAIN,
-        // Confirm = a BARE cyan check (no fill, PLAIN style); idle = a muted copy glyph.
-        tint = if (copied) colors.accentPrimary else colors.onChromeMuted,
+        // Confirm = a BARE cyan check (no fill, PLAIN style).
+        tint = if (copied) LocalNockerlColors.current.accentPrimary else color,
         size = size,
         iconSize = iconSize,
         // The name changes to "Copied", and a screen reader says so.
-        iconModifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite },
+        iconModifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
     )
 }
 
@@ -129,5 +203,5 @@ private val NockerlCopyIcon: ImageVector =
                             "m3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2z" +
                             "m0 16H8V7h11v14z",
                     ).toNodes(),
-            fill = SolidColor(androidx.compose.ui.graphics.Color.Black),
+            fill = SolidColor(Color.Black),
         ).build()

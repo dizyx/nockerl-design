@@ -146,6 +146,7 @@ val DarkColors =
         accentQuaternarySoft = NockerlDarkColors.accentQuaternarySoft,
         accentWarm = NockerlDarkColors.accentWarm,
         accentWarmSoft = NockerlDarkColors.accentWarmSoft,
+        thinking = NockerlDarkColors.thinking,
         // Engine identity: cloud (cloud) = brand cyan, Local Engine = teal.
         engineCloud = NockerlDarkColors.engineCloud,
         engineNockerl = NockerlDarkColors.engineNockerl,
@@ -306,6 +307,7 @@ val LightColors =
         accentQuaternarySoft = NockerlLightColors.accentQuaternarySoft,
         accentWarm = NockerlLightColors.accentWarm,
         accentWarmSoft = NockerlLightColors.accentWarmSoft,
+        thinking = NockerlLightColors.thinking,
         // Engine identity: cloud (cloud) = brand cyan, Local Engine = teal.
         engineCloud = NockerlLightColors.engineCloud,
         engineNockerl = NockerlLightColors.engineNockerl,

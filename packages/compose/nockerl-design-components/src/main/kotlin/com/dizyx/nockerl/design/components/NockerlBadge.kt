@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -193,9 +194,9 @@ enum class NockerlBadgeVariant {
 /**
  * The **language badge**: the first-class Badge variant for code-language
  * metadata ("typescript", "kotlin") on CodeBlock / DiffViewer / Markdown hosts.
- * Deliberately QUIET and hue-free: a language is metadata, never status. Muted
- * ink on the alt-canvas wash, MONOSPACE type, pill silhouette (the Badge family
- * shape). Labels normalize through the shared [nockerlLanguageLabel] contract
+ * Deliberately QUIET and hue-free: a language is metadata, never status. A soft
+ * gray pill with a thin edge, so that it can be seen on every surface, and
+ * MONOSPACE type. Labels normalize through the shared [nockerlLanguageLabel] contract
  * (trim + lowercase) so every host renders the identical tag.
  *
  * @param language the raw language name (any case); blank renders nothing.
@@ -208,18 +209,20 @@ fun NockerlLanguageBadge(
 ) {
     val label = nockerlLanguageLabel(language) ?: return
     val colors = LocalNockerlColors.current
+    val gray = colors.onCardMuted
     Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(colors.canvasAlt),
+                .background(gray.copy(alpha = BADGE_SOFT_WASH_ALPHA))
+                .border(width = 1.dp, color = gray.copy(alpha = LANGUAGE_EDGE_ALPHA), shape = NockerlPillShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.nockerlMono(),
-            color = colors.onCanvasMuted,
+            color = softInk(gray, colors),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
         )
@@ -246,3 +249,6 @@ private val BADGE_MIN_SIZE = 16.dp
 
 /** The fixed tonal wash: the same 0.15 wash client #1's source pills use (law §5). */
 private const val BADGE_SOFT_WASH_ALPHA = 0.15f
+
+/** The edge of the language badge. */
+private const val LANGUAGE_EDGE_ALPHA = 0.3f

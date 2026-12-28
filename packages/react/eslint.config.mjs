@@ -18,9 +18,11 @@
 //    legitimately console.warns on contract violations).
 //  - no <style> written by hand: ComponentStyles is the one place for it.
 //  - no dangerouslySetInnerHTML: a text that comes from elsewhere could run a script.
+//  - no element of the page in an expect. This one asks the compiler, so only the tests are read with types.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
+import noElementInExpect from '../../scripts/eslint/no-element-in-expect.mjs';
 
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**'] },
@@ -65,5 +67,11 @@ export default tseslint.config(
   {
     files: ['src/ComponentStyles.tsx'],
     rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    languageOptions: { parserOptions: { project: './tsconfig.tests.json', tsconfigRootDir: import.meta.dirname } },
+    plugins: { nockerl: { rules: { 'no-element-in-expect': noElementInExpect } } },
+    rules: { 'nockerl/no-element-in-expect': 'error' },
   },
 );

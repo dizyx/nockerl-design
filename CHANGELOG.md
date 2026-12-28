@@ -6,6 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Every platform
 
+- **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
 - **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
 
 ### React
@@ -13,6 +14,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlToolCard`,** one call of a tool: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a click, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside is only created while it is open. With 200 cards on the page, one more takes 9 ms.
 
 ## 2.5.0
+
+Released 2026-12-28. The parts for a chat, on the web and on Android: a message with everything about it below the bubble, a quiet line from the system, the look of text from a parser, and one box for all code. What to look at when you update:
+
+- **Web:** `NockerlSwitch` shows its `label` now. If your page has the same words beside the switch already, pass them as `ariaLabel`.
+- **Android:** code and technical words are in Space Mono now, and every shadow has a hard edge. An app that builds a `NockerlColors` of its own has to pass `code`.
+- **Swift:** nothing to change in your code.
 
 ### Every platform
 
@@ -26,14 +33,20 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlCodeBlock`,** one dark box for all code, and for what a command has printed. The copy button is always there and copies all of it. A long line scrolls sideways, or breaks with `wrap`, and never after a hyphen, so `--tests` stays in one piece. A long output is cut after `maxLines`, with "Show all 214 lines" below. There are line numbers, highlighted lines and a slim size for cards, and your highlighter brings the colors as `{ text, kind }`. 5,000 colored lines are on the screen in 30 ms, because only what is near it is drawn.
 - **New: `NockerlProse`,** the look of text that comes from a parser: headings, paragraphs, lists, tasks, quotes, code, links, tables, lines and pictures. It is a frame around plain HTML, `compact` for a chat and `comfortable` for a page, and you bring the parser. `NockerlProseTable`, `NockerlCodeBlock` and `NockerlLink` go into it.
 - **New: `NockerlCopyButton`,** an icon button that shows a check for two seconds after copying, and a screen reader says "Copied". When the browser does not allow it, there is no check, and a screen reader says "Not copied".
+- **`NockerlSwitch` shows its `label`.** It took one and did nothing with it: there were no words, and a screen reader had no name for the switch. With a `label` it is a whole row now, with the `description` as a second line, and a click on the words switches, too. With `ariaLabel` it is the switch alone, as before.
 - **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.
 
 ### Android
 
-- **New: `NockerlMessage`,** one message of a conversation, with the same options as on the web. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. A reply has one width from its first word on, up to 760 dp, and nothing moves while it is written. A finger hits copy and each action on 48 by 48 dp. A screen reader says who wrote a message, and that one was not sent, that a reply failed, or that it was stopped. With 200 messages in a list, one more takes 2 ms on a computer.
+- **New: `NockerlMessage`,** one message of a conversation, with the same options as on the web. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. A reply has one width from its first word on, up to 760 dp, and nothing moves while it is written. A finger hits copy and each action on 48 by 48 dp, and everything in it, however long the message is. A screen reader says who wrote a message, and that one was not sent, that a reply failed, or that it was stopped. With 200 messages in a list, one more takes 2 ms on a computer.
+- **New: `NockerlSystemLine`,** a quiet gray line between two messages, about the conversation itself: "Context compacted".
+- **New: `nockerlProseStyle`,** the look of text that comes from a parser. It has a style for each element, for links and for code in a line, and the space between them, `COMPACT` for a chat and `COMFORTABLE` for a page. You give all of it to your Markdown library. What needs more than a style has a part of its own: `NockerlProseText` for a text with code in it, `NockerlProsePoint` and `NockerlProseTask` for lists, `NockerlProseQuote`, and `NockerlProseTable`, whose words break and which scrolls sideways when it has too many columns.
+- **New: `NockerlCodeBlock`,** one dark box for all code, and for what a command has printed, with the same options as on the web. The copy button is always there and copies all of it. A long line scrolls sideways, or breaks with `wrap`, and never after a hyphen. A long output is cut after `maxLines`, with "Show all 214 lines" below. Your highlighter brings the colors, as `NockerlCodePiece` or in an `AnnotatedString`. 5,000 colored lines are on the screen as fast as 50, because only what is near it exists. Tables and trees that a command prints are straight, as in a terminal. When a long box closes, "Show less" stays below the finger.
 - **Code and technical words are in Space Mono now,** our font for them on every platform: labels with `mono`, `NockerlLanguageBadge`, the timer of `NockerlRecordingHud`, the numbers in `NockerlNodeCell` and the count in `NockerlTodoWidget`. They were in the phone's own font. The `design-tokens` package brings Space Mono with its italic, about 220 KB. For your own texts use `nockerlMono()`, for example `MaterialTheme.typography.bodySmall.nockerlMono()`. It keeps size and line height, so no row grows.
 - **Outfit has its weight 400 on Android, too.** Whoever asked for it got 500. The product name in `NockerlLockup`, the segments that are not chosen, read rows in `NockerlJobRow` and the steps to come in `NockerlStepper` are a little lighter now, as on the web.
+- **`NockerlLanguageBadge` looks as on the web:** a soft gray pill with a thin edge. It was as dark as the box around code, so it could not be seen there.
 - **`NockerlCopyButton` shows its check for two seconds,** as on the web, and a screen reader says "Copied". It was one and a half. New is `iconSize`, for a button with a small sign.
+- **Every shadow has a hard edge now,** as on the web. The message box, the photos above it, the round buttons and their menu, the steps of `NockerlStepper`, `NockerlStatusDisc`, and the tiles on the card for subagents and on `NockerlThinking` still had a soft one. In the light theme you can see it. Only `NockerlRecordingHud` keeps its soft shadow, because it looks like the one of Nockerl Voice on the Mac.
 - `NockerlStatusDot` with `pulse` stands still in its full color when animations are turned off in the settings of Android. It had stopped where it is palest, at 30 percent. While it pulses, it only draws and no longer recomposes. The red dot of `NockerlRecordingHud` stands still in the same way.
 
 ### Swift

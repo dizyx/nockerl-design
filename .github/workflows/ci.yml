@@ -80,8 +80,8 @@ jobs:
       - name: Typecheck (root + site/src)
         run: bun run typecheck
       - name: Build @dizyx/nockerl-react (strict tsc - the exact publish build)
-        # The root typecheck does NOT include packages/react/src; this is the package's own
-        # `tsc -p` under exactOptionalPropertyTypes - the same build the release publish runs.
+        # The package's own `tsc -p` under exactOptionalPropertyTypes - the same build the release
+        # publish runs, without the tests.
         # Runs here so a package-level type error fails the PR, never the publish.
         working-directory: packages/react
         run: bun run build

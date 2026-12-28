@@ -19,10 +19,11 @@ import DocCallout from '../../../components/DocCallout.astro';
 </Example>
 
 <DocCallout tone="tip" title="You bring the parser">
-- **`NockerlProse` is a frame around plain HTML.** It styles what a parser makes: headings, paragraphs, lists, tasks,
-  quotes, code, links, tables, lines and pictures.
-- **Three parts go into the parser,** because they need more than a look: a table that scrolls sideways, code with a copy
-  button, and a link.
+- **On the web, `NockerlProse` is a frame around plain HTML.** It styles what a parser makes: headings, paragraphs, lists,
+  tasks, quotes, code, links, tables, lines and pictures.
+- **On Android, `nockerlProseStyle` has a style for each of them,** and the space between them. You give both to your
+  library.
+- **Some parts go into the parser,** because they need more than a look, like a table that scrolls sideways.
 - **The look ends where another part of ours begins.** A card inside a text keeps its own headings.
 </DocCallout>
 
@@ -81,37 +82,66 @@ export function Reply({ text }: { text: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// A proposal, taken from our own Android app. There is no
-// markdown component on Kotlin yet. Finished blocks are read once
-// and then stay, so nothing flickers while an answer comes in.
-StreamingMarkdownContent(
-    text = block.text,
-    isStreaming = isStreaming,
-    onImageClick = { url -> onImageClick(url) },
-    textColor = if (isUser) colors.onUserCard else colors.onCardAlt,
-)
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlProseBlock
+import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProsePoint
+import com.dizyx.nockerl.design.components.NockerlProseQuote
+import com.dizyx.nockerl.design.components.NockerlProseTable
+import com.dizyx.nockerl.design.components.NockerlProseTask
+import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.nockerlProseStyle
 
-// Inside is the library multiplatform-markdown-renderer, with our
-// text styles and colors.
-Markdown(
-    rememberMarkdownState(content = text, immediate = true),   // synchronous parse, no empty frame
-    colors = markdownColor(
-        text = resolvedTextColor,
-        codeBackground = resolvedTextColor.copy(alpha = 0.07f),        // recessed code well
-        inlineCodeBackground = resolvedTextColor.copy(alpha = 0.10f),  // inline code chip
-    ),
-    typography = markdownTypography(
-        h1 = MaterialTheme.typography.titleMedium,   // compact (chat) heading ramp
-        h2 = MaterialTheme.typography.titleSmall,
-        h3 = MaterialTheme.typography.labelLarge,
-        h4 = MaterialTheme.typography.labelLarge,
-        text = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-        code = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-    ),
-    padding = markdownPadding(block = 6.dp, list = 8.dp, listItemBottom = 6.dp, listIndent = 8.dp),
-    components = markdownComponents(codeBlock = highlightedCodeBlock, codeFence = highlightedCodeFence),
-    animations = markdownAnimations { this },       // disable the lib's per-text size spring
-)
+NockerlMessage(from = NockerlMessageFrom.AGENT) {
+    // `COMPACT` is for a chat. A page needs no density.
+    val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+
+    // What your parser makes of a paragraph, with our styles.
+    val words = buildAnnotatedString {
+        append("The wait has a ")
+        withStyle(prose.strong) { append("cap") }
+        append(" now, in ")
+        withStyle(prose.code) { append("backoff.ts") }
+        append(", see ")
+        withLink(LinkAnnotation.Url(guide, prose.link)) {
+            append("the guide")
+        }
+        append(".")
+    }
+
+    Column {
+        Text(
+            text = "What I changed",
+            modifier = Modifier.semantics { heading() },
+            style = prose.h2,
+        )
+        // The space above a block depends on what comes before it.
+        val space = prose.spaceAbove(
+            block = NockerlProseBlock.TEXT,
+            after = NockerlProseBlock.HEADING,
+        )
+        // It draws the box behind the code.
+        NockerlProseText(
+            text = words,
+            modifier = Modifier.padding(top = space),
+            style = prose.text,
+        )
+    }
+
+    // These need more than a style.
+    NockerlProsePoint("1.", style = prose) { Text("Update the app") }
+    NockerlProseTask(done = true, style = prose) { Text("Tests") }
+    NockerlProseQuote { Text("It is enough.", style = prose.quote) }
+    NockerlCodeBlock("bun install", language = "bash")
+    NockerlProseTable(
+        head = listOf("File", "Lines"),
+        rows = listOf(listOf("backoff.ts", "12")),
+        align = listOf(TextAlign.Start, TextAlign.End),
+        style = prose,
+    )
+}
 ```
 
 </Fragment>
@@ -152,15 +182,87 @@ Text(text)
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="nockerlProseStyle"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The full (possibly partial) markdown for this content block.' },
-    { name: 'isStreaming', type: 'Boolean', required: true, description: 'When <code>true</code>, completed blocks parse once and stay stable; only the trailing block re-parses per SSE token (flash-free streaming).' },
-    { name: 'onImageClick', type: '(String) -> Unit', required: true, description: 'Invoked with a Coil model when a rendered markdown image is tapped.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier on the content Column.' },
-    { name: 'textColor', type: 'Color', default: 'Color.Unspecified', description: 'Body text override; <code>Unspecified</code> resolves to <code>onSurface</code>. The user bubble passes <code>onUserCard</code>, the assistant bubble <code>onCardAlt</code>.' },
+    { name: 'density', type: 'NockerlProseDensity', default: 'NockerlProseDensity.COMFORTABLE', description: '<code>COMPACT</code> for a message in a chat, <code>COMFORTABLE</code> for a page.' },
+    { name: 'ink', type: 'Color', default: 'LocalContentColor.current', description: 'The color of the text. Inside of a message or of a card it is the right one by itself.' },
   ]}
 />
+
+What is in it:
+
+| | |
+| --- | --- |
+| `text`, `h1` to `h6`, `quote`, `table`, `tableHead`, `listMark` | The style of a whole text. The ones that are gray have their color with them, the others take it from around them. |
+| `code`, `strong`, `emphasis`, `deleted`, `link` | For words in a text. |
+| `spaceAbove()`, `spaceAboveInside()`, `spaceToNextItem()` | The space above a block of the text, above a block inside of a point, and between two points. |
+| `listIndent`, `cell`, `line`, `pictureShape` | How far a list stands in, the room in a cell, the color of a line, and the corners of a picture. |
+
+**Your library draws a text by itself?** Then give it these styles. For a paragraph, a heading and the words of a point,
+let it use `NockerlProseText`, which draws the box behind code. While an answer is still being written, take the same
+styles for the part that is not finished. So a heading has its final size from its first letter.
+
+<PropsTable
+  of="NockerlProseText"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'AnnotatedString', required: true, description: 'The text, with its links, bold words and code.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'TextStyle', default: 'LocalTextStyle.current', description: 'One of the styles from above.' },
+    { name: 'color', type: 'Color', default: 'Color.Unspecified', description: 'Another color than the one of the style, or the one from around the text.' },
+    { name: 'inlineContent', type: 'Map<String, InlineTextContent>', default: 'emptyMap()', description: 'What stands between the words, like a picture.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProsePoint"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'mark', type: 'String', required: true, description: 'A dot, "•", or a number, "1.". A screen reader says the number together with the words, and leaves out the dot.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The point. Its parts stand 8dp below each other. Without it, you get only the mark, for a library that lays out the list by itself.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProseTask"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'done', type: 'Boolean', required: true, description: 'Whether the task is finished. Its words are gray then.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
+    { name: 'label', type: 'String', default: 'if (done) "Done" else "Not done"', description: 'What a screen reader says for the box, before the words.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The words. Without them, you get only the box.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProseQuote"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'label', type: 'String', default: '"Quote"', description: 'What a screen reader says before the words.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The quote. Its parts stand 8dp below each other, and text without a color is gray.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProseTable"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'head', type: 'List<CharSequence>', required: true, description: 'The first row, which says what is in the columns. Without words in it, there is none.' },
+    { name: 'rows', type: 'List<List<CharSequence>>', required: true, description: 'The other rows. A cell is a <code>String</code>, or an <code>AnnotatedString</code> with bold words, links and code. A row that is too short is filled up.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'align', type: 'List<TextAlign>', default: 'emptyList()', description: 'Where the words of each column stand. A column without a value has them at its start.' },
+    { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
+    { name: 'label', type: 'String', default: '"Table"', description: 'What a screen reader calls the table when the keyboard stops at it.' },
+  ]}
+/>
+
+A table is as wide as its text, and the words in it break. With too many columns for that, it scrolls sideways, with a
+finger and with the arrow keys.
 
 </Fragment>
 <Fragment slot="swift">
@@ -195,7 +297,8 @@ strong words 500.
 - **A task** that is done is gray. Its box is only a sign here, and nobody can click on it.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlProse` and `NockerlProseTable`.
-- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
+- **Web:** ships `NockerlProse` and `NockerlProseTable`. HTML has lists, tasks and quotes by itself.
+- **Kotlin:** Compose has no style sheets. So there are values instead of a frame, and a part of its own for each point,
+  task and quote, and for a text with code in it.
 - **Swift:** has none. Simple Markdown works with SwiftUI alone.
 </DocCallout>

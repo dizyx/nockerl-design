@@ -71,6 +71,19 @@ border** before anything else. If a screen reads as "an orange UI," it is wrong.
 - **Don't**: filled orange buttons, orange icons or text as general accents, orange chips,
   or orange anywhere it competes with cyan for attention.
 
+## The color for thinking
+
+What an agent thinks before it answers is **purple**, and nothing else is. So nobody takes its thoughts
+for the answer, for a subagent (orange), or for something that waits for them (amber).
+
+<div class="nk-swatches not-content">
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#c084fc"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">purple-400</div><div class="nk-swatch__val">#C084FC · thinking</div></div></div>
+</div>
+
+`--color-thinking` is the same in both themes, for a tile with a dark sign, a faint wash and a thin edge.
+On a light card the pure color is too pale for a small sign: it has a contrast of 2.6, and a sign needs 3.
+Mixed with 40 % of the text color it has 4.9.
+
 ## Semantic surface roles (dark theme)
 
 Surfaces follow one law: **ground is the darkest layer; cards lift off it.** The canvas is
@@ -93,10 +106,10 @@ intended surface.
 
 | Token | Value (dark) | On | Contrast |
 | --- | --- | --- | --- |
-| `--color-on-canvas` | `#E8E8E8` | canvas `#0A0B0D` | ~14.8:1, AAA |
-| `--color-on-canvas-muted` | `#A0A0A0` | canvas `#0A0B0D` | ~6.9:1, AA |
-| `--color-on-card` | `#E8E8E8` | card `#2C313A` | ~9.4:1, AAA |
-| `--color-on-card-muted` | `#A0A0A0` | card `#2C313A` | ~4.4:1, AA (large / non-body) |
+| `--color-on-canvas` | `#E8E8E8` | canvas `#0A0B0D` | 16.1:1, AAA |
+| `--color-on-canvas-muted` | `#A0A0A0` | canvas `#0A0B0D` | 7.5:1, AAA |
+| `--color-on-card` | `#E8E8E8` | card `#2C313A` | 10.7:1, AAA |
+| `--color-on-card-muted` | `#A0A0A0` | card `#2C313A` | 5.0:1, AA |
 
 ## Status hues as functional signals
 

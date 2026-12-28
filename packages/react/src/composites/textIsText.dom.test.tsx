@@ -37,7 +37,7 @@ for (const [name, render] of COMPONENTS) {
   test.each(HTML)(`${name} shows %s letter by letter`, (html) => {
     const { host, unmount } = mount(render(html));
     expect(host.textContent).toContain(html);
-    expect(host.querySelector('img, script, a, b, i')).toBeNull();
+    expect(host.querySelectorAll('img, script, a, b, i').length).toBe(0);
     expect((window as unknown as { ran?: boolean }).ran).toBeUndefined();
     unmount();
 
