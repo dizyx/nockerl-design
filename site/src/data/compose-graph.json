@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 122,
-    "withContract": 122,
-    "leaf": 85,
+    "components": 123,
+    "withContract": 123,
+    "leaf": 86,
     "optional": 31,
     "required": 6,
     "violations": 0,
@@ -26,6 +26,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "ToastHost",
         "Tooltip"
       ]
     },
@@ -2358,7 +2359,23 @@
         "Surface"
       ],
       "consumers": [
+        "ToastHost",
+        "ToastHost.dom.test",
         "textIsText.dom.test"
+      ]
+    },
+    "ToastHost": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Above",
+        "Toast"
+      ],
+      "consumers": [
+        "ToastHost.dom.test"
       ]
     },
     "TodoWidget": {

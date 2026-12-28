@@ -11,6 +11,9 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
 - **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
 - **Escape does one thing at a time.** When a dialog closes with it, nothing behind it hears the key.
+- **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of our website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
+- **A `NockerlToast` waits while the tab is in the background,** as it does while somebody points at it. And `duration={Infinity}` stays, as `0` does. It closed at once.
+- **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
 
 ## 2.6.1
 
