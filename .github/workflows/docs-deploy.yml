@@ -122,9 +122,11 @@ jobs:
           PULLZONE: ${{ secrets.BUNNY_PULLZONE_ID }}
         run: |
           # Optional. Astro fingerprints its JS, CSS and images, so those filenames
-          # change every build and can never be served stale. Only the HTML has stable
-          # names, and a short cache TTL on the pull zone handles that. Skip this step
-          # and you avoid storing an account-wide key at all.
+          # change every build and can never be served stale. The pages, the same pages as
+          # text (*.txt) and pagefind-entry.json, which names the newest index of the search,
+          # have stable names. A rule on the pull zone has to give those three a short cache
+          # TTL, because it keeps everything else for 30 days. Skip this step and you avoid
+          # storing an account-wide key at all.
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
             -H "AccessKey: $API_KEY" \
             "https://api.bunny.net/pullzone/$PULLZONE/purgeCache")
