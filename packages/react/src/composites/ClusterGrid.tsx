@@ -28,8 +28,8 @@ export interface NockerlClusterGridProps {
   /** The node tiles (NockerlNodeCell children). */
   children: ReactNode;
   /** Accessible name for the mosaic (role="group"). */
-  ariaLabel?: string;
-  className?: string;
+  ariaLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 /** The responsive node mosaic: auto-fill columns of NockerlNodeCell tiles. */

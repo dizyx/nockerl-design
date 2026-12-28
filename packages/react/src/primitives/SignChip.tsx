@@ -14,9 +14,9 @@ export interface SignChipProps {
   /** The color of the wash. Its words have half of it, so that they can be read. */
   tone: string;
   sign?: ReactNode;
-  word?: string;
+  word?: string | undefined;
   /** Ready to read: "6s". */
-  time?: string;
+  time?: string | undefined;
 }
 
 export const SIGN_CHIP_STYLES = `

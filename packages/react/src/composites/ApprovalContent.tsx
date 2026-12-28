@@ -28,24 +28,24 @@ import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlApprovalActionsProps {
   /** The words on the button that says yes: "Approve", "Submit". */
-  confirmLabel?: string;
+  confirmLabel?: string | undefined;
   /** The words on the other button. `null` leaves it out. */
-  cancelLabel?: string | null;
+  cancelLabel?: string | null | undefined;
   /** `primary` gives the button that says yes a cyan edge, and `destructive` a red one, for something that cannot be taken back. */
-  tone?: 'primary' | 'destructive';
+  tone?: 'primary' | 'destructive' | undefined;
   /** Called when somebody says yes. */
   onConfirm: () => void;
   /** Called when somebody says no. Without it there is no such button. */
   onCancel?: (() => void) | undefined;
   /** Blocks the button that says yes, for example until somebody has chosen something. */
-  confirmDisabled?: boolean;
+  confirmDisabled?: boolean | undefined;
 }
 
 export interface NockerlApprovalContentProps {
   /** A heading, for a place that has none of its own. */
-  title?: string;
+  title?: string | undefined;
   /** A line below the heading. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** What somebody approves: a tool card, a command, a diff, or a plan as a text. */
   preview?: ReactNode;
   /** What he has to choose first: radio buttons, checkboxes, a text field. */
@@ -55,7 +55,7 @@ export interface NockerlApprovalContentProps {
   /** The buttons, `NockerlApprovalActions`. Leave them out in a sheet or a dialog, because those have a place of their own for them. */
   actions?: ReactNode;
   /** Extra class. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // A quiet content column: the SLOTS carry the real components; this recipe only

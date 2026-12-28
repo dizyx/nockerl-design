@@ -28,7 +28,7 @@ export interface NockerlAttachment {
   /** The address of the picture, also a `data:` or a `blob:` address. */
   src: string;
   /** What a screen reader says for it. Without it, its place in the list. */
-  alt?: string;
+  alt?: string | undefined;
 }
 
 export interface NockerlAttachmentPopoverProps {
@@ -37,9 +37,9 @@ export interface NockerlAttachmentPopoverProps {
   /** Called with the place of the picture that somebody takes away. */
   onRemove: (index: number) => void;
   /** Stops the remove buttons from responding. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Extra class on the row. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // The floating-thumbnail recipe. A 56 box gives the 18 badge room to overhang the 52

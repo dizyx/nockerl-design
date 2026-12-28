@@ -258,13 +258,11 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
   for (const m of membersOf(decl)) {
     if (!m.name || !(ts.isIdentifier(m.name) || ts.isStringLiteral(m.name))) continue;
     const name = m.name.text;
-    let typeStr = renderType(m.type, sf);
-    // `?` OR an explicit `| undefined` union both mean optional.
-    let optional = !!m.questionToken;
-    if (!optional && / \| undefined$/.test(typeStr)) {
-      optional = true;
-      typeStr = typeStr.replace(/ \| undefined$/, '');
-    }
+    // `?` or an explicit `| undefined` both mean optional. An optional one has both, so that an app can pass a value
+    // that may be missing. The table says it once, and without the brackets that a function needs in a union.
+    const written = renderType(m.type, sf);
+    const typeStr = written.replace(/ \| undefined$/, '').replace(/^\((\(.*\) => .*)\)$/, '$1');
+    const optional = !!m.questionToken || typeStr !== written;
     const { description, jsdocDefault } = docOf(sf, m);
     const def = sig.defaults[name] ?? jsdocDefault ?? null;
     const words = WORDS.get(typeStr.replace(/\[\]$/, ''));

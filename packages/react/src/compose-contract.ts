@@ -69,7 +69,7 @@ export interface SlotSpec {
    *  (button/input/textarea/select/a[href]/hr/[role]) are forbidden either way. */
   accepts: SlotAccepts;
   /** Must this slot be filled at every usage site? Defaults to false. */
-  required?: boolean;
+  required?: boolean | undefined;
 }
 
 interface BaseContract {
@@ -87,7 +87,7 @@ interface BaseContract {
    * Tag forms: a bare tag (`button`, `input`, `textarea`, `select`, `a`, `hr`,
    * `progress`) or a role form (`role=progressbar`, `role=switch`, `role=tab`, …).
    */
-  owns?: readonly string[];
+  owns?: readonly string[] | undefined;
 }
 
 /** A component that holds no child design-components in a slot. */
@@ -156,9 +156,9 @@ export function assertComposeChildren(
   if (process.env.NODE_ENV === 'production') return;
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
-    const type = child.type as string | { displayName?: string; name?: string };
+    const type = child.type as string | { displayName?: string | undefined; name?: string | undefined };
     if (typeof type === 'string') {
-      const role = (child.props as { role?: string } | null | undefined)?.role;
+      const role = (child.props as { role?: string | undefined } | null | undefined)?.role;
       const isFacsimile = RUNTIME_FACSIMILE_TAGS.has(type) || (role != null && RUNTIME_FACSIMILE_ROLES.has(role));
       if (isFacsimile) {
         warnOnceCompose(

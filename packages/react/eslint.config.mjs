@@ -18,6 +18,7 @@
 //    legitimately console.warns on contract violations).
 //  - no <style> written by hand: ComponentStyles is the one place for it.
 //  - no dangerouslySetInnerHTML: a text that comes from elsewhere could run a script.
+//  - an option that can be left out also takes undefined, for apps with exactOptionalPropertyTypes.
 //  - no element of the page in an expect. This one asks the compiler, so only the tests are read with types.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
@@ -61,6 +62,11 @@ export default tseslint.config(
           selector: ':matches(JSXAttribute[name.name="dangerouslySetInnerHTML"], Property[key.name="dangerouslySetInnerHTML"])',
           message: 'Take a ReactNode and render it. HTML in a text would run, also a script in it.',
         },
+        // ReactNode and unknown have it already.
+        ...['TSPropertySignature[optional=true][typeAnnotation.typeAnnotation.type!=/^TS(Union|Unknown|Any)/]:not([typeAnnotation.typeAnnotation.typeName.name="ReactNode"])', 'TSPropertySignature[optional=true] > TSTypeAnnotation > TSUnionType:not(:has(TSUndefinedKeyword, TSTypeReference[typeName.name="ReactNode"]))'].map((selector) => ({
+          selector,
+          message: 'Write `name?: string | undefined`. Otherwise an app with exactOptionalPropertyTypes cannot pass a value that may be missing.',
+        })),
       ],
     },
   },

@@ -28,36 +28,36 @@ export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'ty
 /** A piece of a line. Without a `kind` it has the color of the text. */
 export interface NockerlCodePiece {
   text: string;
-  kind?: NockerlCodeKind;
+  kind?: NockerlCodeKind | undefined;
 }
 
 export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The code as text, or in color: a list of lines, each a list of `{ text, kind }`. */
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
-  filename?: string;
+  filename?: string | undefined;
   /** A small label in the head, in any spelling. */
-  language?: string;
+  language?: string | undefined;
   /** Numbers in front of the lines. They stay where they are when the code scrolls sideways. */
-  showLineNumbers?: boolean;
+  showLineNumbers?: boolean | undefined;
   /** The number of the first line, for a part of a file. */
-  firstLine?: number;
+  firstLine?: number | undefined;
   /** The lines to point out, by the numbers that stand in front of them. */
-  highlightLines?: number[];
+  highlightLines?: number[] | undefined;
   /** Breaks long lines. Without it they scroll sideways. */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
   /** Shows only so many lines, with "Show all 214 lines" below. */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Whether all lines are shown, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Called when somebody clicks on "Show all" or "Show less". */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Something else to copy than the code. */
-  copyText?: string;
+  copyText?: string | undefined;
   /** `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. */
-  size?: 'regular' | 'slim';
+  size?: 'regular' | 'slim' | undefined;
   /** `error` draws the edge in a thin red. */
-  tone?: 'neutral' | 'error';
+  tone?: 'neutral' | 'error' | undefined;
 }
 
 type Line = string | NockerlCodePiece[];

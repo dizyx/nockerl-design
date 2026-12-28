@@ -17,12 +17,12 @@ export interface CutTextProps {
   /** So many lines are shown at first. */
   lines: number;
   /** What the button says, and what it says when everything is shown. */
-  more?: string;
-  less?: string;
+  more?: string | undefined;
+  less?: string | undefined;
   /** Which text it is. A screen reader hears it behind the words of the button. */
-  about?: string;
+  about?: string | undefined;
   /** No button below while it is closed. The text itself is what somebody clicks on. */
-  quiet?: boolean;
+  quiet?: boolean | undefined;
   children: ReactNode;
 }
 

@@ -86,17 +86,17 @@ export interface NockerlListboxOptionProps
   /** Supporting line under the primary (a description / hint). */
   secondary?: ReactNode;
   /** Chosen state. Sets aria-selected + a cyan edge and cyan ink (single-select check / multi box fill). */
-  selected?: boolean;
+  selected?: boolean | undefined;
   /** Keyboard-highlighted state (the aria-activedescendant target). Neutral highlight + cyan ring. */
-  active?: boolean;
+  active?: boolean | undefined;
   /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Leading STATUS dot (status colors only). Ignored when `leadingIcon` is set. */
-  status?: NockerlListboxOptionStatus;
+  status?: NockerlListboxOptionStatus | undefined;
   /** Leading ICON (any node), e.g. a command-row glyph. Takes the lead slot over `status`. */
   leadingIcon?: ReactNode;
   /** Multi-select: render a leading CHECKBOX indicator (filled when selected) + suppress the trailing check. */
-  multi?: boolean;
+  multi?: boolean | undefined;
   /**
    * Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a
    * selected row TOUCHES its selected neighbor so the run's shared edges drop into one
@@ -104,17 +104,17 @@ export interface NockerlListboxOptionProps
    * on a selected row; defaults to `single` (all corners rounded for the lone/non-run
    * case, and every single-select consumer). See {@link ListboxOptionRun}.
    */
-  run?: ListboxOptionRun;
+  run?: ListboxOptionRun | undefined;
   /** Arbitrary trailing content (e.g. shortcut keys). Replaces the auto single-select check. */
   trailing?: ReactNode;
   /** aria-keyshortcuts for the row (e.g. a command shortcut). */
-  ariaKeyshortcuts?: string;
+  ariaKeyshortcuts?: string | undefined;
   /** Pointer-enter: the consumer sets this row active (aria-activedescendant). */
-  onActivate?: () => void;
+  onActivate?: (() => void) | undefined;
   /** Click commits (single-select) or toggles (multi). Ignored while disabled. */
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
   /** Extra class names appended to the row. */
-  className?: string;
+  className?: string | undefined;
 }
 
 export const NOCKERL_LISTBOX_OPTION_STYLES = `

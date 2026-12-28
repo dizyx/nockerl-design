@@ -13,17 +13,17 @@ import { SIGNS } from '../primitives/SignChip.js';
 
 export interface NockerlThinkingProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The title. */
-  label?: string;
+  label?: string | undefined;
   /** Behind the title, in gray and ready to read: "42 words". */
-  detail?: string;
+  detail?: string | undefined;
   /** What it thinks, as plain text. Without it there is nothing to open. */
-  text?: string;
+  text?: string | undefined;
   /** Whether the card is open, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Whether the card is open in the beginning. */
-  defaultExpanded?: boolean;
+  defaultExpanded?: boolean | undefined;
   /** Called when somebody opens or closes the card. */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
 }
 
 export const NOCKERL_THINKING_STYLES = `

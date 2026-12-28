@@ -46,27 +46,27 @@ export type StatusSize = 'xs' | 'sm' | 'md';
 
 export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
   /** Which semantic state to render. The hue comes from the status / dot token ramp. */
-  status?: StatusKind;
+  status?: StatusKind | undefined;
   /** Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale). */
-  size?: StatusSize;
+  size?: StatusSize | undefined;
   /** Optional visible label rendered after the dot (baseline-aligned). */
-  label?: string;
+  label?: string | undefined;
   /** Live: fade the dot's opacity (the shipped pulse). Use for streaming / recording / connected. */
-  pulse?: boolean;
+  pulse?: boolean | undefined;
   /** Live ring: an expanding concentric "ping" in the same hue (web-original; see the drift note). */
-  ping?: boolean;
+  ping?: boolean | undefined;
   /** Outline-only: a hollow ring in the hue instead of a filled dot. */
-  outline?: boolean;
+  outline?: boolean | undefined;
   /**
    * The host surface the dot sits ON. It fills the notch ring so the dot reads as a
    * chip on that surface. Defaults to the canvas; pass a card token on a card.
    */
-  surface?: string;
+  surface?: string | undefined;
   /**
    * Accessible name. Required when there is no visible `label`, so the state is
    * never conveyed by color alone (rendered as a role="img" name + sr-only text).
    */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // One fill per state, straight from the tokens the apps use. `info` IS the brand

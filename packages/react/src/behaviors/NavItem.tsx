@@ -41,7 +41,7 @@ export interface NavItemCount {
   /** The number shown in the trailing pill. */
   value: number;
   /** neutral = mono chip (a plain count); attention = warm (needs-attention). */
-  tone?: 'neutral' | 'attention';
+  tone?: 'neutral' | 'attention' | undefined;
 }
 
 const DOT_COLOR: Record<NockerlNavItemStatus, string> = {
@@ -57,36 +57,36 @@ export interface NockerlNavItemProps
   /** Leading glyph (an <NockerlIcon>). STAYS visible + tints cyan when active. */
   icon?: ReactNode;
   /** row (sidebar, default) · rail (icon-only + tooltip) · stack (icon-over-label, bottom-nav). */
-  layout?: NockerlNavItemLayout;
+  layout?: NockerlNavItemLayout | undefined;
   /** Active destination: a thin cyan border + cyan icon and label at medium weight, with no
    *  fill, plus aria-current="page" (the icon stays; no check, no rail). */
-  active?: boolean;
+  active?: boolean | undefined;
   /** aria-current override, independent of the active VISUAL (e.g. a parent row that
    *  shows the active outline because a child is selected, but is not itself the current
    *  page). Defaults to `active`. */
-  current?: boolean;
+  current?: boolean | undefined;
   /** Tint-only active (no border either), for a bar that carries its OWN selection
    *  indicator (a bottom-nav's sliding pill). The active row still tints cyan + aria-current. */
-  flat?: boolean;
+  flat?: boolean | undefined;
   /** Status dot riding the icon corner (status colors only, never cyan). */
-  status?: NockerlNavItemStatus;
+  status?: NockerlNavItemStatus | undefined;
   /** Trailing count pill (row/stack); in the rail it collapses to a corner attention dot. */
-  count?: NavItemCount;
+  count?: NavItemCount | undefined;
   /** Show the label. false hides it VISUALLY but keeps it as the accessible name, for a
    *  bottom-nav in "labels: selected-only" mode (unselected tabs are icon-only). */
-  showLabel?: boolean;
+  showLabel?: boolean | undefined;
   /** Nested sub-row: denser, no icon, indented under a parent (the shell draws the guide rail). */
-  sub?: boolean;
+  sub?: boolean | undefined;
   /** Disclosure row: the trailing chevron rotates 90° when expanded (aria-expanded). */
-  expandable?: boolean;
+  expandable?: boolean | undefined;
   /** Expanded state for an expandable row. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Toggle handler for an expandable row (whole-row tap). */
-  onToggle?: () => void;
+  onToggle?: (() => void) | undefined;
   /** Activate handler (whole-row tap) for a non-expandable row. */
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
   /** Accessible-name override (when the label alone is ambiguous). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 /** The .nk-nav recipe: the chrome nav-row ladder + the section-6 active treatment, in one place. */

@@ -39,11 +39,11 @@ export interface NockerlCalloutProps {
    */
   children: ReactNode;
   /** Editorial tone. Drives the disc/frame color, the default eyebrow, the icon. */
-  tone?: NockerlCalloutTone;
+  tone?: NockerlCalloutTone | undefined;
   /** Optional eyebrow override (an uppercase lead label). Defaults per tone. */
-  title?: string;
+  title?: string | undefined;
   /** Show the leading disc. Defaults on; `quote` is disc-less (a quote mark instead). */
-  icon?: boolean;
+  icon?: boolean | undefined;
 }
 
 // Each tone maps to ONE color: warm status tokens for tip/warning/caution, the

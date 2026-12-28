@@ -43,13 +43,13 @@ export interface NockerlStatusDiscProps extends Omit<HTMLAttributes<HTMLSpanElem
    * Raw fill override for a tone with NO shared-map peer (e.g. Banner's local
    * `neutral` = on-card). When set it wins over `ALERT_INTENT[intent].color`.
    */
-  color?: string;
+  color?: string | undefined;
   /**
    * Optional CSS length for the disc's top margin, the line-box centring nudge a
    * multi-line alert uses to align the coin to its first text line. Omit for a bare,
    * standalone coin (no nudge).
    */
-  lineNudge?: string;
+  lineNudge?: string | undefined;
   /**
    * Render the coin RECESSED (an inset well) instead of a raised filled coin: the
    * intent color leaves the fill for the GLYPH + a soft status wash + a whisper status
@@ -58,7 +58,7 @@ export interface NockerlStatusDiscProps extends Omit<HTMLAttributes<HTMLSpanElem
    * icon-interactivity canon) while status still lives in a DISC (Law 6). Default
    * false = the raised filled coin the toast / callout / transcript keep.
    */
-  inset?: boolean;
+  inset?: boolean | undefined;
 }
 
 // The canonical disc recipe, lifted VERBATIM from BannerDemo's .nk-bn__disc so the

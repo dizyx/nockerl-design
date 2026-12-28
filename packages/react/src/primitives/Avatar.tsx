@@ -45,20 +45,20 @@ export type Presence = 'active' | 'streaming' | 'attention' | 'idle' | 'offline'
 export interface NockerlAvatarProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'> {
   /** Image URL. When set (and it loads) it wins over the initials/icon fallback. */
-  src?: string;
+  src?: string | undefined;
   /** Full name. Used for the accessible label and to derive the initials + tint. */
-  name?: string;
+  name?: string | undefined;
   /** Pixel diameter ramp. */
-  size?: NockerlAvatarSize;
+  size?: NockerlAvatarSize | undefined;
   /** Circle (the Android default) or a 12px rounded square. */
-  shape?: NockerlAvatarShape;
+  shape?: NockerlAvatarShape | undefined;
   /** Presence/status dot, bottom-right. Status colors only, never the brand cyan. */
-  presence?: Presence;
+  presence?: Presence | undefined;
   /** Inert + desaturated (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Makes the avatar a focusable button (e.g. the top-bar → settings tap target). Receives
    *  the MouseEvent so trigger callers can anchor to `e.currentTarget`. */
-  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined;
 }
 
 // Size ramp on the spacing scale: xs 24 · sm 32 · md 40 (top-bar) · lg 48 · xl 64.
@@ -300,9 +300,9 @@ export function NockerlAvatarStack({
   max = 4,
   size = 'md',
 }: {
-  people: { name: string; src?: string }[];
-  max?: number;
-  size?: NockerlAvatarSize;
+  people: { name: string; src?: string | undefined }[];
+  max?: number | undefined;
+  size?: NockerlAvatarSize | undefined;
 }) {
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;

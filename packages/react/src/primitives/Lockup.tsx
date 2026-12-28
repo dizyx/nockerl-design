@@ -19,13 +19,13 @@ import { NockerlProductMark } from './ProductMark.js';
 
 export interface NockerlLockupProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** The word after "Nockerl", in cyan. Voice, CtxMS, Security and Design bring their own sign. */
-  product?: string;
+  product?: string | undefined;
   /** Height of the sign in pixels. The words follow it. */
-  size?: number;
+  size?: number | undefined;
   /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. It sets the colors of the sign and of both words. */
-  tone?: NockerlLogoTone;
+  tone?: NockerlLogoTone | undefined;
   /** Puts the words below the sign. */
-  stacked?: boolean;
+  stacked?: boolean | undefined;
   /** Your own sign instead of ours. Draw it as high as `size`. */
   mark?: ReactNode;
 }
@@ -66,9 +66,9 @@ export const NockerlLockup = forwardRef<HTMLSpanElement, NockerlLockupProps>(fun
   const ours = product?.toLowerCase() ?? '';
   // The words say the name, so the sign beside them is decoration.
   const sign = isOurs(ours) ? (
-    <NockerlProductMark product={ours} size={size} {...(tone && { tone })} ariaLabel={null} />
+    <NockerlProductMark product={ours} size={size} tone={tone} ariaLabel={null} />
   ) : (
-    <NockerlLogo size={size} {...(tone && { tone })} ariaLabel={null} />
+    <NockerlLogo size={size} tone={tone} ariaLabel={null} />
   );
   const cls = ['nk-lock', stacked ? 'nk-lock--stacked' : '', tone ? `nk-lock--${tone}` : '', className].filter(Boolean).join(' ');
   return (

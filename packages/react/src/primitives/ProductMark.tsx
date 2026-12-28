@@ -19,11 +19,11 @@ export interface NockerlProductMarkProps extends Omit<SVGAttributes<SVGSVGElemen
   /** Whose sign it is: `'voice'`, `'ctxms'`, `'security'` or `'design'`. `'nockerl'` is the logo itself, in the square of an app icon. */
   product: NockerlProduct;
   /** Height and width in pixels. Every sign is a square. */
-  size?: number;
+  size?: number | undefined;
   /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. Without it, the sign follows the theme. */
-  tone?: NockerlLogoTone;
+  tone?: NockerlLogoTone | undefined;
   /** What a screen reader says. By default the name, such as "Nockerl Voice". `null` hides the sign, for one that stands beside that name. */
-  ariaLabel?: string | null;
+  ariaLabel?: string | null | undefined;
 }
 
 /**

@@ -29,23 +29,23 @@ export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
 
 export interface NockerlTodoItem {
   /** A key that stays the same. Without it, the label is the key. */
-  id?: string;
+  id?: string | undefined;
   /** What the step is. */
   label: string;
   /** How far it is. */
   state: NockerlTodoState;
   /** A line below it: why it is blocked, or what it does right now. */
-  detail?: string;
+  detail?: string | undefined;
 }
 
 export interface NockerlTodoWidgetProps {
   /** The heading of the card. */
-  title?: string;
+  title?: string | undefined;
   /** The steps, from the first to the last. */
   items: NockerlTodoItem[];
   /** Something behind the heading, like a chip or an info sign. */
   headerAccessory?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export const NOCKERL_TODO_WIDGET_STYLES = `

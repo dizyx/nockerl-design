@@ -49,23 +49,23 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   /** What it does: "Find all uses of the storage". */
   title: string;
   /** What kind of subagent it is: "code-explore". */
-  type?: string;
+  type?: string | undefined;
   /** The model it runs on. */
-  model?: string;
+  model?: string | undefined;
   /** Where the model runs: "local". */
-  place?: string;
+  place?: string | undefined;
   /** The place is another one than usual. It is cyan then. */
-  placeDiffers?: boolean;
+  placeDiffers?: boolean | undefined;
   /** Its id, below the title. Only alone. */
-  id?: string;
+  id?: string | undefined;
   /** How it is doing, as a sign, a word and a color. */
-  status?: NockerlSubagentStatus;
+  status?: NockerlSubagentStatus | undefined;
   /** Another word than ours for the status. */
-  statusText?: string;
+  statusText?: string | undefined;
   /** How long it took, ready to read: "2m 5s". */
-  time?: string;
+  time?: string | undefined;
   /** How much it used, ready to read: "8.4k tok". */
-  tokens?: string;
+  tokens?: string | undefined;
   /** What it was asked to do, as text or as your own content. Only alone. */
   prompt?: ReactNode;
   /** What it found, as text or as your own content. */
@@ -73,25 +73,25 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   /** Why it did not end well. */
   error?: ReactNode;
   /** Says that its output was shortened, and where all of it is. */
-  trimmed?: string;
+  trimmed?: string | undefined;
   /** Its last steps, each a `NockerlSubagentStep`. */
   latest?: ReactNode;
   /** All of its steps. They stand in a row that opens, and are only created then. */
   steps?: ReactNode;
   /** The word on that row: "3 earlier steps". */
-  stepsLabel?: string;
+  stepsLabel?: string | undefined;
   /** What stands beside that word: "2 tool calls · 30 words". */
   stepsFact?: ReactNode;
   /** What can be done about the steps, below them when they are open: `{ label, icon, onClick, disabled }`, for example "Refresh". */
-  stepsActions?: NockerlMessageAction[];
+  stepsActions?: NockerlMessageAction[] | undefined;
   /** Its model calls, in a second row that opens. */
   calls?: ReactNode;
   /** What can be done about the model calls, below them when they are open: "Load more". */
-  callsActions?: NockerlMessageAction[];
+  callsActions?: NockerlMessageAction[] | undefined;
   /** Shows "Stop", which asks back first. Called after a "Yes". */
-  onStop?: () => void;
+  onStop?: (() => void) | undefined;
   /** It is stopping already. Then there is nothing to press. */
-  stopping?: boolean;
+  stopping?: boolean | undefined;
 }
 
 const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
@@ -220,7 +220,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
       )}
     </>
   );
-  const chip = <SignChip tone={tone} sign={sign} word={shownWord} {...(time && { time })} />;
+  const chip = <SignChip tone={tone} sign={sign} word={shownWord} time={time} />;
   const ending = [shownWord, time && spokenTime(time)].filter(Boolean).join(', ');
   const stop = (onStop || stopping) && <StopButton about={title} onStop={() => onStop?.()} stopping={stopping} />;
 

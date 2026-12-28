@@ -38,7 +38,7 @@ for (const [name, render] of COMPONENTS) {
     const { host, unmount } = mount(render(html));
     expect(host.textContent).toContain(html);
     expect(host.querySelectorAll('img, script, a, b, i').length).toBe(0);
-    expect((window as unknown as { ran?: boolean }).ran).toBeUndefined();
+    expect((window as unknown as { ran?: boolean | undefined }).ran).toBeUndefined();
     unmount();
 
     // The same on a server, where nothing but the escaping stands between a text and the page.

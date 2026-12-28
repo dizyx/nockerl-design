@@ -25,11 +25,11 @@ import { unseen, unseenSaid } from '../unseen.js';
 export interface CardSecondLine {
   text: string;
   /** Makes it a link. It opens in a new tab, so that the page stays where it is. */
-  href?: string;
+  href?: string | undefined;
   /** In the letters for code, for a command. */
-  mono?: boolean;
+  mono?: boolean | undefined;
   /** Behind the text, in the letters for code. */
-  code?: string;
+  code?: string | undefined;
 }
 
 /** A label is gray. With `accent` it is cyan, for something that somebody should notice. */
@@ -53,8 +53,8 @@ export interface CardHeadProps {
   /** Behind the name, in gray. */
   line?: string | undefined;
   /** `code` is for a tool, in one line. `words` is for a title, and it breaks. */
-  letters?: 'code' | 'words';
-  labels?: CardHeadLabel[];
+  letters?: 'code' | 'words' | undefined;
+  labels?: CardHeadLabel[] | undefined;
   secondLine?: CardSecondLine | undefined;
   /** How it is doing, at the right. It is only for the eye. */
   end?: ReactNode;
@@ -66,7 +66,7 @@ export interface CardHeadProps {
   /** Without this, the row is no button and has no arrow. */
   onToggle?: (() => void) | undefined;
   /** Called when something else is cut off than before. Always the same function. */
-  onCut?: (cut: CardCut) => void;
+  onCut?: ((cut: CardCut) => void) | undefined;
 }
 
 export const CARD_HEAD_STYLES = `

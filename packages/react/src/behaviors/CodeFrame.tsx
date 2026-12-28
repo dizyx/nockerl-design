@@ -27,11 +27,11 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** Stands between the language and the copy button. */
   facts?: ReactNode;
   slim: boolean;
-  error?: boolean;
+  error?: boolean | undefined;
   /** Only the parts near the screen are drawn. */
   long: boolean;
   /** The letters of the longest line, when it is long. */
-  columns?: number;
+  columns?: number | undefined;
   /** The text for the clipboard. */
   copy: () => string;
   /** The box that scrolls sideways. */
