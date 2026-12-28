@@ -11,8 +11,8 @@
  *     OUT, the banner/callout disc language) → mono summary → status chip → chevron.
  *   • status CHIP: running = a 6dp neutral pulse dot, success = Check on success@14%,
  *     error = Close on error@14%, plus elapsed (`%.1fs` < 10s, else `Ns`). Warm, never cyan.
- *   • a collapsible OUTPUT well: CopyableCodeSurface (cardSurface2, copy → Check, ~2s
- *     revert) or the inline DiffView (added=success@15% / removed=error@15% + a +/- gutter).
+ *   • a collapsible OUTPUT: the published NockerlCodeBlock, slim, or the inline DiffView
+ *     (added=success@15% / removed=error@15% + a +/- gutter) on the same dark ground.
  *   • family taxonomy (familyAccent): SHELL_FS=cyan · AGENT=orange · SCHEDULING=indigo ·
  *     PLANNING=sky · EXTERNAL=fuchsia · DEFAULT=muted.
  *
@@ -31,8 +31,9 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
-import { NockerlFacetedBackground, NockerlListItem, NockerlMessage, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlCodeBlock, NockerlFacetedBackground, NockerlListItem, NockerlMessage, NockerlSurface, type ComposeContract, type NockerlCodePiece } from '@dizyx/nockerl-react';
 import CopyButton from './_CopyButton';
+import { colored } from './_colored';
 
 // The six families mirror Android's `ToolFamily` enum (chat/ui/ToolFamily.kt).
 export type ToolFamily = 'shell-fs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
@@ -59,8 +60,8 @@ export interface ToolCallCardProps {
   icon: ReactNode;
   /** Compact key/value call parameters shown first in the expanded body. */
   params?: ToolParam[];
-  /** Expanded code/text output (the recessed well); omit for diff or none. */
-  output?: { lines: OutLine[]; error?: boolean };
+  /** Expanded code/text output; omit for diff or none. */
+  output?: { code: string | NockerlCodePiece[][]; error?: boolean };
   /** Expanded unified-diff output (Edit/Write) instead of a code well. */
   diff?: { path: string; lines: DiffLine[] };
   /** Start expanded (the showcase opens the success + diff cards by default). */
@@ -77,13 +78,6 @@ const FAMILY_COLOR: Record<ToolFamily, string> = {
   // DEFAULT → the palette's muted-on-card (familyAccent's fallback in ToolFamily.kt).
   default: 'var(--color-on-card-muted)',
 };
-
-// A pre-tokenized output line (reuses the code-well syntax vocabulary).
-interface OutTok {
-  text: string;
-  tok?: 'key' | 'str' | 'num' | 'com';
-}
-type OutLine = OutTok[];
 
 // One diff line (mirrors Android `DiffLine`: type + text + new-file line number).
 interface DiffLine {
@@ -128,7 +122,7 @@ const STYLES = `
   align-items: center; justify-content: center; background: var(--nk-tc-accent); color: var(--color-canvas);
   box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 /* scope under .nk-tc so this wins over NockerlListItem's own .nk-li__ico svg (equal-specificity) sizing */
-.nk-tc .nk-tc__tile svg { display: block; width: 14px; height: 14px; }
+.nk-tc .nk-tc__tile svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 /* ── the STATUS CHIP: warm status + a glyph (or a running dot) + elapsed ── */
 .nk-tc__chip { display: inline-flex; align-items: center; gap: var(--space-1); flex: 0 0 auto; border-radius: var(--radius-panel);
   padding: var(--space-0-5) var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
@@ -150,37 +144,20 @@ const STYLES = `
 .nk-tc__param + .nk-tc__param { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-tc__param-k { flex: 0 0 auto; width: calc(var(--space-16) + var(--space-4)); margin: 0; font-family: var(--font-family-mono); font-size: var(--font-size-10); font-weight: var(--font-weight-medium); color: var(--color-on-card-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-tc__param-v { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card); word-break: break-word; }
-/* the OUTPUT WELL is ONE recessed surface (fields sink: darker + an inner shadow, NOT a
-   glow). A SINGLE frame: the header bar shares this ground (no double-frame seam). */
-.nk-tc__well { border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control); background: var(--color-card-surface2); overflow: hidden; box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 30%, transparent); }
-/* CALM failure: the base well is already recessed neutral (card-surface2 + inner shade), so
-   error rides ONLY in the hairline WHISPERED ~18% toward status-error + the error label / preview
-   text, never a red fill (big red fills are seldom, law §10). */
-.nk-tc__well--error { border-color: color-mix(in srgb, var(--color-status-error) 18%, var(--color-card-hairline)); }
-/* well header bar: a label + Copy, on the SAME recessed ground (a faint wash, not a lighter raised surface) + one hairline divider, so it's one clean well, not a box-on-box. */
-.nk-tc__wbar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: color-mix(in srgb, var(--color-on-card) 3%, transparent); border-bottom: var(--space-px) solid var(--color-card-hairline); }
-.nk-tc__wlbl { flex: 1 1 auto; min-width: 0; font-family: var(--font-family-mono); font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-tc__wlbl--error { color: var(--color-status-error); }
-/* COPY is the shared _CopyButton (it composes the plain NockerlIconButton: one glyph pair +
-   the standard on-accent confirmation). The .nk-tc__copy class stays only as a JS hook for the
-   demo's copy-count delegation. */
-/* the scrollable code REGION: focusable; lines scroll horizontally (Android softWrap=false) */
-.nk-tc__scroll { overflow: auto; max-height: var(--size-container-sm); }
+/* The changes stand on the same dark ground as the slim code box for the output, with the same corners and head. */
+.nk-tc__well { border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--space-2); background: var(--color-canvas-alt); overflow: hidden; box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); }
+.nk-tc__wbar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.nk-tc__wlbl { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-12); font-weight: var(--font-weight-light); color: var(--color-on-card-muted); overflow-wrap: anywhere; }
+.nk-tc__scroll { overflow-x: auto; padding: var(--space-0-5) 0 var(--space-2); }
 .nk-tc__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-tc__pre { margin: 0; padding: var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card); white-space: pre; }
-.nk-tc__pre--error { color: var(--color-status-error); }
-.nk-tc__pre .t-key { color: var(--color-code-keyword); }
-.nk-tc__pre .t-str { color: var(--color-code-string); }
-.nk-tc__pre .t-num { color: var(--color-code-number); }
-.nk-tc__pre .t-com { color: var(--color-code-comment); font-style: italic; }
 /* ── the inline DIFF well: added/removed washes + a +/- gutter (Android DiffView) ── */
 .nk-tc__diff { display: table; border-collapse: collapse; min-width: 100%; font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-20); }
 .nk-tc__drow { display: table-row; }
 .nk-tc__drow--add { background: color-mix(in srgb, var(--color-status-success) 15%, transparent); }
 .nk-tc__drow--del { background: color-mix(in srgb, var(--color-status-error) 15%, transparent); }
-.nk-tc__dsign { display: table-cell; user-select: none; text-align: center; width: var(--space-5); vertical-align: top; color: var(--color-on-card-muted); position: sticky; left: 0; background: var(--color-card-surface2); }
-.nk-tc__drow--add .nk-tc__dsign { color: var(--color-status-success); background: color-mix(in srgb, var(--color-status-success) 15%, var(--color-card-surface2)); }
-.nk-tc__drow--del .nk-tc__dsign { color: var(--color-status-error); background: color-mix(in srgb, var(--color-status-error) 15%, var(--color-card-surface2)); }
+.nk-tc__dsign { display: table-cell; user-select: none; text-align: center; width: var(--space-5); vertical-align: top; color: var(--color-on-card-muted); position: sticky; left: 0; background: var(--color-canvas-alt); }
+.nk-tc__drow--add .nk-tc__dsign { color: var(--color-status-success); background: color-mix(in srgb, var(--color-status-success) 15%, var(--color-canvas-alt)); }
+.nk-tc__drow--del .nk-tc__dsign { color: var(--color-status-error); background: color-mix(in srgb, var(--color-status-error) 15%, var(--color-canvas-alt)); }
 .nk-tc__dline { display: table-cell; width: 100%; padding: 0 var(--space-3) 0 var(--space-1); white-space: pre; vertical-align: top; color: color-mix(in srgb, var(--color-on-card) 75%, transparent); }
 .nk-tc__drow--add .nk-tc__dline { color: var(--color-status-success); }
 .nk-tc__drow--del .nk-tc__dline { color: var(--color-status-error); }
@@ -194,8 +171,6 @@ const STYLES = `
 .nk-tc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-tc-demo__group + .nk-tc-demo__group { margin-top: var(--space-6); }
 .nk-tc-demo__stack { display: flex; flex-direction: column; gap: var(--space-3); }
-.nk-tc-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
-.nk-tc-demo__count b { color: var(--color-accent-primary); }
 /* A tool-call card LIVES inside a reply, so the demo puts the cards into one, on the ground of a chat.
    There they are as wide as the message, and their own cap does not count. */
 .nk-tc-demo__stage { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
@@ -241,14 +216,6 @@ function fmtElapsed(s: number): string {
   return s < 10 ? `${s.toFixed(1)}s` : `${Math.round(s)}s`;
 }
 
-/** Render one tokenized output line as inline spans (each `tok` → a syntax tint). */
-function renderOut(line: OutLine): ReactNode {
-  return line.map((t, i) => (t.tok ? <span key={i} className={`t-${t.tok}`}>{t.text}</span> : <span key={i}>{t.text}</span>));
-}
-
-/** Flatten tokenized output lines to raw text (what the clipboard copy receives). */
-const flatten = (lines: OutLine[]): string => lines.map((l) => l.map((t) => t.text).join('')).join('\n');
-
 /** The status chip: a glyph (or running dot) + the elapsed time, in the status color. */
 function StatusChip({ status, elapsedSeconds }: { status: ToolStatus; elapsedSeconds?: number }) {
   const live = status === 'running';
@@ -267,35 +234,7 @@ function StatusChip({ status, elapsedSeconds }: { status: ToolStatus; elapsedSec
   );
 }
 
-/**
- * A copy-to-clipboard button: the shared _CopyButton (one glyph pair, one
- * on-accent confirmation), keeping the .nk-tc__copy class as the demo's copy-count
- * JS hook. Shared by both well variants.
- */
-function CopyBtn({ text, label }: { text: string; label: string }) {
-  return <CopyButton text={text} label={`Copy ${label}`} copiedLabel={`${label} copied`} className="nk-tc__copy" />;
-}
-
-/** A copyable code/text well (mirrors Compose CopyableCodeSurface: cardSurface2, recessed). */
-function OutputWell({ label, lines, error }: { label: string; lines: OutLine[]; error?: boolean }) {
-  return (
-    <div className={`nk-tc__well${error ? ' nk-tc__well--error' : ''}`}>
-      <div className="nk-tc__wbar">
-        <span className={`nk-tc__wlbl${error ? ' nk-tc__wlbl--error' : ''}`}>{label}</span>
-        <CopyBtn text={flatten(lines)} label="output" />
-      </div>
-      <div className="nk-tc__scroll" tabIndex={0} role="group" aria-label={`${label} output`}>
-        <pre className={`nk-tc__pre${error ? ' nk-tc__pre--error' : ''}`}>
-          {lines.map((line, i) => (
-            <div key={i}>{renderOut(line)}</div>
-          ))}
-        </pre>
-      </div>
-    </div>
-  );
-}
-
-/** The inline unified-diff well (mirrors Compose DiffView: cardSurface3 header + warm washes). */
+/** The changes in a file, with a wash and a sign for each line that is new or gone. */
 function DiffWell({ path, lines }: { path: string; lines: DiffLine[] }) {
   const base = path.includes('/') ? path.slice(path.lastIndexOf('/') + 1) : path;
   const newContent = lines.filter((l) => l.type !== 'removed').map((l) => l.text).join('\n');
@@ -304,12 +243,12 @@ function DiffWell({ path, lines }: { path: string; lines: DiffLine[] }) {
   return (
     <div className="nk-tc__well">
       <div className="nk-tc__wbar">
-        <span className="nk-tc__wlbl" style={{ textTransform: 'none', letterSpacing: 0 }}>{base}</span>
+        <span className="nk-tc__wlbl">{base}</span>
         <span className="nk-tc__stat" aria-label={`${added} added, ${removed} removed`}>
           <span className="add">+{added}</span>
           <span className="del">-{removed}</span>
         </span>
-        <CopyBtn text={newContent} label="new content" />
+        <CopyButton text={newContent} label="Copy new content" size={24} />
       </div>
       <div className="nk-tc__scroll" tabIndex={0} role="table" aria-label={`Diff of ${base}`}>
         <div className="nk-tc__diff">
@@ -329,10 +268,9 @@ function DiffWell({ path, lines }: { path: string; lines: DiffLine[] }) {
   );
 }
 
-/** The expanded body: compact params then the recessed output well / inline diff. Passed
+/** The expanded body: compact params, then the output or the inline diff. Passed
  *  to NockerlListItem's `details` slot (only mounted while the row is expanded). */
 function ToolBody({ params, output, diff }: Pick<ToolCallCardProps, 'params' | 'output' | 'diff'>) {
-  const outLabel = output?.error ? 'Error' : 'Output';
   return (
     <>
       {params && params.length > 0 && (
@@ -345,7 +283,7 @@ function ToolBody({ params, output, diff }: Pick<ToolCallCardProps, 'params' | '
           ))}
         </dl>
       )}
-      {output && <OutputWell label={outLabel} lines={output.lines} error={output.error} />}
+      {output && <NockerlCodeBlock size="slim" filename={output.error ? 'Error' : 'Output'} code={output.code} tone={output.error ? 'error' : 'neutral'} />}
       {diff && <DiffWell path={diff.path} lines={diff.lines} />}
     </>
   );
@@ -402,28 +340,20 @@ export const compose = {
   tier: 'leaf',
 } satisfies ComposeContract;
 
-// ─── Realistic samples (pre-tokenized) ───────────────────────────────
-const T = (text: string, tok?: OutTok['tok']): OutTok => ({ text, ...(tok ? { tok } : {}) });
-
+// ─── Realistic samples ───────────────────────────────
 // A Bash success output (a couple of build lines).
-const BASH_OUT: OutLine[] = [
-  [T('> Task :app:compileDebugKotlin')],
-  [T('BUILD SUCCESSFUL', 'str'), T(' in '), T('18s', 'num')],
-  [T('42 actionable tasks: '), T('11', 'num'), T(' executed, '), T('31', 'num'), T(' up-to-date')],
-];
-// A Read success output (a tokenized snippet of the file).
-const READ_OUT: OutLine[] = [
-  [T('// SseClient.kt: the reconnect loop', 'com')],
-  [T('suspend fun ', 'key'), T('reconnect'), T('(attempt: '), T('Int', 'key'), T(') {')],
-  [T('  delay'), T('(nextDelay(attempt))')],
-  [T('}')],
-];
+const BASH_OUT = `> Task :app:compileDebugKotlin
+BUILD SUCCESSFUL in 18s
+42 actionable tasks: 11 executed, 31 up-to-date`;
+// A Read success output (a snippet of the file, colored).
+const READ_OUT = colored(`c|// SseClient.kt: the reconnect loop|
+k|suspend fun| f|reconnect|(attempt: t|Int|) {
+  delay(nextDelay(attempt))
+}`);
 // A bash ERROR output.
-const ERR_OUT: OutLine[] = [
-  [T('e: Backoff.kt:14:18 unresolved reference: Random')],
-  [T('> Task :app:compileDebugKotlin FAILED')],
-  [T('BUILD FAILED', 'str'), T(' in '), T('3s', 'num')],
-];
+const ERR_OUT = `e: Backoff.kt:14:18 unresolved reference: Random
+> Task :app:compileDebugKotlin FAILED
+BUILD FAILED in 3s`;
 // An Edit diff (mirrors the backoff edit used across the code-block / diff demos).
 const EDIT_DIFF: DiffLine[] = [
   { type: 'unchanged', text: 'fun nextDelay(attempt: Int): Long =' },
@@ -442,15 +372,8 @@ const EDIT_DIFF: DiffLine[] = [
  * freeze under prefers-reduced-motion.
  */
 export default function ToolCallCardDemo() {
-  const [copies, setCopies] = useState(0);
-
-  // Count clipboard activations across all copy buttons (event delegation).
-  const onCopyClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('.nk-tc__copy')) setCopies((c) => c + 1);
-  };
-
   return (
-    <div className="nk-tc-demo" onClickCapture={onCopyClick}>
+    <div className="nk-tc-demo">
       <style>{STYLES}</style>
 
       <div className="nk-tc-demo__stage">
@@ -465,15 +388,15 @@ export default function ToolCallCardDemo() {
           <ToolCallCard
             name="Read SseClient.kt" family="shell-fs" status="success" elapsedSeconds={0.4} icon={IconFile} defaultOpen
             params={[{ label: 'file_path', value: 'app/src/main/.../net/SseClient.kt' }, { label: 'limit', value: '40' }]}
-            output={{ lines: READ_OUT }}
+            output={{ code: READ_OUT }}
           />
           <ToolCallCard
             name="$ ./gradlew assembleDebug" family="shell-fs" status="success" elapsedSeconds={18} icon={IconTerminal}
-            params={[{ label: 'command', value: './gradlew assembleDebug' }]} output={{ lines: BASH_OUT }}
+            params={[{ label: 'command', value: './gradlew assembleDebug' }]} output={{ code: BASH_OUT }}
           />
           <ToolCallCard
             name="$ ./gradlew compileDebugKotlin" family="shell-fs" status="error" elapsedSeconds={3} icon={IconTerminal} defaultOpen
-            params={[{ label: 'command', value: './gradlew compileDebugKotlin' }]} output={{ lines: ERR_OUT, error: true }}
+            params={[{ label: 'command', value: './gradlew compileDebugKotlin' }]} output={{ code: ERR_OUT, error: true }}
           />
           <ToolCallCard
             name="Edit Backoff.kt" family="shell-fs" status="success" elapsedSeconds={0.6} icon={IconEdit} defaultOpen
@@ -489,22 +412,22 @@ export default function ToolCallCardDemo() {
           <ToolCallCard
             name="Read AGENTS.md" family="shell-fs" status="success" elapsedSeconds={0.2} icon={IconFile}
             params={[{ label: 'file_path', value: 'AGENTS.md' }]}
-            output={{ lines: [[T('# Nockerl Platform: Global Instructions', 'com')]] }}
+            output={{ code: '# Nockerl Platform: Global Instructions' }}
           />
           <ToolCallCard
             name="Grep familyAccent" family="shell-fs" status="success" elapsedSeconds={0.3} icon={IconSearch}
             params={[{ label: 'pattern', value: 'familyAccent' }, { label: 'glob', value: '*.kt' }]}
-            output={{ lines: [[T('ToolFamily.kt:139:'), T('internal fun ', 'key'), T('familyAccent')]] }}
+            output={{ code: 'ToolFamily.kt:139:internal fun familyAccent' }}
           />
           <ToolCallCard
             name="Fetch nockerl.ai/docs" family="external" status="success" elapsedSeconds={1.2} icon={IconWeb}
             params={[{ label: 'url', value: 'https://nockerl.ai/docs' }]}
-            output={{ lines: [[T('200 OK', 'str'), T(' · '), T('14.2 kB', 'num')]] }}
+            output={{ code: '200 OK · 14.2 kB' }}
           />
           <ToolCallCard
             name="CronCreate · PM poll" family="scheduling" status="success" elapsedSeconds={0.1} icon={IconTerminal}
             params={[{ label: 'cron', value: '*/13 * * * *' }]}
-            output={{ lines: [[T('Scheduled', 'str'), T(' · next run '), T('13m', 'num')]] }}
+            output={{ code: 'Scheduled · next run 13m' }}
           />
           {/* DEFAULT is an unclassified tool: a quiet muted tile, no dedicated accent */}
           <ToolCallCard name="custom_unclassified_tool" family="default" status="running" elapsedSeconds={2} icon={IconTerminal} />
@@ -513,10 +436,6 @@ export default function ToolCallCardDemo() {
       </NockerlMessage>
       </div>
 
-      <p className="nk-tc-demo__count">
-        Copy fired <b>{copies}</b> {copies === 1 ? 'time' : 'times'} · tab a card header to expand, tab to its Copy
-        button. The island is live.
-      </p>
     </div>
   );
 }

@@ -4,11 +4,10 @@
  * else. This is THE liftable recipe for the dashboard's console (import or copy; the
  * values are var(--token) strings that resolve at render, both themes for free).
  *
- * Laws honored: the editor GROUND is a recessed well (fields sink, so card-surface2 +
- * the inset top shade); the caret + selection ride the accent (selection = the
- * sanctioned soft wash, never an opaque brand fill); the words have the six colors for
- * code (color.code.*), like the code block, so read-only code and the editor read as one
- * family.
+ * The editor looks like NockerlCodeBlock: the same dark ground, the same letters, the line
+ * numbers on the same ground, and the six colors for code (color.code.*). So code looks the
+ * same whether you can edit it or not. The caret and the selection have the accent color
+ * (the selection is the soft wash, never an opaque fill).
  */
 import { EditorView } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -18,7 +17,7 @@ import type { Extension } from '@codemirror/state';
 export function nockerlCodeMirrorTheme(): Extension[] {
   const theme = EditorView.theme({
     '&': {
-      backgroundColor: 'var(--color-card-surface2)',
+      backgroundColor: 'var(--color-canvas-alt)',
       color: 'var(--color-on-card)',
       fontSize: 'var(--font-size-12)',
       borderRadius: 'var(--radius-panel)',
@@ -36,18 +35,17 @@ export function nockerlCodeMirrorTheme(): Extension[] {
     },
     '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--color-on-card) 4%, transparent)' },
     '.cm-gutters': {
-      backgroundColor: 'var(--color-card-surface3)',
+      backgroundColor: 'var(--color-canvas-alt)',
       color: 'var(--color-on-card-muted)',
       border: 'none',
-      borderRight: 'var(--space-px) solid var(--color-card-hairline)',
       fontFamily: 'var(--font-family-mono)',
-      fontSize: 'var(--font-size-10)',
+      lineHeight: 'var(--font-line-height-20)',
     },
     '.cm-activeLineGutter': {
       backgroundColor: 'color-mix(in srgb, var(--color-on-card) 6%, transparent)',
       color: 'var(--color-on-card)',
     },
-    '.cm-lineNumbers .cm-gutterElement': { padding: '0 var(--space-2) 0 var(--space-3)' },
+    '.cm-lineNumbers .cm-gutterElement': { padding: '0 var(--space-3)' },
   });
 
   const highlight = HighlightStyle.define([

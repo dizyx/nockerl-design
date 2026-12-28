@@ -9,6 +9,7 @@ import {
   NockerlBadge,
   NockerlButton,
   NockerlChip,
+  NockerlCodeBlock,
   NockerlIcon,
   NockerlIconButton,
   NockerlLanguageBadge,
@@ -20,6 +21,7 @@ import {
   NockerlSurface,
   NockerlSystemLine,
   NockerlTabs,
+  type NockerlCodePiece,
 } from '../packages/react/src/index';
 
 export interface Scene {
@@ -313,4 +315,74 @@ const systemLine: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge, systemLine];
+/** Colored code in one line for each line: words between two bars have the color of the letter in front of them. */
+const KINDS = { k: 'keyword', f: 'function', s: 'string', n: 'number', t: 'type', c: 'comment' } as const;
+const colored = (code: string): NockerlCodePiece[][] =>
+  code.split('\n').map((line) =>
+    line
+      .split(/([kfsntc]\|[^|]*\|)/)
+      .filter(Boolean)
+      .map((text) => (/^[kfsntc]\|.*\|$/.test(text) ? { text: text.slice(2, -1), kind: KINDS[text[0] as keyof typeof KINDS] } : { text })),
+  );
+const KOTLIN = colored(`k|suspend| k|fun| f|reconnect|(attempt: t|Int|) {
+  delay(nextDelay(attempt)) c|// at most 30 s|
+}`);
+const TYPESCRIPT = colored(`k|import| { nextDelay } k|from| s|'./backoff'|;
+
+k|export async function| f|reconnect|(attempt: t|number|) {
+  k|await| f|sleep|(f|nextDelay|(attempt)); c|// at most 30 s, and a little randomness, so that not every client comes back at once|
+  k|if| (attempt > n|12|) k|throw new| t|Error|(s|'The gateway does not answer'|);
+}`);
+const OUTPUT = Array.from({ length: 214 }, (_, i) => (i === 0 ? '> Task :app:testDebugUnitTest' : `${i} tests completed`)).join('\n');
+const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
+const PATH = 'packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt';
+
+const code: Scene = {
+  name: 'code',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM']}>
+      <p>{LONG}</p>
+      <NockerlCodeBlock filename="SseClient.kt" language="Kotlin" code={KOTLIN} />
+      <NockerlCodeBlock filename="Output" code={OUTPUT} maxLines={2} />
+      <NockerlCodeBlock filename="Command" code={COMMAND} wrap />
+    </NockerlMessage>
+  ),
+};
+
+const codeKinds: Scene = {
+  name: 'code-kinds',
+  widths: [560],
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent">
+      <NockerlCodeBlock filename={PATH} language="TypeScript" code={TYPESCRIPT} showLineNumbers highlightLines={[4]} />
+      <NockerlCodeBlock language="TypeScript" code={TYPESCRIPT} showLineNumbers firstLine={97} highlightLines={[100]} wrap />
+      <NockerlCodeBlock code="bun add @dizyx/nockerl-react" />
+      <NockerlCodeBlock code={TYPESCRIPT} highlightLines={[4]} />
+      <NockerlCodeBlock filename="Output" code={OUTPUT.split('\n').slice(0, 4).join('\n')} maxLines={2} expanded />
+      <NockerlCodeBlock filename="Result" tone="error" code={'e: Backoff.kt:14:18 unresolved reference: Random\nBUILD FAILED in 3s'} />
+      <NockerlCodeBlock size="slim" filename="Input" code={'{\n  "pattern": "localStorage"\n}'} />
+      <NockerlCodeBlock size="slim" filename="Result" language="TypeScript" code={TYPESCRIPT} showLineNumbers highlightLines={[4]} maxLines={5} />
+      <NockerlCodeBlock size="slim" code={COMMAND} wrap />
+      <NockerlCodeBlock size="slim" filename="Result" tone="error" code="No such file: src/lib/unit.ts" />
+    </NockerlMessage>
+  ),
+};
+
+const codeLarge: Scene = {
+  name: 'code-large',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <div style={{ zoom: 2 }}>
+      <NockerlMessage from="agent">
+        <NockerlCodeBlock filename="Backoff.kt" language="Kotlin" code={KOTLIN} maxLines={2} />
+        <NockerlCodeBlock size="slim" filename="Command" code={COMMAND} wrap />
+      </NockerlMessage>
+    </div>
+  ),
+};
+
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge, systemLine, code, codeKinds, codeLarge];

@@ -61,6 +61,12 @@ declare function removeTag(tag: string): void;
 // == cluster-grid
 declare const gpuTrend: number[];
 
+// == code-block
+declare const output: string;
+declare const command: string;
+declare const input: string;
+declare const problem: string;
+
 // == dev-status-bar
 declare const branchIcon: ReactNode;
 declare function openBranches(): void;

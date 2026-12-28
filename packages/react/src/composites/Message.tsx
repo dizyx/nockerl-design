@@ -53,8 +53,8 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   statusText?: string;
   /** What else there is to say about it, ready to read: the time, the model, how long it took. */
   meta?: string[];
-  /** Shows a copy button at the start of the line. Write to the clipboard in here. */
-  onCopy?: () => void;
+  /** Shows a copy button at the start of the line. Write to the clipboard in here, and give back its promise. */
+  onCopy?: () => void | Promise<void>;
   /** What can be done about it, at the end of the line: `{ label, icon, onClick, disabled }`. */
   actions?: NockerlMessageAction[];
   /** Draws a thin cyan line around the bubble. */

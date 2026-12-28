@@ -44,8 +44,8 @@ jobs:
 
       - name: Take the pictures and compare them
         run: bun run pictures
-      - name: Nothing moves while a reply is written
-        run: bun run pictures:streaming
+      - name: What only a browser can tell
+        run: bun run pictures:browser
 
       - name: Keep what is different
         if: failure()

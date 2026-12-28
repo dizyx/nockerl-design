@@ -12,7 +12,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **New: `NockerlMessage`,** one message of a conversation, from the user or from the agent. Everything about it stands below the bubble: whether it arrived, when, by which model, and what can be done about it. So the words always stay, also when something went wrong. A reply has one width from its first word on, and nothing moves while it is written. It takes any parts: text, a to-do list, a tool card, text again. With 200 messages on the page, one more takes 6 ms.
 - **New: `NockerlSystemLine`,** a quiet gray line between two messages, about the conversation itself: "Context compacted".
-- **New: `NockerlCopyButton`,** an icon button that shows a check for two seconds after copying. A screen reader says "Copied".
+- **New: `NockerlCodeBlock`,** one dark box for all code, and for what a command has printed. The copy button is always there and copies all of it. A long line scrolls sideways, or breaks with `wrap`. A long output is cut after `maxLines`, with "Show all 214 lines" below. There are line numbers, highlighted lines and a slim size for cards, and your highlighter brings the colors as `{ text, kind }`. 5,000 colored lines are on the screen in 30 ms, because only what is near it is drawn.
+- **New: `NockerlCopyButton`,** an icon button that shows a check for two seconds after copying, and a screen reader says "Copied". When the browser does not allow it, there is no check, and a screen reader says "Not copied".
 - **The line below the active tab is back.** `NockerlTabs` in its normal look never showed it, because it lay one pixel outside of the list and was cut off. It also gets the right width when your font loads after the tabs are there.
 
 ## 2.4.0

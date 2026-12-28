@@ -1065,6 +1065,104 @@
         }
       ]
     },
+    "NockerlCodeBlock": {
+      "file": "packages/react/src/composites/CodeBlock.tsx",
+      "propsType": "NockerlCodeBlockProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "code",
+          "type": "string | NockerlCodePiece[][]",
+          "optional": false,
+          "default": null,
+          "description": "The code as text, or in color: a list of lines, each a list of <code>{ text, kind }</code>."
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Stands in the head: the name of the file, or a word like \"Output\" or \"Command\"."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A small label in the head, in any spelling."
+        },
+        {
+          "name": "showLineNumbers",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Numbers in front of the lines. They stay where they are when the code scrolls sideways."
+        },
+        {
+          "name": "firstLine",
+          "type": "number",
+          "optional": true,
+          "default": "1",
+          "description": "The number of the first line, for a part of a file."
+        },
+        {
+          "name": "highlightLines",
+          "type": "number[]",
+          "optional": true,
+          "default": "[]",
+          "description": "The lines to point out, by the numbers that stand in front of them."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Breaks long lines. Without it they scroll sideways."
+        },
+        {
+          "name": "maxLines",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "Shows only so many lines, with \"Show all 214 lines\" below."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether all lines are shown, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody clicks on \"Show all\" or \"Show less\"."
+        },
+        {
+          "name": "copyText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something else to copy than the code."
+        },
+        {
+          "name": "size",
+          "type": "'regular' | 'slim'",
+          "optional": true,
+          "default": "'regular'",
+          "description": "<code>slim</code> has no bar at the top and less space, for the input and the result inside a card."
+        },
+        {
+          "name": "tone",
+          "type": "'neutral' | 'error'",
+          "optional": true,
+          "default": "'neutral'",
+          "description": "<code>error</code> draws the edge in a thin red."
+        }
+      ]
+    },
     "NockerlContextChip": {
       "file": "packages/react/src/composites/SessionChip.tsx",
       "propsType": "NockerlContextChipProps",
@@ -1114,10 +1212,10 @@
       "props": [
         {
           "name": "onCopy",
-          "type": "() => void",
+          "type": "() => void | Promise<void>",
           "optional": false,
           "default": null,
-          "description": "Called when somebody clicks. Write to the clipboard here."
+          "description": "Called when somebody clicks. Write to the clipboard here, and give back its promise. Then the check only comes when it worked."
         },
         {
           "name": "label",
@@ -1132,6 +1230,13 @@
           "optional": true,
           "default": "'Copied'",
           "description": "What a screen reader says after a click."
+        },
+        {
+          "name": "failedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Not copied'",
+          "description": "What a screen reader says when nothing was copied, because the browser did not allow it."
         },
         {
           "name": "size",
@@ -2458,10 +2563,10 @@
         },
         {
           "name": "onCopy",
-          "type": "() => void",
+          "type": "() => void | Promise<void>",
           "optional": true,
           "default": null,
-          "description": "Shows a copy button at the start of the line. Write to the clipboard in here."
+          "description": "Shows a copy button at the start of the line. Write to the clipboard in here, and give back its promise."
         },
         {
           "name": "actions",

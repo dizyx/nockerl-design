@@ -29,6 +29,7 @@ export { NOCKERL_BOTTOM_SHEET_STYLES, NockerlBottomSheet, type NockerlBottomShee
 export { NOCKERL_CALLOUT_STYLES, NockerlCallout, type NockerlCalloutProps, type NockerlCalloutTone } from './composites/Callout.js';
 export { NOCKERL_CHAT_INPUT_STYLES, NockerlChatInput, type NockerlChatInputProps } from './composites/ChatInput.js';
 export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGridProps } from './composites/ClusterGrid.js';
+export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';
 export { NOCKERL_DEV_STATUS_BAR_STYLES, NockerlDevStatusBar, NockerlDevStatusSegment, type NockerlDevStatusBarProps, type NockerlDevStatusSegmentProps } from './composites/DevStatusBar.js';
 export { NOCKERL_DIALOG_STYLES, NockerlDialog, type NockerlDialogProps } from './composites/Dialog.js';
 export { NOCKERL_FILE_EXPLORER_STYLES, NockerlFileExplorer, type NockerlFileExplorerProps } from './composites/FileExplorer.js';

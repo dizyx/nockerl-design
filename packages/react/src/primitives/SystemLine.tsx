@@ -3,7 +3,7 @@
  * "Context compacted", "Context cleared". It is quiet and gray, because nothing is wrong and nobody has to
  * do anything. Amber would say that something waits for an answer.
  *
- * Like a message, it brings its space along, 16px above it. So put it into the same list, which leaves
+ * Like a message, it brings its space along, 16 above it. So put it into the same list, which leaves
  * nothing free between its items.
  */
 import { forwardRef } from 'react';

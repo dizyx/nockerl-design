@@ -13,12 +13,14 @@ import { NockerlIcon } from './Icon.js';
 import { NockerlIconButton, type NockerlIconButtonProps } from './IconButton.js';
 
 export interface NockerlCopyButtonProps extends Omit<NockerlIconButtonProps, 'icon' | 'label' | 'variant' | 'accent' | 'pressed' | 'onClick' | 'onCopy'> {
-  /** Called when somebody clicks. Write to the clipboard here. */
-  onCopy: () => void;
+  /** Called when somebody clicks. Write to the clipboard here, and give back its promise. Then the check only comes when it worked. */
+  onCopy: () => void | Promise<void>;
   /** Its name for a screen reader. */
   label?: string;
   /** What a screen reader says after a click. */
   copiedLabel?: string;
+  /** What a screen reader says when nothing was copied, because the browser did not allow it. */
+  failedLabel?: string;
   /** How large it is, in pixels. */
   size?: number;
   /** How large its sign is, in pixels. By default half of the button. */
@@ -45,6 +47,7 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
   onCopy,
   label = 'Copy',
   copiedLabel = 'Copied',
+  failedLabel = 'Not copied',
   size = 40,
   iconSize = size / 2,
   className,
@@ -56,8 +59,12 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
   const announce = useAnnounce();
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const copy = (): void => {
-    onCopy();
+  const copy = async (): Promise<void> => {
+    try {
+      await onCopy();
+    } catch {
+      return announce(failedLabel);
+    }
     setCopied(true);
     announce(copiedLabel);
     clearTimeout(timer.current);
@@ -73,7 +80,7 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
         label={label}
         className={['nk-copy', copied ? 'is-copied' : '', className].filter(Boolean).join(' ')}
         style={{ '--nk-copy-sign': `${iconSize}px`, ...style } as NockerlIconButtonProps['style']}
-        onClick={copy}
+        onClick={() => void copy()}
         icon={
           copied ? (
             <NockerlIcon name="check" />

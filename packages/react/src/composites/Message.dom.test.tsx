@@ -1,27 +1,26 @@
 // What a message says to somebody who can't see it, and that its buttons work. How it looks is in the
 // pictures, and that nothing moves while a reply is written is in pictures/streaming.browser.ts.
-import { afterEach, expect, jest, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { lowest } from '../../../../scripts/contrast';
 import { softInk } from '../softInk.js';
 import { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageStatus } from './Message.js';
 
-const act = (React as unknown as { act: (run: () => void) => void }).act;
+const act = (React as unknown as { act: (run: () => void | Promise<void>) => void | Promise<void> }).act;
 let root: Root | undefined;
 
 function mount(element: React.ReactElement) {
   const host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
-  const render = (next: React.ReactElement): void => act(() => root!.render(next));
+  const render = (next: React.ReactElement): void => void act(() => root!.render(next));
   render(element);
   return { host, render, article: () => host.querySelector('article')!, line: () => host.querySelector('.nk-msg__line') };
 }
 afterEach(() => {
-  act(() => root?.unmount());
+  void act(() => root?.unmount());
   document.body.replaceChildren();
-  jest.useRealTimers();
 });
 
 const heard = (): string[] => [...document.querySelectorAll('#nockerl-announcements > div')].map((line) => line.textContent!);
@@ -76,25 +75,12 @@ test('bad news is read out once, and only when it is news', () => {
   expect(heard()).toEqual(['Not sent: no connection', 'Stopped', 'May not have sent']);
 });
 
-test('the buttons work, and an action that cannot be used does nothing', () => {
+test('the buttons work, and an action that cannot be used does nothing', async () => {
   const done: string[] = [];
   const action = (label: string, disabled = false) => ({ label, disabled, onClick: () => void done.push(label) });
   const { host } = mount(<NockerlMessage from="user" onCopy={() => void done.push('copied')} actions={[action('Retry'), action('Discard', true)]} />);
-  for (const name of ['Copy message', 'Retry', 'Discard']) act(() => button(host, name).click());
+  for (const name of ['Copy message', 'Retry', 'Discard']) await act(async () => button(host, name).click());
   expect(done).toEqual(['copied', 'Retry']);
-});
-
-test('after copying there is a check for two seconds, and "Copied" is read out', () => {
-  jest.useFakeTimers();
-  const { host } = mount(<NockerlMessage from="agent" onCopy={() => {}} />);
-  const check = (): boolean => button(host, 'Copy message').classList.contains('is-copied');
-  act(() => button(host, 'Copy message').click());
-  expect(check()).toBe(true);
-  expect(heard()).toEqual(['Copied']);
-  act(() => jest.advanceTimersByTime(1900));
-  expect(check()).toBe(true);
-  act(() => jest.advanceTimersByTime(200));
-  expect(check()).toBe(false);
 });
 
 test('the words of every status can be read on the ground of a chat', () => {

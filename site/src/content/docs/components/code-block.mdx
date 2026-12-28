@@ -1,6 +1,6 @@
 ---
 title: Code block
-description: The dedicated code-display surface, a recessed monospace well with an optional filename/language header, copy, and line numbers.
+description: Code, and what a command has printed, in one dark box that looks the same everywhere.
 status: approved
 platforms: [web, android, swift]
 ---
@@ -18,31 +18,58 @@ import DocCallout from '../../../components/DocCallout.astro';
   <CodeBlockDemo client:visible />
 </Example>
 
+<DocCallout tone="tip" title="Nothing is cut off without a way to see it">
+- **One look for all code:** a file, an output, a command. The box is dark, and in the light theme a light gray, one
+  step darker than the card around it.
+- **The copy button is always there,** at the top right, also on a phone. It copies the whole code, never only what is
+  shown.
+- **A long line scrolls sideways,** or breaks with `wrap`. That is better for a command.
+- **A long output is cut after `maxLines`,** and a click shows all of it. There is never a second scroll bar in the page.
+</DocCallout>
+
 ## Code
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { NockerlCodeBlock } from '@dizyx/nockerl-react';
+import type { NockerlCodePiece } from '@dizyx/nockerl-react';
 
-export function FileViewer({ source }: { source: string }) {
+// The colors come from your highlighter: a list of lines, and each
+// line is a list of pieces. A piece without a kind is plain text.
+const file: NockerlCodePiece[][] = [
+  [
+    { text: 'const', kind: 'keyword' },
+    { text: ' limit = ' },
+    { text: '30_000', kind: 'number' },
+    { text: ';' },
+  ],
+  [{ text: '// in milliseconds', kind: 'comment' }],
+];
+
+export function Reply() {
   return (
-    <CodeBlock
-      filename="backoff.ts"
-      language="typescript"
-      code={source}
-      showLineNumbers
-      highlightLines={[4]}
-      onCopy={() => track('code.copy')}
-    />
+    <>
+      <NockerlCodeBlock
+        filename="src/net/backoff.ts"
+        language="TypeScript"
+        code={file}
+        showLineNumbers
+        firstLine={12}
+        highlightLines={[12]}   // by the number that stands in front of it
+      />
+
+      {/* Plain text is fine as well. */}
+      <NockerlCodeBlock filename="Output" code={output} maxLines={12} />
+      <NockerlCodeBlock filename="Command" code={command} wrap />
+
+      {/* Input and result inside a card. */}
+      <NockerlCodeBlock size="slim" filename="Input" code={input} />
+      <NockerlCodeBlock size="slim" filename="Result" tone="error" code={problem} />
+    </>
   );
 }
-
-// Unified-diff mode: added/removed lines get a warm wash + a +/-
-// gutter.
-<CodeBlock filename="backoff.kt" language="kotlin" diff oldCode={before} code={after} />;
 ```
 
 </Fragment>
@@ -102,20 +129,7 @@ NockerlCodeBlock(longLine, wrap: true)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'code', type: 'string', required: true, description: 'The source to display. Rendered in the <code>font.family.mono</code> well.' },
-    { name: 'filename', type: 'string', description: 'Shown in the header bar. Omit → the block renders with no header.' },
-    { name: 'language', type: "'typescript' | 'kotlin' | 'swift' | 'json' | 'shell'", description: 'Drives the cyan-soft language pill + the file-type tint dot.' },
-    { name: 'showLineNumbers', type: 'boolean', default: 'false', description: 'Right-aligned, muted line-number gutter (sticky under horizontal scroll).' },
-    { name: 'highlightLines', type: 'number[]', default: '[]', description: 'Lines to emphasize: a faint cyan wash + a left cyan rail (a shape, not a glow). This inset rail is the <strong>one sanctioned Law 6 carve-out</strong>: editorial emphasis inside a code surface only, always paired with a wash, never status, never selection, and never outside code.' },
-    { name: 'wrap', type: 'boolean', default: 'false', description: 'Soft-wrap long lines. Off → lines scroll horizontally (the app default).' },
-    { name: 'diff', type: 'boolean', default: 'false', description: 'Unified-diff mode: a <code>+/-</code> gutter with warm added/removed washes.' },
-    { name: 'oldCode', type: 'string', description: 'The pre-change source, diffed against <code>code</code> when <code>diff</code> is set.' },
-    { name: 'onCopy', type: '() => void', description: 'Fires after a successful copy. The button confirms <strong>Copied</strong> for ~2s.' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlCodeBlock" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -143,9 +157,21 @@ The header also has a copy button. The code is set in the system's monospaced fo
 </Fragment>
 </DocTabs>
 
+## Good to know
+
+- **The kinds of a piece** are `keyword`, `function`, `string`, `number`, `type` and `comment`. They have the six
+  [colors for code](/foundations/color/#colors-for-code).
+- **A file with 5,000 lines** is on the screen as fast as a short one, because only what is near the screen is drawn. The
+  rest is there as plain text, so the search of the browser finds it.
+- **While code is written,** the lines that are there stay where they are.
+- **A screen reader** hears the name of the box and then the code, without the line numbers. "Show all" says whether
+  the box is open. Code that scrolls sideways can be reached with the Tab key.
+- **For changes in a file** there is the [diff viewer](/components/diff-viewer/), and for code that somebody can edit the
+  [code panel](/components/code-panel/).
+
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `CodeBlock` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
-- **Swift:** ships `NockerlCodeBlock`, without colored syntax, highlighted lines or a diff view.
+- **Web:** ships `NockerlCodeBlock`, with colors for the code.
+- **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
 - **Kotlin:** has none yet, but ships the language badge and the copy button for it.
-- **Font:** the web spec uses Space Mono. `NockerlCodeBlock` uses the system's monospaced font.
+- **Font:** the web uses Space Mono, and Swift the monospaced font of the system.
 </DocCallout>

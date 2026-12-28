@@ -1,27 +1,17 @@
 // Nothing moves while a reply is being written: the bubble has its width from the first word on, and the words
 // that are there stay where they are. Only a browser knows where things are, so this runs beside the pictures:
-// `bun run pictures:streaming`.
+// `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { chromium, type Browser, type Page } from 'playwright-core';
-import { serve } from './serve';
+import { open } from './serve';
 
 const REPLY = `Yes.
 The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness.
 The file is packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt`;
 
-let browser: Browser;
-let page: Page;
-let server: Awaited<ReturnType<typeof serve>>;
-beforeAll(async () => {
-  server = await serve('streaming.tsx');
-  browser = await chromium.launch();
-  page = await browser.newPage();
-  await page.goto(server.url.href);
-});
-afterAll(async () => {
-  await browser.close();
-  await server.stop(true);
-});
+let page: Awaited<ReturnType<typeof open>>['page'];
+let close: () => Promise<void>;
+beforeAll(async () => void ({ page, close } = await open('streaming.tsx')));
+afterAll(() => close());
 
 /** Where the bubble is, and where the first letter of each paragraph is. */
 const look = (text: string) =>
