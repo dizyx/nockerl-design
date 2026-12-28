@@ -304,7 +304,7 @@ export default function ToolbarDemo() {
                 <NockerlDivider orientation="vertical" />
                 <span className="nk-tb__group">
                   <NockerlIconButton size={TB_ICON_SIZE} icon={IconList} label="List" ref={(el) => p.reg(8, el)} tabIndex={p.tab === 8 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 8)} onClick={() => setLast('List')} />
-                  <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Insert link" ref={(el) => p.reg(9, el)} tabIndex={p.tab === 9 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 9)} onClick={() => setLast('NockerlLink')} />
+                  <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Insert link" ref={(el) => p.reg(9, el)} tabIndex={p.tab === 9 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 9)} onClick={() => setLast('Link')} />
                 </span>
                 <NockerlDivider orientation="vertical" />
                 <Overflow {...p} idx={10} setLast={setLast}
@@ -412,7 +412,7 @@ export default function ToolbarDemo() {
                     <span className="nk-tb__group">
                       <NockerlIconButton size={TB_ICON_SIZE} icon={IconBold} label="Bold" pressed={marks.bold} ref={(el) => p.reg(0, el)} tabIndex={p.tab === 0 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 0)} onClick={() => flip('bold')} />
                       <NockerlIconButton size={TB_ICON_SIZE} icon={IconImage} label="Image" ref={(el) => p.reg(1, el)} tabIndex={p.tab === 1 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 1)} onClick={() => setLast('Image')} />
-                      <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Link" ref={(el) => p.reg(2, el)} tabIndex={p.tab === 2 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 2)} onClick={() => setLast('NockerlLink')} />
+                      <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Link" ref={(el) => p.reg(2, el)} tabIndex={p.tab === 2 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 2)} onClick={() => setLast('Link')} />
                     </span>
                     <NockerlDivider orientation="horizontal" />
                     <span className="nk-tb__group">
