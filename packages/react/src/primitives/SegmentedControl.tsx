@@ -146,7 +146,7 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 /* The TRACK is a FLAT NEUTRAL HAIRLINE container (law 6, reduce-fills): ZERO fill and no
    recessed inset-shade. It groups the segments as connected peers, and stripping it degrades
    the control to Tabs. 12px rounded rect, never a stadium; inset so the indicator nests. */
-.nk-sg { position: relative; display: inline-flex; align-items: stretch;
+.nk-sg { box-sizing: border-box; position: relative; display: inline-flex; align-items: stretch;
   background: none; border: var(--space-px) solid var(--color-divider);
   border-radius: var(--radius-control); padding: var(--space-0-5); }
 .nk-sg--full { display: flex; width: 100%; }
@@ -182,9 +182,9 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
    The transparent border is a RESERVATION: it keeps the box identical whether or not the
    pre-measure fallback is painting, so nothing reflows on hydration. Inactive = muted ink;
    only colour and weight cross-fade, never a fill. */
-.nk-sg__seg { position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+.nk-sg__seg { box-sizing: border-box; position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: var(--border-width-selection) solid transparent; background: transparent; cursor: pointer; white-space: nowrap;
-  border-radius: calc(var(--radius-control) - var(--space-0-5)); font-family: inherit;
+  border-radius: calc(var(--radius-control) - var(--space-0-5)); font: inherit;
   color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); transition: color .2s, font-weight .2s, border-color .2s; }
 .nk-sg--full .nk-sg__seg { flex: 1 1 0; }              /* equal-width when stretched */
 /* Selected ink is CYAN-on-plain: with no fill beneath it, the on-accent pick is moot. */

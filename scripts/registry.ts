@@ -1,18 +1,14 @@
 #!/usr/bin/env bun
 /**
- * registry.ts: the shared component registry for the graph gates.
+ * registry.ts: what our two checks of the components know about them, for check-deps.ts and compose-graph.ts.
  *
- * The canonical, machine-checkable hierarchy (TIER) + the file-discovery helpers used
- * by BOTH check-deps.ts (the import-graph / tier gate) and compose-graph.ts (the
- * composition-contract gate). One home so the two gates never drift on what a
- * component is, what tier it sits in, or how a file name maps to a component name.
+ * Which files there are, what the component in a file is called, and its tier: how large it is. A component may only
+ * be made of others that are as large or smaller.
  */
 import { Glob } from 'bun';
 import { basename, join } from 'node:path';
 
-// Components now live in TWO roots: the published react PACKAGE (the extracted 39
-// primitives + behaviors + composites) and the SITE (demos, brand marks, docs-infra).
-// Both gates scan both roots so the graph spans the real published boundary.
+/** The web package, and the website with its live examples. */
 export const SCAN_DIRS = [
   join(import.meta.dir, '..', 'packages/react/src'),
   join(import.meta.dir, '..', 'site/src/components'),
@@ -21,46 +17,56 @@ export const SCAN_DIRS = [
 /** True if an (absolute) component file lives in the published @dizyx/nockerl-react package. */
 export const isPackageFile = (abs: string): boolean => abs.includes('/packages/react/src/');
 
-// Canonical tiers. 1=primitive · 2=behavior/overlay · 3=composite · 4=pattern/shell.
-// 5=docs-infra (may compose anything; not a shipped design component).
-export const TIER: Record<string, number> = {
-  // brand primitives
-  Logo: 1, ProductMark: 1, Lockup: 1,
+/** What only the website has. The tiers are 1 primitive, 2 behavior, 3 composite, 4 pattern, and 5 for the pages. */
+const WEBSITE: Record<string, number> = {
   // docs infrastructure
   Example: 5, PropsTable: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5, ComponentIndex: 5,
   // tier 1: primitives
-  Icon: 1, Surface: 1, Field: 1, StatusDisc: 1, Well: 1, ProgressTrack: 1,
-  Button: 1, IconButton: 1, CopyButton: 1, Link: 1, Chip: 1, Badge: 1, Avatar: 1, StatusDot: 1, Spinner: 1,
-  ProgressBar: 1, Slider: 1, Divider: 1, Checkbox: 1, Switch: 1, Card: 1, TextField: 1, TextArea: 1, Kbd: 1,
-  FacetedBackground: 1, SegmentedControl: 1, Skeleton: 1, Sparkline: 1, Gauge: 1,
-  LineChart: 1, BarChart: 1, CircularProgress: 1, PageDots: 1, DefinitionTrigger: 1, SystemLine: 1, SignChip: 1, CardLabel: 1, SmallButton: 1, MoreButton: 1,
-  // tier 2: behaviors / overlays / row
-  Tooltip: 2, Popover: 2, Menu: 2, ListItem: 2, NavItem: 2, Calendar: 2, ListboxOption: 2, CardHead: 2, CardFrame: 2, CodeFrame: 2, CutText: 2, OpeningRow: 2, StopButton: 2, Overlay: 2,
+  ProgressBar: 1, Card: 1, TextField: 1, TextArea: 1, Skeleton: 1,
   // tier 3: composites
-  Dialog: 3, Drawer: 3, BottomSheet: 3, Banner: 3, Callout: 3, Toast: 3, SplitButton: 3, Combobox: 3,
-  Select: 3, MultiSelect: 3, DatePicker: 3, DateRangePicker: 3, TimePicker: 3, SearchField: 3,
-  Pagination: 3, Tabs: 3, Breadcrumbs: 3, Accordion: 3, Stepper: 3, Table: 3, Tree: 3, Message: 3,
-  ToolCard: 3, Thinking: 3, SubagentCall: 3, SubagentCard: 3, SubagentGroup: 3, SubagentStep: 3, SubagentTool: 3, StatCard: 3, KeyValue: 3, ContextGauge: 3, Diff: 3,
-  FileUpload: 3, EmptyState: 3, RecordingHud: 3, CodeBlock: 3, OtpInput: 3, FieldValidation: 3,
-  Prose: 3, List: 3, Fab: 3, RadioGroup: 3, Chart: 3, Timeline: 3,
-  // The FloatingPills canon promoted into the package as two composites
-  // (the demo file keeps the FloatingPills name but is a package-backed harness now).
-  SessionChip: 3, SessionChipsBar: 3,
-  // Agent-console orchestration telemetry (web-first true gaps)
-  JobRow: 3, NodeCell: 3, ClusterGrid: 4, TodoWidget: 3,
+  SplitButton: 3, Combobox: 3, MultiSelect: 3, DatePicker: 3, TimePicker: 3, SearchField: 3, Breadcrumbs: 3, Accordion: 3, StatCard: 3,
+  ContextGauge: 3, FileUpload: 3, EmptyState: 3, RecordingHud: 3, OtpInput: 3, FieldValidation: 3, List: 3, Fab: 3, Chart: 3, Timeline: 3,
   // tier 4: patterns / shells
-  AppShell: 4, TopBar: 4, Sidebar: 4, BottomNav: 4, Panel: 4, CommandPalette: 4,
-  Wizard: 4, LongPressPop: 4, FormLayout: 4, Toolbar: 4,
+  AppShell: 4, TopBar: 4, Sidebar: 4, Panel: 4, CommandPalette: 4, Wizard: 4, LongPressPop: 4, FormLayout: 4, Toolbar: 4,
 };
 
 export const TIER_NAME = ['', 'primitive', 'behavior', 'composite', 'pattern', 'docs-infra'];
 
-/** component name for a file path: basename minus extension minus trailing "Demo". */
+/** The component in a file: `ButtonDemo.tsx` is about `Button`. */
 export const nameOf = (p: string): string => basename(p).replace(/\.(tsx|astro)$/, '').replace(/Demo$/, '');
+
+/** `NockerlButton` is `Button` here. */
+export const plainName = (tag: string): string => tag.replace(/^Nockerl(?=[A-Z])/, '');
 
 /** All component source files across both roots, as ABSOLUTE paths, sorted. */
 export const listComponentFiles = (): string[] => {
   const out: string[] = [];
   for (const root of SCAN_DIRS) for (const rel of new Glob('**/*.{tsx,astro}').scanSync(root)) out.push(join(root, rel));
   return out.sort();
+};
+
+/** In the web package, the folder of a component is its tier. */
+const FOLDERS: Record<string, number> = { primitives: 1, behaviors: 2, composites: 3 };
+
+/**
+ * The tier of a file in the web package: 0 for what lies directly in `src`, because every component can use it, and 4
+ * for `index.ts`, which has all of them. `undefined` for a file that is not in the package.
+ */
+export function packageTier(file: string): number | undefined {
+  const [, folder, name] = /(?:^|\/)packages\/react\/src\/(?:([^/]+)\/)?([^/]+)\.tsx?$/.exec(file) ?? [];
+  if (!name) return undefined;
+  if (!folder) return name === 'index' ? 4 : 0;
+  const tier = FOLDERS[folder];
+  if (!tier) throw new Error(`registry.ts: which tier is the folder packages/react/src/${folder}? Add it to FOLDERS.`);
+  return tier;
+}
+
+/** Every component and its tier. Nobody has to write one of the package into a list. */
+export const TIER: Record<string, number> = {
+  ...WEBSITE,
+  ...Object.fromEntries(
+    listComponentFiles()
+      .filter((file) => isPackageFile(file) && !file.endsWith('.test.tsx') && packageTier(file))
+      .map((file) => [nameOf(file), packageTier(file)!]),
+  ),
 };

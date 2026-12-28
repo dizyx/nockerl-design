@@ -81,7 +81,7 @@ export const CARD_HEAD_STYLES = `
 /* A label that has no room behind the name goes below it. When there is less room than this for the words, how it is doing goes below them. */
 .nk-head__words { flex: 1 1 var(--space-16); min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); }
 /* One line, with every space that a command has. */
-.nk-head .nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.nk-head .nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
 .nk-head__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
@@ -103,7 +103,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
 /* With a title made of words, everything breaks. Each piece keeps to the left edge of the title then, and the tile stays beside the title. The arrow stays at the right. */
-.nk-head__rest { display: contents; }
+.nk-head__rest { box-sizing: border-box; display: contents; }
 .nk-head--words { --nk-head-in: calc(var(--space-6) + var(--nk-head-gap)); flex-wrap: nowrap; }
 .nk-head--words .nk-head__rest { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--nk-head-gap); padding-left: var(--nk-head-in); }
 .nk-head--words .nk-head__tile { margin-left: calc(-1 * var(--nk-head-in)); }
@@ -112,7 +112,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head--words .nk-head__second { white-space: normal; overflow-wrap: anywhere; }
 .nk-head--words .nk-head__end { position: relative; z-index: 1; flex-wrap: wrap; margin-left: 0; gap: var(--space-1) var(--space-2); }
 .nk-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.nk-head__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
+.nk-head__fact { min-width: 0; overflow-wrap: anywhere; color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__code { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-head__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nk-head__all, .nk-head__arrow svg { transition: none; } }

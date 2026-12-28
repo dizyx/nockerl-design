@@ -1428,7 +1428,7 @@
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Default-action handler: the confirm button + Enter."
+          "description": "Default-action handler: the confirm button, and Enter in a field."
         },
         {
           "name": "title",

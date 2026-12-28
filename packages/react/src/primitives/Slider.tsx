@@ -100,7 +100,7 @@ export const NOCKERL_SLIDER_STYLES = `
 /* The THUMB is a lifted disc: neutral drop shadow + top catch-light (NEVER a glow).
    Centered on the track; only transform/shadow/brightness move (the law). */
 .nk-sl__thumb { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: var(--radius-pill);
-  transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0;
+  transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0; font: inherit;
   background: radial-gradient(circle at 50% 32%, var(--color-card-surface3), var(--color-card-surface1));
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight),
@@ -119,7 +119,7 @@ export const NOCKERL_SLIDER_STYLES = `
 
 /* The value BUBBLE, a small bordered chip above the thumb, appears on hover/focus/drag.
    Shape, not a glow; mono figure. A little tail points down at the thumb. */
-.nk-sl__bubble { position: absolute; bottom: calc(50% + 16px); left: 50%; transform: translateX(-50%) translateY(4px);
+.nk-sl__bubble { box-sizing: border-box; position: absolute; bottom: calc(50% + 16px); left: 50%; transform: translateX(-50%) translateY(4px);
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-bubble-tail);
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12);
@@ -127,7 +127,7 @@ export const NOCKERL_SLIDER_STYLES = `
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: opacity .12s, transform .12s var(--motion-easing-standard); }
-.nk-sl__bubble::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+.nk-sl__bubble::after { box-sizing: border-box; content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   border: 5px solid transparent; border-top-color: var(--color-card-surface3); }
 .nk-sl__thumb:hover .nk-sl__bubble, .nk-sl__thumb:focus-visible .nk-sl__bubble,
 .nk-sl__thumb--dragging .nk-sl__bubble {

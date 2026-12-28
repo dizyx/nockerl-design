@@ -112,6 +112,7 @@ const DOT: Record<NockerlBadgeTone, string> = {
 // anchor circle, the corner overlap offsets) carry a why-comment.
 export const NOCKERL_BADGE_STYLES = `
 .nk-badge {
+  box-sizing: border-box;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;   /* counts don't jitter as digits change */

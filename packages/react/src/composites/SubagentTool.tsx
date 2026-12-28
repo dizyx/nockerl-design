@@ -8,7 +8,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
-import { TOOL_STATUS, type NockerlToolStatus } from '../toolStatus.js';
+import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 import { unseen } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
@@ -33,7 +33,7 @@ const LINES = 12;
 export const NOCKERL_SUBAGENT_TOOL_STYLES = `
 .nk-surface.nk-subtool { display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) var(--space-2) var(--space-2); color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-surface.nk-subtool--failed { border-color: color-mix(in srgb, var(--color-status-error) 30%, var(--color-card-hairline)); }
-.nk-subtool__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); padding: 0 var(--space-1); }
+.nk-subtool__head { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); padding: 0 var(--space-1); }
 /* The cyan of the tools is too pale for a small sign on a light card. */
 .nk-subtool__sign { flex: 0 0 auto; color: var(--color-accent-primary); }
 :where(.dark, :root[data-theme='dark']) .nk-subtool__sign { color: var(--color-family-shell-fs); }

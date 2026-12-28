@@ -16,6 +16,7 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "space-mono-6": "npm:@fontsource/space-mono@6.0.1"
+    "space-mono-6": "npm:@fontsource/space-mono@6.0.1",
+    "tailwindcss": "^4.3.5"
   }
 }

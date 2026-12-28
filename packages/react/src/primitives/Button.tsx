@@ -60,6 +60,7 @@ export interface NockerlButtonProps
 /** The .nk-btn recipe - the canonical ladder, in one place. */
 export const NOCKERL_BUTTON_STYLES = `
 .nk-btn {
+  box-sizing: border-box;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-light);
   letter-spacing: var(--font-tracking-normal);
@@ -132,7 +133,7 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn__face--ghost .nk-btn__spin { animation: none; }
 /* loading spinner - interpolatable (rotation). Box comes from .nk-btn__icon (1em) so it
    cannot inflate height; this rule owns only the ring. */
-.nk-btn__spin { border-radius: var(--radius-pill); border: var(--space-0-5) solid currentColor;
+.nk-btn__spin { box-sizing: border-box; border-radius: var(--radius-pill); border: var(--space-0-5) solid currentColor;
   border-top-color: transparent; animation: nk-sp .7s linear infinite; }
 @keyframes nk-sp { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {

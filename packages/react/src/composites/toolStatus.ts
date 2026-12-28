@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SIGNS } from './primitives/SignChip.js';
+import { SIGNS } from '../primitives/SignChip.js';
 
 /** How a call is doing. `unknown` is for one whose result was never written down. */
 export type NockerlToolStatus = 'waiting' | 'running' | 'done' | 'failed' | 'stopped' | 'needsAnswer' | 'denied' | 'unknown';

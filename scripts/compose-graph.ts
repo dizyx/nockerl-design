@@ -34,7 +34,7 @@
 import ts from 'typescript';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { TIER, TIER_NAME, nameOf, listComponentFiles, isPackageFile } from './registry';
+import { TIER, TIER_NAME, plainName, nameOf, listComponentFiles, isPackageFile } from './registry';
 
 const REPO = join(import.meta.dir, '..');
 const disp = (abs: string): string => relative(REPO, abs);
@@ -128,10 +128,12 @@ function readContract(sf: ts.SourceFile): Contract | null {
 }
 
 // ── JSX helpers ──────────────────────────────────────────────────────────────
-const tagText = (t: ts.JsxTagNameExpression): string => t.getText();
+const tagText = (t: ts.JsxTagNameExpression): string => plainName(t.getText());
 const isIntrinsic = (tag: string): boolean => /^[a-z]/.test(tag);
 const openOf = (n: Elem): ts.JsxOpeningElement | ts.JsxSelfClosingElement => (ts.isJsxElement(n) ? n.openingElement : n);
 const elemTag = (n: Elem): string => tagText(openOf(n).tagName);
+/** A contract names a component as the package does: `NockerlButton`. */
+const takes = (accepts: string[], component: string): boolean => accepts.some((name) => plainName(name) === component);
 
 function attrs(open: ts.JsxOpeningElement | ts.JsxSelfClosingElement): Map<string, string> {
   const m = new Map<string, string>();
@@ -248,7 +250,7 @@ for (const rel of files) {
               if (slot.required && !present) violations.push({ type: 'required-slot-unfilled', component: comp, detail: `<${tag}> requires children`, file: disp(rel), line: lineOf(sf, node) });
               if (Array.isArray(slot.accepts)) for (const kid of kids) {
                 const kt = elemTag(kid);
-                if (!isIntrinsic(kt) && isDesign(kt) && !slot.accepts.includes(kt)) violations.push({ type: 'off-accepts-child', component: comp, detail: `<${tag}> got <${kt}> (accepts: ${slot.accepts.join(', ')})`, file: disp(rel), line: lineOf(sf, kid) });
+                if (!isIntrinsic(kt) && isDesign(kt) && !takes(slot.accepts, kt)) violations.push({ type: 'off-accepts-child', component: comp, detail: `<${tag}> got <${kt}> (accepts: ${slot.accepts.join(', ')})`, file: disp(rel), line: lineOf(sf, kid) });
               }
             } else {
               const prop = open.attributes.properties.find((p) => ts.isJsxAttribute(p) && ts.isIdentifier(p.name) && p.name.text === slotName) as ts.JsxAttribute | undefined;
@@ -258,7 +260,7 @@ for (const rel of files) {
                 if (Array.isArray(slot.accepts)) {
                   for (const el of els) {
                     const kt = elemTag(el);
-                    if (!isIntrinsic(kt) && isDesign(kt) && !slot.accepts.includes(kt)) violations.push({ type: 'off-accepts-child', component: comp, detail: `<${tag} ${slotName}> got <${kt}> (accepts: ${slot.accepts.join(', ')})`, file: disp(rel), line: lineOf(sf, el) });
+                    if (!isIntrinsic(kt) && isDesign(kt) && !takes(slot.accepts, kt)) violations.push({ type: 'off-accepts-child', component: comp, detail: `<${tag} ${slotName}> got <${kt}> (accepts: ${slot.accepts.join(', ')})`, file: disp(rel), line: lineOf(sf, el) });
                   }
                   if (!els.length) opaqueSlotFills++;
                 }

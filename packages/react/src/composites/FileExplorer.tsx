@@ -56,12 +56,12 @@ export interface NockerlFileExplorerProps {
 // scrolling tree body. The tree rows carry their own selection/hover recipes; the
 // shell adds only the frame. Depth stays quiet (a panel, not a lifted card).
 export const NOCKERL_FILE_EXPLORER_STYLES = `
-.nk-fx { display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+.nk-fx { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
   background: var(--color-card-surface1);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* header strip: chrome plane, eyebrow voice, actions right */
-.nk-fx__head { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto;
+.nk-fx__head { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   background: var(--color-chrome-surface);
   border-bottom: var(--space-px) solid var(--color-chrome-hairline); min-height: var(--space-8); }
@@ -70,10 +70,10 @@ export const NOCKERL_FILE_EXPLORER_STYLES = `
   color: var(--color-on-chrome-muted); font-weight: var(--font-weight-semibold); }
 .nk-fx__actions { display: inline-flex; align-items: center; gap: var(--space-1); flex: 0 0 auto; }
 /* body: the tree scrolls inside the panel */
-.nk-fx__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+.nk-fx__body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
   padding: var(--space-2); max-height: var(--nk-fx-max, none); }
 /* the built-in EMPTY state: the packaged recessed well, centered + quiet */
-.nk-fx__empty { margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
+.nk-fx__empty { box-sizing: border-box; margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
   gap: var(--space-1); padding: var(--space-6) var(--space-4); text-align: center; }
 .nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
 .nk-fx__empty-msg { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }

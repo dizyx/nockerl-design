@@ -91,7 +91,7 @@ export const NOCKERL_TABS_STYLES = `
 /* ── UNDERLINE variant: tabs sit on a full-width baseline hairline ──────────── */
 /* The hairline lies inside the box, and the indicator on top of it. As a border it would be outside of
    what a list that scrolls sideways shows, and the indicator with it. */
-.nk-tb__list { position: relative; display: flex; align-items: stretch; gap: var(--space-1);
+.nk-tb__list { box-sizing: border-box; position: relative; display: flex; align-items: stretch; gap: var(--space-1);
   padding-bottom: var(--space-px); box-shadow: inset 0 calc(-1 * var(--space-px)) 0 var(--color-card-hairline); }
 
 /* The sliding UNDERLINE: one element, static cyan fill; SLIDES (transform) + resizes
@@ -105,9 +105,9 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb__ind--hidden { opacity: 0; }   /* before first measure / no selection */
 
 /* A TAB: centered both axes; inactive = muted, no cyan; only color/weight cross-fade. */
-.nk-tb__tab { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+.nk-tb__tab { box-sizing: border-box; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: 0; background: transparent; cursor: pointer; white-space: nowrap;
-  font-family: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
+  font: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
   transition: color .2s, background-color .2s, font-weight .2s; }
 .nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
@@ -127,7 +127,7 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb--md .nk-tb__ico svg { width: 16px; height: 16px; display: block; }
 
 /* count badge: soft-accent treatment (NOT a status color); brightens on the active tab. */
-.nk-tb__badge { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+.nk-tb__badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border-radius: var(--radius-pill);
   font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); line-height: 1;
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent); color: var(--color-on-card-muted);
@@ -188,7 +188,7 @@ export const NOCKERL_TABS_STYLES = `
 
 /* ── The PANEL: aligned to the tablist, lifts off the ground (card law). Bg / hairline /
    radius / shadow come from the NockerlSurface primitive; only margin + padding stay. ─────── */
-.nk-tb__panel { margin-top: var(--space-4);
+.nk-tb__panel { box-sizing: border-box; overflow-wrap: break-word; margin-top: var(--space-4);
   padding: var(--space-5); min-height: var(--size-panel-min); }
 .nk-tb__panel:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 /* panel content cross-fades in (opacity + a small rise: interpolatable, no fill swap) */

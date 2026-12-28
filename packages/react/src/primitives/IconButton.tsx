@@ -45,6 +45,7 @@ export interface NockerlIconButtonProps
 /** The .nk-ico recipe - plain + filled-circle idioms, in one place. */
 export const NOCKERL_ICON_BUTTON_STYLES = `
 .nk-ico {
+  box-sizing: border-box; flex-shrink: 0;   /* as wide as its size says, also in a full row */
   font-family: var(--font-family-sans);
   cursor: pointer;
   padding: 0;
