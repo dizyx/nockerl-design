@@ -35,7 +35,7 @@ export const TIER: Record<string, number> = {
   FacetedBackground: 1, SegmentedControl: 1, Skeleton: 1, Sparkline: 1, Gauge: 1,
   LineChart: 1, BarChart: 1, CircularProgress: 1, PageDots: 1, DefinitionTrigger: 1, SystemLine: 1, SignChip: 1,
   // tier 2: behaviors / overlays / row
-  Tooltip: 2, Popover: 2, Menu: 2, ListItem: 2, NavItem: 2, Calendar: 2, ListboxOption: 2, CardHead: 2, CutText: 2, Overlay: 2,
+  Tooltip: 2, Popover: 2, Menu: 2, ListItem: 2, NavItem: 2, Calendar: 2, ListboxOption: 2, CardHead: 2, Overlay: 2,
   // tier 3: composites
   Dialog: 3, Drawer: 3, BottomSheet: 3, Banner: 3, Callout: 3, Toast: 3, SplitButton: 3, Combobox: 3,
   Select: 3, MultiSelect: 3, DatePicker: 3, DateRangePicker: 3, TimePicker: 3, SearchField: 3,

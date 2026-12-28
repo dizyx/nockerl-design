@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
-import com.dizyx.nockerl.design.tokens.nockerlShadow
 
 /**
  * The canonical **alert intent map**: the ONE home for the alert family's color
@@ -152,14 +152,7 @@ fun NockerlStatusDisc(
         modifier =
             modifier
                 .size(DISC_SIZE)
-                // Neutral drop below the coin: a BESPOKE (off-ladder) shadow tint at
-                // the canon 40% mix; pass tintAlpha explicitly so nockerlShadow keeps
-                // it off the shadowTintAlpha lift ladder.
-                .nockerlShadow(
-                    elevation = NockerlElevation.Level1,
-                    shape = CircleShape,
-                    tintAlpha = DISC_SHADOW_MIX,
-                )
+                .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
                 // The intent fill…
                 .background(color = color, shape = CircleShape)
                 // …then the coin's catch-light on top: STRONGER than a card's, the
@@ -187,9 +180,6 @@ private val DISC_ICON_SIZE = 16.dp
 
 /** Whisper intent border alpha on the INSET well (mirrors the web 30%). */
 private const val INSET_BORDER_ALPHA = 0.30f
-
-/** Neutral drop mix under the coin (canon 40% of the shadow tint). */
-private const val DISC_SHADOW_MIX = 0.4f
 
 /** Core-white catch-light mix on the coin's top edge (canon 28%). */
 private const val DISC_HIGHLIGHT_MIX = 0.28f

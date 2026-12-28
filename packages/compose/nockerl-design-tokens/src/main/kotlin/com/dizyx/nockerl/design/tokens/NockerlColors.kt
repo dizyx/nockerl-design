@@ -201,6 +201,11 @@ data class NockerlColors(
     val accentWarm: Color,
     /** Low-alpha [accentWarm] tint (the notice wash). */
     val accentWarmSoft: Color,
+    /**
+     * What an agent thinks before it answers: purple, the same in both themes. Only for that, so
+     * that nobody takes it for a subagent (orange) or for something that waits (amber).
+     */
+    val thinking: Color,
     // ── Engine / harness identity ────────────────────────────────────────────
     /**
      * Harness-identity accent for **Cloud Agent ("cloud")** sessions. Drives the
@@ -248,7 +253,7 @@ data class NockerlColors(
     val outlineSubtle: Color,
     /**
      * Opaque RGB used to tint drop shadows (the alpha is applied per-shadow by
-     * [nockerlShadow], the single canonical depth helper). A faintly
+     * [nockerlHardShadow], the single canonical depth helper). A faintly
      * palette-warm/cool tint, never neutral black. This is what makes the depth
      * read as "expertly lit" rather than heavy.
      */
@@ -256,7 +261,7 @@ data class NockerlColors(
     /**
      * The **"lit from above" top-edge highlight**, the companion to
      * [shadowTint]. A faint, slightly-translucent light drawn as a ~1px line on a
-     * surface's TOP edge: shadow below ([nockerlShadow]) + this highlight above =
+     * surface's TOP edge: shadow below ([nockerlHardShadow]) + this highlight above =
      * a surface that reads as lit by a single overhead light, the un-flat,
      * un-generic version of depth (no glow, no glass). Applied by the canonical
      * [Modifier.nockerlLitSurface] helper and folded into [NockerlSurface] /

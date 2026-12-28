@@ -118,15 +118,6 @@ tab, so that the conversation stays where it is.
 | `external` | The web and other services |
 | `default` | Everything else: a skill, a worktree, a team |
 
-## What stands inside
-
-Anything can. These are made for it, each in small letters:
-
-- **What the tool was given:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`. A command does not belong
-  there, because `fullText` shows it already.
-- **What came out:** a [code block](/components/code-block/) with `size="slim"`, and `maxLines` when it can be long.
-- **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`.
-
 ## When a whole session dies
 
 That is bigger than one tool that failed, and it needs no part of its own:

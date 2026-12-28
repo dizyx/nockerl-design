@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 102,
-    "withContract": 102,
+    "components": 101,
+    "withContract": 101,
     "leaf": 76,
-    "optional": 20,
+    "optional": 19,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -281,20 +281,8 @@
       "consumers": [
         "CodePanel",
         "IconButton",
+        "KeyValue",
         "Panel"
-      ]
-    },
-    "CutText": {
-      "hierTier": "behavior",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [
-        "button"
-      ],
-      "hasContract": true,
-      "renders": [],
-      "consumers": [
-        "KeyValue"
       ]
     },
     "DatePicker": {
@@ -529,17 +517,12 @@
     },
     "KeyValue": {
       "hierTier": "composite",
-      "tier": "optional",
-      "slots": {
-        "items": {
-          "accepts": "*",
-          "required": false
-        }
-      },
+      "tier": "leaf",
+      "slots": {},
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CutText"
+        "CopyButton"
       ],
       "consumers": []
     },

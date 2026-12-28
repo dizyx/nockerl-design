@@ -133,6 +133,9 @@ public struct NockerlPalette {
     public let accentWarm: Color
     /// Low-alpha warm tint, the notice wash.
     public let accentWarmSoft: Color
+    /// What an agent thinks before it answers: purple, the same in both themes. Only for that, so
+    /// that nobody takes it for a subagent (orange) or for something that waits (amber).
+    public let thinking: Color
     /// Structural divider line (stronger than the hairline) used for connector tracks.
     public let divider: Color
 
@@ -197,6 +200,7 @@ public struct NockerlPalette {
                 surfaceHighlight: NockerlDarkColors.surfaceHighlight,
                 accentWarm: NockerlDarkColors.accentWarm,
                 accentWarmSoft: NockerlDarkColors.accentWarmSoft,
+                thinking: NockerlDarkColors.thinking,
                 divider: NockerlDarkColors.divider,
                 codeKeyword: NockerlDarkColors.codeKeyword,
                 codeFunction: NockerlDarkColors.codeFunction,
@@ -255,6 +259,7 @@ public struct NockerlPalette {
                 surfaceHighlight: NockerlLightColors.surfaceHighlight,
                 accentWarm: NockerlLightColors.accentWarm,
                 accentWarmSoft: NockerlLightColors.accentWarmSoft,
+                thinking: NockerlLightColors.thinking,
         divider: NockerlLightColors.divider,
         codeKeyword: NockerlLightColors.codeKeyword,
         codeFunction: NockerlLightColors.codeFunction,

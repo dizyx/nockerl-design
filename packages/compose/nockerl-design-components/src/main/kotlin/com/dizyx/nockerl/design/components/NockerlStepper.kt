@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
-import com.dizyx.nockerl.design.tokens.nockerlShadow
 
 /**
  * The **stepper**: process steps for wizards/flows (stepper.mdx; the
@@ -250,7 +250,7 @@ private fun StepDisc(
                     modifier =
                         Modifier
                             .size(STEP_DISC_SIZE)
-                            .nockerlShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
+                            .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
                             .background(fill, CircleShape)
                             .nockerlLitSurface(shape = CircleShape),
                     contentAlignment = Alignment.Center,
@@ -269,7 +269,7 @@ private fun StepDisc(
                     modifier =
                         Modifier
                             .size(STEP_DISC_SIZE)
-                            .nockerlShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
+                            .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
                             .background(colors.accentPrimary, CircleShape)
                             .nockerlLitSurface(shape = CircleShape),
                     contentAlignment = Alignment.Center,

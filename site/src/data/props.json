@@ -1,6 +1,97 @@
 {
   "generated": "scripts/extract-props.ts",
   "components": {
+    "CardHead": {
+      "file": "packages/react/src/behaviors/CardHead.tsx",
+      "propsType": "CardHeadProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "color",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The color of the tile."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "line",
+          "type": "string | undefined",
+          "optional": true,
+          "default": null,
+          "description": "Behind the name, in gray."
+        },
+        {
+          "name": "letters",
+          "type": "'code' | 'words'",
+          "optional": true,
+          "default": "'code'",
+          "description": "<code>code</code> is for a tool, <code>words</code> for a title that somebody wrote."
+        },
+        {
+          "name": "labels",
+          "type": "string[]",
+          "optional": true,
+          "default": "[]",
+          "description": ""
+        },
+        {
+          "name": "secondLine",
+          "type": "CardSecondLine | undefined",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "How it is doing, at the right."
+        },
+        {
+          "name": "said",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "All of it in one sentence, for a screen reader."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onToggle",
+          "type": "(() => void) | undefined",
+          "optional": true,
+          "default": null,
+          "description": "Without this, the row is no button and has no arrow."
+        },
+        {
+          "name": "onCut",
+          "type": "(cut: CardCut) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when something else is cut off than before. Always the same function."
+        }
+      ]
+    },
     "NockerlApprovalActions": {
       "file": "packages/react/src/composites/ApprovalContent.tsx",
       "propsType": "NockerlApprovalActionsProps",
@@ -3987,14 +4078,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name. Rendered as a persistent label when <code>label</code> is set, else required."
+          "description": "The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too."
         },
         {
           "name": "description",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Supporting line under the label (label rows only)."
+          "description": "A second line below the label."
         },
         {
           "name": "size",
@@ -4022,7 +4113,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "aria-label when there is no visible <code>label</code> (icon-only / inline use)."
+          "description": "The name for a screen reader, for a switch without a <code>label</code>."
         }
       ]
     },
@@ -4793,6 +4884,69 @@
           "optional": true,
           "default": null,
           "description": ""
+        }
+      ]
+    },
+    "SecondWords": {
+      "file": "packages/react/src/behaviors/CardHead.tsx",
+      "propsType": "CardSecondLine",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes it a link. It opens in a new tab, so that the page stays where it is."
+        },
+        {
+          "name": "mono",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "In the letters for code, for a command."
+        }
+      ]
+    },
+    "SignChip": {
+      "file": "packages/react/src/primitives/SignChip.tsx",
+      "propsType": "SignChipProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "tone",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The color of the wash. Its words have half of it, so that they can be read."
+        },
+        {
+          "name": "sign",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "word",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Ready to read: \"6s\"."
         }
       ]
     }

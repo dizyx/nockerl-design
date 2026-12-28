@@ -2,7 +2,7 @@
 title: System line
 description: A short, quiet line between the messages of a conversation, about the conversation itself.
 status: approved
-platforms: [web]
+platforms: [web, android]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -45,6 +45,34 @@ export function Conversation() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlSystemLine
+
+LazyColumn {
+    item {
+        NockerlMessage(from = NockerlMessageFrom.AGENT) {
+            Text("All 48 tests pass again.")
+        }
+    }
+    item {
+        NockerlSystemLine(
+            text = "Context compacted",
+            icon = Icons.Filled.CloseFullscreen,
+        )
+    }
+    item {
+        NockerlMessage(from = NockerlMessageFrom.USER) {
+            Text("Then commit it.")
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -53,6 +81,19 @@ export function Conversation() {
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlSystemLine" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlSystemLine"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'What happened, in normal words.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A small sign in front of the text. It grows with the letters.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
