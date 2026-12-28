@@ -96,27 +96,27 @@ export function Calls() {
 | --- | --- | --- |
 | `waiting` | Waiting | It is not its turn yet |
 | `running` | Running | |
-| `done` | A check without a word | A screen reader hears "Done" |
+| `done` | A check without a word | A screen reader says "Done" |
 | `failed` | Failed | |
 | `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
 | `needsAnswer` | Needs your answer | The only one in amber |
 | `denied` | Denied | You said no |
-| `unknown` | No sign | Its result was never written down. A screen reader hears "Result not known" |
+| `unknown` | No sign | Its result was never written down. A screen reader says "Result not known" |
 
-A screen reader hears the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
+A screen reader says the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
 while it is on the page, that is read out once. A link in the second line can be reached by itself, and it opens in a new
 tab, so that the conversation stays where it is.
 
 ## What a tool is for
 
-| Family | Tools |
-| --- | --- |
-| `shellFs` | Files and commands |
-| `agent` | Only subagents. Orange means nothing else |
-| `scheduling` | Timers and everything that waits for something |
-| `planning` | Plans and to-do lists |
-| `external` | The web and other services |
-| `default` | Everything else: a skill, a worktree, a team |
+| Family | Color | Tools |
+| --- | --- | --- |
+| `shellFs` | Cyan | Files and commands |
+| `agent` | Orange | Only [subagents](/components/subagents/). Orange means nothing else |
+| `scheduling` | Indigo | Timers and everything that waits for something |
+| `planning` | Light blue | Plans and to-do lists |
+| `external` | Pink | The web and other services |
+| `default` | Gray | Everything else: a skill, a worktree, a team |
 
 ## What stands inside
 

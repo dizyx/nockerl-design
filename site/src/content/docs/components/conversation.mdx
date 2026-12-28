@@ -1,0 +1,126 @@
+---
+title: Conversation
+description: The parts of a chat with an agent, and which of them is for what.
+status: approved
+platforms: [web, android, swift]
+---
+
+import ComponentIndex from '../../../components/ComponentIndex.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+import Example from '../../../components/Example.astro';
+import ConversationDemo from '../../../components/demos/ConversationDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+
+<StatusBadge status="approved" />
+
+A chat with an agent is a list of [messages](/components/message/). A message takes any parts, and everything that the
+agent does has one of its own.
+
+<Example caption="Live · web">
+  <ConversationDemo client:visible />
+</Example>
+
+### Which part is for what
+
+| What there is to show | The part |
+| --- | --- |
+| What somebody wrote, and what the agent answers | [Message](/components/message/) |
+| A text with headings, lists and links | [Prose](/components/prose/) |
+| Code, or what a command has printed | [Code block](/components/code-block/) |
+| A tool that the agent uses | [Tool card](/components/tool-card/) |
+| What a tool was given | [Key-value](/components/key-value/), in the card of the tool |
+| What a tool has changed in a file | [Diff](/components/diff/), in the card of the tool |
+| What the agent thinks before it answers | [Thinking](/components/thinking/) |
+| Subagents that it has started | [Subagents](/components/subagents/) |
+| Its plan, and how far it is | [Todo widget](/components/todo-widget/) |
+| A question that somebody has to answer | [Approval content](/components/approval-content/) |
+| Something about the conversation itself | [System line](/components/system-line/), between two messages |
+| Where somebody writes | [Chat input](/components/chat-input/) |
+| The list around all of it | [Transcript panel](/components/transcript-panel/), on Kotlin and Swift |
+
+### How a reply is put together
+
+What comes from an agent is mostly a list of blocks, in the order in which things happened. Each of them becomes a part in the
+message, and the message takes care of the space between them.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import Markdown from 'react-markdown';
+import {
+  NockerlCodeBlock,
+  NockerlMessage,
+  NockerlProse,
+  NockerlThinking,
+  NockerlToolCard,
+  type NockerlToolStatus,
+} from '@dizyx/nockerl-react';
+
+type Block =
+  | { kind: 'text'; text: string }
+  | { kind: 'thinking'; text: string }
+  | {
+      kind: 'command';
+      line: string;
+      status: NockerlToolStatus;
+      output: string;
+    };
+
+// A new block always comes at the end, so its place is its key.
+export function Reply({ blocks }: { blocks: Block[] }) {
+  return (
+    <NockerlMessage from="agent">
+      {blocks.map((block, i) => {
+        switch (block.kind) {
+          case 'text':
+            return (
+              <NockerlProse key={i} density="compact">
+                <Markdown>{block.text}</Markdown>
+              </NockerlProse>
+            );
+          case 'thinking':
+            return <NockerlThinking key={i} text={block.text} />;
+          case 'command':
+            return (
+              <NockerlToolCard
+                key={i}
+                family="shellFs"
+                icon={<TerminalIcon />}
+                name="Bash"
+                line={block.line}
+                status={block.status}
+              >
+                {block.output && (
+                  <NockerlCodeBlock
+                    size="slim"
+                    filename="Output"
+                    code={block.output}
+                    maxLines={12}
+                  />
+                )}
+              </NockerlToolCard>
+            );
+        }
+      })}
+    </NockerlMessage>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+### What all of them have in common
+
+- **A color means the same everywhere.** When something says how it is doing, cyan is running, green is done, red went wrong,
+  amber needs somebody, and gray needs nobody. Orange is only for subagents, and purple only for what an agent thinks.
+- **Whatever is cut off opens in full with a click.** Without an arrow, nothing is hidden.
+- **What is closed costs nothing.** Its content is only created while it is open. So a long conversation stays fast.
+- **Nothing opens by itself, and nothing jumps** while a reply is being written.
+- **Somebody may have to allow it,** so what a tool was given stands there exactly as it is, even with
+  [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees).
+
+## Components
+
+<ComponentIndex group="Conversation" />

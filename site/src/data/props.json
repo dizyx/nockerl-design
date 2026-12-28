@@ -165,21 +165,39 @@
           "type": "NockerlAvatarSize",
           "optional": true,
           "default": "'md'",
-          "description": "Pixel diameter ramp."
+          "description": "Pixel diameter ramp.",
+          "words": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
         },
         {
           "name": "shape",
           "type": "NockerlAvatarShape",
           "optional": true,
           "default": "'circle'",
-          "description": "Circle (the Android default) or a 12px rounded square."
+          "description": "Circle (the Android default) or a 12px rounded square.",
+          "words": [
+            "circle",
+            "rounded"
+          ]
         },
         {
           "name": "presence",
           "type": "Presence",
           "optional": true,
           "default": null,
-          "description": "Presence/status dot, bottom-right. Status colors only, never the brand cyan."
+          "description": "Presence/status dot, bottom-right. Status colors only, never the brand cyan.",
+          "words": [
+            "active",
+            "streaming",
+            "attention",
+            "idle",
+            "offline"
+          ]
         },
         {
           "name": "disabled",
@@ -228,7 +246,15 @@
           "type": "NockerlBadgeTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Status / accent hue. Cyan is <code>accent</code>; the rest are warm status + neutral."
+          "description": "Status / accent hue. Cyan is <code>accent</code>; the rest are warm status + neutral.",
+          "words": [
+            "accent",
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "neutral"
+          ]
         },
         {
           "name": "variant",
@@ -256,7 +282,11 @@
           "type": "NockerlBadgeSize",
           "optional": true,
           "default": "'md'",
-          "description": "NockerlBadge scale."
+          "description": "NockerlBadge scale.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "max",
@@ -298,7 +328,15 @@
           "type": "NockerlBannerIntent",
           "optional": true,
           "default": "'info'",
-          "description": "Semantic intent: drives the status color, the default icon, and role."
+          "description": "Semantic intent: drives the status color, the default icon, and role.",
+          "words": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "notice",
+            "neutral"
+          ]
         },
         {
           "name": "title",
@@ -431,7 +469,11 @@
           "type": "SheetDetent",
           "optional": true,
           "default": "'half'",
-          "description": "Detent: a half-height peek or a near-full panel."
+          "description": "Detent: a half-height peek or a near-full panel.",
+          "words": [
+            "half",
+            "full"
+          ]
         },
         {
           "name": "grip",
@@ -501,14 +543,26 @@
           "type": "NockerlButtonVariant",
           "optional": true,
           "default": "'primary'",
-          "description": "Emphasis ladder."
+          "description": "Emphasis ladder.",
+          "words": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "ghost",
+            "destructive"
+          ]
         },
         {
           "name": "size",
           "type": "NockerlButtonSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + padding."
+          "description": "Control height + padding.",
+          "words": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "name": "loading",
@@ -585,7 +639,11 @@
           "type": "NockerlCalendarMode",
           "optional": true,
           "default": "'single'",
-          "description": "'single' (a <code>selected</code> day) or 'range' (a <code>range</code> of two endpoints + preview). Default 'single'."
+          "description": "'single' (a <code>selected</code> day) or 'range' (a <code>range</code> of two endpoints + preview). Default 'single'.",
+          "words": [
+            "single",
+            "range"
+          ]
         },
         {
           "name": "selected",
@@ -718,7 +776,16 @@
           "type": "NockerlCalloutTone",
           "optional": true,
           "default": "'note'",
-          "description": "Editorial tone. Drives the disc/frame color, the default eyebrow, the icon."
+          "description": "Editorial tone. Drives the disc/frame color, the default eyebrow, the icon.",
+          "words": [
+            "note",
+            "tip",
+            "important",
+            "warning",
+            "caution",
+            "notice",
+            "quote"
+          ]
         },
         {
           "name": "title",
@@ -886,7 +953,11 @@
           "type": "NockerlCheckboxSize",
           "optional": true,
           "default": "'md'",
-          "description": "Box scale. <code>md</code> matches the platform default."
+          "description": "Box scale. <code>md</code> matches the platform default.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "disabled",
@@ -1005,7 +1076,13 @@
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Arc tone: the plain cyan accent (default) or a warm status hue."
+          "description": "Arc tone: the plain cyan accent (default) or a warm status hue.",
+          "words": [
+            "accent",
+            "success",
+            "warning",
+            "error"
+          ]
         },
         {
           "name": "label",
@@ -1327,7 +1404,14 @@
           "type": "StatusKind",
           "optional": true,
           "default": null,
-          "description": "Optional leading status dot, on the shared NockerlStatusDot semantic ladder."
+          "description": "Optional leading status dot, on the shared NockerlStatusDot semantic ladder.",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "neutral"
+          ]
         },
         {
           "name": "kbd",
@@ -1558,14 +1642,25 @@
           "type": "NockerlDividerOrientation",
           "optional": true,
           "default": "'horizontal'",
-          "description": "Lay the rule horizontally (default) or vertically between inline items."
+          "description": "Lay the rule horizontally (default) or vertically between inline items.",
+          "words": [
+            "horizontal",
+            "vertical"
+          ]
         },
         {
           "name": "tone",
           "type": "NockerlDividerTone",
           "optional": true,
           "default": "'default'",
-          "description": "Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line."
+          "description": "Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line.",
+          "words": [
+            "default",
+            "alt",
+            "accent",
+            "status",
+            "warm"
+          ]
         },
         {
           "name": "inset",
@@ -1614,7 +1709,11 @@
           "type": "DrawerEdge",
           "optional": true,
           "default": "'left'",
-          "description": "Which vertical edge the panel is anchored to + slides from."
+          "description": "Which vertical edge the panel is anchored to + slides from.",
+          "words": [
+            "left",
+            "right"
+          ]
         },
         {
           "name": "mode",
@@ -1796,7 +1895,11 @@
           "type": "NockerlGaugeShape",
           "optional": false,
           "default": null,
-          "description": "Which meter form to render."
+          "description": "Which meter form to render.",
+          "words": [
+            "ring",
+            "bar"
+          ]
         },
         {
           "name": "value",
@@ -1950,7 +2053,11 @@
           "type": "NockerlIconButtonStyle",
           "optional": true,
           "default": "'plain'",
-          "description": "The icon-button idiom. Defaults to <code>plain</code>."
+          "description": "The icon-button idiom. Defaults to <code>plain</code>.",
+          "words": [
+            "plain",
+            "filled-circle"
+          ]
         },
         {
           "name": "accent",
@@ -1999,7 +2106,14 @@
           "type": "NockerlJobState",
           "optional": false,
           "default": null,
-          "description": "Job state → the leading mark: the status icon, a live spinner, or a muted clock."
+          "description": "Job state → the leading mark: the status icon, a live spinner, or a muted clock.",
+          "words": [
+            "queued",
+            "running",
+            "success",
+            "warning",
+            "error"
+          ]
         },
         {
           "name": "time",
@@ -2132,7 +2246,11 @@
           "type": "NockerlBadgeSize",
           "optional": true,
           "default": "'sm'",
-          "description": "Badge scale. Defaults to <code>sm</code> (the code-header pill size)."
+          "description": "Badge scale. Defaults to <code>sm</code> (the code-header pill size).",
+          "words": [
+            "sm",
+            "md"
+          ]
         }
       ]
     },
@@ -2230,7 +2348,11 @@
           "type": "NockerlLinkVariant",
           "optional": true,
           "default": "'default'",
-          "description": "Emphasis: cyan accent (default) or subtle/inherit-color (muted)."
+          "description": "Emphasis: cyan accent (default) or subtle/inherit-color (muted).",
+          "words": [
+            "default",
+            "muted"
+          ]
         },
         {
           "name": "onAccent",
@@ -2300,7 +2422,14 @@
           "type": "NockerlListItemStatus",
           "optional": true,
           "default": null,
-          "description": "Optional leading status mark: renders the canonical status ICON (shape + color dual-coding, never a bare dot) in the status color. Status colors only, never cyan."
+          "description": "Optional leading status mark: renders the canonical status ICON (shape + color dual-coding, never a bare dot) in the status color. Status colors only, never cyan.",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "idle"
+          ]
         },
         {
           "name": "leadingIcon",
@@ -2440,7 +2569,14 @@
           "type": "NockerlListboxOptionStatus",
           "optional": true,
           "default": null,
-          "description": "Leading STATUS dot (status colors only). Ignored when <code>leadingIcon</code> is set."
+          "description": "Leading STATUS dot (status colors only). Ignored when <code>leadingIcon</code> is set.",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "idle"
+          ]
         },
         {
           "name": "leadingIcon",
@@ -2461,7 +2597,13 @@
           "type": "ListboxOptionRun",
           "optional": true,
           "default": "'single'",
-          "description": "Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a selected row TOUCHES its selected neighbor so the run's shared edges drop into one block (no white notches), rounding only the run's outer corners. Only meaningful on a selected row; defaults to <code>single</code> (all corners rounded for the lone/non-run case, and every single-select consumer). See ."
+          "description": "Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a selected row TOUCHES its selected neighbor so the run's shared edges drop into one block (no white notches), rounding only the run's outer corners. Only meaningful on a selected row; defaults to <code>single</code> (all corners rounded for the lone/non-run case, and every single-select consumer). See .",
+          "words": [
+            "single",
+            "top",
+            "middle",
+            "bottom"
+          ]
         },
         {
           "name": "trailing",
@@ -2524,7 +2666,11 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. It sets the colors of the sign and of both words."
+          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. It sets the colors of the sign and of both words.",
+          "words": [
+            "on-dark",
+            "on-light"
+          ]
         },
         {
           "name": "stacked",
@@ -2559,7 +2705,11 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. Without it, the logo follows the theme."
+          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. Without it, the logo follows the theme.",
+          "words": [
+            "on-dark",
+            "on-light"
+          ]
         },
         {
           "name": "mono",
@@ -2671,7 +2821,11 @@
           "type": "NockerlMessageFrom",
           "optional": false,
           "default": null,
-          "description": "Who wrote it."
+          "description": "Who wrote it.",
+          "words": [
+            "user",
+            "agent"
+          ]
         },
         {
           "name": "fromLabel",
@@ -2685,7 +2839,13 @@
           "type": "NockerlMessagePosition",
           "optional": true,
           "default": "'alone'",
-          "description": "Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above."
+          "description": "Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above.",
+          "words": [
+            "alone",
+            "first",
+            "middle",
+            "last"
+          ]
         },
         {
           "name": "status",
@@ -2776,7 +2936,12 @@
           "type": "NockerlNavItemLayout",
           "optional": true,
           "default": "'row'",
-          "description": "row (sidebar, default) · rail (icon-only + tooltip) · stack (icon-over-label, bottom-nav)."
+          "description": "row (sidebar, default) · rail (icon-only + tooltip) · stack (icon-over-label, bottom-nav).",
+          "words": [
+            "row",
+            "rail",
+            "stack"
+          ]
         },
         {
           "name": "active",
@@ -2804,7 +2969,12 @@
           "type": "NockerlNavItemStatus",
           "optional": true,
           "default": null,
-          "description": "Status dot riding the icon corner (status colors only, never cyan)."
+          "description": "Status dot riding the icon corner (status colors only, never cyan).",
+          "words": [
+            "streaming",
+            "attention",
+            "idle"
+          ]
         },
         {
           "name": "count",
@@ -2881,7 +3051,14 @@
           "type": "StatusKind",
           "optional": false,
           "default": null,
-          "description": "Node health on the shared status ladder, lives in the DOT, never the card."
+          "description": "Node health on the shared status ladder, lives in the DOT, never the card.",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "neutral"
+          ]
         },
         {
           "name": "statusLabel",
@@ -2951,7 +3128,13 @@
           "type": "NockerlOverlayPlacement",
           "optional": true,
           "default": "'center'",
-          "description": "Panel position + which wrap layout to use. Default 'center'."
+          "description": "Panel position + which wrap layout to use. Default 'center'.",
+          "words": [
+            "center",
+            "bottom",
+            "left",
+            "right"
+          ]
         },
         {
           "name": "closeDurationMs",
@@ -3070,7 +3253,12 @@
           "type": "NockerlPaginationVariant",
           "optional": true,
           "default": "'numbered'",
-          "description": "numbered (default) · compact · prev-next."
+          "description": "numbered (default) · compact · prev-next.",
+          "words": [
+            "numbered",
+            "compact",
+            "prev-next"
+          ]
         },
         {
           "name": "siblings",
@@ -3084,7 +3272,11 @@
           "type": "NockerlPaginationTone",
           "optional": true,
           "default": "'neutral'",
-          "description": "Color of the compact \"Page X of Y\" label. 'neutral' (default) keeps the WHOLE phrase in the card text color (accent-restraint law); 'accent' tints the ENTIRE phrase cyan. Never a partial tint: the whole phrase shares one color, never a lone cyan digit. No effect on the numbered / prev-next variants."
+          "description": "Color of the compact \"Page X of Y\" label. 'neutral' (default) keeps the WHOLE phrase in the card text color (accent-restraint law); 'accent' tints the ENTIRE phrase cyan. Never a partial tint: the whole phrase shares one color, never a lone cyan digit. No effect on the numbered / prev-next variants.",
+          "words": [
+            "accent",
+            "neutral"
+          ]
         },
         {
           "name": "label",
@@ -3189,7 +3381,11 @@
           "type": "NockerlLogoTone",
           "optional": true,
           "default": null,
-          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. Without it, the sign follows the theme."
+          "description": "<code>'on-dark'</code> or <code>'on-light'</code>, for a surface that does not follow the theme. Without it, the sign follows the theme.",
+          "words": [
+            "on-dark",
+            "on-light"
+          ]
         },
         {
           "name": "ariaLabel",
@@ -3238,14 +3434,24 @@
           "type": "ProgressSize",
           "optional": true,
           "default": "'thin'",
-          "description": "Track height ramp: thin (the app's 3-4dp) or thick."
+          "description": "Track height ramp: thin (the app's 3-4dp) or thick.",
+          "words": [
+            "thin",
+            "thick"
+          ]
         },
         {
           "name": "tone",
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "The fill tone, either the plain cyan accent (default) or a warm status hue."
+          "description": "The fill tone, either the plain cyan accent (default) or a warm status hue.",
+          "words": [
+            "accent",
+            "success",
+            "warning",
+            "error"
+          ]
         },
         {
           "name": "buffer",
@@ -3343,7 +3549,11 @@
           "type": "RadioSize",
           "optional": true,
           "default": "'md'",
-          "description": "Circle scale. <code>md</code> matches the platform default."
+          "description": "Circle scale. <code>md</code> matches the platform default.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "invalid",
@@ -3427,7 +3637,11 @@
           "type": "NockerlSliderSize",
           "optional": true,
           "default": "'md'",
-          "description": ""
+          "description": "",
+          "words": [
+            "sm",
+            "md"
+          ]
         }
       ]
     },
@@ -3469,7 +3683,11 @@
           "type": "SegmentSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + padding + type role."
+          "description": "Control height + padding + type role.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "orientation",
@@ -3553,7 +3771,11 @@
           "type": "NockerlSelectSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + type: 'md' (44px) | 'sm' (34px)."
+          "description": "Control height + type: 'md' (44px) | 'sm' (34px).",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "grouped",
@@ -3588,7 +3810,14 @@
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "Leading status dot from the priority ladder. attention/streaming pulse."
+          "description": "Leading status dot from the priority ladder. attention/streaming pulse.",
+          "words": [
+            "attention",
+            "streaming",
+            "unread",
+            "active",
+            "idle"
+          ]
         },
         {
           "name": "engineGlyph",
@@ -3756,7 +3985,11 @@
           "type": "NockerlSliderSize",
           "optional": true,
           "default": "'md'",
-          "description": ""
+          "description": "",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "disabled",
@@ -3847,14 +4080,25 @@
           "type": "NockerlSpinnerSize",
           "optional": true,
           "default": "'md'",
-          "description": "Diameter step. Stroke width scales with the size (thinner when small)."
+          "description": "Diameter step. Stroke width scales with the size (thinner when small).",
+          "words": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "name": "tone",
           "type": "NockerlSpinnerTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Arc color: the cyan accent (default), the on-accent label (in a primary button), or inherit."
+          "description": "Arc color: the cyan accent (default), the on-accent label (in a primary button), or inherit.",
+          "words": [
+            "accent",
+            "onAccent",
+            "currentColor"
+          ]
         },
         {
           "name": "track",
@@ -3882,7 +4126,14 @@
           "type": "AlertIntent",
           "optional": false,
           "default": null,
-          "description": "Semantic intent that binds the coin fill from the shared ALERT_INTENT map."
+          "description": "Semantic intent that binds the coin fill from the shared ALERT_INTENT map.",
+          "words": [
+            "info",
+            "success",
+            "warning",
+            "error",
+            "notice"
+          ]
         },
         {
           "name": "children",
@@ -3924,14 +4175,26 @@
           "type": "StatusKind",
           "optional": true,
           "default": "'neutral'",
-          "description": "Which semantic state to render. The hue comes from the status / dot token ramp."
+          "description": "Which semantic state to render. The hue comes from the status / dot token ramp.",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "neutral"
+          ]
         },
         {
           "name": "size",
           "type": "StatusSize",
           "optional": true,
           "default": "'sm'",
-          "description": "Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale)."
+          "description": "Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale).",
+          "words": [
+            "xs",
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "label",
@@ -4001,7 +4264,11 @@
           "type": "NockerlStepperOrientation",
           "optional": true,
           "default": "'horizontal'",
-          "description": ""
+          "description": "",
+          "words": [
+            "horizontal",
+            "vertical"
+          ]
         },
         {
           "name": "errorAt",
@@ -4043,7 +4310,17 @@
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing."
+          "description": "How the call is doing.",
+          "words": [
+            "waiting",
+            "running",
+            "done",
+            "failed",
+            "stopped",
+            "needsAnswer",
+            "denied",
+            "unknown"
+          ]
         },
         {
           "name": "statusText",
@@ -4148,14 +4425,28 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Its number. Only alone, below the title."
+          "description": "Its id, below the title. Only alone."
         },
         {
           "name": "status",
           "type": "NockerlSubagentStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How it is doing, as a sign, a word and a color."
+          "description": "How it is doing, as a sign, a word and a color.",
+          "words": [
+            "queued",
+            "running",
+            "done",
+            "failed",
+            "rateLimited",
+            "timedOut",
+            "aborted",
+            "stoppedByYou",
+            "truncated",
+            "depthGate",
+            "invalidSpec",
+            "unknown"
+          ]
         },
         {
           "name": "statusText",
@@ -4302,14 +4593,25 @@
           "type": "NockerlSubagentStepKind",
           "optional": false,
           "default": null,
-          "description": "What kind of step it is. It decides the sign."
+          "description": "What kind of step it is. It decides the sign.",
+          "words": [
+            "tool",
+            "thought",
+            "state"
+          ]
         },
         {
           "name": "status",
           "type": "NockerlSubagentStepStatus",
           "optional": true,
           "default": "'done'",
-          "description": "How the tool is doing."
+          "description": "How the tool is doing.",
+          "words": [
+            "done",
+            "failed",
+            "running",
+            "writing"
+          ]
         },
         {
           "name": "name",
@@ -4379,7 +4681,17 @@
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing. A failed one has a thin red edge."
+          "description": "How the call is doing. A failed one has a thin red edge.",
+          "words": [
+            "waiting",
+            "running",
+            "done",
+            "failed",
+            "stopped",
+            "needsAnswer",
+            "denied",
+            "unknown"
+          ]
         },
         {
           "name": "note",
@@ -4400,7 +4712,11 @@
           "type": "NockerlSurfaceVariant",
           "optional": true,
           "default": "'card'",
-          "description": "Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card."
+          "description": "Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card.",
+          "words": [
+            "card",
+            "panel"
+          ]
         },
         {
           "name": "level",
@@ -4484,7 +4800,11 @@
           "type": "NockerlSwitchSize",
           "optional": true,
           "default": "'md'",
-          "description": "Track + thumb scale. <code>md</code> matches the Material/system default."
+          "description": "Track + thumb scale. <code>md</code> matches the Material/system default.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "disabled",
@@ -4631,7 +4951,11 @@
           "type": "NockerlTableDensity",
           "optional": true,
           "default": "'comfortable'",
-          "description": "Row density. It adjusts vertical padding only, never the fill."
+          "description": "Row density. It adjusts vertical padding only, never the fill.",
+          "words": [
+            "comfortable",
+            "compact"
+          ]
         },
         {
           "name": "maxHeight",
@@ -4694,14 +5018,22 @@
           "type": "NockerlTabsVariant",
           "optional": true,
           "default": "'underline'",
-          "description": "Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well."
+          "description": "Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well.",
+          "words": [
+            "underline",
+            "enclosed"
+          ]
         },
         {
           "name": "size",
           "type": "NockerlTabsSize",
           "optional": true,
           "default": "'md'",
-          "description": "Tab height + padding + type role."
+          "description": "Tab height + padding + type role.",
+          "words": [
+            "sm",
+            "md"
+          ]
         },
         {
           "name": "renderPanel",
@@ -4771,7 +5103,12 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> (and an over-cap counter) still win if set. Color is never the only signal. A glyph rides along."
+          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> (and an over-cap counter) still win if set. Color is never the only signal. A glyph rides along.",
+          "words": [
+            "error",
+            "warning",
+            "success"
+          ]
         },
         {
           "name": "statusText",
@@ -4876,7 +5213,12 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> still wins if both are set (back-compat). Color is never the only signal (a glyph always rides along)."
+          "description": "The validation ladder: warning / success (or error) border + a matching, icon-carrying help line showing <code>statusText</code>. <code>errorText</code> still wins if both are set (back-compat). Color is never the only signal (a glyph always rides along).",
+          "words": [
+            "error",
+            "warning",
+            "success"
+          ]
         },
         {
           "name": "statusText",
@@ -5002,7 +5344,14 @@
           "type": "NockerlToastIntent",
           "optional": true,
           "default": "'info'",
-          "description": "Drives the status color, the default icon, and the live role."
+          "description": "Drives the status color, the default icon, and the live role.",
+          "words": [
+            "info",
+            "success",
+            "warning",
+            "error",
+            "notice"
+          ]
         },
         {
           "name": "title",
@@ -5107,7 +5456,15 @@
           "type": "NockerlToolFamily",
           "optional": true,
           "default": "'default'",
-          "description": "What the tool is for. It decides the color of the tile."
+          "description": "What the tool is for. It decides the color of the tile.",
+          "words": [
+            "shellFs",
+            "agent",
+            "scheduling",
+            "planning",
+            "external",
+            "default"
+          ]
         },
         {
           "name": "labels",
@@ -5128,7 +5485,17 @@
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing, as a sign, a word and a color."
+          "description": "How the call is doing, as a sign, a word and a color.",
+          "words": [
+            "waiting",
+            "running",
+            "done",
+            "failed",
+            "stopped",
+            "needsAnswer",
+            "denied",
+            "unknown"
+          ]
         },
         {
           "name": "statusText",
@@ -5296,7 +5663,11 @@
           "type": "NockerlWellLayout",
           "optional": false,
           "default": null,
-          "description": "Sanctioned layout: 'field' (flex row, 44px) | 'area' (block). The ONLY divergence."
+          "description": "Sanctioned layout: 'field' (flex row, 44px) | 'area' (block). The ONLY divergence.",
+          "words": [
+            "field",
+            "area"
+          ]
         },
         {
           "name": "as",
@@ -5368,7 +5739,15 @@
           "type": "NockerlCodeKind",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "",
+          "words": [
+            "keyword",
+            "function",
+            "string",
+            "number",
+            "type",
+            "comment"
+          ]
         }
       ]
     },
@@ -5382,14 +5761,14 @@
           "type": "NockerlDiffKind",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "What happened to it: <code>same</code>, <code>added</code> or <code>removed</code>."
         },
         {
           "name": "text",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The line itself, without its line break."
         },
         {
           "name": "before",
@@ -5599,7 +5978,14 @@
           "type": "NockerlSelectStatus",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "",
+          "words": [
+            "success",
+            "warning",
+            "error",
+            "info",
+            "idle"
+          ]
         },
         {
           "name": "group",
@@ -5690,7 +6076,11 @@
           "type": "NockerlTableSortDir",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "",
+          "words": [
+            "asc",
+            "desc"
+          ]
         }
       ]
     },
@@ -5718,7 +6108,13 @@
           "type": "NockerlTodoState",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "",
+          "words": [
+            "pending",
+            "running",
+            "done",
+            "blocked"
+          ]
         },
         {
           "name": "detail",
@@ -5795,7 +6191,16 @@
           "type": "NockerlTreeFileType",
           "optional": true,
           "default": null,
-          "description": "File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan."
+          "description": "File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan.",
+          "words": [
+            "folder",
+            "typescript",
+            "kotlin",
+            "json",
+            "css",
+            "image",
+            "default"
+          ]
         },
         {
           "name": "children",

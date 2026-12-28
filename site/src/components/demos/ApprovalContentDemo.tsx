@@ -17,8 +17,8 @@
  * that rule (host = f(context), never a free choice).
  *
  * The approval VIEWS (tool call / destructive command / plan / ask-user) are pure
- * CONFIGS of the anatomy's slots, with no new components: the preview slot carries a mono
- * command well or a plan list, the options slot carries the real NockerlRadioGroup +
+ * CONFIGS of the anatomy's slots, with no new components: the preview slot carries a command
+ * in a NockerlCodeBlock or a plan list, the options slot carries the real NockerlRadioGroup +
  * NockerlTextField, the risk-note slot composes the ratified banner grammar (recessed
  * NockerlStatusDisc + whisper intent border on a solid lifted surface).
  *
@@ -33,15 +33,15 @@ import {
   NockerlApprovalContent,
   NockerlBottomSheet,
   NockerlButton,
+  NockerlCodeBlock,
   NockerlRadioGroup,
   NockerlSegmentedControl,
   NockerlStatusDisc,
   NockerlTextField,
-  NockerlWell,
 } from '@dizyx/nockerl-react';
 
 // Demo chrome only: the panel-host card, the compact sheet stage, and the slot
-// CONTENT idioms (mono command line, plan steps, the banner-grammar risk row). The
+// CONTENT idioms (where a command runs, plan steps, the banner-grammar risk row). The
 // anatomy's own spacing/typography ships in the package.
 const STYLES = `
 .nk-acd { font-family: var(--font-family-sans); }
@@ -78,11 +78,8 @@ const STYLES = `
 .nk-acd-app__cta { margin-top: auto; align-self: stretch; }
 
 /* SLOT CONTENT idioms (configs, not components) ------------------------------- */
-/* preview: the mono COMMAND inside a sunken NockerlWell (fields sink, per Law 1). */
-.nk-acd-cmd { padding: var(--space-2) var(--space-3); }
-.nk-acd-cmd__line { margin: 0; font-family: var(--font-family-mono); font-size: var(--font-size-12);
-  line-height: var(--font-line-height-20); color: var(--color-on-card); overflow-wrap: anywhere; }
-.nk-acd-cmd__meta { margin: var(--space-0-5) 0 0; font-size: var(--font-size-10);
+/* preview: where the COMMAND runs, below the code block that shows all of it. */
+.nk-acd-cmd__meta { margin: var(--space-1) 0 0; font-size: var(--font-size-10);
   color: var(--color-on-card-muted); }
 /* preview: the PLAN steps (an ordered list, reading scale). */
 .nk-acd-plan { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
@@ -119,6 +116,14 @@ function RiskNote({ text }: { text: React.ReactNode }) {
     </div>
   );
 }
+
+/** The whole command, and where it runs. Nobody should approve something that he only sees a part of. */
+const Command = ({ code, where }: { code: string; where: string }) => (
+  <div>
+    <NockerlCodeBlock size="slim" code={code} wrap />
+    <p className="nk-acd-cmd__meta">{where}</p>
+  </div>
+);
 
 type ViewKind = 'tool' | 'shell' | 'plan' | 'ask';
 type HostKind = 'panel' | 'sheet';
@@ -183,12 +188,7 @@ export default function ApprovalContentDemo() {
     tool: {
       title: 'Approve tool call',
       subtitle: 'The agent wants to run a command',
-      preview: (
-        <NockerlWell layout="area" className="nk-acd-cmd">
-          <p className="nk-acd-cmd__line">bun test --filter chat</p>
-          <p className="nk-acd-cmd__meta">~/dizyx/projects/nockerl-dashboard · read-only checks</p>
-        </NockerlWell>
-      ),
+      preview: <Command code="bun test --filter chat" where="~/projects/dashboard · read-only checks" />,
       tone: 'primary',
       confirmLabel: 'Approve',
       cancelLabel: 'Deny',
@@ -196,12 +196,7 @@ export default function ApprovalContentDemo() {
     shell: {
       title: 'Approve shell command',
       subtitle: 'This command modifies the working tree',
-      preview: (
-        <NockerlWell layout="area" className="nk-acd-cmd">
-          <p className="nk-acd-cmd__line">rm -rf build/ dist/</p>
-          <p className="nk-acd-cmd__meta">~/dizyx/projects/nockerl-design · destructive</p>
-        </NockerlWell>
-      ),
+      preview: <Command code="rm -rf build/ dist/" where="~/projects/design · destructive" />,
       riskNote: (
         <RiskNote
           text={

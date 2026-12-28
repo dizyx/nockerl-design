@@ -24,7 +24,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **A reply has one width,** for text and for code, from its first word on: the whole column, up to
   `--size-chat-bubble-max`. Nothing moves while it is written. A message of the user is only as wide as
   its words.
-- **A message takes any parts:** [text](/components/prose/), [code](/components/code-block/), a to-do list, a tool card, text again.
+- **A message takes any parts:** [text](/components/prose/), [code](/components/code-block/), a
+  [tool](/components/tool-card/), text again. The page [Conversation](/components/conversation/) says which part is for what.
 - **It brings its space along,** 16 above it, or 8 inside a run. So the list around it leaves nothing free
   between its items.
 </DocCallout>
@@ -188,7 +189,7 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 
 A reply that is done needs no status. Its time, its model and how long it took say enough.
 
-A screen reader hears who wrote a message, then the message, then the line below it. When a message
+A screen reader says who wrote a message, then the message, then the line below it. When a message
 changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, that is read out once.
 Good news and progress are not.
 
