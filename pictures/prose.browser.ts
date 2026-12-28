@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showPlain', how: number | string): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showPlain', how: number | string): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -42,6 +42,28 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
   });
   expect(rows).toEqual(Array<number>(8).fill(1));
   expect(hidden).toBeGreaterThan(0);
+});
+
+test.each(['compact', 'comfortable'] as const)('the box of a task stands at 24, and its words 8 behind it. What is done is struck out, but no list below it: %s', async (density) => {
+  await show('showTasks', density);
+  const points = await page.evaluate(() => {
+    const { left } = document.querySelector('.nk-prose > ul')!.getBoundingClientRect();
+    return [...document.querySelectorAll('.nk-prose li')].map((point) => {
+      const [box, words] = [point.querySelector('input'), point.querySelector('span')!];
+      // A line through a text goes through everything in it.
+      let struck = false;
+      for (let one: Element | null = words; one && one.tagName !== 'DIV'; one = one.parentElement) struck ||= getComputedStyle(one).textDecorationLine === 'line-through';
+      return { words: Math.round(words.getBoundingClientRect().left - left), struck, ...(box && { box: Math.round(box.getBoundingClientRect().left - left) }) };
+    });
+  });
+  expect(points).toEqual([
+    { words: 28, struck: false },
+    { box: 24, words: 48, struck: true },
+    { box: 24, words: 48, struck: true },
+    // Its own words are only gray, because the line would go through the list, too.
+    { box: 24, words: 48, struck: false },
+    { box: 72, words: 96, struck: false },
+  ]);
 });
 
 test.each([

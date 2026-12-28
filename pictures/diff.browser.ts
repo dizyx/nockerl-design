@@ -18,17 +18,37 @@ const LINES = Array.from({ length: 30 }, (_, i) => `const value${i + 1} = comput
 const BEFORE = LINES.join('\n');
 const AFTER = LINES.map((line, i) => (i === 14 ? line.replace('compute', 'calculate') : line)).join('\n');
 
-test('below 640 pixels there is one column, with one number in front, and from there on two', async () => {
+test('from 640 pixels on there is room for two halves, each with its own number', async () => {
   // The page has 16 at both sides.
   await show(639 + 32, { before: BEFORE, after: AFTER, view: 'split' });
-  expect([await page.locator('.nk-diff__pair').count(), await front(0)]).toEqual([0, '12  ']);
+  expect([await page.locator('.nk-diff__pair').count(), await front(0)]).toEqual([0, '12  12  ']);
   await resize(640 + 32);
   // Seven lines, and "Before" and "After" above them.
-  expect(await page.locator('.nk-diff__pair').count()).toBe(8);
-  await show(639 + 32, { before: BEFORE, after: AFTER });
-  expect(await front(0)).toBe('12  ');
-  await resize(640 + 32);
-  expect(await front(0)).toBe('12 12  ');
+  expect([await page.locator('.nk-diff__pair').count(), await front(0)]).toEqual([8, '12  ']);
+});
+
+test.each([300, 1000])('both numbers stand in front of a line, with a thin line between them, also where a line breaks: %d wide', async (width) => {
+  for (const wrap of [false, true]) {
+    await show(width, { before: BEFORE, after: AFTER, wrap });
+    expect([await front(0), await front(3), await front(4)]).toEqual(['12  12  ', '15     -', '    15 +']);
+    const look = await page.evaluate(() => {
+      const row = document.querySelector('.nk-code__row')!;
+      const [front, box] = [getComputedStyle(row, '::before'), row.getBoundingClientRect()];
+      const letter = parseFloat(getComputedStyle(row).fontSize) * 0.612;
+      // 12 at the side, two digits, and one of the two letters between the numbers.
+      return { at: (parseFloat(front.backgroundPositionX) - 12) / letter, high: [parseFloat(front.height), box.height], size: front.backgroundSize };
+    });
+    expect(look.at).toBeCloseTo(3, 0);
+    expect(look.high[0]).toBeCloseTo(look.high[1]!, 0);
+    expect(look.size).toBe('1px 100%');
+  }
+});
+
+test('there is one thin line between two bands, and none at the edge of the box', async () => {
+  await show(700, { before: BEFORE, after: AFTER });
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.nk-diff__band')].map((band) => [getComputedStyle(band).borderTopWidth, getComputedStyle(band).borderBottomWidth].join(' ')));
+  // The place, what is folded up below it, and what is folded up at the end.
+  expect(lines).toEqual(['0px 1px', '0px 1px', '1px 0px']);
 });
 
 test('when the code scrolls sideways, the numbers and the words of a band stay, and the band and the washes have no end', async () => {
