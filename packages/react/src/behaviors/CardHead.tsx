@@ -70,7 +70,7 @@ export const CARD_HEAD_STYLES = `
 /* A label that has no room behind the name goes below it. When there is less room than this for the words, how it is doing goes below them. */
 .nk-head__words { flex: 1 1 var(--space-16); min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); }
 /* One line, with every space that a command has. */
-.nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.nk-head .nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .nk-head__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-head__line { color: var(--color-on-card-muted); }
