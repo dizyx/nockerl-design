@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { deadLinks } from './check-links.ts';
+import { deadLinks, staleIcons } from './check-links.ts';
 
 const site = (pages: Record<string, string>) => deadLinks(new Set(Object.keys(pages)), (f) => pages[f]!);
 
@@ -31,4 +31,16 @@ test('the end of a longer attribute name is not an id', () => {
 test('other sites and mail addresses are left alone', () => {
   const { checked, dead } = site({ 'index.html': '<a href="https://example.com/none">x</a> <a href="mailto:a@example.com">x</a>' });
   expect({ checked, dead }).toEqual({ checked: 0, dead: [] });
+});
+
+test('an icon needs a file, and a name that changes with it', () => {
+  const page = (...links: string[]) => ({
+    'index.html': links.map((href) => `<link rel="icon" href="${href}" type="image/png"/> <link rel="stylesheet" href="/a.css">`).join('\n'),
+    'favicon.svg': '',
+    '_astro/favicon.B9U3knd_.svg': '',
+  });
+  const stale = (pages: Record<string, string>) => staleIcons(new Set(Object.keys(pages)), (f) => pages[f]!);
+  expect(stale(page('/_astro/favicon.B9U3knd_.svg'))).toEqual([]);
+  expect(stale(page('/favicon.svg', '/_astro/favicon.AAAAAAAA.svg', '/_astro/favicon.B9U3knd_.svg'))).toEqual(['/_astro/favicon.AAAAAAAA.svg', '/favicon.svg']);
+  expect(stale({ 'index.html': '<link rel="shortcut icon" href="/favicon.svg"> <link sizes="180x180" rel="apple-touch-icon" href="/a.png">' })).toEqual(['/a.png', '/favicon.svg']);
 });
