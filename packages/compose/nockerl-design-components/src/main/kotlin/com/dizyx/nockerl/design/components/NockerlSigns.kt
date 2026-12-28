@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
- * Lucide: scissors, cog, bot, git-branch, cpu.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up.
  */
 
 /** Done, or arrived. */
@@ -99,6 +99,9 @@ internal val ChipSign: ImageVector =
 
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
+
+/** Something between two others is folded up. */
+internal val UnfoldSign: ImageVector = sign("Unfold", "m7 4 5 5 5-5M7 20l5-5 5 5")
 
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(

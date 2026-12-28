@@ -204,7 +204,7 @@ private fun Numbers(
 
 /** All rows below each other. Only the ones in the parts that are [near] exist. */
 @Composable
-private fun Parts(
+internal fun Parts(
     near: IntRange,
     count: Int,
     height: Int,
@@ -257,7 +257,7 @@ private fun CodeView.textOf(range: IntRange): AnnotatedString {
 }
 
 /** Puts every sign of the last [words] into its columns. A label has the right width already. */
-private fun AnnotatedString.Builder.addSpaces(
+internal fun AnnotatedString.Builder.addSpaces(
     words: String,
     letters: CodeLetters,
 ) {

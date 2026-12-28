@@ -43,24 +43,29 @@ private val KINDS: Map<String, @Composable (LazyListState, ScrollState, @Composa
 
 /**
  * Taps on the [button] of a [card] in the middle of every kind of list, so that it opens and closes twice, and looks at
- * every picture on the way. The top of the button may not move by more than a pixel. The screen has to be 891 high.
+ * every picture on the way. The screen has to be 891 high.
+ *
+ * @param rounds how often to tap. After two of them, it is closed again.
+ * @param what may not move by more than a pixel: the button itself, or something above it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun staysBelowTheFinger(
     button: SemanticsMatcher,
+    rounds: List<String> = listOf("opens", "closes", "opens again", "closes again"),
+    what: SemanticsMatcher = button,
     card: @Composable () -> Unit,
 ) {
     for ((name, show) in KINDS) {
         val (list, page) = LazyListState() to ScrollState(0)
         showInChat(content = { show(list, page, card) }) {
             fun top(): Float? {
-                val found = onAllNodes(button).fetchSemanticsNodes().singleOrNull()
+                val found = onAllNodes(what).fetchSemanticsNodes().singleOrNull()
                 return found?.place?.top
             }
             runOnIdle { runBlocking { if (name == "a page") page.scrollTo(1_700) else list.scrollToItem(20, -300) } }
             mainClock.autoAdvance = false
-            for (round in listOf("opens", "closes", "opens again", "closes again")) {
-                val before = checkNotNull(top()) { "$name: there is no $button" }
+            for (round in rounds) {
+                val before = checkNotNull(top()) { "$name: there is no ${what.description}" }
                 onNode(button).performTouchInput {
                     down(Offset(centerX, 5f))
                     up()
