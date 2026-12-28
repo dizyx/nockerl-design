@@ -129,9 +129,8 @@ fun GallerySurfaceGradient() {
 /**
  * The shared list-row grammar shown once per task-status slot of the palette's
  * categorical [com.dizyx.nockerl.design.tokens.TaskColors], so every
- * [NockerlLeadingStatusMark] (icon + semantic color) is visible side by side:
- * the unified leading mark from Design Review #1, Decision 4. Icons mirror
- * client #1's status mapping; the colors are the library's own token slots.
+ * [NockerlLeadingStatusMark] (icon + semantic color) is visible side by side.
+ * The colors are the library's own token slots.
  */
 @ShowkaseComposable(name = "ListItem · Leading status marks", group = GROUP)
 @Preview

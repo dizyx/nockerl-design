@@ -29,7 +29,7 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
  * The icon-button style for [NockerlIconButton]. Two idioms only:
  * - [PLAIN]: a transparent glyph button (toolbar / inline actions).
  * - [FILLED_CIRCLE]: a solid accent **circle**, reserved for the prominent
- *   send/stop slot (the one true-circle affordance Design Review #1 kept).
+ *   send/stop slot. No other control is a true circle.
  */
 enum class NockerlIconButtonStyle {
     /** Transparent square-radius target: a quiet inline icon action. */

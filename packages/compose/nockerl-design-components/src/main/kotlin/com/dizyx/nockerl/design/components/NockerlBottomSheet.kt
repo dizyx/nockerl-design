@@ -48,18 +48,16 @@ import com.dizyx.nockerl.design.tokens.NockerlTheme
 
 /**
  * The shared bottom-sheet shell: every pull-up sheet routes through this so
- * they all share one look, matching the ratified `.sheet` treatment: a gentle
+ * they all share one look: a gentle
  * vertical gradient on the sheet container (the alternate content plane
  * [NockerlColors.cardAlt] at the TOP falling to [NockerlColors.canvasAlt]
- * toward the BOTTOM, per Design Review #2's ratified `.sheetFix`, "one consistent
- * treatment for all"), a palette scrim, and a token-tinted drag handle. Because
+ * toward the BOTTOM), a palette scrim, and a token-tinted drag handle. Because
  * the gradient lives on the shared shell, every sheet in a consuming app reads
  * identically instead of each tinting its own plane. Content composes inside
  * the sheet's [ColumnScope] exactly as with a raw [ModalBottomSheet].
  *
  * A consumer MAY still paint a stronger brush on its own inner scrolling column
- * ON TOP of this shared ground (client #1's cluster sheet does exactly that:
- * its ratified signature, Review #2); that is intentional layering, not a
+ * ON TOP of this shared ground. That is intentional layering, not a
  * special case in this shell.
  *
  * **Why it re-maps the M3 colorScheme for its content:** the app-wide

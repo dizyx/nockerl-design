@@ -15,15 +15,13 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The shared **NockerlListItem grammar**: the one row vocabulary every Nockerl
- * list speaks, ratified in Design Review #1 (Decision 4).
+ * list speaks.
  *
- * Decision 4 keeps the two list *identities* deliberately distinct: tasks render
+ * The two list *identities* are deliberately distinct: tasks render
  * as a dense flat **tree** (chevrons, indentation, ticket numbers); notifications
- * as lifted, collapsible **cards**. It unifies the one bit that was arbitrary:
- * the **leading status mark**. Tasks used an 18dp status icon, notifications an
- * 8dp colored dot. The decision is that *both* adopt the same small status
- * **icon** ("shape + color beats color-only for accessibility"), via this one
- * shared grammar.
+ * as lifted, collapsible **cards**. What they share is the **leading status mark**:
+ * the same small status **icon** in both. Its shape says the status, too, so nobody
+ * has to tell colors apart.
  *
  * This file therefore provides exactly two shared pieces, and nothing that would
  * collapse the two layouts into one:

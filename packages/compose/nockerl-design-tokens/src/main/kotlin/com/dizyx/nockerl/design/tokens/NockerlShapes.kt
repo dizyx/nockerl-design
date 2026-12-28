@@ -28,12 +28,11 @@ val NockerlPanelRadius: Dp = 12.dp
 /**
  * The single semantic **control radius**: the one shared corner rounding for
  * *every* interactive control (buttons, icon buttons, segmented controls,
- * tappable rows). Ratified at 12dp in Nockerl Design Review #1 ("one control
- * radius, 12dp"); see Dashboard project 96 / the interactive review page.
+ * tappable rows). It is 12dp.
  *
- * This token is the cure for the audit's "~9 button languages, 7+ radii"
- * finding. Controls must read this token rather than a raw `RoundedCornerShape(n)`
- * so a future radius change is one edit. The only deliberate exceptions are
+ * Without it, every button got a radius of its own. Controls must read this token
+ * rather than a raw `RoundedCornerShape(n)` so a future radius change is one edit.
+ * The only deliberate exceptions are
  * **chips** and the **input bar**, which keep the [NockerlPillShape] (the ~50%
  * pill is reserved for those two idioms so the contrast stays meaningful), and
  * the **send/stop** slot, which is a true [androidx.compose.foundation.shape.CircleShape].
@@ -82,7 +81,7 @@ val NockerlProgressTrackShape: Shape = RoundedCornerShape(NockerlProgressTrackRa
 val NockerlControlShape: Shape = RoundedCornerShape(NockerlButtonRadius)
 
 /**
- * The **pill** silhouette: a ~50% rounded rectangle. Per Design Review #1 the
+ * The **pill** silhouette: a ~50% rounded rectangle. The
  * pill is *reserved* for two idioms only: **chips** (e.g. the Nockerl chip, the
  * session keycaps) and the **input bar**. Reusing it elsewhere is what made the
  * old UI's rounding read as unsettled, so general controls use

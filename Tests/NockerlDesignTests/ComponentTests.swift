@@ -712,6 +712,12 @@ final class ComponentTests: XCTestCase {
         }
     }
 
+    func testTheSignOnATileCanBeSeen() {
+        for scheme in [ColorScheme.dark, .light] {
+            XCTAssertGreaterThan(contrast(NockerlContrast.signOnTile, NockerlPalette.resolve(scheme).familyAgent), 4.5)
+        }
+    }
+
     /// The contrast of two solid colors, from 1 to 21. Text needs 4.5.
     private func contrast(_ first: Color, _ second: Color) -> Double {
         let (a, b) = (NockerlContrast.luminance(of: first), NockerlContrast.luminance(of: second))

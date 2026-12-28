@@ -21,8 +21,8 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * The standardized **chip**: a filled keycap **pill** (the session-chip /
  * filter-chip idiom). One of the two surfaces that deliberately keep the ~50%
  * [NockerlPillShape] (the other is the input bar); everything else uses the
- * 12dp control radius. This contrast (pills for chips + input, the control
- * radius for buttons) is the point Design Review #1 locked in.
+ * 12dp control radius. The contrast is on purpose: who sees a pill knows that it
+ * is no button.
  *
  * Two states:
  * - **selected**: a solid accentPrimary fill with an `onAccent` label (the

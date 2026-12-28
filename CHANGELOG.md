@@ -26,6 +26,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **`NockerlCopyButton` shows its check for two seconds,** as on the web, and a screen reader says "Copied". It was one and a half. New is `iconSize`, for a button with a small sign.
 - `NockerlStatusDot` with `pulse` stands still in its full color when animations are turned off in the settings of Android. It had stopped where it is palest, at 30 percent. While it pulses, it only draws and no longer recomposes. The red dot of `NockerlRecordingHud` stands still in the same way.
 
+### Swift
+
+- **The sign on the orange tile of `NockerlSpawnBlockCard` is dark in both themes.** In the light theme it was white, and hard to see.
+
 ## 2.4.0
 
 Released 2026-12-27. The right logos on every platform, a darker cyan in the light theme, words that can be read on every soft label, and many repairs. What to look at when you update:

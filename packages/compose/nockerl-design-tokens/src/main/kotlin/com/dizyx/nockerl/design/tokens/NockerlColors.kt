@@ -265,9 +265,7 @@ data class NockerlColors(
      * at full strength as a single hairline. A near-white on Dark; a softer white
      * on Light (kept subtle so it never blows out the near-white card tiers).
      *
-     * Ratified as a direction in Design Review #1 ("one light source, from
-     * above … make it a token beside `nockerlShadow`"). The exact alpha is
-     * derived. See the palette definitions for the FLAGGED rationale.
+     * There is one light source, and it is above. [shadowTint] is its other half.
      */
     val surfaceHighlight: Color,
     /** Modal scrim behind bottom sheets / dialogs. */

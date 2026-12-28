@@ -39,6 +39,10 @@ enum NockerlContrast {
         mix(color, into: palette.onCard, fraction: 0.5)
     }
 
+    /// The sign on a colored tile, like the one of an agent. The tiles are bright in both themes,
+    /// so it is dark in both: the canvas of the light theme would be white on orange.
+    static let signOnTile = NockerlDarkColors.canvas
+
     /// Linearized relative luminance (WCAG / Compose `Color.luminance()` formula) of a
     /// SwiftUI color, resolved through the platform color bridge. Colors that cannot be
     /// resolved (pattern/catalog colors, never our tokens) fall back to 0 (deep),
