@@ -28,7 +28,11 @@ import { NockerlBadge } from '@dizyx/nockerl-react';
 
 export function InboxBell({ unread }: { unread: number }) {
   return (
-    <button aria-label={unread > 0 ? `Inbox, ${unread} unread` : 'Inbox, unseen activity'}>
+    // The class makes the button the place for the badge.
+    <button
+      className="nk-badge-anchor"
+      aria-label={unread > 0 ? `Inbox, ${unread} unread` : 'Inbox, unseen activity'}
+    >
       <BellIcon />
       {/* anchored: a count → "99+" overflow, falling back to a bare dot at 0 */}
       {unread > 0 ? <NockerlBadge count={unread} tone="danger" anchored /> : <NockerlBadge dot tone="danger" anchored />}

@@ -110,26 +110,26 @@ export interface NockerlGaugeProps {
   /** Current value (0..max). */
   value: number;
   /** Full-scale value. Default 100. */
-  max?: number;
+  max?: number | undefined;
   /** Accessible name (role="meter"). REQUIRED. */
   label: string;
   /** Human value description for screen readers (e.g. "82K / 200K · 41%, elevated"). */
-  valueText?: string;
+  valueText?: string | undefined;
   /** Lower / upper band thresholds as RATIOS of max (default .60 / .85). */
-  low?: number;
-  high?: number;
+  low?: number | undefined;
+  high?: number | undefined;
   /** Ring only: the big center figure (e.g. "41%"). */
   centerPrimary?: ReactNode;
   /** Ring only, the small center caption under the figure (e.g. "CTX"). */
   centerSecondary?: ReactNode;
   /** Render the .60 / .85 threshold ticks on the track (bar only). */
-  showTicks?: boolean;
+  showTicks?: boolean | undefined;
   /** Extra class names appended to the root. */
-  className?: string;
+  className?: string | undefined;
   /** Inline style applied to the rendered root (positioning / sizing hooks). */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Optional id on the root meter element. */
-  id?: string;
+  id?: string | undefined;
 }
 
 /**

@@ -25,15 +25,15 @@ import type { ComposeContract } from '../compose-contract.js';
 export interface NockerlLanguageBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'> {
   /** The language name in any casing (e.g. 'TypeScript'). Normalized to a lowercase tag
    *  by the shared `nockerlLanguageLabel` contract; a blank / absent value renders nothing. */
-  language?: string | null;
+  language?: string | null | undefined;
   /**
    * OPTIONAL app-side tag color: tints the soft wash + the
    * lettering via NockerlBadge's arbitrary-color path. The APP owns the language→color
    * mapping; the framework never hardcodes one. Unset = the neutral default.
    */
-  color?: string;
+  color?: string | undefined;
   /** Badge scale. Defaults to `sm` (the code-header pill size). */
-  size?: NockerlBadgeSize;
+  size?: NockerlBadgeSize | undefined;
 }
 
 /**

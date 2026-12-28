@@ -26,6 +26,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 // This is only the row of pages. The page size and the "1
 // to 20 of 95" text are yours.
+import { useState } from 'react';
 import { NockerlPagination } from '@dizyx/nockerl-react';
 
 export function TaskListFooter({ total }: { total: number }) {

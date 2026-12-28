@@ -16,7 +16,7 @@ export interface CardFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   /** The row at the top. */
   head: Omit<CardHeadProps, 'open' | 'onToggle' | 'onCut'>;
   /** Whether it lies on the ground without a shadow. */
-  flat?: boolean;
+  flat?: boolean | undefined;
   /** Whether something is inside, apart from the words that have no room in the row. */
   filled: boolean;
   /** Whether it is open, when the caller keeps track of it. */

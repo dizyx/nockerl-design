@@ -34,10 +34,10 @@ export interface NockerlNodeMetric {
   /** Display value ("87 / 119 GB"). Mono, tabular numerals. */
   value: string;
   /** Trend series → a NockerlSparkline under the row (left-to-right). */
-  series?: number[];
+  series?: number[] | undefined;
   /** Pressure 0..1 → a NockerlProgressTrack under the row, toned by the gauge band
    *  ladder (cyan < .60, amber < .85, red ≥ .85). Ignored when `series` is given. */
-  ratio?: number;
+  ratio?: number | undefined;
 }
 
 export interface NockerlNodeCellProps {
@@ -46,14 +46,14 @@ export interface NockerlNodeCellProps {
   /** Node health on the shared status ladder, lives in the DOT, never the card. */
   status: StatusKind;
   /** Accessible health label ("online", "degraded"). Also shown beside the dot. */
-  statusLabel?: string;
+  statusLabel?: string | undefined;
   /** Optional soft role badge ("GPU · prod"). */
-  badge?: string;
+  badge?: string | undefined;
   /** Metric rows, rendered in order. */
-  metrics?: NockerlNodeMetric[];
+  metrics?: NockerlNodeMetric[] | undefined;
   /** Open footer slot (chips, counts, an action). */
   footer?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 // The gauge band ladder (the context-line thresholds) → the ProgressTrack tone.
@@ -96,7 +96,7 @@ export function NockerlNodeCell({ name, status, statusLabel, badge, metrics, foo
   return (
     <div className={['nk-nc', className].filter(Boolean).join(' ')}>
       <div className="nk-nc__head">
-        <NockerlStatusDot status={status} size="sm" {...(statusLabel !== undefined ? { ariaLabel: statusLabel } : {})} />
+        <NockerlStatusDot status={status} size="sm" ariaLabel={statusLabel} />
         <span className="nk-nc__name">{name}</span>
         {statusLabel && <span className="nk-nc__state">{statusLabel}</span>}
         <span className="nk-nc__head-gap" />

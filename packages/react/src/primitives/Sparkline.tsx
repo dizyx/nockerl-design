@@ -34,19 +34,19 @@ export interface NockerlSparklineProps extends Omit<SVGAttributes<SVGSVGElement>
   /** The series, left-to-right. Normalized to its OWN min/max (the Android algorithm). */
   data: number[];
   /** SVG coordinate-space width in px. */
-  width?: number;
+  width?: number | undefined;
   /** SVG coordinate-space height in px. */
-  height?: number;
+  height?: number | undefined;
   /** Inset (px) so the stroke + the "now" dot never clip at the box edge. StatCard uses 1, the chart stat tiles use 3. */
-  pad?: number;
+  pad?: number | undefined;
   /** Line + dot color: a var(--token) the caller supplies (cyan / on-accent / categorical). */
-  stroke?: string;
+  stroke?: string | undefined;
   /** Render the trailing dot on the latest point (the "now" marker). */
-  showLast?: boolean;
+  showLast?: boolean | undefined;
   /** Draw-on: the line strokes in once on mount (frozen under reduced-motion). */
-  draw?: boolean;
+  draw?: boolean | undefined;
   /** Accessible description (role="img"); e.g. "Tokens trend, 10 points, latest 13". */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 /**

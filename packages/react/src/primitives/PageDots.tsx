@@ -22,7 +22,7 @@ export interface NockerlPageDotsProps extends Omit<HTMLAttributes<HTMLDivElement
   /** Called with the selected page index. */
   onChange: (page: number) => void;
   /** Accessible name for the group (a "N of M" position is appended). */
-  label?: string;
+  label?: string | undefined;
 }
 
 export const NOCKERL_PAGE_DOTS_STYLES = `

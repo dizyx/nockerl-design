@@ -27,20 +27,20 @@ export interface NockerlKeyValueItem {
   /** A text, a number, a list of them, or anything else: a badge, a link. Without it, "Not set" stands there, and an empty text says "Empty". */
   value?: ReactNode;
   /** In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied. */
-  mono?: boolean;
+  mono?: boolean | undefined;
   /** What is copied, when that is something else than the value. It brings the button, in the compact size, too. */
-  copyText?: string;
+  copyText?: string | undefined;
 }
 
 export interface NockerlKeyValueProps extends Omit<HTMLAttributes<HTMLDListElement>, 'children'> {
   /** The facts, from the first to the last. */
   items: NockerlKeyValueItem[];
   /** `regular` fills a surface of its own, with lines between the facts. `compact` stands in a card, in smaller letters. */
-  size?: 'regular' | 'compact';
+  size?: 'regular' | 'compact' | undefined;
   /** `auto` puts the label above the value when the list is narrower than 360 pixels. The other two never change. */
-  layout?: 'auto' | 'aligned' | 'stacked';
+  layout?: 'auto' | 'aligned' | 'stacked' | undefined;
   /** A longer value is cut after so many lines, with "Show all" below. */
-  maxLines?: number;
+  maxLines?: number | undefined;
 }
 
 /** From here on, a text is long enough that somebody may want to copy it. */
@@ -105,7 +105,7 @@ function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValue
   if (value === undefined || value === null) return <span className="nk-kv__none">Not set</span>;
   // An empty text is a value, too. In a change of a file it means that something goes.
   if (text === '') return <span className="nk-kv__none">Empty</span>;
-  if (text?.includes('\n')) return <NockerlCodeBlock size="slim" code={text} wrap maxLines={maxLines} {...(copyText !== undefined && { copyText })} />;
+  if (text?.includes('\n')) return <NockerlCodeBlock size="slim" code={text} wrap maxLines={maxLines} copyText={copyText} />;
   const copy = copyText ?? (!slim && (mono || (text && text.length > LONG)) ? text : undefined);
   return (
     <>

@@ -19,14 +19,14 @@ export type NockerlProseDensity = 'compact' | 'comfortable';
 
 export interface NockerlProseProps extends HTMLAttributes<HTMLDivElement> {
   /** `compact` for a message in a chat, `comfortable` for a page. */
-  density?: NockerlProseDensity;
+  density?: NockerlProseDensity | undefined;
 }
 
 export interface NockerlProseTableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** What a screen reader calls the table when the keyboard reaches it. */
-  label?: string;
+  label?: string | undefined;
   /** Only thin lines and no box, in small letters: a few settings in a card. Its cells are in the letters for code, and gray from the third column on. */
-  plain?: boolean;
+  plain?: boolean | undefined;
 }
 
 const HEADINGS = ':is(h1, h2, h3, h4, h5, h6)';

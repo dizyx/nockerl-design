@@ -84,7 +84,7 @@ enum class NockerlDiffView {
  * @param collapseContext so many unchanged lines stay beside a change. When more than that are behind them, they fold
  *   up. `Int.MAX_VALUE` folds nothing.
  * @param size [NockerlCodeBlockSize.SLIM] has no bar at the top, less space, and no numbers.
- * @param showLineNumbers numbers in front of the lines, and `@@` where a place in the file begins.
+ * @param showLineNumbers the old and the new number in front of each line, and `@@` where a place in the file begins.
  * @param wrap breaks long lines, by default only in the slim size. A line goes on below its own words, and not below
  *   its sign.
  * @param maxLines shows only so many lines, until somebody wants to see all of them.

@@ -86,11 +86,11 @@ export interface NockerlSessionChipsBarProps {
   /** Renders the trailing cyan "+" CTA (the real NockerlIconButton filled-circle) and wires it. */
   onAdd?: (() => void) | undefined;
   /** Accessible label for the "+" CTA. */
-  addLabel?: string;
+  addLabel?: string | undefined;
   /** Accessible name for the bar (role="group"). */
-  ariaLabel?: string;
-  className?: string;
-  style?: CSSProperties;
+  ariaLabel?: string | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 }
 
 /**

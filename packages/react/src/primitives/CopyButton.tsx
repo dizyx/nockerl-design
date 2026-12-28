@@ -16,15 +16,15 @@ export interface NockerlCopyButtonProps extends Omit<NockerlIconButtonProps, 'ic
   /** Called when somebody clicks. Write to the clipboard here, and give back its promise. Then the check only comes when it worked. */
   onCopy: () => void | Promise<void>;
   /** Its name for a screen reader. */
-  label?: string;
+  label?: string | undefined;
   /** What a screen reader says after a click. */
-  copiedLabel?: string;
+  copiedLabel?: string | undefined;
   /** What a screen reader says when nothing was copied, because the browser did not allow it. */
-  failedLabel?: string;
+  failedLabel?: string | undefined;
   /** How large it is, in pixels. */
-  size?: number;
+  size?: number | undefined;
   /** How large its sign is, in pixels. By default half of the button. */
-  iconSize?: number;
+  iconSize?: number | undefined;
 }
 
 /** How long the check stays. */

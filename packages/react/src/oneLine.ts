@@ -16,7 +16,7 @@ export const goesOn = (text = ''): boolean => linesOf(text).length > 1;
  * Whether the words end behind their room. `scrollWidth` only knows whole pixels, and the three dots come for half of
  * one, too. With `dots` it counts as cut off when there is less room than that left. `until` is where to stop looking.
  */
-export function cutOff(box: Element, { dots = 0, until }: { dots?: number; until?: Node | null | undefined } = {}): boolean {
+export function cutOff(box: Element, { dots = 0, until }: { dots?: number | undefined; until?: Node | null | undefined } = {}): boolean {
   const range = document.createRange();
   range.selectNodeContents(box);
   if (until) range.setEndBefore(until);

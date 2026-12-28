@@ -10,7 +10,7 @@ export const SUCCESS = 'var(--color-status-success)';
 export const ERROR = 'var(--color-status-error)';
 
 /** `word` is what everybody sees, and `said` what a screen reader hears where there is no word. */
-export const TOOL_STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?: string; said?: string }> = {
+export const TOOL_STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?: string | undefined; said?: string | undefined }> = {
   waiting: { tone: MUTED, sign: SIGNS.clock, word: 'Waiting' },
   running: { tone: CYAN, sign: SIGNS.dot, word: 'Running' },
   done: { tone: SUCCESS, sign: SIGNS.check, said: 'Done' },

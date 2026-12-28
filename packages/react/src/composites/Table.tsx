@@ -76,15 +76,15 @@ export interface NockerlTableColumn<Row> {
   /** Cell + header alignment: `start` (text, the default) · `end` (numbers/ids, so the header arrow
    *  leads on the data edge) · `center` (status chips / badges). Defaults smartly: a `mono` column
    *  with no explicit align right-aligns (`end`) so figures compare digit-to-digit. */
-  align?: NockerlTableAlign;
+  align?: NockerlTableAlign | undefined;
   /** Render the cell in mono with tabular figures so the column lines up to the digit. */
-  mono?: boolean;
+  mono?: boolean | undefined;
   /** Make the header a sort button (aria-sort + a flipping arrow); clicking toggles asc/desc. */
-  sortable?: boolean;
+  sortable?: boolean | undefined;
   /** Fixed column width for the shared <colgroup> (a CSS width, e.g. '20%' or '120px'). */
-  width?: string;
+  width?: string | undefined;
   /** The cell content for a row. Omit to render nothing (a spacer column). */
-  render?: (row: Row) => ReactNode;
+  render?: ((row: Row) => ReactNode) | undefined;
 }
 
 export interface NockerlTableProps<Row> {
@@ -93,35 +93,35 @@ export interface NockerlTableProps<Row> {
   /** The rows to render, verbatim. The caller sorts + paginates before passing them in. */
   rows: Row[];
   /** Stable id per row. It keys React and drives the selection set. Defaults to String(index). */
-  getRowId?: (row: Row, index: number) => string;
+  getRowId?: ((row: Row, index: number) => string) | undefined;
   /** Controlled sort state (the active column + direction), or null when unsorted. */
-  sort?: NockerlTableSort | null;
+  sort?: NockerlTableSort | null | undefined;
   /** Fired with the next sort when a sortable header is clicked (toggles asc/desc on the same key). */
-  onSortChange?: (next: NockerlTableSort) => void;
+  onSortChange?: ((next: NockerlTableSort) => void) | undefined;
   /** Add a checkbox column + a header select-all (indeterminate on a partial page). */
-  selectable?: boolean;
+  selectable?: boolean | undefined;
   /** Controlled set of selected row ids (selectable). */
-  selectedIds?: Set<string>;
+  selectedIds?: Set<string> | undefined;
   /** Fired with the next selected-id set when a box (row or select-all) toggles. */
-  onSelectionChange?: (next: Set<string>) => void;
+  onSelectionChange?: ((next: Set<string>) => void) | undefined;
   /** Pin the header (and footer) so they stay flush while the body scrolls. */
-  stickyHeader?: boolean;
+  stickyHeader?: boolean | undefined;
   /** Renders skeleton rows that hold the column grid; sets aria-busy. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** How many skeleton rows to show while loading. */
-  loadingRows?: number;
+  loadingRows?: number | undefined;
   /** Shown in place of the body when `rows` is empty (and not loading). */
   empty?: ReactNode;
   /** A summary row pinned under the body (column totals, for example). Receives the rendered rows. */
-  footer?: (rows: Row[]) => ReactNode;
+  footer?: ((rows: Row[]) => ReactNode) | undefined;
   /** Row density. It adjusts vertical padding only, never the fill. */
-  density?: NockerlTableDensity;
+  density?: NockerlTableDensity | undefined;
   /** Max height of the scroll region (proves the sticky header). A CSS length; omit for no cap. */
-  maxHeight?: string;
+  maxHeight?: string | undefined;
   /** Accessible name for the <table>. */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** A visually-hidden <caption> describing the table for assistive tech. */
-  caption?: string;
+  caption?: string | undefined;
 }
 
 // The card lifts; the header band, rows, and hairlines are FLAT. Numeric columns are

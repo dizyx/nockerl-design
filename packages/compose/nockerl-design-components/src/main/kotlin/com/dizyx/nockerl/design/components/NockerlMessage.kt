@@ -86,10 +86,6 @@ enum class NockerlMessagePosition {
     /** What a message leaves free above it: 8dp to the one before it in the run, and 16dp to anything else. */
     internal val spaceAbove: Dp
         get() = if (this == MIDDLE || this == LAST) Space.space2 else Space.space4
-
-    /** Whether the next message of the run follows. */
-    internal val goesOn: Boolean
-        get() = this == FIRST || this == MIDDLE
 }
 
 /** How a [NockerlMessage] is doing. The first four are for the user, the last three for the agent. */
@@ -270,26 +266,27 @@ private fun OnGround(
 }
 
 /**
- * The small corners are on the side of the one who wrote it: one at the top, and one at the bottom
- * where the next message of the run follows.
+ * The small corner is on the side of the one who wrote it, at the top. In a run, the first message has
+ * none, and one in the middle has another one at the bottom.
  */
 private fun bubbleShape(
     from: NockerlMessageFrom,
     position: NockerlMessagePosition,
 ): RoundedCornerShape {
-    val bottom = if (position.goesOn) Radius.bubbleTail else Radius.bubble
+    val top = if (position == NockerlMessagePosition.FIRST) Radius.bubble else Radius.bubbleTail
+    val bottom = if (position == NockerlMessagePosition.MIDDLE) Radius.bubbleTail else Radius.bubble
     return when (from) {
         NockerlMessageFrom.USER ->
             RoundedCornerShape(
                 topStart = Radius.bubble,
-                topEnd = Radius.bubbleTail,
+                topEnd = top,
                 bottomEnd = bottom,
                 bottomStart = Radius.bubble,
             )
 
         NockerlMessageFrom.AGENT ->
             RoundedCornerShape(
-                topStart = Radius.bubbleTail,
+                topStart = top,
                 topEnd = Radius.bubble,
                 bottomEnd = Radius.bubble,
                 bottomStart = bottom,

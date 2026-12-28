@@ -134,41 +134,41 @@ export interface NockerlCalendarProps
   /** The month/year this grid renders. */
   view: { y: number; m: number };
   /** 'single' (a `selected` day) or 'range' (a `range` of two endpoints + preview). Default 'single'. */
-  mode?: NockerlCalendarMode;
+  mode?: NockerlCalendarMode | undefined;
   /** SINGLE mode: the chosen day (accent fill). */
-  selected?: Day | null;
+  selected?: Day | null | undefined;
   /** RANGE mode: the committed start/end endpoints (accent fill + in-range tint between them). */
-  range?: { start: Day | null; end: Day | null };
+  range?: { start: Day | null; end: Day | null } | undefined;
   /**
    * RANGE mode: the live preview end - the hovered/focused day while only the start is
    * chosen. Draws the lighter preview band from start toward it. Ignored once the range is full.
    */
-  preview?: Day | null;
+  preview?: Day | null | undefined;
   /** Inclusive selectable bounds; days outside are disabled (still legible). */
-  min?: Day;
-  max?: Day;
+  min?: Day | undefined;
+  max?: Day | undefined;
   /** Click / Enter / Space on an in-bounds day. */
   onPick: (d: Day) => void;
   /** RANGE mode: hover/blur a day (drives the preview band). Optional - omit to skip preview wiring. */
-  onHover?: (d: Day | null) => void;
+  onHover?: ((d: Day | null) => void) | undefined;
   /** Roving-focus cell index for THIS grid (0-41). Default: internal state seeded to today/selected. */
-  focusIdx?: number;
+  focusIdx?: number | undefined;
   /** Roving-focus setter (when the parent owns focus across multiple grids). */
-  setFocusIdx?: (i: number) => void;
+  setFocusIdx?: ((i: number) => void) | undefined;
   /** Keyboard handler for the grid (when the parent owns multi-grid arrow paging). */
-  onKey?: (e: KeyboardEvent<HTMLDivElement>) => void;
+  onKey?: ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined;
   /** Forwarded ref to the day-grid element (for the parent's roving-focus queries). */
-  gridRef?: Ref<HTMLDivElement>;
+  gridRef?: Ref<HTMLDivElement> | undefined;
   /** Drives the today RING. Default: a fixed demo date is NOT assumed - pass the demo TODAY. */
-  today?: Day;
+  today?: Day | undefined;
   /** Per-cell day min-height (px). DatePicker 34, DateRangePicker 32. Default 32. */
-  cellMinHeight?: number;
+  cellMinHeight?: number | undefined;
   /** Out-of-month dim opacity. DatePicker .55, DateRangePicker .5. Default .55. */
-  outsideOpacity?: number;
+  outsideOpacity?: number | undefined;
   /** Accessible name for the day grid (e.g. "June 2026"). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** Extra class on the day grid (for a demo's column-width sizing). */
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Lo/hi keys for a committed range (or not-full when an endpoint is missing). */

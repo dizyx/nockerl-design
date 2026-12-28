@@ -39,39 +39,39 @@ export interface NockerlListItemProps
   /** Primary text. Carries the row's accessible name (label.large role). */
   primary: string;
   /** Optional supporting line under the primary text (body.small role). */
-  secondary?: string;
+  secondary?: string | undefined;
   /** Optional leading status mark: renders the canonical status ICON (shape + color
    *  dual-coding, never a bare dot) in the status color. Status colors only, never cyan. */
-  status?: NockerlListItemStatus;
+  status?: NockerlListItemStatus | undefined;
   /** Optional leading ICON (any node) for action rows (share / rename / delete). Shown
    *  in the leading slot when the row is neither selected nor carrying a status mark. */
-  leadingIcon?: React.ReactNode;
+  leadingIcon?: React.ReactNode | undefined;
   /** Destructive treatment. The primary text + leading icon go status-error (a delete row). */
-  danger?: boolean;
+  danger?: boolean | undefined;
   /** Optional trailing value text (e.g. a count, a timestamp). */
-  value?: string;
+  value?: string | undefined;
   /** Optional trailing NODE (a NockerlBadge / NockerlChip / status pill) shown before the chevron. For
    *  rich rows: an accordion header's tone pill, a tool-card's state chip. Compose a real
    *  component (NockerlBadge / NockerlStatusDisc / NockerlChip), never a hand-rolled facsimile. */
-  trailing?: React.ReactNode;
+  trailing?: React.ReactNode | undefined;
   /** Show a trailing NAV chevron (right-pointing, for genuinely navigational rows). */
-  chevron?: boolean;
+  chevron?: boolean | undefined;
   /** Make the row an accordion: trailing chevron points DOWN at rest, rotates UP when
    *  expanded; the row gets aria-expanded + aria-controls and reveals a body region
    *  below it. Mutually exclusive with the nav chevron. */
-  expandable?: boolean;
+  expandable?: boolean | undefined;
   /** Expanded state for an expandable row; drives the chevron rotation + body reveal. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Toggle handler for an expandable row (whole-row tap). Ignored while disabled. */
-  onToggle?: () => void;
+  onToggle?: (() => void) | undefined;
   /** The body of an expandable row, revealed when the row expands. */
-  details?: React.ReactNode;
+  details?: React.ReactNode | undefined;
   /** Selected state: a cyan edge bounding the run, cyan ink, and a LEADING check. NOT a glow, not a left-rail. */
-  selected?: boolean;
+  selected?: boolean | undefined;
   /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Activate handler (whole-row tap). Ignored while disabled. */
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
 }
 
 // The leading status mark uses STATUS tokens only; cyan is reserved for selection.

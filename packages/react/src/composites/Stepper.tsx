@@ -37,20 +37,20 @@ export interface Step {
   /** Short label rendered under (horizontal) / beside (vertical) the disc. */
   label: string;
   /** Optional supporting line - vertical orientation only (body.small role). */
-  description?: string;
+  description?: string | undefined;
   /** Optional per-step glyph; replaces the index when the step is not done/error. */
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
 }
 
 export interface NockerlStepperProps extends HTMLAttributes<HTMLOListElement> {
   steps: Step[];
   /** Index of the current (active) step. */
   current: number;
-  orientation?: NockerlStepperOrientation;
+  orientation?: NockerlStepperOrientation | undefined;
   /** Index that is in an error state (only when it is also the current step). */
-  errorAt?: number;
+  errorAt?: number | undefined;
   /** Jump handler - when set, DONE steps become real buttons. */
-  onStepClick?: (index: number) => void;
+  onStepClick?: ((index: number) => void) | undefined;
 }
 
 // Done = the cyan accent (no green in the system); current = the cyan accent with a
@@ -189,7 +189,7 @@ function discContent(status: StepStatus, index: number, icon?: React.ReactNode) 
 }
 
 /** One disc (presentational). Clickability is handled by the caller's wrapper. */
-function Disc({ status, index, icon }: { status: StepStatus; index: number; icon?: React.ReactNode }) {
+function Disc({ status, index, icon }: { status: StepStatus; index: number; icon?: React.ReactNode | undefined }) {
   return <span className={`nk-stp__disc nk-stp__disc--${status}`}>{discContent(status, index, icon)}</span>;
 }
 

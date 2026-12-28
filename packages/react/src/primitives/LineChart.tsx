@@ -42,19 +42,19 @@ export interface NockerlLineChartProps extends HTMLAttributes<HTMLDivElement> {
   /** Category labels along the x-axis (left to right). */
   xLabels: string[];
   /** Also fill under the line (the AREA variant). Default false (line only). */
-  area?: boolean;
+  area?: boolean | undefined;
   /** Explicit y-max; else auto nice-rounded from the data. */
-  yMax?: number;
+  yMax?: number | undefined;
   /** Explicit y-tick values; else [0, max/2, max]. */
-  yTicks?: number[];
+  yTicks?: number[] | undefined;
   /** Shown on ticks + tooltip, e.g. "$". Ignored when valueFormat is set. */
-  valuePrefix?: string;
+  valuePrefix?: string | undefined;
   /** Overrides valuePrefix for tick / tooltip formatting. */
-  valueFormat?: (v: number) => string;
+  valueFormat?: ((v: number) => string) | undefined;
   /** viewBox height (an SVG coordinate, not design px). Default 200. */
-  height?: number;
+  height?: number | undefined;
   /** Overrides the auto-generated data summary (role="img" name). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // ── Plot geometry (an SVG coordinate space, not design pixels) ─────────────────

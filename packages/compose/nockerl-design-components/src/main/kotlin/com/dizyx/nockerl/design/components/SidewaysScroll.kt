@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -34,13 +36,15 @@ import kotlinx.coroutines.launch
  * @param state how far it is scrolled.
  * @param label its name for a screen reader, when the keyboard stops at it.
  * @param shape the line that shows where the keyboard is follows this shape.
+ * @param edge so much room does the frame around it need.
  */
 @Composable
 internal fun Modifier.scrollsSideways(
     state: ScrollState,
     label: String,
     shape: Shape,
-): Modifier = reachedByKeys(state, label, shape).horizontalScroll(state)
+    edge: Dp,
+): Modifier = reachedByKeys(state, label, shape).padding(edge).horizontalScroll(state)
 
 /** The part of it for the keyboard, when only something inside of this scrolls. */
 @Composable

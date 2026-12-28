@@ -50,13 +50,13 @@ export interface Segment {
   /** Stable value emitted on selection. */
   value: string;
   /** Visible label (the segment's accessible name). Optional for icon-only. */
-  label?: string;
+  label?: string | undefined;
   /** Optional leading glyph. Pairs with `label`, or stands alone (icon-only). */
-  icon?: keyof typeof SEGMENT_ICONS;
+  icon?: keyof typeof SEGMENT_ICONS | undefined;
   /** Accessible name when icon-only (no visible label). */
-  title?: string;
+  title?: string | undefined;
   /** Inert + clearly-seen single segment (skipped by arrow keys). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /**
@@ -75,21 +75,21 @@ export interface NockerlSegmentedControlProps
   /** The currently-active value (controlled). Exactly one is selected. */
   value: string;
   /** Fired with the next value. Ignored for a disabled segment. */
-  onChange?: (next: string) => void;
+  onChange?: ((next: string) => void) | undefined;
   /** Accessible name for the group (wired via aria-label). */
   label: string;
   /** Control height + padding + type role. */
-  size?: SegmentSize;
+  size?: SegmentSize | undefined;
   /**
    * Track axis. `horizontal` (default) = segments in a row, pill slides X.
    * `vertical` = segments stacked, pill slides Y (e.g. an AM/PM meridiem in a narrow
    * slot). Additive: omitting it is a no-op for existing (horizontal) consumers.
    */
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: 'horizontal' | 'vertical' | undefined;
   /** Stretch to fill the row (equal-width segments) vs. hug its content. */
-  fullWidth?: boolean;
+  fullWidth?: boolean | undefined;
   /** Dim + disable the whole control. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 // ─── Inline glyphs (stroke icons in currentColor so each segment tints) ────────

@@ -51,11 +51,11 @@ export interface NockerlChatInputProps {
   /** Called when somebody clicks on the round button while it shows the microphone. */
   onMic: () => void;
   /** Shown while the field is empty. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** What a screen reader calls the field. */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** Dims the pill and stops it from responding. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Shows the attach button, and is called when somebody clicks on it. */
   onAttach?: (() => void) | undefined;
   /** The sign of that button. Without it, a plus. */
@@ -63,15 +63,15 @@ export interface NockerlChatInputProps {
   /** Your own control in place of the attach button. */
   leadingAccessory?: ReactNode;
   /** Pictures that wait to be sent. They stand above the pill, as a `NockerlAttachmentPopover`. */
-  attachments?: NockerlAttachment[];
+  attachments?: NockerlAttachment[] | undefined;
   /** Called with the place of a picture in the list, when somebody takes it away. */
   onRemoveAttachment?: ((index: number) => void) | undefined;
   /** Something between the pictures and the pill, like a chip or the recording HUD. */
   contextAccessory?: ReactNode;
   /** So many lines the field grows to before it scrolls. */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Extra class on the pill. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // The floating pill recipe. Chrome surface + the §2 signature accent floating border +

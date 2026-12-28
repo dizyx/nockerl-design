@@ -55,16 +55,16 @@ export interface NockerlDrawerProps {
   /** Dismiss handler: scrim tap, Esc, or the close button. */
   onDismiss: () => void;
   /** Which vertical edge the panel is anchored to + slides from. */
-  edge?: DrawerEdge;
+  edge?: DrawerEdge | undefined;
   /** 'overlay' = the drawer role (scrim + focus trap); 'inline' = the persistent nav-rail role
    *  (no scrim, app stays live). 'modal' is a deprecated alias of 'overlay'. Default 'overlay'. */
-  mode?: DrawerMode;
+  mode?: DrawerMode | undefined;
   /** Accessible title shown in the header (carries the dialog/region name). */
   title: string;
   /** Optional supporting line under the title. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Optional right-aligned action row pinned to the panel footer. */
-  footer?: React.ReactNode;
+  footer?: React.ReactNode | undefined;
   /** The contained stage element, which gates rendering so the drawer never escapes it. */
   stage: HTMLElement | null;
   /** Panel body: a nav list (left) or detail content (right). */

@@ -45,39 +45,39 @@ export type NockerlBadgeSize = 'sm' | 'md';
 
 export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
   /** Numeric count. Clamped to `max`, rendering e.g. `99+` past it. */
-  count?: number;
+  count?: number | undefined;
   /** Free-text label (use instead of `count` for a status badge). */
-  label?: string;
+  label?: string | undefined;
   /** Render a bare dot: no number, no text (the "unseen" indicator). */
-  dot?: boolean;
+  dot?: boolean | undefined;
   /** Status / accent hue. Cyan is `accent`; the rest are warm status + neutral. */
-  tone?: NockerlBadgeTone;
+  tone?: NockerlBadgeTone | undefined;
   /** `solid` = filled hue + contrast label; `soft` = low-alpha tint + a label in the same tone. */
-  variant?: NockerlBadgeVariant;
+  variant?: NockerlBadgeVariant | undefined;
   /**
    * Override the tone hue with an ARBITRARY color (e.g. a per-language code color the
    * 6 fixed tones can't express). Drives the soft tint/label/border (or the solid fill).
    * Falls back to `tone` when unset.
    */
-  color?: string;
+  color?: string | undefined;
   /** Render the label in the monospace family (for code / file-type / version pills). */
-  mono?: boolean;
+  mono?: boolean | undefined;
   /** NockerlBadge scale. */
-  size?: NockerlBadgeSize;
+  size?: NockerlBadgeSize | undefined;
   /** Overflow ceiling for `count` (e.g. 99 → `99+`). */
-  max?: number;
+  max?: number | undefined;
   /**
-   * Pin to the parent host's top-right corner (overlapping, ringed). The parent
-   * must be the positioned host (the demo's `Anchored` wrapper provides it).
-   * Else the badge renders inline.
+   * Pin to the top-right corner of its parent (overlapping, ringed). The parent
+   * needs the class `nk-badge-anchor`, or `position: relative` of its own. Without
+   * it, the badge ends up in the corner of the page.
    */
-  anchored?: boolean;
+  anchored?: boolean | undefined;
   /**
    * Accessible name announced for the badge when it stands alone (e.g.
    * "3 unread"). When the badge is anchored, name the HOST instead and leave
    * this unset. The count is decorative there.
    */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // SOLID per tone: a flat status/accent fill + a contrast label. The cyan fill

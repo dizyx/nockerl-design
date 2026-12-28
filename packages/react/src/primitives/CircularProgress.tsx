@@ -42,19 +42,19 @@ export interface NockerlCircularProgressProps extends HTMLAttributes<HTMLSpanEle
   /** Determinate value, 0-100 (clamped + rounded). */
   value: number;
   /** Outer diameter in px. Default 64. */
-  size?: number;
+  size?: number | undefined;
   /** Ring stroke width in px. Defaults to ~1/8 of the size. */
-  thickness?: number;
+  thickness?: number | undefined;
   /** Arc tone: the plain cyan accent (default) or a warm status hue. */
-  tone?: ProgressTone;
+  tone?: ProgressTone | undefined;
   /** Accessible name (role="progressbar"). REQUIRED. */
   label: string;
   /** Render the center % figure. Ignored when `centerContent` is supplied. */
-  showValue?: boolean;
+  showValue?: boolean | undefined;
   /** Override the center figure with custom content (e.g. a check glyph at 100%). */
   centerContent?: ReactNode;
   /** Extra class names appended to the wrapper. */
-  className?: string;
+  className?: string | undefined;
 }
 
 const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));

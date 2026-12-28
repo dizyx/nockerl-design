@@ -19,13 +19,13 @@ export type NockerlLogoTone = 'on-dark' | 'on-light';
 
 export interface NockerlLogoProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'> {
   /** Height in pixels. The logo is a little wider than high, 72 to 56. */
-  size?: number;
+  size?: number | undefined;
   /** `'on-dark'` or `'on-light'`, for a surface that does not follow the theme. Without it, the logo follows the theme. */
-  tone?: NockerlLogoTone;
+  tone?: NockerlLogoTone | undefined;
   /** All of it in one color, the one of the text around it. For print, or a very small sign. */
-  mono?: boolean;
+  mono?: boolean | undefined;
   /** What a screen reader says. `null` hides the logo, for one that stands beside its own name. */
-  ariaLabel?: string | null;
+  ariaLabel?: string | null | undefined;
 }
 
 // The colors of every logo and sign, as four variables that a drawing takes its ink from. They switch

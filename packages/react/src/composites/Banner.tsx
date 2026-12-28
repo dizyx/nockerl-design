@@ -41,19 +41,19 @@ export interface NockerlBannerProps {
    */
   message: ReactNode;
   /** Semantic intent: drives the status color, the default icon, and role. */
-  intent?: NockerlBannerIntent;
+  intent?: NockerlBannerIntent | undefined;
   /** Optional bold heading above the message (a single short line). */
-  title?: string;
+  title?: string | undefined;
   /** Show the leading status disc. Defaults to on; turn off for a bare banner. */
-  icon?: boolean;
+  icon?: boolean | undefined;
   /** Optional inline action label (a quiet text button, right-aligned). */
-  actionLabel?: string;
+  actionLabel?: string | undefined;
   /** Action handler. Ignored when no actionLabel is given. */
-  onAction?: () => void;
+  onAction?: (() => void) | undefined;
   /** Show a dismiss (X), a separate focusable control. */
-  dismissible?: boolean;
+  dismissible?: boolean | undefined;
   /** Dismiss handler (the X). */
-  onDismiss?: () => void;
+  onDismiss?: (() => void) | undefined;
 }
 
 // Each intent maps to ONE status token (cyan only for `info`; on-card for

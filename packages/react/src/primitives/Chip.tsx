@@ -28,21 +28,21 @@ export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
   /** Visible label. Bound to the label type role. */
   text: string;
   /** Whether this chip is the active selection (filter idiom). */
-  selected?: boolean;
+  selected?: boolean | undefined;
   /** Toggle/tap handler. Ignored while disabled. */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Optional leading glyph (e.g. a status dot) before the label. */
-  leadingIcon?: string;
+  leadingIcon?: string | undefined;
   /**
    * A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike
    * `leadingIcon='dot'` (which is the cyan of the chip), this paints an arbitrary
    * fixed color, so a row of chips can each carry a distinct key color.
    */
-  swatch?: string;
+  swatch?: string | undefined;
   /** When set, renders a trailing x; invoked when it is pressed (input idiom). */
-  onRemove?: () => void;
+  onRemove?: (() => void) | undefined;
   /**
    * TOKEN mode: render the chip as a NON-interactive <span> container (NOT a <button>),
    * so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect
@@ -51,7 +51,7 @@ export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
    * control (a span, never a nested <button>). A token is a static tag + a remove, not a
    * toggle, so `selected` / `onClick` / `aria-pressed` do not apply in this mode.
    */
-  token?: boolean;
+  token?: boolean | undefined;
 }
 
 // One pill radius and a static fill per state. Feedback never tweens the fill -

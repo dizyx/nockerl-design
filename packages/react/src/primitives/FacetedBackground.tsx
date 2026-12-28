@@ -61,7 +61,7 @@ export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivEle
    * somebody whose system asked for reduced motion: the two are OR-ed, never
    * overridden, so a default-valued prop cannot animate at an unwilling viewer.
    */
-  reduced?: boolean;
+  reduced?: boolean | undefined;
   /**
    * BARE mode: render just the full-bleed facet field with NO surface chrome (no border,
    * radius, shadow, or 16:9 aspect). Use it for a full-bleed app-shell / stage background. The
@@ -69,9 +69,9 @@ export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivEle
    * either way (one implementation); `bare` only drops the chrome. Positioned `absolute inset:0`,
    * so the parent must be positioned.
    */
-  bare?: boolean;
+  bare?: boolean | undefined;
   /** Children render ON the surface (proving legibility over the live mesh). */
-  children?: React.ReactNode;
+  children?: React.ReactNode | undefined;
 }
 
 // ─── CANONICAL native parameters, the ONE true look (frozen, not tunable) ─────

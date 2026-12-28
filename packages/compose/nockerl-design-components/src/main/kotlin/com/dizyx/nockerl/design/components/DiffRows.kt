@@ -167,9 +167,6 @@ internal fun compared(
 internal sealed interface DiffSection {
     val rows: List<DiffRow> get() = emptyList()
 
-    /** Where the lines are in the file, for the first ones of a place. */
-    val where: DiffPlace? get() = null
-
     /** Lines that everybody sees. */
     class Rows(
         override val rows: List<DiffRow>,
@@ -180,12 +177,11 @@ internal sealed interface DiffSection {
         override val rows: List<DiffRow>,
         /** The number of the first one in the old text. It stays the same when something else opens. */
         val id: Int,
-        override val where: DiffPlace?,
     ) : DiffSection
 
-    /** Only says where the next lines are. */
+    /** Says where in the file the next lines are. */
     class Where(
-        override val where: DiffPlace,
+        val place: DiffPlace,
     ) : DiffSection
 }
 
@@ -216,17 +212,11 @@ internal fun sectionsOf(
     hasWhere: Boolean,
 ): List<DiffSection> =
     placesOf(rows).flatMap { lines ->
-        val where = if (hasWhere) DiffPlace(lines) else null
-        val sections = lines.folded(context.coerceAtLeast(0), where)
-        // It stands in the same row as what is folded up there.
-        val needsRow = where != null && sections.first() !is DiffSection.Fold
-        if (needsRow) listOf(DiffSection.Where(where)) + sections else sections
+        val sections = lines.folded(context.coerceAtLeast(0))
+        if (hasWhere) listOf(DiffSection.Where(DiffPlace(lines))) + sections else sections
     }
 
-private fun List<DiffRow>.folded(
-    context: Int,
-    where: DiffPlace?,
-): List<DiffSection> {
+private fun List<DiffRow>.folded(context: Int): List<DiffSection> {
     val sections = mutableListOf<DiffSection>()
     var from = 0
     var index = 0
@@ -239,7 +229,7 @@ private fun List<DiffRow>.folded(
         val id = getOrNull(first)?.before
         if (id != null && last - first > context) {
             if (first > from) sections += DiffSection.Rows(subList(from, first))
-            sections += DiffSection.Fold(subList(first, last), id, where.takeIf { first == 0 })
+            sections += DiffSection.Fold(subList(first, last), id)
             from = last
         }
         index = end

@@ -26,35 +26,35 @@ export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
 
 export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The file. Its folder is gray, and its name is not. */
-  path?: string;
+  path?: string | undefined;
   /** A small label in the head, in any spelling. */
-  language?: string;
+  language?: string | undefined;
   /** The old text, which is compared with `after`. */
-  before?: string;
+  before?: string | undefined;
   /** The new text. */
-  after?: string;
+  after?: string | undefined;
   /** The lines, when they were compared already. Then `before` and `after` are not needed. */
-  lines?: NockerlDiffLine[];
+  lines?: NockerlDiffLine[] | undefined;
   /** `split` has the old text at the left and the new one at the right. Below 640 pixels it is always `unified`. */
-  view?: 'unified' | 'split';
+  view?: 'unified' | 'split' | undefined;
   /** So many unchanged lines stay beside a change. When more than that are behind them, they fold up. `Infinity` folds nothing. */
-  collapseContext?: number;
+  collapseContext?: number | undefined;
   /** The old and the new number in front of each line, and `@@` where a place begins. By default only in the regular size. */
-  showLineNumbers?: boolean;
+  showLineNumbers?: boolean | undefined;
   /** Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed. */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
   /** Shows only so many lines, with "Show all 214 lines" below. */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Whether all lines are shown, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Called when somebody clicks on "Show all" or "Show less". */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Says "new file" in the head. */
-  isNew?: boolean;
+  isNew?: boolean | undefined;
   /** Something else to copy than the new text. */
-  copyText?: string;
+  copyText?: string | undefined;
   /** `slim` has no bar at the top and less space. */
-  size?: 'regular' | 'slim';
+  size?: 'regular' | 'slim' | undefined;
 }
 
 /** Up to here everything is drawn at once. */
@@ -146,7 +146,7 @@ interface LineProps {
   /** Its words break, and a hyphen stays with what follows. */
   wrap: boolean;
   /** For the second of two halves that say the same. */
-  hidden?: boolean;
+  hidden?: boolean | undefined;
 }
 
 /** One line. A screen reader says that it is new or gone, because that is what `ins` and `del` mean. */
@@ -173,7 +173,7 @@ function Line({ row, numbers, digits, wrap, hidden }: LineProps) {
 /** An old line and the new one that stands for it. An unchanged line stands on both sides, each with its own number. */
 function Halves({ pair: [left, right], numbers, digits }: { pair: Pair; numbers: number; digits: number }) {
   const same = left?.kind === 'same' ? left : undefined;
-  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} wrap {...(hidden && { hidden })} /> : <span className="nk-diff__nothing" />);
+  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} wrap hidden={hidden} /> : <span className="nk-diff__nothing" />);
   return (
     <span className="nk-diff__pair">
       {half(same ? { kind: 'same', text: same.text, before: same.before! } : left)}
@@ -216,7 +216,7 @@ const Place = ({ where }: { where: string }) => (
 );
 
 /** What stands between two groups of rows. When something is folded up there, the whole band opens it. */
-function Bar({ words, onOpen }: { words: string; onOpen?: () => void }) {
+function Bar({ words, onOpen }: { words: string; onOpen?: (() => void) | undefined }) {
   const content = (
     <span className="nk-diff__words">
       {onOpen && UNFOLD}

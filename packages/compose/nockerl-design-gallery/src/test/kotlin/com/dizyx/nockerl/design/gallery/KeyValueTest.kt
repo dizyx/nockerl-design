@@ -1,13 +1,16 @@
 package com.dizyx.nockerl.design.gallery
 
 import android.content.ClipboardManager
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -34,7 +38,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlKeyValue
@@ -46,7 +52,9 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.REGULAR
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -192,6 +200,55 @@ class KeyValueTest {
             }
         }
     }
+
+    @Test
+    fun `above its value, a label is a small heading in capitals, and a screen reader says the normal word`() {
+        val cases =
+            listOf(
+                Triple(REGULAR to AUTO, 359, true),
+                Triple(REGULAR to AUTO, 360, false),
+                Triple(REGULAR to STACKED, 411, true),
+                Triple(REGULAR to ALIGNED, 200, false),
+                Triple(COMPACT to AUTO, 300, false),
+                Triple(COMPACT to STACKED, 411, false),
+            )
+        for ((kind, width, isHeading) in cases) {
+            val (size, layout) = kind
+            showInChat(content = {
+                Column(Modifier.requiredWidth(411.dp)) {
+                    Box(Modifier.width(width.dp)) {
+                        NockerlKeyValue(listOf(NockerlKeyValueItem("Status", "one")), size = size, layout = layout)
+                    }
+                    val small = MaterialTheme.typography.bodySmall
+                    val weight = if (size == COMPACT) FontWeight.Light else FontWeight.Medium
+                    val style = if (isHeading) small.copy(fontSize = 10.sp) else small
+                    Text(
+                        text = if (isHeading) "STATUS" else "Status",
+                        modifier = Modifier.testTag(TAG),
+                        color = LocalNockerlColors.current.onCardMuted,
+                        style = style.copy(fontWeight = weight),
+                    )
+                }
+            }) { colors ->
+                val picture = screenshot()
+                val (label, same) = text("Status").place to onNodeWithTag(TAG).fetchSemanticsNode().place
+                assertEquals("$kind, $width", same.width, label.width)
+                assertEquals("$kind, $width", picture.inkRows(same, colors), picture.inkRows(label, colors))
+                val said = onNode(hasText("one")).fetchSemanticsNode()
+                assertEquals(listOf("Status", "one"), said.config[SemanticsProperties.Text].map { it.text })
+            }
+        }
+    }
+
+    /** The rows with letters, each as the places of its pixels that are not the ground. */
+    private fun Bitmap.inkRows(
+        area: Rect,
+        colors: NockerlColors,
+    ): List<List<Int>> =
+        colors(area)
+            .chunked(area.width.toInt())
+            .map { row -> row.indices.filter { contrast(Color(row[it]), colors.chatBg) > 2f } }
+            .filter { it.isNotEmpty() }
 
     @Test
     fun `a code box has more room, and a label stands on the first line of its value`() {

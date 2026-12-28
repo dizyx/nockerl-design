@@ -12,7 +12,7 @@ import { unseen } from '../unseen.js';
 export interface CardLabelProps {
   text: string;
   /** Cyan instead of gray, for something that somebody should notice. */
-  accent?: boolean;
+  accent?: boolean | undefined;
 }
 
 export const CARD_LABEL_STYLES = `

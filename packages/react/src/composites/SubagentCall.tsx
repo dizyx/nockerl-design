@@ -20,29 +20,29 @@ export interface NockerlSubagentCallProps extends Omit<HTMLAttributes<HTMLElemen
   /** The model: "coder-small". */
   name: string;
   /** Behind the model, in gray: "local · iteration 3". */
-  line?: string;
+  line?: string | undefined;
   /** How the call is doing. */
-  status?: NockerlToolStatus;
+  status?: NockerlToolStatus | undefined;
   /** Another word than ours for the status: "OK". */
-  statusText?: string;
+  statusText?: string | undefined;
   /** When it was, ready to read: "2:03:41 PM". */
-  when?: string;
+  when?: string | undefined;
   /** What is known about it, in one line: "first output 640ms · 8.4s". */
-  facts?: string;
+  facts?: string | undefined;
   /** What went wrong. */
-  error?: string;
+  error?: string | undefined;
   /** Whether the call is open, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Whether the call is open in the beginning. */
-  defaultExpanded?: boolean;
+  defaultExpanded?: boolean | undefined;
   /** Called when somebody opens or closes the call. */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Everything else about it: its values, its settings. It is only created while the call is open. */
   children?: ReactNode;
   /** What was sent and what came back, word for word. It opens below everything else, and is only created then. */
   record?: ReactNode;
   /** The words that open the record: "What was sent to the model". */
-  recordLabel?: string;
+  recordLabel?: string | undefined;
 }
 
 export const NOCKERL_SUBAGENT_CALL_STYLES = `
@@ -98,7 +98,7 @@ export const NockerlSubagentCall = forwardRef<HTMLElement, NockerlSubagentCallPr
         <div aria-hidden="true">
           <div className="nk-call__head">
             <span className="nk-call__first">
-              {(sign || shownWord) && <SignChip tone={tone} sign={sign} {...(shownWord && { word: shownWord })} />}
+              {(sign || shownWord) && <SignChip tone={tone} sign={sign} word={shownWord} />}
               {when && <span className="nk-call__gray">{when}</span>}
               <span>
                 {name}

@@ -1,11 +1,17 @@
 package com.dizyx.nockerl.design.gallery
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ComposeUiTest
@@ -15,6 +21,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -23,7 +30,10 @@ import com.dizyx.nockerl.design.components.NockerlDiffKind.ADDED
 import com.dizyx.nockerl.design.components.NockerlDiffKind.SAME
 import com.dizyx.nockerl.design.components.NockerlDiffLine
 import com.dizyx.nockerl.design.components.NockerlDiffView.SPLIT
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
+import com.dizyx.nockerl.design.tokens.nockerlMono
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -32,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** How a diff looks: where the lines stand at every width, how high everything is, and whether it can be read. */
 @OptIn(ExperimentalTestApi::class)
@@ -43,16 +54,17 @@ class DiffTest {
     fun host() = declareHostActivity()
 
     @Test
-    fun `below 640 there is one column with one number, and from there on two of them, or two halves`() {
+    fun `two numbers stand in front of each line, and with 640 there is room for two halves with their own`() {
         val (before, after) = "a line\nold line\nend line" to "a line\nnew line\nend line"
-        // 12 at the side, two digits and a space for each number, the sign, and one more space. A letter has 7.
-        val (one, two) = 12f + 3 * 7 + 7 + 7 to 12f + 2 * 3 * 7 + 7 + 7
+        // 12 at the side, two digits for each number, two spaces between them, and one before and behind the sign. A
+        // letter has 7.
+        val (one, two) = 12f + 5 * 7 to 12f + 9 * 7
         // The box has an edge of 1.
-        for ((width, start) in listOf(641 to one, 642 to two)) {
-            at(width, { NockerlDiff(before, after) }) { assertEquals("$width", listOf(1 + start), lefts("line")) }
+        for (width in listOf(300, 641, 642)) {
+            at(width, { NockerlDiff(before, after) }) { assertEquals("$width", listOf(1 + two), lefts("line")) }
         }
         val halves: @Composable () -> Unit = { NockerlDiff(before, after, view = SPLIT) }
-        at(641, halves) { assertEquals("too narrow", listOf(1 + one), lefts("line")) }
+        at(641, halves) { assertEquals("too narrow", listOf(1 + two), lefts("line")) }
         at(642, halves) {
             assertEquals(listOf(1 + one, 1 + 320 + one), lefts("line"))
             val (left, right) = listOf(node("Old: old"), node("New: new")).map { it.place }
@@ -60,6 +72,75 @@ class DiffTest {
         }
         at(300, { NockerlDiff(before, after, size = SLIM) }) {
             assertEquals("only the signs in a card", listOf(1 + 10f + 7 + 7), lefts("line"))
+        }
+        at(300, { NockerlDiff("", "a line\n".repeat(5_001), maxLines = 3) }) {
+            assertEquals("only the new number, when nothing was compared", listOf(1 + one + 2 * 7), lefts("a line"))
+        }
+    }
+
+    @Test
+    fun `a thin line stands between the two numbers, through every row and no band`() {
+        val patch =
+            listOf(NockerlDiffLine(SAME, "a", 5, 5), NockerlDiffLine(ADDED, "b"), NockerlDiffLine(SAME, "c", 9, 10))
+        at(300, { NockerlDiff(patch) }) { colors ->
+            val picture = screenshot()
+            val washes = listOf(null, colors.statusSuccess.copy(alpha = 0.14f), null)
+            // The bar and the first place end at 34 + 25, and the second place is 26 high.
+            for ((top, wash) in listOf(59f, 79f, 99f + 26).zip(washes)) {
+                val ground = wash?.compositeOver(colors.canvasAlt) ?: colors.canvasAlt
+                for (y in listOf(top, top + 19)) {
+                    // 1 for the edge, 12 at the side, two digits and one of the two spaces.
+                    val beside = listOf(33f, 34f, 35f).map { Color(picture.at(it, y)) }
+                    assertLike("$top", listOf(ground, colors.cardHairline.compositeOver(ground), ground), beside)
+                }
+            }
+            for (y in listOf(34f + 12, 99f + 12)) {
+                assertEquals("not in a band", 1, picture.colors(Rect(33f, y - 11, 36f, y - 10)).toSet().size)
+            }
+        }
+    }
+
+    @Test
+    fun `a place is cyan over the whole width, and two bands have one line between them`() {
+        val (before, after) = (1..9).joinToString("\n") to (1..10).joinToString("\n")
+        for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
+            showInChat(mode, content = { Box(Modifier.width(300.dp)) { NockerlDiff(before, after) } }) { colors ->
+                val washes = listOf(colors.accentPrimary.copy(alpha = 0.08f), colors.onCard.copy(alpha = 0.05f))
+                val (place, fold) = washes.map { it.compositeOver(colors.canvasAlt) }
+                val (belowPlace, belowFold) = listOf(place, fold).map { colors.cardHairline.compositeOver(it) }
+                // The bar with its line ends at 34. Then come the place with 24, and what is folded up with 28.
+                val rows =
+                    mapOf(34 to place, 57 to place, 58 to belowPlace, 59 to fold, 86 to fold, 87 to belowFold)
+                val picture = screenshot()
+                for ((y, color) in rows) {
+                    val row = picture.colors(Rect(1f, y.toFloat(), 299f, y + 1f)).toSet()
+                    assertLike("$mode, $y", listOf(color), row.map { Color(it) })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Before and After are small capitals, and a screen reader says the normal words`() {
+        at(700, {
+            Column {
+                NockerlDiff("a", "b", view = SPLIT)
+                val small = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, lineHeight = 20.sp)
+                val colors = LocalNockerlColors.current
+                Box(Modifier.background(colors.canvasAlt)) {
+                    Text("BEFORE", Modifier.testTag(WORDS), color = colors.onCardMuted, style = small.nockerlMono())
+                }
+            }
+        }) { colors ->
+            val (place, words) = listOf(node("Before"), onNodeWithTag(WORDS).fetchSemanticsNode()).map { it.place }
+            val picture = screenshot()
+            assertEquals("4 above it, and the bar with its line ends at 34", 34f + 4, place.top)
+            val shown = Rect(place.left, place.top, place.left + words.width, place.top + 20)
+            assertEquals("as large as that", picture.letters(words), picture.letters(shown))
+            // Below the words there are 4 and a line.
+            val line = Color(picture.at(5f, 34f + 28))
+            val ground = colors.onCard.copy(alpha = 0.04f).compositeOver(colors.canvasAlt)
+            assertLike("line", listOf(colors.cardHairline.compositeOver(ground)), listOf(line))
         }
     }
 
@@ -86,21 +167,22 @@ class DiffTest {
         val long = (1..30).joinToString("\n") { "$it" }
         val patch =
             listOf(NockerlDiffLine(SAME, "a", 5, 5), NockerlDiffLine(ADDED, "b"), NockerlDiffLine(SAME, "c", 9, 10))
-        // The edge has 1 above and below. The bar is 33 high, and in a card 24. A band is 8 higher than a line.
+        // The edge has 1 above and below. The bar is 33 high, and in a card 24. A band is 8 higher than a line, and a
+        // place is 24 high. Between them and to the lines there is a thin line, but none at the edge of the box.
         val (bar, slim) = 2f + 33 to 2f + 24
         val diffs: List<Pair<Float, @Composable () -> Unit>> =
             listOf(
-                bar + 28 + 2 * 20 + 8 to { NockerlDiff("a", "b") },
+                bar + 25 + 2 * 20 + 8 to { NockerlDiff("a", "b") },
                 bar + 8 + 2 * 20 + 8 to { NockerlDiff("a", "b", showLineNumbers = false) },
                 slim + 2 + 2 * 16 + 8 to { NockerlDiff("a", "b", size = SLIM) },
                 // Two places, each with a band above it.
-                bar + 28 + 2 * 20 + 28 + 20 + 8 to { NockerlDiff(patch) },
+                bar + 25 + 2 * 20 + 26 + 20 + 8 to { NockerlDiff(patch) },
                 // The change is in line 15: a band, 3 + 2 + 3 lines, and a band.
-                bar + 28 + 8 * 20 + 28 to { NockerlDiff(long, long.replace("\n15\n", "\nnew\n")) },
-                slim + 24 + 8 * 16 + 24 to { NockerlDiff(long, long.replace("\n15\n", "\nnew\n"), size = SLIM) },
-                bar + 28 + 28 + 2 * 20 + 8 to { NockerlDiff("a\r\nb", "a\nb") },
+                bar + 25 + 29 + 8 * 20 + 29 to { NockerlDiff(long, long.replace("\n15\n", "\nnew\n")) },
+                slim + 25 + 8 * 16 + 25 to { NockerlDiff(long, long.replace("\n15\n", "\nnew\n"), size = SLIM) },
+                bar + 29 + 25 + 2 * 20 + 8 to { NockerlDiff("a\r\nb", "a\nb") },
                 // "Show all" is 33 high, and 29 in a card.
-                bar + 28 + 3 * 20 + 8 + 33 to { NockerlDiff("", long, maxLines = 3) },
+                bar + 25 + 3 * 20 + 8 + 33 to { NockerlDiff("", long, maxLines = 3) },
                 slim + 2 + 3 * 16 + 8 + 29 to { NockerlDiff("", long, size = SLIM, maxLines = 3) },
                 // Without any line there is only the free room.
                 bar + 8 + 8 to { NockerlDiff("", "") },
@@ -150,8 +232,8 @@ class DiffTest {
                 }) {
                     val picture = screenshot()
                     // Everything stands on lines of 20, or of 16 in a card. The bar has 6 above its words, or 4.
-                    val (top, high) = if (slim) 1 + 24 + 2 to 16 else 1 + 33 + 28 to 20
-                    val start = if (slim) 1 + 10 + 15 else 1 + 12 + 5 * 7 + 1
+                    val (top, high) = if (slim) 1 + 24 + 2 to 16 else 1 + 33 + 25 to 20
+                    val start = if (slim) 1 + 10 + 15 else 1 + 12 + 9 * 7 + 3
 
                     fun check(
                         what: String,
@@ -174,7 +256,7 @@ class DiffTest {
                     check("its changed word", inLine(0, from = 11, until = 15))
                     check("the new line", inLine(1, from = 0, until = 8))
                     check("its changed word", inLine(1, from = 11, until = 15))
-                    if (!slim) check("where it is", Rect(13 * 4f, (1 + 33 + 5) * 4f, 80 * 4f, (1 + 33 + 23) * 4f))
+                    if (!slim) check("where it is", Rect(13 * 4f, (34 + 3) * 4f, 80 * 4f, (34 + 21) * 4f))
                 }
             }
         }
@@ -202,7 +284,7 @@ class DiffTest {
         val long = (1..30).joinToString("\n") { "line $it" }
         val diffs: Map<List<String>, @Composable () -> Unit> =
             mapOf(
-                listOf("Expand 11 unchanged lines", "From line 1", "line 12") to
+                listOf("From line 1", "Expand 11 unchanged lines", "line 12") to
                     { NockerlDiff(long, long.replace("line 15", "new")) },
                 listOf("More than 5,000 lines are not compared.", "a line") to
                     { NockerlDiff("", "a line\n".repeat(5_001), maxLines = 3) },
@@ -221,8 +303,8 @@ class DiffTest {
     private fun at(
         width: Int,
         content: @Composable () -> Unit,
-        then: ComposeUiTest.() -> Unit,
-    ) = showInChat(content = { Box(Modifier.width(width.dp)) { content() } }) { then() }
+        then: ComposeUiTest.(NockerlColors) -> Unit,
+    ) = showInChat(content = { Box(Modifier.width(width.dp)) { content() } }, then = then)
 
     private fun ComposeUiTest.node(words: String): SemanticsNode =
         onAllNodes(hasText(words, substring = true)).fetchSemanticsNodes().first()
@@ -239,7 +321,27 @@ class DiffTest {
         y: Float,
     ): Int = getPixel(x.toInt(), y.toInt())
 
+    /** What is written there: a sign for each pixel that is more ink than ground. */
+    private fun Bitmap.letters(area: Rect): String {
+        val (ground, ink) = groundAndInk(area).toList().map { it.green }
+        val signs = colors(area).map { if ((Color(it).green - ground) / (ink - ground) > 0.5f) 'x' else ' ' }
+        return signs.chunked(area.width.toInt()).joinToString("\n") { it.joinToString("") }
+    }
+
+    private fun assertLike(
+        what: String,
+        expected: List<Color>,
+        actual: List<Color>,
+    ) {
+        assertEquals(what, expected.size, actual.size)
+        for ((one, other) in expected.zip(actual)) {
+            val away = listOf(one.red - other.red, one.green - other.green, one.blue - other.blue).maxOf { abs(it) }
+            assertTrue("$what: $expected and $actual", away * 255 <= 2)
+        }
+    }
+
     private companion object {
         const val BOX = "box"
+        const val WORDS = "words"
     }
 }

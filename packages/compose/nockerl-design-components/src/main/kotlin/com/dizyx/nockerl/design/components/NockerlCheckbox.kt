@@ -142,36 +142,15 @@ private fun CheckboxBox(
         label = "nockerlCheckboxFill",
     )
     val controlAlpha = if (!enabled && !filled) DISABLED_OFF_ALPHA else 1f
-    // The 1px DEFINING EDGE: accent mixed 68% into the shadow tint.
-    val edge = lerp(colors.shadowTint, colors.accentPrimary, EDGE_ACCENT_FRACTION)
     val mark = if (enabled) colors.onAccent else colors.onAccent.copy(alpha = 0.8f)
 
     Box(
         modifier = Modifier.size(size.box).alpha(controlAlpha),
     ) {
         // The recessed WELL (always present under the fill, never a fill swap).
-        Box(
-            modifier =
-                Modifier
-                    .size(size.box)
-                    .nockerlRecessedSurface(shape = NockerlProgressTrackShape)
-                    .background(colors.cardSurface3)
-                    .border(1.dp, colors.divider, NockerlProgressTrackShape),
-        )
+        Box(modifier = Modifier.size(size.box).checkboxWell())
         // The contained cyan fill: static gradient + catch-light + defining edge.
-        Box(
-            modifier =
-                Modifier
-                    .size(size.box)
-                    .alpha(fillAlpha)
-                    .clip(NockerlProgressTrackShape)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(colors.accentPrimaryHi, colors.accentPrimary),
-                        ),
-                    ).nockerlLitSurface(shape = NockerlProgressTrackShape)
-                    .border(1.dp, edge, NockerlProgressTrackShape),
-        )
+        Box(modifier = Modifier.size(size.box).alpha(fillAlpha).checkboxFill())
         // The MARK: tick when on, the DISTINCT dash when mixed; on-accent ink.
         FoundationCanvas(modifier = Modifier.size(size.box).alpha(fillAlpha)) {
             val w = this.size.width
@@ -205,6 +184,27 @@ private fun CheckboxBox(
             }
         }
     }
+}
+
+/** An empty box: sunken, with a thin edge. */
+@Composable
+internal fun Modifier.checkboxWell(): Modifier {
+    val colors = LocalNockerlColors.current
+    return nockerlRecessedSurface(shape = NockerlProgressTrackShape)
+        .background(colors.cardSurface3)
+        .border(1.dp, colors.divider, NockerlProgressTrackShape)
+}
+
+/** The ground of a box with a check in it: cyan, with a lit top and an edge that is a little darker. */
+@Composable
+internal fun Modifier.checkboxFill(): Modifier {
+    val colors = LocalNockerlColors.current
+    // The 1px DEFINING EDGE: accent mixed 68% into the shadow tint.
+    val edge = lerp(colors.shadowTint, colors.accentPrimary, EDGE_ACCENT_FRACTION)
+    return clip(NockerlProgressTrackShape)
+        .background(Brush.verticalGradient(colors = listOf(colors.accentPrimaryHi, colors.accentPrimary)))
+        .nockerlLitSurface(shape = NockerlProgressTrackShape)
+        .border(1.dp, edge, NockerlProgressTrackShape)
 }
 
 /**

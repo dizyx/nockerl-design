@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain', how: number | string = ''): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain' | 'showCode' | 'showCodeInCard' | 'showTask', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -103,4 +103,41 @@ test.each([
   // The words of a point are one line, and right below them is the box.
   expect([first!.box![0]! - first!.top - line, second!.top - first!.box![1]!]).toEqual([8, 8]);
   expect([second!.box![0]! - second!.top - line, third!.top - second!.box![1]!]).toEqual([8, 8]);
+});
+
+/** The boxes behind code, from the top to the bottom. One that breaks is several of them. */
+const codeBoxes = (): Promise<{ top: number; bottom: number }[]> =>
+  page.evaluate(() => [...document.querySelectorAll('.nk-prose code')].flatMap((code) => [...code.getClientRects()].map(({ top, bottom }) => ({ top, bottom }))));
+
+test.each([
+  ['compact', 'showCode', 'compact'],
+  ['comfortable', 'showCode', 'comfortable'],
+  ['in a card', 'showCodeInCard', ''],
+] as const)('no box behind code lies on top of the one in the next row: %s', async (_where, what, density) => {
+  await show(what, density);
+  const boxes = await codeBoxes();
+  // The path needs at least two rows, and then there are the two points.
+  expect(boxes.length).toBeGreaterThanOrEqual(4);
+  for (const [i, box] of boxes.slice(1).entries()) expect(box.top - boxes[i]!.bottom, `box ${i + 2}`).toBeGreaterThanOrEqual(0);
+});
+
+test('in the closed row of a task, the box behind code reaches 2 above and below its letters, and is not cut off', async () => {
+  await show('showTask');
+  const [closed] = await codeBoxes();
+  const [row, cut] = await page.evaluate(() => {
+    const code = document.querySelector('.nk-task code')!;
+    const { top, bottom } = code.getBoundingClientRect();
+    const around: string[] = [];
+    for (let one = code.parentElement!; !one.matches('.nk-task'); one = one.parentElement!) {
+      const box = one.getBoundingClientRect();
+      if (getComputedStyle(one).overflowY !== 'visible' && (box.top > top || box.bottom < bottom)) around.push(one.className || one.tagName);
+    }
+    return [document.querySelector('.nk-task')!.getBoundingClientRect().height, around] as const;
+  });
+  // One line of 18, 6 above and below it, and the edge.
+  expect([row, cut]).toEqual([32, []]);
+  await page.locator('.nk-task').click();
+  const boxes = await codeBoxes();
+  expect(closed!.bottom - closed!.top - (boxes[0]!.bottom - boxes[0]!.top)).toBeCloseTo(4, 2);
+  for (const [i, box] of boxes.slice(1).entries()) expect(box.top - boxes[i]!.bottom, `box ${i + 2}`).toBeGreaterThanOrEqual(0);
 });

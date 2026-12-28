@@ -33,18 +33,18 @@ export interface NockerlIconButtonProps
   /** Accessible name (REQUIRED - the only thing that names an icon-only control). */
   label: string;
   /** The icon-button idiom. Defaults to `plain`. */
-  variant?: NockerlIconButtonStyle;
+  variant?: NockerlIconButtonStyle | undefined;
   /** Circle fill for `filled-circle` (defaults to the cyan accent token). Pass a var(--token). */
-  accent?: string;
+  accent?: string | undefined;
   /** Touch-target dimension in px. Defaults to 40 (Compose default). */
-  size?: number;
+  size?: number | undefined;
   /**
    * TOGGLE mode: when set, the icon button HOLDS state: renders `aria-pressed` and, when
    * true, the pressed VISUAL is the selection outline (a selection-weight cyan ring plus a
    * cyan glyph, and no fill, design-laws section 6). The primary home for icon toggles
    * (toolbar toggles, wrap, etc.). Omit for a plain command icon button.
    */
-  pressed?: boolean;
+  pressed?: boolean | undefined;
 }
 
 /** The .nk-ico recipe - plain + filled-circle idioms, in one place. */

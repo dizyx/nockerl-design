@@ -83,18 +83,18 @@ export interface NockerlPopoverProps {
   /** Render the rich body for the open popover. Receives the open id + the title id to wire `aria-labelledby`. */
   renderContent: (id: string, titleId: string) => ReactNode;
   /** Per-id panel width (the `--nk-pp-w` local). Defaults are applied by the CSS if omitted. */
-  getWidth?: (id: string) => string | undefined;
+  getWidth?: ((id: string) => string | undefined) | undefined;
   /** Show the directional arrow/beak pointing at the trigger. */
-  arrow?: boolean;
+  arrow?: boolean | undefined;
   /** Force a placement, or 'auto' to prefer the side the trigger requested (still flips/clamps). */
-  place?: 'auto' | Side;
+  place?: 'auto' | Side | undefined;
   /**
    * BARE panel: padding 0, NO arrow, and NO baked `role="dialog"`. The consumer's content
    * (a listbox, a calendar grid, a time dial) owns the shell padding + its own ARIA role. For
    * anchored dropdowns / pickers that want the shared anchor→flip→clamp + outside-click + Esc
    * machinery but NOT the padded rich-panel shell. The elevated surface (lift + shadow) stays.
    */
-  bare?: boolean;
+  bare?: boolean | undefined;
   /**
    * Move focus INTO the panel on open (default true, the rich-panel contract). Set false when
    * the consumer manages its OWN initial focus: a calendar's roving `focusIdx`, or a combobox
@@ -102,11 +102,11 @@ export interface NockerlPopoverProps {
    * The Tab focus-TRAP still applies once focus is inside the panel; this only governs the
    * initial focus move.
    */
-  autoFocus?: boolean;
+  autoFocus?: boolean | undefined;
   /** Notified whenever the open id changes (null when closed). Drives trigger aria-expanded + active state. */
-  onOpenChange?: (id: string | null) => void;
+  onOpenChange?: ((id: string | null) => void) | undefined;
   /** Imperative handle so triggers can call open/close + read openId. */
-  handleRef?: RefObject<NockerlPopoverHandle | null>;
+  handleRef?: RefObject<NockerlPopoverHandle | null> | undefined;
 }
 
 // The POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow +

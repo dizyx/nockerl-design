@@ -17,9 +17,9 @@ export interface NockerlSubagentGroupProps extends Omit<HTMLAttributes<HTMLEleme
   /** What was started: "Spawning 3 subagents". */
   title: string;
   /** Beside the title: "interactive". */
-  label?: string;
+  label?: string | undefined;
   /** What is known about all of them, ready to read: "2m 5s · 12.9k tok". */
-  facts?: string;
+  facts?: string | undefined;
   /** A `NockerlSubagentCard` for each. As long as there is none, a line says that the first one has not said anything yet. */
   children?: ReactNode;
 }

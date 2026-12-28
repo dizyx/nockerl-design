@@ -37,15 +37,15 @@ export type NockerlDividerTone = 'default' | 'alt' | 'accent' | 'status' | 'warm
 
 export interface NockerlDividerProps extends HTMLAttributes<HTMLHRElement> {
   /** Lay the rule horizontally (default) or vertically between inline items. */
-  orientation?: NockerlDividerOrientation;
+  orientation?: NockerlDividerOrientation | undefined;
   /** Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line. */
-  tone?: NockerlDividerTone;
+  tone?: NockerlDividerTone | undefined;
   /** Symmetric inset (indent) from the container edges, in token spacing steps. */
-  inset?: string;
+  inset?: string | undefined;
   /** Optional centered label ("OR") with balanced rules on each side. */
-  label?: string;
+  label?: string | undefined;
   /** Render the label flush-left as a section header (one trailing rule). */
-  sectionLabel?: boolean;
+  sectionLabel?: boolean | undefined;
 }
 
 // A divider is a crisp HAIRLINE. The tone selects WHICH token paints it; the

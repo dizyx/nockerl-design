@@ -59,19 +59,19 @@ export interface NockerlCheckboxProps
   /** Tri-state checked value. `'mixed'` renders the indeterminate dash. */
   checked: CheckedState;
   /** Fired with the next boolean value. Ignored while disabled. */
-  onChange?: (next: boolean) => void;
+  onChange?: ((next: boolean) => void) | undefined;
   /** Persistent visible label (rendered beside the box, the box is its target). */
-  label?: string;
+  label?: string | undefined;
   /** Supporting line under the label. */
-  description?: string;
+  description?: string | undefined;
   /** Box scale. `md` matches the platform default. */
-  size?: NockerlCheckboxSize;
+  size?: NockerlCheckboxSize | undefined;
   /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Invalid: warm error border + a "!" mark + a message. Color is never alone. */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** aria-label when there is no visible `label` (standalone / inline use). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // The box is a recessed WELL when off and a static cyan gradient when on/mixed;

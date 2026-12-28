@@ -47,36 +47,36 @@ export interface NockerlTextFieldProps
   /** Current value (controlled). */
   value: string;
   /** Change handler. Ignored while disabled or read-only. */
-  onChange?: (value: string) => void;
+  onChange?: ((value: string) => void) | undefined;
   /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Helper text under the well. Replaced by errorText / statusText when set. */
-  helperText?: string;
+  helperText?: string | undefined;
   /** When set, the field renders its error treatment (red border + this message). */
-  errorText?: string;
+  errorText?: string | undefined;
   /**
    * The validation ladder: warning / success (or error) border + a matching,
    * icon-carrying help line showing `statusText`. `errorText` still wins if both
    * are set (back-compat). Color is never the only signal (a glyph always rides along).
    */
-  status?: FieldStatus;
+  status?: FieldStatus | undefined;
   /** The message shown for `status` (ignored when `errorText` is set). */
-  statusText?: string;
+  statusText?: string | undefined;
   /** Marks the field required: renders the status-colored `*` after the label. */
-  required?: boolean;
+  required?: boolean | undefined;
   /**
    * Optional max length: adds a footer row with a right-aligned character counter
    * (help on the left, "{len} / {max}" on the right); over the cap = error treatment.
    */
-  maxLength?: number;
+  maxLength?: number | undefined;
   /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Value shown, selectable, not editable. */
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
   /** Optional leading glyph rendered inside the well, before the text. */
-  leadingIcon?: string;
+  leadingIcon?: string | undefined;
   /** input type (text, email, password, …). */
-  type?: string;
+  type?: string | undefined;
 }
 
 /**
@@ -94,33 +94,33 @@ export interface NockerlTextAreaProps
   /** Current value (controlled). */
   value: string;
   /** Change handler. Ignored while disabled or read-only. */
-  onChange?: (value: string) => void;
+  onChange?: ((value: string) => void) | undefined;
   /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Helper text under the well. Replaced by errorText / statusText when set. */
-  helperText?: string;
+  helperText?: string | undefined;
   /** When set, the area renders its error treatment (red border + this message). */
-  errorText?: string;
+  errorText?: string | undefined;
   /**
    * The validation ladder: warning / success (or error) border + a matching,
    * icon-carrying help line showing `statusText`. `errorText` (and an over-cap
    * counter) still win if set. Color is never the only signal. A glyph rides along.
    */
-  status?: FieldStatus;
+  status?: FieldStatus | undefined;
   /** The message shown for `status` (ignored when `errorText` / over-cap wins). */
-  statusText?: string;
+  statusText?: string | undefined;
   /** Marks the field required: renders the status-colored `*` after the label. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Value shown, selectable, not editable. */
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
   /** Optional max length; drives the character counter + over-cap error. */
-  maxLength?: number;
+  maxLength?: number | undefined;
   /** Rows the field starts at before it auto-grows. */
-  minRows?: number;
+  minRows?: number | undefined;
   /** Rows it grows to before it starts scrolling instead. */
-  maxRows?: number;
+  maxRows?: number | undefined;
 }
 
 // The recessed WELL recipe itself (fill / border / radius / inner shadow / focus
