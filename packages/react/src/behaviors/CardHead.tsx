@@ -112,7 +112,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head--words .nk-head__second { white-space: normal; overflow-wrap: anywhere; }
 .nk-head--words .nk-head__end { position: relative; z-index: 1; flex-wrap: wrap; margin-left: 0; gap: var(--space-1) var(--space-2); }
 .nk-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.nk-head__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
+.nk-head__fact { min-width: 0; overflow-wrap: anywhere; color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__code { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-head__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nk-head__all, .nk-head__arrow svg { transition: none; } }

@@ -81,7 +81,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 /* ── The control: a label that wraps the box so the whole pair is clickable ── */
 .nk-cb {
   --cb-box: 20px; --cb-stroke: 2px;
-  display: inline-flex; align-items: flex-start; gap: var(--space-3);
+  display: inline-flex; align-items: flex-start; gap: var(--space-3); max-width: 100%;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .nk-cb--sm { --cb-box: 16px; --cb-stroke: 2px; }
@@ -191,7 +191,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb--disabled.nk-cb--on .nk-cb__box::after { opacity: .5; }
 
 /* The text block beside the box. */
-.nk-cb__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.nk-cb__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; overflow-wrap: break-word; }
 .nk-cb__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-cb__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }

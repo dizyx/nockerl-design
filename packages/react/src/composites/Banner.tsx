@@ -134,7 +134,7 @@ export const NOCKERL_BANNER_STYLES = `
    raised filled coin stays the default for toast / callout / transcript. */
 
 /* text column: title (status color, semibold) over message (on-card / muted). */
-.nk-bn__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-bn__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-1); }
 .nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
 .nk-bn__msg { color: var(--color-on-card); }
