@@ -1,7 +1,7 @@
-// What only a browser can tell about the card of a tool: what has no room, and that it opens in full then.
+// What only a browser can tell about the card of a tool and the one for Thinking: what has no room, and that it opens in full then.
 // `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import type { NockerlToolCardProps } from '../packages/react/src/index';
+import type { NockerlThinkingProps, NockerlToolCardProps } from '../packages/react/src/index';
 import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
@@ -21,7 +21,7 @@ const show = async (width: number, ...cards: Card[]): Promise<void> => {
   await page.evaluate((all) => (globalThis as unknown as { show: (cards: unknown) => Promise<void> }).show(all), cards);
 };
 const count = (selector: string): Promise<number> => page.locator(selector).count();
-const body = (): Promise<string> => page.locator('.nk-tool__body').innerText();
+const body = (): Promise<string> => page.locator('.nk-frame__body').innerText();
 
 /** Too long for the Fold, and there is room for it in the big window. */
 const COMMAND = './gradlew :app:testDebugUnitTest --no-daemon --stacktrace';
@@ -32,9 +32,9 @@ test.each(STATUSES)('a command that is cut off opens in full, and in a wide wind
   await page.locator('.nk-head__all').click();
   // In the box, what is in the row stands in full. The name had room, so it does not come again.
   expect((await page.locator('.nk-tool .nk-code__lines').textContent())!.trim()).toBe(COMMAND);
-  expect(await count('.nk-tool__body > *')).toBe(1);
+  expect(await count('.nk-frame__body > *')).toBe(1);
   await resize(WIDE);
-  expect([await count('.nk-head__all'), await count('.nk-head__arrow svg'), await count('.nk-tool__body')]).toEqual([0, 0, 0]);
+  expect([await count('.nk-head__all'), await count('.nk-head__arrow svg'), await count('.nk-frame__body')]).toEqual([0, 0, 0]);
   await resize(NARROW);
   expect(await count('.nk-head__arrow svg')).toBe(1);
 });
@@ -47,7 +47,7 @@ test.each<[string, Card, string]>([
   ['a link in the second line', { name: 'Fetch', secondLine: { text: 'nockerl.ai/docs/getting-started/installation#what-you-need', href: 'https://nockerl.ai/docs' } }, 'nockerl.ai/docs/getting-started/installation#what-you-need'],
 ])('%s that has no room opens in full, too', async (_what, card, text) => {
   await show(NARROW, { ...card, status: 'done' });
-  expect(await count('.nk-tool__body')).toBe(0);
+  expect(await count('.nk-frame__body')).toBe(0);
   await page.locator('.nk-head__all').click({ position: { x: 20, y: 20 } });
   expect((await body()).replace(/\n/g, '')).toContain(text);
   await resize(WIDE);
@@ -58,17 +58,17 @@ test('a name that has no room stands in full above the command', async () => {
   const name = 'mcp__nockerl__nockerl_list_all_models_of_a_provider';
   await show(NARROW, { name, line: 'openrouter', fullText: 'provider: openrouter\nlimit: 20', status: 'needsAnswer' });
   await page.locator('.nk-head__all').click();
-  const inside = await page.locator('.nk-tool__body > *').allInnerTexts();
+  const inside = await page.locator('.nk-frame__body > *').allInnerTexts();
   expect(inside.length).toBe(2);
   expect([inside[0], inside[1]!.startsWith('Command')]).toEqual([name, true]);
   // With room for it, only the command is inside.
   await resize(WIDE);
-  expect(await count('.nk-tool__body > *')).toBe(1);
+  expect(await count('.nk-frame__body > *')).toBe(1);
 });
 
 test('a command stands in the row with every space', async () => {
   await show(WIDE, { name: 'Bash', line: 'echo "a   b"  >  c.txt', secondLine: { text: 'tail  -f  run.log', mono: true }, status: 'needsAnswer' });
-  expect([await page.locator('.nk-head__line').innerText(), await page.locator('.nk-head__second').innerText()]).toEqual([' echo "a   b"  >  c.txt', 'tail  -f  run.log']);
+  expect([await page.locator('.nk-head__line').innerText(), await page.locator('.nk-head__second').innerText()]).toEqual(['echo "a   b"  >  c.txt', 'tail  -f  run.log']);
 });
 
 test('letters that load late count, too', async () => {
@@ -132,7 +132,7 @@ test('the row stays as it is when the card opens, and the signs of all cards end
   const look = () => page.evaluate(() => [...document.querySelectorAll('.nk-head')].map((row) => [row.getBoundingClientRect().height, ...[...row.querySelectorAll('.nk-head__name, .nk-sign')].map((one) => one.getBoundingClientRect().right)]));
   const closed = await look();
   await page.locator('.nk-head__all').click();
-  expect(await count('.nk-tool__body')).toBe(1);
+  expect(await count('.nk-frame__body')).toBe(1);
   expect(await look()).toEqual(closed);
   expect(closed.map((row) => row.at(-1))).toEqual([closed[0]!.at(-1), closed[0]!.at(-1)]);
 });
@@ -145,4 +145,22 @@ test('labels without room go below the name, and the name, the status and the ar
   expect(second).toBeGreaterThanOrEqual(label + 16);
   await resize(WIDE);
   expect(Math.abs((await top('.nk-head .nk-badge')) - (await top('.nk-head__name')))).toBeLessThan(4);
+});
+
+test('a long title of a thought breaks, and nothing of it is cut off', async () => {
+  const think = async (width: number, props: NockerlThinkingProps): Promise<void> => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate((to) => (globalThis as unknown as { think: (props: unknown) => Promise<void> }).think(to), props);
+  };
+  const head = page.locator('.nk-think .nk-head');
+  await think(NARROW, { detail: '42 words', text: 'So' });
+  const arrow = () => page.evaluate(() => [...document.querySelectorAll('.nk-head__arrow')].map((one) => one.getBoundingClientRect().right));
+  // As high as the card of a tool, with its arrow in the same column.
+  expect((await head.boundingBox())!.height).toBe((await page.locator('.nk-tool .nk-head').boundingBox())!.height);
+  expect(new Set(await arrow()).size).toBe(1);
+  await think(NARROW, { label: 'Thinking about the reconnect loop, its cap, and the test that is missing for it', detail: '1,204 words' });
+  expect((await head.boundingBox())!.height).toBe(16 + 2 * 20);
+  expect(await page.locator('.nk-think .nk-head__name').evaluate((title) => [title.scrollWidth - title.clientWidth, title.scrollHeight - title.clientHeight])).toEqual([0, 0]);
+  // Without a text there is nothing to open.
+  expect(await page.locator('.nk-think button').count()).toBe(0);
 });

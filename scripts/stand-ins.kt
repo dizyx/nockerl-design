@@ -265,6 +265,10 @@ var email by mutableStateOf("")
 val emailError: String? = null
 val isLoading = false
 
+// == thinking
+val thoughts = ""
+var open by mutableStateOf(false)
+
 // == time-picker
 var hour by mutableStateOf(1)
 var minute by mutableStateOf(1)

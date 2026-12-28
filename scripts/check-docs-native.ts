@@ -67,7 +67,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   'time-picker': { swift: ['NockerlDatePicker'] },
   tooltip: { kotlin: ['NockerlInfoTip'], swift: ['NockerlInfoTip'] },
   'transcript-panel': {
-    kotlin: ['NockerlAgentTranscriptPanel', 'NockerlFailedTurn', 'NockerlThinking'],
+    kotlin: ['NockerlAgentTranscriptPanel', 'NockerlFailedTurn'],
     swift: ['NockerlAgentTranscriptPanel', 'NockerlFailedTurn'],
   },
 };

@@ -1,0 +1,95 @@
+---
+title: Thinking
+description: What an agent thinks before it answers. A quiet purple card in a reply, which somebody can open.
+status: approved
+platforms: [web, android]
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import ThinkingDemo from '../../../components/demos/ThinkingDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<StatusBadge status="approved" />
+
+<Example caption="Live · web">
+  <ThinkingDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="The answer comes first">
+- **It is closed at first.** Whoever wants to know why an agent answered like that can open it.
+- **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
+- **Only thinking is purple.** So nobody takes it for the answer, for a subagent (orange), or for something that waits for
+  you (amber).
+- **Without a text there is nothing to open,** and then there is no arrow. Some models only say that they thought.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage, NockerlThinking } from '@dizyx/nockerl-react';
+
+export function Reply() {
+  return (
+    <NockerlMessage from="agent" status="working">
+      {/* `text` may still be growing. You count the words. */}
+      <NockerlThinking detail={`${words} words`} text={thoughts} />
+      {answer}
+    </NockerlMessage>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlThinking
+
+NockerlThinking(
+    reasoning = thoughts,
+    expanded = open,
+    onToggle = { open = !open },
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlThinking" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlThinking"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', default: '"Thinking"', description: 'The heading, such as "Thinking" while it runs and "Reasoning" afterwards.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'reasoning', type: 'String?', default: 'null', description: 'The text. It only shows while <code>expanded</code>.' },
+    { name: 'expanded', type: 'Boolean', default: 'false', description: 'Whether the text is showing.' },
+    { name: 'onToggle', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it. Without it the heading cannot be tapped.' },
+    { name: 'toggleDescription', type: '(expanded: Boolean) -> String', default: '{ if (it) "Collapse" else "Expand" }', description: 'What a screen reader says for the arrow.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** opens and closes by itself. You can keep track of it with `expanded` and `onExpandedChange`.
+- **Kotlin:** you keep track of it. The card is still orange there, and the text is called `reasoning`.
+- **Swift:** has none, because Nockerl Voice has no chat.
+</DocCallout>

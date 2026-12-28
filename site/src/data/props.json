@@ -4446,6 +4446,55 @@
         }
       ]
     },
+    "NockerlThinking": {
+      "file": "packages/react/src/composites/Thinking.tsx",
+      "propsType": "NockerlThinkingProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Thinking'",
+          "description": "The title."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Behind the title, in gray and ready to read: \"42 words\"."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "optional": true,
+          "default": "''",
+          "description": "What it thinks, as plain text. Without it there is nothing to open."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the card is open, when the caller keeps track of it."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Whether the card is open in the beginning."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes the card."
+        }
+      ]
+    },
     "NockerlToast": {
       "file": "packages/react/src/composites/Toast.tsx",
       "propsType": "NockerlToastProps",
