@@ -27,32 +27,32 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlApprovalActionsProps {
-  /** Confirm label (e.g. "Approve", "Run tool", "Submit"). */
+  /** The words on the button that says yes: "Approve", "Submit". */
   confirmLabel?: string;
-  /** Cancel label. `null` hides cancel (rare: a single-action acknowledge). */
+  /** The words on the other button. `null` leaves it out. */
   cancelLabel?: string | null;
-  /** Emphasis of the confirm: outline cyan (default) or destructive outline-red. */
+  /** `primary` gives the button that says yes a cyan edge, and `destructive` a red one, for something that cannot be taken back. */
   tone?: 'primary' | 'destructive';
+  /** Called when somebody says yes. */
   onConfirm: () => void;
+  /** Called when somebody says no. Without it there is no such button. */
   onCancel?: (() => void) | undefined;
-  /** Disable confirm (e.g. an unsatisfied option row). */
+  /** Blocks the button that says yes, for example until somebody has chosen something. */
   confirmDisabled?: boolean;
 }
 
 export interface NockerlApprovalContentProps {
-  /** Optional title row for hosts WITHOUT their own header (panels). Sheet/Dialog hosts
-   *  carry the title themselves and omit this. */
+  /** A heading, for a place that has none of its own. */
   title?: string;
-  /** Optional supporting line under the title. */
+  /** A line below the heading. */
   subtitle?: string;
-  /** The PREVIEW slot: what is being approved, like a tool card, a text or a diff. */
+  /** What somebody approves: a tool card, a command, a diff, or a plan as a text. */
   preview?: ReactNode;
-  /** The OPTIONS slot: choice rows (RadioGroup / Checkbox / TextField). */
+  /** What he has to choose first: radio buttons, checkboxes, a text field. */
   options?: ReactNode;
-  /** The RISK-NOTE slot: a Banner / Callout carrying caveats. */
+  /** A warning, as a `NockerlBanner` or a `NockerlCallout`. */
   riskNote?: ReactNode;
-  /** Optional INLINE actions (panel hosts). Sheet hosts pin NockerlApprovalActions in
-   *  the sheet footer instead and omit this. */
+  /** The buttons, `NockerlApprovalActions`. Leave them out in a sheet or a dialog, because those have a place of their own for them. */
   actions?: ReactNode;
   /** Extra class. */
   className?: string;

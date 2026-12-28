@@ -169,17 +169,14 @@ export default function ChatInputDemo() {
       {/* the Recording HUD styles (shared from the HUD's canonical demo module) */}
       <style>{hudStyles}</style>
 
-      <p className="nk-cid__lbl">The whole flow (attach, type, record): everything floats on one layer</p>
+      <p className="nk-cid__lbl">Attach, write and record: all of it floats over the conversation</p>
       <div className="nk-cid__stage">
         {/* the REAL faceted chat ground, the one unified primitive */}
         <NockerlFacetedBackground bare aria-hidden="true" />
         <div className="nk-cid__feed" ref={feedRef}>
-          <NockerlMessage from="agent">The chat input floats over the feed, and messages scroll under it.</NockerlMessage>
-          <NockerlMessage from="user">And the thick cyan edge marks it as a floating layer?</NockerlMessage>
-          <NockerlMessage from="agent">
-            Exactly. The §2 signature border rides the pill container. Type something: the circle morphs from mic
-            to send.
-          </NockerlMessage>
+          <NockerlMessage from="agent">The chat input floats over the conversation, and the messages scroll below it.</NockerlMessage>
+          <NockerlMessage from="user">And the thick cyan edge says that it floats?</NockerlMessage>
+          <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
           {sent.map((msg, i) => (
             <NockerlMessage key={i} from="user" status="sent">
               {msg}
@@ -210,26 +207,26 @@ export default function ChatInputDemo() {
       </div>
 
       <p className="nk-cid__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Adaptive width, folded 360 · unfolded 840 · wide 1040 (scroll →): a reply and the pill take the whole
-        width, up to bubbleMax
+        On a folded Fold (360), an open one (840) and a wide window (1040): a reply and the pill are equally wide. Scroll to
+        the right
       </p>
       <div className="nk-cid__widestrip">
         {WIDE_STAGES.map((st) => (
           <div className="nk-cid__wstage" style={{ width: st.width }} key={st.label}>
             <NockerlFacetedBackground bare aria-hidden="true" />
             <span className="nk-cid__wcap">{st.label}</span>
-            <NockerlMessage from="agent">The column clamps, so content never stretches edge-to-edge.</NockerlMessage>
-            <NockerlMessage from="user">And the pill lines up with the messages.</NockerlMessage>
+            <NockerlMessage from="agent">A conversation never gets wider than this, so its lines stay easy to read.</NockerlMessage>
+            <NockerlMessage from="user">And the pill is as wide as your reply.</NockerlMessage>
             <NockerlChatInput value="" onValueChange={() => {}} onSend={() => {}} onMic={() => {}} ariaLabel={'Message (' + st.label + ')'} />
           </div>
         ))}
       </div>
 
       <p className="nk-cid__count">
-        Sent <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} · pending <b>{pending.length}</b>{' '}
-        {pending.length === 1 ? 'attachment' : 'attachments'} · recording <b>{recording ? 'live' : 'off'}</b>. The +
-        attaches (X removes), the mic pops the HUD above the pill (Cancel or the mic ends it), Enter sends,
-        long-press the circle to flip send↔mic. The island is live.
+        <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
+        {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
+        The plus attaches a picture, the microphone records until you click on it again or on Cancel, and Enter sends. A long
+        press on the round button changes over between the two.
       </p>
     </div>
   );

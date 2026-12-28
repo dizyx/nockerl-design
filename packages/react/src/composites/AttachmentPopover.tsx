@@ -25,18 +25,18 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlAttachment {
-  /** The thumbnail image source (object URL, data URI, or CDN URL). */
+  /** The address of the picture, also a `data:` or a `blob:` address. */
   src: string;
-  /** Accessible description of the attachment (defaults to its position). */
+  /** What a screen reader says for it. Without it, its place in the list. */
   alt?: string;
 }
 
 export interface NockerlAttachmentPopoverProps {
-  /** One entry per pending attachment, in display order. */
+  /** The pictures, from the first to the last. */
   attachments: NockerlAttachment[];
-  /** Fired with the index whose remove badge was activated. */
+  /** Called with the place of the picture that somebody takes away. */
   onRemove: (index: number) => void;
-  /** Inert remove badges (freeze ruling per law §9: react uses `disabled`; compose keeps `enabled`). */
+  /** Stops the remove buttons from responding. */
   disabled?: boolean;
   /** Extra class on the row. */
   className?: string;
@@ -49,7 +49,7 @@ export interface NockerlAttachmentPopoverProps {
 export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
 .nk-ap {
   display: flex; align-items: flex-end; gap: var(--space-2);
-  /* SHADOW SAFE-AREA (tasks 2664/2665): overflow-x:auto forces the block axis to a
+  /* SHADOW SAFE-AREA: overflow-x:auto forces the block axis to a
      clip too (CSS spec), which was cutting the tiles' L3 drop shadow at a HARD LINE.
      The clipped shadow fill read as a phantom gray BACKDROP behind the row. The row
      itself is fully transparent (only the tiles are opaque, like the native

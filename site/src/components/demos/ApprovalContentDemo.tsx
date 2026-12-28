@@ -266,16 +266,16 @@ export default function ApprovalContentDemo() {
     <div className="nk-acd">
       <style>{STYLES}</style>
 
-      <p className="nk-acd__lbl">View (a config of the slots) · context (the host follows it)</p>
+      <p className="nk-acd__lbl">What the agent asks, and where somebody sees it</p>
       <div className="nk-acd__ctl">
         <NockerlSegmentedControl
           label="View"
           size="sm"
           segments={[
             { value: 'tool', label: 'Tool call' },
-            { value: 'shell', label: 'Destructive' },
+            { value: 'shell', label: 'Dangerous command' },
             { value: 'plan', label: 'Plan' },
-            { value: 'ask', label: 'Ask user' },
+            { value: 'ask', label: 'Question' },
           ]}
           value={view}
           onChange={(n) => setView(n as ViewKind)}
@@ -284,8 +284,8 @@ export default function ApprovalContentDemo() {
           label="Context"
           size="sm"
           segments={[
-            { value: 'desktop', label: 'Desktop · pointer' },
-            { value: 'compact', label: 'Compact · touch' },
+            { value: 'desktop', label: 'With a mouse' },
+            { value: 'compact', label: 'On a phone' },
           ]}
           value={context}
           onChange={(n) => setContext(n as ContextKind)}
@@ -333,12 +333,11 @@ export default function ApprovalContentDemo() {
       <p className="nk-acd__count">
         {decision ? (
           <>
-            Last decision: <b>{decision}</b> · {decisions} total. The island is live.
+            You chose <b>{decision}</b>. That makes {decisions} {decisions === 1 ? 'decision' : 'decisions'}.
           </>
         ) : (
           <>
-            Decide with the CTA row: outline confirm, ghost cancel{view === 'shell' ? ', destructive = outline-red' : ''}. The host
-            follows the context (desktop → panel, compact → sheet); the anatomy never changes.
+            With a mouse it stands in a panel, and on a phone in a sheet. What is in it stays the same.
           </>
         )}
       </p>

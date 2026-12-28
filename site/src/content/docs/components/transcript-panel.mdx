@@ -13,22 +13,20 @@ import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/s
 
 <StatusBadge status="approved" />
 
-<img src={goldenDark.src} alt="Transcript shell: rows, a Saturday day marker, and the floating jump-to-latest circle over an overflowing feed" style="border-radius: var(--radius-panel);" />
+<img src={goldenDark.src} alt="A conversation with a line that says Saturday between two days, and a round button that jumps to the newest row" style="border-radius: var(--radius-panel);" />
 
-The **composition shell** for agent and chat feeds. A row can be anything: a
-[message](/components/message/), a [tool card](/components/tool-card/), a
-[subagent](/components/subagents/) or a failed turn. The shell owns what the rows can't:
+A row can be anything: a [message](/components/message/), a [tool card](/components/tool-card/), a
+[subagent](/components/subagents/), or a reply that failed. All of them are on the page [Conversation](/components/conversation/).
 
-- **Virtualization.** Rows are keyed on a stable id (never an index). On Kotlin the
-  `listState` parameter is the hook point (observe, restore, page). Swift has none
-  yet.
-- **Day markers.** A hairline-flanked muted label wherever consecutive items cross a
-  UTC day boundary; `dayLabel` formats it.
-- **Auto-follow.** New items keep the panel pinned while the reader is AT the bottom;
-  scrolling away suspends following, and the floating **jump-to-latest** circle appears
-  (solid accent, the cyan floating-layer identity) to jump back and resume.
-
-Same-sender grouping stays in the rows (the bubble grammar) by design.
+<DocCallout tone="tip" title="It takes care of the scrolling">
+- **It follows the newest row** as long as somebody is at the bottom. When he scrolls up, it stays where he is, and a round cyan
+  button brings him back.
+- **A line stands between two days,** with the words that `dayLabel` makes. A new day begins at midnight UTC.
+- **A long conversation stays fast,** because only the rows near the screen are created. For that, each row needs a key that stays
+  the same, so never its place in the list.
+- **It does not group the rows.** A [message](/components/message/) says by itself, with `position`, that it belongs to the one
+  above it.
+</DocCallout>
 
 ## Code
 
@@ -151,7 +149,7 @@ for buttons of your own:
 <DocCallout tone="note" title="Where the platforms differ">
 The panel ships for Kotlin and Swift. There is no web version yet.
 
-- **Scroll position:** Kotlin takes a `listState`, so you can read it, restore it or load more. Swift
-  does not expose one.
+- **Where it is scrolled to:** Kotlin takes a `listState`, so you can read it, bring it back later, or load older rows. Swift
+  has none.
 - **Identity of a row:** `key` on Kotlin, `id` on Swift. Use something stable, never the index.
 </DocCallout>
