@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import android.content.ClipData
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
@@ -15,12 +16,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -111,7 +114,7 @@ fun NockerlCopyButton(
  * there is no check, and a screen reader says "Not copied".
  */
 @Composable
-internal fun CopyTextButton(
+private fun CopyTextButton(
     text: () -> String,
     name: String,
     color: Color,
@@ -143,6 +146,29 @@ internal fun CopyTextButton(
         iconSize = iconSize,
     )
 }
+
+/** The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. */
+@Composable
+internal fun CopySign(
+    text: () -> String,
+    name: String,
+    color: Color,
+    sign: Dp,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.roomFor(sign)) {
+        CopyTextButton(text = text, name = name, color = color, size = size, iconSize = sign)
+    }
+}
+
+/** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
+private fun Modifier.roomFor(sign: Dp): Modifier =
+    layout { measurable, _ ->
+        val larger = measurable.measure(Constraints())
+        val room = sign.roundToPx()
+        layout(room, room) { larger.place((room - larger.width) / 2, (room - larger.height) / 2) }
+    }
 
 /** Whether the clipboard has it now. */
 private suspend fun Clipboard.take(text: String): Boolean =

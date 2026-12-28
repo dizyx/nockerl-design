@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -53,7 +52,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -282,22 +280,19 @@ private fun Corner(
 
 private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp
 
-/** It takes only the room of its sign. What a finger can hit is larger. */
 @Composable
 private fun CopyCode(
     head: CodeHead,
     copyText: () -> String,
 ) {
-    val sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS)
-    Box(modifier = Modifier.semantics { group(COPY) }.roomFor(sign)) {
-        CopyTextButton(
-            text = copyText,
-            name = "Copy code",
-            color = head.color,
-            size = copySize(head).grownWith(LETTERS),
-            iconSize = sign,
-        )
-    }
+    CopySign(
+        text = copyText,
+        name = "Copy code",
+        color = head.color,
+        sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
+        size = copySize(head).grownWith(LETTERS),
+        modifier = Modifier.semantics { group(COPY) },
+    )
 }
 
 /** The last row of the box: a button as wide as it. */
@@ -380,14 +375,6 @@ internal fun Modifier.line(
     drawBehind {
         val high = EDGE.toPx()
         drawRect(color, topLeft = Offset(0f, if (atTop) 0f else size.height - high), size = Size(size.width, high))
-    }
-
-/** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
-private fun Modifier.roomFor(sign: Dp): Modifier =
-    layout { measurable, _ ->
-        val larger = measurable.measure(Constraints())
-        val room = sign.roundToPx()
-        layout(room, room) { larger.place((room - larger.width) / 2, (room - larger.height) / 2) }
     }
 
 /** A screen reader says these words, and not the ones that can be seen. */

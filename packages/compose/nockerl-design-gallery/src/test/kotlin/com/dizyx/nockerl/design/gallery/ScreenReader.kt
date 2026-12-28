@@ -26,7 +26,8 @@ internal fun turnScreenReaderOn() {
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.readingOrder(): List<String> {
     val root = onRoot().fetchSemanticsNode()
-    val nodes = root.withEverythingInIt().associateBy { it.id }
+    // Something without a place is not on the screen, so nobody comes by it.
+    val nodes = root.withEverythingInIt().filter { it.layoutInfo.isPlaced }.associateBy { it.id }
     val screen = (root.root as ViewRootForTest).view.accessibilityNodeProvider
     val next =
         nodes.keys.associateWith { id ->

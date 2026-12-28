@@ -173,6 +173,13 @@ fun save() {}
 // == job-row
 fun openNotification() {}
 
+// == key-value
+data class Session(val id: String, val ended: String?)
+val session = Session("", null)
+val path = ""
+val newText = ""
+val replacesAll = false
+
 // == list-item
 data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
 val task = Task("", "", Icons.Filled.Edit, Color.Red, "")

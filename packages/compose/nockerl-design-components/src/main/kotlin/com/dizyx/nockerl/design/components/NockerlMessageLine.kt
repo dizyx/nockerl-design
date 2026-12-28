@@ -34,9 +34,9 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -194,11 +194,12 @@ private fun LineSign(
 }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
-private fun Modifier.beyond(by: Dp): Modifier =
+internal fun Modifier.beyond(by: Dp): Modifier =
     layout { measurable, place ->
         val more = by.roundToPx()
-        val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * more, place.maxHeight + 2 * more))
-        layout(place.maxWidth, place.maxHeight) { larger.place(-more, -more) }
+        // When somebody only asks how large it would be, there is no end to the place.
+        val larger = measurable.measure(place.offset(2 * more, 2 * more))
+        layout(larger.width.without(2 * more), larger.height.without(2 * more)) { larger.place(-more, -more) }
     }
 
 /**
