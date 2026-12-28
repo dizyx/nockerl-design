@@ -9,6 +9,7 @@ import {
   NockerlPageDots,
   NockerlProgressSegments,
   NockerlProgressTrack,
+  NockerlRangeSlider,
   NockerlSlider,
   NockerlSpinner,
   NockerlStatusDisc,
@@ -150,6 +151,7 @@ const slider: Scene = {
       <NockerlSlider label="Turned off" value={50} disabled onChange={nothing} style={{ marginTop: 16 }} />
       <NockerlSlider label="At the beginning" value={0} onChange={nothing} />
       <NockerlSlider label="At the end" value={100} onChange={nothing} />
+      <NockerlRangeSlider label="From and to" low={20} high={70} onChange={nothing} />
     </Column>
   ),
 };

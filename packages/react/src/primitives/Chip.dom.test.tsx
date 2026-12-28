@@ -22,10 +22,20 @@ async function show(props: Partial<NockerlChipProps> = {}) {
 const press = (element: HTMLElement, key: string): Promise<void> => act(() => void element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
 
 test('a click chooses it, and a screen reader hears whether it is chosen', async () => {
-  const off = await show();
+  const off = await show({ selected: false });
   await act(() => off.chip.click());
   expect([off.heard, off.chip.tagName, off.chip.getAttribute('aria-pressed')]).toEqual([['chosen'], 'BUTTON', 'false']);
   expect((await show({ selected: true })).chip.getAttribute('aria-pressed')).toBe('true');
+});
+
+test('only one that somebody can choose is pressed or not', async () => {
+  const pressed = async (props: Partial<NockerlChipProps>): Promise<string | null> => (await show(props)).chip.getAttribute('aria-pressed');
+  const onRemove = (): void => undefined;
+  // With nothing but an X, also when it is filled.
+  expect([await pressed({ onClick: undefined, onRemove }), await pressed({ onClick: undefined, onRemove, selected: true })]).toEqual([null, null]);
+  // One that only does something.
+  expect(await pressed({})).toBeNull();
+  expect([await pressed({ onRemove, selected: false }), await pressed({ onClick: undefined, disabled: true, selected: true })]).toEqual(['false', 'true']);
 });
 
 test('the X takes it away and does not choose it, with the mouse and with the keyboard', async () => {

@@ -94,6 +94,19 @@ test('to the right opens a folder and then goes into it, to the left goes back o
   expect([at(), names()]).toEqual(['src', ['src', 'README', 'lock']]);
 });
 
+test('a folder that is off stays as it is', async () => {
+  const nodes: NockerlTreeNode[] = [{ id: 'old', name: 'old', kind: 'folder', disabled: true, children: [{ id: 'a', name: 'a.ts', kind: 'file' }] }];
+  const closed = await show({ nodes });
+  await act(() => closed.rows()[0]!.focus());
+  await closed.press('ArrowRight', 'Enter');
+  await closed.click(closed.row('old').querySelector('button')!);
+  expect(closed.names()).toEqual(['old']);
+  const open = await show({ nodes, expandedIds: new Set(['old']) });
+  await act(() => open.rows()[0]!.focus());
+  await open.press('ArrowLeft');
+  expect(open.names()).toEqual(['old', 'a.ts']);
+});
+
 test('Enter and Space take a file and open a folder', async () => {
   const { rows, names, press, taken } = await show();
   await act(() => rows()[0]!.focus());

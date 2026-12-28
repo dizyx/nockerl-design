@@ -18,6 +18,14 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
+- **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
+- **The two handles of a `NockerlRangeSlider` stand at the ends of the filled part.** With 20 and 70 of 100, they stood at 29 and 63.
+- **A slider keeps all digits of its `step`.** With a `step` of 0.25 it said 0.3, 0.5 and 0.8, and with one of 2.5 it said 3 and 5. Your app got these values, too.
+- **The line in a `NockerlSessionChip` and a `NockerlContextChip` shows how full the context is.** It was always empty.
+- **A `NockerlFileExplorer` without files looks the same in every app.** The box with "No files" was 90 or 58 pixels high, depending on which of our style sheets came last.
+- **A folder that is off in a `NockerlTree` stays as it is,** also with the arrow keys. A click did nothing already.
+- **A `NockerlChip` with nothing but an X is no longer "not pressed" for a screen reader.** Only one that somebody can choose says that, so pass `selected={false}` there.
+- **The number on a `NockerlNavItem` with `layout="stack"` stands beside the icon.** It lay on top of it, and nobody could read it.
 
 ## 2.6.1
 
