@@ -2,6 +2,10 @@
 import { afterEach, expect, jest, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { NockerlCodeBlock } from '../composites/CodeBlock.js';
+import { NockerlKeyValue } from '../composites/KeyValue.js';
+import { NockerlMessage } from '../composites/Message.js';
 import { NockerlCopyButton } from './CopyButton.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -50,4 +54,16 @@ test.each([
 ] as const)('no check when %s, and "Not copied" is read out', async (_why, onCopy) => {
   const { checked, heard } = await click(onCopy);
   expect([checked(), heard()]).toEqual([false, ['Not copied']]);
+});
+
+test('a box for code and a message have the sign that they were drawn with, and everywhere else it is ours', () => {
+  const signs = (part: React.ReactElement): string[] => [...renderToStaticMarkup(part).matchAll(/<button[^>]*nk-copy[^>]*>.*?<svg[^>]*>(.*?)<\/svg>/gs)].map(([, drawing]) => drawing!);
+  const nothing = (): void => {};
+  const [ours] = signs(<NockerlCopyButton onCopy={nothing} />);
+  const [drawn] = signs(<NockerlCodeBlock code="bun test" />);
+  expect(drawn).not.toBe(ours);
+  expect(signs(<NockerlCodeBlock filename="Input" size="slim" code="bun test" />)).toEqual([drawn!]);
+  // What stands in a message keeps its own.
+  expect(signs(<NockerlMessage from="agent" onCopy={nothing}><NockerlCopyButton onCopy={nothing} /></NockerlMessage>)).toEqual([ours!, drawn!]);
+  expect(signs(<NockerlKeyValue items={[{ label: 'Session', value: 'sess_3k', mono: true }]} />)).toEqual([ours!]);
 });

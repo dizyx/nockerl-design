@@ -21,6 +21,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Tables and trees from a command are straight** in `NockerlCodeBlock`, and in the new diff. Space Mono has no signs for their lines, and those of another font are a little wider or narrower. So a table of 60 letters ended one letter too early on a Mac. What stands behind an emoji or a Chinese letter is in its column as well: both have the room of two letters, as in a terminal.
 - **New: `plain` on `NockerlProseTable`,** a table with thin lines and no box, for a few settings in a card.
 - **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
+- **The sign for copying is larger on a code box and below a message,** as it was drawn from the beginning. The button itself is as large as before, and nothing around it moves.
 
 ### Android
 
