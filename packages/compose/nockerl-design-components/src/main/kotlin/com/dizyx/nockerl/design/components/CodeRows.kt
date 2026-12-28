@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import android.icu.lang.UCharacter
+import android.icu.lang.UProperty
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 
@@ -30,33 +32,27 @@ internal fun codeLines(code: CharSequence): CodeLines {
         val end = if (line < starts.lastIndex) starts[line + 1] - 1 else last
         return if (end > starts[line] && text[end - 1] == '\r') end - 1 else end
     }
-    val lines = starts.indices.map { text.substring(starts[it], end(it)).withoutTabs() }
+    val lines = starts.indices.map { AnnotatedString(text.substring(starts[it], end(it))).asShown() }
     val colors = code as? AnnotatedString
-    return CodeLines(lines) { range ->
+    return CodeLines(lines.map { it.text }) { range ->
         if (colors == null) {
-            range.map { AnnotatedString(lines[it]) }
+            range.map { lines[it] }
         } else {
             // All lines of the range at once, because each cut goes through every color of the text.
             val from = starts[range.first]
             val piece = colors.subSequence(from, end(range.last))
-            range.map { piece.subSequence(starts[it] - from, end(it) - from).withoutTabs() }
+            range.map { piece.subSequence(starts[it] - from, end(it) - from).asShown() }
         }
     }
 }
+
+/** A line with labels for the letters that nobody sees, and with spaces instead of tabs. */
+internal fun AnnotatedString.asShown(): AnnotatedString = withLabels().withoutTabs()
 
 /** Every fourth column has a tab stop. A normal text has none, and a tab would be as narrow as a letter. */
 private const val TAB = 4
 
-internal fun String.withoutTabs(): String {
-    if ('\t' !in this) return this
-    return buildString {
-        for (character in this@withoutTabs) {
-            if (character == '\t') repeat(TAB - length % TAB) { append(' ') } else append(character)
-        }
-    }
-}
-
-internal fun AnnotatedString.withoutTabs(): AnnotatedString {
+private fun AnnotatedString.withoutTabs(): AnnotatedString {
     if ('\t' !in text) return this
     return buildAnnotatedString {
         var from = 0
@@ -91,13 +87,10 @@ internal class CodeRows(
  * The rows for all lines, when a row has [room] for so many letters. Without a limit, each line has one
  * row. Only an endless one breaks after [ENDLESS] letters, because nobody scrolls that far, and a text
  * can't be wider than that.
- *
- * @param columnsOf how many letters wide a sign is, see [columns].
  */
 internal fun rowsOf(
     code: CodeLines,
     room: Int?,
-    columnsOf: (Int) -> Int,
 ): CodeRows {
     val most = room ?: ENDLESS
     val lines = ArrayList<Int>(code.size)
@@ -105,7 +98,7 @@ internal fun rowsOf(
     for (line in 0 until code.size) {
         val text = code[line]
         val fits = text.length <= most && text.hasOnlyNormalLetters()
-        for (start in if (fits) FromTheStart else breaks(text, most, columnsOf)) {
+        for (start in if (fits) FromTheStart else breaks(text, most)) {
             lines += line
             starts += start
         }
@@ -125,7 +118,6 @@ private const val ENDLESS = 2_000
 internal fun breaks(
     line: String,
     room: Int,
-    columnsOf: (Int) -> Int,
 ): List<Int> {
     val starts = mutableListOf(0)
     var used = 0
@@ -136,9 +128,10 @@ internal fun breaks(
     var hasWord = false
     line.forEachSign { index, next ->
         val isSpace = line[index] == ' '
-        val columns = line.columns(index, next, columnsOf)
-        // Spaces at the end of a row don't need any room.
-        if (!isSpace && used + columns > room && index > starts.last()) {
+        val columns = line.columns(index, next)
+        // Spaces at the end of a row don't need any room. A label is so wide that it can need two breaks:
+        // one before the word that it stands behind, and one before itself.
+        while (!isSpace && used + columns > room && index > starts.last()) {
             val start = if (place > starts.last()) place else index
             used -= if (start == place) usedThere else used
             starts += start
@@ -162,34 +155,40 @@ private const val SLASHES = "/\\"
 internal fun String.width(
     from: Int,
     until: Int,
-    columnsOf: (Int) -> Int,
 ): Int {
     var width = 0
-    forEachSign(from, until) { start, end -> width += columns(start, end, columnsOf) }
+    forEachSign(from, until) { start, end -> width += columns(start, end) }
     return width
 }
 
 /**
  * How many letters wide one sign is, as in a terminal: 1, or 2 for a Chinese letter and an emoji. So a
- * table that a command has drawn stays straight.
- *
- * @param columnsOf the same for a single character.
+ * table that a command has drawn stays straight. A label is as wide as what stands on it.
  */
 internal fun String.columns(
     start: Int,
     end: Int,
-    columnsOf: (Int) -> Int,
 ): Int {
     val first = codePointAt(start)
     return when {
+        hasLabel(start) -> labelOf(substring(start, end)).length
         end - start > 1 && (start..<end).any { this[it] == AS_EMOJI } -> 2
         first < NORMAL -> 1
-        isPartOfAnother(first) -> 0
+        isAccent(first) -> 0
         else -> columnsOf(first)
     }
 }
 
-/** Goes through a line. An accent belongs to the letter before it, and an emoji can be made of several. */
+private fun columnsOf(character: Int): Int =
+    when (UCharacter.getIntPropertyValue(character, UProperty.EAST_ASIAN_WIDTH)) {
+        UCharacter.EastAsianWidth.WIDE, UCharacter.EastAsianWidth.FULLWIDTH -> 2
+        else -> 1
+    }
+
+/**
+ * Goes through a line. An accent belongs to the letter before it, an emoji can be made of several, and
+ * letters that nobody sees have one label.
+ */
 internal inline fun String.forEachSign(
     from: Int = 0,
     until: Int = length,
@@ -204,37 +203,34 @@ internal inline fun String.forEachSign(
 }
 
 internal fun String.endOfSign(start: Int): Int {
-    val first = codePointAt(start)
-    var end = start + Character.charCount(first)
+    if (hasLabel(start)) return endOfUnseen(start)
+    var end = endOfSeen(start)
     // Two letters of a country are one flag.
-    var isHalfFlag = first in Flags
-    var isJoined = false
-    while (end < length && this[end].code >= NORMAL) {
+    var isHalfFlag = codePointAt(start) in Flags
+    while (end < length && this[end].code >= NORMAL && !hasLabel(end)) {
         val next = codePointAt(end)
-        val belongsToIt = isJoined || isPartOfAnother(next) || next in SkinTones || isHalfFlag && next in Flags
+        val belongsToIt = isAccent(next) || next in SkinTones || isHalfFlag && next in Flags
         if (!belongsToIt) break
-        isJoined = next == JOINER
         isHalfFlag = false
-        end += Character.charCount(next)
+        end = endOfSeen(end)
     }
     return end
 }
 
-/** An accent above a letter, or what makes one sign out of two. */
-private fun isPartOfAnother(character: Int): Boolean =
+internal fun String.hasLabel(start: Int): Boolean = endOfUnseen(start) > start
+
+private fun isAccent(character: Int): Boolean =
     when (Character.getType(character).toByte()) {
-        Character.NON_SPACING_MARK, Character.ENCLOSING_MARK, Character.FORMAT -> true
+        Character.NON_SPACING_MARK, Character.ENCLOSING_MARK -> true
         else -> false
     }
 
 private val Flags = 0x1F1E6..0x1F1FF
-private val SkinTones = 0x1F3FB..0x1F3FF
-private const val JOINER = 0x200D
 
 /** Behind a sign, this asks for its colored picture. */
 private const val AS_EMOJI = '\uFE0F'
 
-internal fun String.hasOnlyNormalLetters(): Boolean = all { it.code < NORMAL }
+internal fun String.hasOnlyNormalLetters(): Boolean = all { it.code < NORMAL && !it.mayBeUnseen() }
 
 /** Up to here Space Mono has every letter, and all of them are as wide as each other. */
 private const val NORMAL = 0x250

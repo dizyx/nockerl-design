@@ -21,6 +21,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Tables and trees from a command are straight** in `NockerlCodeBlock`, and in the new diff. Space Mono has no signs for their lines, and those of another font are a little wider or narrower. So a table of 60 letters ended one letter too early on a Mac. What stands behind an emoji or a Chinese letter is in its column as well: both have the room of two letters, as in a terminal.
 - **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
 
+### Android
+
+- **New: `NockerlToolCard`,** one call of a tool, with the same options as on the web: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a tap, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside only exists while it is open. In a list, the row stays below the finger when the card opens and closes, also in a list that is built from the bottom up. With 200 cards on the screen, one more takes 11 ms on a computer.
+- **Letters that nobody sees have a label now,** as on the web: in the row of a tool, in a code block and the name above it, and in a badge. In its place, each has a small amber label with its number, "U+202E", and no effect on the text around it any more. The copy button and a selection still take the exact text. An emoji stays as it is.
+- **A text from a parser has smaller letters in a card.** `nockerlProseStyle` with `COMPACT` finds out by itself that it is inside of one.
+
 ### Swift
 
 - **`NockerlSpawnBlockCard` and `NockerlSpawnChildCard` are deprecated** and go with 3.0. The new card for subagents is on web and Android, and Swift has none, because Nockerl Voice has no chat. `NockerlSpawnStatus` stays: `NockerlAgentWidget` needs it.

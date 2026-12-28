@@ -182,7 +182,7 @@ fun NockerlMessage(
     val fromUser = from == NockerlMessageFrom.USER
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
-    val isNews = isNews(status)
+    val isNews = isNews(status, status.isWorthHearing)
     // A short reply is as wide as a long one, so the width never changes from one to the next.
     val width = if (fromUser) Modifier else Modifier.fillMaxWidth()
 
@@ -223,6 +223,7 @@ fun NockerlMessage(
             CompositionLocalProvider(
                 LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
                 LocalTextStyle provides words,
+                LocalInMessage provides true,
             ) {
                 Column(
                     // A reply without any words yet is as high as one with a single line.

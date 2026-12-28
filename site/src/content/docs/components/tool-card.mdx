@@ -2,7 +2,7 @@
 title: Tool card
 description: One call of a tool in a conversation. What it does, how it is doing, and what came out, with nothing that stays cut off.
 status: approved
-platforms: [web]
+platforms: [web, android]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -78,6 +78,50 @@ export function Calls() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolFamily
+import com.dizyx.nockerl.design.components.NockerlToolSecondLine
+import com.dizyx.nockerl.design.components.NockerlToolStatus
+
+// `line` is cut off when it has no room. `fullText` is the
+// whole command, also with many lines. You format the time.
+NockerlToolCard(
+    name = "Bash",
+    icon = Icons.Outlined.Terminal,
+    line = command,
+    family = NockerlToolFamily.SHELL_FS,
+    status = NockerlToolStatus.RUNNING,
+    time = "6s",
+    fullText = script,
+) {
+    NockerlCodeBlock(output, filename = "Output", size = NockerlCodeBlockSize.SLIM)
+}
+
+// Labels stand beside the name, a second line below it.
+NockerlToolCard(
+    name = "Wake-up",
+    icon = Icons.Outlined.Schedule,
+    family = NockerlToolFamily.SCHEDULING,
+    labels = listOf("in 10 min"),
+    secondLine = NockerlToolSecondLine("to look at the build again"),
+    status = NockerlToolStatus.DONE,
+)
+NockerlToolCard(
+    name = "Fetch",
+    icon = Icons.Outlined.Language,
+    family = NockerlToolFamily.EXTERNAL,
+    secondLine = NockerlToolSecondLine("nockerl.ai/docs", url = "https://nockerl.ai/docs"),
+    status = NockerlToolStatus.DONE,
+    time = "1.2s",
+)
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -88,9 +132,52 @@ export function Calls() {
 <PropsTable nameLabel="Prop" component="NockerlToolCard" />
 
 </Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlToolCard"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'The name of the tool: "Bash".' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The sign in the tile.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'line', type: 'String?', default: 'null', description: 'What it does, behind the name: the command, or the file. Of several lines, the row shows the first, and all of them stand inside.' },
+    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'What the tool is for. It decides the color of the tile.' },
+    { name: 'labels', type: 'List<String>', default: 'emptyList()', description: 'Short facts beside the name: "in 10 min".' },
+    { name: 'secondLine', type: 'NockerlToolSecondLine?', default: 'null', description: 'Stands below the name.' },
+    { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing, as a sign, a word and a color.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'How long it took, ready to read: "2m 5s".' },
+    { name: 'fullText', type: 'String?', default: 'null', description: 'What stands behind the line in full, also with many lines: the whole command. It has a copy button.' },
+    { name: 'fullTextLabel', type: 'String?', default: 'null', description: 'What the full text is. Without it, it says "Command".' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the card is open, when the app keeps track of it.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the card is open in the beginning.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the card.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'What is inside: values, output, a text. It only exists while the card is open. Without anything to show, pass <code>null</code>, so that there is no arrow.' },
+  ]}
+/>
+
+The second line is words, a command or a link:
+
+<PropsTable
+  of="NockerlToolSecondLine"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'The words.' },
+    { name: 'mono', type: 'Boolean', default: 'false', description: 'In the letters for code, for a command.' },
+    { name: 'url', type: 'String?', default: 'null', description: 'Makes it a link.' },
+  ]}
+/>
+
+**In a list, the row stays below the finger** when the card opens and closes, also in a list that is built from the bottom
+up. What opens may be higher than the screen.
+
+</Fragment>
 </DocTabs>
 
 ## How a call is doing
+
+On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWER` and `NockerlToolFamily.SHELL_FS`.
 
 | Status | What it says | |
 | --- | --- | --- |
@@ -104,8 +191,8 @@ export function Calls() {
 | `unknown` | No sign | Its result was never written down. A screen reader says "Result not known" |
 
 A screen reader says the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
-while it is on the page, that is read out once. A link in the second line can be reached by itself, and it opens in a new
-tab, so that the conversation stays where it is.
+while it is on the page, that is read out once. A link in the second line can be reached by itself. On the web it opens in
+a new tab, so that the conversation stays where it is.
 
 ## What a tool is for
 
@@ -126,7 +213,8 @@ Anything can. These are made for it, each in small letters:
   there, because `fullText` shows it already.
 - **What came out:** a [code block](/components/code-block/) with `size="slim"`, and `maxLines` when it can be long.
 - **What it has changed in a file:** a [diff](/components/diff/) with `size="slim"`.
-- **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`.
+- **A text from an agent:** [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is
+  `nockerlProseStyle` with `COMPACT`, and inside of a card its letters are smaller by themselves.
 
 ## Letters that nobody sees
 
@@ -151,7 +239,6 @@ That is bigger than one tool that failed, and it needs no part of its own:
 3. If somebody has to decide something, the [approval](/components/approval-content/) follows.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlToolCard`.
-- **Kotlin:** has none yet.
+- **Web and Kotlin:** ship the same `NockerlToolCard`. Its row is 40 high on the web, and 48 on Kotlin, for a finger.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

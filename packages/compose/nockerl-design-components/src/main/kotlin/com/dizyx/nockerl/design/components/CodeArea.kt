@@ -1,7 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import android.icu.lang.UCharacter
-import android.icu.lang.UProperty
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -94,13 +92,6 @@ internal fun rememberCodeLetters(style: TextStyle): CodeLetters {
 
 private const val SAMPLES = 20
 
-/** A Chinese letter and an emoji take the room of two letters, as in a terminal. */
-internal fun columnsOf(character: Int): Int =
-    when (UCharacter.getIntPropertyValue(character, UProperty.EAST_ASIAN_WIDTH)) {
-        UCharacter.EastAsianWidth.WIDE, UCharacter.EastAsianWidth.FULLWIDTH -> 2
-        else -> 1
-    }
-
 /** What the box shows of the code, and how. */
 @Immutable
 internal class CodeView(
@@ -169,7 +160,14 @@ internal fun CodeArea(
                 val longest = remember(view.code, view.rows, letters) { view.longestRow() }
                 Parts(near.parts, view.count, letters.height, width = longest, start = start, end = end) { rows ->
                     val text = remember(view.code, view.rows, rows, view.count) { view.textOf(rows) }
-                    Text(text = text, softWrap = false, style = letters.style, color = colors.onCard)
+                    Text(
+                        text = text,
+                        modifier = Modifier.sayingLabels(text),
+                        softWrap = false,
+                        style = letters.style,
+                        color = colors.onCard,
+                        inlineContent = labelsIn(text),
+                    )
                 }
             }
         }
@@ -235,7 +233,7 @@ private fun Parts(
 
 private fun CodeView.longestRow(): Float {
     if (wrap) return 0f
-    val most = (0..<rows.size).maxOfOrNull { code[rows.line(it)].width(rows.start(it), end(it), ::columnsOf) }
+    val most = (0..<rows.size).maxOfOrNull { code[rows.line(it)].width(rows.start(it), end(it)) }
     return (most ?: 0) * letters.width
 }
 
@@ -258,14 +256,15 @@ private fun CodeView.textOf(range: IntRange): AnnotatedString {
     }
 }
 
-/** Puts every sign of the last [words] into its columns. */
+/** Puts every sign of the last [words] into its columns. A label has the right width already. */
 private fun AnnotatedString.Builder.addSpaces(
     words: String,
     letters: CodeLetters,
 ) {
     val from = length - words.length
     words.forEachSign { start, end ->
-        val space = letters.spaceBeside(words.substring(start, end), words.columns(start, end, ::columnsOf))
+        if (words.hasLabel(start)) return@forEachSign
+        val space = letters.spaceBeside(words.substring(start, end), words.columns(start, end))
         if (abs(space.value) > 0.01f) addStyle(SpanStyle(letterSpacing = space), from + start, from + end)
     }
 }

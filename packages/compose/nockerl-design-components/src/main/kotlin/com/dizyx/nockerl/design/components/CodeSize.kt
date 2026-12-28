@@ -44,7 +44,7 @@ internal class CodeSize(
     fun rows(width: Int?): CodeRows {
         val inRow = width?.let { ((it - beside) / letters.width).toInt() }
         last?.let { (known, rows) -> if (known == inRow) return rows }
-        return rowsOf(code, inRow, ::columnsOf).also { last = inRow to it }
+        return rowsOf(code, inRow).also { last = inRow to it }
     }
 
     fun isCut(rows: CodeRows): Boolean = rows.size > most
@@ -64,7 +64,7 @@ internal class CodeSize(
 
     /** So wide that no line has to break. */
     val widest: Int by lazy {
-        val longest = (0..<code.size).maxOf { code[it].width(0, code[it].length, ::columnsOf) }
+        val longest = (0..<code.size).maxOf { code[it].width(0, code[it].length) }
         ceil(longest * letters.width + beside).toInt()
     }
 }

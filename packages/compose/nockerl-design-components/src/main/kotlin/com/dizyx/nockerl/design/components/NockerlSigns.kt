@@ -30,6 +30,23 @@ internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
 
+/** It is not its turn yet. */
+internal val ClockSign: ImageVector = sign("Clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM12 6v6l4 2")
+
+/** It failed. */
+internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
+
+/** It waits for an answer. */
+internal val HandSign: ImageVector =
+    sign(
+        "Hand",
+        "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +
+            "a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
+    )
+
+/** Nobody allowed it. */
+internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
+
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 

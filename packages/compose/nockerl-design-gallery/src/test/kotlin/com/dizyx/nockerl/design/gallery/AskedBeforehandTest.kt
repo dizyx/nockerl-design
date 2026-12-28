@@ -27,6 +27,11 @@ import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolSecondLine
+import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
+import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
+import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -66,6 +71,21 @@ class AskedBeforehandTest {
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
+            "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
+            "a tool with labels" to {
+                NockerlToolCard("Wake-up", ClockIcon, labels = List(3) { "on this server" }, status = DONE)
+            },
+            "a tool with a second line" to {
+                NockerlToolCard("Fetch", GlobeIcon, secondLine = NockerlToolSecondLine(SCRIPT), status = DONE)
+            },
+            "a tool whose status goes below" to {
+                NockerlToolCard("Bash", TerminalIcon, line = "bun test", status = STOPPED, statusText = REASON)
+            },
+            "an open tool" to {
+                NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, expanded = true) { Text("Text") }
+            },
+            "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
         )
 
     @Test
@@ -99,5 +119,6 @@ class AskedBeforehandTest {
             "cd packages/compose\n" +
                 "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
+        const val REASON = "Stopped by the server, because it needed more time than it should"
     }
 }

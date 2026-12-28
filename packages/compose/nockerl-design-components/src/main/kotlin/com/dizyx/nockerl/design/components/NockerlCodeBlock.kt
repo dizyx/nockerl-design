@@ -142,7 +142,7 @@ internal fun codeLines(
     code: List<List<NockerlCodePiece>>,
     colors: CodeColors,
 ): CodeLines {
-    val lines = code.map { line -> line.joinToString("") { it.text }.withoutTabs() }
+    val lines = code.map { line -> AnnotatedString(line.joinToString("") { it.text }).asShown().text }
     // The last line break of a file is not one more line.
     val shown = if (lines.size > 1 && lines.last().isEmpty()) lines.dropLast(1) else lines
     return CodeLines(shown.ifEmpty { listOf("") }) { range ->
@@ -151,7 +151,7 @@ internal fun codeLines(
                 for ((text, kind) in code.getOrElse(line) { emptyList() }) {
                     if (kind == null) append(text) else withStyle(colors.styleOf(kind)) { append(text) }
                 }
-            }.withoutTabs()
+            }.asShown()
         }
     }
 }

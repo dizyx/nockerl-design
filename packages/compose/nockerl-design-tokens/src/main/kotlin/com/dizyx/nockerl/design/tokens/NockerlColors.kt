@@ -278,7 +278,7 @@ data class NockerlColors(
     /** Deepest frame color (device bezel / darkest inset). */
     val bezel: Color,
     // ── Categorical sets ─────────────────────────────────────────────────────
-    /** Tool-family accents (shell-fs / agent / scheduling / planning / external). */
+    /** The colors of the tiles on the cards for tools, one for each family. */
     val family: FamilyColors,
     /** Cluster grid model-type accents. */
     val modelType: ModelTypeColors,
@@ -296,16 +296,15 @@ data class NockerlColors(
 )
 
 /**
- * Tool-family accent colors. Every tool of an agent belongs to one of five
- * families; the family drives the accent on inline tool pills, expanded tool
- * card headers, and the subagent (Job) surface. Mirrors the web frontend's
- * `tool-families.ts`.
+ * The colors of the tiles on the cards for tools. Every tool belongs to one of these families. They are the
+ * same in both themes.
  *
- * @property shellFs Read / Edit / Write / Bash / Glob / Grep / ls.
- * @property agent Task/Job / Skill / Worktree / Team*.
- * @property scheduling ScheduleWakeup / Cron* / Monitor / TaskOutput.
- * @property planning EnterPlanMode / ExitPlanMode / TodoWrite.
- * @property external WebFetch / WebSearch / AskUserQuestion / ...
+ * @property shellFs files and commands: Read, Edit, Bash, Grep.
+ * @property agent subagents, and nothing else.
+ * @property scheduling what happens later: a wake-up, a schedule.
+ * @property planning plans, and lists of tasks.
+ * @property external what comes from outside: a page from the web, a search.
+ * @property default everything without a family: a skill, a worktree, a team.
  */
 @Immutable
 data class FamilyColors(
@@ -314,6 +313,7 @@ data class FamilyColors(
     val scheduling: Color,
     val planning: Color,
     val external: Color,
+    val default: Color = NockerlDarkColors.familyDefault,
 )
 
 /**

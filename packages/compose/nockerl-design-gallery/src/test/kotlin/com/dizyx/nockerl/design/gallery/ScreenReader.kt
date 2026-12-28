@@ -35,7 +35,9 @@ internal fun ComposeUiTest.readingOrder(): List<String> {
                 node.extras.getInt(IS_READ_BEFORE, -1).takeIf { it in nodes }
             }
         }
-    val first = next.keys.first { next[it] != null && it !in next.values }
+    val all = nodes.values.map { it.words() }.filter { it.isNotEmpty() }
+    // When there is only one stop, there is none after it.
+    val first = next.keys.firstOrNull { next[it] != null && it !in next.values } ?: return all
     return generateSequence(first) { next[it] }.map { nodes.getValue(it).words() }.filter { it.isNotEmpty() }.toList()
 }
 

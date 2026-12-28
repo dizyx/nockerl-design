@@ -202,25 +202,35 @@ private fun Modifier.beyond(by: Dp): Modifier =
     }
 
 /**
- * Whether somebody who can't see the message should hear about [status]: only when it changed to
- * something that needs attention while the message was on the screen. A message that was like this
- * already, for example one from yesterday, says it when it is its turn.
+ * Whether somebody who can't see it should hear about [status] at once: only when it changed to one that
+ * [isWorthHearing] while it was on the screen. What was like this already, for example something from
+ * yesterday, says it when it is its turn.
+ *
+ * @param said the words that are read out. When only they change after that, it is no news any more.
  */
 @Composable
-internal fun isNews(status: NockerlMessageStatus?): Boolean {
+internal fun isNews(
+    status: Any?,
+    isWorthHearing: Boolean,
+    said: String = "",
+): Boolean {
     val wasShown = remember { booleanArrayOf(false) }
-    val news = remember(status) { wasShown[0] && status in WORTH_HEARING }
+    val news = remember(status) { if (wasShown[0] && isWorthHearing) said else null }
     SideEffect { wasShown[0] = true }
-    return news
+    return news == said
 }
 
-private val WORTH_HEARING =
-    setOf(
-        NockerlMessageStatus.UNSURE,
-        NockerlMessageStatus.NOT_SENT,
-        NockerlMessageStatus.STOPPED,
-        NockerlMessageStatus.FAILED,
-    )
+internal val NockerlMessageStatus?.isWorthHearing: Boolean
+    get() =
+        when (this) {
+            NockerlMessageStatus.UNSURE,
+            NockerlMessageStatus.NOT_SENT,
+            NockerlMessageStatus.STOPPED,
+            NockerlMessageStatus.FAILED,
+            -> true
+
+            else -> false
+        }
 
 private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
     when (this) {
