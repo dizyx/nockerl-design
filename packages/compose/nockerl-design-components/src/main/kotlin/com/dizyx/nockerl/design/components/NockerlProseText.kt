@@ -7,6 +7,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +45,9 @@ import com.dizyx.nockerl.design.tokens.Radius
  * above to the row below, right up to the words beside them. Here the code has a box of its own on
  * each row, with small corners and some room. In a link it is as cyan as the link, and in gray words
  * it is gray, only a bit stronger, so that it can be read on its box.
+ *
+ * It also knows where it is: bold words in a [NockerlProseQuote] have the full ink, and in a [NockerlProseTask] that is
+ * done, all of it is struck out.
  *
  * What is code says [NockerlProseStyle.code]. Without any, this is a normal text.
  *
@@ -60,6 +65,12 @@ fun NockerlProseText(
     color: Color = Color.Unspecified,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
 ) = TextWithCode(text, modifier, style, color, inlineContent, maxLines = Int.MAX_VALUE)
+
+/** The ink of bold words, where they have more of it than the words around them. */
+internal val LocalStrongInk = compositionLocalOf { Color.Unspecified }
+
+/** Whether the words belong to something that is done. */
+internal val LocalStruckOut = compositionLocalOf { false }
 
 /**
  * A [NockerlProseText] that can also show only its first lines.
@@ -83,10 +94,14 @@ internal fun TextWithCode(
     val look = if (LocalInCard.current) CodeLook.IN_CARD else CodeLook.IN_TEXT
     val boxes = remember(text) { text.spanStyles.filter { it.item.background.isSpecified && it.start < it.end } }
     val links = remember(text, look) { if (look == CodeLook.IN_CARD) text.underlined() else emptyList() }
+    val strong = LocalStrongInk.current
+    val isStruckOut = LocalStruckOut.current
     val words =
-        remember(text, around, colors, look) {
-            val withLinks = if (links.isEmpty()) text else text.withLinksOfCard(colors)
-            if (boxes.isEmpty()) withLinks else withLinks.withRoomFor(boxes, look, around, colors.onCard)
+        remember(text, around, colors, look, strong, isStruckOut) {
+            var words = if (links.isEmpty()) text else text.withLinksOfCard(colors)
+            if (strong.isSpecified) words = words.withInkForStrong(strong)
+            if (isStruckOut) words = words.withLinksStruckOut()
+            if (boxes.isEmpty()) words else words.withRoomFor(boxes, look, around, colors.onCard)
         }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // At the start of a text, the box stands at its edge, and not in front of it.
@@ -108,7 +123,11 @@ internal fun TextWithCode(
             layout = it
             onTextLayout(it)
         },
-        style = if (startsWithBox) style.copy(textIndent = TextIndent(firstLine = look.room.em)) else style,
+        style =
+            style.merge(
+                textIndent = if (startsWithBox) TextIndent(firstLine = look.room.em) else null,
+                textDecoration = if (isStruckOut) TextDecoration.LineThrough else null,
+            ),
     )
 }
 
@@ -131,23 +150,44 @@ private fun AnnotatedString.underlined(): List<AnnotatedString.Range<LinkAnnotat
 private val LinkAnnotation.isUnderlined: Boolean get() = styles?.style?.textDecoration == TextDecoration.Underline
 
 /** The same text, with its links as in the row of a card. Their line is drawn below them. */
-private fun AnnotatedString.withLinksOfCard(colors: NockerlColors): AnnotatedString {
-    val ours = linkInCard(colors)
-    val plain = ours.style?.copy(textDecoration = null)
-    val styles = TextLinkStyles(plain, ours.focusedStyle, ours.hoveredStyle, ours.pressedStyle)
-    return mapAnnotations { part ->
+private fun AnnotatedString.withLinksOfCard(colors: NockerlColors): AnnotatedString =
+    linkInCard(colors).run {
+        val plain = TextLinkStyles(style?.copy(textDecoration = null), focusedStyle, hoveredStyle, pressedStyle)
+        withLinks { plain }
+    }
+
+/** A link has a line below it, and that would take the place of the one through it. So it says that it has both. */
+private fun AnnotatedString.withLinksStruckOut(): AnnotatedString {
+    val both = TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
+    return withLinks {
+        TextLinkStyles(it.style?.copy(textDecoration = both), it.focusedStyle, it.hoveredStyle, it.pressedStyle)
+    }
+}
+
+/** The same text, with another [look] of the links that have a line below them. */
+private fun AnnotatedString.withLinks(look: (TextLinkStyles) -> TextLinkStyles): AnnotatedString =
+    mapAnnotations { part ->
         val link = part.item as? LinkAnnotation
-        if (link == null || !link.isUnderlined) return@mapAnnotations part
+        val styles = link?.styles
+        if (styles == null || !link.isUnderlined) return@mapAnnotations part
         val item =
             when (link) {
-                is LinkAnnotation.Url -> LinkAnnotation.Url(link.url, styles, link.linkInteractionListener)
+                is LinkAnnotation.Url -> LinkAnnotation.Url(link.url, look(styles), link.linkInteractionListener)
                 is LinkAnnotation.Clickable ->
-                    LinkAnnotation.Clickable(link.tag, styles, link.linkInteractionListener)
+                    LinkAnnotation.Clickable(link.tag, look(styles), link.linkInteractionListener)
                 else -> link
             }
         AnnotatedString.Range(item, part.start, part.end)
     }
-}
+
+/** The same text, with this [ink] for the bold words that have no color of their own. */
+private fun AnnotatedString.withInkForStrong(ink: Color): AnnotatedString =
+    mapAnnotations { part ->
+        val span = part.item as? SpanStyle
+        val isStrong = (span?.fontWeight ?: FontWeight.Normal) >= FontWeight.Medium
+        if (span == null || !isStrong || span.color.isSpecified) return@mapAnnotations part
+        AnnotatedString.Range(span.copy(color = ink), part.start, part.end)
+    }
 
 /** The same text without its backgrounds. The letters beside a box keep away from it, and the code has its color. */
 private fun AnnotatedString.withRoomFor(

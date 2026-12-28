@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -28,9 +29,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlCheckbox
+import com.dizyx.nockerl.design.components.NockerlCheckboxSize
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
@@ -86,10 +90,10 @@ class ProseTest {
                         val contrast = picture.contrastIn(text(kind).letters)
                         if (contrast < 4.5f) tooWeak += "$mode, $ground, $kind: %.2f".format(contrast)
                     }
-                    for (sign in listOf("Done", "Not done") + listOf("Quote").filter { ground == "quote" }) {
-                        val contrast = picture.contrastIn(sign(sign).place)
-                        if (contrast < 3f) tooWeak += "$mode, $ground, $sign: %.2f".format(contrast)
-                    }
+                    // With some of the ground at its left. An empty box is as quiet as a checkbox that is not checked.
+                    val box = sign("Done").place.run { copy(left = left - 20 * 4) }
+                    val contrast = picture.contrastIn(box)
+                    if (contrast < 3f) tooWeak += "$mode, $ground, a full box: %.2f".format(contrast)
                 }
             }
         }
@@ -219,7 +223,7 @@ class ProseTest {
         for (density in NockerlProseDensity.entries) {
             for (scale in listOf(1f, 2f)) {
                 showInChat(density = 4f, fontScale = scale, content = { Points(density, marks + "•") }) {
-                    val starts = (marks + "•" + "a task").map { text("after $it").place.left }
+                    val starts = (marks + "•").map { text("after $it").place.left }
                     assertEquals("$density, $scale", 1, starts.toSet().size)
                     val ends = marks.map { text(it).letters.right }
                     assertEquals("$density, $scale: $ends", ends.max(), ends.min(), 1f)
@@ -227,6 +231,153 @@ class ProseTest {
             }
         }
     }
+
+    @Test
+    fun `the words of a list begin at 28, and a dot and a number end where the web ends them`() {
+        for ((density, letters) in listOf(NockerlProseDensity.COMPACT to 14f, NockerlProseDensity.COMFORTABLE to 16f)) {
+            showInChat(density = 4f, content = { Points(density, listOf("•", "9.")) }) {
+                val start = tagged().left / 4 + 12
+                val (point, words) = listOf("•", "9.").map { text("after $it").place }
+                assertEquals("$density", listOf(start + 28, start + 28), listOf(point.left / 4, words.left / 4))
+                val number = text("9.")
+                assertEquals("$density, one space", 4 + 0.2f * letters, (words.left - number.place.right) / 4, 0.3f)
+                val look = number.lines.layoutInput.style
+                assertEquals(listOf(500, "tnum"), listOf(look.fontWeight?.weight, look.fontFeatureSettings))
+                // The dot has no words. It takes 0.32 of a letter, and two spaces are behind it.
+                val picture = screenshot()
+                val beside = Rect(point.left - 24 * 4, point.top, point.left, point.bottom)
+                val ground = picture.groundAndInk(beside).first
+                val row = picture.colors(beside).chunked(24 * 4)
+                val dot = (0 until 24 * 4).filter { x -> row.any { contrast(Color(it[x]), ground) > 2f } }
+                assertEquals("$density, a dot", 4 + (0.43f + 0.16f) * letters, 24 - dot.average().toFloat() / 4, 0.4f)
+            }
+        }
+    }
+
+    @Test
+    fun `the box of a task is a small checkbox at 24, and its words begin 8 behind it`() {
+        for (density in NockerlProseDensity.entries) {
+            for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
+                showInChat(mode, density = 4f, content = {
+                    NockerlMessage(from = AGENT, bubbleModifier = Modifier.testTag(TAG)) {
+                        val prose = nockerlProseStyle(density)
+                        for (done in listOf(true, false)) {
+                            NockerlProseTask(done, style = prose) { Text("is $done", style = prose.text) }
+                            val state = ToggleableState(done)
+                            NockerlCheckbox(state, null, Modifier.testTag("$done"), size = NockerlCheckboxSize.SM)
+                        }
+                    }
+                }) { colors ->
+                    val picture = screenshot()
+                    val start = tagged().left / 4 + 12
+                    for (done in listOf(true, false)) {
+                        val box = sign(if (done) "Done" else "Not done").place
+                        val (left, width, height) = listOf(box.left, box.width, box.height).map { it / 4 }
+                        assertEquals(listOf(start + 24, 16f, 16f), listOf(left, width, height))
+                        assertEquals(start + 48, text("is $done").place.left / 4)
+                        val other = onNodeWithTag("$done").fetchSemanticsNode().place.topLeft
+                        // Without the round corners, where the ground shines through. And the check of a checkbox is
+                        // larger, so of a full one only the upper edge is compared.
+                        val inside = Rect(2 * 4f, 0f, 14 * 4f, if (done) 3 * 4f else 16 * 4f)
+                        val (one, two) = listOf(box.topLeft, other).map { picture.colors(inside.translate(it)) }
+                        for ((a, b) in one.zip(two)) assertEquals("$mode, $done", a, b, steps = 2)
+                        if (!done) continue
+                        // The check is 8 by 5.5, with a line of 1.5 around that.
+                        val rows = picture.colors(box.deflate(2 * 4f)).chunked(12 * 4)
+                        val isInk = { pixel: Int -> contrast(Color(pixel), colors.accentPrimary) > 2.5f }
+                        val columns = (0 until 12 * 4).filter { x -> rows.any { isInk(it[x]) } }
+                        assertEquals("$mode, wide", 9.5f, (columns.last() - columns.first() + 1) / 4f, 0.5f)
+                        assertEquals("$mode, high", 7f, rows.count { it.any(isInk) } / 4f, 0.5f)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `what is done is struck out, also code and links in it, but not a list below it`() {
+        val both = TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
+        showInChat(density = 4f, content = {
+            NockerlMessage(from = AGENT) {
+                val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+                NockerlProseTask(done = true, style = prose) {
+                    Text("words")
+                    // Also when an app names the style, as a parser does.
+                    NockerlProseText(prose.asCode("code"), style = prose.text)
+                    NockerlProseText(prose.asLink("link"), style = prose.text)
+                    val point = AnnotatedString("point")
+                    NockerlProsePoint("•", style = prose) { NockerlProseText(point, style = prose.text) }
+                    NockerlProseTask(done = false, style = prose) { Text("to do") }
+                    NockerlProseTask(done = true, style = prose) { Text("done, too") }
+                }
+                val open = prose.asLink("open")
+                NockerlProseTask(done = false, style = prose) { NockerlProseText(open, style = prose.text) }
+            }
+        }) {
+            fun shown(words: String) = text(words).lines.layoutInput
+
+            fun line(words: String) = shown(words).style.textDecoration ?: TextDecoration.None
+
+            fun ofLink(words: String): TextDecoration? {
+                val link = shown(words).text.run { getLinkAnnotations(0, length) }.single()
+                val styles = link.item.styles
+                return styles?.style?.textDecoration
+            }
+            for (words in listOf("words", "code", "link", "done, too")) {
+                assertEquals(words, TextDecoration.LineThrough, line(words))
+            }
+            for (words in listOf("point", "to do", "open")) assertEquals(words, TextDecoration.None, line(words))
+            assertEquals(listOf(both, TextDecoration.Underline), listOf("link", "open").map(::ofLink))
+        }
+    }
+
+    @Test
+    fun `bold words in a quote have the full ink, also in a list and with code in them`() {
+        for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
+            showInChat(mode, density = 4f, content = {
+                NockerlMessage(from = AGENT) {
+                    val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+
+                    fun strong(words: AnnotatedString) =
+                        buildAnnotatedString { withStyle(prose.strong) { append(words) } }
+                    NockerlProseQuote {
+                        NockerlProseText(AnnotatedString("gray"), style = prose.text)
+                        NockerlProseText(strong(AnnotatedString("bold")), style = prose.quote)
+                        NockerlProseText(strong(prose.asCode("bold code")), style = prose.quote)
+                        NockerlProsePoint("•", style = prose) { NockerlProseText(strong(AnnotatedString("in a list"))) }
+                    }
+                    val outside = strong(AnnotatedString("outside"))
+                    NockerlProseTask(done = true, style = prose) { NockerlProseText(outside) }
+                }
+            }) { colors ->
+                val picture = screenshot()
+                val full = listOf("bold", "bold code", "in a list")
+                for (words in full + "gray" + "outside") {
+                    val ink = picture.groundAndInk(text(words).letters).second
+                    assertEquals("$mode, $words", if (words in full) colors.onCard else colors.onCardMuted, ink)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the thin lines of a quote and of a table have room of their own`() =
+        showInChat(density = 4f, content = {
+            Column(Modifier.width(300.dp)) {
+                val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+                NockerlProseQuote(Modifier.testTag(TAG)) { Text("a quote", style = prose.quote) }
+                NockerlProseTable(listOf("one", "two"), listOf(listOf("three", "four")), style = prose)
+            }
+        }) {
+            // 32 at the left, 12 above and below, and a line of 1 around that.
+            val words = text("a quote").place
+            assertEquals(listOf(33f, 13f, 20f + 2 * 13), listOf(words.left, words.top, tagged().height).map { it / 4 })
+            // 12 at the sides and 8 above and below, a line of 1 around all of them, and one between two of them.
+            val (one, two, three) = listOf("one", "two", "three").map { text(it).place }
+            assertEquals(listOf(13f, 13f), listOf(one.left, three.left).map { it / 4 })
+            assertEquals(12f + 1 + 12, (two.left - one.right) / 4)
+            assertEquals(8f + 1 + 8, (three.top - one.bottom) / 4)
+        }
 
     @Test
     fun `a long number stays in its bubble`() {
@@ -257,7 +408,7 @@ class ProseTest {
                     assertEquals("$column, $count rows", emptyList<String>(), cutOff())
                     // Its cells fill all of it. On 220 dp they need more than that, and it scrolls.
                     val end = onNodeWithText("What").fetchSemanticsNode().place.right
-                    if (column > 220) assertEquals("$column, $count rows", tagged().right, end, 0f)
+                    if (column > 220) assertEquals("$column, $count rows", tagged().right - 1, end, 0f)
                 }
             }
         }
@@ -304,8 +455,9 @@ class ProseTest {
                 NockerlProseTable(listOf("", ""), listOf(listOf("one", "two"), listOf("three")), Modifier.testTag(TAG))
             }
         }) { colors ->
-            // Two rows of 20 dp and 8 dp above and below each. So there is no empty row for a head.
-            assertEquals(2 * (20 + 2 * 8) * 4f, tagged().height)
+            // Two rows of 24 dp and 8 dp above and below each, a line between them, and one around them. So there is no
+            // empty row for a head.
+            assertEquals((2 * (24 + 2 * 8) + 1 + 2) * 4f, tagged().height)
             val seen = screenshot().colors(tagged())
             assertTrue("no head", colors.cardSurface3.toArgb() !in seen)
         }

@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +23,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.collectionInfo
@@ -78,7 +81,7 @@ fun NockerlProseTable(
                 .fillMaxWidth()
                 .then(look.frame)
                 .semantics { collectionInfo = CollectionInfo(rowCount = lines.size, columnCount = columns) }
-                .scrollsSideways(rememberScrollState(), label, look.shape),
+                .scrollsSideways(rememberScrollState(), label, look.shape, edge = if (look.isBoxed) EDGE else 0.dp),
         content = {
             for ((row, cells) in lines.withIndex()) {
                 for (column in 0 until columns) {
@@ -145,7 +148,7 @@ private class TableLook(
 private fun boxedLook(style: NockerlProseStyle): TableLook {
     val colors = LocalNockerlColors.current
     return remember(style, colors) {
-        val frame = Modifier.clip(NockerlPanelShape).border(width = 1.dp, color = style.line, shape = NockerlPanelShape)
+        val frame = Modifier.clip(NockerlPanelShape).border(width = EDGE, color = style.line, shape = NockerlPanelShape)
         TableLook(
             frame = frame,
             shape = NockerlPanelShape,
@@ -178,8 +181,8 @@ private fun plainLook(): TableLook {
             more = code.copy(color = colors.onCardMuted),
             line = colors.cardHairline,
             isBoxed = false,
-            headRoom = PaddingValues(top = Space.space1, end = Space.space2, bottom = Space.space1 + EDGE),
-            room = PaddingValues(top = 5.dp, end = Space.space2, bottom = 5.dp + EDGE),
+            headRoom = PaddingValues(top = Space.space1, end = Space.space2, bottom = Space.space1),
+            room = PaddingValues(top = 5.dp, end = Space.space2, bottom = 5.dp),
         )
     }
 }
@@ -194,15 +197,17 @@ private fun Cell(
     look: TableLook,
 ) {
     val words = if (place.columnIndex < 2) look.words else look.more
+    val atStart = look.isBoxed && place.columnIndex > 0
+    val below = !look.isBoxed || !isLast
     Box(
         modifier =
             Modifier
                 .background(if (isHead) look.headGround else Color.Transparent)
-                .edges(look.line, atStart = look.isBoxed && place.columnIndex > 0, below = !look.isBoxed || !isLast)
+                .edges(look.line, atStart, below)
                 .semantics(mergeDescendants = true) {
                     collectionItemInfo = place
                     if (isHead) heading()
-                }.padding(if (isHead) look.headRoom else look.room),
+                }.padding((if (isHead) look.headRoom else look.room).withLines(atStart, below)),
     ) {
         NockerlProseText(
             text = text as? AnnotatedString ?: AnnotatedString(text.toString()),
@@ -212,6 +217,21 @@ private fun Cell(
     }
 }
 
+/** What is free around the words in a cell, and the lines between the cells have some room, too. */
+@Composable
+private fun PaddingValues.withLines(
+    atStart: Boolean,
+    below: Boolean,
+): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateStartPadding(direction) + if (atStart) EDGE else 0.dp,
+        top = calculateTopPadding(),
+        end = calculateEndPadding(direction),
+        bottom = calculateBottomPadding() + if (below) EDGE else 0.dp,
+    )
+}
+
 /** The lines between the cells. The outer ones belong to the frame. */
 private fun Modifier.edges(
     color: Color,
@@ -219,7 +239,7 @@ private fun Modifier.edges(
     below: Boolean,
 ): Modifier =
     drawBehind {
-        val line = 1.dp.toPx()
+        val line = EDGE.toPx()
         val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - line
         if (atStart) drawRect(color, topLeft = Offset(start, 0f), size = Size(line, size.height))
         if (below) drawRect(color, topLeft = Offset(0f, size.height - line), size = Size(size.width, line))
@@ -267,8 +287,8 @@ internal fun shareWidth(
     return widths
 }
 
-/** About 12 letters, with the room around them. A column of text is hard to read when it is narrower. */
+/** About 11 letters, with the room around them. A column of text is hard to read when it is narrower. */
 private const val READABLE = 7.3f
 
-/** About 30 letters. */
+/** About 28 letters. */
 private const val COMFORTABLE = 16f

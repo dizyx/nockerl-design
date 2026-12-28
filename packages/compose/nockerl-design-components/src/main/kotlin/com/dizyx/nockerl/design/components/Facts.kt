@@ -41,6 +41,8 @@ internal class FactLook(
     val isCompact: Boolean,
     val layout: NockerlKeyValueLayout,
     val label: TextStyle,
+    /** A label above its value is a small heading. Not in a card, where it is often the name of a field. */
+    val heading: TextStyle?,
     val words: TextStyle,
     val code: TextStyle,
     /** How wide the labels are when they stand beside the values. */
@@ -95,6 +97,7 @@ internal fun rememberFactLook(
                 isCompact = isCompact,
                 layout = layout,
                 label = label,
+                heading = label.copy(fontSize = 10.sp).takeUnless { isCompact },
                 words = words,
                 code = code,
                 column = if (isCompact) widest(most = 96.dp * grown) else 112.dp * grown,
@@ -148,17 +151,18 @@ internal fun Fact(
             else -> FactValue.WORDS
         }
     val line = if (look.isCompact || isFirst) Modifier else Modifier.line(colors.cardHairline, atTop = true)
+    val layout = remember(look, kind, isFirst, isNearBox) { FactLayout(look, kind, isFirst, isNearBox) }
     Layout(
         contents =
             listOf(
-                { FactLabel(item.label, look) },
+                { FactLabel(item.label, look, layout.label) },
                 // In front of the value, because a screen reader comes to it before "Show all".
                 { FactCopy(item, value, kind, look) },
                 { FactContent(item, value, kind, look, maxLines) },
             ),
         // A screen reader says the label and the value together, then the buttons, and then the next fact.
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { isTraversalGroup = true }.then(line),
-        measurePolicy = remember(look, kind, isFirst, isNearBox) { FactLayout(look, kind, isFirst, isNearBox) },
+        measurePolicy = layout,
     )
 }
 
@@ -168,13 +172,29 @@ private class FactLayout(
     private val isFirst: Boolean,
     private val isNearBox: Boolean,
 ) : ArrangedLayout() {
+    private var isStacked = false
+
+    /** The label with its two looks. Only here somebody knows which one it needs, before it says how large it is. */
+    val label: ArrangedLayout =
+        object : ArrangedLayout() {
+            override fun Density.arrange(
+                parts: List<List<Part>>,
+                width: Int,
+            ): IntSize {
+                val (words, heading) = parts.map { it.firstOrNull() }
+                val shown = heading?.takeIf { isStacked } ?: words ?: return IntSize.Zero
+                shown.fit(width).at(0, 0)
+                return IntSize(shown.width, shown.height)
+            }
+        }
+
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
         val (label, copy, value) = parts.map { it.firstOrNull() }
         if (label == null || value == null) return IntSize.Zero
-        val isStacked =
+        isStacked =
             when (look.layout) {
                 NockerlKeyValueLayout.AUTO -> width < look.narrow.roundToPx()
                 NockerlKeyValueLayout.ALIGNED -> false
@@ -188,7 +208,7 @@ private class FactLayout(
         label.fit(if (isStacked) inner else column)
         value.fit(inner.without(left + right))
 
-        val top = above(isStacked).roundToPx()
+        val top = above().roundToPx()
         val lower = if (isStacked) 0 else lower(label, value)
         val labelAt = top + maxOf(0, lower)
         val below = label.height + (if (kind == FactValue.BOX) Space.space1 else Space.space05).roundToPx()
@@ -208,7 +228,7 @@ private class FactLayout(
         return IntSize(all, bottom + (if (look.isCompact) 0.dp else Space.space3).roundToPx())
     }
 
-    private fun above(isStacked: Boolean): Dp =
+    private fun above(): Dp =
         when {
             !look.isCompact -> Space.space3 + if (isFirst) 0.dp else EDGE
             isFirst -> 0.dp
@@ -229,18 +249,36 @@ private class FactLayout(
         }
 }
 
-/** A name like `run_in_background` or `newString` breaks between its words. */
+/** A screen reader says the normal word, also when it is shown in capitals. */
 @Composable
 private fun FactLabel(
     label: String,
     look: FactLook,
+    layout: ArrangedLayout,
+) {
+    val said = remember(label) { AnnotatedString(label).asShown().said() }
+    Layout(
+        contents =
+            listOf(
+                { LabelWords(label, look.label) },
+                { if (look.heading != null) LabelWords(label.uppercase(), look.heading) },
+            ),
+        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(said) },
+        measurePolicy = layout,
+    )
+}
+
+/** A name like `run_in_background` or `newString` breaks between its words. Nobody hears it here, see [FactLabel]. */
+@Composable
+private fun LabelWords(
+    label: String,
+    style: TextStyle,
 ) {
     val shown = remember(label) { AnnotatedString(label).asShown().breakingBetweenWords() }
-    val said = remember(label) { AnnotatedString(label).asShown().said() }
     Text(
         text = shown,
-        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(said) },
-        style = look.label,
+        modifier = Modifier.clearAndSetSemantics {},
+        style = style,
         color = LocalNockerlColors.current.onCardMuted,
         inlineContent = labelsIn(shown),
     )

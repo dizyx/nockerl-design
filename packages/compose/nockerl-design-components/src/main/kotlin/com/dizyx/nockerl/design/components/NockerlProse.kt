@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -78,11 +77,11 @@ data class NockerlProseStyle(
     val table: TextStyle,
     /** The words in the first row of a table. */
     val tableHead: TextStyle,
-    /** The dot or the number in front of a point: gray, and as large as the text. */
+    /** The dot or the number in front of a point: gray, and as large as the text. A number is also a bit stronger. */
     val listMark: TextStyle,
     /** Code in the middle of a text. [NockerlProseText] draws the box behind it. */
     val code: SpanStyle,
-    /** Bold words. */
+    /** Bold words. In a [NockerlProseQuote] they have the full ink. */
     val strong: SpanStyle,
     /** Slanted words. */
     val emphasis: SpanStyle,
@@ -104,7 +103,7 @@ data class NockerlProseStyle(
     val betweenItems: Dp,
     /** Between two blocks inside of a point or of a quote. */
     val insideItem: Dp,
-    /** How far a list stands in from the left. The dots and numbers are in this space. */
+    /** How far the words of a list stand in from the left. The dots and numbers are in this space. */
     val listIndent: Dp,
     /** Around the words in a cell of a table. */
     val cell: PaddingValues,
@@ -151,7 +150,7 @@ fun nockerlProseStyle(
     val colors = LocalNockerlColors.current
     val type = MaterialTheme.typography
     val inCard = LocalInCard.current && density == NockerlProseDensity.COMPACT
-    val indent = (if (inCard) Space.space4 else Space.space6).grownWith(type.bodyMedium.fontSize)
+    val indent = (if (inCard) Space.space4 else LIST_INDENT).grownWith(type.bodyMedium.fontSize)
     return remember(density, ink, colors, type, indent, inCard) {
         proseStyle(density, ink, colors, type, indent, inCard)
     }
@@ -162,7 +161,7 @@ internal fun proseStyle(
     ink: Color,
     colors: NockerlColors,
     type: Typography,
-    listIndent: Dp = Space.space6,
+    listIndent: Dp = LIST_INDENT,
     inCard: Boolean = false,
 ): NockerlProseStyle {
     val inChat = density == NockerlProseDensity.COMPACT
@@ -186,8 +185,9 @@ internal fun proseStyle(
         )
     val text = words.withFullLines()
     val small = (if (inChat) type.bodySmall else type.bodyMedium).withFullLines()
+    val table = small.copy(lineHeight = if (inChat) 20.sp else 24.sp)
 
-    fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium)
+    fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium, letterSpacing = CLOSER)
     return NockerlProseStyle(
         ink = ink,
         text = text,
@@ -198,8 +198,8 @@ internal fun proseStyle(
         h5 = small.asHeading().copy(color = muted),
         h6 = small.asHeading().copy(color = muted),
         quote = text.copy(color = muted),
-        table = small,
-        tableHead = small.copy(fontWeight = FontWeight.Medium),
+        table = table,
+        tableHead = table.copy(fontWeight = FontWeight.Medium),
         listMark = text.copy(color = pick(card = colors.accentPrimary, chat = muted, page = muted)),
         code =
             SpanStyle(
@@ -222,12 +222,7 @@ internal fun proseStyle(
         betweenItems = pick(Space.space0, Space.space1, Space.space2),
         insideItem = Space.space2,
         listIndent = listIndent,
-        cell =
-            if (inChat) {
-                PaddingValues(horizontal = Space.space2, vertical = 6.dp)
-            } else {
-                PaddingValues(horizontal = Space.space3, vertical = Space.space2)
-            },
+        cell = PaddingValues(horizontal = Space.space3, vertical = Space.space2),
     )
 }
 
@@ -263,6 +258,13 @@ private fun linkStyles(
         pressedStyle = touched,
     )
 }
+
+/** The words of a list keep 4dp away from the place of its dots and numbers. In a card there is no room for that. */
+internal val BESIDE_MARK = Space.space1
+private val LIST_INDENT = Space.space6 + BESIDE_MARK
+
+/** The letters of a heading are a little closer to each other, so that large ones don't look loose. */
+private val CLOSER = (-0.02).em
 
 private const val CODE_WASH = 0.1f
 private const val LINK_TONE = 0.85f

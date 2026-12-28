@@ -197,7 +197,7 @@ What is in it:
 | `text`, `h1` to `h6`, `quote`, `table`, `tableHead`, `listMark` | The style of a whole text. The ones that are gray have their color with them, the others take it from around them. |
 | `code`, `strong`, `emphasis`, `deleted`, `link` | For words in a text. |
 | `spaceAbove()`, `spaceAboveInside()`, `spaceToNextItem()` | The space above a block of the text, above a block inside of a point, and between two points. |
-| `listIndent`, `cell`, `line`, `pictureShape` | How far a list stands in, the room in a cell, the color of a line, and the corners of a picture. |
+| `listIndent`, `cell`, `line`, `pictureShape` | How far the words of a list stand in, the room in a cell, the color of a line, and the corners of a picture. |
 
 **Your library draws a text by itself?** Then give it these styles. For a paragraph, a heading and the words of a point,
 let it use `NockerlProseText`, which draws the box behind code. While an answer is still being written, take the same
@@ -230,11 +230,11 @@ styles for the part that is not finished. So a heading has its final size from i
   of="NockerlProseTask"
   nameLabel="Parameter"
   rows={[
-    { name: 'done', type: 'Boolean', required: true, description: 'Whether the task is finished. Its words are gray then.' },
+    { name: 'done', type: 'Boolean', required: true, description: 'Whether the task is finished. Its words are gray and struck out then.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
     { name: 'label', type: 'String', default: 'if (done) "Done" else "Not done"', description: 'What a screen reader says for the box, before the words.' },
-    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The words. Without them, you get only the box.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The words. A <code>NockerlProseText</code> is struck out in any style, and a <code>Text</code> only without a style of its own. Without content, you get only the box.' },
   ]}
 />
 
@@ -244,7 +244,7 @@ styles for the part that is not finished. So a heading has its final size from i
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'label', type: 'String', default: '"Quote"', description: 'What a screen reader says before the words.' },
-    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The quote. Its parts stand 8dp below each other, and text without a color is gray.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The quote. Its parts stand 8dp below each other, and text without a color is gray. In a <code>NockerlProseText</code>, bold words have the full ink.' },
   ]}
 />
 

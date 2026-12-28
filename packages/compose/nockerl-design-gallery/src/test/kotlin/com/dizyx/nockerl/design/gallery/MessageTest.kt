@@ -124,10 +124,10 @@ class MessageTest {
     }
 
     @Test
-    fun `the corners on the side of the one who wrote it are small, where a run goes on`() {
+    fun `the small corner is at the top, and in a run the first message has none and one in the middle has two`() {
+        val corners = mapOf("FIRST" to emptyList(), "MIDDLE" to listOf("top", "bottom"))
         for (position in NockerlMessagePosition.entries) {
-            val goesOn = position == NockerlMessagePosition.FIRST || position == NockerlMessagePosition.MIDDLE
-            val small = if (goesOn) listOf("top", "bottom") else listOf("top")
+            val small = corners.getOrDefault(position.name, listOf("top"))
             showInChat(content = { Message(AGENT, "Yes.", position) }) {
                 assertEquals("reply, $position", small.map { "$it left" }.toSet(), smallCorners())
             }

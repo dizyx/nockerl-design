@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -22,22 +21,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
-import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
@@ -45,7 +47,8 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * A **quote** in a formatted text: a sunken box with a cyan mark. There is no bar at its left, and the
  * words need no quote marks of their own.
  *
- * Text without a color is gray in it. Write it in [NockerlProseStyle.quote].
+ * Text without a color is gray in it, and bold words have the full ink. Write it in [NockerlProseStyle.quote]. For the
+ * bold words it has to be a [NockerlProseText].
  *
  * @param modifier outer modifier.
  * @param label what a screen reader says before the words.
@@ -64,7 +67,8 @@ fun NockerlProseQuote(
                 .fillMaxWidth()
                 .nockerlRecessedSurface(shape = NockerlControlShape)
                 .background(colors.canvasAlt)
-                .border(width = 1.dp, color = colors.cardHairline, shape = NockerlControlShape),
+                .border(width = EDGE, color = colors.cardHairline, shape = NockerlControlShape)
+                .padding(EDGE),
     ) {
         Text(
             text = "“",
@@ -73,9 +77,9 @@ fun NockerlProseQuote(
                     .padding(start = Space.space3, top = Space.space1)
                     .clearAndSetSemantics { contentDescription = label },
             style = MaterialTheme.typography.headlineMedium,
-            color = colors.accentPrimary,
+            color = colors.accentPrimary.copy(alpha = QUOTE_MARK),
         )
-        CompositionLocalProvider(LocalContentColor provides colors.onCardMuted) {
+        CompositionLocalProvider(LocalContentColor provides colors.onCardMuted, LocalStrongInk provides colors.onCard) {
             Column(
                 modifier =
                     Modifier.padding(
@@ -111,19 +115,29 @@ fun NockerlProsePoint(
     style: NockerlProseStyle = nockerlProseStyle(),
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) = MarkedRow(modifier, style, LocalContentColor.current, content) { place ->
+    val isNumber = mark.any(Char::isLetterOrDigit)
     if (mark == DOT && LocalInCard.current) {
         CardDot(style, place)
     } else {
+        // As on the web, there is one space behind a number, and there are two behind a dot.
+        val spaces = with(LocalDensity.current) { style.text.fontSize.toDp() } * if (isNumber) ONE_SPACE else TWO_SPACES
         Text(
             text = mark,
             modifier =
                 place
-                    .then(if (mark.any(Char::isLetterOrDigit)) Modifier else Modifier.clearAndSetSemantics {})
-                    .beforeWords(style.listIndent),
-            style = style.listMark,
+                    .then(if (isNumber) Modifier else Modifier.clearAndSetSemantics {})
+                    .beforeWords(style.listIndent, spaces + style.besideMark()),
+            style = if (isNumber) style.listMark.asNumber() else style.listMark,
         )
     }
 }
+
+/** All digits are as wide as each other, so that they stand below each other. */
+private fun TextStyle.asNumber() = copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+
+/** How far the words of a list are away from the place where its marks end. */
+@Composable
+private fun NockerlProseStyle.besideMark(): Dp = if (LocalInCard.current) 0.dp else BESIDE_MARK.grownWith(text.fontSize)
 
 /** In a card, the dot in front of a point is larger than the one in the letters, and stands at the edge of the list. */
 @Composable
@@ -149,17 +163,28 @@ private fun CardDot(
 
 private const val DOT = "•"
 
-/** It ends 6dp before the words. A long number may reach 12dp out of the list. If it needs more, the words make room. */
-private fun Modifier.beforeWords(indent: Dp): Modifier =
+/**
+ * It ends [space] before the words. A long number may reach 12dp out of the list. If it needs more, the words make
+ * room.
+ */
+private fun Modifier.beforeWords(
+    indent: Dp,
+    space: Dp,
+): Modifier =
     layout { measurable, _ ->
         val mark = measurable.measure(Constraints())
-        val width = maxOf(indent.roundToPx(), mark.width + 6.dp.roundToPx() - Space.space3.roundToPx())
-        layout(width, mark.height) { mark.placeRelative(width - 6.dp.roundToPx() - mark.width, 0) }
+        val width = maxOf(indent.roundToPx(), mark.width + space.roundToPx() - Space.space3.roundToPx())
+        layout(width, mark.height) { mark.placeRelative(width - space.roundToPx() - mark.width, 0) }
     }
 
+/** How wide a space is in our font, for letters of 1. */
+private const val ONE_SPACE = 0.2f
+private const val TWO_SPACES = 0.43f
+
 /**
- * A point in a **list of tasks**: a box with or without a check, where other lists have their dot.
- * Nobody can tap it, because it only says what the text says. The words of a finished one are gray.
+ * A point in a **list of tasks**: a box with or without a check, and the words 8dp behind it. It looks like a small
+ * [NockerlCheckbox] and stands where the words of other points begin. Nobody can tap it, because it only says what the
+ * text says. The words of a finished one are gray and struck out, but not those of a list below it.
  *
  * As with a [NockerlProsePoint], you can leave out [content] and get only the box.
  *
@@ -167,7 +192,8 @@ private fun Modifier.beforeWords(indent: Dp): Modifier =
  * @param modifier outer modifier.
  * @param style the style of the text around it.
  * @param label what a screen reader says for the box, before the words.
- * @param content the words. Text without a style or a color of its own gets the right ones.
+ * @param content the words. Text without a style or a color of its own gets the right ones, and a [NockerlProseText] is
+ *   struck out in any style.
  */
 @Composable
 fun NockerlProseTask(
@@ -178,7 +204,7 @@ fun NockerlProseTask(
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val ink = if (done) LocalNockerlColors.current.onCardMuted else LocalContentColor.current
-    MarkedRow(modifier, style, ink, content) { place -> TaskBox(done, label, style, place) }
+    MarkedRow(modifier, style, ink, content, isStruckOut = done) { place -> TaskBox(done, label, style, place) }
 }
 
 /** A mark, and what stands beside it. Without a [content] it is only the mark. */
@@ -188,6 +214,7 @@ private fun MarkedRow(
     style: NockerlProseStyle,
     ink: Color,
     content: (@Composable ColumnScope.() -> Unit)?,
+    isStruckOut: Boolean = false,
     mark: @Composable (Modifier) -> Unit,
 ) {
     if (content == null) {
@@ -197,13 +224,18 @@ private fun MarkedRow(
     // One stop for a screen reader: "Done, Tests for the cap".
     Row(modifier = modifier.semantics(mergeDescendants = true) {}) {
         mark(Modifier)
-        CompositionLocalProvider(LocalContentColor provides ink, LocalTextStyle provides style.text) {
+        val words = if (isStruckOut) style.text.copy(textDecoration = TextDecoration.LineThrough) else style.text
+        CompositionLocalProvider(
+            LocalContentColor provides ink,
+            LocalTextStyle provides words,
+            LocalStruckOut provides isStruckOut,
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(style.insideItem), content = content)
         }
     }
 }
 
-/** As high as the first line of the text and as wide as the place for a dot, so that the box is where that would be. */
+/** As high as the first line of the text. The box stands in the middle of it. */
 @Composable
 private fun TaskBox(
     done: Boolean,
@@ -211,48 +243,39 @@ private fun TaskBox(
     style: NockerlProseStyle,
     modifier: Modifier,
 ) {
-    val colors = LocalNockerlColors.current
-    val shape = RoundedCornerShape(Radius.track)
-    val size = TASK_BOX.grownWith(style.text.fontSize)
+    val letters = style.text.fontSize
+    val ink = LocalNockerlColors.current.onAccent
+    val before = (style.listIndent - style.besideMark()).coerceAtLeast(0.dp)
     Box(
         modifier =
             modifier
-                .width(style.listIndent)
-                .height(style.text.lineInDp())
-                .clearAndSetSemantics { contentDescription = label },
-        contentAlignment = Alignment.CenterStart,
+                .padding(start = before, end = Space.space2.grownWith(letters))
+                .height(style.text.lineInDp()),
+        contentAlignment = Alignment.Center,
     ) {
-        if (done) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(size)
-                        .clip(shape)
-                        .background(Brush.verticalGradient(listOf(colors.accentPrimaryHi, colors.accentPrimary))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = CheckSign,
-                    contentDescription = null,
-                    modifier = Modifier.size(size * CHECK_SHARE),
-                    tint = colors.onAccent,
-                )
-            }
-        } else {
-            Box(
-                modifier =
-                    Modifier
-                        .size(size)
-                        .border(width = 1.dp, color = colors.onCard.copy(alpha = OPEN_TASK), shape = shape),
-            )
-        }
+        Canvas(
+            modifier =
+                Modifier
+                    .size(TASK_BOX.grownWith(letters))
+                    .clearAndSetSemantics { contentDescription = label }
+                    .then(if (done) Modifier.checkboxFill() else Modifier.checkboxWell()),
+        ) { if (done) check(ink) }
     }
 }
 
 private val TASK_BOX = 16.dp
 
-/** The check is 12 high in a box of 16. */
-private const val CHECK_SHARE = 0.75f
+/** The check of the web, `M20 6 9 17l-5-5` on a box of 24, with 12dp in the middle of a box of 16dp. */
+private fun DrawScope.check(ink: Color) {
+    val unit = size.width / 32
 
-/** Half of the ink. The edge of an empty box is all there is to see, so it needs a contrast of 3. */
-private const val OPEN_TASK = 0.5f
+    fun at(
+        x: Int,
+        y: Int,
+    ) = Offset((x + 4) * unit, (y + 4) * unit)
+    drawLine(ink, at(20, 6), at(9, 17), strokeWidth = 3 * unit, cap = StrokeCap.Round)
+    drawLine(ink, at(9, 17), at(4, 12), strokeWidth = 3 * unit, cap = StrokeCap.Round)
+}
+
+/** How much of its cyan the mark of a quote has. */
+private const val QUOTE_MARK = 0.75f

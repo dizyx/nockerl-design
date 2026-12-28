@@ -45,7 +45,7 @@ enum class NockerlKeyValueLayout {
     /** Beside the values. */
     ALIGNED,
 
-    /** Above the values. */
+    /** Above the values. On a surface of its own, a label is a small heading in capitals there. */
     STACKED,
 }
 

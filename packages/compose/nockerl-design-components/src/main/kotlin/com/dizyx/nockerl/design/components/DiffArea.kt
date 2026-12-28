@@ -1,25 +1,17 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
@@ -35,11 +27,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -51,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.Radius
-import com.dizyx.nockerl.design.tokens.Space
 
 /** What everything in the box of a diff needs to know. */
 @Immutable
@@ -111,94 +99,6 @@ private fun Blocks(
     }
 }
 
-/** "Before" and "After", above the two halves. */
-@Composable
-private fun Heads(
-    heads: DiffBlock.Heads,
-    view: DiffView,
-) = DisableSelection {
-    val colors = LocalNockerlColors.current
-    Row(
-        modifier =
-            Modifier
-                .height(heads.height.inDp())
-                .background(colors.onCard.copy(alpha = BAND_WASH))
-                .drawBehind { divider(view.grid, colors) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (word in listOf("Before", "After")) {
-            Text(
-                text = word,
-                modifier = Modifier.weight(1f).padding(horizontal = view.head.side),
-                style = bandStyle(view.head),
-                color = colors.onCardMuted,
-            )
-        }
-    }
-}
-
-/** @param onOpen makes it a button, with a sign in front of its words. */
-@Composable
-private fun Band(
-    band: DiffBlock.Band,
-    view: DiffView,
-    onOpen: (() -> Unit)? = null,
-) = DisableSelection {
-    val colors = LocalNockerlColors.current
-    val button =
-        if (onOpen == null) {
-            Modifier
-        } else {
-            Modifier
-                .clickable(role = Role.Button, onClick = onOpen)
-                .semantics { stateDescription = "Collapsed" }
-        }
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(band.height.inDp())
-                .background(colors.onCard.copy(alpha = BAND_WASH))
-                .then(button)
-                .padding(horizontal = view.head.side),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        InRows(BandRows) {
-            if (band.words != null) BandWords(band.words, view.head, hasSign = onOpen != null)
-            if (band.where != null) {
-                Text(
-                    text = band.where.text,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = band.where.said },
-                    style = view.size.sizes.letters.style,
-                    color = colors.onCardMuted,
-                )
-            }
-        }
-    }
-}
-
-private val BandRows = RowsLayout(gap = IN_BAND, betweenRows = Space.space0)
-
-@Composable
-private fun BandWords(
-    words: String,
-    head: CodeHead,
-    hasSign: Boolean,
-) {
-    val colors = LocalNockerlColors.current
-    Row(horizontalArrangement = Arrangement.spacedBy(IN_BAND), verticalAlignment = Alignment.CenterVertically) {
-        if (hasSign) {
-            Icon(
-                imageVector = UnfoldSign,
-                contentDescription = null,
-                modifier = Modifier.size(FOLD.grownWith(12.sp)),
-                tint = colors.onCardMuted,
-            )
-        }
-        Text(text = words, style = bandStyle(head), color = colors.onCard)
-    }
-}
-
 /** A band, and in its place the lines that were folded up there, as soon as somebody has opened it. */
 @Composable
 private fun Fold(
@@ -249,6 +149,7 @@ private fun Lines(
                         drawRect(wash, Offset(left, at * row.toFloat()), Size(right - left, row.toFloat()))
                     }
                 }
+                betweenNumbers(view, colors)
                 divider(grid, colors)
             },
     ) { parts, space ->
@@ -428,7 +329,7 @@ internal fun NockerlDiffKind.ink(colors: NockerlColors): Color? =
     tone(colors)?.copy(alpha = INK)?.compositeOver(colors.onCard)
 
 /** Between two halves. */
-private fun DrawScope.divider(
+internal fun DrawScope.divider(
     grid: DiffGrid,
     colors: NockerlColors,
 ) {
@@ -436,8 +337,19 @@ private fun DrawScope.divider(
     drawRect(colors.cardHairline, Offset(grid.column.toFloat(), 0f), Size(EDGE.toPx(), size.height))
 }
 
+/** Between the old number and the new one, through every row. */
+private fun DrawScope.betweenNumbers(
+    view: DiffView,
+    colors: NockerlColors,
+) {
+    val (grid, sizes) = view.grid to view.size.sizes
+    if (grid.numbers < 2) return
+    val left = sizes.side + (grid.digits + 1) * sizes.letters.width
+    drawRect(colors.cardHairline, Offset(left, 0f), Size(sizes.line.toFloat(), size.height))
+}
+
 @Composable
-private fun Int.inDp() = with(LocalDensity.current) { toDp() }
+internal fun Int.inDp() = with(LocalDensity.current) { toDp() }
 
 /** How much of its color is in the words of a changed line. */
 private const val INK = 0.75f
@@ -445,8 +357,6 @@ private const val INK = 0.75f
 /** How much of it is behind a changed line, and how much more behind its changed words. */
 private const val WASH = 0.14f
 private const val MARK_WASH = 0.3f
-
-private const val BAND_WASH = 0.05f
 
 /** Beside a line that only the other half has. */
 private const val NOTHING_WASH = 0.03f
