@@ -73,7 +73,8 @@ export const CARD_HEAD_STYLES = `
 /* One line, with every space that a command has. */
 .nk-head .nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .nk-head__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: normal; overflow-wrap: anywhere; }
+.nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
+.nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
