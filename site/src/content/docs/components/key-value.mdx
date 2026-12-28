@@ -20,7 +20,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 <DocCallout tone="tip" title="Every value can be read to its end">
 - **A long text is cut after four lines,** with "Show all" below it. `maxLines` changes the four.
-- **Several lines stand in a [code box](/components/code-block/),** as a script or a part of a file. That happens by itself when
+- **Several lines stand in a [code block](/components/code-block/),** as a script or a part of a file. That happens by itself when
   the text has a line break.
 - **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. It is always
   there, also on a phone, where no mouse could bring it out.
@@ -111,12 +111,12 @@ A value that begins with a picture has its words beside it, so an avatar and a n
 `<><NockerlAvatar name={name} size="xs" /> {name}</>`.
 
 A parameter can have an object inside, and React shows no objects. `JSON.stringify(value, null, 2)` makes a text with several
-lines of it, and that stands in a code box.
+lines of it, and that stands in a code block.
 
 ## Key-value or a table
 
-One thing with many facts is a key-value list. Many things with the same facts are a [table](/components/table/), because
-there somebody wants to compare them.
+One thing with many facts is a key-value list. Others call it a description list or a definition list. Many things with the
+same facts are a [table](/components/table/), because there somebody wants to compare them.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships `NockerlKeyValue`.

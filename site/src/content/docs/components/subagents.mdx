@@ -27,6 +27,16 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **Orange is only for subagents.** Nothing else in a conversation has it.
 </DocCallout>
 
+## The five parts
+
+| Part | What it is |
+| --- | --- |
+| `NockerlSubagentCard` | One subagent, alone or in a group |
+| `NockerlSubagentGroup` | Several that were started together |
+| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now |
+| `NockerlSubagentTool` | A tool in the opened steps, with its input and its result |
+| `NockerlSubagentCall` | One call of a model, in the opened model calls |
+
 ## Code
 
 <DocTabs surface={false}>
@@ -34,9 +44,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 ```tsx
 import {
+  NockerlKeyValue,
+  NockerlSubagentCall,
   NockerlSubagentCard,
   NockerlSubagentGroup,
   NockerlSubagentStep,
+  NockerlSubagentTool,
 } from '@dizyx/nockerl-react';
 
 export function Subagents() {
@@ -63,6 +76,39 @@ export function Subagents() {
         stopping={stopping}
       />
     </NockerlSubagentGroup>
+  );
+}
+
+// What the two rows open. It is only created then.
+function AllSteps() {
+  return (
+    <>
+      <NockerlKeyValue
+        size="compact"
+        items={[{ label: 'Task', value: 'Find every place that reads it.' }]}
+      />
+      <NockerlSubagentStep kind="thought" text="First the direct calls." />
+      <NockerlSubagentTool
+        name="grep"
+        icon={<SearchIcon />}
+        input={'{ "pattern": "localStorage" }'}
+        result="src/lib/theme.ts:12"
+        status="done"
+      />
+    </>
+  );
+}
+
+function ModelCalls() {
+  return (
+    <NockerlSubagentCall
+      name="coder-small"
+      line="local · iteration 3"
+      when="2:03:41 PM"
+      status="done"
+      statusText="OK"
+      facts="8.4s · 412 out"
+    />
   );
 }
 ```
@@ -211,9 +257,9 @@ When something goes wrong while the card is on the page, a screen reader reads i
 
 ## Alone or in a group
 
-**Alone** it is as large as the card of a tool, with its number, its prompt and its result. **In a `NockerlSubagentGroup`** it
-is smaller. The cards know that by themselves. There is no prompt and no number then, because the group already says what
-was asked for.
+**Alone** it is as large as the card of a tool, with its id, its prompt and its result. **In a `NockerlSubagentGroup`** it is
+smaller. The cards know that by themselves. There is no prompt and no id then, because the group already says what was
+asked for.
 
 Before the first card is there, the group says "Waiting for the first sign of life".
 
@@ -226,6 +272,7 @@ Before the first card is there, the group says "Waiting for the first sign of li
   `icon` of your own it is gray, for "Cut off here" or "Aborted".
 - **The task and the facts of a model call:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`.
 - **A model call:** `NockerlSubagentCall`, with everything else about it inside.
+- **How a tool or a call is doing** has the same words as in a [tool card](/components/tool-card/#how-a-call-is-doing).
 - **The settings of a call:** [`NockerlTable`](/components/table/) with `density="compact"`. Give each column a `width`. Then
   the table scrolls sideways on a phone and cuts nothing off.
 - **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`.

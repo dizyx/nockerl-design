@@ -75,10 +75,13 @@ test('an arrow only when there is something to see', () => {
     return [arrow(), button() !== null];
   };
   expect(has({})).toEqual([false, false]);
-  expect(has({ children: null })).toEqual([false, false]);
+  // What is left of `{output && <Output />}` when there is no output, once and twice, and an empty list.
+  for (const nothing of [null, false, '', [false, ''], []]) expect(has({ children: nothing }), JSON.stringify(nothing)).toEqual([false, false]);
   expect(has({ fullText: 'bun test' })).toEqual([false, false]);
+  expect(has({ fullText: '' })).toEqual([false, false]);
   expect(has({ fullText: 'bun test\nbun run build' })).toEqual([true, true]);
-  expect(has({ children: 'Output' })).toEqual([true, true]);
+  // React shows a zero.
+  for (const something of ['Output', 0, [false, 'Output']]) expect(has({ children: something }), JSON.stringify(something)).toEqual([true, true]);
 });
 
 test('what is inside is only there while the card is open', () => {
