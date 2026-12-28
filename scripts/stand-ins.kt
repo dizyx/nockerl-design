@@ -67,6 +67,9 @@ fun openMenu() {}
 fun retry() {}
 fun discard() {}
 
+// == conversation
+@Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}
+
 // == chat-input
 var draft by mutableStateOf("")
 var picksAttachment by mutableStateOf(false)
@@ -267,7 +270,8 @@ val isLoading = false
 
 // == thinking
 val thoughts = ""
-var open by mutableStateOf(false)
+val words = 0
+val answer = ""
 
 // == time-picker
 var hour by mutableStateOf(1)

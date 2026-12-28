@@ -1,21 +1,28 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -27,6 +34,15 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.Space
 
+/** What a card is made of. */
+@Immutable
+internal class CardLook(
+    val ground: Color,
+    val edge: Color,
+    /** Whether it lies on what is around it, with a shadow and a light edge at the top. If not, it is flat. */
+    val isLifted: Boolean,
+)
+
 /**
  * A card that opens: its frame, the row at the top, and what stands below it.
  *
@@ -37,6 +53,7 @@ import com.dizyx.nockerl.design.tokens.Space
  */
 @Composable
 internal fun CardFrame(
+    look: CardLook,
     canOpen: () -> Boolean,
     expanded: Boolean?,
     defaultExpanded: Boolean,
@@ -49,16 +66,14 @@ internal fun CardFrame(
     val isOpen = expanded ?: isOpenHere
     val place = rememberKeepsItsPlace()
     val width = if (LocalInMessage.current) Modifier else Modifier.widthIn(max = NockerlSize.chatToolCardMax)
-    NockerlSurface(
+    Frame(
+        look = look,
         modifier =
             modifier
                 .then(width)
                 .fillMaxWidth()
                 .then(place.modifier)
                 .semantics { isTraversalGroup = true },
-        shape = NockerlPanelShape,
-        elevation = NockerlElevation.Level1,
-        border = LocalNockerlColors.current.cardHairline,
     ) {
         Column {
             head(isOpen) {
@@ -66,21 +81,42 @@ internal fun CardFrame(
                 isOpenHere = !isOpen
                 onExpandedChange?.invoke(!isOpen)
             }
-            if (canOpen()) OpensBelow(isOpen, place) { CardBody(inside) }
+            if (canOpen()) OpensBelow(isOpen, place) { CardBody(look.edge, inside) }
         }
     }
 }
 
-/** What stands in an open card, below a thin line. */
 @Composable
-private fun CardBody(content: @Composable ColumnScope.() -> Unit) {
+private fun Frame(
+    look: CardLook,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    val shape = NockerlPanelShape
+    if (look.isLifted) {
+        NockerlSurface(modifier, shape, look.ground, elevation = NockerlElevation.Level1, border = look.edge) {
+            content()
+        }
+    } else {
+        CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCard) {
+            Box(modifier.clip(shape).background(look.ground).border(1.dp, look.edge, shape)) { content() }
+        }
+    }
+}
+
+/** What stands in an open card, below a thin [line]. */
+@Composable
+private fun CardBody(
+    line: Color,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val small = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp)
     CompositionLocalProvider(LocalTextStyle provides small.withFullLines(), LocalInCard provides true) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .line(LocalNockerlColors.current.cardHairline, atTop = true)
+                    .line(line, atTop = true)
                     .padding(top = EDGE)
                     .padding(start = Space.space3, top = PARTS_GAP, end = Space.space3, bottom = Space.space3),
             verticalArrangement = Arrangement.spacedBy(PARTS_GAP),

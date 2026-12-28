@@ -1,186 +1,166 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlControlShape
-import com.dizyx.nockerl.design.tokens.NockerlElevation
-import com.dizyx.nockerl.design.tokens.NockerlPanelShape
-import com.dizyx.nockerl.design.tokens.NockerlSurface
-import com.dizyx.nockerl.design.tokens.nockerlHardShadow
-import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
 /**
- * The **thinking / reasoning** card is the agent's chain-of-thought surface,
- * brought up as native design-system truth. It fixes two things the app
- * had wrong: the brain glyph sat BARE, and the panel was a double box (an
- * accordion nested inside a parent).
+ * **What an agent thinks before it answers:** a quiet purple card in a reply. The answer comes first, so the card is
+ * closed, and whoever wants to know why can open it.
  *
- * - **Brain in a FILLED WARM TILE, never bare** (law §6: color rides a filled
- *   tile). The glyph is knocked out to the canvas ink over an `accentWarm`
- *   control-radius tile with a catch-light + slight lift, the same family-tile
- *   idiom as the tool-call card icon.
- * - **ONE clean card, de-nested** (like the tool-call cards): a single warm-hued
- *   panel instead of the old box-in-a-box, built from a faint `accentWarm`
- *   surface tint + a defined warm hairline (the special-notice §10 hue).
+ * The [text] may still be growing. An open card grows with it, and a closed one stays closed. Without a text there is
+ * nothing to open, and no arrow.
  *
- * Collapsible in the app; here [expanded] is controlled by the caller (so the
- * reasoning shows/hides deterministically and the golden can capture both).
+ * Only thinking is purple. So nobody takes it for a subagent, which is orange, or for something that waits for an
+ * answer, which is amber.
  *
- * @param label the header label (e.g. `"Thinking"` while streaming, `"Reasoning"`).
- * @param modifier outer modifier (typically `fillMaxWidth()`).
- * @param reasoning the chain-of-thought text; shown only when [expanded].
- * @param expanded whether the reasoning body is visible + the chevron points up.
- * @param onToggle optional expand/collapse tap; omit to render a static header.
- * @param toggleDescription the chevron's a11y name by expanded state (English
- *   defaults; 1.0 strings stance).
+ * In a [NockerlMessage] it is as wide as the message, and alone `NockerlSize.chatToolCardMax` at most.
+ *
+ * @param label the title. Your model may call it "Reasoning".
+ * @param modifier outer modifier.
+ * @param detail stands behind the title, in gray and ready to read: "42 words".
+ * @param text what it thinks, as plain text.
+ * @param expanded whether the card is open, when the app keeps track of it.
+ * @param defaultExpanded whether the card is open in the beginning.
+ * @param onExpandedChange called when somebody opens or closes the card.
  */
 @Composable
 fun NockerlThinking(
     label: String = "Thinking",
     modifier: Modifier = Modifier,
-    reasoning: String? = null,
+    detail: String? = null,
+    text: String? = null,
+    expanded: Boolean? = null,
+    defaultExpanded: Boolean = false,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+) = ThinkingCard(
+    label = label,
+    modifier = modifier,
+    detail = detail,
+    text = text,
+    hasArrow = !text.isNullOrBlank(),
+    expanded = expanded,
+    defaultExpanded = defaultExpanded,
+    onExpandedChange = onExpandedChange,
+)
+
+/** The call until 2.5.0. It works until 3.0. A screen reader says "Expanded" or "Collapsed" now. */
+@Deprecated("The text is called text now. Whoever keeps track of the card uses onExpandedChange.")
+@Composable
+fun NockerlThinking(
+    label: String = "Thinking",
+    modifier: Modifier = Modifier,
+    reasoning: String?,
     expanded: Boolean = false,
     onToggle: (() -> Unit)? = null,
     toggleDescription: (expanded: Boolean) -> String = { if (it) "Collapse" else "Expand" },
+) = ThinkingCard(
+    label = label,
+    modifier = modifier,
+    text = reasoning,
+    hasArrow = onToggle != null,
+    expanded = expanded,
+    onExpandedChange = { onToggle?.invoke() },
+)
+
+/** The call until 2.5.0, for an app that shows the text by itself. It works until 3.0. */
+@Deprecated("Give the card its text. Whoever keeps track of the card uses onExpandedChange.")
+@Composable
+fun NockerlThinking(
+    label: String = "Thinking",
+    modifier: Modifier = Modifier,
+    expanded: Boolean = false,
+    onToggle: (() -> Unit)?,
+    toggleDescription: (expanded: Boolean) -> String = { if (it) "Collapse" else "Expand" },
+) = ThinkingCard(
+    label = label,
+    modifier = modifier,
+    hasArrow = onToggle != null,
+    expanded = expanded,
+    onExpandedChange = { onToggle?.invoke() },
+)
+
+@Composable
+private fun ThinkingCard(
+    label: String,
+    modifier: Modifier,
+    detail: String? = null,
+    text: String? = null,
+    hasArrow: Boolean,
+    expanded: Boolean?,
+    defaultExpanded: Boolean = false,
+    onExpandedChange: ((Boolean) -> Unit)?,
 ) {
     val colors = LocalNockerlColors.current
-    val warm = colors.accentWarm
-
-    NockerlSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = NockerlPanelShape,
-        // ONE warm card: a faint warm surface tint + (below) a defined warm hairline.
-        color = lerp(colors.cardSurface1, warm, THINKING_SURFACE_MIX),
-        elevation = NockerlElevation.Level1,
-        border = lerp(colors.cardHairline, warm, THINKING_BORDER_MIX),
+    CardFrame(
+        look =
+            CardLook(
+                ground = colors.thinking.copy(alpha = WASH).compositeOver(colors.cardAlt),
+                edge = colors.thinking.copy(alpha = EDGE_WASH).compositeOver(colors.cardHairline),
+                isLifted = false,
+            ),
+        canOpen = { !text.isNullOrBlank() },
+        expanded = expanded,
+        defaultExpanded = defaultExpanded,
+        onExpandedChange = onExpandedChange,
+        modifier = modifier,
+        head = { isOpen, onToggle ->
+            val said = listOfNotNull(label, detail).joinToString()
+            CardHead(
+                behind = { CardButton(said, isNews = false, isOpen, canOpen = hasArrow, onToggle) },
+                tile = { CardTile(colors.thinking, BrainSign) },
+                title = { Title(label, detail) },
+                second = {},
+                end = { CardEnd(isOpen, canOpen = { hasArrow }) {} },
+            )
+        },
     ) {
-        Column(
-            modifier =
-                (if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ThinkingBrainTile(warm = warm)
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onCard,
-                    modifier = Modifier.weight(1f),
-                )
-                if (onToggle != null) {
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
-                        contentDescription = toggleDescription(expanded),
-                        tint = colors.onCardMuted,
-                        modifier = Modifier.size(18.dp).rotate(if (expanded) 180f else 0f),
-                    )
-                }
-            }
-            if (expanded && reasoning != null) {
-                Text(
-                    text = reasoning,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onCard,
-                )
-            }
-        }
+        // Most of it stays as it is while the text is growing, and only the last part has to be laid out again.
+        Column { for (part in partsOf(text.orEmpty().trim())) Text(part) }
     }
 }
 
-/**
- * The **filled warm brain tile** is an `accentWarm` control-radius square (slight
- * lift + top catch-light) with a dark brain glyph on it. The tool-call family-tile
- * idiom (§6: color in a filled tile, never bare).
- */
+/** The text in parts of whole lines. Below each other they look like one text. */
+internal fun partsOf(text: String): List<String> {
+    val parts = mutableListOf<String>()
+    var from = 0
+    while (true) {
+        val end = text.indexOf('\n', from + PART)
+        if (end == -1) return parts + text.substring(from)
+        parts += text.substring(from, end)
+        from = end + 1
+    }
+}
+
+/** So many letters are laid out in much less than a frame. */
+private const val PART = 1_500
+
+/** It is a sentence, so it breaks when it has no room. */
 @Composable
-private fun ThinkingBrainTile(warm: Color) {
-    val colors = LocalNockerlColors.current
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(28.dp)
-                .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = NockerlControlShape)
-                .clip(NockerlControlShape)
-                .background(warm)
-                .nockerlLitSurface(shape = NockerlControlShape),
-    ) {
-        Icon(
-            imageVector = NockerlBrainIcon,
-            contentDescription = null,
-            tint = SignOnTile,
-            modifier = Modifier.size(18.dp),
-        )
-    }
+private fun Title(
+    label: String,
+    detail: String?,
+) {
+    val type = MaterialTheme.typography
+    val small = SpanStyle(color = LocalNockerlColors.current.onCardMuted, fontSize = type.bodySmall.fontSize)
+    Text(
+        text =
+            buildAnnotatedString {
+                append(label)
+                if (detail != null) withStyle(small) { append(" · $detail") }
+            },
+        modifier = Modifier.clearAndSetSemantics {},
+        style = type.bodyMedium.withFullLines(),
+    )
 }
 
-/** Faint warm tint lerped into the single card's surface (§10: whispered). */
-private const val THINKING_SURFACE_MIX = 0.06f
-
-/** Hairline→warm mix: the defined warm edge of the single card. */
-private const val THINKING_BORDER_MIX = 0.30f
-
-/**
- * The **brain glyph** as a self-contained [ImageVector] (the standard Material
- * `psychology` path). `Icons.Filled.Psychology` (what the app uses) lives in the
- * BANNED icons-extended artifact, so it's built here to keep the module on
- * icons-core; `Icon` tints the black fill. Material Icons: psychology.
- */
-private val NockerlBrainIcon: ImageVector =
-    ImageVector
-        .Builder(
-            name = "NockerlBrain",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).addPath(
-            pathData =
-                PathParser()
-                    .parsePathString(
-                        "M13 8.57c-.79 0-1.43.64-1.43 1.43s.64 1.43 1.43 1.43 1.43-.64 1.43" +
-                            "-1.43-.64-1.43-1.43-1.43zM13 3C9.25 3 6.2 5.94 6.02 9.64L4.1 12.2c" +
-                            "-.25.33-.01.8.4.8H6v3c0 1.1.9 2 2 2h1v3h7v-4.68c2.36-1.12 4-3.53 4" +
-                            "-6.32 0-3.87-3.13-7-7-7zm3 7c0 .13-.01.26-.02.39l.83.66c.08.06.1.1" +
-                            "6.05.25l-.8 1.39c-.05.09-.16.12-.24.09l-.99-.4c-.21.16-.43.29-.67." +
-                            "39L14 13.83c-.01.1-.1.17-.2.17h-1.6c-.1 0-.18-.07-.2-.17l-.15-1.06" +
-                            "c-.25-.1-.47-.23-.68-.39l-.99.4c-.09.03-.2 0-.24-.09l-.8-1.39c-.05" +
-                            "-.08-.03-.19.05-.25l.84-.66c-.01-.13-.02-.26-.02-.39s.02-.27.04-.3" +
-                            "9l-.83-.66c-.08-.06-.1-.16-.05-.25l.8-1.39c.05-.09.16-.12.24-.09l." +
-                            "99.4c.21-.16.43-.29.67-.39L11.8 6.17c.02-.1.1-.17.2-.17h1.6c.1 0 ." +
-                            "18.07.2.17l.15 1.06c.24.1.47.23.68.39l.99-.4c.09-.03.2 0 .24.09l.8" +
-                            " 1.39c.05.08.03.19-.05.25l-.83.66c.01.12.02.25.02.38z",
-                    ).toNodes(),
-            fill = SolidColor(Color.Black),
-        ).build()
+private const val WASH = 0.08f
+private const val EDGE_WASH = 0.22f

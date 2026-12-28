@@ -109,6 +109,66 @@ export function Reply({ blocks }: { blocks: Block[] }) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlThinking
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolFamily
+import com.dizyx.nockerl.design.components.NockerlToolStatus
+import com.dizyx.nockerl.design.components.nockerlProseStyle
+
+sealed interface Block {
+    data class Words(val markdown: String) : Block
+
+    data class Thinking(val text: String) : Block
+
+    data class Command(
+        val line: String,
+        val status: NockerlToolStatus,
+        val output: String?,
+    ) : Block
+}
+
+@Composable
+fun Reply(blocks: List<Block>) {
+    // `Markdown` is your parser, with our look of a text.
+    val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+    NockerlMessage(from = NockerlMessageFrom.AGENT) {
+        for (block in blocks) {
+            when (block) {
+                is Block.Words -> Markdown(block.markdown, prose)
+                is Block.Thinking -> NockerlThinking(text = block.text)
+                is Block.Command ->
+                    NockerlToolCard(
+                        name = "Bash",
+                        icon = Icons.Outlined.Terminal,
+                        line = block.line,
+                        family = NockerlToolFamily.SHELL_FS,
+                        status = block.status,
+                        content = block.output?.let {
+                            {
+                                NockerlCodeBlock(
+                                    code = it,
+                                    filename = "Output",
+                                    maxLines = 12,
+                                    size = NockerlCodeBlockSize.SLIM,
+                                )
+                            }
+                        },
+                    )
+            }
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ### What all of them have in common
