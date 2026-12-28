@@ -90,7 +90,10 @@ internal fun Modifier.asWideAsCard(): Modifier {
     return then(most).fillMaxWidth()
 }
 
-/** The ground of a card and its edge. A screen reader stays in the card until it has read all of it. */
+/**
+ * The ground of a card and its edge. The content begins inside of the edge, as on the web. A screen reader stays in the
+ * card until it has read all of it.
+ */
 @Composable
 internal fun CardGround(
     look: CardLook,
@@ -101,11 +104,12 @@ internal fun CardGround(
     val group = modifier.semantics { isTraversalGroup = true }
     if (look.isLifted) {
         NockerlSurface(group, shape, look.ground, elevation = NockerlElevation.Level1, border = look.edge) {
-            content()
+            Box(Modifier.padding(EDGE)) { content() }
         }
     } else {
         CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCard) {
-            Box(group.clip(shape).background(look.ground).border(1.dp, look.edge, shape)) { content() }
+            val flat = group.clip(shape).background(look.ground)
+            Box(flat.border(EDGE, look.edge, shape).padding(EDGE)) { content() }
         }
     }
 }
@@ -130,8 +134,8 @@ private fun CardBody(
                     .fillMaxWidth()
                     .line(line, atTop = true)
                     .padding(top = EDGE)
-                    .padding(start = Space.space3, top = PARTS_GAP, end = Space.space3, bottom = Space.space3),
-            verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
+                    .padding(start = Space.space3, top = 10.dp, end = Space.space3, bottom = Space.space3),
+            verticalArrangement = Arrangement.spacedBy(Space.space2),
             content = content,
         )
     }
@@ -142,6 +146,3 @@ internal val LocalInMessage = staticCompositionLocalOf { false }
 
 /** Whether this is inside of a card. There, the words are smaller than in a message. */
 internal val LocalInCard = staticCompositionLocalOf { false }
-
-/** Between two parts of a card. */
-private val PARTS_GAP = 10.dp

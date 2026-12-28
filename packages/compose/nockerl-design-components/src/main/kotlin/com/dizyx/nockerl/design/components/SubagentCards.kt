@@ -78,7 +78,9 @@ internal class SubagentRows(
     val steps: (@Composable ColumnScope.() -> Unit)?,
     val stepsLabel: String,
     val stepsFact: CharSequence?,
+    val stepsActions: List<NockerlMessageAction>,
     val calls: (@Composable ColumnScope.() -> Unit)?,
+    val callsActions: List<NockerlMessageAction>,
 ) {
     val canOpen: Boolean get() = steps != null || calls != null
 }
@@ -163,9 +165,10 @@ internal fun SmallSubagentCard(
                 }
             }
             val below = Modifier.padding(top = Space.space05)
-            if (texts.result != null) ToldText(texts.result, "result", subagent.title, colors.onCardMuted, below)
-            if (texts.error != null) ToldText(texts.error, "error", subagent.title, subagent.errorInk, below)
-            if (subagent.trimmed != null) Trimmed(subagent.trimmed, below)
+            val (title, gray) = subagent.title to colors.onCardMuted
+            if (texts.result != null) ToldText(texts.result, "result", title, gray, below, isQuiet = true)
+            if (texts.error != null) ToldText(texts.error, "error", title, subagent.errorInk, below, isQuiet = true)
+            if (subagent.trimmed != null) Trimmed(subagent.trimmed)
             if (rows.latest != null) Column(modifier = below, content = rows.latest)
             if (rows.canOpen) Spacer(modifier = Modifier.height(5.dp))
             OpeningRows(rows, isFirst = false)
@@ -211,13 +214,8 @@ internal fun FactPill(
     fact: String,
     standsOut: Boolean = false,
 ) {
-    val colors = LocalNockerlColors.current
-    EdgedPill(
-        label = remember(fact) { AnnotatedString(fact).asShown().breakingBetweenWords() },
-        modifier = Modifier.clearAndSetSemantics {},
-        tone = if (standsOut) colors.accentPrimary else colors.onCardMuted,
-        maxLines = Int.MAX_VALUE,
-    )
+    val label = remember(fact) { AnnotatedString(fact).asShown().breakingBetweenWords() }
+    CardPill(label, standsOut, maxLines = Int.MAX_VALUE)
 }
 
 /** A fact in the letters for code, in gray: "8.4k tok". */
@@ -349,7 +347,7 @@ private fun StepsPart(rows: SubagentRows) {
                 .padding(start = Space.space3, end = Space.space3),
     ) {
         if (rows.latest != null) {
-            Column(modifier = Modifier.padding(top = EDGE + Space.space1, bottom = 6.dp), content = rows.latest)
+            Column(modifier = Modifier.padding(top = EDGE + 6.dp, bottom = 6.dp), content = rows.latest)
         }
         OpeningRows(rows, isFirst = rows.latest == null)
     }
@@ -361,14 +359,19 @@ private fun OpeningRows(
     isFirst: Boolean,
 ) {
     if (rows.steps != null) {
-        OpeningRow(RobotSign, rows.stepsLabel, rows.stepsFact, hasLine = !isFirst, rows.steps)
+        OpeningRow(RobotSign, rows.stepsLabel, rows.stepsFact, hasLine = !isFirst, rows.stepsActions, rows.steps)
     }
     if (rows.calls != null) {
-        OpeningRow(ChipSign, "Model calls", fact = null, hasLine = !isFirst || rows.steps != null, rows.calls)
+        val hasLine = !isFirst || rows.steps != null
+        OpeningRow(ChipSign, "Model calls", fact = null, hasLine, rows.callsActions, rows.calls)
     }
 }
 
-/** A prompt, a result or an error: its first two lines, and below them a button for all of it. */
+/**
+ * A prompt, a result or an error: its first two lines, and a button for all of it.
+ *
+ * @param isQuiet whether the text itself is that button, as in the small card.
+ */
 @Composable
 private fun ToldText(
     told: Told,
@@ -376,6 +379,7 @@ private fun ToldText(
     about: String,
     color: Color,
     modifier: Modifier = Modifier,
+    isQuiet: Boolean = false,
 ) {
     CompositionLocalProvider(LocalContentColor provides color) {
         if (told.text.isNullOrBlank()) {
@@ -389,6 +393,7 @@ private fun ToldText(
                 color = color,
                 modifier = modifier,
                 more = "Show the whole $what",
+                isQuiet = isQuiet,
                 whole = told.whole,
             )
         }
@@ -397,7 +402,5 @@ private fun ToldText(
 
 /** Says that not all of its output is here. */
 @Composable
-private fun Trimmed(
-    words: String,
-    modifier: Modifier = Modifier,
-) = NockerlSubagentStep(NockerlSubagentStepKind.STATE, modifier, text = words, icon = ScissorsSign)
+private fun Trimmed(words: String) =
+    NockerlSubagentStep(NockerlSubagentStepKind.STATE, text = words, icon = ScissorsSign)

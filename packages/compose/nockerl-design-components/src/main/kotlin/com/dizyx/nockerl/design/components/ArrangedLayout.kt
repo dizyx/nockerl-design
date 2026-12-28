@@ -162,10 +162,12 @@ internal fun InRows(
  *
  * @param gap between two parts.
  * @param betweenRows between two rows.
+ * @param atEnd whether the rows end where the room ends, instead of beginning at its start.
  */
 internal class RowsLayout(
     private val gap: Dp,
     private val betweenRows: Dp,
+    private val atEnd: Boolean = false,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -176,7 +178,8 @@ internal class RowsLayout(
         for (row in inRows(parts.single().map { it.fit(width) }, width, gap)) {
             if (y > 0) y += betweenRows.roundToPx()
             val high = row.maxOf { it.height }
-            var x = 0
+            val needed = row.sumOf { it.width } + gap * (row.size - 1)
+            var x = if (atEnd) width.without(needed).takeIf { it != Constraints.Infinity } ?: 0 else 0
             for (part in row) {
                 part.at(x, y + (high - part.height) / 2)
                 x += part.width + gap

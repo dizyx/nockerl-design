@@ -91,6 +91,17 @@ class CodeRowsTest {
     }
 
     @Test
+    fun `a path that has room in a row stays in one piece`() {
+        assertEquals(
+            listOf("rm -r build site/dist packages/react/dist ", "packages/tokens/dist node_modules/.cache"),
+            rows("rm -r build site/dist packages/react/dist packages/tokens/dist node_modules/.cache", 52),
+        )
+        assertEquals("up to the last letter", listOf("cat ", "a/b/c/d"), rows("cat a/b/c/d", 7))
+        assertEquals("one letter less", listOf("cat a/", "b/c/d"), rows("cat a/b/c/d", 6))
+        assertEquals("wide letters count twice", listOf("cd 漢/", "漢/a"), rows("cd 漢/漢/a", 6))
+    }
+
+    @Test
     fun `only a word that is longer than a row is cut in two`() {
         assertEquals(listOf("run ", "abcdefgh", "ijkl now"), rows("run abcdefghijkl now", 8))
         assertEquals("one letter in each", listOf("a", "b", "c"), rows("abc", 1))

@@ -83,9 +83,9 @@ class ThinkingTest {
                 now = long
                 waitForIdle()
                 assertEquals(if (isOpen) long else null, text())
-                // 48 for its row. Inside, 1 for the line, 10 above the text and 12 below it. A hundred sentences and
-                // the empty lines between them have 18 each.
-                assertEquals(if (isOpen) 48f + 1 + 10 + 199 * 18 + 12 else 48f, card().height)
+                // 48 for its row, and the edge around all of it. Inside, 1 for the line, 10 above the text and 12 below
+                // it. A hundred sentences and the empty lines between them have 18 each.
+                assertEquals(if (isOpen) 50f + 1 + 10 + 199 * 18 + 12 else 50f, card().height)
             }
         }
     }
@@ -138,7 +138,7 @@ class ThinkingTest {
         val inMessage: @Composable () -> Unit = { NockerlMessage(from = AGENT) { alone() } }
         for ((room, content, wide) in listOf(Triple(1280, inMessage, 736f), Triple(1280, alone, 560f))) {
             showInChat(content = { Column(Modifier.width(room.dp)) { content() } }) {
-                assertEquals(listOf(wide, 48f), card().run { listOf(width, height) })
+                assertEquals(listOf(wide, 50f), card().run { listOf(width, height) })
             }
         }
     }

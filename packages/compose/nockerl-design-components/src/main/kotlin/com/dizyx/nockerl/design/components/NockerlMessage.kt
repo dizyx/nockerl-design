@@ -119,7 +119,10 @@ enum class NockerlMessageStatus(
     FAILED("Reply failed"),
 }
 
-/** Something that can be done about a [NockerlMessage], like "Retry". It stands below the message. */
+/**
+ * Something that can be done, like "Retry" about a [NockerlMessage], or "Refresh" about the steps of a
+ * [NockerlSubagentCard]. It stands below that.
+ */
 data class NockerlMessageAction(
     /** The word for it. */
     val label: String,

@@ -15,7 +15,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlin.math.ceil
@@ -87,7 +86,7 @@ internal fun rememberCodeSize(
     maxLines: Int,
 ): CodeSize {
     val type = MaterialTheme.typography.bodySmall
-    val line = if (head.isSlim) 16.sp else 20.sp
+    val line = head.line
     val letters = rememberCodeLetters(remember(type, line) { type.copy(lineHeight = line).nockerlMono() })
     val measurer = rememberTextMeasurer(cacheSize = 1)
     val showAll = showAllStyle()
@@ -96,14 +95,14 @@ internal fun rememberCodeSize(
         val digits = firstNumber?.let { maxOf(2, "${it + code.size - 1}".length) }
         val numbers = if (digits == null) 0.dp else (digits * letters.width).toDp() + Space.space3 * 2
         val start = if (digits == null) head.side else numbers + Space.space2
-        remember(code, letters, numbers, maxLines, start, head.end, head.aboveCode, showAll) {
+        remember(code, letters, numbers, maxLines, start, head.end, head.aboveCode, head.belowCode, showAll) {
             CodeSize(
                 code = code,
                 letters = letters,
                 numbers = numbers,
                 most = maxLines.coerceAtLeast(1),
                 beside = start.toPx() + head.end.toPx(),
-                around = head.aboveCode.roundToPx() + Space.space2.roundToPx(),
+                around = head.aboveCode.roundToPx() + head.belowCode.roundToPx(),
                 showAll =
                     EDGE.roundToPx() + 2 * head.besideShowAll.roundToPx() + measurer.measure("S", showAll).size.height,
             )

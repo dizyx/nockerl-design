@@ -22,10 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -49,6 +51,8 @@ import com.dizyx.nockerl.design.tokens.nockerlMono
  * @param expanded whether the call is open, when the app keeps track of it.
  * @param defaultExpanded whether the call is open in the beginning.
  * @param onExpandedChange called when somebody opens or closes the call.
+ * @param record what was sent and what came back, word for word. It opens below everything else, and only exists then.
+ * @param recordLabel the words that open the [record]: "What was sent to the model".
  * @param content everything else about it: its values, its settings. Without anything to show, pass `null`, so that
  *   there is no arrow.
  */
@@ -65,11 +69,14 @@ fun NockerlSubagentCall(
     expanded: Boolean? = null,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+    record: (@Composable ColumnScope.() -> Unit)? = null,
+    recordLabel: String = "Record",
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     var isOpenHere by rememberSaveable { mutableStateOf(defaultExpanded) }
-    val isOpen = expanded ?: isOpenHere
+    val canOpen = content != null || record != null
+    val isOpen = canOpen && (expanded ?: isOpenHere)
     val place = rememberKeepsItsPlace()
     val word = statusText ?: status.word
     val said =
@@ -81,7 +88,7 @@ fun NockerlSubagentCall(
             Box {
                 // The whole upper part, up to the edges of the card.
                 Box(modifier = Modifier.matchParentSize(), propagateMinConstraints = true) {
-                    CardButton(said, isNews = false, isOpen, canOpen = content != null) {
+                    CardButton(said, isNews = false, isOpen, canOpen) {
                         place.willChange()
                         isOpenHere = !isOpen
                         onExpandedChange?.invoke(!isOpen)
@@ -93,17 +100,24 @@ fun NockerlSubagentCall(
                             Modifier
                                 .fillMaxWidth()
                                 .clearAndSetSemantics {}
-                                .heightIn(min = if (content == null) 0.dp else 48.dp)
+                                .heightIn(min = if (canOpen) 48.dp else 0.dp)
                                 .padding(horizontal = SIDE, vertical = Space.space2),
                         verticalArrangement = Arrangement.spacedBy(Space.space1, Alignment.CenterVertically),
                     ) {
-                        CallRow(name, line, status, word, at, isOpen.takeIf { content != null })
+                        CallRow(name, line, status, word, at, isOpen.takeIf { canOpen })
                         if (facts != null) Text(text = facts, color = colors.onCardMuted)
                         if (error != null) Text(text = error, color = softInk(colors.statusError, colors))
                     }
                 }
             }
-            if (content != null) OpensBelow(isOpen, place) { CallBody(content) }
+            if (canOpen) {
+                OpensBelow(isOpen, place) {
+                    CallBody {
+                        content?.invoke(this)
+                        if (record != null) CallRecord(recordLabel, name, isFirst = content == null, record)
+                    }
+                }
+            }
         }
     }
 }
@@ -167,10 +181,52 @@ private fun CallBody(content: @Composable ColumnScope.() -> Unit) {
                     .padding(horizontal = SIDE)
                     .line(LocalNockerlColors.current.cardHairline, atTop = true)
                     .padding(top = EDGE + Space.space2, bottom = Space.space2),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(BETWEEN),
             content = content,
         )
     }
 }
 
+/**
+ * What was sent and what came back. It is often very long, so it has a button of its own.
+ *
+ * @param about which call it is, for a screen reader.
+ * @param isFirst whether nothing else stands above it.
+ */
+@Composable
+private fun CallRecord(
+    label: String,
+    about: String,
+    isFirst: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val place = rememberKeepsItsPlace()
+    // The button has some free room above itself already.
+    val up = if (isFirst) AROUND else BETWEEN + AROUND - Space.space2
+    Column(modifier = place.modifier.higherBy(up)) {
+        MoreButton(label, said = "$label: $about", isOpen) {
+            place.willChange()
+            isOpen = !isOpen
+        }
+        OpensBelow(isOpen, place) {
+            Column(
+                modifier = Modifier.padding(top = Space.space2),
+                verticalArrangement = Arrangement.spacedBy(BETWEEN),
+                content = content,
+            )
+        }
+    }
+}
+
+/** It moves up, and needs so much less room. */
+private fun Modifier.higherBy(up: Dp): Modifier =
+    layout { measurable, space ->
+        val (inside, by) = measurable.measure(space) to up.roundToPx()
+        layout(inside.width, maxOf(0, inside.height - by)) { inside.place(0, -by) }
+    }
+
 private val SIDE = 10.dp
+
+/** Between two parts of an open call. */
+private val BETWEEN = 10.dp

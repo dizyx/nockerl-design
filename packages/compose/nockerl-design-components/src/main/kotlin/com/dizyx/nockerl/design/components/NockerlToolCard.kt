@@ -211,17 +211,15 @@ fun NockerlToolCard(
         },
     ) {
         val cut = noRoom.value.of(words)
-        if (cut.name) InFull(name, isCode = true)
         val full = all ?: line.takeIf { cut.line }
-        if (full != null) {
-            // The box of a line that was cut off has the name of the tool, unless that stands above it already.
-            val label = fullTextLabel ?: if (all != null) "Command" else name.takeUnless { cut.name }
-            NockerlCodeBlock(full, filename = label, wrap = true, size = NockerlCodeBlockSize.SLIM)
-        }
+        // The box of a line that was cut off has the name of the tool.
+        val boxName = fullTextLabel ?: if (all != null) COMMAND else name
+        if (cut.name && (full == null || boxName != name)) InFull(name, isCode = true)
+        if (full != null) NockerlCodeBlock(full, filename = boxName, wrap = true)
         for ((place, label) in labels.withIndex()) if (place in cut.labels) InFull(label)
         if (secondLine != null && cut.second) {
             if (secondLine.mono && secondLine.url == null) {
-                NockerlCodeBlock(secondLine.text, wrap = true, size = NockerlCodeBlockSize.SLIM)
+                NockerlCodeBlock(secondLine.text, filename = COMMAND, wrap = true)
             } else {
                 SecondWords(AnnotatedString(secondLine.text).withLabels(), secondLine)
             }
@@ -229,6 +227,8 @@ fun NockerlToolCard(
         content?.invoke(this)
     }
 }
+
+private const val COMMAND = "Command"
 
 /** Words that have no room in the row. */
 @Composable

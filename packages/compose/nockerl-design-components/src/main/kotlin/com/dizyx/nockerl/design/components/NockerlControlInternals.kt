@@ -101,7 +101,10 @@ internal fun signInk(
     tone: Color,
     part: Float,
     colors: NockerlColors,
-): Color = if (colors.onCard.luminance() > 0.5f) tone else tone.copy(alpha = part).compositeOver(colors.onCard)
+): Color = if (colors.isDark) tone else tone.copy(alpha = part).compositeOver(colors.onCard)
+
+/** Whether these are the colors of the dark theme. */
+internal val NockerlColors.isDark: Boolean get() = onCard.luminance() > 0.5f
 
 /**
  * Every line is as high as the style says, as on the web. Otherwise Compose takes a little away from

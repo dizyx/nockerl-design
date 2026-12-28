@@ -126,9 +126,12 @@ function ModelCalls() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize
+import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
@@ -160,7 +163,11 @@ fun Subagents() {
                 )
             },
             steps = { AllSteps() },
+            stepsActions = listOf(
+                NockerlMessageAction("Refresh", Icons.Outlined.Refresh) { refresh() },
+            ),
             calls = { ModelCalls() },
+            callsActions = listOf(NockerlMessageAction("Load more") { loadMore() }),
         )
     }
 }
@@ -168,10 +175,7 @@ fun Subagents() {
 // What the two rows open. It only exists while they are open.
 @Composable
 fun AllSteps() {
-    NockerlKeyValue(
-        items = listOf(NockerlKeyValueItem("Task", "Find every place that reads it.")),
-        size = NockerlKeyValueSize.COMPACT,
-    )
+    NockerlSubagentStep(NockerlSubagentStepKind.TASK, text = task)
     NockerlSubagentStep(NockerlSubagentStepKind.THOUGHT, text = "First the direct calls.")
     NockerlSubagentTool(
         name = "grep",
@@ -191,7 +195,14 @@ fun ModelCalls() {
         statusText = "OK",
         at = "2:03:41 PM",
         facts = "8.4s · 412 out",
-    )
+        recordLabel = "What was sent to the model",
+        record = { NockerlCodeBlock(request, wrap = true, size = NockerlCodeBlockSize.SLIM) },
+    ) {
+        NockerlKeyValue(
+            items = listOf(NockerlKeyValueItem("endpoint", endpoint, mono = true)),
+            size = NockerlKeyValueSize.COMPACT,
+        )
+    }
 }
 ```
 
@@ -243,6 +254,8 @@ fun ModelCalls() {
     { name: 'calls', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Its model calls, in a second row that opens.' },
     { name: 'stepsLabel', type: 'String', default: '"Steps"', description: 'The word on the row for the steps: "3 earlier steps".' },
     { name: 'stepsFact', type: 'CharSequence?', default: 'null', description: 'Stands beside that word: "2 tool calls · 30 words".' },
+    { name: 'stepsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about the steps, below them when they are open: "Refresh". Each has a <code>label</code>, an <code>icon</code>, <code>enabled</code> and <code>onClick</code>.' },
+    { name: 'callsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'The same for the model calls: "Load more".' },
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", which asks back first. Called after a "Yes".' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'It is stopping already. Then there is nothing to tap.' },
   ]}
@@ -264,11 +277,11 @@ fun ModelCalls() {
   of="NockerlSubagentStep"
   nameLabel="Parameter"
   rows={[
-    { name: 'kind', type: 'NockerlSubagentStepKind', required: true, description: 'What kind of step it is: <code>TOOL</code>, <code>THOUGHT</code> or <code>STATE</code>. It decides the sign.' },
+    { name: 'kind', type: 'NockerlSubagentStepKind', required: true, description: 'What kind of step it is: <code>TASK</code>, <code>TOOL</code>, <code>THOUGHT</code> or <code>STATE</code>. It decides the sign.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'name', type: 'String?', default: 'null', description: 'In the letters for code: the name of the tool, or "running web_fetch · 4 tools".' },
+    { name: 'name', type: 'String?', default: 'null', description: 'In the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word than "Task".' },
     { name: 'line', type: 'String?', default: 'null', description: 'Behind the name of a tool: its command, or its file.' },
-    { name: 'text', type: 'String?', default: 'null', description: 'What it thought, or a sentence beside what it does.' },
+    { name: 'text', type: 'CharSequence?', default: 'null', description: 'What it was asked to do, what it thought, or a sentence beside what it does. An <code>AnnotatedString</code> brings its styles along.' },
     { name: 'status', type: 'NockerlSubagentStepStatus', default: 'NockerlSubagentStepStatus.DONE', description: 'How the tool is doing: <code>DONE</code>, <code>FAILED</code>, <code>RUNNING</code> or <code>WRITING</code>.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Another sign, in gray, for a line that only tells something: that the output was cut off, for example.' },
   ]}
@@ -303,6 +316,8 @@ fun ModelCalls() {
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the call is open, when the app keeps track of it.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the call is open in the beginning.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the call.' },
+    { name: 'record', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'What was sent and what came back, word for word. It opens below everything else, and only exists then.' },
+    { name: 'recordLabel', type: 'String', default: '"Record"', description: 'The words that open the record: "What was sent to the model".' },
     { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Everything else about it: its values, its settings. It only exists while the call is open. Without anything to show, pass <code>null</code>.' },
   ]}
 />

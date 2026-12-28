@@ -175,12 +175,13 @@ class ToolCardUseTest {
                 listOf("Bash", command) to { Card(line = command) },
                 listOf("Command", command) to { Card(line = "cd site && bun run build", fullText = command) },
                 listOf("File", command) to { Card(line = "a", fullText = command, fullTextLabel = "File") },
+                // The box has the whole name already.
                 listOf("mcp__$LONG", "rm") to { Card(name = "mcp__$LONG", line = "rm") },
                 listOf("mcp__$LONG", "Command", command) to
                     { Card(name = "mcp__$LONG", line = "a", fullText = command) },
                 listOf(LONG) to { Card(labels = listOf("one", LONG)) },
                 listOf(LONG) to { Card(second = NockerlToolSecondLine(LONG)) },
-                listOf(command) to { Card(second = NockerlToolSecondLine(command, mono = true)) },
+                listOf("Command", command) to { Card(second = NockerlToolSecondLine(command, mono = true)) },
                 listOf(LONG, LONG, "content") to {
                     Card(labels = listOf(LONG), second = NockerlToolSecondLine(LONG)) { Text("content") }
                 },

@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlCodeKind
 import com.dizyx.nockerl.design.components.NockerlCodePiece
 import com.dizyx.nockerl.design.components.NockerlMessage
@@ -289,7 +288,7 @@ fun GalleryToolLargeFont() {
 
 @Composable
 private fun Output() =
-    NockerlCodeBlock("> Task :app:compileDebugKotlin\n> Task :app:testDebugUnitTest", filename = "Output", size = SLIM)
+    NockerlCodeBlock("> Task :app:compileDebugKotlin\n> Task :app:testDebugUnitTest", filename = "Output", wrap = true)
 
 private const val COMMAND =
     "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace"
@@ -329,6 +328,11 @@ internal val ClockIcon = drawing("M12 6v6l4 2$CIRCLE")
 internal val PencilIcon =
     drawing(
         "M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5zM15 5l4 4",
+    )
+internal val RefreshIcon =
+    drawing(
+        "M3 12a9 9 0 0 1 9-9 9.8 9.8 0 0 1 6.7 2.7L21 8M21 3v5h-5" +
+            "M21 12a9 9 0 0 1-9 9 9.8 9.8 0 0 1-6.7-2.7L3 16M8 16H3v5",
     )
 internal val SearchIcon = drawing("M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM21 21l-4.3-4.3")
 internal val StopIcon = drawing("M4 4h16v16H4z")

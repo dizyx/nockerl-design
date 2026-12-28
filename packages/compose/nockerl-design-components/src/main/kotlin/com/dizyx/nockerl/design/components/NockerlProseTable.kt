@@ -3,16 +3,22 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.CollectionInfo
@@ -22,12 +28,17 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+import com.dizyx.nockerl.design.tokens.Space
+import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlin.math.max
 import kotlin.math.min
 
@@ -43,6 +54,8 @@ import kotlin.math.min
  * @param align where the words of each column stand. A column without a value has them at its start.
  * @param style the style of the text around it.
  * @param label what a screen reader calls the table when the keyboard stops at it.
+ * @param plain only thin lines and no box, in small letters: a few settings in a card. Its cells are in the letters for
+ *   code, and gray from the third column on. It has its own look, whatever [style] says.
  */
 @Composable
 fun NockerlProseTable(
@@ -52,7 +65,9 @@ fun NockerlProseTable(
     align: List<TextAlign> = emptyList(),
     style: NockerlProseStyle = nockerlProseStyle(),
     label: String = "Table",
+    plain: Boolean = false,
 ) {
+    val look = if (plain) plainLook() else boxedLook(style)
     val hasHead = head.any { it.isNotEmpty() }
     val lines = if (hasHead) listOf(head) + rows else rows
     val columns = lines.maxOfOrNull { it.size } ?: 0
@@ -61,10 +76,9 @@ fun NockerlProseTable(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(NockerlPanelShape)
-                .border(width = 1.dp, color = style.line, shape = NockerlPanelShape)
+                .then(look.frame)
                 .semantics { collectionInfo = CollectionInfo(rowCount = lines.size, columnCount = columns) }
-                .scrollsSideways(rememberScrollState(), label, NockerlPanelShape),
+                .scrollsSideways(rememberScrollState(), label, look.shape),
         content = {
             for ((row, cells) in lines.withIndex()) {
                 for (column in 0 until columns) {
@@ -74,13 +88,13 @@ fun NockerlProseTable(
                         isHead = hasHead && row == 0,
                         isLast = row == lines.lastIndex,
                         align = align.getOrElse(column) { TextAlign.Start },
-                        style = style,
+                        look = look,
                     )
                 }
             }
         },
     ) { cells, space ->
-        val letters = style.table.fontSize.toPx()
+        val letters = look.head.fontSize.toPx()
         val widths =
             columnWidths(
                 cells = cells.chunked(columns),
@@ -108,6 +122,68 @@ fun NockerlProseTable(
     }
 }
 
+/** What a table looks like. */
+@Immutable
+private class TableLook(
+    /** Around all of it. */
+    val frame: Modifier,
+    val shape: Shape,
+    val head: TextStyle,
+    val headGround: Color,
+    /** The words in the first two columns, and in the others. */
+    val words: TextStyle,
+    val more: TextStyle,
+    val line: Color,
+    /** Whether there is a line between two columns, and one below the last row. */
+    val isBoxed: Boolean,
+    val headRoom: PaddingValues,
+    val room: PaddingValues,
+)
+
+/** In a frame, with lines between all cells. */
+@Composable
+private fun boxedLook(style: NockerlProseStyle): TableLook {
+    val colors = LocalNockerlColors.current
+    return remember(style, colors) {
+        val frame = Modifier.clip(NockerlPanelShape).border(width = 1.dp, color = style.line, shape = NockerlPanelShape)
+        TableLook(
+            frame = frame,
+            shape = NockerlPanelShape,
+            head = style.tableHead,
+            headGround = colors.cardSurface3,
+            words = style.table,
+            more = style.table,
+            line = style.line,
+            isBoxed = true,
+            headRoom = style.cell,
+            room = style.cell,
+        )
+    }
+}
+
+/** Only a thin line below each row. */
+@Composable
+private fun plainLook(): TableLook {
+    val colors = LocalNockerlColors.current
+    val small = MaterialTheme.typography.bodySmall
+    return remember(small, colors) {
+        val style = small.copy(lineHeight = 18.sp).withFullLines()
+        val code = style.nockerlMono()
+        TableLook(
+            frame = Modifier,
+            shape = RectangleShape,
+            head = style.copy(fontWeight = FontWeight.Medium, color = colors.onCardMuted),
+            headGround = Color.Transparent,
+            words = code.copy(color = colors.onCard),
+            more = code.copy(color = colors.onCardMuted),
+            line = colors.cardHairline,
+            isBoxed = false,
+            headRoom = PaddingValues(top = Space.space1, end = Space.space2, bottom = Space.space1 + EDGE),
+            room = PaddingValues(top = 5.dp, end = Space.space2, bottom = 5.dp + EDGE),
+        )
+    }
+}
+
 @Composable
 private fun Cell(
     text: CharSequence,
@@ -115,23 +191,23 @@ private fun Cell(
     isHead: Boolean,
     isLast: Boolean,
     align: TextAlign,
-    style: NockerlProseStyle,
+    look: TableLook,
 ) {
-    val ground = if (isHead) LocalNockerlColors.current.cardSurface3 else Color.Transparent
+    val words = if (place.columnIndex < 2) look.words else look.more
     Box(
         modifier =
             Modifier
-                .background(ground)
-                .edges(style.line, atStart = place.columnIndex > 0, below = !isLast)
+                .background(if (isHead) look.headGround else Color.Transparent)
+                .edges(look.line, atStart = look.isBoxed && place.columnIndex > 0, below = !look.isBoxed || !isLast)
                 .semantics(mergeDescendants = true) {
                     collectionItemInfo = place
                     if (isHead) heading()
-                }.padding(style.cell),
+                }.padding(if (isHead) look.headRoom else look.room),
     ) {
         NockerlProseText(
             text = text as? AnnotatedString ?: AnnotatedString(text.toString()),
             modifier = Modifier.fillMaxWidth(),
-            style = (if (isHead) style.tableHead else style.table).copy(textAlign = align),
+            style = (if (isHead) look.head else words).copy(textAlign = align),
         )
     }
 }

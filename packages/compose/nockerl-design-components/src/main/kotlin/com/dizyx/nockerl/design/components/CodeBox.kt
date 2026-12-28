@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -73,6 +74,8 @@ internal class CodeHead(
     val tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
     /** Whether there is always something to say, also without a name. */
     hasFacts: Boolean = false,
+    /** For a slim box that stands close to another one: a little more room between its lines. */
+    private val isAiry: Boolean = false,
 ) {
     val language: String? = language?.let(::nockerlLanguageLabel)
     val isSlim: Boolean get() = size == NockerlCodeBlockSize.SLIM
@@ -80,9 +83,30 @@ internal class CodeHead(
     val hasBar: Boolean get() = !isEmpty && !isSlim
     val isError: Boolean get() = tone == NockerlCodeBlockTone.ERROR
 
-    /** Free at the left and at the right of the code, and above it. */
+    /** Free at the left and at the right of the code. */
     val side: Dp get() = if (isSlim) 10.dp else Space.space3
-    val aboveCode: Dp get() = if (isSlim && !isEmpty) Space.space05 else Space.space2
+
+    /** Free above the code, and below it. */
+    val aboveCode: Dp
+        get() =
+            when {
+                !isSlim || isEmpty -> Space.space2
+                isAiry -> 1.dp
+                else -> Space.space05
+            }
+    val belowCode: Dp get() = if (isAiry) 7.dp else Space.space2
+
+    /** Free above the name in a slim box. */
+    val aboveName: Dp get() = if (isAiry) 5.dp else Space.space1
+
+    /** One line of the code. */
+    val line: TextUnit
+        get() =
+            when {
+                !isSlim -> 20.sp
+                isAiry -> 17.sp
+                else -> 16.sp
+            }
 
     /** Free at the end of a line: room for the copy button, when that stands in the corner. */
     val end: Dp get() = if (isEmpty) Space.space10 else side
@@ -214,6 +238,7 @@ private fun Body(
             label = head.label,
             shape = RoundedCornerShape(above, above, below, below),
             top = head.aboveCode,
+            bottom = head.belowCode,
             side = head.side,
             end = head.end,
             modifier = Modifier.semantics { group(AFTER_COPY) },
@@ -263,7 +288,7 @@ private fun Head(
                 .fillMaxWidth()
                 // What a finger can hit reaches over the code below.
                 .zIndex(1f)
-                .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = Space.space1, end = 10.dp) else bar),
+                .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = head.aboveName, end = 10.dp) else bar),
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
     ) {
         val line = Modifier.height(style.lineInDp())

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -80,17 +79,18 @@ private fun ToolRow(
     val mono = MaterialTheme.typography.bodySmall.nockerlMono()
     val text = remember(name) { AnnotatedString(name).asShown() }
     val said = listOf(text.said(), note ?: status.label).joinToString()
+    // The cyan of the tools is too pale for a small sign on a light card.
+    val sign = if (colors.isDark) colors.family.shellFs else colors.accentPrimary
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clearAndSetSemantics { contentDescription = said }
-                .heightIn(min = Space.space5)
                 .padding(horizontal = Space.space1),
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(14.dp.grownWith(12.sp)), tint = colors.accentPrimary)
+        Icon(icon, contentDescription = null, Modifier.size(14.dp.grownWith(12.sp)), tint = sign)
         Text(
             text = text,
             modifier = Modifier.weight(1f),
@@ -107,11 +107,23 @@ private fun ToolRow(
     }
 }
 
+/** The slim [NockerlCodeBlock], with a little more room, because several of them stand below each other here. */
 @Composable
 private fun StepCode(
     code: String,
     name: String,
-) = NockerlCodeBlock(code, filename = name, wrap = true, maxLines = LINES, size = NockerlCodeBlockSize.SLIM)
+) = CodeBox(
+    head = remember(name) { CodeHead(name, language = null, NockerlCodeBlockSize.SLIM, isAiry = true) },
+    code = remember(code) { codeLines(code) },
+    firstNumber = null,
+    marked = emptySet(),
+    wrap = true,
+    maxLines = LINES,
+    expanded = null,
+    onExpandedChange = null,
+    copyText = { code },
+    modifier = Modifier,
+)
 
 /** So many lines of an input or a result are shown at first. */
 private const val LINES = 12

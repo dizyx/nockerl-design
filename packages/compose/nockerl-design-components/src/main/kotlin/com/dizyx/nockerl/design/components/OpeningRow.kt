@@ -46,6 +46,7 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * @param fact stands beside the word, in gray.
  * @param hasLine whether a thin line separates the row from what is above it.
+ * @param actions what can be done about what stands inside. They stand below it, at the right.
  */
 @Composable
 internal fun OpeningRow(
@@ -53,6 +54,7 @@ internal fun OpeningRow(
     word: String,
     fact: CharSequence?,
     hasLine: Boolean,
+    actions: List<NockerlMessageAction>,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -99,9 +101,20 @@ internal fun OpeningRow(
                 tint = colors.onCardMuted,
             )
         }
-        OpensBelow(isOpen, place) { Opened(content) }
+        OpensBelow(isOpen, place) {
+            Opened {
+                content()
+                if (actions.isNotEmpty()) InRows(ActionRows) { for (action in actions) ActionButton(action) }
+            }
+        }
     }
 }
+
+private val ActionRows = RowsLayout(gap = Space.space2, betweenRows = Space.space2, atEnd = true)
+
+@Composable
+private fun ActionButton(action: NockerlMessageAction) =
+    SmallButton(action.label, sign = action.icon, isEnabled = action.enabled, onClick = action.onClick)
 
 /** What belongs to the row is set in, with a thin line beside it. */
 @Composable

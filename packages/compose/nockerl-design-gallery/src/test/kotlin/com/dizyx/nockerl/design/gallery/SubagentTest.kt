@@ -72,18 +72,18 @@ class SubagentTest {
         }
         for (canOpen in listOf(true, false)) {
             inAGroup(540, { rows(canOpen) }) {
-                // The row of the group is 40 high, with 8 free beside the cards.
+                // The row of the group is 40 high, with 8 free beside the cards. All of it stands inside of the edge.
                 val card = onNodeWithTag(CARD).fetchSemanticsNode().place
-                assertEquals(listOf(8f, 40f, 524f), listOf(card.left, card.top, card.width))
+                assertEquals(listOf(9f, 41f, 522f), listOf(card.left, card.top, card.width))
                 val sentence = onNode(hasContentDescription(TITLE, substring = true)).fetchSemanticsNode()
-                // The first row is 22 high, the title 20, and 2 are between them.
-                assertEquals(Rect(12f, 8f, 512f, 52f), sentence.within(card))
+                // The card has an edge, too. The first row is 22 high, the title 20, and 2 are between them.
+                assertEquals(Rect(13f, 9f, 509f, 53f), sentence.within(card))
                 val parts = listOf(node("All pass."), node("No answer"), step("Trimmed"), tagged(LATEST))
                 val places = parts.map { it.within(card).run { top to bottom } }
-                assertEquals(listOf(54f to 72f, 74f to 92f, 94f to 114f, 116f to 126f), places)
+                assertEquals(listOf(55f to 73f, 75f to 93f, 93f to 113f, 115f to 125f), places)
                 if (canOpen) {
                     val (steps, calls) = listOf("Steps", "Model calls").map { row(it).within(card) }
-                    assertEquals(listOf(131f to 179f, 179f to 227f), listOf(steps, calls).map { it.top to it.bottom })
+                    assertEquals(listOf(130f to 178f, 178f to 226f), listOf(steps, calls).map { it.top to it.bottom })
                     assertEquals("2 below the last row", 229f, card.height)
                 } else {
                     assertEquals("8 below the last thing", 134f, card.height)
@@ -146,11 +146,11 @@ class SubagentTest {
                 val stop = step("Stop $TITLE").place
                 assertEquals("it looks 32 high", 32f, stop.height)
                 if (isBelow) {
-                    // The row of the group, and 8. Then 16 for the first row, and 8 between the two.
-                    assertEquals(40f + 8 + 16 + 8, stop.top)
+                    // Two edges, the row of the group, and 8. Then 18 for the label, and 8 between the two rows.
+                    assertEquals(2 + 40f + 8 + 18 + 8, stop.top)
                     assertTrue("${stop.left}", stop.left < 130)
                 } else {
-                    assertEquals(listOf(40f + 8, width - 20f), listOf(stop.top, stop.right))
+                    assertEquals(listOf(2 + 40f + 8, width - 22f), listOf(stop.top, stop.right))
                 }
             }
         }
@@ -158,7 +158,7 @@ class SubagentTest {
         for ((width, isBelow) in listOf(440 to false, 387 to true)) {
             alone(width, card) {
                 val stop = step("Stop $TITLE").place
-                assertEquals("$width: $stop", isBelow, stop.right < width - 12)
+                assertEquals("$width: $stop", isBelow, stop.right < width - 13)
             }
         }
     }
@@ -172,7 +172,7 @@ class SubagentTest {
                 Triple(CARD, card, 560f),
                 Triple(CARD, { NockerlMessage(from = AGENT) { card() } }, 736f),
                 Triple(GROUPED, group, 560f),
-                Triple(CARD, group, 544f),
+                Triple(CARD, group, 542f),
                 Triple(GROUPED, { NockerlMessage(from = AGENT) { group() } }, 736f),
             )
         for ((tag, content, width) in sizes) {
@@ -228,9 +228,9 @@ class SubagentTest {
                         val contrast = picture.contrastIn(area)
                         if (contrast < least) tooWeak += "$mode, $status, $what: %.2f".format(contrast)
                     }
-                    check("model", at(20, 50, 100, 68), GRAY)
-                    check("place", at(130, 53, 250, 65), 4.5f)
-                    check("time", at(508, 51, 530, 67), 4.5f)
+                    check("model", at(22, 52, 102, 70), GRAY)
+                    check("place", at(132, 54, 252, 68), 4.5f)
+                    check("time", at(506, 53, 528, 69), 4.5f)
                     // It is red when something is broken, and gray when somebody has stopped it.
                     check("error", node("No answer at all").place, GRAY)
                     val steps = listOf("bash, a", "bash, b", "Thought: Hm", "state", "note").map { step(it).place }
