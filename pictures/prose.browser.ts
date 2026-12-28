@@ -1,4 +1,5 @@
-// A table that is wider than the screen of a phone. `bun run pictures:browser`.
+// What only a browser can tell about a text: whether a table is too wide, and how much room there is around a box.
+// `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
 
@@ -10,19 +11,37 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (columns: number): Promise<void> => page.evaluate((count) => (globalThis as unknown as { show: (columns: number) => Promise<void> }).show(count), columns);
+const show = (what: 'showTable' | 'showList', how: number | string): Promise<void> =>
+  page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
-  await show(2);
+  await show('showTable', 2);
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
 
 test('a wide one scrolls sideways with the keyboard, and the page does not', async () => {
-  await show(12);
+  await show('showTable', 12);
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => document.querySelector('.nk-prose-table')!.scrollLeft > 0);
   const { name, wide } = await page.evaluate(() => ({ name: document.activeElement!.getAttribute('aria-label'), wide: document.documentElement.scrollWidth > innerWidth }));
   expect([name, wide]).toEqual(['Files', false]);
+});
+
+test.each([
+  ['compact', 20],
+  ['comfortable', 26],
+] as const)('a box in a list has 8 above and below it: %s', async (density, line) => {
+  await show('showList', density);
+  const points = await page.evaluate(() =>
+    [...document.querySelectorAll('.nk-prose li')].map((point) => {
+      const box = point.querySelector('.nk-code')?.getBoundingClientRect();
+      return { top: point.getBoundingClientRect().top, box: box && [box.top, box.bottom] };
+    }),
+  );
+  const [first, second, third] = points;
+  // The words of a point are one line, and right below them is the box.
+  expect([first!.box![0]! - first!.top - line, second!.top - first!.box![1]!]).toEqual([8, 8]);
+  expect([second!.box![0]! - second!.top - line, third!.top - second!.box![1]!]).toEqual([8, 8]);
 });

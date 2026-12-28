@@ -28,6 +28,10 @@ export interface NockerlProseTableProps extends TableHTMLAttributes<HTMLTableEle
 }
 
 const HEADINGS = ':is(h1, h2, h3, h4, h5, h6)';
+/** One of our parts, in a text. */
+const PART = ':scope :is([class^="nk-"], [class*=" nk-"])';
+/** What stands as a box of its own between two lines of text. */
+const BOX = ':where(.nk-code, .nk-prose-table, pre, table, blockquote)';
 const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")`;
 const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas-alt);
     box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);`;
@@ -47,19 +51,26 @@ export const NOCKERL_PROSE_STYLES = `
   --nk-prose-h1: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h2: var(--nk-prose-text); --nk-prose-h3: var(--nk-prose-text);
   --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); }
 
-/* The space stands above a block. So there is none above the first one, and none below the last one. [class] makes these rules
-   stronger than the ones that a page has for its own text. */
-.nk-prose[class] > * { margin: 0; }
-.nk-prose[class] > * + * { margin-top: var(--nk-prose-gap); }
-.nk-prose[class] > ${HEADINGS} + * { margin-top: var(--space-2); }
-.nk-prose[class] > * + ${HEADINGS} { margin-top: var(--nk-prose-above); }
+/* The space stands above a block. So there is none above the first one, and none below the last one. It goes up to our own parts,
+   but not into them. [class] makes these rules stronger than the ones that a page has for its own text, and :where() makes all of them
+   equally strong. So the last one that fits wins. */
+@scope (.nk-prose) to (${PART} > *) { :scope[class] {
+  > *, :where(p, ul, ol, blockquote, pre, table, hr) { margin: 0; }
+  > * + * { margin-top: var(--nk-prose-gap); }
+  > :where(${HEADINGS}) + * { margin-top: var(--space-2); }
+  > * + :where(${HEADINGS}) { margin-top: var(--nk-prose-above); }
+  :where(li, blockquote) > * + * { margin-top: var(--space-2); }
+  :where(li) + *, :where(li) > :where(ul, ol) { margin-top: var(--nk-prose-item); }
+  /* A box needs more room, also right below the words of its point. They are no element there, so the box is the first one. */
+  :where(li) > ${BOX}, :where(li) > ${BOX} + *, :where(li:has(> ${BOX}:last-child)) + * { margin-top: var(--space-2); }
+} }
 
 .nk-prose-table { ${FRAME} }
 .nk-prose-table:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-prose-table > table { width: 100%; }
 
 /* The rest ends where another part of ours begins. It stands inside of :scope for the same reason. */
-@scope (.nk-prose) to (:scope :is([class^="nk-"], [class*=" nk-"]):not(.nk-prose-table)) { :scope {
+@scope (.nk-prose) to (${PART}:not(.nk-prose-table)) { :scope {
   ${HEADINGS} { font: var(--font-weight-medium) var(--nk-prose-small) var(--font-family-sans); color: var(--color-on-card-muted); }
   h1, h2, h3 { color: inherit; }
   h1 { font: var(--font-weight-medium) var(--nk-prose-h1) var(--font-family-sans); }
@@ -67,8 +78,6 @@ export const NOCKERL_PROSE_STYLES = `
   h3 { font: var(--font-weight-medium) var(--nk-prose-h3) var(--font-family-sans); }
   h4 { font: var(--font-weight-medium) var(--nk-prose-h4) var(--font-family-sans); color: var(--nk-prose-h4-ink); }
 
-  * > :is(p, ul, ol, blockquote, pre, table, hr) { margin: 0; }
-  li > * + *, blockquote > * + * { margin-top: var(--space-2); }
   strong, b { font-weight: var(--font-weight-medium); }
   em, i { font-style: italic; }
   del, s { color: var(--color-on-card-muted); }
@@ -78,7 +87,6 @@ export const NOCKERL_PROSE_STYLES = `
 
   ul, ol { padding: 0 0 0 var(--space-6); }
   ul { list-style: "•  "; }
-  li + li, li > ul, li > ol { margin-top: var(--nk-prose-item); }
   li::marker { color: var(--color-on-card-muted); font-variant-numeric: tabular-nums; }
 
   a { color: var(--nk-lnk-ink); font-weight: var(--font-weight-medium); text-underline-offset: .18em;
