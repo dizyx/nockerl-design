@@ -47,7 +47,7 @@
     },
     "onCardMuted": {
       "$type": "color",
-      "$value": "#a3a3a3"
+      "$value": "#a0a0a0"
     },
     "cardHairline": {
       "$type": "color",

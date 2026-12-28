@@ -104,7 +104,7 @@ public enum NockerlDarkColors {
     public static let cardSurface2 = Color(red: 0.200, green: 0.224, blue: 0.259, opacity: 1)
     public static let cardSurface3 = Color(red: 0.227, green: 0.255, blue: 0.290, opacity: 1)
     public static let onCard = Color(red: 0.910, green: 0.910, blue: 0.910, opacity: 1)
-    public static let onCardMuted = Color(red: 0.639, green: 0.639, blue: 0.639, opacity: 1)
+    public static let onCardMuted = Color(red: 0.627, green: 0.627, blue: 0.627, opacity: 1)
     public static let cardHairline = Color(red: 1.000, green: 1.000, blue: 1.000, opacity: 0.0784313725490196)
     public static let chromeSurface = Color(red: 0.082, green: 0.090, blue: 0.102, opacity: 1)
     public static let chromeActive = Color(red: 0.114, green: 0.125, blue: 0.141, opacity: 1)
@@ -163,7 +163,7 @@ public enum NockerlDarkColors {
     public static let codeString = Color(red: 0.298, green: 0.686, blue: 0.314, opacity: 1)
     public static let codeNumber = Color(red: 0.984, green: 0.573, blue: 0.235, opacity: 1)
     public static let codeType = Color(red: 0.753, green: 0.518, blue: 0.988, opacity: 1)
-    public static let codeComment = Color(red: 0.639, green: 0.639, blue: 0.639, opacity: 1)
+    public static let codeComment = Color(red: 0.627, green: 0.627, blue: 0.627, opacity: 1)
 }
 
 /// Light-theme palette.

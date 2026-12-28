@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,8 +39,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import com.dizyx.nockerl.design.tokens.Elevation
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
@@ -216,22 +215,34 @@ fun NockerlSheetGrip() {
 }
 
 /**
- * A **sheet header**: the title and the words below it stay where they are, while the content of the
- * sheet scrolls below them. A thin gray line is always there. When something has scrolled below it
- * ([scrolledUnder]), the header also has the hard shadow of a card, which falls onto the content.
+ * A **sheet header**: the title/subheading zone that stays pinned while
+ * a sheet's list/settings scroll BENEATH it. Without a separation cue the header
+ * text reads as "cut off" when content slides under; this provides it:
  *
- * The header itself is transparent, so the ground of the sheet can be seen. Place it as the first child of
- * a [NockerlBottomSheet], and take [scrolledUnder] from the content (e.g. `listState.canScrollBackward`).
+ * - a PERSISTENT hairline (the sheet plane's neutral `altHairline`, dark-gray
+ *   per theme, NEVER the warm accent), so the header is always demarcated; and
+ * - an on-scroll ELEVATION cue: when [scrolledUnder] is `true`, a soft neutral
+ *   shadow fades DOWN from the hairline onto the passing content (the shadow
+ *   tint, interpolated in, per law §7). The strip is reserved either way, so the
+ *   cue never shifts layout.
  *
- * @param title the title.
+ * The praised sheet gradient is untouched: the header is transparent over it and
+ * only adds the hairline + shadow. Place it as the FIRST child of a
+ * [NockerlBottomSheet] (below the grip); wire [scrolledUnder] from the content's
+ * scroll state (e.g. `listState.canScrollBackward`).
+ *
+ * @param title the header title.
  * @param modifier outer modifier.
- * @param subheading smaller words below the title.
- * @param leadingIcon a sign in front of the title, like a cog beside "Settings". It has the color of the
- *   title, and a screen reader does not say it.
- * @param onBack for a sheet inside of a sheet: shows an arrow in front of the title. The app changes the
- *   content by itself.
- * @param backContentDescription what a screen reader says for the arrow.
- * @param scrolledUnder `true` when content is scrolled beneath the header. It makes the edge stronger.
+ * @param subheading optional supporting line under the title.
+ * @param leadingIcon optional decorative glyph shown top-left, centered on the
+ *   title line (e.g. a settings cog beside "Settings"); rides the neutral on-plane
+ *   ink, never a status disc, never cyan. The divider is unchanged.
+ * @param onBack optional NESTED-SHEET back affordance: the header leads
+ *   with a chevron icon button; view swapping stays host-owned (mirror of the
+ *   react onBack).
+ * @param backContentDescription the back affordance's a11y name.
+ * @param scrolledUnder `true` when content is scrolled beneath the header,
+ *   strengthens the separation with the elevation cue.
  */
 @Composable
 fun NockerlSheetHeader(
@@ -244,58 +255,106 @@ fun NockerlSheetHeader(
     scrolledUnder: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .sheetEdge(scrolledUnder, isAtBottom = true)
-                .padding(horizontal = 20.dp, vertical = 4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                NockerlIconButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = backContentDescription,
-                    onClick = onBack,
-                    modifier = Modifier.size(28.dp),
-                    tint = colors.onCardAlt,
-                    size = 28.dp,
-                    iconSize = 18.dp,
+    // The cue interpolates in/out (law §7), a settled value in a static capture.
+    val cue by animateFloatAsState(
+        targetValue = if (scrolledUnder) 1f else 0f,
+        animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
+        label = "nockerlSheetHeaderCue",
+    )
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) {
+                    // Nested-sheet back: leads the header (mirror).
+                    NockerlIconButton(
+                        icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = backContentDescription,
+                        onClick = onBack,
+                        modifier = Modifier.size(28.dp),
+                        tint = colors.onCardAlt,
+                        size = 28.dp,
+                        iconSize = 18.dp,
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                if (leadingIcon != null) {
+                    // Optional leading glyph, centered on the TITLE line. Neutral
+                    // on-plane ink, NOT a status disc, NOT cyan; decorative (no a11y name,
+                    // the title carries the accessible name).
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        tint = colors.onCardAlt,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onCardAlt,
                 )
-                Spacer(modifier = Modifier.width(6.dp))
             }
-            if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
-                    contentDescription = null,
-                    tint = colors.onCardAlt,
-                    modifier = Modifier.size(20.dp),
+            if (subheading != null) {
+                Text(
+                    text = subheading,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onCardAltMuted,
+                    // Indent under the title text (past the icon) when one is present.
+                    modifier = if (leadingIcon != null) Modifier.padding(start = 30.dp) else Modifier,
                 )
-                Spacer(modifier = Modifier.width(10.dp))
             }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.onCardAlt,
-            )
         }
-        if (subheading != null) {
-            Text(
-                text = subheading,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onCardAltMuted,
-                // Indent under the title text (past the icon) when one is present.
-                modifier = if (leadingIcon != null) Modifier.padding(start = 30.dp) else Modifier,
-            )
-        }
+
+        // The separation strip: a persistent hairline at its top edge, then a
+        // soft shadow that fades down into the content when scrolledUnder.
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(HEADER_SHADOW_STRIP)
+                    .drawBehind {
+                        val hairlinePx = HAIRLINE_PX * density
+                        // Neutral dark-gray hairline (NOT orange), always present.
+                        drawRect(
+                            color = colors.altHairline,
+                            topLeft = Offset.Zero,
+                            size = Size(size.width, hairlinePx),
+                        )
+                        // The on-scroll elevation cue: shadow tint fading downward.
+                        if (cue > 0f) {
+                            drawRect(
+                                brush =
+                                    Brush.verticalGradient(
+                                        colors =
+                                            listOf(
+                                                colors.shadowTint.copy(
+                                                    alpha = colors.shadowTint.alpha * HEADER_SHADOW_ALPHA * cue,
+                                                ),
+                                                Color.Transparent,
+                                            ),
+                                        startY = hairlinePx,
+                                        endY = size.height,
+                                    ),
+                                topLeft = Offset(0f, hairlinePx),
+                                size = Size(size.width, size.height - hairlinePx),
+                            )
+                        }
+                    },
+        )
     }
 }
 
 /**
- * A **sheet footer**: a row of buttons that never scrolls away. Place it as the last child of a sheet
- * whose content has `weight(1f)`. It has the same edge as the [NockerlSheetHeader], only upwards: a thin
- * line, and a hard shadow as long as something goes on below it ([scrolledUnder], for example
- * `listState.canScrollForward`).
+ * A **sheet footer** is the PINNED action bar that never scrolls away:
+ * place it as the LAST child of a sheet whose scrollable middle carries
+ * `weight(1f)`, and it stays put while content scrolls BENEATH. The separation
+ * strip is the header cue INVERTED: a persistent hairline on the footer's top
+ * edge with a soft shadow fading UPWARD onto the passing content while
+ * [scrolledUnder] is `true` (wire `listState.canScrollForward`).
  *
  * The action row is end-aligned at the ratified CTA rhythm. Pair it with the
  * approval grammar (outline confirm / ghost cancel).
@@ -310,41 +369,66 @@ fun NockerlSheetFooter(
     scrolledUnder: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .sheetEdge(scrolledUnder, isAtBottom = false)
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
+    val colors = LocalNockerlColors.current
+    val cue by animateFloatAsState(
+        targetValue = if (scrolledUnder) 1f else 0f,
+        animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
+        label = "nockerlSheetFooterCue",
     )
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        // The INVERTED separation strip: hairline on the BOTTOM edge of the
+        // strip (the footer's top), shadow fading UP onto the passing content.
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(HEADER_SHADOW_STRIP)
+                    .drawBehind {
+                        val hairlinePx = HAIRLINE_PX * density
+                        drawRect(
+                            color = colors.altHairline,
+                            topLeft = Offset(0f, size.height - hairlinePx),
+                            size = Size(size.width, hairlinePx),
+                        )
+                        if (cue > 0f) {
+                            drawRect(
+                                brush =
+                                    Brush.verticalGradient(
+                                        colors =
+                                            listOf(
+                                                Color.Transparent,
+                                                colors.shadowTint.copy(
+                                                    alpha = colors.shadowTint.alpha * HEADER_SHADOW_ALPHA * cue,
+                                                ),
+                                            ),
+                                        startY = 0f,
+                                        endY = size.height - hairlinePx,
+                                    ),
+                                topLeft = Offset.Zero,
+                                size = Size(size.width, size.height - hairlinePx),
+                            )
+                        }
+                    },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }
+
+/** Reserved separation strip height (hairline + the soft on-scroll shadow). */
+private val HEADER_SHADOW_STRIP = 6.dp
+
+/** Hairline thickness in dp-units (scaled by density in the draw scope). */
+private const val HAIRLINE_PX = 1f
 
 /**
- * The edge between what stays and what scrolls: a thin line, and behind it the hard shadow of a card, as long
- * as something is below. The shadow falls onto the content, so this lies above it.
+ * Peak alpha of the on-scroll shadow cue (of the shadow tint), the level-1 rung of
+ * the generated [NockerlShadowTintAlpha] lift ladder (0.28). `val` (not `const`)
+ * because it reads the token object.
  */
-@Composable
-private fun Modifier.sheetEdge(
-    hasShadow: Boolean,
-    isAtBottom: Boolean,
-): Modifier {
-    val colors = LocalNockerlColors.current
-    val part by animateFloatAsState(
-        targetValue = if (hasShadow) NockerlShadowTintAlpha.level2 else 0f,
-        animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
-        label = "nockerlSheetEdge",
-    )
-    return zIndex(1f)
-        .drawBehind {
-            val (line, shadow) = LINE.toPx() to Elevation.level2.toPx()
-            val shade = colors.shadowTint.copy(alpha = colors.shadowTint.alpha * part)
-            val (lineAt, shadowAt) = if (isAtBottom) size.height - line to size.height else 0f to -shadow
-            drawRect(colors.altHairline, topLeft = Offset(0f, lineAt), size = Size(size.width, line))
-            drawRect(shade, topLeft = Offset(0f, shadowAt), size = Size(size.width, shadow))
-        }.padding(top = if (isAtBottom) 0.dp else LINE, bottom = if (isAtBottom) LINE else 0.dp)
-}
-
-private val LINE = 1.dp
+private val HEADER_SHADOW_ALPHA = NockerlShadowTintAlpha.level1

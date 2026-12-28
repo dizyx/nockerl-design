@@ -9,7 +9,6 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
 - **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
 - **Every name with its sign as a plain SVG,** for a README or a slide, where no component can stand. They are in [`logos/lockups`](https://github.com/dizyx/nockerl-design/tree/main/logos), for a light and for a dark surface. The words are drawings, so nobody needs our font.
-- **Gray words on a card are a little lighter in the dark theme:** `onCardMuted` is `#A3A3A3` and was `#A0A0A0`. On a card that lies on another card, `cardSurface2`, they had a contrast of 4.4, and now they have 4.6. Comments in code have the same gray.
 
 ### React
 
@@ -26,7 +25,6 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlToolCard`,** one call of a tool, with the same options as on the web: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a tap, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside only exists while it is open. In a list, the row stays below the finger when the card opens and closes, also in a list that is built from the bottom up. With 200 cards on the screen, one more takes 11 ms on a computer.
 - **Letters that nobody sees have a label now,** as on the web: in the row of a tool, in a code block and the name above it, and in a badge. In its place, each has a small amber label with its number, "U+202E", and no effect on the text around it any more. The copy button and a selection still take the exact text. An emoji stays as it is.
 - **A text from a parser has smaller letters in a card.** `nockerlProseStyle` with `COMPACT` finds out by itself that it is inside of one.
-- **The header and the footer of a bottom sheet have a hard shadow,** as on the web. `NockerlSheetHeader` and `NockerlSheetFooter` had a soft one and kept 5 dp free for it. Now it falls onto the content, and both take 5 dp less.
 
 ### Swift
 
