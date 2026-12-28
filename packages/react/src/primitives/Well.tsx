@@ -92,7 +92,8 @@ export const NockerlWell = forwardRef<HTMLElement, NockerlWellProps>(function No
   const cls = ['nk-well', layout === 'area' ? 'nk-well--area' : 'nk-well--field', className]
     .filter(Boolean)
     .join(' ');
-  assertComposeChildren('NockerlWell', '*', children);
+  // It is the frame for an input: NockerlTextField puts its own into it, and so does a search field that you make.
+  assertComposeChildren('NockerlWell', '*', children, 'default', ['input', 'textarea']);
   return (
     <Tag {...rest} ref={ref} className={cls}>
       {children}
@@ -101,8 +102,9 @@ export const NockerlWell = forwardRef<HTMLElement, NockerlWellProps>(function No
   );
 });
 
-/** CONTAINER: a generic recessed wrapper; its children may be ANY design component
- *  (raw facsimile elements are still forbidden in the slot). Renders no facsimiles itself. */
+/** CONTAINER: a generic recessed wrapper; its children may be ANY design component, or a raw
+ *  input or textarea (other raw facsimile elements are still forbidden in the slot). Renders no
+ *  facsimiles itself. */
 export const compose = {
   slots: { default: { accepts: '*' } },
 } satisfies ComposeContract;

@@ -120,7 +120,7 @@ export function tierOf(c: ComposeContract): ComposeTier {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RUNTIME dev-warning (Phase 4). The static compose-graph gate catches off-contract
+// RUNTIME dev-warning. The static compose-graph gate catches off-contract
 // composition in THIS repo; this catches it at runtime in CLIENT apps (the dashboard,
 // landing pages) that compose the published components. A container calls
 // `assertComposeChildren` in its render with a slot's accepts + the slot's children; in
@@ -145,19 +145,22 @@ function warnOnceCompose(key: string, message: string): void {
  * It walks the direct children and, in development, warns when a child is a raw facsimile
  * element (a bare <button>/<input>/<a>/… or a [role=…] reimplementation) or a design
  * component not in `accepts` (when `accepts` is an explicit list; '*' allows any design
- * component but still forbids raw facsimiles). No-op in production; dedupes warnings.
+ * component but still forbids raw facsimiles). `raw` names the tags that belong into the
+ * slot all the same, like the input in a well. No-op in production; dedupes warnings.
  */
 export function assertComposeChildren(
   component: string,
   accepts: SlotAccepts,
   children: ReactNode,
   slot = 'default',
+  raw: readonly string[] = [],
 ): void {
   if (process.env.NODE_ENV === 'production') return;
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
     const type = child.type as string | { displayName?: string; name?: string };
     if (typeof type === 'string') {
+      if (raw.includes(type)) return;
       const role = (child.props as { role?: string } | null | undefined)?.role;
       const isFacsimile = RUNTIME_FACSIMILE_TAGS.has(type) || (role != null && RUNTIME_FACSIMILE_ROLES.has(role));
       if (isFacsimile) {

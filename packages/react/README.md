@@ -65,9 +65,16 @@ import '@fontsource/space-mono/700.css';
 ```
 
 Use `@fontsource/outfit` (family `Outfit`), **not** `@fontsource-variable/outfit` (whose
-family is `Outfit Variable` and won't match the token). The family names match the token
-names, so nothing else needs wiring. (Any other Outfit / Space Mono delivery works too,
-whether Google Fonts or a local `@font-face`, as long as the loaded family names match.)
+family is `Outfit Variable` and won't match the token). Any other Outfit / Space Mono
+delivery works too, whether Google Fonts or a local `@font-face`, as long as the loaded
+family names match.
+
+Then give your page this font. Many components take it from the page around them, like the
+words in a list, a tab or a card. Without this rule they are in the font of the system:
+
+```css
+body { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
+```
 
 ## Theming & dark mode
 

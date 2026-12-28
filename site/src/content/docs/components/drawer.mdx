@@ -26,6 +26,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 // NockerlDrawer and NockerlNavSurface are the same
 // component: a panel over the page, or beside it.
+import { useState } from 'react';
 import { NockerlDrawer, NockerlNavItem, NockerlButton } from '@dizyx/nockerl-react';
 
 export function Workspace({ stage }: { stage: HTMLElement | null }) {
