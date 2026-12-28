@@ -40,6 +40,14 @@ internal fun Modifier.scrollsSideways(
     state: ScrollState,
     label: String,
     shape: Shape,
+): Modifier = reachedByKeys(state, label, shape).horizontalScroll(state)
+
+/** The part of it for the keyboard, when only something inside of this scrolls. */
+@Composable
+internal fun Modifier.reachedByKeys(
+    state: ScrollState,
+    label: String,
+    shape: Shape,
 ): Modifier {
     // The state says how much is hidden only after it was measured. Until then it has the largest number there is.
     val scrolls by remember(state) { derivedStateOf { state.maxValue in 1..<Int.MAX_VALUE } }
@@ -64,7 +72,6 @@ internal fun Modifier.scrollsSideways(
             if (by != 0f) scope.launch { state.animateScrollBy(by * state.viewportSize) }
             by != 0f
         }.focusable(enabled = scrolls, interactionSource = source)
-        .horizontalScroll(state)
 }
 
 /** How far a key goes, as a part of what can be seen. */

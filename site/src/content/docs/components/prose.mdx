@@ -82,6 +82,7 @@ export function Reply({ text }: { text: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlProseBlock
@@ -133,6 +134,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT) {
     NockerlProsePoint("1.", style = prose) { Text("Update the app") }
     NockerlProseTask(done = true, style = prose) { Text("Tests") }
     NockerlProseQuote { Text("It is enough.", style = prose.quote) }
+    NockerlCodeBlock("bun install", language = "bash")
     NockerlProseTable(
         head = listOf("File", "Lines"),
         rows = listOf(listOf("backoff.ts", "12")),

@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
@@ -141,6 +142,7 @@ private fun Everything(density: NockerlProseDensity) {
                 Text("And its second paragraph.", style = prose.text)
             }
         },
+        BOX to { NockerlCodeBlock(KOTLIN, language = "Kotlin") },
         BOX to { Files(prose) },
         HEADING to { Text("A small heading", style = prose.h5) },
         TEXT to { Text("Text below it.", style = prose.text) },
@@ -232,16 +234,24 @@ private fun WideTable(prose: NockerlProseStyle) {
 /** Each box is 8dp away from the words above it, and from the next point. */
 @Composable
 private fun BoxesInAList(prose: NockerlProseStyle) {
-    Points(prose, BOX, BOX) {
+    Points(prose, BOX, TEXT, BOX, BOX) {
         NockerlProsePoint("1.", style = prose) {
+            Text("Install the packages:")
+            Install()
+        }
+        NockerlProsePoint("2.", style = prose) {
+            Text("Start it:")
+            Install()
+            Text("Then open the page.")
+        }
+        NockerlProsePoint("3.", style = prose) {
             Text("These are the files:")
             NockerlProseTable(emptyList(), listOf(listOf(prose.file("backoff.ts"), "12 lines")), style = prose)
         }
-        NockerlProsePoint("2.", style = prose) {
+        NockerlProsePoint("4.", style = prose) {
             Text("And a quote:")
             NockerlProseQuote { Text("It is enough.", style = prose.text) }
         }
-        NockerlProsePoint("3.", style = prose) { Text("Then open the page.") }
     }
 }
 
@@ -249,9 +259,13 @@ private fun BoxesInAList(prose: NockerlProseStyle) {
 private fun BoxesInAQuote(prose: NockerlProseStyle) {
     NockerlProseQuote {
         Text("Somebody wrote:", style = prose.text)
+        Install()
         NockerlProseTable(emptyList(), listOf(listOf(prose.file("backoff.ts"), "12 lines")), style = prose)
     }
 }
+
+@Composable
+private fun Install() = NockerlCodeBlock("bun install --frozen-lockfile", language = "bash")
 
 /** Puts the blocks of a text below each other, with the space that our style gives for each. */
 @Composable
