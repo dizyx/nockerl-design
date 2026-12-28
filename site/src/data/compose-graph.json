@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 104,
-    "withContract": 104,
-    "leaf": 77,
-    "optional": 21,
+    "components": 102,
+    "withContract": 102,
+    "leaf": 76,
+    "optional": 20,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -157,25 +157,6 @@
       "renders": [],
       "consumers": []
     },
-    "CardFrame": {
-      "hierTier": "behavior",
-      "tier": "optional",
-      "slots": {
-        "default": {
-          "accepts": "*",
-          "required": false
-        }
-      },
-      "owns": [],
-      "hasContract": true,
-      "renders": [
-        "CardHead"
-      ],
-      "consumers": [
-        "Thinking",
-        "ToolCard"
-      ]
-    },
     "CardHead": {
       "hierTier": "behavior",
       "tier": "leaf",
@@ -187,7 +168,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "CardFrame"
+        "ToolCard"
       ]
     },
     "Chart": {
@@ -1125,17 +1106,6 @@
       "renders": [],
       "consumers": []
     },
-    "Thinking": {
-      "hierTier": "composite",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [],
-      "hasContract": true,
-      "renders": [
-        "CardFrame"
-      ],
-      "consumers": []
-    },
     "TimePicker": {
       "hierTier": "composite",
       "tier": "leaf",
@@ -1193,7 +1163,7 @@
       "owns": [],
       "hasContract": true,
       "renders": [
-        "CardFrame",
+        "CardHead",
         "SignChip"
       ],
       "consumers": []

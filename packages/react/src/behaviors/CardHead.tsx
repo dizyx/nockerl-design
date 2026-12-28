@@ -7,8 +7,7 @@
  * so that a link in the second line works by itself. A screen reader hears one sentence, `said`, and
  * nothing of the single pieces.
  *
- * A title made of words breaks when it has no room. The name of a tool and its command do not. They are cut off,
- * and because whatever is cut off has to open in full, `onCut` says what.
+ * It also finds out what does not fit, because whatever is cut off has to open in full. `onCut` says what.
  */
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -44,7 +43,7 @@ export interface CardHeadProps {
   name: string;
   /** Behind the name, in gray. */
   line?: string | undefined;
-  /** `code` is for a tool, in one line. `words` is for a title, and it breaks. */
+  /** `code` is for a tool, `words` for a title that somebody wrote. */
   letters?: 'code' | 'words';
   labels?: string[];
   secondLine?: CardSecondLine | undefined;
@@ -74,10 +73,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head .nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .nk-head__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
-.nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
-/* Small letters in the line of larger ones: without a height of their own they would stretch it. */
-.nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
 .nk-head__words .nk-badge { display: block; box-sizing: border-box; line-height: var(--font-line-height-14); }
 /* It is as wide as its words, so that the row notices when their letters load late. */
 .nk-head__below { flex: 1 0 100%; min-width: 0; display: flex; }
@@ -116,7 +112,7 @@ function cutOff(box: Element, words: Node = box, dots = 0): boolean {
 /** The words of the second line, or its link. A card shows them inside once more, when they are cut off in the row. */
 export const SecondWords = ({ text, href }: CardSecondLine) =>
   href ? (
-    <a className="nk-head__link" href={href} target="_blank" rel="noreferrer" aria-label={`${text} (opens in a new tab)`}>
+    <a className="nk-head__link" href={href} target="_blank" rel="noreferrer">
       {text}
     </a>
   ) : (
@@ -161,13 +157,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
       <span ref={words} className="nk-head__words">
         <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
           {name}
-          {line && ' '}
-          {line && (
-            <span className="nk-head__line">
-              {letters === 'words' && '· '}
-              {firstLine(line)}
-            </span>
-          )}
+          {line && <span className="nk-head__line"> {firstLine(line)}</span>}
         </span>
         {labels.map((label, i) => (
           <NockerlBadge key={i} label={label} tone="neutral" variant="soft" size="sm" mono />

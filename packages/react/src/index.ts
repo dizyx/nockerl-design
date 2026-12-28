@@ -49,7 +49,6 @@ export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type Nocker
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent } from './composites/Toast.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
-export { NOCKERL_THINKING_STYLES, NockerlThinking, type NockerlThinkingProps } from './composites/Thinking.js';
 export { NOCKERL_TOOL_CARD_STYLES, NockerlToolCard, type NockerlToolCardProps, type NockerlToolFamily, type NockerlToolSecondLine, type NockerlToolStatus } from './composites/ToolCard.js';
 export { NOCKERL_TREE_STYLES, NockerlTree, type NockerlTreeProps, type NockerlTreeNode, type NockerlTreeFileType, type NockerlTreeSelectable } from './composites/Tree.js';
 export { NOCKERL_AVATAR_STYLES, NockerlAvatar, NockerlAvatarStack, type NockerlAvatarProps, type NockerlAvatarShape, type NockerlAvatarSize, type Presence } from './primitives/Avatar.js';

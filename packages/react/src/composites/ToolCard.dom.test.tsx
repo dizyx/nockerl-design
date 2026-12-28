@@ -24,9 +24,9 @@ function mount(props: Partial<NockerlToolCardProps>) {
   return {
     render,
     button: () => host.querySelector<HTMLButtonElement>('.nk-head__all'),
-    body: () => host.querySelector('.nk-frame__body'),
+    body: () => host.querySelector('.nk-tool__body'),
     // The words of it, for an expect.
-    inside: () => host.querySelector('.nk-frame__body')?.textContent,
+    inside: () => host.querySelector('.nk-tool__body')?.textContent,
     arrow: () => host.querySelector('.nk-head__arrow svg') !== null,
     // What a screen reader finds: the button by its name, and everything that is not hidden from it.
     heard: () => {
@@ -65,7 +65,7 @@ test('labels and the second line belong to the sentence, and a link is there by 
   render({ secondLine: { text: 'nockerl.ai', href: 'https://nockerl.ai' }, status: 'done', children: 'x' });
   expect(said()).toEqual(['Bash, Done', 'nockerl.ai']);
   const link = document.querySelector('a')!;
-  expect([link.getAttribute('href'), link.target, link.getAttribute('aria-label'), link.closest('button') === null]).toEqual(['https://nockerl.ai', '_blank', 'nockerl.ai (opens in a new tab)', true]);
+  expect([link.getAttribute('href'), link.target, link.closest('button') === null]).toEqual(['https://nockerl.ai', '_blank', true]);
 });
 
 test('an arrow only when there is something to see', () => {
@@ -107,10 +107,10 @@ test('of a command with several lines the row shows the first, and all of them s
   const { arrow, body, render } = mount({ line: script, defaultExpanded: true });
   const row = () => document.querySelector('.nk-head__line')!.textContent;
   const box = () => body()!.querySelector('.nk-code__lines')!.textContent;
-  expect([row(), box()]).toEqual(['cd site …', `${script}\n`]);
+  expect([row(), box()]).toEqual([' cd site …', `${script}\n`]);
   // Also when it was told twice, as line and as full text.
   render({ line: script, fullText: script });
-  expect([row(), box()]).toEqual(['cd site …', `${script}\n`]);
+  expect([row(), box()]).toEqual([' cd site …', `${script}\n`]);
   // A line break at the end is no second line.
   render({ line: 'bun test\n' });
   expect(arrow()).toBe(false);

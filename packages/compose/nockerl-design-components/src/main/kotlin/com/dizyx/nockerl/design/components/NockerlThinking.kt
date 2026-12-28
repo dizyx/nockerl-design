@@ -33,8 +33,8 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
-import com.dizyx.nockerl.design.tokens.nockerlShadow
 
 /**
  * The **thinking / reasoning** card is the agent's chain-of-thought surface,
@@ -131,7 +131,7 @@ private fun ThinkingBrainTile(warm: Color) {
         modifier =
             Modifier
                 .size(28.dp)
-                .nockerlShadow(elevation = NockerlElevation.Level1, shape = NockerlControlShape)
+                .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = NockerlControlShape)
                 .clip(NockerlControlShape)
                 .background(warm)
                 .nockerlLitSurface(shape = NockerlControlShape),

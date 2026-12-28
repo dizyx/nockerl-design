@@ -366,10 +366,6 @@
         "slug": "components/tool-card"
       },
       {
-        "label": "Thinking",
-        "slug": "components/thinking"
-      },
-      {
         "label": "Spawn cards",
         "slug": "components/spawn-cards"
       },
