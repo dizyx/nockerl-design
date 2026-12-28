@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,17 +63,35 @@ internal fun CardHead(
     title: @Composable () -> Unit,
     second: @Composable () -> Unit,
     end: @Composable () -> Unit,
+    kind: HeadKind = HeadKind.BUTTON,
 ) {
-    val least = Space.space16.grownWith(LETTERS)
+    val least = kind.least.grownWith(LETTERS)
     Layout(
         contents = listOf(behind, tile, title, second, end),
         modifier = Modifier.fillMaxWidth(),
-        measurePolicy = remember(least) { HeadLayout(least) },
+        measurePolicy = remember(least, kind) { HeadLayout(least, kind) },
     )
+}
+
+/** What the row at the top of a card is for. */
+internal enum class HeadKind(
+    /** With less room than this for the words, what is at the right goes below them. */
+    val least: Dp,
+    /** So high it is at least. */
+    val height: Dp,
+    /** Between the words and what went below them. */
+    val gap: Dp,
+) {
+    /** The whole row opens the card, so it is as high as a finger needs. */
+    BUTTON(least = Space.space16, height = 48.dp, gap = Space.space1),
+
+    /** The title of a card that is always open. It is a sentence, and nothing in the row is ever cut off. */
+    TITLE(least = 200.dp, height = Space.space10, gap = GAP),
 }
 
 private class HeadLayout(
     private val least: Dp,
+    private val kind: HeadKind,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -83,30 +102,34 @@ private class HeadLayout(
         val gap = GAP.roundToPx()
         val inner = width.without(2 * side)
         val sign = tile.single().fit(inner)
-        val right = end.single().fit(inner)
-        val beside = inner.without(sign.width + gap + gap + right.width)
-        val isBelow = beside < least.roundToPx()
-        val room = if (isBelow) inner.without(sign.width + gap) else beside
+        val besideSign = inner.without(sign.width + gap)
+        // What goes below a title keeps to its left edge, and below the name of a tool it stands at the right.
+        val isTitle = kind == HeadKind.TITLE
+        val right = end.single().fit(if (isTitle) besideSign else inner)
+        val beside = if (right.width == 0) besideSign else besideSign.without(gap + right.width)
+        val isBelow = right.width > 0 && beside < least.roundToPx()
+        val room = if (isBelow) besideSign else beside
 
         val betweenLabels = Space.space2.roundToPx()
         val betweenRows = Space.space05.roundToPx()
         val rows = inRows(title.map { it.fit(room) }, room, betweenLabels) + second.map { listOf(it.fit(room)) }
         val wordsWide = rows.maxOf { row -> row.sumOf { it.width } + betweenLabels * (row.size - 1) }
         val wordsHigh = rows.sumOf { row -> row.maxOf { it.height } } + betweenRows * (rows.size - 1)
-        val needed = 2 * side + sign.width + gap + wordsWide + gap + right.width
+        // As wide as it would like to be, everything stands in one row.
+        val needed = 2 * side + sign.width + gap + maxOf(wordsWide, least.roundToPx()) + gap + right.width
 
         val first = maxOf(sign.height, wordsHigh, if (isBelow) 0 else right.height)
-        val content = if (isBelow) first + Space.space1.roundToPx() + right.height else first
+        val content = if (isBelow) first + kind.gap.roundToPx() + right.height else first
         val all =
             IntSize(
                 width = if (width == Constraints.Infinity) needed else width,
-                height = maxOf(ROW.roundToPx(), content + 2 * Space.space2.roundToPx()),
+                height = maxOf(kind.height.roundToPx(), content + 2 * Space.space2.roundToPx()),
             )
         val top = (all.height - content) / 2
         val rightAt = if (isBelow) content - right.height else (first - right.height) / 2
         for (part in behind) part.fill(all).at(0, 0)
         sign.at(side, top + (first - sign.height) / 2)
-        right.at(all.width - side - right.width, top + rightAt)
+        right.at(if (isBelow && isTitle) side + sign.width + gap else all.width - side - right.width, top + rightAt)
         var y = top + (first - wordsHigh) / 2
         for (row in rows) {
             val high = row.maxOf { it.height }
@@ -119,26 +142,6 @@ private class HeadLayout(
         }
         return all
     }
-}
-
-/** Puts parts beside each other, and into the next row when there is no room. */
-private fun inRows(
-    parts: List<Part>,
-    room: Int,
-    gap: Int,
-): List<List<Part>> {
-    val rows = mutableListOf<MutableList<Part>>()
-    var free = 0
-    for (part in parts) {
-        if (rows.isEmpty() || free < gap + part.width) {
-            rows += mutableListOf(part)
-            free = room - part.width
-        } else {
-            rows.last() += part
-            free -= gap + part.width
-        }
-    }
-    return rows
 }
 
 /** The round sign at the start of the row. */
@@ -166,6 +169,26 @@ internal fun CardTile(
 }
 
 /**
+ * What a card is about, in one sentence for a screen reader. It lies behind the words.
+ *
+ * @param isNews whether a screen reader says it at once, because it needs attention now.
+ */
+@Composable
+internal fun CardSentence(
+    said: String,
+    isNews: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier.semantics {
+                contentDescription = said
+                if (isNews) liveRegion = LiveRegionMode.Polite
+            },
+    )
+}
+
+/**
  * The whole row for a screen reader, in one sentence, and for a finger, when the card can be opened. It lies
  * behind the words. So a link in them works by itself.
  *
@@ -187,12 +210,7 @@ internal fun CardButton(
         } else {
             Modifier
         }
-    val sentence =
-        Modifier.semantics {
-            contentDescription = said
-            if (isNews) liveRegion = LiveRegionMode.Polite
-        }
-    Box(modifier = sentence.then(button))
+    CardSentence(said, isNews, button)
 }
 
 /**
@@ -207,11 +225,7 @@ internal fun CardEnd(
     canOpen: () -> Boolean,
     status: @Composable RowScope.() -> Unit,
 ) {
-    val turn by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f,
-        animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
-        label = "nockerlCardArrow",
-    )
+    val turn by arrowTurn(isOpen)
     Row(
         modifier = Modifier.clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(GAP),
@@ -233,8 +247,14 @@ internal fun CardEnd(
 
 private val LETTERS = 12.sp
 
+/** An arrow points down, and up when something is open. */
+@Composable
+internal fun arrowTurn(isOpen: Boolean): State<Float> =
+    animateFloatAsState(
+        targetValue = if (isOpen) 180f else 0f,
+        animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
+        label = "nockerlCardArrow",
+    )
+
 /** Between the tile, the words, how it is doing, and the arrow. */
 private val GAP = 10.dp
-
-/** What a finger needs. */
-private val ROW = 48.dp

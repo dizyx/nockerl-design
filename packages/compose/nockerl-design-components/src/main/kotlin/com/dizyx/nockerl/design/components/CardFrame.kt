@@ -25,9 +25,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
@@ -40,8 +42,12 @@ internal class CardLook(
     val ground: Color,
     val edge: Color,
     /** Whether it lies on what is around it, with a shadow and a light edge at the top. If not, it is flat. */
-    val isLifted: Boolean,
+    val isLifted: Boolean = false,
 )
+
+/** The look of the cards that stand between the words of a reply. */
+internal fun liftedCard(colors: NockerlColors): CardLook =
+    CardLook(ground = colors.cardSurface1, edge = colors.cardHairline, isLifted = true)
 
 /**
  * A card that opens: its frame, the row at the top, and what stands below it.
@@ -65,16 +71,7 @@ internal fun CardFrame(
     var isOpenHere by rememberSaveable { mutableStateOf(defaultExpanded) }
     val isOpen = expanded ?: isOpenHere
     val place = rememberKeepsItsPlace()
-    val width = if (LocalInMessage.current) Modifier else Modifier.widthIn(max = NockerlSize.chatToolCardMax)
-    Frame(
-        look = look,
-        modifier =
-            modifier
-                .then(width)
-                .fillMaxWidth()
-                .then(place.modifier)
-                .semantics { isTraversalGroup = true },
-    ) {
+    CardGround(look, modifier.asWideAsCard().then(place.modifier)) {
         Column {
             head(isOpen) {
                 place.willChange()
@@ -86,23 +83,39 @@ internal fun CardFrame(
     }
 }
 
+/** In a message a card is as wide as the message. Alone it does not get wider than its words can be read. */
 @Composable
-private fun Frame(
+internal fun Modifier.asWideAsCard(): Modifier {
+    val most = if (LocalInMessage.current) Modifier else Modifier.widthIn(max = NockerlSize.chatToolCardMax)
+    return then(most).fillMaxWidth()
+}
+
+/** The ground of a card and its edge. A screen reader stays in the card until it has read all of it. */
+@Composable
+internal fun CardGround(
     look: CardLook,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
     val shape = NockerlPanelShape
+    val group = modifier.semantics { isTraversalGroup = true }
     if (look.isLifted) {
-        NockerlSurface(modifier, shape, look.ground, elevation = NockerlElevation.Level1, border = look.edge) {
+        NockerlSurface(group, shape, look.ground, elevation = NockerlElevation.Level1, border = look.edge) {
             content()
         }
     } else {
         CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCard) {
-            Box(modifier.clip(shape).background(look.ground).border(1.dp, look.edge, shape)) { content() }
+            Box(group.clip(shape).background(look.ground).border(1.dp, look.edge, shape)) { content() }
         }
     }
 }
+
+/** The letters of a text inside of a card. */
+internal val InCardStyle: TextStyle
+    @Composable get() {
+        val small = MaterialTheme.typography.bodySmall
+        return small.copy(lineHeight = 18.sp).withFullLines()
+    }
 
 /** What stands in an open card, below a thin [line]. */
 @Composable
@@ -110,8 +123,7 @@ private fun CardBody(
     line: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val small = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp)
-    CompositionLocalProvider(LocalTextStyle provides small.withFullLines(), LocalInCard provides true) {
+    CompositionLocalProvider(LocalTextStyle provides InCardStyle, LocalInCard provides true) {
         Column(
             modifier =
                 Modifier

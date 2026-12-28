@@ -32,21 +32,8 @@ import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
 /**
- * The **spawn cards**: the agent-spawn surfaces as TOOL-CARD-FAMILY
- * siblings (the verdict: EXTEND the tool-card grammar, don't invent): the family
- * TILE leads, a status chip (dot + label + elapsed) trails, children stack inside.
- * The dashboard app's spawn UI is INPUT only. This is the fresh-spec'd system
- * grammar every client adopts.
- *
- * - [NockerlSpawnBlockCard], the parent spawn block: an agent-family tile
- *   (color in a FILLED tile, never bare, per law §6), title + optional subtitle,
- *   the lifecycle chip, and a children slot at the card rhythm.
- * - [NockerlSpawnChildCard], one spawned child: status dot, name, optional
- *   model badge (mono keycap), elapsed.
- *
- * Lifecycle maps to the canon ladder: RUNNING = info-cyan with the live pulse
- * (freeze via `animate = false`, for deterministic goldens), SUCCESS / ERROR = the
- * warm status slots.
+ * How an agent is doing on a [NockerlAgentWidget]. The two old cards for subagents know only these three states, too.
+ * They are deprecated, and [NockerlSubagentCard] has states of its own.
  */
 enum class NockerlSpawnStatus(
     /** The chip label. */
@@ -91,6 +78,7 @@ enum class NockerlSpawnStatus(
  *   [NockerlSpawnStatus.label]; 1.0 strings stance: overridable, no i18n framework).
  * @param children optional spawned-children slot (stack [NockerlSpawnChildCard]s).
  */
+@Deprecated("Use NockerlSubagentGroup. This one goes with 3.0.")
 @Composable
 fun NockerlSpawnBlockCard(
     title: String,
@@ -156,6 +144,7 @@ fun NockerlSpawnBlockCard(
  * @param elapsed optional elapsed label (muted, trailing).
  * @param animate `false` freezes the RUNNING pulse (deterministic goldens).
  */
+@Deprecated("Use NockerlSubagentCard. This one goes with 3.0.")
 @Composable
 fun NockerlSpawnChildCard(
     name: String,

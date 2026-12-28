@@ -217,29 +217,34 @@ fun NockerlLanguageBadge(
     EdgedPill(remember(label) { AnnotatedString(label).withLabels() }, modifier)
 }
 
-/** A short fact in the letters for code, on a soft gray pill with a thin edge. */
+/**
+ * A short fact in the letters for code, on a soft pill with a thin edge. It is gray, unless it has a [tone].
+ *
+ * @param maxLines one, or more for a fact that must never be cut off.
+ */
 @Composable
 internal fun EdgedPill(
     label: AnnotatedString,
     modifier: Modifier = Modifier,
+    tone: Color = LocalNockerlColors.current.onCardMuted,
+    maxLines: Int = 1,
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     val colors = LocalNockerlColors.current
-    val gray = colors.onCardMuted
     Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(gray.copy(alpha = BADGE_SOFT_WASH_ALPHA))
-                .border(width = 1.dp, color = gray.copy(alpha = PILL_EDGE_ALPHA), shape = NockerlPillShape),
+                .background(tone.copy(alpha = BADGE_SOFT_WASH_ALPHA))
+                .border(width = 1.dp, color = tone.copy(alpha = PILL_EDGE_ALPHA), shape = NockerlPillShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.nockerlMono(),
-            color = softInk(gray, colors),
-            maxLines = 1,
+            color = softInk(tone, colors),
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
             onTextLayout = onTextLayout,

@@ -8,6 +8,7 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSizeIn
@@ -36,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -54,6 +54,9 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * @param lines so many are shown at first.
  * @param about which text it is. A screen reader says it behind the words of the button.
+ * @param more the words of the button.
+ * @param whole all of it as the app shows it, for example with lists and code. It stands there instead of the text as
+ *   soon as nothing is cut off.
  */
 @Composable
 internal fun CutText(
@@ -64,10 +67,14 @@ internal fun CutText(
     color: Color,
     modifier: Modifier = Modifier,
     more: String = "Show all",
+    whole: (@Composable () -> Unit)? = null,
 ) {
     val most = lines.coerceAtLeast(1)
+    val all: @Composable () -> Unit = {
+        if (whole == null) Words(text, Int.MAX_VALUE, style, color) else Column { whole() }
+    }
     if (text.length / SHORT < most) {
-        Words(text, Int.MAX_VALUE, style, color, modifier)
+        Box(modifier) { all() }
         return
     }
     var isOpen by rememberSaveable { mutableStateOf(false) }
@@ -81,19 +88,15 @@ internal fun CutText(
                 // Only one of the two is shown. The other one is there to say how high it would be. For a closed text
                 // that is one line more, because this tells whether there is anything else.
                 { if (isOpen) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
-                {
-                    if (isOpen) {
-                        Words(text, Int.MAX_VALUE, style, color)
-                    } else {
-                        Unseen { Words(start, most + 1, style, color, it) }
-                    }
-                },
+                { if (isOpen) all() else Unseen { Words(start, most + 1, style, color, it) } },
                 {
                     MoreButton(if (isOpen) "Show less" else more, about, isOpen) {
                         if (isOpen) place.willCloseAbove(layout.hidden) else place.willChange()
                         isOpen = !isOpen
                     }
                 },
+                // This may have room for all of it without a tap. A longer text has not, also on the largest screen.
+                { if (!isOpen && whole != null && text.length / WIDE < most) all() },
             ),
         modifier = modifier.then(place.modifier),
         measurePolicy = layout,
@@ -108,15 +111,7 @@ private fun Words(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = text,
-        modifier = modifier.sayingLabels(text),
-        style = style,
-        color = color,
-        maxLines = lines,
-        overflow = TextOverflow.Ellipsis,
-        inlineContent = labelsIn(text),
-    )
+    TextWithCode(text, modifier.sayingLabels(text), style, color, labelsIn(text), maxLines = lines)
 }
 
 /** For something that is only measured. Nobody can select it, and a screen reader doesn't know it. */
@@ -142,11 +137,17 @@ private class CutLayout(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val (short, long, more) = parts.map { it.single() }
-        hidden = long.heightIn(width) - short.heightIn(width)
-        val text = (if (isOpen) long else short).fit(width)
+        val (short, long, more) = parts.map { it.firstOrNull() }
+        if (short == null || long == null || more == null) return IntSize.Zero
+        // What an app shows by itself may not be able to say beforehand how high it will be. So it is only asked for
+        // that when somebody asks this one, too.
+        if (isOpen) long.fit(width)
+        hidden = (if (isOpen) long.height else long.heightIn(width)) - short.heightIn(width)
+        val isWhole = hidden <= 0 && !isPart
+        val text = if (isOpen) long else parts.last().firstOrNull().takeIf { isWhole } ?: short
+        if (!isOpen) text.fit(width)
         text.at(0, 0)
-        if (hidden == 0 && !isPart) return IntSize(text.width, text.height)
+        if (isWhole) return IntSize(text.width, text.height)
         more.fit(width).at(0, text.height)
         return IntSize(maxOf(text.width, more.width), text.height + more.height)
     }
@@ -215,5 +216,8 @@ private val AROUND = 4.dp
 /** A text with fewer letters for each line than this is not cut, and needs no button. */
 private const val SHORT = 8
 
-/** So many letters never fit into one line, also not on a large screen. */
+/** So many letters never fit into one line of a card. */
+private const val WIDE = 300
+
+/** The same for a text that may stand anywhere, and may have letters that nobody sees. */
 private const val LONG = 2_000

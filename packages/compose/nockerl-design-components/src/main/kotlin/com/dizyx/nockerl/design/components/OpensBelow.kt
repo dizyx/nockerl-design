@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import kotlin.math.roundToInt
@@ -24,17 +25,22 @@ import kotlin.math.roundToInt
  * ones cost nothing. The button stays below the finger, in every kind of list.
  *
  * @param place the one of the button and what it opens, together.
+ * @param closed stands in its place while it is closed, like the first line of a text.
  */
 @Composable
 internal fun OpensBelow(
     isOpen: Boolean,
     place: KeepsItsPlace,
+    closed: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val opening = remember { Opening(if (isOpen) ALL else 0) }
     LaunchedEffect(isOpen) { if (isOpen) opening.open(place) else opening.close(place) }
     val isClosed by remember { derivedStateOf { opening.shown == 0 } }
-    if (!isOpen && isClosed) return
+    if (!isOpen && isClosed) {
+        if (closed != null) Box(modifier = Modifier.onSizeChanged { opening.least = it.height }) { closed() }
+        return
+    }
     Box(
         modifier =
             Modifier
@@ -43,7 +49,8 @@ internal fun OpensBelow(
                 }.layout { measurable, space ->
                     val inside = measurable.measure(space)
                     opening.whole = inside.height
-                    layout(inside.width, minOf(inside.height, opening.shown)) { inside.place(0, 0) }
+                    val height = minOf(inside.height, maxOf(opening.shown, opening.least))
+                    layout(inside.width, height) { inside.place(0, 0) }
                 },
     ) { content() }
 }
@@ -59,8 +66,12 @@ private class Opening(
     /** How high all of it is. */
     var whole = 0
 
+    /** How high what stands there while it is closed. */
+    var least = 0
+
     suspend fun open(place: KeepsItsPlace) {
         if (shown == ALL) return
+        shown = maxOf(shown, least)
         val from = shown
         animate(0f, 1f, animationSpec = OPENING) { part, _ -> goTo(from + ((whole - from) * part).roundToInt(), place) }
         // The rest of something very high. It is below the end of the screen.
@@ -69,10 +80,14 @@ private class Opening(
     }
 
     suspend fun close(place: KeepsItsPlace) {
+        if (shown == 0) return
         val from = minOf(shown, whole)
         shown = from
-        animate(1f, 0f, animationSpec = OPENING) { part, _ -> goTo((from * part).roundToInt(), place) }
-        while (shown > 0) withFrameNanos { goTo(0, place) }
+        animate(1f, 0f, animationSpec = OPENING) { part, _ ->
+            goTo(least + ((from - least) * part).roundToInt(), place)
+        }
+        while (shown > least) withFrameNanos { goTo(least, place) }
+        shown = 0
     }
 
     private fun goTo(

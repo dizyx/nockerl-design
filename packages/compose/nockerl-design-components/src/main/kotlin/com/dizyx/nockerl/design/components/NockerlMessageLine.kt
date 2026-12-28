@@ -194,12 +194,15 @@ private fun LineSign(
 }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
-internal fun Modifier.beyond(by: Dp): Modifier =
+internal fun Modifier.beyond(
+    by: Dp,
+    aboveAndBelow: Dp = by,
+): Modifier =
     layout { measurable, place ->
-        val more = by.roundToPx()
+        val (wide, high) = by.roundToPx() to aboveAndBelow.roundToPx()
         // When somebody only asks how large it would be, there is no end to the place.
-        val larger = measurable.measure(place.offset(2 * more, 2 * more))
-        layout(larger.width.without(2 * more), larger.height.without(2 * more)) { larger.place(-more, -more) }
+        val larger = measurable.measure(place.offset(2 * wide, 2 * high))
+        layout(larger.width.without(2 * wide), larger.height.without(2 * high)) { larger.place(-wide, -high) }
     }
 
 /**

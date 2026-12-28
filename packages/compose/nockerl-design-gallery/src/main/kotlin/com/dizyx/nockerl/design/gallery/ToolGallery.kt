@@ -326,4 +326,6 @@ internal val FileIcon =
     drawing("M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2zM14 2v6h6M10 9H8M16 13H8M16 17H8")
 internal val GlobeIcon = drawing("M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20$CIRCLE")
 internal val ClockIcon = drawing("M12 6v6l4 2$CIRCLE")
+internal val SearchIcon = drawing("M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM21 21l-4.3-4.3")
+internal val StopIcon = drawing("M4 4h16v16H4z")
 internal val StarIcon = drawing("M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z")

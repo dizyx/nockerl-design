@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
+ * Lucide: scissors, cog, bot, git-branch, cpu.
  */
 
 /** Done, or arrived. */
@@ -56,6 +57,44 @@ internal val BrainSign: ImageVector =
         "M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3" +
             "M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5" +
             "M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8",
+    )
+
+/** Something was cut off. */
+internal val ScissorsSign: ImageVector =
+    sign(
+        "Scissors",
+        "M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" +
+            "M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20",
+    )
+
+/** It works on something. */
+internal val CogSign: ImageVector =
+    sign(
+        "Cog",
+        "M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0ZM20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z" +
+            "M11 10.3 7 3.3M11 13.7l-4 7M12 22v-2M12 2v2M14 12h8M17 20.7l-1-1.8M17 3.3l-1 1.8M2 12h2" +
+            "M20.7 17l-1.8-1M20.7 7l-1.8 1M3.3 17l1.8-1M3.3 7l1.8 1",
+    )
+
+/** A subagent, and what it did. */
+internal val RobotSign: ImageVector =
+    sign(
+        "Robot",
+        "M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" +
+            "M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2",
+    )
+
+/** Several that were started together. */
+internal val BranchSign: ImageVector =
+    sign("Branch", "M21 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM15 6a9 9 0 0 0-9 9V3")
+
+/** The model. */
+internal val ChipSign: ImageVector =
+    sign(
+        "Chip",
+        "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" +
+            "M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" +
+            "M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2",
     )
 
 /** Opens something below it. */

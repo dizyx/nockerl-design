@@ -41,6 +41,14 @@ import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.NockerlSubagentCall
+import com.dizyx.nockerl.design.components.NockerlSubagentCard
+import com.dizyx.nockerl.design.components.NockerlSubagentGroup
+import com.dizyx.nockerl.design.components.NockerlSubagentStatus
+import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
+import com.dizyx.nockerl.design.components.NockerlSubagentTool
 import com.dizyx.nockerl.design.components.NockerlSystemLine
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
@@ -95,6 +103,7 @@ class AskedBeforehandTest {
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
             "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
             "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
+            "a tool with a short name" to { NockerlToolCard("Bash", TerminalIcon, status = DONE) },
             "a tool with labels" to {
                 NockerlToolCard("Wake-up", ClockIcon, labels = List(3) { "on this server" }, status = DONE)
             },
@@ -115,6 +124,14 @@ class AskedBeforehandTest {
             "facts with the labels above" to { NockerlKeyValue(FACTS, size = COMPACT, layout = STACKED) },
             "facts with the labels beside" to { NockerlKeyValue(FACTS, layout = ALIGNED) },
             "a long label above a short value" to { NockerlKeyValue(FACTS.subList(2, 3), layout = STACKED) },
+            "a subagent" to { Subagent() },
+            "subagents together" to { NockerlSubagentGroup("Spawning 2 subagents", facts = "42s") { Subagent() } },
+            "subagents before the first is there" to { NockerlSubagentGroup("Spawning 2 subagents") },
+            "a step" to { NockerlSubagentStep(THOUGHT, text = SCRIPT) },
+            "a tool of a subagent" to { NockerlSubagentTool("grep", SearchIcon, input = SCRIPT, result = "a") },
+            "a model call" to {
+                NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
+            },
         )
 
     @Test
@@ -153,6 +170,28 @@ class AskedBeforehandTest {
             assertTrue("$alone, and $closed before", alone.height > closed.height)
         }
     }
+
+    @Composable
+    private fun Subagent() =
+        NockerlSubagentCard(
+            title = "Find all uses of the storage",
+            type = "code-explore",
+            model = "coder-small",
+            place = "openrouter (not local)",
+            id = "b41c7d20",
+            status = NockerlSubagentStatus.RUNNING,
+            tokens = "8.4k tok",
+            prompt = REASON.repeat(3),
+            result = REASON.repeat(3),
+            resultContent = { Text(REASON) },
+            error = REASON,
+            trimmed = REASON,
+            stepsFact = REASON,
+            onStop = {},
+            latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
+            steps = {},
+            calls = {},
+        )
 
     @Composable
     private fun Beside(

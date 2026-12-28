@@ -27,6 +27,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.takeOrElse
@@ -54,6 +55,17 @@ fun NockerlProseText(
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
+) = TextWithCode(text, modifier, style, color, inlineContent, maxLines = Int.MAX_VALUE)
+
+/** A [NockerlProseText] that can also show only its first lines. */
+@Composable
+internal fun TextWithCode(
+    text: AnnotatedString,
+    modifier: Modifier,
+    style: TextStyle,
+    color: Color,
+    inlineContent: Map<String, InlineTextContent>,
+    maxLines: Int,
 ) {
     val around = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
     val ink = LocalNockerlColors.current.onCard
@@ -70,6 +82,8 @@ fun NockerlProseText(
                 layout?.let { for (box in boxes) drawBox(it, box, letters) }
             },
         color = color,
+        maxLines = maxLines,
+        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         inlineContent = inlineContent,
         onTextLayout = { layout = it },
         style = if (startsWithBox) style.copy(textIndent = TextIndent(firstLine = ROOM.em)) else style,
