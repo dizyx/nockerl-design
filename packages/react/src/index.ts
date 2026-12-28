@@ -38,6 +38,7 @@ export { NOCKERL_JOB_ROW_STYLES, NockerlJobRow, type NockerlJobRowProps, type No
 export { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageAction, type NockerlMessageFrom, type NockerlMessagePosition, type NockerlMessageProps, type NockerlMessageStatus } from './composites/Message.js';
 export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, type NockerlNodeMetric } from './composites/NodeCell.js';
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
+export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
 export { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable, type NockerlProseDensity, type NockerlProseProps, type NockerlProseTableProps } from './composites/Prose.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioOption, type RadioSize } from './composites/RadioGroup.js';
