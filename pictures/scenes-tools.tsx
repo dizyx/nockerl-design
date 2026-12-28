@@ -1,0 +1,110 @@
+/**
+ * scenes-tools.tsx: the scenes with the cards for tools. scenes.tsx has all others, and says what a scene is.
+ */
+import type { ReactNode } from 'react';
+import { SCREENS, type Scene } from './scene';
+import { NockerlCodeBlock, NockerlIcon, NockerlMessage, NockerlProse, NockerlToolCard, type NockerlToolStatus } from '../packages/react/src/index';
+
+const drawing = (path: string, more?: ReactNode) => (
+  <NockerlIcon>
+    {more}
+    <path d={path} />
+  </NockerlIcon>
+);
+const terminal = drawing('M12 19h8M4 17l6-6-6-6');
+const file = drawing('M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2zM14 2v6h6M10 9H8M16 13H8M16 17H8');
+const globe = drawing('M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20', <circle cx="12" cy="12" r="10" />);
+const clock = drawing('M12 6v6l4 2', <circle cx="12" cy="12" r="10" />);
+const star = drawing('M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z');
+
+const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
+const SCRIPT = 'cd packages/react\nbun run build\nbun test --only-failures';
+const OUTPUT = '> Task :app:compileDebugKotlin\n> Task :app:testDebugUnitTest';
+const output = <NockerlCodeBlock size="slim" filename="Output" code={OUTPUT} />;
+const LINK = { text: 'nockerl.ai/docs/getting-started/installation#what-you-need-before-you-start', href: 'https://nockerl.ai/docs' };
+
+/** Cards between the paragraphs of a text, as they come from an agent. */
+const tools: Scene = {
+  name: 'tools',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent" status="working" meta={['1m 12s']}>
+      <NockerlProse density="compact">
+        <p>I look at the reconnect loop first, and then I run the tests.</p>
+        <NockerlToolCard family="shellFs" icon={file} name="Read" line="src/net/reconnect.ts" labels={['lines 1 to 40']} status="done" time="0.4s">
+          {output}
+        </NockerlToolCard>
+        <NockerlToolCard family="external" icon={globe} name="Fetch" secondLine={LINK} status="done" time="1.2s" />
+        <NockerlToolCard family="scheduling" icon={clock} name="Wake-up" labels={['in 10 min', 'once', 'on this server']} secondLine="to look at the build again" status="done" />
+        <p>The tests need some time.</p>
+        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line={COMMAND} fullText={COMMAND} status="running" time="48s" />
+        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="rm -r build site/dist packages/react/dist" status="needsAnswer" defaultExpanded />
+      </NockerlProse>
+    </NockerlMessage>
+  ),
+};
+
+const STATUSES: NockerlToolStatus[] = ['waiting', 'running', 'done', 'failed', 'stopped', 'needsAnswer', 'denied', 'unknown'];
+
+/** Every status without and with something inside, and what a card can have inside. */
+const toolKinds: Scene = {
+  name: 'tool-kinds',
+  widths: [850],
+  show: () => (
+    <div className="grid">
+      <div className="column">
+        {STATUSES.map((status, i) => (
+          <NockerlToolCard key={status} family="shellFs" icon={terminal} name="Bash" line="bun test" status={status} {...(i > 0 && i < 5 && { time: `${i}.0s` })}>
+            {i % 2 === 1 && output}
+          </NockerlToolCard>
+        ))}
+        {(['shellFs', 'agent', 'scheduling', 'planning', 'external', 'default'] as const).map((family) => (
+          <NockerlToolCard key={family} family={family} icon={star} name={family} status="done" />
+        ))}
+      </div>
+      <div className="column">
+        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="cd packages/react && bun run build && bun test" fullText={SCRIPT} status="failed" time="3.0s" defaultExpanded>
+          {output}
+        </NockerlToolCard>
+        <NockerlToolCard family="external" icon={globe} name="Fetch" secondLine={LINK} status="done" defaultExpanded />
+        <NockerlToolCard icon={star} name="mcp__nockerl__nockerl_list_all_models_of_a_provider" labels={['every provider that this server knows']} status="done" time="0.8s" defaultExpanded />
+        <NockerlToolCard family="external" icon={globe} name="Web research" labels={['3 rounds']} secondLine="Which Node does Astro 7 need?" status="done" time="41s" defaultExpanded>
+          <NockerlProse density="compact">
+            <p>
+              Astro 7 needs Node 22.23.4 or newer. <strong>Older ones</strong> stop the build with a clear message.
+            </p>
+            <h2>Where it says so</h2>
+            <ul>
+              <li>
+                <a href="#astro">docs.astro.build</a>
+              </li>
+              <li>
+                In <code>package.json</code>
+              </li>
+            </ul>
+          </NockerlProse>
+        </NockerlToolCard>
+        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="bun run deploy" status="stopped" statusText="Stopped by the server, because it needed too long" />
+      </div>
+    </div>
+  ),
+};
+
+const toolLarge: Scene = {
+  name: 'tool-large',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <div style={{ zoom: 2 }}>
+      <NockerlMessage from="agent">
+        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="rm -r build" status="needsAnswer" defaultExpanded>
+          {output}
+        </NockerlToolCard>
+        <NockerlToolCard family="shellFs" icon={file} name="Read" line="a.ts" status="done" />
+      </NockerlMessage>
+    </div>
+  ),
+};
+
+export const TOOLS: Scene[] = [tools, toolKinds, toolLarge];

@@ -14,7 +14,7 @@
  * node_modules, dist, build, and *.test.ts (colocated unit tests) are skipped.
  *
  * RATCHET: the allowlist:
- *   Eight demo files currently exceed 500 lines. Rewriting them all is out of scope
+ *   Some demo files exceed 500 lines. Rewriting them all is out of scope
  *   for this gate, so each is grandfathered at its CURRENT line count (its "cap").
  *   The gate then enforces a one-way ratchet: an allowlisted file may only SHRINK,
  *   never grow past its recorded cap. Any edit that pushes it higher FAILS; the only
@@ -54,7 +54,6 @@ const SKIP_DIRS = ['node_modules', 'dist', 'build', '.astro'];
  */
 const ALLOWLIST: Record<string, number> = {
   'site/src/components/demos/DiffViewerDemo.tsx': 590,
-  'site/src/components/demos/ToolCallCardDemo.tsx': 555,
   'site/src/components/demos/OtpInputDemo.tsx': 502,
 };
 

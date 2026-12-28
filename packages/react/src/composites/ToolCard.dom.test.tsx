@@ -1,0 +1,158 @@
+// What the card of a tool says, when it can be opened by what is inside of it, and what it copies. What only a
+// browser knows, whether something is cut off, is in pictures/tools.browser.ts, and how it looks is in the pictures.
+import { afterEach, expect, test } from 'bun:test';
+import * as React from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { contrast, THEMES } from '../../../../scripts/contrast';
+import { SIGN_CHIP_STYLES } from '../primitives/SignChip.js';
+import { spokenTime } from '../spokenTime.js';
+import { NockerlToolCard, type NockerlToolCardProps, type NockerlToolStatus } from './ToolCard.js';
+
+const act = (React as unknown as { act: (run: () => void) => void }).act;
+let root: Root | undefined;
+afterEach(() => {
+  act(() => root?.unmount());
+  document.body.replaceChildren();
+});
+
+function mount(props: Partial<NockerlToolCardProps>) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  const render = (next: Partial<NockerlToolCardProps>): void => act(() => root!.render(<NockerlToolCard name="Bash" icon={<svg />} {...next} />));
+  render(props);
+  return {
+    render,
+    button: () => host.querySelector<HTMLButtonElement>('.nk-head__all'),
+    body: () => host.querySelector('.nk-tool__body'),
+    // The words of it, for an expect.
+    inside: () => host.querySelector('.nk-tool__body')?.textContent,
+    arrow: () => host.querySelector('.nk-head__arrow svg') !== null,
+    // What a screen reader finds: the button by its name, and everything that is not hidden from it.
+    heard: () => {
+      const copy = host.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((one) => one.remove());
+      return [copy.querySelector('button')?.getAttribute('aria-label'), copy.textContent].filter(Boolean);
+    },
+  };
+}
+const heard = (): string[] => [...document.querySelectorAll('#nockerl-announcements > div')].map((line) => line.textContent!);
+
+test('a screen reader hears one sentence, whether the card can be opened or not', () => {
+  const props = { line: './gradlew test', status: 'running', time: '6s' } as const;
+  const { heard: said, render } = mount(props);
+  expect(said()).toEqual(['Bash, ./gradlew test, Running, 6 seconds']);
+  render({ ...props, children: 'Output' });
+  expect(said()).toEqual(['Bash, ./gradlew test, Running, 6 seconds']);
+});
+
+test.each([
+  ['waiting', 'Waiting'],
+  ['running', 'Running'],
+  ['done', 'Done'],
+  ['failed', 'Failed'],
+  ['stopped', 'Stopped'],
+  ['needsAnswer', 'Needs your answer'],
+  ['denied', 'Denied'],
+  ['unknown', 'Result not known'],
+] as const)('%s has a word, at least for a screen reader', (status, word) => {
+  expect(mount({ status }).heard()).toEqual([`Bash, ${word}`]);
+});
+
+test('labels and the second line belong to the sentence, and a link is there by itself', () => {
+  const { heard: said, render } = mount({ labels: ['in 10 min'], secondLine: 'to look at the build', status: 'done', statusText: 'Set' });
+  expect(said()).toEqual(['Bash, in 10 min, to look at the build, Set']);
+  render({ secondLine: { text: 'nockerl.ai', href: 'https://nockerl.ai' }, status: 'done', children: 'x' });
+  expect(said()).toEqual(['Bash, Done', 'nockerl.ai']);
+  const link = document.querySelector('a')!;
+  expect([link.getAttribute('href'), link.target, link.closest('button') === null]).toEqual(['https://nockerl.ai', '_blank', true]);
+});
+
+test('an arrow only when there is something to see', () => {
+  const { arrow, button, render } = mount({ line: 'bun test', status: 'done' });
+  const has = (props: Partial<NockerlToolCardProps>) => {
+    render({ line: 'bun test', status: 'done', ...props });
+    return [arrow(), button() !== null];
+  };
+  expect(has({})).toEqual([false, false]);
+  expect(has({ children: null })).toEqual([false, false]);
+  expect(has({ fullText: 'bun test' })).toEqual([false, false]);
+  expect(has({ fullText: 'bun test\nbun run build' })).toEqual([true, true]);
+  expect(has({ children: 'Output' })).toEqual([true, true]);
+});
+
+test('what is inside is only there while the card is open', () => {
+  let made = 0;
+  const Inside = () => {
+    made++;
+    return <p>Output</p>;
+  };
+  const { button, inside } = mount({ children: <Inside /> });
+  expect([made, inside(), button()!.getAttribute('aria-expanded')]).toEqual([0, undefined, 'false']);
+  act(() => button()!.click());
+  expect([made, inside(), button()!.getAttribute('aria-expanded')]).toEqual([1, 'Output', 'true']);
+  act(() => button()!.click());
+  expect(inside()).toBeUndefined();
+});
+
+test('the full text comes first, in a box with its name', () => {
+  const { body } = mount({ line: 'rm -r build', fullText: 'rm -r build\nrm -r dist', defaultExpanded: true, status: 'needsAnswer', children: <p>Asked at 10:26</p> });
+  expect([...body()!.children].map((one) => one.className || one.textContent)).toEqual([expect.stringContaining('nk-code'), 'Asked at 10:26']);
+  expect(body()!.querySelector('.nk-code__name')!.textContent).toBe('Command');
+  expect(body()!.querySelector('.nk-code__lines')!.textContent).toBe('rm -r build\nrm -r dist\n');
+});
+
+test('of a command with several lines the row shows the first, and all of them stand inside', () => {
+  const script = 'cd site\nbun run build';
+  const { arrow, body, render } = mount({ line: script, defaultExpanded: true });
+  const row = () => document.querySelector('.nk-head__line')!.textContent;
+  const box = () => body()!.querySelector('.nk-code__lines')!.textContent;
+  expect([row(), box()]).toEqual([' cd site …', `${script}\n`]);
+  // Also when it was told twice, as line and as full text.
+  render({ line: script, fullText: script });
+  expect([row(), box()]).toEqual([' cd site …', `${script}\n`]);
+  // A line break at the end is no second line.
+  render({ line: 'bun test\n' });
+  expect(arrow()).toBe(false);
+  render({ secondLine: { text: script, mono: true } });
+  expect([document.querySelector('.nk-head__second')!.textContent, box()]).toEqual(['cd site …', `${script}\n`]);
+});
+
+test('the caller can keep track of whether it is open', () => {
+  const asked: boolean[] = [];
+  const props = { children: 'Output', onExpandedChange: (open: boolean) => void asked.push(open) };
+  const { button, inside, render } = mount({ ...props, expanded: false });
+  act(() => button()!.click());
+  expect([asked, inside()]).toEqual([[true], undefined]);
+  render({ ...props, expanded: true });
+  act(() => button()!.click());
+  expect([asked, inside()]).toEqual([[true, false], 'Output']);
+});
+
+test('that something failed or needs an answer is read out, once and only when it is news', () => {
+  const at = (status: NockerlToolStatus, time = '1s') => ({ status, time });
+  const { render } = mount(at('failed'));
+  for (const status of ['waiting', 'running', 'done', 'stopped', 'denied'] as const) render(at(status));
+  expect(heard()).toEqual([]);
+  render(at('needsAnswer'));
+  render(at('needsAnswer', '2s'));
+  render({ ...at('failed'), statusText: 'Timed out' });
+  expect(heard()).toEqual(['Bash: Needs your answer', 'Bash: Timed out']);
+});
+
+test('a time is said the way people say it', () => {
+  expect(['6s', '1s', '0.4s', '2m 5s', '1h 1m', '640ms', 'in 10 min', 'step 5'].map(spokenTime)).toEqual(['6 seconds', '1 second', '0.4 seconds', '2 minutes 5 seconds', '1 hour 1 minute', '640 milliseconds', 'in 10 min', 'step 5']);
+});
+
+test('the word of every status can be read on its wash, and the dark sign on every tile', () => {
+  const [, wash, words] = /background: (.+?); color: (.+?);/.exec(SIGN_CHIP_STYLES)!;
+  for (const theme of THEMES) {
+    for (const tone of ['on-card-muted', 'accent-primary', 'status-success', 'status-error', 'status-warning']) {
+      const of = (style: string): string => style.replace('var(--nk-sign-tone)', `var(--color-${tone})`);
+      expect(contrast(of(words!), of(wash!), 'color-card-surface1', theme), `${tone}, ${theme}`).toBeGreaterThan(4.5);
+    }
+    for (const family of ['shell-fs', 'agent', 'scheduling', 'planning', 'external', 'default']) {
+      expect(contrast('var(--color-core-black)', 'transparent', `color-family-${family}`, theme), family).toBeGreaterThan(3);
+    }
+  }
+});
