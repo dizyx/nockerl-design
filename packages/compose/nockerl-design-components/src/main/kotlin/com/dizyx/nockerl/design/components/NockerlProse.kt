@@ -150,8 +150,8 @@ fun nockerlProseStyle(
 ): NockerlProseStyle {
     val colors = LocalNockerlColors.current
     val type = MaterialTheme.typography
-    val indent = Space.space6.grownWith(type.bodyMedium.fontSize)
-    val inCard = LocalInCard.current
+    val inCard = LocalInCard.current && density == NockerlProseDensity.COMPACT
+    val indent = (if (inCard) Space.space4 else Space.space6).grownWith(type.bodyMedium.fontSize)
     return remember(density, ink, colors, type, indent, inCard) {
         proseStyle(density, ink, colors, type, indent, inCard)
     }
@@ -200,25 +200,26 @@ internal fun proseStyle(
         quote = text.copy(color = muted),
         table = small,
         tableHead = small.copy(fontWeight = FontWeight.Medium),
-        listMark = text.copy(color = muted),
+        listMark = text.copy(color = pick(card = colors.accentPrimary, chat = muted, page = muted)),
         code =
             SpanStyle(
                 background = ink.copy(alpha = CODE_WASH),
                 fontFamily = NockerlMono,
                 fontWeight = FontWeight.Normal,
-                // Space Mono looks larger than Outfit. So it is a bit smaller than the text around it.
-                fontSize = 0.86.em,
+                // Space Mono looks larger than Outfit. So it is a bit smaller than the text around it, but not when
+                // that is small already.
+                fontSize = pick(card = 1.em, chat = 0.86.em, page = 0.86.em),
             ),
         strong = SpanStyle(fontWeight = FontWeight.Medium),
         emphasis = SpanStyle(fontStyle = FontStyle.Italic),
         deleted = SpanStyle(color = muted, textDecoration = TextDecoration.LineThrough),
-        link = linkStyles(ink, colors),
+        link = if (inChat && inCard) linkInCard(colors) else linkStyles(ink, colors),
         line = colors.divider,
         pictureShape = NockerlControlShape,
         betweenBlocks = pick(Space.space2, Space.space3, Space.space4),
         aboveHeading = pick(Space.space3, Space.space5, Space.space6),
         belowHeading = Space.space2,
-        betweenItems = if (inChat) Space.space1 else Space.space2,
+        betweenItems = pick(Space.space0, Space.space1, Space.space2),
         insideItem = Space.space2,
         listIndent = listIndent,
         cell =
@@ -238,15 +239,24 @@ private fun linkStyles(
     ink: Color,
     colors: NockerlColors,
 ): TextLinkStyles {
-    val link =
-        SpanStyle(
-            color = colors.accentPrimary.copy(alpha = LINK_TONE).compositeOver(ink),
-            fontWeight = FontWeight.Medium,
-            textDecoration = TextDecoration.Underline,
-        )
+    val cyan = colors.accentPrimary.copy(alpha = LINK_TONE).compositeOver(ink)
+    return linkStyles(SpanStyle(cyan, fontWeight = FontWeight.Medium), colors)
+}
+
+/**
+ * In a card, a link looks like the one in its row: as the words around it, with a cyan line below it. A [Text] can only
+ * draw that line in the color of its words, and [NockerlProseText] draws it in cyan.
+ */
+internal fun linkInCard(colors: NockerlColors): TextLinkStyles =
+    linkStyles(SpanStyle(colors.onCard, fontWeight = FontWeight.Light), colors)
+
+private fun linkStyles(
+    style: SpanStyle,
+    colors: NockerlColors,
+): TextLinkStyles {
     val touched = SpanStyle(color = colors.accentPrimaryHi)
     return TextLinkStyles(
-        style = link,
+        style = style.copy(textDecoration = TextDecoration.Underline),
         // The keyboard has to show where it is.
         focusedStyle = SpanStyle(background = colors.accentPrimarySoft),
         hoveredStyle = touched,

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -217,20 +216,14 @@ fun NockerlLanguageBadge(
     EdgedPill(remember(label) { AnnotatedString(label).withLabels() }, modifier)
 }
 
-/**
- * A short fact in the letters for code, on a soft pill with a thin edge. It is gray, unless it has a [tone].
- *
- * @param maxLines one, or more for a fact that must never be cut off.
- */
+/** A short fact in the letters for code, on a soft gray pill with a thin edge. */
 @Composable
 internal fun EdgedPill(
     label: AnnotatedString,
     modifier: Modifier = Modifier,
-    tone: Color = LocalNockerlColors.current.onCardMuted,
-    maxLines: Int = 1,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     val colors = LocalNockerlColors.current
+    val tone = colors.onCardMuted
     Box(
         modifier =
             modifier
@@ -244,10 +237,9 @@ internal fun EdgedPill(
             text = label,
             style = MaterialTheme.typography.labelSmall.nockerlMono(),
             color = softInk(tone, colors),
-            maxLines = maxLines,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
-            onTextLayout = onTextLayout,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )
     }

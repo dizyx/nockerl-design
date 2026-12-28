@@ -1,5 +1,10 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,6 +25,24 @@ class CardWordsTest {
                 "echo a\rrm b" to ("echo a\rrm b" to false),
             )
         assertEquals(expected, expected.mapValues { (text, _) -> firstLineOf(text).run { shown.text to goesOn } })
+    }
+
+    @Test
+    fun `the first line keeps its styles, and has no dots where an arrow says that there is more`() {
+        val bold = SpanStyle(fontWeight = FontWeight.Bold)
+        val text =
+            buildAnnotatedString {
+                append("\n  Find ")
+                withStyle(bold) { append("every") }
+                append(" place.\nAnd more.\n")
+            }
+        val first = firstLineOf(text, dots = "").shown
+        assertEquals("  Find every place.", first.text)
+        assertEquals(listOf("every"), first.spanStyles.map { first.text.substring(it.start, it.end) })
+        val whole = text.trimmed()
+        assertEquals("Find every place.\nAnd more.", whole.text)
+        assertEquals(listOf("every"), whole.spanStyles.map { whole.text.substring(it.start, it.end) })
+        assertEquals("", AnnotatedString(" \n\t").trimmed().text)
     }
 
     @Test

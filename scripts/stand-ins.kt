@@ -264,7 +264,12 @@ var step by mutableStateOf(0)
 
 // == subagents
 val isStopping = false
+val task = ""
+val request = ""
+val endpoint = ""
 fun stop() {}
+fun refresh() {}
+fun loadMore() {}
 
 // == switch
 var pushEnabled by mutableStateOf(false)

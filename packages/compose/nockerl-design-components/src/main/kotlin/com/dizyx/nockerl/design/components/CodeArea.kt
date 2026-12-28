@@ -123,6 +123,7 @@ internal fun CodeArea(
     label: String,
     shape: Shape,
     top: Dp,
+    bottom: Dp,
     side: Dp,
     end: Dp = side,
     modifier: Modifier = Modifier,
@@ -149,7 +150,7 @@ internal fun CodeArea(
                             drawRect(colors.accentPrimary, Offset(view.numbers.toPx(), from), Size(2.dp.toPx(), high))
                         }
                     }.then(if (view.wrap) Modifier else Modifier.reachedByKeys(scroll, label, shape))
-                    .padding(top = top, bottom = Space.space2),
+                    .padding(top = top, bottom = bottom),
         ) {
             if (hasNumbers) Numbers(view, near.parts)
             val moves = if (view.wrap) Modifier else Modifier.sideways(scroll, near.isLong)

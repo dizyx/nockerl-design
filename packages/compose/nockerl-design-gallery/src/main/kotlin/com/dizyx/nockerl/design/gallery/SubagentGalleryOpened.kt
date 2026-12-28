@@ -1,23 +1,17 @@
 package com.dizyx.nockerl.design.gallery
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.components.NockerlButton
-import com.dizyx.nockerl.design.components.NockerlButtonSize
-import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -27,6 +21,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import com.dizyx.nockerl.design.components.NockerlSubagentStatus
 import com.dizyx.nockerl.design.components.NockerlSubagentStep
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.STATE
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
@@ -63,18 +58,30 @@ internal fun SubagentWithEverything() {
                         )
                     },
                     steps = { AllSteps() },
+                    stepsActions = listOf(Refresh),
                     calls = { ModelCalls() },
+                    callsActions = listOf(NockerlMessageAction("Load more") {}, Refresh),
                 )
             }
         }
     }
 }
 
-/** Every step with its tools, and the end of steps that were cut off. */
+private val Refresh = NockerlMessageAction("Refresh", icon = RefreshIcon) {}
+
+/** The task, every step with its tools, and the end of steps that were cut off. */
 @Composable
 private fun AllSteps() {
-    val task = NockerlKeyValueItem("Task", "Find every place that reads or writes localStorage.")
-    NockerlKeyValue(listOf(task), size = COMPACT, maxLines = 1)
+    val code = nockerlProseStyle(NockerlProseDensity.COMPACT).code
+    NockerlSubagentStep(
+        kind = TASK,
+        text =
+            buildAnnotatedString {
+                append("Find every place that reads or writes ")
+                withStyle(code) { append("localStorage") }
+                append(".\nSay for each one which key it uses.")
+            },
+    )
     NockerlSubagentStep(kind = THOUGHT, text = "First the direct calls, then the functions around them.")
     Text("Two files use the storage directly. I look at both.")
     NockerlSubagentTool(
@@ -103,7 +110,6 @@ private fun AllSteps() {
         text =
             "Aborted. The parent turn was cancelled, and the text above is only a part of what it wanted to say.",
     )
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Small("Refresh") }
 }
 
 @Composable
@@ -123,6 +129,8 @@ private fun ModelCalls() {
         at = "2:03:41 PM",
         facts = "first output 640ms · 8.4s · 12.1k in · 412 out · tool_calls · 2 tool calls: grep, read",
         defaultExpanded = true,
+        record = { NockerlCodeBlock("{ \"messages\": [] }", size = SLIM) },
+        recordLabel = "What was sent to the model",
     ) {
         NockerlKeyValue(
             items =
@@ -134,14 +142,14 @@ private fun ModelCalls() {
             size = COMPACT,
         )
         NockerlProseTable(
-            head = listOf("Setting", "Value", "Source"),
+            head = listOf("Setting", "Value", "Wire", "Source"),
             rows =
                 listOf(
-                    listOf("temperature", "0.6", "registry-default"),
-                    listOf("reasoning_effort", "low", "client"),
+                    listOf("temperature", "0.6", "sent", "registry-default"),
+                    listOf("reasoning_effort", "low", "sent", "client"),
                 ),
-            style = nockerlProseStyle(NockerlProseDensity.COMPACT),
             label = "Settings",
+            plain = true,
         )
     }
     NockerlSubagentCall(
@@ -153,15 +161,4 @@ private fun ModelCalls() {
         facts = "12.3s",
         error = "The model server closed the connection.",
     )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-    ) {
-        Small("Load more")
-        Small("Refresh")
-    }
 }
-
-@Composable
-private fun Small(text: String) =
-    NockerlButton(text, onClick = {}, variant = NockerlButtonVariant.GHOST, size = NockerlButtonSize.SM)

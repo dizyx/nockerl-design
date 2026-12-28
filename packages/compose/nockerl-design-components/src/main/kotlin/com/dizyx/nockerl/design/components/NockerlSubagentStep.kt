@@ -1,16 +1,11 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,18 +18,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +36,9 @@ import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /** What kind of step a [NockerlSubagentStep] is. It decides the sign. */
 enum class NockerlSubagentStepKind {
+    /** What it was asked to do. It has a frame instead of a sign, and stands above all others. */
+    TASK,
+
     /** A tool it used. */
     TOOL,
 
@@ -81,14 +75,16 @@ enum class NockerlSubagentStepStatus(
  * **One thing that a subagent did, in one line:** a tool it used, what it thought, or what it does right now.
  *
  * What has no room in the line opens in full with a tap. In a row of the card that somebody has opened there is room
- * for all of it, so there every step stands in full from the beginning. While steps move on, put a `key` around each
- * one, so that an open one stays open.
+ * for all of it, so there every step stands in full from the beginning. Only the task stays closed there, because it is
+ * often long. While steps move on, put a `key` around each one, so that an open one stays open.
  *
  * @param kind what kind of step it is. It decides the sign.
  * @param modifier outer modifier.
- * @param name in the letters for code: the name of the tool, or "running web_fetch · 4 tools".
+ * @param name in the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word
+ *   than "Task".
  * @param line stands behind the name of a tool: its command, or its file.
- * @param text what it thought, or a sentence beside what it does.
+ * @param text what it was asked to do, what it thought, or a sentence beside what it does. An `AnnotatedString` brings
+ *   its styles along.
  * @param status how the tool is doing.
  * @param icon another sign, in gray, for a line that only tells something: that the output was cut off, for example.
  */
@@ -98,15 +94,29 @@ fun NockerlSubagentStep(
     modifier: Modifier = Modifier,
     name: String? = null,
     line: String? = null,
-    text: String? = null,
+    text: CharSequence? = null,
     status: NockerlSubagentStepStatus = NockerlSubagentStepStatus.DONE,
     icon: ImageVector? = null,
+) {
+    if (kind == NockerlSubagentStepKind.TASK) {
+        SubagentTask(name ?: "Task", text ?: "", modifier)
+    } else {
+        StepLine(kind, remember(name, line, text) { StepWords(name, line, text) }, status, icon, modifier)
+    }
+}
+
+@Composable
+private fun StepLine(
+    kind: NockerlSubagentStepKind,
+    step: StepWords,
+    status: NockerlSubagentStepStatus,
+    icon: ImageVector?,
+    modifier: Modifier,
 ) {
     val isInFull = LocalInOpened.current
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isCutOff by rememberSaveable { mutableStateOf(false) }
     val tool = status.takeIf { kind == NockerlSubagentStepKind.TOOL }
-    val step = remember(name, line, text) { StepWords(name, line, text) }
     val said = remember(step, kind, tool) { step.said(isThought = kind == NockerlSubagentStepKind.THOUGHT, tool) }
     val place = rememberKeepsItsPlace()
     val canOpen = !isInFull && (isOpen || isCutOff || step.goesOn)
@@ -151,21 +161,11 @@ private fun StepButton(
     modifier: Modifier,
     onToggle: () -> Unit,
 ) {
-    val sentence = modifier.semantics { contentDescription = said }
-    if (!canOpen) {
-        Box(modifier = sentence)
-        return
+    if (canOpen) {
+        WordsButton(said, isOpen, modifier, onClick = onToggle)
+    } else {
+        Box(modifier = modifier.semantics { contentDescription = said })
     }
-    val touches = remember { MutableInteractionSource() }
-    Box(
-        modifier =
-            sentence
-                .semantics { stateDescription = if (isOpen) "Expanded" else "Collapsed" }
-                .clickable(interactionSource = touches, indication = null, role = Role.Button, onClick = onToggle)
-                .beyond(Space.space1, aboveAndBelow = 0.dp)
-                .clip(RoundedCornerShape(Space.space1))
-                .indication(touches, LocalIndication.current),
-    )
 }
 
 @Composable
@@ -201,6 +201,8 @@ private fun signOf(
 
         NockerlSubagentStepKind.STATE -> CogSign
 
+        NockerlSubagentStepKind.TASK -> null
+
         NockerlSubagentStepKind.TOOL ->
             when (tool) {
                 NockerlSubagentStepStatus.DONE -> CheckSign
@@ -226,7 +228,7 @@ private fun toneOf(
 internal class StepWords(
     name: String?,
     line: String?,
-    text: String?,
+    text: CharSequence?,
 ) {
     private val name = name?.let { AnnotatedString(it).asShown() }
     private val line = line?.let(::Words)
@@ -265,10 +267,10 @@ internal class StepWords(
         }
 
     private class Words(
-        text: String,
+        text: CharSequence,
     ) {
         val first = firstLineOf(text)
-        val whole = AnnotatedString(text.trim(' ', '\t', '\r', '\n')).asShown()
+        val whole = text.annotated().trimmed().asShown()
 
         fun shown(isWhole: Boolean): AnnotatedString = if (isWhole) whole else first.shown
     }
@@ -283,14 +285,14 @@ private fun WordsOfStep(
     val colors = LocalNockerlColors.current
     val small = MaterialTheme.typography.bodySmall
     val text = remember(step, isWhole, small, colors) { step.shown(isWhole, small.toSpanStyle(), colors.onCard) }
-    Text(
+    TextWithCode(
         text = text,
+        modifier = Modifier,
         style = if (step.hasCode) small.nockerlMono() else small.withFullLines(),
         color = colors.onCardMuted,
+        inlineContent = labelsIn(text),
         maxLines = if (isWhole) Int.MAX_VALUE else 1,
         softWrap = isWhole,
-        overflow = TextOverflow.Ellipsis,
-        inlineContent = labelsIn(text),
-        onTextLayout = { onCutOff(it.hasVisualOverflow || it.isLineEllipsized(it.lineCount - 1)) },
+        onTextLayout = { onCutOff(it.isCutOff()) },
     )
 }

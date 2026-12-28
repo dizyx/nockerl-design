@@ -1,60 +1,37 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
-import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
-import com.dizyx.nockerl.design.tokens.Space
 
 /**
  * The first lines of a text, and a button below them that shows all of it. The list of facts and the cards for
  * subagents have it inside.
  *
- * It cuts only when the button is there, too. So nothing is hidden without a way to see it.
+ * It cuts only when there is a button, too. So nothing is hidden without a way to see it.
  *
  * @param lines so many are shown at first.
  * @param about which text it is. A screen reader says it behind the words of the button.
  * @param more the words of the button.
+ * @param isQuiet for a place with little room. The text itself is the button there, and "Show less" stands below it
+ *   when it is open.
  * @param whole all of it as the app shows it, for example with lists and code. It stands there instead of the text as
  *   soon as nothing is cut off.
  */
@@ -67,6 +44,7 @@ internal fun CutText(
     color: Color,
     modifier: Modifier = Modifier,
     more: String = "Show all",
+    isQuiet: Boolean = false,
     whole: (@Composable () -> Unit)? = null,
 ) {
     val most = lines.coerceAtLeast(1)
@@ -81,7 +59,15 @@ internal fun CutText(
     val place = rememberKeepsItsPlace()
     // A very long text is not laid out as long as only its beginning can be seen.
     val start = remember(text, most) { if (text.length / LONG < most) text else text.subSequence(0, most * LONG) }
-    val layout = remember(isOpen, start.length < text.length) { CutLayout(isOpen, start.length < text.length) }
+    val isPart = start.length < text.length
+    val layout = remember(isOpen, isPart, isQuiet) { CutLayout(isOpen, isPart, isQuiet) }
+    val keyboard = rememberComesAlong(isOpen)
+    val toggle = {
+        if (isOpen) place.willCloseAbove(layout.hidden) else place.willChange()
+        // Only then the button is another one than before.
+        keyboard.comes = isQuiet
+        isOpen = !isOpen
+    }
     Layout(
         contents =
             listOf(
@@ -90,9 +76,12 @@ internal fun CutText(
                 { if (isOpen) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
                 { if (isOpen) all() else Unseen { Words(start, most + 1, style, color, it) } },
                 {
-                    MoreButton(if (isOpen) "Show less" else more, about, isOpen) {
-                        if (isOpen) place.willCloseAbove(layout.hidden) else place.willChange()
-                        isOpen = !isOpen
+                    val here = Modifier.focusRequester(keyboard.here)
+                    if (isQuiet && !isOpen) {
+                        WordsButton(remember(start) { start.said() }, isOpen = false, here, does = more, toggle)
+                    } else {
+                        val words = if (isOpen) "Show less" else more
+                        MoreButton(words, "$words: $about", isOpen, here, toggle)
                     }
                 },
                 // This may have room for all of it without a tap. A longer text has not, also on the largest screen.
@@ -101,6 +90,22 @@ internal fun CutText(
         modifier = modifier.then(place.modifier),
         measurePolicy = layout,
     )
+}
+
+/** Brings the keyboard along, when a tap puts another button into the place of the one that it was on. */
+private class ComesAlong {
+    val here = FocusRequester()
+    var comes = false
+}
+
+@Composable
+private fun rememberComesAlong(isOpen: Boolean): ComesAlong {
+    val keyboard = remember { ComesAlong() }
+    LaunchedEffect(isOpen) {
+        if (keyboard.comes) keyboard.here.requestFocus()
+        keyboard.comes = false
+    }
+    return keyboard
 }
 
 @Composable
@@ -121,13 +126,14 @@ private fun Unseen(content: @Composable (Modifier) -> Unit) {
 }
 
 /**
- * The button stands below the text when that has more lines than are shown at first.
+ * The button stands below the text when that has more lines than are shown at first. A quiet one lies over them.
  *
  * @param isPart whether a closed text is only the beginning of all of it. Then there is always more.
  */
 private class CutLayout(
     private val isOpen: Boolean,
     private val isPart: Boolean,
+    private val isQuiet: Boolean,
 ) : ArrangedLayout() {
     /** How much higher an open text is than a closed one, in pixels. */
     var hidden = 0
@@ -147,71 +153,16 @@ private class CutLayout(
         val text = if (isOpen) long else parts.last().firstOrNull().takeIf { isWhole } ?: short
         if (!isOpen) text.fit(width)
         text.at(0, 0)
-        if (isWhole) return IntSize(text.width, text.height)
+        val alone = IntSize(text.width, text.height)
+        if (isWhole) return alone
+        if (isQuiet && !isOpen) {
+            more.fill(alone).at(0, 0)
+            return alone
+        }
         more.fit(width).at(0, text.height)
         return IntSize(maxOf(text.width, more.width), text.height + more.height)
     }
 }
-
-/**
- * Some words with an arrow, below what they open. What shows a touch reaches a little further than the words, and
- * what feels it further still. None of it takes any room.
- */
-@Composable
-private fun MoreButton(
-    words: String,
-    about: String,
-    isOpen: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = LocalNockerlColors.current
-    val small = MaterialTheme.typography.bodySmall
-    val touches = remember { MutableInteractionSource() }
-    val turn by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f,
-        animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
-        label = "nockerlCutTextArrow",
-    )
-    Box(modifier = Modifier.padding(top = AROUND)) {
-        Row(
-            modifier = Modifier.clearAndSetSemantics {},
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = words,
-                style = small.copy(lineHeight = 18.sp).withFullLines(),
-                color = colors.onCard,
-            )
-            Icon(
-                imageVector = ChevronSign,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp.grownWith(12.sp)).rotate(turn),
-                tint = colors.onCardMuted,
-            )
-        }
-        Box(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .beyond(AROUND)
-                    .clip(RoundedCornerShape(Space.space2))
-                    .indication(touches, LocalIndication.current),
-        )
-        Box(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .requiredSizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .semantics {
-                        contentDescription = "$words: $about"
-                        stateDescription = if (isOpen) "Expanded" else "Collapsed"
-                    }.clickable(interactionSource = touches, indication = null, role = Role.Button, onClick = onClick),
-        )
-    }
-}
-
-private val AROUND = 4.dp
 
 /** A text with fewer letters for each line than this is not cut, and needs no button. */
 private const val SHORT = 8

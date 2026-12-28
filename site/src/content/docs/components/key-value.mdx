@@ -160,8 +160,8 @@ One fact:
   rows={[
     { name: 'label', type: 'String', required: true, description: 'What it is: "Model", or the name of a parameter.' },
     { name: 'value', type: 'Any?', default: 'null', description: 'A text, a number, <code>true</code> or <code>false</code>, or a list of them. Without it, it says "Not set".' },
-    { name: 'mono', type: 'Boolean', default: 'false', description: 'In the letters for code, with a copy button: an id, a path, a number of tokens.' },
-    { name: 'copyText', type: 'String?', default: 'null', description: 'What is copied, when that is something else than the value. It always brings the button.' },
+    { name: 'mono', type: 'Boolean', default: 'false', description: 'In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied.' },
+    { name: 'copyText', type: 'String?', default: 'null', description: 'What is copied, when that is something else than the value. It brings the button, in the compact size, too.' },
     { name: 'content', type: '(@Composable () -> Unit)?', default: 'null', description: 'Anything else instead of a value: a badge, a link, a name with its picture.' },
   ]}
 />

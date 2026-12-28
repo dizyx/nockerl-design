@@ -89,7 +89,8 @@ enum class NockerlSubagentStatus(
  * they are open.
  *
  * **Nothing is hidden.** The type, the model, the place and the tokens go into the next row when there is no room, and
- * a long prompt, result or error is cut after two lines, with a button that shows all of it. "Stop" asks back first.
+ * a long prompt, result or error is cut after two lines, with a button that shows all of it. In a group, the text
+ * itself is that button. "Stop" asks back first.
  *
  * When something goes wrong while the card is on the screen, a screen reader says so once.
  *
@@ -117,6 +118,8 @@ enum class NockerlSubagentStatus(
  * @param calls its model calls, each a [NockerlSubagentCall]. Without anything to show, pass `null`.
  * @param stepsLabel the word on the row for the [steps]: "3 earlier steps".
  * @param stepsFact stands beside that word, in gray: "2 tool calls · 30 words".
+ * @param stepsActions what can be done about the steps, below them when they are open: "Refresh".
+ * @param callsActions the same for the model calls: "Load more".
  * @param onStop shows "Stop". It is called after a "Yes".
  * @param stopping whether it is stopping already. Then there is nothing to tap.
  */
@@ -145,6 +148,8 @@ fun NockerlSubagentCard(
     calls: (@Composable ColumnScope.() -> Unit)? = null,
     stepsLabel: String = "Steps",
     stepsFact: CharSequence? = null,
+    stepsActions: List<NockerlMessageAction> = emptyList(),
+    callsActions: List<NockerlMessageAction> = emptyList(),
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
 ) {
@@ -172,7 +177,7 @@ fun NockerlSubagentCard(
             result = told(result, resultContent),
             error = told(error, errorContent),
         )
-    val more = SubagentRows(latest, steps, stepsLabel, stepsFact, calls)
+    val more = SubagentRows(latest, steps, stepsLabel, stepsFact, stepsActions, calls, callsActions)
     if (isSmall) {
         SmallSubagentCard(subagent, texts, more, stop, modifier)
     } else {

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -49,6 +50,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import com.dizyx.nockerl.design.components.NockerlSubagentStatus
 import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
@@ -104,6 +106,7 @@ class AskedBeforehandTest {
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "a plain table" to { Settings() },
             "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
             "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
             "a tool with a short name" to { NockerlToolCard("Bash", TerminalIcon, status = DONE) },
@@ -131,9 +134,13 @@ class AskedBeforehandTest {
             "subagents together" to { NockerlSubagentGroup("Spawning 2 subagents", facts = "42s") { Subagent() } },
             "subagents before the first is there" to { NockerlSubagentGroup("Spawning 2 subagents") },
             "a step" to { NockerlSubagentStep(THOUGHT, text = SCRIPT) },
+            "what a subagent should do" to { NockerlSubagentStep(TASK, text = SCRIPT) },
             "a tool of a subagent" to { NockerlSubagentTool("grep", SearchIcon, input = SCRIPT, result = "a") },
             "a model call" to {
                 NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
+            },
+            "a model call with a record" to {
+                NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text("a") }) { Settings() }
             },
             "a diff" to { NockerlDiff(SCRIPT, OTHER, path = "scripts/test.sh", language = "sh", isNew = true) },
             "a diff in a card" to { NockerlDiff(SCRIPT, OTHER, path = "a.sh", showLineNumbers = false, wrap = true) },
@@ -165,7 +172,22 @@ class AskedBeforehandTest {
         val show = hasContentDescription("Show all: prompt")
         opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
         opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
+        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
+        opened(hasContentDescription("Record: coder-small") and CLOSED) {
+            NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text(SCRIPT) })
+        }
+        opened(hasContentDescription(REASON, substring = true) and CLOSED) {
+            NockerlSubagentGroup("Group") { NockerlSubagentCard("Write the tests", result = REASON.repeat(9)) }
+        }
+        val actions = List(4) { NockerlMessageAction("Load some more") {} }
+        opened(hasText("Steps") and CLOSED) {
+            NockerlSubagentCard("Write the tests", steps = { Text("a") }, stepsActions = actions)
+        }
     }
+
+    @Composable
+    private fun Settings() =
+        NockerlProseTable(listOf("Setting", "Value"), listOf(listOf("reasoning_effort", "low")), plain = true)
 
     private fun opened(
         button: SemanticsMatcher,
@@ -175,6 +197,9 @@ class AskedBeforehandTest {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Beside(Modifier.testTag("alone"), part)
                 Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                // What a finger hits can reach a little below the last part. Without some room there, `performScrollTo`
+                // never ends.
+                Box(Modifier.height(50.dp))
             }
         }) {
             val closed = onNodeWithTag("alone").fetchSemanticsNode().size
@@ -225,6 +250,7 @@ class AskedBeforehandTest {
                 "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
         const val REASON = "Stopped by the server, because it needed more time than it should"
+        val CLOSED = hasStateDescription("Collapsed")
         val OTHER = SCRIPT.replace("--stacktrace", "--info")
         val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}

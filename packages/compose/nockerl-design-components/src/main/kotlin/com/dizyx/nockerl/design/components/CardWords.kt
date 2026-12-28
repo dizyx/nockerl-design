@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,16 +67,28 @@ internal class FirstLine(
 /**
  * Of several lines, a row shows the first that is not empty. Read as one line, two commands would look like
  * one. Only spaces, tabs and line breaks are nothing: a letter that nobody sees has to be shown.
+ *
+ * @param dots stand behind it, when there is more. Where an arrow says that already, nobody needs them.
  */
-internal fun firstLineOf(text: String): FirstLine {
+internal fun firstLineOf(
+    text: CharSequence,
+    dots: String = " …",
+): FirstLine {
     val first = text.indexOfFirst { it !in EMPTY }
     if (first == -1) return FirstLine(AnnotatedString(""), goesOn = false)
     val last = text.indexOfLast { it !in EMPTY } + 1
     val start = text.lastIndexOf('\n', first) + 1
     val end = text.indexOf('\n', first).takeIf { it in 0..<last } ?: last
     val goesOn = end < last || end - start > LONGEST
-    val line = text.substring(start, minOf(end, start + LONGEST)).removeSuffix("\r")
-    return FirstLine(AnnotatedString(if (goesOn) "$line …" else line).asShown(), goesOn)
+    val until = minOf(end, start + LONGEST)
+    val line = text.annotated().subSequence(start, if (text[until - 1] == '\r') until - 1 else until)
+    return FirstLine((if (goesOn) line + AnnotatedString(dots) else line).asShown(), goesOn)
+}
+
+/** Without the empty lines and spaces around it. */
+internal fun AnnotatedString.trimmed(): AnnotatedString {
+    val first = indexOfFirst { it !in EMPTY }
+    return if (first == -1) AnnotatedString("") else subSequence(first, indexOfLast { it !in EMPTY } + 1)
 }
 
 private const val EMPTY = " \t\r\n"
@@ -158,7 +171,7 @@ internal fun CardLabel(
     text: AnnotatedString,
     place: Int,
     cut: MutableState<CardCut>,
-) = EdgedPill(text, Modifier.clearAndSetSemantics {}) {
+) = CardPill(text) {
     val isCut = it.isCutOff()
     cut.note { copy(labels = if (isCut) labels + place else labels - place) }
 }
@@ -178,7 +191,7 @@ internal fun SecondLine(
     }
 }
 
-private fun TextLayoutResult.isCutOff(): Boolean = hasVisualOverflow || isLineEllipsized(lineCount - 1)
+internal fun TextLayoutResult.isCutOff(): Boolean = hasVisualOverflow || isLineEllipsized(lineCount - 1)
 
 /** The [words] of a second line, or its link. An open card shows them once more, when they have no room in the row. */
 @Composable
@@ -218,28 +231,33 @@ internal fun SecondWords(
     )
 }
 
-/** A thin line below the words. The one that a text brings along would have their color. */
+/** A cyan line below the words. The one that a text brings along would have their color. */
 private fun Modifier.link(
     text: AnnotatedString,
     layout: () -> TextLayoutResult?,
     color: Color,
 ): Modifier {
     val said = text.said()
-    return semantics { if (said != text.text) contentDescription = said }.drawBehind {
-        val words = layout() ?: return@drawBehind
-        val letters = words.layoutInput.style.fontSize
-        val thick = 1.dp.toPx()
-        val below = letters.toPx() / 5 + thick / 2
-        for (line in 0 until words.lineCount) {
-            val y = words.getLineBaseline(line) + below
-            // It ends before the three dots.
-            val end =
-                if (words.isLineEllipsized(line)) {
-                    words.getHorizontalPosition(words.getLineEnd(line, visibleEnd = true), usePrimaryDirection = true)
-                } else {
-                    words.getLineRight(line)
-                }
-            drawLine(color, Offset(words.getLineLeft(line), y), Offset(end, y), thick)
-        }
+    return semantics { if (said != text.text) contentDescription = said }
+        .drawBehind { layout()?.let { drawLineBelow(it, start = 0, end = text.length, color) } }
+}
+
+/** A thin line below some words, on each of their rows. It ends before the three dots of a text that is cut off. */
+internal fun DrawScope.drawLineBelow(
+    layout: TextLayoutResult,
+    start: Int,
+    end: Int,
+    color: Color,
+) {
+    val letters = layout.layoutInput.style.fontSize
+    val thick = 1.dp.toPx()
+    for (line in layout.getLineForOffset(start)..layout.getLineForOffset(maxOf(start, end - 1))) {
+        val first = maxOf(start, layout.getLineStart(line))
+        val last = minOf(end, layout.getLineEnd(line, visibleEnd = true)) - 1
+        if (last < first) continue
+        val y = layout.getLineBaseline(line) + letters.toPx() / 4 + thick / 2
+        val (one, other) = layout.getBoundingBox(first) to layout.getBoundingBox(last)
+        val (left, right) = minOf(one.left, other.left) to maxOf(one.right, other.right)
+        drawLine(color, Offset(left, y), Offset(right, y), thick)
     }
 }

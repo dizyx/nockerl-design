@@ -124,9 +124,9 @@ private val FromTheStart = listOf(0)
 private const val ENDLESS = 2_000
 
 /**
- * Where the rows of a line begin. It breaks after a space, and in a long path after a slash. A word that
- * is longer than a row is cut in two. It never breaks after a hyphen, as a normal text does. So
- * `--tests` stays in one piece.
+ * Where the rows of a line begin. It breaks after a space. Only a path that is longer than a row breaks after a slash,
+ * and any other word that is longer is cut in two. It never breaks after a hyphen, as a normal text does. So `--tests`
+ * stays in one piece.
  */
 internal fun breaks(
     line: String,
@@ -139,8 +139,10 @@ internal fun breaks(
     var usedThere = 0
     // A row with nothing but the spaces from the start of a line would look empty.
     var hasWord = false
+    var isLongWord = false
     line.forEachSign { index, next ->
         val isSpace = line[index] == ' '
+        if (!isSpace && (index == 0 || line[index - 1] == ' ')) isLongWord = line.isLongWordAt(index, room)
         val columns = line.columns(index, next)
         // Spaces at the end of a row don't need any room. A label is so wide that it can need two breaks:
         // one before the word that it stands behind, and one before itself.
@@ -153,7 +155,7 @@ internal fun breaks(
         used += columns
         val isAfterWord = index > starts.last() && line[index - 1] != ' '
         val isLastSlash = line[index] in SLASHES && line.getOrNull(next) != line[index]
-        if (isSpace && hasWord || isAfterWord && isLastSlash || columns > 1) {
+        if (isSpace && hasWord || isLongWord && isAfterWord && isLastSlash || columns > 1) {
             place = next
             usedThere = used
         }
@@ -161,6 +163,12 @@ internal fun breaks(
     }
     return starts
 }
+
+/** Whether the word that begins here is longer than a row. */
+private fun String.isLongWordAt(
+    start: Int,
+    room: Int,
+): Boolean = width(start, until = indexOf(' ', start).takeIf { it > 0 } ?: length) > room
 
 private const val SLASHES = "/\\"
 

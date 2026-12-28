@@ -73,16 +73,18 @@ class ToolCardTest {
                         val contrast = picture.contrastIn(area)
                         if (contrast < least) tooWeak += "$mode, $status, $what: %.2f".format(contrast)
                     }
-                    // The first row of words is 16 high, the second one, too. 2 are between them.
-                    check("name", 46, 8, 75, 24)
-                    check("line", 82, 8, 90, 24)
-                    check("a letter that nobody sees", 93, 11, 131, 21)
-                    // This status is so long that the label has to go below the name.
-                    if (status != NEEDS_ANSWER) check("label", 160, 10, 200, 22)
-                    check("second line", 46, 26, 110, 42)
-                    check("time", 345, 18, 364, 32)
-                    check("arrow", 383, 17, 399, 33, least = 3f)
-                    check("link", 46, 50 + 26, 80, 50 + 42)
+                    // This status is so long that the label has to go below the name, in a row of its own.
+                    val more = if (status == NEEDS_ANSWER) 18 else 0
+                    // Everything begins inside of the edge. The label is 18 high, and the name stands in its middle. Then
+                    // come 2, and the second line with 16.
+                    if (more == 0) check("label", 161, 11, 201, 25)
+                    check("name", 47, 10, 76, 26)
+                    check("line", 83, 10, 91, 26)
+                    check("a letter that nobody sees", 94, 13, 132, 23)
+                    check("second line", 47, 29 + more, 111, 45 + more)
+                    check("time", 344, 20 + more / 2, 363, 34 + more / 2)
+                    check("arrow", 382, 19 + more / 2, 398, 35 + more / 2, least = 3f)
+                    check("link", 47, 54 + more + 27, 81, 54 + more + 43)
                 }
             }
         }
@@ -106,7 +108,7 @@ class ToolCardTest {
                             NockerlToolFamily.DEFAULT -> colors.family.default
                         }
                     // The sign is in the middle of the tile, and that is round and 24 dp wide.
-                    val sign = Rect(17 * 4f, 17 * 4f, 31 * 4f, 31 * 4f)
+                    val sign = Rect(18 * 4f, 18 * 4f, 32 * 4f, 32 * 4f)
                     val (ground, ink) = screenshot().groundAndInk(sign)
                     assertEquals("$mode, $family", listOf(expected, NockerlDarkColors.canvas), listOf(ground, ink))
                     assertTrue("$mode, $family: ${contrast(ground, ink)}", contrast(ground, ink) > 3f)
@@ -132,7 +134,8 @@ class ToolCardTest {
             )
         for ((room, content, wide) in sizes) {
             showInChat(content = { Column(Modifier.width(room.dp)) { content() } }) {
-                assertEquals("$room", Rect(0f, 0f, wide, 48f), card().run { translate(-left, -top) })
+                // 48 for a finger, and the edge around it.
+                assertEquals("$room", Rect(0f, 0f, wide, 50f), card().run { translate(-left, -top) })
             }
         }
     }
@@ -145,9 +148,9 @@ class ToolCardTest {
             NockerlToolCard("Bash", TerminalIcon, status = DONE) { Text("output") }
         }) { colors ->
             val picture = screenshot()
-            // 12 at the side, the arrow with 16, and 10 between the two.
-            val beforeTheArrow = 411 - 12 - 16 - 10
-            for (middle in listOf(24f, 48f + 24f)) {
+            // The edge, 12 at the side, the arrow with 16, and 10 between the two.
+            val beforeTheArrow = 411 - 1 - 12 - 16 - 10
+            for (middle in listOf(25f, 50f + 25f)) {
                 val row = picture.colors(Rect(0f, middle, 380f, middle + 1f))
                 assertEquals(beforeTheArrow, row.indexOfLast { it != colors.cardSurface1.toArgb() } + 1)
             }
@@ -159,14 +162,15 @@ class ToolCardTest {
         val label = "on this server"
         val heights =
             listOf<Pair<Float, @Composable () -> Unit>>(
-                48f to { Card(labels = listOf("once")) },
-                // 8 above and below, twice 16, and 2 between them. Then three times.
-                50f to { Card(labels = listOf(label, label, label)) },
-                68f to { Card(labels = List(5) { label }) },
-                50f to { Card(second = "below") },
-                68f to { Card(labels = List(3) { label }, second = "below") },
+                50f to { Card(labels = listOf("once")) },
+                // The edge, 8 above and below, twice 18 for the labels, and 2 between them. Then three times.
+                56f to { Card(labels = listOf(label, label, label)) },
+                76f to { Card(labels = List(5) { label }) },
+                // The name and the second line have 16 each.
+                52f to { Card(second = "below") },
+                74f to { Card(labels = List(3) { label }, second = "below") },
                 // The tile, 4, and the status with 20.
-                64f to { Card(statusText = "Stopped by the server, because it needed too long") },
+                66f to { Card(statusText = "Stopped by the server, because it needed too long") },
             )
         for ((index, card) in heights.withIndex()) {
             showInChat(content = card.second) { assertEquals("card $index", card.first, card().height) }

@@ -120,9 +120,12 @@ class KeyValueTest {
                 "own" to "ada@example.com",
                 "badge" to "running",
             )
+        // In a card, there is only one where somebody has asked for it.
+        showInChat(content = { NockerlKeyValue(items, size = COMPACT) }) {
+            assertEquals(listOf("tokens", "own", "badge").map { "Copy $it" }, copyButtons())
+        }
         showInChat(content = { NockerlKeyValue(items) }) {
-            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true)).fetchSemanticsNodes()
-            assertEquals(expected.keys.map { "Copy $it" }, buttons.sortedBy { it.place.top }.map { it.name() })
+            assertEquals(expected.keys.map { "Copy $it" }, copyButtons())
             for ((label, text) in expected) {
                 onNodeWithContentDescription("Copy $label").performClick()
                 waitForIdle()
@@ -141,6 +144,20 @@ class KeyValueTest {
     }
 
     @Test
+    fun `in a card, the labels are as wide as the widest of them, and 96 at most`() {
+        val labels = listOf("a", "file_path", "limit")
+        val wide = "a very long label that has to break somewhere"
+        val names = mapOf(labels to null, labels + wide to 96f, labels + "a\u202Eb" to 96f)
+        for ((all, most) in names) {
+            show(COMPACT, ALIGNED, 411, *all.map { NockerlKeyValueItem(it, "one") }.toTypedArray()) {
+                val values = onAllNodes(hasText("one"), useUnmergedTree = true).fetchSemanticsNodes()
+                val widest = most ?: text("file_path").place.width
+                assertEquals("$all", setOf(widest + 16), values.map { it.place.left }.toSet())
+            }
+        }
+    }
+
+    @Test
     fun `the label stands beside its value, and above it when there is little room`() {
         val cases =
             listOf(
@@ -153,7 +170,9 @@ class KeyValueTest {
             for (size in NockerlKeyValueSize.entries) {
                 show(size, layout, width, NockerlKeyValueItem("a", "one"), NockerlKeyValueItem("b", "two")) {
                     val (label, value, next) = listOf("a", "one", "b").map { text(it).place }
-                    val (side, line, column) = if (size == REGULAR) Triple(16f, 20f, 112f) else Triple(0f, 16f, 96f)
+                    // In a card, the labels are only as wide as the widest of them.
+                    val widest = listOf(label, next).maxOf { it.width }
+                    val (side, line, column) = if (size == REGULAR) Triple(16f, 20f, 112f) else Triple(0f, 18f, widest)
                     val top = if (size == REGULAR) 12f else 0f
                     val between =
                         when {
@@ -348,8 +367,9 @@ class KeyValueTest {
     @Test
     fun `a finger hits both buttons on 48 dp`() {
         val long = "word ".repeat(100).trim()
+        val prompt = NockerlKeyValueItem("prompt", long, copyText = long)
         for (away in listOf(Offset(-23f, 0f), Offset(23f, 0f), Offset(0f, -23f), Offset(0f, 23f))) {
-            show(COMPACT, STACKED, 387, NockerlKeyValueItem("a", "above"), NockerlKeyValueItem("prompt", long)) {
+            show(COMPACT, STACKED, 387, NockerlKeyValueItem("a", "above"), prompt) {
                 onNodeWithContentDescription("Copy prompt").performTouchInput { click(center + away) }
                 waitForIdle()
                 onNodeWithContentDescription("Copied").assertExists()
@@ -408,7 +428,11 @@ class KeyValueTest {
             .fetchSemanticsNodes()
             .first { it.config.getOrNull(SemanticsProperties.Text)?.size == 1 }
 
-    private fun SemanticsNode.name(): String = config[SemanticsProperties.ContentDescription].single()
+    private fun ComposeUiTest.copyButtons(): List<String> =
+        onAllNodes(hasContentDescription("Copy ", substring = true))
+            .fetchSemanticsNodes()
+            .sortedBy { it.place.top }
+            .map { it.config[SemanticsProperties.ContentDescription].single() }
 
     private fun ComposeUiTest.button(words: String): SemanticsNodeInteraction =
         onNode(hasContentDescription(words, substring = true) and IS_BUTTON)

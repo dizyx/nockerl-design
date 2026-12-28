@@ -269,7 +269,7 @@ class SubagentUseTest {
                 "error" to { NockerlSubagentCard(TITLE, error = long) },
             )
         for ((what, card) in cards) {
-            aloneAndInAGroup(card, isAlsoInAGroup = what != "prompt") {
+            showInChat(content = card) {
                 assertEquals(2, onNodeWithText(long).fetchSemanticsNode().lines.lineCount)
                 assertEquals(listOf("Show the whole $what: $TITLE"), buttons())
                 button("Show the whole $what").performClick()
@@ -290,17 +290,17 @@ class SubagentUseTest {
             Text("and code")
         }
         val drawn = listOf("a list", "a table", "and code")
-        val (more, less) = "Show the whole result: $TITLE" to "Show less: $TITLE"
+        val less = "Show less: $TITLE"
         val sentence = "$TITLE, Unknown"
         val short = listOf(null, "It is short.", "It is a little longer, but there is room for it.")
         for ((text, atFirst) in short.map { it to drawn } + ("$LONG $LONG" to null)) {
             showInChat(content = {
                 NockerlSubagentGroup("G") { NockerlSubagentCard(TITLE, result = text, resultContent = own) }
             }) {
-                val expected = atFirst ?: listOf("$text", more)
-                assertEquals(listOf("G", sentence) + expected, readingOrder())
+                // In a group, the text itself is the button.
+                assertEquals(listOf("G", sentence) + (atFirst ?: listOf("$text")), readingOrder())
                 if (atFirst != null) return@showInChat
-                button(more).performClick()
+                button("$text").performClick()
                 waitForIdle()
                 assertEquals(listOf("G", sentence) + drawn + less, readingOrder())
             }
@@ -321,8 +321,8 @@ class SubagentUseTest {
             assertEquals(listOf(0, 1), listOf(count("inside"), count("from the beginning")))
             // The whole upper part is the button, up to the edges of the card.
             val card = button("one").fetchSemanticsNode().place
-            assertEquals(listOf(411f, 48f), listOf(card.width, card.height))
-            button("one").performTouchInput { click(bottomRight - Offset(14f, 2f)) }
+            assertEquals("inside of the edge", listOf(409f, 48f), listOf(card.width, card.height))
+            button("one").performTouchInput { click(bottomRight - Offset(13f, 1f)) }
             waitForIdle()
             assertEquals(listOf("Expanded", 1), listOf(button("one").state(), count("inside")))
         }
@@ -437,11 +437,10 @@ class SubagentUseTest {
     /** Shows a card alone and in a group, and does the same with both. */
     private fun aloneAndInAGroup(
         card: @Composable () -> Unit,
-        isAlsoInAGroup: Boolean = true,
         then: ComposeUiTest.() -> Unit,
     ) {
         showInChat(content = card) { then() }
-        if (isAlsoInAGroup) showInChat(content = { NockerlSubagentGroup("Group") { card() } }) { then() }
+        showInChat(content = { NockerlSubagentGroup("Group") { card() } }) { then() }
     }
 
     private fun ComposeUiTest.button(words: String): SemanticsNodeInteraction =

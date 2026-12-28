@@ -60,18 +60,21 @@ internal class FactLook(
     val besideBox: Dp,
 )
 
+/** @param labels all of them. In a card they are only as wide as the widest one. */
 @Composable
 internal fun rememberFactLook(
     isCompact: Boolean,
     layout: NockerlKeyValueLayout,
+    labels: List<String>,
 ): FactLook {
     val type = MaterialTheme.typography
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 1)
     val density = LocalDensity.current
-    return remember(isCompact, layout, type, measurer, density) {
-        val line = if (isCompact) 16.sp else 20.sp
-        val label = type.bodySmall.copy(fontWeight = FontWeight.Medium, lineHeight = line).withFullLines()
-        val words = (if (isCompact) type.bodySmall else type.bodyMedium).withFullLines()
+    return remember(isCompact, layout, labels, type, measurer, density) {
+        val line = if (isCompact) 18.sp else 20.sp
+        val weight = if (isCompact) FontWeight.Light else FontWeight.Medium
+        val label = type.bodySmall.copy(fontWeight = weight, lineHeight = line).withFullLines()
+        val words = (if (isCompact) type.bodySmall else type.bodyMedium).copy(lineHeight = line).withFullLines()
         val code = type.bodySmall.copy(lineHeight = line).nockerlMono()
         with(density) {
             // What stands beside letters of 12 grows with them when somebody has set a larger font.
@@ -80,13 +83,21 @@ internal fun rememberFactLook(
             fun letter(style: TextStyle): TextLayoutResult = measurer.measure("x", style)
 
             fun feet(style: TextStyle): Dp = letter(style).firstBaseline.toDp()
+
+            fun widest(most: Dp): Dp {
+                val shown = labels.map { AnnotatedString(it).asShown() }
+                // Only the text knows how wide the sign for a letter is that nobody sees.
+                if (shown.any { it.said() != it.text }) return most
+                val widths = shown.map { measurer.measure(it.breakingBetweenWords(), label).size.width }
+                return minOf(most, (widths.maxOrNull() ?: 0).toDp())
+            }
             FactLook(
                 isCompact = isCompact,
                 layout = layout,
                 label = label,
                 words = words,
                 code = code,
-                column = (if (isCompact) 96.dp else 112.dp) * grown,
+                column = if (isCompact) widest(most = 96.dp * grown) else 112.dp * grown,
                 side = if (isCompact) 0.dp else Space.space4,
                 narrow = 360.dp * grown,
                 line = letter(words).size.height.toDp(),
@@ -296,7 +307,10 @@ private fun FactContent(
     }
 }
 
-/** Everything in the letters for code can be copied, and every long text. A code box has a button of its own. */
+/**
+ * On a surface of its own, everything in the letters for code can be copied, and every long text. In a card that is
+ * only so when somebody asks for it. A code box has a button of its own.
+ */
 @Composable
 private fun FactCopy(
     item: NockerlKeyValueItem,
@@ -305,7 +319,7 @@ private fun FactCopy(
     look: FactLook,
 ) {
     if (kind == FactValue.BOX || kind != FactValue.OWN && value.isNullOrEmpty()) return
-    val own = value?.takeIf { kind == FactValue.CODE || it.length > LONG }
+    val own = value?.takeIf { !look.isCompact && (kind == FactValue.CODE || it.length > LONG) }
     val text = item.copyText ?: own ?: return
     CopySign(
         text = { text },

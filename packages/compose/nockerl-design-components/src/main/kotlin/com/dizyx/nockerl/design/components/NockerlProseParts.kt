@@ -23,6 +23,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
@@ -108,15 +111,43 @@ fun NockerlProsePoint(
     style: NockerlProseStyle = nockerlProseStyle(),
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) = MarkedRow(modifier, style, LocalContentColor.current, content) { place ->
-    Text(
-        text = mark,
+    if (mark == DOT && LocalInCard.current) {
+        CardDot(style, place)
+    } else {
+        Text(
+            text = mark,
+            modifier =
+                place
+                    .then(if (mark.any(Char::isLetterOrDigit)) Modifier else Modifier.clearAndSetSemantics {})
+                    .beforeWords(style.listIndent),
+            style = style.listMark,
+        )
+    }
+}
+
+/** In a card, the dot in front of a point is larger than the one in the letters, and stands at the edge of the list. */
+@Composable
+private fun CardDot(
+    style: NockerlProseStyle,
+    modifier: Modifier,
+) {
+    val color = style.listMark.color
+    Box(
         modifier =
-            place
-                .then(if (mark.any(Char::isLetterOrDigit)) Modifier else Modifier.clearAndSetSemantics {})
-                .beforeWords(style.listIndent),
-        style = style.listMark,
+            modifier
+                .width(style.listIndent)
+                .height(style.text.lineInDp())
+                .clearAndSetSemantics {}
+                .drawBehind {
+                    val letters = style.text.fontSize.toPx()
+                    val fromEdge = letters / 4
+                    val x = if (layoutDirection == LayoutDirection.Ltr) fromEdge else size.width - fromEdge
+                    drawCircle(color, radius = letters * 3 / 16, center = Offset(x, size.height / 2 + letters / 24))
+                },
     )
 }
+
+private const val DOT = "•"
 
 /** It ends 6dp before the words. A long number may reach 12dp out of the list. If it needs more, the words make room. */
 private fun Modifier.beforeWords(indent: Dp): Modifier =

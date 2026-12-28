@@ -17,9 +17,9 @@ data class NockerlKeyValueItem(
      * says "Empty".
      */
     val value: Any? = null,
-    /** In the letters for code, with a copy button: an id, a path, a number of tokens. */
+    /** In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied. */
     val mono: Boolean = false,
-    /** What is copied, when that is something else than the value. It always brings the button. */
+    /** What is copied, when that is something else than the value. It brings the button, in the compact size, too. */
     val copyText: String? = null,
     /** Anything else instead of a value: a badge, a link, a name with its picture. */
     val content: (@Composable () -> Unit)? = null,
@@ -30,7 +30,10 @@ enum class NockerlKeyValueSize {
     /** On a surface of its own, with lines between the facts. It has room at its sides. */
     REGULAR,
 
-    /** In a card. Its letters are smaller, and it has no room at its sides, because the card has some. */
+    /**
+     * In a card. Its letters are smaller, its labels are only as wide as the widest of them, and it has no room at its
+     * sides, because the card has some.
+     */
     COMPACT,
 }
 
@@ -51,7 +54,9 @@ enum class NockerlKeyValueLayout {
  *
  * A value stands there exactly as it is, with every space, because somebody may have to allow it. When it has several
  * lines, it stands in a slim [NockerlCodeBlock]. A long text is cut after [maxLines], with "Show all" below it.
- * Everything in the letters for code has a copy button, and so has every long text.
+ *
+ * On a surface of its own, everything in the letters for code has a copy button, and so has every long text. In a card
+ * there is none, unless a fact has a `copyText`.
  *
  * @param items the facts, from the first to the last.
  * @param modifier outer modifier.
@@ -67,7 +72,8 @@ fun NockerlKeyValue(
     layout: NockerlKeyValueLayout = NockerlKeyValueLayout.AUTO,
     maxLines: Int = 4,
 ) {
-    val look = rememberFactLook(isCompact = size == NockerlKeyValueSize.COMPACT, layout)
+    val labels = remember(items) { items.map { it.label } }
+    val look = rememberFactLook(isCompact = size == NockerlKeyValueSize.COMPACT, layout, labels)
     val values = remember(items) { items.map { textOf(it.value) } }
     val isBox = { place: Int -> place >= 0 && items[place].content == null && values[place]?.contains('\n') == true }
     Column(modifier = modifier.fillMaxWidth()) {

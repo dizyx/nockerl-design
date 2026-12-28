@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -375,7 +376,15 @@ private fun DiffColumn.words(
         for (row in 0..<size) {
             if (row > 0) append('\n')
             val words = text(row)
-            withStyle(SpanStyle(color = lines[row]?.kind?.ink(colors) ?: Color.Unspecified)) { append(words) }
+            val (kind, start) = lines[row]?.kind to length
+            withStyle(SpanStyle(color = kind?.ink(colors) ?: Color.Unspecified)) { append(words) }
+            // What has changed in the line stands on a stronger wash, so it needs more ink.
+            val strong = kind?.tone(colors)?.let { SpanStyle(color = softInk(it, colors)) }
+            if (strong != null) {
+                for (part in words.getStringAnnotations(CHANGED, 0, words.length)) {
+                    addStyle(strong, start + part.start, start + part.end)
+                }
+            }
             if (!words.text.hasOnlyNormalLetters()) addSpaces(words.text, letters)
         }
     }
@@ -412,8 +421,11 @@ internal fun NockerlDiffKind.tone(colors: NockerlColors): Color? =
         NockerlDiffKind.REMOVED -> colors.statusError
     }
 
-/** The color of its words. An unchanged line has the one of all code. */
-internal fun NockerlDiffKind.ink(colors: NockerlColors): Color? = tone(colors)?.let { softInk(it, colors) }
+/**
+ * The color of its words. In the pure tone they can't be read on its wash. An unchanged line has the one of all code.
+ */
+internal fun NockerlDiffKind.ink(colors: NockerlColors): Color? =
+    tone(colors)?.copy(alpha = INK)?.compositeOver(colors.onCard)
 
 /** Between two halves. */
 private fun DrawScope.divider(
@@ -427,7 +439,10 @@ private fun DrawScope.divider(
 @Composable
 private fun Int.inDp() = with(LocalDensity.current) { toDp() }
 
-/** How much of its color is behind a changed line, and how much more behind its changed words. */
+/** How much of its color is in the words of a changed line. */
+private const val INK = 0.75f
+
+/** How much of it is behind a changed line, and how much more behind its changed words. */
 private const val WASH = 0.14f
 private const val MARK_WASH = 0.3f
 
