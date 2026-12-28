@@ -75,7 +75,7 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
 // the option-row recipe lives in NockerlListboxOption. This block keeps ONLY the chrome those
 // primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
-.nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
+.nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
 /* Vertical-stack rhythm between consecutive selects. :where() keeps it at ZERO specificity
    so a horizontal-row / grid container neutralizes it with a plain class (space via gap).
    Otherwise it leaks into a row and the first select rides higher. */
@@ -126,7 +126,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
-.nk-sel__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
+.nk-sel__help { margin: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-status-error); }
 .nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {

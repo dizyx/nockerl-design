@@ -86,7 +86,7 @@ export const NOCKERL_DRAWER_STYLES = `
    ground, a hairline on the inner side + an inner edge catch-light, no drop shadow.
    MODAL: sits in the NockerlOverlay wrap, slide keyed off the data-shown NockerlOverlay supplies.
    INLINE: absolutely positioned in the stage, slide keyed off its own data-shown. */
-.nk-dw-panel { box-sizing: border-box; overflow-wrap: break-word; position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
+.nk-dw-panel { box-sizing: border-box; position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
   background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt)); color: var(--color-on-card-alt);
   will-change: transform; transition: transform .3s var(--motion-easing-standard); }
 .nk-dw-panel--left { left: 0; transform: translateX(-100%); border-right: var(--space-px) solid var(--color-alt-hairline);

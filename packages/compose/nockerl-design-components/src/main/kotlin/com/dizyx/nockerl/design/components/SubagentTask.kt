@@ -106,6 +106,7 @@ private fun TaskText(
     color = LocalNockerlColors.current.onCardMuted,
     inlineContent = labelsIn(text),
     maxLines = maxLines,
+    isOneRow = maxLines == 1,
     onTextLayout = { onCutOff(it.isCutOff()) },
 )
 

@@ -197,7 +197,7 @@ export const NOCKERL_TABS_STYLES = `
 
 /* ── The PANEL: aligned to the tablist, lifts off the ground (card law). Bg / hairline /
    radius / shadow come from the NockerlSurface primitive; only margin + padding stay. ─────── */
-.nk-tb__panel { box-sizing: border-box; overflow-wrap: break-word; margin-top: var(--space-4);
+.nk-tb__panel { box-sizing: border-box; margin-top: var(--space-4);
   padding: var(--space-5); min-height: var(--size-panel-min); }
 .nk-tb__panel:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 /* panel content cross-fades in (opacity + a small rise: interpolatable, no fill swap) */

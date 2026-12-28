@@ -137,7 +137,7 @@ export const NOCKERL_STEPPER_STYLES = `
   box-shadow: inset var(--space-px) 0 var(--space-px) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); }
 .nk-stp--v .nk-stp__conn-fill { position: absolute; inset: 0 0 auto 0; width: 100%; height: 0;
   background: var(--color-accent-primary); transition: height .35s var(--motion-easing-standard); }
-.nk-stp--v .nk-stp__body { box-sizing: border-box; min-width: 0; overflow-wrap: break-word; padding-bottom: var(--space-5); padding-top: var(--space-1); }
+.nk-stp--v .nk-stp__body { box-sizing: border-box; padding-bottom: var(--space-5); padding-top: var(--space-1); }
 .nk-stp--v .nk-stp__item:last-child .nk-stp__body { padding-bottom: 0; }
 .nk-stp--v .nk-stp__title { white-space: normal; }
 
