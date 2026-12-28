@@ -158,6 +158,10 @@
       "$type": "color",
       "$value": "#ea580c29"
     },
+    "thinking": {
+      "$type": "color",
+      "$value": "{color.core.categorical.purple400}"
+    },
     "accentPrimaryHi": {
       "$type": "color",
       "$value": "{color.core.cyan.700}",

@@ -166,6 +166,11 @@
       "$value": "#fb923c29",
       "$description": "Warm accent at 16%, for outline/notice tint fills."
     },
+    "thinking": {
+      "$type": "color",
+      "$value": "{color.core.categorical.purple400}",
+      "$description": "What an agent thinks before it answers. Only for that: the tile, the wash and the edge of the thinking card. It is bright in both themes, so a sign on it is dark in both."
+    },
     "accentPrimaryHi": {
       "$type": "color",
       "$value": "#2ec9e4",
