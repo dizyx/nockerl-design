@@ -11,7 +11,7 @@
   "scripts": {
     "build": "bun run scripts/build.ts && bun run scripts/pack-tokens.ts",
     "verify": "bun run scripts/verify.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p pictures",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p pictures && tsc -p packages/react/tsconfig.tests.json",
     "test": "bun test",
     "pictures": "bun run pictures/run.ts",
     "pictures:approve": "bun run pictures/approve.ts",

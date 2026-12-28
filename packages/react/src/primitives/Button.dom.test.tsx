@@ -30,16 +30,16 @@ const faces = (host: HTMLElement) => [...host.querySelectorAll('.nk-btn__face')]
 
 test('a PLAIN button (no loading opt-in) keeps the original single-face markup', () => {
   const m = mount(<NockerlButton text="Docs" />);
-  expect(m.host.querySelector('.nk-btn__stack')).toBeNull();   // no reservation cost at rest
+  expect(m.host.querySelectorAll('.nk-btn__stack').length).toBe(0);   // no reservation cost at rest
   expect(m.host.querySelector('button')!.textContent).toContain('Docs');
   m.unmount();
 });
 
 test('reservation is STICKY: once loading, the stack stays after reverting', () => {
   const m = mount(<NockerlButton text="Send" loading />);
-  expect(m.host.querySelector('.nk-btn__stack')).not.toBeNull();
+  expect(m.host.querySelectorAll('.nk-btn__stack').length).toBe(1);
   m.render(<NockerlButton text="Send" />);                     // same mounted instance reverts
-  expect(m.host.querySelector('.nk-btn__stack')).not.toBeNull(); // still reserved -> no shift back
+  expect(m.host.querySelectorAll('.nk-btn__stack').length).toBe(1); // still reserved -> no shift back
   m.unmount();
 });
 
@@ -69,7 +69,7 @@ test('ghosting is visibility-based (keeps layout), never display:none', () => {
 test('the loading face carries the spinner + loadingText (falls back to text)', () => {
   const m = mount(<NockerlButton text="Send" loading />);
   const loadingFace = faces(m.host)[1]!;
-  expect(loadingFace.querySelector('.nk-btn__spin')).not.toBeNull();
+  expect(loadingFace.querySelectorAll('.nk-btn__spin').length).toBe(1);
   expect(loadingFace.textContent).toContain('Send');          // no loadingText -> same label
   m.unmount();
 });

@@ -54,7 +54,7 @@ test('other words than ours, and no line when there is nothing to say', () => {
   const { line, render } = mount(<NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" />);
   expect(line()!.textContent).toBe('Not sent: no connection');
   render(<NockerlMessage from="user">Hi</NockerlMessage>);
-  expect(line()).toBeNull();
+  expect(line() === null).toBe(true);
 });
 
 test('bad news is read out once, and only when it is news', () => {
