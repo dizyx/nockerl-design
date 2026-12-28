@@ -50,6 +50,43 @@ export const SIGNS = {
   hand: (
     <NockerlIcon path="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
   ),
+  scissors: (
+    <NockerlIcon>
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20" />
+    </NockerlIcon>
+  ),
+  brain: (
+    <NockerlIcon path="M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8" />
+  ),
+  cog: (
+    <NockerlIcon>
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="12" cy="12" r="8" />
+      <path d="M11 10.3 7 3.3M11 13.7l-4 7M12 22v-2M12 2v2M14 12h8M17 20.7l-1-1.8M17 3.3l-1 1.8M2 12h2M20.7 17l-1.8-1M20.7 7l-1.8 1M3.3 17l1.8-1M3.3 7l1.8 1" />
+    </NockerlIcon>
+  ),
+  robot: (
+    <NockerlIcon>
+      <rect x="4" y="8" width="16" height="12" rx="2" />
+      <path d="M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2" />
+    </NockerlIcon>
+  ),
+  branch: (
+    <NockerlIcon>
+      <circle cx="18" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M15 6a9 9 0 0 0-9 9V3" />
+    </NockerlIcon>
+  ),
+  chip: (
+    <NockerlIcon>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <rect x="8" y="8" width="8" height="8" rx="1" />
+      <path d="M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2" />
+    </NockerlIcon>
+  ),
   ban: (
     <NockerlIcon>
       <circle cx="12" cy="12" r="10" />

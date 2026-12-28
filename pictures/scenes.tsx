@@ -8,6 +8,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Scene } from './scene';
 import { CHAT } from './scenes-chat';
 import { DIFFS } from './scenes-diff';
+import { SUBAGENTS } from './scenes-subagents';
 import { TOOLS } from './scenes-tools';
 import {
   NockerlBadge,
@@ -197,4 +198,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT, ...TOOLS, ...DIFFS];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS];

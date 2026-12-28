@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 105,
-    "withContract": 105,
-    "leaf": 77,
-    "optional": 22,
+    "components": 112,
+    "withContract": 112,
+    "leaf": 80,
+    "optional": 26,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -187,7 +187,9 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "CardFrame"
+        "CardFrame",
+        "SubagentCard",
+        "SubagentGroup"
       ]
     },
     "Chart": {
@@ -332,7 +334,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "KeyValue"
+        "KeyValue",
+        "SubagentCard"
       ]
     },
     "DatePicker": {
@@ -746,6 +749,24 @@
       "renders": [],
       "consumers": []
     },
+    "OpeningRow": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "SubagentCard"
+      ]
+    },
     "OtpInput": {
       "hierTier": "composite",
       "tier": "leaf",
@@ -969,6 +990,9 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "SubagentCall",
+        "SubagentCard",
+        "SubagentTool",
         "ToolCard"
       ]
     },
@@ -1058,6 +1082,119 @@
       ],
       "hasContract": true,
       "renders": [],
+      "consumers": []
+    },
+    "StopButton": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "SubagentCard"
+      ]
+    },
+    "SubagentCall": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "SignChip"
+      ],
+      "consumers": []
+    },
+    "SubagentCard": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "prompt": {
+          "accepts": "*",
+          "required": false
+        },
+        "result": {
+          "accepts": "*",
+          "required": false
+        },
+        "error": {
+          "accepts": "*",
+          "required": false
+        },
+        "latest": {
+          "accepts": [
+            "NockerlSubagentStep"
+          ],
+          "required": false
+        },
+        "steps": {
+          "accepts": "*",
+          "required": false
+        },
+        "calls": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "CardHead",
+        "CutText",
+        "OpeningRow",
+        "SignChip",
+        "StopButton"
+      ],
+      "consumers": []
+    },
+    "SubagentGroup": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": [
+            "NockerlSubagentCard"
+          ],
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "CardHead"
+      ],
+      "consumers": []
+    },
+    "SubagentStep": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
+    "SubagentTool": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "SignChip"
+      ],
       "consumers": []
     },
     "Surface": {
