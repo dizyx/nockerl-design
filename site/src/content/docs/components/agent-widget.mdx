@@ -85,7 +85,7 @@ NockerlAgentWidget(
   nameLabel="Parameter"
   rows={[
     { name: 'name', type: 'String', required: true, description: "The agent's display name. The avatar takes its initials from it." },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>.running</code>, <code>.success</code> or <code>.error</code>. The spawn cards use the same type.' },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>.running</code>, <code>.success</code> or <code>.error</code>.' },
     { name: 'model', type: 'String?', default: 'nil', description: 'Model name, shown as a small monospaced badge.' },
     { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, shown in the status chip.' },
     { name: 'detail', type: 'String?', default: 'nil', description: 'One line under the name: the current step, or the last output.' },

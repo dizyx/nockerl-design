@@ -18,6 +18,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Letters that nobody sees have a label now,** wherever a card shows what a tool was given: in the row of a tool, in a code block, in a list of facts, in a diff, for a subagent, and in a badge. Some take no room, and some turn around what follows, so that a command looks like another one. In its place, each has a small amber label with its number, "U+202E", and no effect any more. Copying still gives the exact text. An emoji stays as it is.
 - **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
 
+### Swift
+
+- **`NockerlSpawnBlockCard` and `NockerlSpawnChildCard` are deprecated** and go with 3.0. The new card for subagents is on web and Android, and Swift has none, because Nockerl Voice has no chat. `NockerlSpawnStatus` stays: `NockerlAgentWidget` needs it.
+
 ## 2.5.0
 
 Released 2026-12-28. The parts for a chat, on the web and on Android: a message with everything about it below the bubble, a quiet line from the system, the look of text from a parser, and one box for all code. What to look at when you update:

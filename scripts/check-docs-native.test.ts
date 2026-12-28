@@ -148,6 +148,13 @@ test('components: composables and views count, helpers and data do not', () => {
   expect(componentsIn('public struct NockerlCard<Content: View>: View {}\npublic struct NockerlStep: Identifiable {}', 'swift')).toEqual(['NockerlCard']);
 });
 
+test('what is deprecated needs no page any more', () => {
+  const kotlin = '@Deprecated("Use (the) new one.", ReplaceWith("NockerlNew(a)"))\n@Composable\nfun NockerlOld(a: Int) {}\n@Composable\n@Deprecated("Too old.")\nfun NockerlOlder() {}\n@Composable\nfun NockerlNew(a: Int) {}\nfun NockerlPlain() {}';
+  expect(componentsIn(kotlin, 'kotlin')).toEqual(['NockerlNew']);
+  const swift = '@available(*, deprecated, message: "It goes with 3.0. (Soon)")\npublic struct NockerlOld<A: View>: View {}\n@available(macOS 13, *)\npublic struct NockerlNew: View {}';
+  expect(componentsIn(swift, 'swift')).toEqual(['NockerlNew']);
+});
+
 test('web: a denial without a name counts on the component\'s own page', () => {
   const page = (comment: string): string => tab('typescript', `\`\`\`tsx\n${comment}\nimport { NockerlMenu, type MenuItem } from '@dizyx/nockerl-react';\n\`\`\``);
   expect(webClaims(page('// The entries are data.'), 'NockerlMenu')).toEqual([]);
