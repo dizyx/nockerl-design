@@ -9,6 +9,7 @@ import type { Scene } from './scene';
 import { CHAT } from './scenes-chat';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
+import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
 import { TOOLS } from './scenes-tools';
 import { UNSEEN } from './scenes-unseen';
@@ -200,4 +201,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
