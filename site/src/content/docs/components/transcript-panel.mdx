@@ -43,7 +43,7 @@ NockerlAgentTranscriptPanel(
     items = listOf(
         NockerlTranscriptItem(key = "m1", epochMillis = askedAt) { Text("Can you check the docs?") },
         NockerlTranscriptItem(key = "m2", epochMillis = startedAt) {
-            NockerlThinking(label = "Reasoning", reasoning = "The page and the code disagree.", expanded = true)
+            NockerlThinking(text = "The page and the code disagree.")
         },
         NockerlTranscriptItem(key = "m3", epochMillis = failedAt) {
             NockerlFailedTurn(detail = "The gateway returned a 502.", onRetry = ::retry)

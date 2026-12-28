@@ -27,6 +27,7 @@ import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
@@ -85,6 +86,8 @@ class AskedBeforehandTest {
             "an open tool" to {
                 NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, expanded = true) { Text("Text") }
             },
+            "thinking" to { NockerlThinking(detail = "12 words", text = SCRIPT) },
+            "thinking, open" to { NockerlThinking(detail = REASON, text = SCRIPT, defaultExpanded = true) },
             "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
         )
 

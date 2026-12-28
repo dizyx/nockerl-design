@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
  * The small signs that stand beside a word, as thin lines, the same ones as on the web. Material's
  * own set has only some of them, and those are solid.
  *
- * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, chevron-down.
+ * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
  */
 
 /** Done, or arrived. */
@@ -48,6 +48,15 @@ internal val HandSign: ImageVector =
 
 /** Nobody allowed it. */
 internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
+
+/** It thinks. */
+internal val BrainSign: ImageVector =
+    sign(
+        "Brain",
+        "M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3" +
+            "M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5" +
+            "M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8",
+    )
 
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")

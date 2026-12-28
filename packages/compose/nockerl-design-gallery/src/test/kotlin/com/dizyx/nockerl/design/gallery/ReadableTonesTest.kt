@@ -85,7 +85,7 @@ class ReadableTonesTest {
         }
         onCards({ NockerlThinking() }) { place, colors ->
             assertTrue("thinking, $place", sign.toArgb() in screenshot().colors())
-            assertTrue("thinking, $place", contrast(sign, colors.accentWarm) >= 3f)
+            assertTrue("thinking, $place", contrast(sign, colors.thinking) >= 3f)
         }
     }
 
