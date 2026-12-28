@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,13 +15,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlAvatar
+import com.dizyx.nockerl.design.components.NockerlAvatarSize
+import com.dizyx.nockerl.design.components.NockerlBadge
+import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlKeyValue
+import com.dizyx.nockerl.design.components.NockerlKeyValueItem
+import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
+import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
+import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -34,6 +49,7 @@ import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,6 +82,11 @@ class AskedBeforehandTest {
             "opened" to { NockerlCodeBlock(code = SCRIPT, maxLines = 2, expanded = true, wrap = true) },
             "one short line" to { NockerlCodeBlock(code = "bun test", wrap = true) },
             "a message" to { NockerlMessage(from = AGENT) { NockerlCodeBlock(code = SCRIPT, wrap = true) } },
+            "a message with its line" to {
+                NockerlMessage(AGENT, status = FAILED, meta = listOf("12:41"), onCopy = {}, actions = listOf(AGAIN)) {
+                    Text("It is enough.")
+                }
+            },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
@@ -89,6 +110,11 @@ class AskedBeforehandTest {
             "thinking" to { NockerlThinking(detail = "12 words", text = SCRIPT) },
             "thinking, open" to { NockerlThinking(detail = REASON, text = SCRIPT, defaultExpanded = true) },
             "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
+            "facts" to { NockerlKeyValue(FACTS) },
+            "facts in a card" to { NockerlKeyValue(FACTS, size = COMPACT) },
+            "facts with the labels above" to { NockerlKeyValue(FACTS, size = COMPACT, layout = STACKED) },
+            "facts with the labels beside" to { NockerlKeyValue(FACTS, layout = ALIGNED) },
+            "a long label above a short value" to { NockerlKeyValue(FACTS.subList(2, 3), layout = STACKED) },
         )
 
     @Test
@@ -108,6 +134,26 @@ class AskedBeforehandTest {
         }
     }
 
+    @Test
+    fun `it does so again when somebody has opened a long text in it`() {
+        val part: @Composable () -> Unit = { NockerlKeyValue(FACTS, size = COMPACT) }
+        showInChat(density = 2.625f, content = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Beside(Modifier.testTag("alone"), part)
+                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+            }
+        }) {
+            val closed = onNodeWithTag("alone").fetchSemanticsNode().size
+            repeat(2) {
+                onAllNodes(hasContentDescription("Show all: prompt"))[0].performScrollTo().performClick()
+                waitForIdle()
+            }
+            val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
+            assertEquals(alone, asked)
+            assertTrue("$alone, and $closed before", alone.height > closed.height)
+        }
+    }
+
     @Composable
     private fun Beside(
         modifier: Modifier,
@@ -123,5 +169,20 @@ class AskedBeforehandTest {
                 "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
         const val REASON = "Stopped by the server, because it needed more time than it should"
+        val AGAIN = NockerlMessageAction("Try again") {}
+        val FACTS =
+            listOf(
+                NockerlKeyValueItem("file_path", "/home/patrick/projects/dashboard/packages/web/src", mono = true),
+                NockerlKeyValueItem("new_string", SCRIPT),
+                NockerlKeyValueItem("dangerouslyDisableSandbox", true),
+                NockerlKeyValueItem("prompt", "Find every place that reads or writes localStorage. ".repeat(9)),
+                NockerlKeyValueItem("status") { NockerlBadge("Running", NockerlBadgeTone.SUCCESS) },
+                NockerlKeyValueItem("owner") {
+                    NockerlAvatar(name = "Ada Lovelace", size = NockerlAvatarSize.XS)
+                    Text("Ada Lovelace")
+                },
+                NockerlKeyValueItem("picture") { Box(Modifier.size(40.dp)) },
+                NockerlKeyValueItem("model"),
+            )
     }
 }

@@ -21,14 +21,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.IntrinsicMeasurable
-import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasureResult
-import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.layout.MultiContentMeasurePolicy
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,6 +32,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -71,138 +65,61 @@ internal fun CardHead(
 ) {
     val least = Space.space16.grownWith(LETTERS)
     Layout(
-        contents = listOf(tile, title, second, end, behind),
+        contents = listOf(behind, tile, title, second, end),
         modifier = Modifier.fillMaxWidth(),
         measurePolicy = remember(least) { HeadLayout(least) },
     )
 }
 
-/**
- * It works out where everything goes from the sizes of the parts. They can tell these before they exist. So the
- * row can say beforehand how high it will be.
- */
 private class HeadLayout(
     private val least: Dp,
-) : MultiContentMeasurePolicy {
-    override fun MeasureScope.measure(
-        measurables: List<List<Measurable>>,
-        constraints: Constraints,
-    ): MeasureResult {
-        val row =
-            arrange(measurables, constraints.maxWidth) { part, room ->
-                val measured = part.measure(Constraints(maxWidth = room))
-                Part(measured.width, measured.height, measured)
-            }
-        val behind = measurables.last().map { it.measure(Constraints.fixed(row.width, row.height)) }
-        return layout(row.width, row.height) {
-            for (part in behind) part.place(0, 0)
-            for (part in row.parts) part.measured?.placeRelative(part.x, part.y)
-        }
-    }
-
-    private fun IntrinsicMeasureScope.ask(
-        parts: List<List<IntrinsicMeasurable>>,
-        width: Int = Constraints.Infinity,
-    ): Arranged =
-        arrange(parts, width) { part, room ->
-            val wide = minOf(part.maxIntrinsicWidth(Constraints.Infinity), room)
-            Part(wide, part.minIntrinsicHeight(wide))
-        }
-
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(
-        measurables: List<List<IntrinsicMeasurable>>,
-        height: Int,
-    ): Int = ask(measurables).width
-
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
-        measurables: List<List<IntrinsicMeasurable>>,
-        height: Int,
-    ): Int = ask(measurables).width
-
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(
-        measurables: List<List<IntrinsicMeasurable>>,
+) : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
         width: Int,
-    ): Int = ask(measurables, width).height
-
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
-        measurables: List<List<IntrinsicMeasurable>>,
-        width: Int,
-    ): Int = ask(measurables, width).height
-
-    /** @param size measures a part, or asks it how large it will be in so much room. */
-    private fun <P : IntrinsicMeasurable> Density.arrange(
-        all: List<List<P>>,
-        width: Int,
-        size: (part: P, room: Int) -> Part,
-    ): Arranged {
-        val (tile, title, second, end) = all
+    ): IntSize {
+        val (behind, tile, title, second, end) = parts
         val side = Space.space3.roundToPx()
         val gap = GAP.roundToPx()
         val inner = width.without(2 * side)
-        val sign = size(tile.single(), inner)
-        val right = size(end.single(), inner)
+        val sign = tile.single().fit(inner)
+        val right = end.single().fit(inner)
         val beside = inner.without(sign.width + gap + gap + right.width)
         val isBelow = beside < least.roundToPx()
         val room = if (isBelow) inner.without(sign.width + gap) else beside
 
         val betweenLabels = Space.space2.roundToPx()
         val betweenRows = Space.space05.roundToPx()
-        val rows = inRows(title.map { size(it, room) }, room, betweenLabels) + second.map { listOf(size(it, room)) }
+        val rows = inRows(title.map { it.fit(room) }, room, betweenLabels) + second.map { listOf(it.fit(room)) }
         val wordsWide = rows.maxOf { row -> row.sumOf { it.width } + betweenLabels * (row.size - 1) }
         val wordsHigh = rows.sumOf { row -> row.maxOf { it.height } } + betweenRows * (rows.size - 1)
         val needed = 2 * side + sign.width + gap + wordsWide + gap + right.width
 
         val first = maxOf(sign.height, wordsHigh, if (isBelow) 0 else right.height)
         val content = if (isBelow) first + Space.space1.roundToPx() + right.height else first
-        val row =
-            Arranged(
+        val all =
+            IntSize(
                 width = if (width == Constraints.Infinity) needed else width,
                 height = maxOf(ROW.roundToPx(), content + 2 * Space.space2.roundToPx()),
-                parts = rows.flatten() + sign + right,
             )
-        val top = (row.height - content) / 2
+        val top = (all.height - content) / 2
         val rightAt = if (isBelow) content - right.height else (first - right.height) / 2
+        for (part in behind) part.fill(all).at(0, 0)
         sign.at(side, top + (first - sign.height) / 2)
-        right.at(row.width - side - right.width, top + rightAt)
+        right.at(all.width - side - right.width, top + rightAt)
         var y = top + (first - wordsHigh) / 2
-        for (parts in rows) {
-            val high = parts.maxOf { it.height }
+        for (row in rows) {
+            val high = row.maxOf { it.height }
             var x = side + sign.width + gap
-            for (part in parts) {
+            for (part in row) {
                 part.at(x, y + (high - part.height) / 2)
                 x += part.width + betweenLabels
             }
             y += high + betweenRows
         }
-        return row
+        return all
     }
 }
-
-/** A part of the row, how large it is, and where it goes. It is [measured] when the row is really laid out. */
-private class Part(
-    val width: Int,
-    val height: Int,
-    val measured: Placeable? = null,
-) {
-    var x = 0
-        private set
-    var y = 0
-        private set
-
-    fun at(
-        x: Int,
-        y: Int,
-    ) {
-        this.x = x
-        this.y = y
-    }
-}
-
-private class Arranged(
-    val width: Int,
-    val height: Int,
-    val parts: List<Part>,
-)
 
 /** Puts parts beside each other, and into the next row when there is no room. */
 private fun inRows(
@@ -223,9 +140,6 @@ private fun inRows(
     }
     return rows
 }
-
-/** Somebody may ask how wide the row would like to be. Then there is no end to the room. */
-private fun Int.without(width: Int): Int = if (this == Constraints.Infinity) this else maxOf(0, this - width)
 
 /** The round sign at the start of the row. */
 @Composable
