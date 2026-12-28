@@ -24,7 +24,9 @@ function mount(props: Partial<NockerlToolCardProps>) {
   return {
     render,
     button: () => host.querySelector<HTMLButtonElement>('.nk-head__all'),
-    body: () => host.querySelector('.nk-tool__body'),
+    body: () => host.querySelector('.nk-frame__body'),
+    // The words of it. A test compares words and never elements: when it fails, all of the page would be printed.
+    inside: () => host.querySelector('.nk-frame__body')?.textContent,
     arrow: () => host.querySelector('.nk-head__arrow svg') !== null,
     // What a screen reader finds: the button by its name, and everything that is not hidden from it.
     heard: () => {
@@ -63,7 +65,7 @@ test('labels and the second line belong to the sentence, and a link is there by 
   render({ secondLine: { text: 'nockerl.ai', href: 'https://nockerl.ai' }, status: 'done', children: 'x' });
   expect(said()).toEqual(['Bash, Done', 'nockerl.ai']);
   const link = document.querySelector('a')!;
-  expect([link.getAttribute('href'), link.target, link.closest('button')]).toEqual(['https://nockerl.ai', '_blank', null]);
+  expect([link.getAttribute('href'), link.target, link.getAttribute('aria-label'), link.closest('button') === null]).toEqual(['https://nockerl.ai', '_blank', 'nockerl.ai (opens in a new tab)', true]);
 });
 
 test('an arrow only when there is something to see', () => {
@@ -85,12 +87,12 @@ test('what is inside is only there while the card is open', () => {
     made++;
     return <p>Output</p>;
   };
-  const { button, body } = mount({ children: <Inside /> });
-  expect([made, body(), button()!.getAttribute('aria-expanded')]).toEqual([0, null, 'false']);
+  const { button, inside } = mount({ children: <Inside /> });
+  expect([made, inside(), button()!.getAttribute('aria-expanded')]).toEqual([0, undefined, 'false']);
   act(() => button()!.click());
-  expect([made, body()!.textContent, button()!.getAttribute('aria-expanded')]).toEqual([1, 'Output', 'true']);
+  expect([made, inside(), button()!.getAttribute('aria-expanded')]).toEqual([1, 'Output', 'true']);
   act(() => button()!.click());
-  expect(body()).toBeNull();
+  expect(inside()).toBeUndefined();
 });
 
 test('the full text comes first, in a box with its name', () => {
@@ -103,12 +105,12 @@ test('the full text comes first, in a box with its name', () => {
 test('the caller can keep track of whether it is open', () => {
   const asked: boolean[] = [];
   const props = { children: 'Output', onExpandedChange: (open: boolean) => void asked.push(open) };
-  const { button, body, render } = mount({ ...props, expanded: false });
+  const { button, inside, render } = mount({ ...props, expanded: false });
   act(() => button()!.click());
-  expect([asked, body()]).toEqual([[true], null]);
+  expect([asked, inside()]).toEqual([[true], undefined]);
   render({ ...props, expanded: true });
   act(() => button()!.click());
-  expect([asked, body()!.textContent]).toEqual([[true, false], 'Output']);
+  expect([asked, inside()]).toEqual([[true, false], 'Output']);
 });
 
 test('that something failed or needs an answer is read out, once and only when it is news', () => {

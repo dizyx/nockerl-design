@@ -7,6 +7,13 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Every platform
 
 - **New color: `thinking`,** for what an agent thinks before it answers. It is purple, `#C084FC` in both themes. On the web it is `--color-thinking`, on Android `LocalNockerlColors.current.thinking`, in Swift `thinking` in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass it. One that copies ours with `copy()` does not.
+- **A color for tools without a family,** `family.default`, a gray for the tile of a skill, a worktree or a team. It is the same in both themes, like the other five.
+
+### React
+
+- **New: `NockerlToolCard`,** one call of a tool: its name and what it does, labels, a second line, and how it is doing. Whatever is cut off opens in full with a click, in every status, also while the tool waits, runs or needs an answer. The card has an arrow only when there is something to see, and finds that out again when the width changes. What is inside is only created while it is open. With 200 cards on the page, one more takes 9 ms.
+- **New: `NockerlKeyValue`,** a list of facts about one thing, each a label and its value. `compact` is for a card, to show what a tool was given, and `regular` for a surface of its own. The label goes above its value when the list is narrower than 360 pixels. A long text is cut after four lines, with "Show all" below, and several lines stand in a code box. Everything in the letters for code and every long text has a copy button. An empty value says "Not set".
+- **New: `NockerlThinking`,** what an agent thinks before it answers: a quiet purple card in a reply, closed at first. An open card grows while the text is being written, and a closed one stays closed. Without a text it has no arrow, because there is nothing to open.
 
 ## 2.5.0
 

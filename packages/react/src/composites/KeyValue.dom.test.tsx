@@ -56,7 +56,7 @@ test('it copies the value, or what it was told to', async () => {
 
 test('several lines stand in a code box, and one line does not', () => {
   const [one, many] = mount({ label: 'command', value: 'bun test', mono: true }, { label: 'script', value: 'cd site\nbun run build' });
-  expect(one!.querySelector('.nk-code')).toBeNull();
+  expect(one!.querySelectorAll('.nk-code').length).toBe(0);
   expect(many!.querySelector('.nk-code__lines')!.textContent!.trim()).toBe('cd site\nbun run build');
 });
 

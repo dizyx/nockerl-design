@@ -97,7 +97,7 @@ NockerlAgentTranscriptPanel(
   ]}
 />
 
-Two kinds of row are ready-made. A reply that failed:
+One kind of row is ready-made here, a reply that failed:
 
 <PropsTable
   of="NockerlFailedTurn"
@@ -111,20 +111,7 @@ Two kinds of row are ready-made. A reply that failed:
   ]}
 />
 
-And what the agent was thinking:
-
-<PropsTable
-  of="NockerlThinking"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'label', type: 'String', default: '"Thinking"', description: 'The heading, such as "Thinking" while it runs and "Reasoning" afterwards.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'reasoning', type: 'String?', default: 'null', description: 'The text. It only shows while <code>expanded</code>.' },
-    { name: 'expanded', type: 'Boolean', default: 'false', description: 'Whether the text is showing.' },
-    { name: 'onToggle', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it. Without it the heading cannot be tapped.' },
-    { name: 'toggleDescription', type: '(expanded: Boolean) -> String', default: '{ if (it) "Collapse" else "Expand" }', description: 'What a screen reader says for the arrow.' },
-  ]}
-/>
+What the agent was thinking has a page of its own, [Thinking](/components/thinking/).
 
 </Fragment>
 <Fragment slot="swift">

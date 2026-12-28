@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { SCREENS, type Scene } from './scene';
-import { NockerlAvatar, NockerlBadge, NockerlCodeBlock, NockerlIcon, NockerlKeyValue, NockerlLink, NockerlMessage, NockerlProse, NockerlSurface, NockerlToolCard, type NockerlToolStatus } from '../packages/react/src/index';
+import { NockerlAvatar, NockerlBadge, NockerlCodeBlock, NockerlIcon, NockerlKeyValue, NockerlLink, NockerlMessage, NockerlProse, NockerlSurface, NockerlThinking, NockerlToolCard, type NockerlToolStatus } from '../packages/react/src/index';
 
 const drawing = (path: string, more?: ReactNode) => (
   <NockerlIcon>
@@ -174,4 +174,40 @@ const valueKinds: Scene = {
   },
 };
 
-export const TOOLS: Scene[] = [tools, toolKinds, toolLarge, values, valueKinds];
+const THOUGHTS =
+  'The wait doubles with every attempt, and nothing stops it. After ten attempts that is seventeen minutes, and nobody waits that long.\n\nI could cap it at 30 seconds. Then the first attempts stay as quick as they are, and the server still gets its rest. Is there a test for it? I look at backoff.test.ts before I change anything.';
+
+/** What an agent thinks, closed and open, beside a text and a card. The last one has nothing to open. */
+const thinking: Scene = {
+  name: 'thinking',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent" status="working" meta={['14s']}>
+      <NockerlThinking detail="12 words" text="The file is short, so I read all of it." />
+      <NockerlProse density="compact">
+        <p>The reconnect loop never gives up. I look at its test first.</p>
+      </NockerlProse>
+      <NockerlToolCard family="shellFs" icon={file} name="Read" line="src/net/backoff.test.ts" status="done" time="0.4s">
+        {output}
+      </NockerlToolCard>
+      <NockerlThinking label="Reasoning" detail="61 words" text={THOUGHTS} defaultExpanded />
+      <NockerlThinking />
+    </NockerlMessage>
+  ),
+};
+
+const thinkingLarge: Scene = {
+  name: 'thinking-large',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <div style={{ zoom: 2 }}>
+      <NockerlMessage from="agent">
+        <NockerlThinking detail="1,204 words" text="Is there a test for it?" defaultExpanded />
+      </NockerlMessage>
+    </div>
+  ),
+};
+
+export const TOOLS: Scene[] = [tools, toolKinds, toolLarge, values, valueKinds, thinking, thinkingLarge];

@@ -258,6 +258,11 @@ declare function SettingsIcon(): ReactNode;
 // == text-field
 declare const emailError: string;
 
+// == thinking
+declare const words: number;
+declare const thoughts: string;
+declare const answer: ReactNode;
+
 // == toast
 declare function resend(): void;
 
