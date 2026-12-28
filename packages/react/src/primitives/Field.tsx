@@ -174,7 +174,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-area__input {
-  display: block; width: 100%; box-sizing: border-box; padding: 0;
+  display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5);
   background: transparent; border: 0; outline: none; resize: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   overflow-y: auto;
