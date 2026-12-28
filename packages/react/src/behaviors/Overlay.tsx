@@ -2,19 +2,22 @@
  * NockerlOverlay: the Tier-2 MODAL-overlay shell primitive. ONE home for the machinery that
  * Dialog / Drawer(modal) / BottomSheet hand-rolled three times: the flat dimming SCRIM,
  * the mount -> next-frame "shown" -> (close) fade-out -> unmount lifecycle, the FOCUS
- * TRAP (Tab cycles within the panel) + Esc-to-dismiss, the initial focus move, and the
- * stage-gating so a contained demo overlay never escapes its stage. Composes ONLY tokens.
+ * TRAP (Tab cycles within the panel) + Esc-to-dismiss, the initial focus move, and the way
+ * back for the focus. Composes ONLY tokens.
+ *
+ * It lies above the whole page, and the page behind it is asleep meanwhile. With a `stage` it
+ * stays inside of that element and leaves the rest of the page alone, for a live example.
  *
  * What NockerlOverlay OWNS (identical across every modal): the scrim (flat --color-scrim dim,
  * opacity-only fade, NEVER a blur/glow), the open/close LIFECYCLE, the focus TRAP + Esc,
- * the initial focus, aria plumbing hooks, and the reduced-motion freeze of the scrim.
+ * the initial focus and the way back, aria plumbing hooks, and the reduced-motion freeze of the scrim.
  *
  * What the CONSUMER owns (the divergence the system HAS): the PANEL element + its
  * positioning (centered card / bottom sheet / side drawer) and its ENTER TRANSFORM
  * (scale+opacity / slideY / slideX), kept in the consumer's own panel CSS, keyed off the
  * `data-shown` the NockerlOverlay hands back. The consumer also supplies role/aria-modal/
- * aria-labelledby on its panel, restores focus to the trigger in its own close handler,
- * and adds any consumer-specific keys (e.g. Dialog's Enter=confirm) via `onKeyDown`.
+ * aria-labelledby on its panel, and adds any consumer-specific keys (e.g. Dialog's
+ * Enter=confirm) via `onKeyDown`.
  *
  * Render-prop API: `children` receives { shown, panelRef, panelProps }. Spread
  * `panelProps` (data-shown + tabIndex + the trap onKeyDown) onto the panel and put
@@ -32,6 +35,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { awake, spend } from '../layers.js';
+import { AboveAll } from './Above.js';
 
 /** Where the panel sits in the stage. Sets the wrap layout; the consumer's CSS supplies the matching enter transform. */
 export type NockerlOverlayPlacement = 'center' | 'bottom' | 'left' | 'right';
@@ -53,10 +58,10 @@ export interface NockerlOverlayRenderApi {
 export interface NockerlOverlayProps {
   /** Whether the overlay is presented. */
   open: boolean;
-  /** Dismiss handler: scrim tap + Esc call this; the consumer typically also restores trigger focus here. */
+  /** Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless you put it somewhere here. */
   onDismiss: () => void;
-  /** The contained stage element, which gates rendering so the overlay never escapes it (pass the demo stage). */
-  stage: HTMLElement | null;
+  /** Leave it out, and the overlay lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /** Panel position + which wrap layout to use. Default 'center'. */
   placement?: NockerlOverlayPlacement | undefined;
   /** ms the exit animation runs before unmount (match the panel's transition). Default 240. */
@@ -100,9 +105,9 @@ export const NOCKERL_OVERLAY_STYLES = `
 `;
 
 /**
- * The shared modal-overlay shell: scrim + lifecycle + focus-trap + Esc + initial focus,
- * with the panel supplied by the consumer via the render-prop. Gated by `stage` so a
- * contained demo overlay stays inside its stage. Reduced-motion freezes the scrim fade.
+ * The shared modal-overlay shell: scrim + lifecycle + focus-trap + Esc + focus in and back,
+ * with the panel supplied by the consumer via the render-prop. It lies above the whole page,
+ * or inside of a `stage`. Reduced-motion freezes the scrim fade.
  */
 export function NockerlOverlay({
   open,
@@ -117,6 +122,8 @@ export function NockerlOverlay({
   dim = true,
   children,
 }: NockerlOverlayProps) {
+  const layerRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
@@ -133,6 +140,20 @@ export function NockerlOverlay({
     const t = setTimeout(() => setMounted(false), closeDurationMs);
     return () => clearTimeout(t);
   }, [open, closeDurationMs]);
+
+  // On closing, the focus goes back to where it was, unless somebody has put it somewhere else meanwhile.
+  const isLost = useCallback((): boolean => {
+    const now = document.activeElement;
+    const wrap = wrapRef.current;
+    return !now || now === document.body || !!wrap?.contains(now) || now === wrap?.previousElementSibling; // the scrim
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement;
+    return () => {
+      if (isLost() && before instanceof HTMLElement && before !== document.body) before.focus({ preventScroll: true });
+    };
+  }, [open, isLost]);
 
   // Move focus INTO the panel once shown: the preferred selector (e.g. a field), else the
   // explicit ref (e.g. a confirm button), else the panel itself (role=dialog, tabIndex -1).
@@ -170,8 +191,8 @@ export function NockerlOverlay({
       onKeyDown?.(e);
       if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
-        e.stopPropagation();
-        onDismiss();
+        spend(e);
+        awake(onDismiss);
         return;
       }
       if (e.key !== 'Tab' || !panelRef.current) return;
@@ -191,9 +212,9 @@ export function NockerlOverlay({
     [onKeyDown, onDismiss],
   );
 
-  if (!mounted || !stage) return null;
+  if (!mounted || stage === null) return null;
 
-  return (
+  const overlay = (
     <>
       <button
         type="button"
@@ -201,14 +222,16 @@ export function NockerlOverlay({
         data-shown={shown}
         aria-label={scrimLabel}
         tabIndex={-1}
-        onClick={onDismiss}
+        onClick={() => awake(onDismiss)}
       />
-      <div className={`nk-ov-wrap nk-ov-wrap--${placement}`}>
+      <div ref={wrapRef} className={`nk-ov-wrap nk-ov-wrap--${placement}`}>
         {children({ shown, panelRef, panelProps: { 'data-shown': shown, tabIndex: -1, onKeyDown: trapKeyDown } })}
       </div>
       <ComponentStyles name="overlay" css={NOCKERL_OVERLAY_STYLES} />
     </>
   );
+  if (stage) return overlay;
+  return <AboveAll layerRef={layerRef} open={open} onDismiss={onDismiss}>{overlay}</AboveAll>;
 }
 
 // The modal-shell CONTAINER. Its `children` render-prop returns the PANEL: arbitrary
