@@ -35,7 +35,10 @@ import androidx.compose.ui.unit.dp
  * @see NockerlColors
  */
 
-/** Subtle elevation presets. Deliberately minor: "quality over size". */
+/**
+ * How high something lies. Each one stands for a rung of the shadow: [nockerlHardShadow] takes how far
+ * it reaches and how dark it is from the tokens, so these numbers are only names there.
+ */
 object NockerlElevation {
     /** Resting hairline lift (tier 1: chips, inline rows). */
     val Level1: Dp = 2.dp
@@ -48,7 +51,7 @@ object NockerlElevation {
 
     /**
      * The sheet rung (tier 4: sheets, dialogs, floating toasts). Completes the
-     * web's L1 to L4 ladder on Compose; value = the `elevation.sheet` token (14).
+     * web's L1 to L4 ladder on Compose.
      */
     val Level4: Dp = 14.dp
 }
@@ -86,7 +89,8 @@ fun shadowTintAlphaFor(elevation: Dp): Float =
     }
 
 /**
- * Apply a subtle, palette-tinted drop shadow clipped to [shape].
+ * A **soft** drop shadow. Only the recording HUD has it, because it looks like the one of Nockerl
+ * Voice on the Mac. Everything else has a hard edge: use [nockerlHardShadow].
  *
  * Wraps [Modifier.shadow] but routes both the ambient and spot shadow colors
  * through the palette's [NockerlColors.shadowTint] (near-black on Dark, a cool
@@ -102,8 +106,7 @@ fun shadowTintAlphaFor(elevation: Dp): Float =
  * @param tint shadow color (defaults to the active palette's shadow tint); its
  *   own alpha is multiplied by [tintAlpha].
  * @param tintAlpha the lift-shadow opacity (defaults to the [NockerlShadowTintAlpha]
- *   rung for [elevation]). Pass an explicit value for bespoke non-ladder shadows
- *   (e.g. the alert coin's 40% mix) to keep them off the ladder.
+ *   rung for [elevation]).
  */
 @Composable
 fun Modifier.nockerlShadow(
@@ -124,7 +127,7 @@ fun Modifier.nockerlShadow(
 
 /**
  * Map a surface [NockerlElevation] rung to its HARD-OFFSET downward y-offset: the generated
- * [Elevation] ladder (2.5 / 5 / 9 / 14 dp), the v1.17.0 model where the `elevation.*` token
+ * [Elevation] ladder (1 / 1.5 / 3 / 5 dp), the v1.17.0 model where the `elevation.*` token
  * IS the offset (not a blur). Any off-ladder [Dp] falls back to the [Elevation.level2] card
  * default. The companion of [shadowTintAlphaFor], which supplies the matching rung opacity.
  */
@@ -150,8 +153,8 @@ private fun offsetFor(elevation: Dp): Dp =
  * [Elevation.blur] = 0.dp encodes. Drawn BEHIND content and NOT clipped, so it reads outside
  * the surface bounds like a real drop.
  *
- * This is the CARD / SURFACE recipe's shadow; the softer [nockerlShadow] stays for bespoke
- * off-ladder shadows (FABs, the input pill, popovers, etc.).
+ * This is the shadow of everything that lies on something else: cards, buttons, the message box,
+ * and the small tiles and discs, too.
  */
 @Composable
 fun Modifier.nockerlHardShadow(
@@ -179,7 +182,7 @@ private val LitHighlightThickness: Dp = 1.dp
 
 /**
  * Draw the **"lit from above" top-edge highlight**, the companion to
- * [nockerlShadow]. Paints a faint ~1px light along the surface's TOP edge so
+ * [nockerlHardShadow]. Paints a faint ~1px light along the surface's TOP edge so
  * that, paired with the tinted drop shadow below, the surface reads as lit by a
  * single overhead source (the un-flat, un-generic version of depth: no glow, no
  * glass).

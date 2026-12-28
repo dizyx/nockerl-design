@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
-import com.dizyx.nockerl.design.tokens.nockerlShadow
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
  * The **attachment popover**: the floating cluster of pending-image thumbnails
@@ -107,7 +107,7 @@ private fun AttachmentThumbnail(
                     .size(52.dp)
                     .align(Alignment.BottomStart)
                     // L3: thumbnails float on the same top chrome layer as the pill.
-                    .nockerlShadow(elevation = NockerlElevation.Level3, shape = AttachmentThumbnailShape)
+                    .nockerlHardShadow(elevation = NockerlElevation.Level3, shape = AttachmentThumbnailShape)
                     .clip(AttachmentThumbnailShape)
                     // Warm agent-family edge = "dismissable chrome" (vs the pill's cyan).
                     .border(1.5.dp, colors.family.agent, AttachmentThumbnailShape),
