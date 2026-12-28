@@ -1,14 +1,17 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import com.airbnb.android.showkase.models.Showkase
 import com.airbnb.android.showkase.models.ShowkaseBrowserComponent
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -42,7 +45,9 @@ import org.robolectric.annotation.GraphicsMode
  * [Config] pins the SDK to the project's `compileSdk` (35) and sizes the device
  * to a standard phone at **xxhdpi (3x)** (`w411dp-h891dp-xxhdpi`) so layout is
  * deterministic across machines AND the captured PNGs are 3x the dp size: crisp
- * when the design site downscales them, not an upscaled 1x bitmap.
+ * when the design site downscales them, not an upscaled 1x bitmap. An entry with a
+ * `widthDp` of its own is taken on a screen of that width, at 1.5x, so that the
+ * picture of a tablet does not get huge.
  *
  * ### Output layout (the contract the design site consumes)
  * Golden PNGs are version-controlled under
@@ -60,9 +65,18 @@ import org.robolectric.annotation.GraphicsMode
 class ComponentGalleryScreenshotTest(
     private val case: GalleryCase,
 ) {
+    /** A moving thing stands still in a picture. An endless animation would also keep the test from ever ending. */
+    @Before
+    fun turnAnimationsOff() {
+        val settings = RuntimeEnvironment.getApplication().contentResolver
+        Settings.Global.putFloat(settings, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+    }
+
     /** Render this [case]'s component in its theme and capture it to its PNG. */
     @Test
     fun captureGalleryComponent() {
+        // Higher than it is wide, or Robolectric turns the screen around and swaps the two.
+        case.component.widthDp?.let { RuntimeEnvironment.setQualifiers("+w${it}dp-h${it * 2}dp-hdpi") }
         captureRoboImage(filePath = case.filePath()) {
             ThemedGalleryEntry(mode = case.theme, content = case.component.component)
         }

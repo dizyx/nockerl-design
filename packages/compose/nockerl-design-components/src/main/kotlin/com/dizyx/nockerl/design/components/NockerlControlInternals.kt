@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -77,11 +78,24 @@ internal fun pickOnAccent(
  * 2.9 there, and text needs 4.5. The tint itself and a dot keep the pure tone.
  *
  * The two are mixed in sRGB, as on the web. Compose's `lerp` would mix them in another way.
+ *
+ * @param on the ink of the surface that the words stand on, where it is not a card.
  */
 internal fun softInk(
     tone: Color,
     colors: NockerlColors,
-): Color = tone.copy(alpha = 0.5f).compositeOver(colors.onCard)
+    on: Color = colors.onCard,
+): Color = tone.copy(alpha = 0.5f).compositeOver(on)
+
+/**
+ * Every line is as high as the style says, as on the web. Otherwise Compose takes a little away from
+ * the first and the last one, and a text of one line is not as high as one line of a longer text.
+ */
+internal fun TextStyle.withFullLines(): TextStyle =
+    copy(
+        lineHeightStyle =
+            LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
+    )
 
 /**
  * The sign on a colored tile, like the one of an agent. The tiles are bright in both themes,

@@ -1,0 +1,366 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlBorder
+import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
+import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
+import com.dizyx.nockerl.design.tokens.NockerlSize
+import com.dizyx.nockerl.design.tokens.Radius
+import com.dizyx.nockerl.design.tokens.Space
+import com.dizyx.nockerl.design.tokens.nockerlHardShadow
+import com.dizyx.nockerl.design.tokens.nockerlLitSurface
+
+/** Who wrote a [NockerlMessage]: its side, its color and where its small corners are. */
+enum class NockerlMessageFrom(
+    /** What a screen reader says before the message, because side and color are no words. */
+    val label: String,
+) {
+    /** On the right, in cyan, and only as wide as the words. */
+    USER("You"),
+
+    /** On the left, in gray, and always as wide as possible. */
+    AGENT("Reply"),
+}
+
+/** Where a [NockerlMessage] stands in a run, which is several in a row from the same side. */
+enum class NockerlMessagePosition {
+    /** Not in a run. */
+    ALONE,
+
+    /** The next message is from the same side. */
+    FIRST,
+
+    /** The one before and the next one are from the same side. */
+    MIDDLE,
+
+    /** The one before is from the same side. */
+    LAST,
+    ;
+
+    /** What a message leaves free above it: 8dp to the one before it in the run, and 16dp to anything else. */
+    internal val spaceAbove: Dp
+        get() = if (this == MIDDLE || this == LAST) Space.space2 else Space.space4
+
+    /** Whether the next message of the run follows. */
+    internal val goesOn: Boolean
+        get() = this == FIRST || this == MIDDLE
+}
+
+/** How a [NockerlMessage] is doing. The first four are for the user, the last three for the agent. */
+enum class NockerlMessageStatus(
+    /** The word for it, below the message. */
+    val label: String,
+) {
+    /** On its way. The bubble is a little paler until it has arrived. */
+    SENDING("Sending"),
+
+    /** Arrived. */
+    SENT("Sent"),
+
+    /** Nobody knows whether it arrived. */
+    UNSURE("May not have sent"),
+
+    /** Did not arrive. */
+    NOT_SENT("Not sent"),
+
+    /** The reply is still being written. */
+    WORKING("Working"),
+
+    /** Somebody stopped the reply. */
+    STOPPED("Stopped"),
+
+    /** The reply broke off. */
+    FAILED("Reply failed"),
+}
+
+/** Something that can be done about a [NockerlMessage], like "Retry". It stands below the message. */
+data class NockerlMessageAction(
+    /** The word for it. */
+    val label: String,
+    /** The sign in front of the word. */
+    val icon: ImageVector? = null,
+    /** Whether it can be used right now. When it can't, it is pale. */
+    val enabled: Boolean = true,
+    /** What a tap does. */
+    val onClick: () -> Unit,
+)
+
+/**
+ * One **message**, from the user or from the agent, and the line below it.
+ *
+ * What the user wrote stands on the right and is only as wide as its words. A reply stands on the
+ * left and always takes the whole width, up to `NockerlSize.chatBubbleMax`. It has that width from
+ * its first word on, so nothing moves while it is being written.
+ *
+ * Everything about a message stands **below the bubble and never in it:** whether it arrived, when,
+ * by which model, and what can be done about it. So the words always stay. The line is one row, and
+ * breaks where there is no room for that.
+ *
+ * **Every message brings its space along:** 16dp above it, or 8dp inside a run. Put it into a list
+ * that leaves nothing free between its items.
+ *
+ * When [status] changes to [NockerlMessageStatus.UNSURE], [NockerlMessageStatus.NOT_SENT],
+ * [NockerlMessageStatus.STOPPED] or [NockerlMessageStatus.FAILED], a screen reader says so once.
+ *
+ * @param from who wrote it.
+ * @param modifier outer modifier, for the whole row.
+ * @param fromLabel what a screen reader says before the message, for example the name of the agent.
+ * @param position where the message stands in a run. It decides the corners and the space above.
+ * @param status how it is doing, as a sign and a word below the message. `null` shows nothing.
+ * @param statusText other words than ours for [status], like "Not sent: no connection".
+ * @param meta what else there is to say, ready to read: the time, the model, how long it took.
+ * @param onCopy shows a copy button at the start of the line. The caller writes to the clipboard.
+ * @param actions what can be done about the message, at the end of the line.
+ * @param selected draws a thin cyan line around the bubble.
+ * @param bubbleModifier for the bubble alone, like a long press that opens a menu.
+ * @param media photos and the like, above the text.
+ * @param content the message itself. Its parts stand below each other, with 10dp between them.
+ */
+@Composable
+fun NockerlMessage(
+    from: NockerlMessageFrom,
+    modifier: Modifier = Modifier,
+    fromLabel: String = from.label,
+    position: NockerlMessagePosition = NockerlMessagePosition.ALONE,
+    status: NockerlMessageStatus? = null,
+    statusText: String? = null,
+    meta: List<String> = emptyList(),
+    onCopy: (() -> Unit)? = null,
+    actions: List<NockerlMessageAction> = emptyList(),
+    selected: Boolean = false,
+    bubbleModifier: Modifier = Modifier,
+    media: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = LocalNockerlColors.current
+    val fromUser = from == NockerlMessageFrom.USER
+    val side = if (fromUser) Alignment.End else Alignment.Start
+    val shape = bubbleShape(from, position)
+    val isNews = isNews(status)
+    // A short reply is as wide as a long one. If it should only be as wide as its words, like a
+    // message of the user, this is the line to change.
+    val width = if (fromUser) Modifier else Modifier.fillMaxWidth()
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = position.spaceAbove)
+                .wrapContentWidth(side)
+                .widthIn(max = NockerlSize.chatBubbleMax),
+        horizontalAlignment = side,
+        verticalArrangement = Arrangement.spacedBy(Space.space1),
+    ) {
+        Box(
+            modifier =
+                width
+                    .then(if (selected) Modifier.ring(colors, shape) else Modifier)
+                    .then(if (fromUser) Modifier.palerWhile(status == NockerlMessageStatus.SENDING) else Modifier)
+                    .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
+                    .clip(shape)
+                    .then(bubbleModifier)
+                    .background(brush = bubbleFill(from, colors), shape = shape)
+                    .border(width = 1.dp, color = bubbleEdge(from, colors), shape = shape)
+                    .nockerlLitSurface(shape = shape),
+        ) {
+            // Behind the message and as large as the bubble, so that a screen reader stops here
+            // first and says who wrote it.
+            Box(
+                modifier =
+                    Modifier.matchParentSize().semantics {
+                        contentDescription = fromLabel
+                        if (selected) this.selected = true
+                    },
+            )
+            CompositionLocalProvider(
+                LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
+                LocalTextStyle provides MaterialTheme.typography.bodyMedium.withFullLines(),
+            ) {
+                Column(
+                    // A reply without any words yet is as high as one with a single line.
+                    modifier = Modifier.padding(Space.space3).heightIn(min = oneLine()),
+                    verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
+                ) {
+                    media?.invoke(this)
+                    content()
+                }
+            }
+        }
+        if (status != null || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
+            NockerlMessageLine(
+                side = side,
+                status = status,
+                isNews = isNews,
+                statusText = statusText,
+                meta = meta,
+                onCopy = onCopy,
+                actions = actions,
+            )
+        }
+    }
+}
+
+/**
+ * The small corners are on the side of the one who wrote it: one at the top, and one at the bottom
+ * where the next message of the run follows.
+ */
+private fun bubbleShape(
+    from: NockerlMessageFrom,
+    position: NockerlMessagePosition,
+): RoundedCornerShape {
+    val bottom = if (position.goesOn) Radius.bubbleTail else Radius.bubble
+    return when (from) {
+        NockerlMessageFrom.USER ->
+            RoundedCornerShape(
+                topStart = Radius.bubble,
+                topEnd = Radius.bubbleTail,
+                bottomEnd = bottom,
+                bottomStart = Radius.bubble,
+            )
+
+        NockerlMessageFrom.AGENT ->
+            RoundedCornerShape(
+                topStart = Radius.bubbleTail,
+                topEnd = Radius.bubble,
+                bottomEnd = Radius.bubble,
+                bottomStart = bottom,
+            )
+    }
+}
+
+private fun bubbleFill(
+    from: NockerlMessageFrom,
+    colors: NockerlColors,
+): Brush =
+    when (from) {
+        NockerlMessageFrom.USER -> Brush.verticalGradient(listOf(colors.userCard2, colors.userCard))
+        NockerlMessageFrom.AGENT -> SolidColor(colors.cardAlt)
+    }
+
+private fun bubbleEdge(
+    from: NockerlMessageFrom,
+    colors: NockerlColors,
+): Color =
+    when (from) {
+        // A little darker than the lower end of the fill. The two are mixed in sRGB, as on the web.
+        NockerlMessageFrom.USER -> colors.userCard.copy(alpha = USER_EDGE_MIX).compositeOver(colors.shadowTint)
+        NockerlMessageFrom.AGENT -> colors.altHairline
+    }
+
+/** The thin cyan line around a chosen message. It runs 2dp outside of the bubble and follows its corners. */
+private fun Modifier.ring(
+    colors: NockerlColors,
+    shape: RoundedCornerShape,
+): Modifier =
+    drawBehind {
+        val line = NockerlBorder.widthSelection.toPx()
+        val away = Space.space05.toPx() + line / 2
+
+        fun around(corner: CornerSize) = CornerSize(corner.toPx(size, this) + away)
+        val outline =
+            RoundedCornerShape(
+                topStart = around(shape.topStart),
+                topEnd = around(shape.topEnd),
+                bottomEnd = around(shape.bottomEnd),
+                bottomStart = around(shape.bottomStart),
+            ).createOutline(Size(size.width + 2 * away, size.height + 2 * away), layoutDirection, this)
+        translate(left = -away, top = -away) {
+            drawOutline(
+                outline = outline,
+                color = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection),
+                style = Stroke(line),
+            )
+        }
+    }
+
+/**
+ * A message on its way is a little paler and darker. A pale layer cuts off what is outside of it,
+ * and the shadow is. So the layer is 2dp higher than the bubble, and nothing around it notices.
+ */
+@Composable
+private fun Modifier.palerWhile(sending: Boolean): Modifier {
+    val pale by animateFloatAsState(
+        targetValue = if (sending) 1f else 0f,
+        animationSpec = tween(NockerlMotionDuration.fastMs),
+        label = "nockerlMessagePaler",
+    )
+    return layout { measurable, constraints ->
+        val bubble = measurable.measure(constraints)
+        layout(bubble.width, bubble.height - SHADOW_ROOM.roundToPx()) {
+            bubble.placeWithLayer(0, 0) {
+                alpha = 1f - (1f - SENDING_ALPHA) * pale
+                colorFilter = if (pale > 0f) darker(1f - (1f - SENDING_BRIGHTNESS) * pale) else null
+            }
+        }
+    }.padding(bottom = SHADOW_ROOM)
+}
+
+private fun darker(brightness: Float): ColorFilter =
+    ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(brightness, brightness, brightness, 1f) })
+
+/**
+ * As high as one line of the text. When somebody has set a larger font, Android enlarges small sizes
+ * more than large ones, and Compose keeps the ratio between the letters and their line.
+ */
+@Composable
+private fun oneLine(): Dp =
+    with(LocalDensity.current) {
+        MaterialTheme.typography.bodyMedium.run { fontSize.toDp() * (lineHeight.value / fontSize.value) }
+    }
+
+/** Between two parts of a message, like a text and a tool card. */
+private val PARTS_GAP = 10.dp
+
+/** Holds the hard shadow of a bubble, which falls 1.5dp. */
+private val SHADOW_ROOM = 2.dp
+
+/** How much of the lower end of its fill is in the edge of a user's bubble. The rest is shadow. */
+private const val USER_EDGE_MIX = 0.72f
+
+private const val SENDING_ALPHA = 0.82f
+private const val SENDING_BRIGHTNESS = 0.92f

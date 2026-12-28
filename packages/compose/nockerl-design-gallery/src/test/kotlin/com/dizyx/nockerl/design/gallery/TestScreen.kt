@@ -4,9 +4,35 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.toSize
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlTheme
+import com.dizyx.nockerl.design.tokens.ThemeMode
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
@@ -30,4 +56,68 @@ internal fun ComposeUiTest.screenshot(): Bitmap {
     val file = File.createTempFile("screenshot", ".png")
     onRoot().captureRoboImage(file.path, roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record))
     return BitmapFactory.decodeFile(file.path).also { file.delete() }
+}
+
+/** Shows [content] on the ground of a chat, with [density] pixels for each dp. */
+@OptIn(ExperimentalTestApi::class)
+internal fun showInChat(
+    mode: ThemeMode = ThemeMode.DARK,
+    density: Float = 1f,
+    fontScale: Float = 1f,
+    content: @Composable () -> Unit,
+    then: ComposeUiTest.(NockerlColors) -> Unit,
+) = runComposeUiTest {
+    lateinit var colors: NockerlColors
+    setContent {
+        NockerlTheme(mode = mode) {
+            colors = LocalNockerlColors.current
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                Column(modifier = Modifier.fillMaxSize().background(colors.chatBg)) { content() }
+            }
+        }
+    }
+    waitForIdle()
+    then(colors)
+}
+
+/** Where it is and how large, also when a part of it is outside of the screen. */
+internal val SemanticsNode.place: Rect get() = Rect(positionInRoot, size.toSize())
+
+/** How the text of a node is laid out: its lines, and whether all of it is there. */
+internal val SemanticsNode.lines: TextLayoutResult
+    get() {
+        val results = mutableListOf<TextLayoutResult>()
+        val ask = config.getOrNull(SemanticsActions.GetTextLayoutResult)
+        ask?.action?.invoke(results)
+        return results.single()
+    }
+
+/** The system setting for animations, the way Compose passes it on. It is 0 when somebody turned them off. */
+internal class AnimationScale(
+    now: Float,
+) : MotionDurationScale {
+    override var scaleFactor by mutableFloatStateOf(now)
+
+    fun change(to: Float) = Snapshot.withMutableSnapshot { scaleFactor = to }
+}
+
+internal fun Bitmap.colors(area: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat())): List<Int> {
+    val (left, top) = area.left.toInt() to area.top.toInt()
+    val (wide, high) = area.width.toInt() to area.height.toInt()
+    return IntArray(wide * high).also { getPixels(it, 0, wide, left, top, wide, high) }.asList()
+}
+
+/** Between the color that fills most of [area] and the one that stands out most, which is the ink. */
+internal fun Bitmap.contrastIn(area: Rect): Float {
+    val seen = colors(area).groupingBy { it }.eachCount()
+    val ground = Color(seen.maxBy { it.value }.key)
+    return seen.keys.maxOf { contrast(Color(it), ground) }
+}
+
+internal fun contrast(
+    one: Color,
+    other: Color,
+): Float {
+    val (dark, light) = listOf(one.luminance(), other.luminance()).sorted()
+    return (light + 0.05f) / (dark + 0.05f)
 }

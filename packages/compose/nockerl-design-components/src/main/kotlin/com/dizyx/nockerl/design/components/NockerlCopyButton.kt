@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -28,10 +31,12 @@ import kotlinx.coroutines.delay
  * background** (matching the web, `fa56340`): tapping fires [onCopy] and flips the
  * muted copy glyph to `accentPrimary` [Icons.Filled.Check] for a beat, then reverts.
  * The subtle glyph-only confirm reads as "copied", never as a filled checkbox.
+ * A screen reader says "Copied".
  *
  * @param onCopy the copy action (the caller writes to the clipboard).
  * @param modifier outer modifier.
  * @param size how large the button looks (defaults to the 40dp of an icon button).
+ * @param iconSize how large the sign in it is.
  */
 @Composable
 fun NockerlCopyButton(
@@ -40,6 +45,7 @@ fun NockerlCopyButton(
     size: Dp = 40.dp,
     copyContentDescription: String = "Copy",
     copiedContentDescription: String = "Copied",
+    iconSize: Dp = 20.dp,
 ) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
@@ -58,6 +64,7 @@ fun NockerlCopyButton(
         size = size,
         copyContentDescription = copyContentDescription,
         copiedContentDescription = copiedContentDescription,
+        iconSize = iconSize,
     )
 }
 
@@ -70,6 +77,7 @@ fun NockerlCopyButton(
  * @param onClick tapped (the caller both copies AND flips [copied]).
  * @param modifier outer modifier.
  * @param size how large the button looks.
+ * @param iconSize how large the sign in it is.
  */
 @Composable
 fun NockerlCopyButton(
@@ -79,6 +87,7 @@ fun NockerlCopyButton(
     size: Dp = 40.dp,
     copyContentDescription: String = "Copy",
     copiedContentDescription: String = "Copied",
+    iconSize: Dp = 20.dp,
 ) {
     val colors = LocalNockerlColors.current
     NockerlIconButton(
@@ -90,11 +99,14 @@ fun NockerlCopyButton(
         // Confirm = a BARE cyan check (no fill, PLAIN style); idle = a muted copy glyph.
         tint = if (copied) colors.accentPrimary else colors.onChromeMuted,
         size = size,
+        iconSize = iconSize,
+        // The name changes to "Copied", and a screen reader says so.
+        iconModifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite },
     )
 }
 
 /** How long the bare cyan check lingers after a copy before reverting. */
-private const val COPY_CONFIRM_MS = 1500L
+private const val COPY_CONFIRM_MS = 2000L
 
 /**
  * The **copy glyph** as a self-contained [ImageVector] (the standard Material

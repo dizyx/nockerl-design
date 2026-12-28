@@ -1,0 +1,46 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.dp
+
+/*
+ * The small signs that stand beside a word, as thin lines, the same ones as on the web. Material's
+ * own set has only some of them, and those are solid.
+ */
+
+/** Done, or arrived. */
+internal val CheckSign: ImageVector = sign("Check", "M20 6 9 17l-5-5")
+
+/** Not certain. */
+internal val TriangleSign: ImageVector =
+    sign(
+        "Triangle",
+        "m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01",
+    )
+
+/** Went wrong. */
+internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
+
+/** Stopped by somebody. */
+internal val SquareSign: ImageVector =
+    sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
+
+/** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
+private fun sign(
+    name: String,
+    path: String,
+): ImageVector =
+    ImageVector
+        .Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(
+            pathData = PathParser().parsePathString(path).toNodes(),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ).build()

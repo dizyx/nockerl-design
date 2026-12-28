@@ -2,7 +2,7 @@
 title: Message
 description: One message of a conversation, from the user or from the agent, with a line below it that says how it is doing.
 status: approved
-platforms: [web]
+platforms: [web, android]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -80,28 +80,56 @@ export function Conversation() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no message in the package yet. Our bubble shape and
-// card make one.
-import com.dizyx.nockerl.design.tokens.BubbleTail
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlCard
-import com.dizyx.nockerl.design.tokens.NockerlSize
-import com.dizyx.nockerl.design.tokens.rememberBubbleShape
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageAction
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessagePosition
+import com.dizyx.nockerl.design.components.NockerlMessageStatus
 
-val colors = LocalNockerlColors.current
-
-// The small corner points at whoever is speaking. On a wide
-// screen a message stops growing at 760 dp.
-NockerlCard(
-    modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax),
-    shape = rememberBubbleShape(tail = if (message.isMine) BubbleTail.TOP_RIGHT else BubbleTail.TOP_LEFT),
-    color = if (message.isMine) colors.userCard else colors.cardAlt,
+NockerlMessage(
+    from = NockerlMessageFrom.USER,
+    status = NockerlMessageStatus.SENT,
+    meta = listOf("10:25 AM"),
 ) {
-    Text(
-        text = message.text,
-        color = if (message.isMine) colors.onUserCard else colors.onCard,
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-    )
+    Text("Do the tests pass?")
+}
+
+NockerlMessage(
+    from = NockerlMessageFrom.AGENT,
+    onCopy = { copy(reply) },
+    meta = listOf("10:26 AM", "Large 2.1", "4s"), // ready to read: you format the time
+    // Your menu belongs to the bubble alone, and not to the whole row.
+    bubbleModifier = Modifier.combinedClickable(onLongClick = ::openMenu, onClick = {}),
+) {
+    Text(reply)
+}
+
+// While it is written, and when something went wrong.
+NockerlMessage(
+    from = NockerlMessageFrom.AGENT,
+    status = NockerlMessageStatus.WORKING,
+    meta = listOf("12s"),
+) {
+    Text(textSoFar)
+}
+NockerlMessage(
+    from = NockerlMessageFrom.USER,
+    status = NockerlMessageStatus.NOT_SENT,
+    statusText = "Not sent: no connection", // or our words, "Not sent"
+    actions = listOf(
+        NockerlMessageAction("Retry", Icons.Filled.Refresh, enabled = !replyRuns) { retry() },
+        NockerlMessageAction("Discard", Icons.Filled.Close) { discard() },
+    ),
+) {
+    Text("Then try it once more.")
+}
+
+// Several in a row from the same side are closer together.
+NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePosition.FIRST) {
+    Text("Reading the reconnect loop.")
+}
+NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePosition.LAST) {
+    Text("Running the tests again.")
 }
 ```
 
@@ -118,9 +146,30 @@ NockerlCard(
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no message in the package yet. `rememberBubbleShape` takes the `tail` (`TOP_LEFT` or
-`TOP_RIGHT`) and two corner sizes, `radius` and `tailRadius`. For a reply that failed, use
-[`NockerlFailedTurn`](/components/transcript-panel/).
+<PropsTable
+  of="NockerlMessage"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'from', type: 'NockerlMessageFrom', required: true, description: 'Who wrote it: <code>USER</code> or <code>AGENT</code>. It decides the side, the color, and where the small corners are.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the whole row.' },
+    { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply".' },
+    { name: 'position', type: 'NockerlMessagePosition', default: 'ALONE', description: 'Where it stands in a run, which is several in a row from the same side: <code>ALONE</code>, <code>FIRST</code>, <code>MIDDLE</code> or <code>LAST</code>. It decides the corners and the space above.' },
+    { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>STOPPED</code> or <code>FAILED</code>.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Other words than ours for the status, such as "Not sent: no connection".' },
+    { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
+    { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
+    { name: 'actions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about it, at the end of the line. Each one has a <code>label</code>, and if you like an <code>icon</code>. With <code>enabled = false</code> it is pale and does nothing.' },
+    { name: 'selected', type: 'Boolean', default: 'false', description: 'Draws a thin cyan line around the bubble.' },
+    { name: 'bubbleModifier', type: 'Modifier', default: 'Modifier', description: 'For the bubble alone, like a long press that opens your menu.' },
+    { name: 'media', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Photos and the like, above the text.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The message itself. Its parts stand below each other. Text without a style or a color of its own gets the right ones.' },
+  ]}
+/>
+
+**In a `LazyColumn`,** leave out `Arrangement.spacedBy`, because each message brings its space along.
+
+What a finger can hit is 48 by 48 dp for the copy button and for each action, although the line below a
+message is only 20 dp high. The rest lies over the empty edge of the bubble and over the space below.
 
 </Fragment>
 </DocTabs>
@@ -144,7 +193,9 @@ changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, t
 Good news and progress are not.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlMessage`.
-- **Kotlin:** ships the shape, `rememberBubbleShape`. The tab uses it on our card.
+- **Width:** up to 730 on the web and 760 on Android.
+- **The bubble alone:** `bubbleProps` on web, `bubbleModifier` on Kotlin. Both are for a menu that opens on a
+  right click or a long press.
+- **An action that can't be used right now:** `disabled` on web, `enabled` on Kotlin.
 - **Swift:** has no message, because Nockerl Voice has no chat.
 </DocCallout>

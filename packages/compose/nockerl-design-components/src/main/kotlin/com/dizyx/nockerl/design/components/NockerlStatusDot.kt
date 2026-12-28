@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -35,7 +37,8 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
  *
  * Pulse (design-laws §7): animates ALPHA only (1.0 ↔ 0.3) at the RATIFIED 800ms
  * motion value ([tween] + [RepeatMode.Reverse]). The web-only "ping" ring
- * is DROPPED by the same ruling. No platform implements it.
+ * is DROPPED by the same ruling. No platform implements it. When somebody turned
+ * animations off in the system settings, the dot stands still in its full color.
  *
  * A11y (law §13): state is never color-alone; pass a [contentDescription] (or use
  * the semantic overload, which derives one from the status name).
@@ -48,23 +51,8 @@ fun NockerlStatusDot(
     size: Dp = NockerlStatusDotDefaults.LoudSize,
     pulse: Boolean = false,
 ) {
-    val alpha =
-        if (pulse) {
-            val transition = rememberInfiniteTransition(label = "nockerlStatusDot")
-            val pulsing by transition.animateFloat(
-                initialValue = 1f,
-                targetValue = NockerlStatusDotDefaults.PULSE_FLOOR_ALPHA,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = NockerlStatusDotDefaults.PULSE_MS),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "nockerlStatusDotAlpha",
-            )
-            pulsing
-        } else {
-            1f
-        }
+    // Read only where the dot is drawn, so that a pulse does not recompose anything.
+    val alpha = if (pulse && !animationsAreOff()) pulsingAlpha() else null
 
     // Captured under a distinct name: inside the semantics lambda the receiver's own
     // `contentDescription` property shadows the parameter (the classic apply-style
@@ -82,11 +70,32 @@ fun NockerlStatusDot(
             modifier
                 .then(semantics)
                 .size(size)
-                .alpha(alpha)
+                .then(if (alpha != null) Modifier.graphicsLayer { this.alpha = alpha.value } else Modifier)
                 .clip(CircleShape)
                 .background(color),
     )
 }
+
+@Composable
+private fun pulsingAlpha(): State<Float> =
+    rememberInfiniteTransition(label = "nockerlStatusDot").animateFloat(
+        initialValue = 1f,
+        targetValue = NockerlStatusDotDefaults.PULSE_FLOOR_ALPHA,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = NockerlStatusDotDefaults.PULSE_MS),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "nockerlStatusDotAlpha",
+    )
+
+/**
+ * Whether somebody turned animations off in the system settings. An endless animation of Compose
+ * then jumps to its last value and stays there, and for a pulse that is the palest one.
+ */
+@Composable
+private fun animationsAreOff(): Boolean =
+    rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor == 0f
 
 /**
  * Semantic-ladder overload: hue AND the default accessible name come from [status].
