@@ -34,7 +34,7 @@ export interface OpeningRowProps {
 }
 
 export const OPENING_ROW_STYLES = `
-.nk-opens { border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-opens { box-sizing: border-box; border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-opens__all { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: calc(var(--space-6) + var(--space-1) - var(--space-px)); padding: var(--space-1) 0; border-radius: var(--space-1);
   color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); transition: background-color var(--motion-duration-fast); }
 .nk-opens__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
@@ -50,7 +50,7 @@ export const OPENING_ROW_STYLES = `
 .nk-opens__arrow svg { display: block; width: 100%; height: 100%; }
 
 /* What belongs to the row is set in, with a thin line beside it. */
-.nk-opens__in { display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); margin-bottom: var(--space-2); padding: var(--space-0-5) 0 var(--space-0-5) calc(var(--space-3) + var(--space-0-5)); border-left: var(--space-px) solid var(--color-divider);
+.nk-opens__in { box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); margin-bottom: var(--space-2); padding: var(--space-0-5) 0 var(--space-0-5) calc(var(--space-3) + var(--space-0-5)); border-left: var(--space-px) solid var(--color-divider);
   color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/1.5 var(--font-family-sans); }
 .nk-opens__in > * { min-width: 0; }
 .nk-opens__in > p { margin: 0; overflow-wrap: anywhere; }

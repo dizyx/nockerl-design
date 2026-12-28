@@ -61,6 +61,7 @@ const WORDS = softInk('var(--color-accent-primary)');
 
 export const NOCKERL_CHIP_STYLES = `
 .nk-chip {
+  box-sizing: border-box;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-12);

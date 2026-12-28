@@ -25,7 +25,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
 import { unseen } from '../unseen.js';
 import type { NockerlMessageAction } from './Message.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
@@ -116,17 +116,17 @@ export const InGroup = createContext(false);
 const LINES = 2;
 
 export const NOCKERL_SUBAGENT_CARD_STYLES = `
-.nk-sub { color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
+.nk-sub { box-sizing: border-box; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
 .nk-sub__gray { color: var(--color-on-card-muted); }
 .nk-sub__red { color: ${softInk(ERROR)}; }
 .nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
 
 /* Alone: one part below the other, each with a line above it. */
-.nk-sub__part { padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-sub__part { box-sizing: border-box; padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
 .nk-sub__part--steps { padding: var(--space-1) var(--space-3) 0; }
 .nk-sub__part--steps > .nk-opens:first-child { border-top-color: transparent; }
-.nk-sub__part--steps > .nk-sub__latest:last-child { padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-sub__part--steps > .nk-sub__latest:last-child { box-sizing: border-box; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
 .nk-sub__part--steps > .nk-sub__latest { margin-top: var(--space-0-5); }
 .nk-sub__latest:has(+ .nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-0-5)); }
 

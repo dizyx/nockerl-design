@@ -19,7 +19,7 @@ export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivEleme
 }
 
 export const NOCKERL_SYSTEM_LINE_STYLES = `
-.nk-sys { display: flex; align-items: center; gap: var(--space-3); padding-top: var(--space-4); color: var(--color-on-canvas-muted);
+.nk-sys { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); padding-top: var(--space-4); color: var(--color-on-canvas-muted);
   font: var(--type-body-small-font-weight) var(--type-body-small-font-size)/var(--type-body-small-line-height) var(--type-body-small-font-family); }
 .nk-sys::before, .nk-sys::after { content: ""; flex: 1 0 var(--space-4); height: var(--space-px); background: color-mix(in srgb, currentColor 35%, transparent); }
 .nk-sys__words { min-width: 0; overflow-wrap: anywhere; text-align: center; text-wrap: balance; }

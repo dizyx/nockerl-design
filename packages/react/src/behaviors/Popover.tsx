@@ -119,7 +119,7 @@ export const NOCKERL_POPOVER_STYLES = `
 /* the POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow + catch-light, NO glow).
    NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px panel radius and the shadow.
    The gradient fill REPLACES its flat surface1, which takes both classes. */
-.nk-pp-pop { position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
+.nk-pp-pop { box-sizing: border-box; position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
   padding: var(--space-4); transform: scale(.96); opacity: 0; transform-origin: var(--nk-pp-origin, top center); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
 .nk-pp-pop.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-pp-pop[data-shown="true"] { transform: scale(1); opacity: 1; }
@@ -127,7 +127,7 @@ export const NOCKERL_POPOVER_STYLES = `
 .nk-pp-pop--bare { padding: 0; }
 /* the ARROW/beak is a rotated square wearing the panel's TOP surface + a hairline on its
    two OUTWARD faces, so it reads as a continuous beak off the panel edge (not a separate dot). */
-.nk-pp-arrow { position: absolute; width: 12px; height: 12px; background: var(--color-card-surface2); transform: rotate(45deg); border: var(--space-px) solid var(--color-card-hairline); }
+.nk-pp-arrow { box-sizing: border-box; position: absolute; width: 12px; height: 12px; background: var(--color-card-surface2); transform: rotate(45deg); border: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-pop[data-side="bottom"] .nk-pp-arrow { top: calc(-6px - var(--space-px)); left: var(--nk-pp-arrow, 50%); margin-left: -6px; border-right: 0; border-bottom: 0; }
 .nk-pp-pop[data-side="top"] .nk-pp-arrow { bottom: calc(-6px - var(--space-px)); left: var(--nk-pp-arrow, 50%); margin-left: -6px; border-left: 0; border-top: 0; }
 .nk-pp-pop[data-side="right"] .nk-pp-arrow { left: calc(-6px - var(--space-px)); top: var(--nk-pp-arrow, 50%); margin-top: -6px; border-right: 0; border-top: 0; }
@@ -138,11 +138,11 @@ export const NOCKERL_POPOVER_STYLES = `
 .nk-pp-body { margin: var(--space-2) 0 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 /* profile card header: avatar + name/role */
 .nk-pp-id { display: flex; align-items: center; gap: var(--space-3); }
-.nk-pp-id__face { width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-pp-id__face { box-sizing: border-box; width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-pp-id__name { min-width: 0; }
 .nk-pp-id__name strong { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-pp-id__name span { display: block; font-size: var(--font-size-12); color: var(--color-on-card-muted); }
-.nk-pp-meta { display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-pp-meta { box-sizing: border-box; display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-meta div { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
 /* the ACTION ROW is right-aligned (the confirm convention) */

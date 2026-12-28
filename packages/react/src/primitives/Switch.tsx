@@ -88,6 +88,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* The TRACK is a recessed well (fields sink): darker than the card + inner shadow. */
 .nk-sw__track {
+  box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   background: var(--color-card-surface3);
   border: var(--space-px) solid var(--color-divider);
@@ -137,6 +138,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* While loading, a spinner rides inside the thumb; rotation is interpolatable. */
 .nk-sw__spin {
+  box-sizing: border-box;
   width: calc(var(--sw-thumb) - var(--space-2)); height: calc(var(--sw-thumb) - var(--space-2));
   border-radius: var(--radius-pill); border: var(--space-px) solid var(--color-card-surface3);
   border-top-color: var(--color-accent-primary); animation: nk-sw-spin .7s linear infinite;
@@ -145,7 +147,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* With a label it is a row: the words at the start, the switch at the end. */
 .nk-sw-row { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-family-sans); color: var(--color-on-card); }
-.nk-sw-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
+.nk-sw-row__text { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); cursor: pointer; }
 .nk-sw-row__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-sw-row:has(> .nk-sw:disabled) .nk-sw-row__label { cursor: not-allowed; }

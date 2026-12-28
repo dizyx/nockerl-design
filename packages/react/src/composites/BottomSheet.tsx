@@ -116,12 +116,13 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 
 /* GRIP: a short rounded bar, muted on-plane token (Compose: 42×5, alpha .4). It is
    a drag affordance, not a button, so it stays a plain aria-hidden bar. */
-.nk-bs-grip { display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
+.nk-bs-grip { box-sizing: border-box; display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
 .nk-bs-grip::after { content: ""; width: 42px; height: 5px; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-on-card-alt-muted) 40%, transparent); }
 /* HEADER: title + optional subtitle; the close (X) is OPT-IN (Material canon: no X by
    default; the grip + scrim-tap + Esc dismiss). When present it sits at the trailing edge. */
 .nk-bs-head {
+  box-sizing: border-box;
   flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3);
   padding: var(--space-1) var(--space-5) var(--space-3);
   /* SCROLL-UNDER separation: a PERSISTENT neutral hairline (dark-gray per theme via
@@ -148,7 +149,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-bs-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 /* CONTENT: scrolls within the detent; padded; bottom-safe gap. */
-.nk-bs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+.nk-bs-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto;
   padding: 0 var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
 /* the body tightens its bottom gap when a pinned footer follows (the footer owns the
    landing space) */
@@ -157,7 +158,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
    own plane, a persistent neutral hairline on top, actions right-aligned (the Dialog CTA
    grammar), and an UPWARD scroll-under cue (§7: interpolate the shadow, never a fill)
    when more body remains beneath. */
-.nk-bs-foot { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;
+.nk-bs-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;
   gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4);
   position: relative; z-index: 1;
   border-top: var(--space-px) solid var(--color-alt-hairline);

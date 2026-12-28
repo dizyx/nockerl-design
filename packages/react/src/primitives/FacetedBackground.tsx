@@ -273,7 +273,7 @@ function watchPaintInputs(canvas: HTMLCanvasElement, repaint: () => void): () =>
 // sizing, dot size, blur radius, transition curves).
 export const NOCKERL_FACETED_BACKGROUND_STYLES = `
 /* the signature surface, a card-radius window onto the canonical faceted field */
-.nk-fb-surface { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: var(--space-16);
+.nk-fb-surface { box-sizing: border-box; position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: var(--space-16);
   border-radius: var(--radius-card); overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: ${dropShadow('level2')},
@@ -283,7 +283,7 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
   aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
 .nk-fb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* content laid ON the field, proving legibility over the live mesh */
-.nk-fb-overlay { position: relative; height: 100%; display: flex; flex-direction: column;
+.nk-fb-overlay { box-sizing: border-box; position: relative; height: 100%; display: flex; flex-direction: column;
   align-items: flex-start; justify-content: flex-end; gap: var(--space-2);
   padding: var(--space-4) var(--space-5); }
 `;
