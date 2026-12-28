@@ -3729,74 +3729,70 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Persistent label above the trigger, never a placeholder."
+          "description": "What there is to choose. It stands above the field."
         },
         {
           "name": "options",
           "type": "NockerlSelectOption[]",
           "optional": false,
           "default": null,
-          "description": "The fixed set to pick one from."
+          "description": "What there is to choose from, in this order."
         },
         {
           "name": "value",
           "type": "string | null",
           "optional": false,
           "default": null,
-          "description": "The chosen value, or null for the empty/placeholder state."
+          "description": "The <code>value</code> of the chosen one, or <code>null</code> while nothing is chosen."
         },
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "optional": false,
           "default": null,
-          "description": "Commit a single selection (the option value), then close the popover."
+          "description": "Called with the <code>value</code> of the one that somebody chooses."
         },
         {
           "name": "placeholder",
           "type": "string",
           "optional": true,
           "default": "'Select…'",
-          "description": "Shown when nothing is selected (label still persists above)."
+          "description": "Stands in the field while nothing is chosen."
         },
         {
           "name": "helperText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Quiet supporting line under the well."
+          "description": "A line below the field. An error takes its place."
         },
         {
           "name": "errorText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "When set, the field reads invalid (warm border + icon + this message)."
+          "description": "What is wrong. The edge of the field turns red, and these words stand below it."
         },
         {
           "name": "size",
           "type": "NockerlSelectSize",
           "optional": true,
           "default": "'md'",
-          "description": "Control height + type: 'md' (44px) | 'sm' (34px).",
-          "words": [
-            "sm",
-            "md"
-          ]
+          "description": "<code>md</code> is 44 high. <code>sm</code> is 34, with smaller letters."
         },
         {
           "name": "grouped",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Bucket options under their <code>group</code> header."
+          "description": "Shows the <code>group</code> of the entries as a heading above them."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + still legible (never invisible)."
+          "description": "Dims the field, and nobody can open it."
         }
       ]
     },
@@ -6018,28 +6014,28 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "Names the entry. <code>onChange</code> is called with it."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The words of the entry."
         },
         {
           "name": "secondary",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A smaller line below them."
         },
         {
           "name": "status",
           "type": "NockerlSelectStatus",
           "optional": true,
           "default": null,
-          "description": "",
+          "description": "A dot before the words, in the color of a status. The field shows the one of the chosen entry, too.",
           "words": [
             "success",
             "warning",
@@ -6053,14 +6049,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "The heading above it, when <code>grouped</code> is on. Entries of the same group follow each other."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Shows the entry, but nobody can choose it."
         }
       ]
     },

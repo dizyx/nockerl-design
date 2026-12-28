@@ -11,8 +11,10 @@ import { ANNOUNCEMENTS } from './announce.js';
 
 export interface Layer {
   element: HTMLElement;
-  /** What Escape does when the focus is nowhere. With the focus inside, the layer hears the key by itself. */
+  /** What Escape does when the focus is nowhere, or on the button. With the focus inside, the layer hears the key by itself. */
   close: () => void;
+  /** What a list or a menu belongs to. It may keep the focus, so the page stays awake. A layer without one is a dialog. */
+  button?: HTMLElement | undefined;
 }
 
 const layers: Layer[] = [];
@@ -86,11 +88,12 @@ function appOf(layer: HTMLElement): Element {
 }
 
 function settle(): void {
-  const top = layers.at(-1);
-  // "Copied" has to be read out in a dialog, too, and somebody has to be able to close a toast.
+  const dialog = layers.filter((one) => !one.button).at(-1);
+  // What has opened since then may be used, too. "Copied" has to be read out in a dialog as well, and somebody has to be
+  // able to close a toast.
   const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one) => !!one);
-  sleep(top ? without([top.element, ...others], appOf(top.element)) : []);
-  holdStill(!!top);
+  sleep(dialog ? without([...layers.slice(layers.indexOf(dialog)).map((one) => one.element), ...others], appOf(dialog.element)) : []);
+  holdStill(layers.length > 0);
 }
 
 /**
@@ -152,7 +155,7 @@ function onEscape(e: KeyboardEvent): void {
     // key. Radix listens on the document, and would close the dialog around our layer.
     Object.defineProperty(e, 'key', { configurable: true, value: 'Unidentified' });
     top.element.addEventListener('keydown', () => Reflect.deleteProperty(e, 'key'), { capture: true, once: true });
-  } else if (at === document.body || at === document.documentElement) {
+  } else if (at === document.body || at === document.documentElement || top.button?.contains(at)) {
     held = true;
     spend(e);
     awake(top.close);

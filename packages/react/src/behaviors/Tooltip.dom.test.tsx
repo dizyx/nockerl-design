@@ -89,15 +89,22 @@ test('Escape takes it away and stays free for the page', async () => {
 });
 
 test('a screen reader hears the words after what the button says about itself, and never its name twice', async () => {
-  const described = (): string | null => button().getAttribute('aria-describedby');
-  await show(<NockerlTooltip text="It is still running" delayMs={0}><NockerlButton id="a" text="Delete" aria-describedby="own" /></NockerlTooltip>);
-  expect(described()).toBe('own');
-  await point();
-  expect(described()).toBe(`own ${host.querySelector('[role=tooltip]')!.id}`);
+  const described = (): (string | null)[] => ['aria-description', 'aria-describedby'].map((name) => button().getAttribute(name));
+  // At once, because it reads the button long before the words come.
+  await show(<NockerlTooltip text="It is still running"><NockerlButton id="a" text="Delete" disabled /></NockerlTooltip>);
+  expect(described()).toEqual(['It is still running', null]);
+  await show(<NockerlTooltip key="2" text="It is still running"><NockerlButton id="a" text="Delete" aria-description="For ever." /></NockerlTooltip>);
+  expect(described()).toEqual(['For ever. It is still running', null]);
 
-  await show(<NockerlTooltip key="2" text="Copy link" delayMs={0}><NockerlIconButton id="a" icon="x" label="Copy link" /></NockerlTooltip>);
+  // A button that points at a text of its own: only that one would count.
+  await show(<NockerlTooltip key="3" text="It is still running" delayMs={0}><NockerlButton id="a" text="Delete" aria-describedby="own" /></NockerlTooltip>);
+  expect(described()).toEqual([null, 'own']);
   await point();
-  expect([words(), described()]).toEqual([['Copy link'], null]);
+  expect(described()).toEqual([null, `own ${host.querySelector('[role=tooltip]')!.id}`]);
+
+  await show(<NockerlTooltip key="4" text="Copy link" delayMs={0}><NockerlIconButton id="a" icon="x" label="Copy link" /></NockerlTooltip>);
+  await point();
+  expect([words(), described()]).toEqual([['Copy link'], [null, null]]);
 });
 
 test('nothing comes behind the last button of a row, because an app gives every other one a margin', async () => {
@@ -166,7 +173,7 @@ test('with a function, a tip stands in its stage, or above the page when nobody 
 test('a server sends only the button, and React takes it over without a word', async () => {
   const page = <StrictMode><NockerlTooltip text="Copy link" delayMs={0}><NockerlButton id="a" text="Copy" /></NockerlTooltip></StrictMode>;
   const html = renderToString(page);
-  expect(html).toBe(renderToString(<NockerlButton id="a" text="Copy" />));
+  expect(html).toBe(renderToString(<NockerlButton id="a" text="Copy" aria-description="Copy link" />));
 
   host = document.createElement('div');
   host.innerHTML = html;

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { place, type Box, type Side, type Size, type Wish } from './place';
+import { dropdown, place, type Box, type Dropdown, type Side, type Size, type Wish } from './place';
 
 const SIDES: Side[] = ['top', 'bottom', 'left', 'right'];
 const tooltip = (side: Side, inStage = false): Wish => ({ side, gap: 8, edge: 8, corner: 10, inStage });
@@ -57,4 +57,16 @@ test('without room anywhere, it goes where there is the most and stays inside', 
 test('the beak points at the button also when the tooltip had to slide, and never stands in a round corner', () => {
   const at = (left: number): number => place({ left, top: 100, width: 40, height: 40 }, { width: 200, height: 24 }, { width: 800, height: 600 }, tooltip('bottom')).beak;
   expect([at(380), at(60), at(0), at(-60), at(760)]).toEqual([100, 72, 12, 10, 188]);
+});
+
+test('a list opens below its button, else above it, else where there is more room, and never leaves the window', () => {
+  const at = (top: number, list: number, room = 700): Dropdown => dropdown({ top, height: 60 }, list, room, { gap: 4, edge: 8 });
+  expect(at(100, 250)).toEqual({ side: 'bottom', from: 164, high: 528 });
+  // One pixel decides.
+  expect([at(378, 250).side, at(379, 250).side]).toEqual(['bottom', 'top']);
+  expect(at(600, 250)).toEqual({ side: 'top', from: 596, high: 588 });
+  // No room on either side.
+  expect([at(100, 250, 300), at(150, 250, 300)]).toEqual([{ side: 'bottom', from: 164, high: 128 }, { side: 'top', from: 146, high: 138 }]);
+  // The button is outside of the window: something above it has grown, or the page was scrolled.
+  expect([at(900, 250), at(-200, 250)]).toEqual([{ side: 'top', from: 692, high: 684 }, { side: 'bottom', from: 8, high: 684 }]);
 });
