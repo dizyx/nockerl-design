@@ -4,18 +4,15 @@
  * Whatever is cut off opens in full with a click, also while the tool waits, runs or needs an answer. So the
  * card has an arrow when something is inside of it, or when its row has no room for all of its words. It
  * finds that out by itself, and again when the width changes. Without an arrow, nothing is hidden.
- *
- * What is inside is only created while the card is open. So a long conversation with many closed cards
- * stays fast.
  */
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
-import { CardHead, NOTHING_CUT, SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
+import { CardFrame } from '../behaviors/CardFrame.js';
+import { SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { SIGNS, SignChip } from '../primitives/SignChip.js';
-import { NockerlSurface } from '../primitives/Surface.js';
 import { spokenTime } from '../spokenTime.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
@@ -85,17 +82,7 @@ const STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?:
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
 export const NOCKERL_TOOL_CARD_STYLES = `
-.nk-tool { width: 100%; max-width: var(--size-chat-tool-card-max); min-width: 0; overflow: clip; color: var(--color-on-card); }
-/* In a message it is as wide as the message. */
-.nk-msg .nk-tool { max-width: none; }
-.nk-tool__body { --nk-tool-gap: calc(var(--space-2) + var(--space-0-5)); display: flex; flex-direction: column; gap: var(--nk-tool-gap); padding: var(--nk-tool-gap) var(--space-3) var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline);
-  font: var(--font-weight-light) var(--font-size-12)/1.5 var(--font-family-sans); }
-.nk-tool__body > * { min-width: 0; }
-.nk-tool__body > p { margin: 0; overflow-wrap: break-word; }
-/* Text from a parser has small letters here, too. */
-.nk-tool__body .nk-prose--compact { --nk-prose-line: calc(var(--font-line-height-16) + var(--space-0-5)); --nk-prose-text: var(--font-size-12)/var(--nk-prose-line); --nk-prose-h1: var(--font-size-14)/var(--font-line-height-20);
-  --nk-prose-gap: var(--space-2); --nk-prose-above: var(--space-3); }
-.nk-tool__full { white-space: pre-wrap; overflow-wrap: anywhere; }
+.nk-tool__full { white-space: pre-wrap; }
 .nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 
@@ -121,25 +108,11 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
   defaultExpanded = false,
   onExpandedChange,
   className,
-  style,
   children,
   ...rest
 }, ref) {
-  const [cut, setCut] = useState(NOTHING_CUT);
-  const [ownOpen, setOwnOpen] = useState(defaultExpanded);
-
   const second = typeof secondLine === 'string' ? { text: secondLine } : secondLine;
   const inside = children !== undefined && children !== null && children !== false;
-  // A full text that only says the line again is nothing to see, as long as the whole line is there.
-  const more = inside || (fullText !== undefined && fullText !== line) || cut.line || cut.labels.length > 0 || cut.secondLine;
-  const open = more && (expanded ?? ownOpen);
-  const full = fullText ?? (cut.line ? line : undefined);
-  // The box of a line that was cut off has the name of the tool, unless the name stands above it already.
-  const boxName = fullTextLabel ?? (fullText !== undefined ? 'Command' : cut.name ? undefined : name);
-  const toggle = (): void => {
-    setOwnOpen(!open);
-    onExpandedChange?.(!open);
-  };
 
   const { tone, sign, word, said } = STATUS[status];
   const shownWord = statusText ?? word;
@@ -154,39 +127,50 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
   }, [announce, name, shownWord, status]);
 
   return (
-    <NockerlSurface {...rest} {...(style && { style })} ref={ref} variant="panel" level={1} className={['nk-tool', className].filter(Boolean).join(' ')}>
-      <CardHead
-        color={FAMILY[family]}
-        icon={icon}
-        name={name}
-        line={line}
-        labels={labels}
-        secondLine={second}
-        end={(sign || shownWord || time) && <SignChip tone={tone} sign={sign} {...(shownWord && { word: shownWord })} {...(time && { time })} />}
-        said={sentence}
-        open={open}
-        onToggle={more ? toggle : undefined}
-        onCut={setCut}
-      />
-      {open && (
-        <div className="nk-tool__body">
-          {cut.name && <p className="nk-tool__full nk-tool__full--name">{name}</p>}
-          {full && <NockerlCodeBlock size="slim" {...(boxName && { filename: boxName })} code={full} wrap />}
-          {cut.labels.map((label, i) => (
-            <p key={i} className="nk-tool__full">
-              {label}
-            </p>
-          ))}
-          {cut.secondLine && second && (second.mono ? <NockerlCodeBlock size="slim" code={second.text} wrap /> : (
-            <p className="nk-tool__full">
-              <SecondWords {...second} />
-            </p>
-          ))}
-          {children}
-        </div>
-      )}
-      <ComponentStyles name="tool-card" css={NOCKERL_TOOL_CARD_STYLES} />
-    </NockerlSurface>
+    <CardFrame
+      {...rest}
+      ref={ref}
+      className={['nk-tool', className].filter(Boolean).join(' ')}
+      head={{
+        color: FAMILY[family],
+        icon,
+        name,
+        line,
+        labels,
+        secondLine: second,
+        end: (sign || shownWord || time) && <SignChip tone={tone} sign={sign} {...(shownWord && { word: shownWord })} {...(time && { time })} />,
+        said: sentence,
+      }}
+      // A full text that only says the line again is nothing to see, as long as the whole line is there.
+      filled={inside || (fullText !== undefined && fullText !== line)}
+      expanded={expanded}
+      defaultExpanded={defaultExpanded}
+      onExpandedChange={onExpandedChange}
+    >
+      {(cut) => {
+        const full = fullText ?? (cut.line ? line : undefined);
+        // The box of a line that was cut off has the name of the tool, unless the name stands above it already.
+        const boxName = fullTextLabel ?? (fullText !== undefined ? 'Command' : cut.name ? undefined : name);
+        return (
+          <>
+            {cut.name && <p className="nk-tool__full nk-tool__full--name">{name}</p>}
+            {full && <NockerlCodeBlock size="slim" {...(boxName && { filename: boxName })} code={full} wrap />}
+            {cut.labels.map((label, i) => (
+              <p key={i} className="nk-tool__full">
+                {label}
+              </p>
+            ))}
+            {cut.secondLine && second && (second.mono ? <NockerlCodeBlock size="slim" code={second.text} wrap /> : (
+              <p className="nk-tool__full">
+                <SecondWords {...second} />
+              </p>
+            ))}
+            {children}
+            <ComponentStyles name="tool-card" css={NOCKERL_TOOL_CARD_STYLES} />
+          </>
+        );
+      }}
+    </CardFrame>
   );
 });
 
