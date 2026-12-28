@@ -91,7 +91,6 @@ const tree: Scene = {
       <NockerlTree ariaLabel="Files" nodes={FILES} expandedIds={OPEN} selectedId="button" />
       <NockerlTree ariaLabel="Files to send" nodes={FILES} expandedIds={OPEN} selectable="multi" checkedIds={new Set(['button', 'app', 'readme'])} />
       <NockerlFileExplorer title="nockerl-design" nodes={FILES} expandedIds={new Set(['src'])} selectedId="page" actions={<NockerlIconButton icon={plus} label="New file" size={28} />} maxBodyHeight="180px" />
-      <NockerlFileExplorer nodes={[]} expandedIds={new Set()} emptyMessage="Make the first one with the sign above." />
     </Two>
   ),
 };
