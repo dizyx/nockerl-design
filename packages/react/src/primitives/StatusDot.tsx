@@ -107,17 +107,19 @@ export const NOCKERL_STATUS_DOT_STYLES = `
   vertical-align: middle;   /* centers the bare dot on a text line */
 }
 /* the visible disc: a filled circle that sits in a notch punched the color of the
-   host surface (a SHAPE on the surface, following the avatar-presence precedent), no glow */
+   host surface (a SHAPE on the surface, following the avatar-presence precedent), no glow.
+   Without a surface there is no notch. It has to say so, or a browser leaves out the whole
+   line, and an outlined dot is gone. */
 .nk-sd__disc {
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   background: var(--nk-sd-hue);
-  box-shadow: 0 0 0 var(--nk-sd-notch) var(--nk-sd-surface);   /* the surface notch */
+  box-shadow: 0 0 0 var(--nk-sd-notch) var(--nk-sd-surface, transparent);   /* the surface notch */
 }
 /* outline-only: a hollow ring in the hue (no fill), same notch grammar */
 .nk-sd--outline .nk-sd__disc {
   background: transparent;
   box-shadow:
-    0 0 0 var(--nk-sd-notch) var(--nk-sd-surface),
+    0 0 0 var(--nk-sd-notch) var(--nk-sd-surface, transparent),
     inset 0 0 0 var(--space-0-5) var(--nk-sd-hue);
 }
 /* the shipped PULSE: fade opacity 1 → ~0.3 and back (Android 800ms / Voice 600ms;

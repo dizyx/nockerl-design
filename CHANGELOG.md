@@ -14,6 +14,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of our website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
 - **A `NockerlToast` waits while the tab is in the background,** as it does while somebody points at it. And `duration={Infinity}` stays, as `0` does. It closed at once.
 - **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
+- **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
+- **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 
 ## 2.6.1
 
