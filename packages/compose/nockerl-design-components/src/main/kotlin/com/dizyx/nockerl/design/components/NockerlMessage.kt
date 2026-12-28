@@ -23,23 +23,25 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -194,27 +196,29 @@ fun NockerlMessage(
         horizontalAlignment = side,
         verticalArrangement = Arrangement.spacedBy(Space.space1),
     ) {
-        Box(
+        OnGround(
             modifier =
                 width
                     .then(if (selected) Modifier.ring(colors, shape) else Modifier)
                     .then(if (fromUser) Modifier.palerWhile(status == NockerlMessageStatus.SENDING) else Modifier)
                     .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
-                    .clip(shape)
+                    .cutTo(shape)
                     .then(bubbleModifier)
                     .background(brush = bubbleFill(from, colors), shape = shape)
                     .border(width = 1.dp, color = bubbleEdge(from, colors), shape = shape)
-                    .nockerlLitSurface(shape = shape),
-        ) {
+                    .nockerlLitSurface(shape = RectangleShape),
             // Behind the message and as large as the bubble, so that a screen reader stops here
             // first and says who wrote it.
-            Box(
-                modifier =
-                    Modifier.matchParentSize().semantics {
-                        contentDescription = fromLabel
-                        if (selected) this.selected = true
-                    },
-            )
+            ground = {
+                Box(
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = fromLabel
+                            if (selected) this.selected = true
+                        },
+                )
+            },
+        ) {
             val words = MaterialTheme.typography.bodyMedium.withFullLines()
             CompositionLocalProvider(
                 LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
@@ -242,6 +246,23 @@ fun NockerlMessage(
             )
         }
     }
+}
+
+/**
+ * What is behind the [content] is as large as it. `matchParentSize` would do the same, but Compose can't
+ * hand on a height of more than 262,142 pixels. An app with 5,000 lines of code in a message would crash.
+ */
+@Composable
+private fun OnGround(
+    modifier: Modifier,
+    ground: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) = Layout(contents = listOf(ground, content), modifier = modifier) { (behind, message), space ->
+    val above = message.map { it.measure(space.copy(minWidth = 0, minHeight = 0)) }
+    val width = maxOf(space.minWidth, above.maxOfOrNull { it.width } ?: 0)
+    val height = maxOf(space.minHeight, above.maxOfOrNull { it.height } ?: 0)
+    val below = behind.map { it.measure(Constraints.fitPrioritizingWidth(width, width, height, height)) }
+    layout(width, height) { for (part in below + above) part.placeRelative(0, 0) }
 }
 
 /**

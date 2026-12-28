@@ -196,7 +196,7 @@ class ProseTest {
             pieces = 1
             showInChat(density = 4f, content = {
                 NockerlMessage(from = AGENT, bubbleModifier = Modifier.testTag(TAG)) {
-                    NockerlProseText(nockerlProseStyle().withCode(words.drop(first).take(pieces)))
+                    NockerlProseText(nockerlProseStyle().withCode(words.drop(first).take(pieces).joinToString(" ")))
                 }
             }) {
                 val seen =
@@ -258,6 +258,40 @@ class ProseTest {
                     // Its cells fill all of it. On 220 dp they need more than that, and it scrolls.
                     val end = onNodeWithText("What").fetchSemanticsNode().place.right
                     if (column > 220) assertEquals("$column, $count rows", tagged().right, end, 0f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `where a text is only as wide as its words, they stand in one row, also with code in them`() {
+        val texts =
+            listOf("`a`", "see `backoff.ts`", "`a` or `b`, (`c`)", "it is `n`.", "\"`x`\" `y` `z`", "a normal one") +
+                (1..58).map { "A `${"n".repeat(it % 5 + 1)}` ${"i".repeat(it % 9)} (`${it * 37}`)," }
+        for (dp in listOf(1f, 2f, 2.625f, 3f, 3.5f)) {
+            for (group in texts.chunked(16)) {
+                // In a table that scrolls, this is a cell. In a chat it is a short message of the user.
+                for (isTable in listOf(true, false)) {
+                    showInChat(density = dp, content = {
+                        val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+                        val cells = group.map { prose.withCode(it) }
+                        if (isTable) {
+                            NockerlProseTable(
+                                emptyList(),
+                                listOf(cells),
+                                Modifier.width(300.dp),
+                                style = prose,
+                            )
+                        }
+                        if (!isTable) {
+                            NockerlMessage(
+                                from = USER,
+                            ) { for (cell in cells) NockerlProseText(cell, style = prose.text) }
+                        }
+                    }) {
+                        val broken = group.filter { text(it.replace("`", "")).lines.lineCount > 1 }
+                        assertEquals("$dp pixels for each dp, a table: $isTable", emptyList<String>(), broken)
+                    }
                 }
             }
         }
@@ -355,11 +389,16 @@ class ProseTest {
     }
 
     /** What stands between two backticks is code. */
-    private fun NockerlProseStyle.withCode(words: List<String>) =
+    private fun NockerlProseStyle.withCode(words: String) =
         buildAnnotatedString {
-            for ((index, word) in words.withIndex()) {
-                if (index > 0) append(" ")
-                if (word.startsWith("`")) append(asCode(word.trim('`'))) else append(word)
+            for ((index, part) in words.split("`").withIndex()) {
+                if (index % 2 ==
+                    1
+                ) {
+                    append(asCode(part))
+                } else {
+                    append(part)
+                }
             }
         }
 

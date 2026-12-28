@@ -94,8 +94,11 @@ data class Node(val name: String, val gpuTrend: List<Float>)
 val nodes = listOf<Node>()
 
 // == code-block
-val source = "fun main() {}"
-fun copySource() {}
+val highlighted = AnnotatedString("")
+val output = ""
+val command = ""
+val input = ""
+val problem = ""
 
 // == combobox
 data class Provider(val name: String)
