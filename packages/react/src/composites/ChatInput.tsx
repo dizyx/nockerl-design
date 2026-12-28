@@ -42,48 +42,33 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlChatInputProps {
-  /** The message text (controlled). */
+  /** The text in the field. */
   value: string;
-  /** Text edits. */
+  /** Called when the text changes. */
   onValueChange: (next: string) => void;
-  /** Fired when the action button is in SEND mode and activated (tap or Enter). */
+  /** Called when somebody sends: with the round button while it shows the arrow, or with Enter. */
   onSend: () => void;
-  /** Fired when the action button is in MIC mode and tapped. */
+  /** Called when somebody clicks on the round button while it shows the microphone. */
   onMic: () => void;
-  /** The empty-field hint. */
+  /** Shown while the field is empty. */
   placeholder?: string;
-  /** Accessible name for the text field (screen readers). */
+  /** What a screen reader calls the field. */
   ariaLabel?: string;
-  /** Inert input + actions. Freeze ruling: react uses `disabled`
-   *  (the DOM/react family idiom); compose keeps `enabled` (its idiom): semantics
-   *  shared, casing platform-idiomatic per law §9. */
+  /** Dims the pill and stops it from responding. */
   disabled?: boolean;
-  /** Optional leading attach action; omit to hide the attach button. */
+  /** Shows the attach button, and is called when somebody clicks on it. */
   onAttach?: (() => void) | undefined;
-  /** The attach glyph (default a plus; pass a paperclip from your set). */
+  /** The sign of that button. Without it, a plus. */
   attachIcon?: ReactNode;
-  /**
-   * GENERIC leading-accessory SLOT that replaces the built-in attach button
-   * entirely when provided (compose any control cluster; you own its a11y). The
-   * onAttach/attachIcon pair stays as the zero-config default.
-   */
+  /** Your own control in place of the attach button. */
   leadingAccessory?: ReactNode;
-  /**
-   * PENDING ATTACHMENTS MODEL: when non-empty the composite renders the
-   * real NockerlAttachmentPopover floating directly ABOVE the pill (the canonical
-   * integration), aligned to the pill's column. Empty (default) renders nothing:
-   * the resting DOM is byte-identical to the bare pill.
-   */
+  /** Pictures that wait to be sent. They stand above the pill, as a `NockerlAttachmentPopover`. */
   attachments?: NockerlAttachment[];
-  /** Remove handler for the attachments model (fired with the index). */
+  /** Called with the place of a picture in the list, when somebody takes it away. */
   onRemoveAttachment?: ((index: number) => void) | undefined;
-  /**
-   * GENERIC context/accessory SLOT that rides directly above the pill (below
-   * the attachments row): session chips, a context-gauge strip, the Recording HUD.
-   * Deliberately untyped (never session-typed props); empty renders nothing.
-   */
+  /** Something between the pictures and the pill, like a chip or the recording HUD. */
   contextAccessory?: ReactNode;
-  /** Max visible text lines before the field scrolls (the native maxLines). Default 5. */
+  /** So many lines the field grows to before it scrolls. */
   maxLines?: number;
   /** Extra class on the pill. */
   className?: string;

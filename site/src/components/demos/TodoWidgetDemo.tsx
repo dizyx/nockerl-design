@@ -55,7 +55,7 @@ export default function TodoWidgetDemo() {
     <div className="nk-twd">
       <style>{STYLES}</style>
 
-      <p className="nk-twd__lbl">Drive the plan: the count, meter, and glyphs move as one</p>
+      <p className="nk-twd__lbl">Go through the plan yourself</p>
       <div className="nk-twd__ctl">
         <NockerlButton
           text="Step forward"
@@ -89,11 +89,11 @@ export default function TodoWidgetDemo() {
       <p className="nk-twd__count">
         {finished ? (
           <>
-            Plan <b>complete</b>. All {PLAN.length} steps done, and the island is live.
+            All {PLAN.length} steps are <b>done</b>.
           </>
         ) : (
           <>
-            Step <b>{cursor + 1}</b> of {PLAN.length} {blocked ? 'is blocked' : 'is running'}. The island is live.
+            Step <b>{cursor + 1}</b> of {PLAN.length} {blocked ? 'is blocked' : 'is running'}.
           </>
         )}
       </p>

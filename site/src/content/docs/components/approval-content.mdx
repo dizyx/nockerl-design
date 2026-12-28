@@ -18,55 +18,46 @@ import DocCallout from '../../../components/DocCallout.astro';
   <ApprovalContentDemo client:visible />
 </Example>
 
-The **one shared approval shape** for the agent console: every
-moment an agent stops and asks (a tool call, a plan, an `AskUserQuestion`) renders this
-same anatomy, top-down:
-
-1. **Title row** *(optional)*. Only for hosts without their own header (inline panels).
-2. **Preview slot.** *What is being approved*: a [tool card](/components/tool-card/), a command in a
-   [code block](/components/code-block/), a [diff](/components/diff/), or a plan as
-   [Markdown](/components/prose/).
-3. **Options slot.** Choice rows: the real [`RadioGroup`](/components/radio-group/),
-   [`Checkbox`](/components/checkbox/), [`TextField`](/components/text-field/).
-4. **Risk-note slot.** Caveats, as a [`Banner`](/components/banner/) or a
-   [`Callout`](/components/callout/) (recessed status disc + whisper intent
-   border on a solid surface, never a wash, never a rail).
-5. **Actions.** `NockerlApprovalActions`, with the same buttons as a
-   [dialog](/components/dialog/): **outline confirm** (`tertiary` cyan) ·
-   **ghost cancel** · destructive confirm = **outline-red**, never a filled primary on a
-   lifted surface. Confirm can hold `confirmDisabled` until the options slot is satisfied.
-
-**Somebody has to see all of what he approves.** So a command stands in a code block with `wrap`. Nothing of it is cut off
-there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
-
-## Host-agnostic by design
-
-`NockerlApprovalContent` is **pure content**: no overlay, no scrim, no chrome. The title
-and the actions migrate to whatever chrome the host owns:
-
-| Host | Title | Actions |
-|------|-------|---------|
-| [`BottomSheet`](/components/bottom-sheet/) | the sheet header (`title` / `subtitle`) | **pinned** in the sheet's `footer` slot (never scroll away) |
-| [`Dialog`](/components/dialog/) | the dialog header | the dialog's own CTA row (same grammar) |
-| Inline panel | the content's own `title` prop | the `actions` slot, inline at the end |
-
-<DocCallout tone="note" title="The same content, in the place each platform prefers">
-On web with a mouse, show it in a panel in the page, never in a bottom sheet. On a narrow or
-touch screen, put the same content in a [bottom sheet](/components/bottom-sheet/). Android
-ships that sheet ready-made, as `NockerlApprovalSheet`. The place may change. The content and
-its order never do. The switch in the demo above shows both.
+<DocCallout tone="tip" title="One form for everything that an agent asks">
+- **It looks the same whenever an agent stops and asks:** before it uses a tool, for its plan, and for a question of its own.
+- **Somebody has to see all of what he approves.** So a command stands in a code block with `wrap`. Nothing of it is cut off
+  there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
+- **It fits into a panel, a dialog and a sheet.** The place may change. The content and its order never do.
+- **No button is filled.** The one that says yes has a cyan edge, or a red one when something can't be taken back.
 </DocCallout>
 
-## The approval views are configs, not components
+## What is in it
 
-Per the component-vs-view rule, the three console approval moments are
-**pure slot configurations** of this one anatomy. They introduce **no new components**:
+From the top to the bottom:
 
-| View | `preview` | `options` | `riskNote` | Confirm |
-|------|-----------|-----------|-----------|---------|
-| **Tool approval** | [tool card](/components/tool-card/), or the command in a [code block](/components/code-block/) | n/a | `Banner` on destructive/write commands | `Approve` · destructive commands flip `tone="destructive"` |
-| **Plan approval** | [Markdown](/components/prose/) plan body | n/a | n/a | `Approve plan` / cancel `Keep planning` |
-| **AskUserQuestion** | optional context | `RadioGroup` (+ `Checkbox` multi-select, `TextField` "other") | n/a | `Submit`, `confirmDisabled` until answered |
+| Part | What stands there |
+| --- | --- |
+| `title`, `subtitle` | A heading, only where the place around it has none |
+| `preview` | What somebody approves: a [tool card](/components/tool-card/), a command in a [code block](/components/code-block/), a [diff](/components/diff/), or a plan as a [text](/components/prose/) |
+| `options` | What he has to choose first: [radio buttons](/components/radio-group/), [checkboxes](/components/checkbox/), a [text field](/components/text-field/) |
+| `riskNote` | A warning, as a [banner](/components/banner/) or a [callout](/components/callout/) |
+| `actions` | `NockerlApprovalActions`, the same two buttons as in a [dialog](/components/dialog/) |
+
+## Where it stands
+
+| Place | The heading | The buttons |
+| --- | --- | --- |
+| A [bottom sheet](/components/bottom-sheet/) | `title` of the sheet | In the `footer` of the sheet, so they never scroll away |
+| A [dialog](/components/dialog/) | `title` of the dialog | The ones of the dialog |
+| A panel in the page | `title` of the content | `actions` of the content |
+
+On the web with a mouse, show it in a panel in the page, and never in a bottom sheet. On a narrow or a touch screen, put the same
+content into a bottom sheet. Android has that sheet ready-made, `NockerlApprovalSheet`. The switch in the example shows both.
+
+## Three questions, one form
+
+- **"May I use this tool?"** The [tool card](/components/tool-card/) stands in `preview`, or the command in a
+  [code block](/components/code-block/). When it changes or deletes something, `riskNote` has a banner that says so, and
+  `tone="destructive"` makes the button red.
+- **"Is this plan right?"** The plan stands in `preview`, as a [text](/components/prose/). The buttons say "Approve plan" and
+  "Keep planning".
+- **"What do you want?"** The answers stand in `options`, as radio buttons or checkboxes, with a text field for another one. The
+  button says "Submit". `confirmDisabled` blocks it until somebody has chosen.
 
 ## Code
 
@@ -82,8 +73,8 @@ import {
   NockerlRadioGroup,
 } from '@dizyx/nockerl-react';
 
-// SHEET host: title on the sheet, actions PINNED in the footer
-// slot.
+// In a sheet. The title is on the sheet, and the buttons stay in
+// view at the bottom.
 <NockerlBottomSheet
   open={open}
   onDismiss={deny}
@@ -98,8 +89,7 @@ import {
   />
 </NockerlBottomSheet>
 
-// INLINE PANEL host: the content carries its own title row +
-// inline actions.
+// In the page. The content brings its own title and buttons.
 <NockerlApprovalContent
   title="Release timing"
   subtitle="The agent needs a decision to continue"

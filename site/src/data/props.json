@@ -11,42 +11,42 @@
           "type": "string",
           "optional": true,
           "default": "'Approve'",
-          "description": "Confirm label (e.g. \"Approve\", \"Run tool\", \"Submit\")."
+          "description": "The words on the button that says yes: \"Approve\", \"Submit\"."
         },
         {
           "name": "cancelLabel",
           "type": "string | null",
           "optional": true,
           "default": "'Deny'",
-          "description": "Cancel label. <code>null</code> hides cancel (rare: a single-action acknowledge)."
+          "description": "The words on the other button. <code>null</code> leaves it out."
         },
         {
           "name": "tone",
           "type": "'primary' | 'destructive'",
           "optional": true,
           "default": "'primary'",
-          "description": "Emphasis of the confirm: outline cyan (default) or destructive outline-red."
+          "description": "<code>primary</code> gives the button that says yes a cyan edge, and <code>destructive</code> a red one, for something that cannot be taken back."
         },
         {
           "name": "onConfirm",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "Called when somebody says yes."
         },
         {
           "name": "onCancel",
           "type": "(() => void) | undefined",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Called when somebody says no. Without it there is no such button."
         },
         {
           "name": "confirmDisabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Disable confirm (e.g. an unsatisfied option row)."
+          "description": "Blocks the button that says yes, for example until somebody has chosen something."
         }
       ]
     },
@@ -60,42 +60,42 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional title row for hosts WITHOUT their own header (panels). Sheet/Dialog hosts carry the title themselves and omit this."
+          "description": "A heading, for a place that has none of its own."
         },
         {
           "name": "subtitle",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional supporting line under the title."
+          "description": "A line below the heading."
         },
         {
           "name": "preview",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The PREVIEW slot: what is being approved, like a tool card, a text or a diff."
+          "description": "What somebody approves: a tool card, a command, a diff, or a plan as a text."
         },
         {
           "name": "options",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The OPTIONS slot: choice rows (RadioGroup / Checkbox / TextField)."
+          "description": "What he has to choose first: radio buttons, checkboxes, a text field."
         },
         {
           "name": "riskNote",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The RISK-NOTE slot: a Banner / Callout carrying caveats."
+          "description": "A warning, as a <code>NockerlBanner</code> or a <code>NockerlCallout</code>."
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional INLINE actions (panel hosts). Sheet hosts pin NockerlApprovalActions in the sheet footer instead and omit this."
+          "description": "The buttons, <code>NockerlApprovalActions</code>. Leave them out in a sheet or a dialog, because those have a place of their own for them."
         },
         {
           "name": "className",
@@ -116,21 +116,21 @@
           "type": "NockerlAttachment[]",
           "optional": false,
           "default": null,
-          "description": "One entry per pending attachment, in display order."
+          "description": "The pictures, from the first to the last."
         },
         {
           "name": "onRemove",
           "type": "(index: number) => void",
           "optional": false,
           "default": null,
-          "description": "Fired with the index whose remove badge was activated."
+          "description": "Called with the place of the picture that somebody takes away."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert remove badges (freeze ruling per law §9: react uses <code>disabled</code>; compose keeps <code>enabled</code>)."
+          "description": "Stops the remove buttons from responding."
         },
         {
           "name": "className",
@@ -813,98 +813,98 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The message text (controlled)."
+          "description": "The text in the field."
         },
         {
           "name": "onValueChange",
           "type": "(next: string) => void",
           "optional": false,
           "default": null,
-          "description": "Text edits."
+          "description": "Called when the text changes."
         },
         {
           "name": "onSend",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Fired when the action button is in SEND mode and activated (tap or Enter)."
+          "description": "Called when somebody sends: with the round button while it shows the arrow, or with Enter."
         },
         {
           "name": "onMic",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Fired when the action button is in MIC mode and tapped."
+          "description": "Called when somebody clicks on the round button while it shows the microphone."
         },
         {
           "name": "placeholder",
           "type": "string",
           "optional": true,
           "default": "'Message Nockerl…'",
-          "description": "The empty-field hint."
+          "description": "Shown while the field is empty."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": "'Message'",
-          "description": "Accessible name for the text field (screen readers)."
+          "description": "What a screen reader calls the field."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert input + actions. Freeze ruling: react uses <code>disabled</code> (the DOM/react family idiom); compose keeps <code>enabled</code> (its idiom): semantics shared, casing platform-idiomatic per law §9."
+          "description": "Dims the pill and stops it from responding."
         },
         {
           "name": "onAttach",
           "type": "(() => void) | undefined",
           "optional": true,
           "default": null,
-          "description": "Optional leading attach action; omit to hide the attach button."
+          "description": "Shows the attach button, and is called when somebody clicks on it."
         },
         {
           "name": "attachIcon",
           "type": "ReactNode",
           "optional": true,
           "default": "IconPlus",
-          "description": "The attach glyph (default a plus; pass a paperclip from your set)."
+          "description": "The sign of that button. Without it, a plus."
         },
         {
           "name": "leadingAccessory",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "GENERIC leading-accessory SLOT that replaces the built-in attach button entirely when provided (compose any control cluster; you own its a11y). The onAttach/attachIcon pair stays as the zero-config default."
+          "description": "Your own control in place of the attach button."
         },
         {
           "name": "attachments",
           "type": "NockerlAttachment[]",
           "optional": true,
           "default": null,
-          "description": "PENDING ATTACHMENTS MODEL: when non-empty the composite renders the real NockerlAttachmentPopover floating directly ABOVE the pill (the canonical integration), aligned to the pill's column. Empty (default) renders nothing: the resting DOM is byte-identical to the bare pill."
+          "description": "Pictures that wait to be sent. They stand above the pill, as a <code>NockerlAttachmentPopover</code>."
         },
         {
           "name": "onRemoveAttachment",
           "type": "((index: number) => void) | undefined",
           "optional": true,
           "default": null,
-          "description": "Remove handler for the attachments model (fired with the index)."
+          "description": "Called with the place of a picture in the list, when somebody takes it away."
         },
         {
           "name": "contextAccessory",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "GENERIC context/accessory SLOT that rides directly above the pill (below the attachments row): session chips, a context-gauge strip, the Recording HUD. Deliberately untyped (never session-typed props); empty renders nothing."
+          "description": "Something between the pictures and the pill, like a chip or the recording HUD."
         },
         {
           "name": "maxLines",
           "type": "number",
           "optional": true,
           "default": "5",
-          "description": "Max visible text lines before the field scrolls (the native maxLines). Default 5."
+          "description": "So many lines the field grows to before it scrolls."
         },
         {
           "name": "className",
@@ -5400,21 +5400,21 @@
           "type": "string",
           "optional": true,
           "default": "'Plan'",
-          "description": "Card heading."
+          "description": "The heading of the card."
         },
         {
           "name": "items",
           "type": "NockerlTodoItem[]",
           "optional": false,
           "default": null,
-          "description": "The plan steps, in order."
+          "description": "The steps, from the first to the last."
         },
         {
           "name": "headerAccessory",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The header ACCESSORY seat (the ratified settings-grammar name): a chip, an info tip, a collapse control owned by the host. It trails the title."
+          "description": "Something behind the heading, like a chip or an info sign."
         },
         {
           "name": "className",
@@ -5711,14 +5711,14 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The thumbnail image source (object URL, data URI, or CDN URL)."
+          "description": "The address of the picture, also a <code>data:</code> or a <code>blob:</code> address."
         },
         {
           "name": "alt",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible description of the attachment (defaults to its position)."
+          "description": "What a screen reader says for it. Without it, its place in the list."
         }
       ]
     },
@@ -6094,21 +6094,21 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Stable key. Falls back to the label."
+          "description": "A key that stays the same. Without it, the label is the key."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The step text."
+          "description": "What the step is."
         },
         {
           "name": "state",
           "type": "NockerlTodoState",
           "optional": false,
           "default": null,
-          "description": "",
+          "description": "How far it is.",
           "words": [
             "pending",
             "running",
@@ -6121,7 +6121,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional supporting line: a blocked row's reason, a running row's detail."
+          "description": "A line below it: why it is blocked, or what it does right now."
         }
       ]
     },

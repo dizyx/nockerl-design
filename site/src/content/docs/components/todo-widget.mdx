@@ -18,19 +18,17 @@ import DocCallout from '../../../components/DocCallout.astro';
   <TodoWidgetDemo client:visible />
 </Example>
 
-**The agent's running plan as a report.** The
-[`Stepper`](/components/stepper/) is the closest sibling, but a plan is not a wizard
-(steps don't navigate, they *report*), so this is a quiet read-only card:
+<DocCallout tone="tip" title="It only reports">
+- **Nobody clicks on a step.** The card says what an agent has planned, and how far it is. For steps that somebody goes through
+  himself there is the [stepper](/components/stepper/).
+- **Every step has a sign of its own:** a check when it is done, a spinner while it runs, a triangle when it is blocked, and an
+  empty ring for what comes later. So nobody needs the colors, and a screen reader says the same in words.
+- **What is done is gray,** so the eye goes to what happens right now.
+- **A blocked step says why,** in amber below it.
+- **At the top** stand the heading, how many steps are done, and a bar with one piece for each of them.
+</DocCallout>
 
-- **Header:** title + a mono tabular `done / total` count + a
-  [`ProgressSegments`](/components/progress-bar/) meter, one cell per step. The meter
-  fill is cyan: progress is progress, not a status.
-- **Steps** are shape + color dual-coded glyphs: success **check** = done · live
-  [`Spinner`](/components/spinner/) = running · warning **triangle** = blocked ·
-  empty muted **ring** = pending. Done rows dim their ink (the same seen-vs-unseen
-  rule as the [job row](/components/job-row/)); a blocked row voices its reason in a
-  warm detail line; the label itself stays neutral (never color alone).
-- State lives in the **glyph**, never a rail or a row wash (law §6).
+All other parts of a chat are on the page [Conversation](/components/conversation/).
 
 ## Code
 
