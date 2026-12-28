@@ -2,8 +2,7 @@
  * NockerlThinking is what an agent thinks before it answers. It is a quiet card with a title, and the text stands
  * inside. So the answer comes first, and whoever wants to know why can open it.
  *
- * It is purple, and nothing else is. The text may still be growing: an open card grows with it, and a closed one
- * stays closed.
+ * No other card is purple. The text may still be growing: an open card grows with it, and a closed one stays closed.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
