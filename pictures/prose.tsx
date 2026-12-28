@@ -53,6 +53,35 @@ const showList = (density: NockerlProseDensity) =>
     density,
   );
 
+const SIGN = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="8"/%3E%3C/svg%3E';
+/** What a browser gives to a text by itself, and what the reset of a page can take away. */
+const showEverything = () =>
+  show(
+    <>
+      <ul>
+        <li>
+          A point
+          <ol>
+            <li>and a step in it</li>
+          </ol>
+        </li>
+      </ul>
+      <ol start={3}>
+        <li>The third step</li>
+      </ol>
+      <ol type="a">
+        <li>With letters</li>
+      </ol>
+      <p>
+        It is <img src={SIGN} alt="green" /> now
+      </p>
+      <blockquote>
+        <h3>Note</h3>
+        <p>A heading in a quote.</p>
+      </blockquote>
+    </>,
+  );
+
 /** A point, a task that is done, one in a paragraph, and one that has a list of its own below it. */
 const showTasks = (density: NockerlProseDensity) =>
   show(
@@ -105,4 +134,4 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showList, showTasks, showPlain });
+Object.assign(globalThis, { showTable, showList, showTasks, showEverything, showPlain });

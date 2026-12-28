@@ -59,7 +59,7 @@ export const NOCKERL_PROSE_STYLES = `
    but not into them. [class] makes these rules stronger than the ones that a page has for its own text, and :where() makes all of them
    equally strong. So the last one that fits wins. */
 @scope (.nk-prose) to (${PART} > *) { :scope[class] {
-  > *, :where(p, ul, ol, blockquote, pre, table, hr) { margin: 0; }
+  > *, :where(p, ul, ol, blockquote, pre, table, hr, ${HEADINGS}) { margin: 0; }
   > * + * { margin-top: var(--nk-prose-gap); }
   > :where(${HEADINGS}) + * { margin-top: var(--space-2); }
   > * + :where(${HEADINGS}) { margin-top: var(--nk-prose-above); }
@@ -94,10 +94,13 @@ export const NOCKERL_PROSE_STYLES = `
   del, s { color: var(--color-on-card-muted); }
   sup, sub { font-size: .75em; line-height: 0; }
   hr { height: var(--space-px); border: 0; background: var(--color-divider); }
-  img { max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
+  /* Tailwind makes a block of every picture, and that tears the sentence apart in which it stands. */
+  img { display: inline; max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
 
   ul, ol { padding: 0 0 0 var(--nk-prose-in); }
   ul { list-style: var(--nk-prose-point); }
+  /* A browser has the numbers by itself, but Tailwind takes them away. A list with a type of its own, such as letters, keeps it. */
+  ol:not([type]) { list-style: decimal; }
   li { padding-left: var(--nk-prose-beside); }
   li::marker { color: var(--nk-prose-point-ink); font-variant-numeric: tabular-nums; }
   ol > li::marker { font-weight: var(--font-weight-medium); }

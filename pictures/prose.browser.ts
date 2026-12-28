@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showPlain', how: number | string): Promise<void> =>
+const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -42,6 +42,28 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
   });
   expect(rows).toEqual(Array<number>(8).fill(1));
   expect(hidden).toBeGreaterThan(0);
+});
+
+test('points, numbers, a picture in a sentence and a heading in a quote are the same with and without the reset of Tailwind', async () => {
+  const look = () =>
+    page.evaluate(() => {
+      const [box, picture, heading, below] = ['blockquote', 'img', 'blockquote h3', 'blockquote p'].map((one) => document.querySelector(`.nk-prose ${one}`)!.getBoundingClientRect());
+      return {
+        marks: [...document.querySelectorAll('.nk-prose li')].map((point) => getComputedStyle(point).listStyleType),
+        // Words before and behind the picture.
+        line: Math.round(document.querySelector('.nk-prose p:has(img)')!.getBoundingClientRect().height),
+        picture: Math.round(picture!.width),
+        // From the edge of the quote to the heading, and from there to the words below it.
+        heading: [heading!.top - box!.top, below!.top - heading!.bottom].map(Math.round),
+      };
+    });
+  await show('showEverything');
+  const alone = await look();
+  expect(alone).toEqual({ marks: ['"•  "', 'decimal', 'decimal', 'lower-alpha'], line: 20, picture: 16, heading: [13, 8] });
+  const reset = await page.addStyleTag({ content: '@layer base { *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; } ol, ul, menu { list-style: none; } img { display: block; vertical-align: middle; } }' });
+  // A type of its own is nothing that a style sheet can bring back.
+  expect(await look()).toEqual({ ...alone, marks: ['"•  "', 'decimal', 'decimal', 'none'] });
+  await reset.evaluate((sheet) => (sheet as unknown as { remove: () => void }).remove());
 });
 
 test.each(['compact', 'comfortable'] as const)('the box of a task stands at 24, and its words 8 behind it. What is done is struck out, but no list below it: %s', async (density) => {
