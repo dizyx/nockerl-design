@@ -1,16 +1,16 @@
 /**
  * NockerlDialog is the Tier-3 CENTERED-modal-dialog composite. ONE home for the lifted card
- * pinned to the stage centre over a flat scrim: title (left) → body (text and/or a form
+ * in the middle of the window, over a flat scrim: title (left) → body (text and/or a form
  * field) → right-aligned action row (Cancel/ghost + Confirm/primary|destructive). It is the
  * platform-neutral confirm / short-form surface, distinct from the edge-anchored
  * NockerlBottomSheet (grip, slides from the bottom) and the edge NockerlDrawer.
  *
  * It COMPOSES the real controls: NockerlOverlay (the scrim + mount/shown/unmount lifecycle +
- * focus TRAP + Esc + initial focus + stage-gating), NockerlSurface (the card hairline + 16px
+ * focus TRAP + Esc + initial focus and the way back), NockerlSurface (the card hairline + 16px
  * card radius), NockerlButton (Cancel + Confirm), NockerlIconButton (the close X), and, for the
  * optional header mark, the shared NockerlStatusDisc coin. This component supplies only the
  * centered card, its scale-in motion (keyed off NockerlOverlay's data-shown), and the
- * Enter=confirm shortcut. Focus is restored to the trigger by the consumer's close handler.
+ * Enter=confirm shortcut. With a `stage` it stays inside of that element, for a live example.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - the CARD LIFTS: card-surface ground + neutral drop shadow + top catch-light
@@ -44,6 +44,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 
 export interface NockerlDialogProps {
   /** Whether the dialog is presented. */
@@ -64,8 +65,8 @@ export interface NockerlDialogProps {
   icon?: 'warning' | 'fork' | undefined;
   /** Disable the confirm action (e.g. an unsatisfied form). */
   confirmDisabled?: boolean | undefined;
-  /** The contained stage element, which gates rendering so the dialog never escapes it. */
-  stage: HTMLElement | null;
+  /** Leave it out, and the dialog lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /** Body: supporting text and/or a form field. */
   children: React.ReactNode;
 }
@@ -95,6 +96,10 @@ export const NOCKERL_DIALOG_STYLES = `
 /* ACTIONS: right-aligned row of Cancel (ghost) + Confirm OUTLINE (tertiary cyan | destructive
    red). A lifted modal keeps OUTLINE actions (the emphasis budget), never a filled CTA. */
 .nk-dlg-actions { box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
+/* Above the page, it is never higher than the window: the middle scrolls, and the head and the buttons stay. The
+   step up gives the ring around a first field its room. */
+.nk-above .nk-dlg-card { max-height: 100%; }
+.nk-above .nk-dlg-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: calc(-1 * var(--space-1)); padding-top: var(--space-1); }
 @media (prefers-reduced-motion: reduce) {
   .nk-dlg-card { transition: none; transform: scale(1); }   /* no scale pop: appear in place */
 }
@@ -124,12 +129,12 @@ const IconForkKnockout = (
 const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"])';
 
 /**
- * A single Nockerl centered modal dialog: a lifted card pinned to the stage centre over
+ * A single Nockerl centered modal dialog: a lifted card in the middle of the window, over
  * a flat scrim, with a left-aligned title (+ optional NockerlStatusDisc coin), body text and/or a
  * form field, and a right-aligned action row (Cancel ghost + Confirm primary|destructive).
- * The SCRIM + open/close lifecycle + focus-trap + Esc + initial focus are the shared
+ * The SCRIM + open/close lifecycle + focus-trap + Esc + focus in and back are the shared
  * NockerlOverlay primitive; this component supplies the centered card, its scale-in motion, and
- * the Enter=confirm shortcut. Focus is restored to the trigger by the consumer's close handler.
+ * the Enter=confirm shortcut.
  *
  * No forwardRef (API convention): NockerlDialog composes NockerlOverlay via a render-prop (which owns
  * the panel ref), so there is no single root element a forwarded ref could point to.
@@ -150,7 +155,7 @@ export function NockerlDialog({
       const at = e.target as HTMLElement;
       if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
       e.preventDefault();
-      onConfirm();
+      awake(onConfirm);
     },
     [onConfirm, confirmDisabled],
   );
@@ -205,7 +210,7 @@ export function NockerlDialog({
             <NockerlIconButton
               icon={<NockerlIcon path="M18 6 6 18M6 6l12 12" />}
               label="Close"
-              onClick={onDismiss}
+              onClick={() => awake(onDismiss)}
               variant="plain"
               size={32}
             />
@@ -217,7 +222,7 @@ export function NockerlDialog({
 
           <div className="nk-dlg-actions">
             {cancelLabel !== null && (
-              <NockerlButton text={cancelLabel} variant="ghost" onClick={onDismiss} />
+              <NockerlButton text={cancelLabel} variant="ghost" onClick={() => awake(onDismiss)} />
             )}
             {/* The confirm CTA is FLAT/OUTLINE, never a filled primary: `tertiary`
                 (outline cyan) for the default tone, `destructive` (outline red) for the
@@ -227,7 +232,7 @@ export function NockerlDialog({
               ref={confirmRef}
               text={confirmLabel}
               variant={tone === 'destructive' ? 'destructive' : 'tertiary'}
-              onClick={onConfirm}
+              onClick={() => awake(onConfirm)}
               disabled={confirmDisabled}
             />
           </div>

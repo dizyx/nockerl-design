@@ -216,7 +216,8 @@
         "Switch"
       ],
       "consumers": [
-        "ApprovalContent"
+        "ApprovalContent",
+        "Overlay.dom.test"
       ]
     },
     "Breadcrumbs": {
@@ -257,6 +258,7 @@
         "Menu",
         "Message",
         "MultiSelect",
+        "Overlay.dom.test",
         "Pagination",
         "Panel",
         "Popover",
@@ -695,7 +697,9 @@
         "Surface",
         "TextField"
       ],
-      "consumers": []
+      "consumers": [
+        "Overlay.dom.test"
+      ]
     },
     "Diff": {
       "hierTier": "composite",
@@ -763,6 +767,7 @@
         "SegmentedControl"
       ],
       "consumers": [
+        "Overlay.dom.test",
         "Tooltip.dom.test"
       ]
     },
