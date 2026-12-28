@@ -47,7 +47,7 @@ const consoles: Scene = {
         <NockerlContextChip name="Nothing known" ratio={null} engineGlyph={engine} />
       </div>
       <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
-        <NockerlJobRow title="Build" detail="Runs since two minutes" state="running" time="now" unread />
+        <NockerlJobRow title="Build" detail="Running for two minutes" state="running" time="now" unread />
         <NockerlJobRow title="Tests" detail="Two of them" state="error" time="3m" unread count={2} />
         <NockerlJobRow title="Pictures" detail="One is different" state="warning" time="5m" unread />
         <NockerlJobRow title="Types" state="success" time="8m" />
@@ -89,7 +89,7 @@ const cluster: Scene = {
           { label: 'Disk', value: '3.6 / 4 TB', ratio: 0.9 },
         ]}
       />
-      <NockerlNodeCell name="node-2" status="warning" statusLabel="slow" metrics={[{ label: 'Load', value: '12', series: LOAD }, { label: 'Temperature', value: '71 °C' }]} footer="Since 4 days" />
+      <NockerlNodeCell name="node-2" status="warning" statusLabel="slow" metrics={[{ label: 'Load', value: '12', series: LOAD }, { label: 'Temperature', value: '71 °C' }]} footer="Up for 4 days" />
       <NockerlNodeCell name="node-3" status="error" statusLabel="away" />
       <NockerlNodeCell name="node-4" status="neutral" />
     </NockerlClusterGrid>
