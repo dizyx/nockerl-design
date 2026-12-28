@@ -3,10 +3,13 @@
 // lifecycle chip (dot + label + elapsed) trails, children stack at the card
 // rhythm. Lifecycle: RUNNING = info-cyan pulsing dot, SUCCESS / ERROR = warm
 // status; `animate: false` freezes the pulse.
+//
+// Both cards go with 3.0. NockerlSpawnStatus and its chip stay, because the agent widget
+// has them, too.
 
 import SwiftUI
 
-/// The spawn lifecycle ladder, shared by the spawn cards and the agent widget.
+/// How an agent is doing. The agent widget has it, and so do the two old spawn cards.
 public enum NockerlSpawnStatus {
     /// The spawn is live: info-cyan, pulsing dot.
     case running
@@ -42,6 +45,7 @@ public enum NockerlSpawnStatus {
 
 /// The parent spawn block: agent-family tile + title/subtitle + lifecycle chip
 /// + a children slot.
+@available(*, deprecated, message: "The card for subagents is on web and Android. Swift has none, and this one goes with 3.0.")
 public struct NockerlSpawnBlockCard<Children: View>: View {
     private let title: String
     private let subtitle: String?
@@ -116,6 +120,7 @@ public struct NockerlSpawnBlockCard<Children: View>: View {
 }
 
 /// Childless convenience: no children slot at all (no phantom spacing).
+@available(*, deprecated, message: "The card for subagents is on web and Android. Swift has none, and this one goes with 3.0.")
 public extension NockerlSpawnBlockCard where Children == EmptyView {
     init(
         title: String,
@@ -136,6 +141,7 @@ public extension NockerlSpawnBlockCard where Children == EmptyView {
 }
 
 /// One spawned child row: status dot, name, mono model badge, trailing elapsed.
+@available(*, deprecated, message: "The card for subagents is on web and Android. Swift has none, and this one goes with 3.0.")
 public struct NockerlSpawnChildCard: View {
     private let name: String
     private let status: NockerlSpawnStatus

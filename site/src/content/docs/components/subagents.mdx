@@ -2,7 +2,7 @@
 title: Subagents
 description: What a subagent does, on which model and where, its last steps, and how it ended. Alone, or several that were started together.
 status: approved
-platforms: [web, android, swift]
+platforms: [web, android]
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
@@ -137,27 +137,6 @@ NockerlSpawnBlockCard(
 ```
 
 </Fragment>
-<Fragment slot="swift">
-
-```swift
-import NockerlDesign
-
-NockerlSpawnBlockCard(
-    title: "Research sweep",
-    status: .running,
-    subtitle: "3 agents · large-2",
-    elapsed: "1m 12s"
-) {
-    NockerlSpawnChildCard(
-        name: "docs-reader",
-        status: .success,
-        model: "small",
-        elapsed: "24s"
-    )
-}
-```
-
-</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -207,37 +186,6 @@ NockerlSpawnBlockCard(
 />
 
 </Fragment>
-<Fragment slot="swift">
-
-A second `NockerlSpawnBlockCard` initializer leaves out `children`:
-
-<PropsTable
-  of="NockerlSpawnBlockCard"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'title', type: 'String', required: true, description: 'The name of the block, such as the task the agents work on.' },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>.running</code>, <code>.success</code> or <code>.error</code>.' },
-    { name: 'subtitle', type: 'String?', default: 'nil', description: 'A line under the title.' },
-    { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, shown in the status chip.' },
-    { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse on a running block.' },
-    { name: 'statusLabel', type: 'String?', default: 'nil', description: 'Replaces the text in the chip, for example to translate it.' },
-    { name: 'children', type: '() -> Children', required: true, description: 'The agents it started, one <code>NockerlSpawnChildCard</code> each.' },
-  ]}
-/>
-
-<PropsTable
-  of="NockerlSpawnChildCard"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'name', type: 'String', required: true, description: "The agent's name." },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state of this agent.' },
-    { name: 'model', type: 'String?', default: 'nil', description: 'Model name, shown as a small monospaced badge.' },
-    { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, at the end of the row.' },
-    { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse on a running agent.' },
-  ]}
-/>
-
-</Fragment>
 </DocTabs>
 
 ## How a subagent is doing
@@ -279,5 +227,7 @@ Before the first card is there, the group says "Waiting for the first sign of li
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships the five parts above.
-- **Kotlin and Swift:** ship `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, which know three states and show no steps.
+- **Kotlin:** ships `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, which know three states and show no steps.
+- **Swift:** will have no card for subagents, because Nockerl Voice has no chat. Two old ones, `NockerlSpawnBlockCard` and
+  `NockerlSpawnChildCard`, are still there and go with 3.0.
 </DocCallout>

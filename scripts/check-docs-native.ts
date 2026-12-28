@@ -62,7 +62,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   'radio-group': { swift: ['NockerlRadio'] },
   'segmented-control': { kotlin: ['NockerlSegmented'], swift: ['NockerlSegmented'] },
   sidebar: { kotlin: ['NockerlNavSurface'], swift: ['NockerlNavRow'] },
-  subagents: { kotlin: ['NockerlSpawnBlockCard', 'NockerlSpawnChildCard'], swift: ['NockerlSpawnBlockCard', 'NockerlSpawnChildCard'] },
+  subagents: { kotlin: ['NockerlSpawnBlockCard', 'NockerlSpawnChildCard'] },
   switch: { swift: ['NockerlToggle'] },
   'time-picker': { swift: ['NockerlDatePicker'] },
   tooltip: { kotlin: ['NockerlInfoTip'], swift: ['NockerlInfoTip'] },
@@ -248,10 +248,16 @@ export function checkPage(slug: string, page: string, lang: Lang, api: NativeApi
   return [...new Set(wrong)];
 }
 
-/** Everything a caller can put on screen: `@Composable fun Nockerl…`, and `public struct Nockerl…: View`. */
+/**
+ * Everything a caller can put on screen: `@Composable fun Nockerl…`, and `public struct Nockerl…: View`. Not what is
+ * deprecated, because a page should not bring anybody to it.
+ */
 export function componentsIn(source: string, lang: Lang): string[] {
-  const found = lang === 'kotlin' ? /@Composable\s+(?:@\w+(?:\([^)]*\))?\s+)*fun\s+(?:<[^>]+>\s*)?(Nockerl\w+)\s*\(/g : /public struct (Nockerl\w+)(?:<[^>]*>)?\s*:\s*[^{]*\bView\b/g;
-  return [...mask(source).matchAll(found)].map((m) => m[1]!);
+  const found =
+    lang === 'kotlin'
+      ? /((?:@\w+(?:\((?:[^()]|\([^()]*\))*\))?\s+)+)fun\s+(?:<[^>]+>\s*)?(Nockerl\w+)\s*\(/g
+      : /((?:@[\w.]+(?:\([^)]*\))?\s+)*)public struct (Nockerl\w+)(?:<[^>]*>)?\s*:\s*[^{]*\bView\b/g;
+  return [...mask(source).matchAll(found)].filter(([, marks]) => (lang === 'swift' || /@Composable\b/.test(marks!)) && !/\bdeprecated\b/i.test(marks!)).map((m) => m[2]!);
 }
 
 if (import.meta.main) {
