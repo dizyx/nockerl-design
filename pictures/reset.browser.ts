@@ -1,8 +1,11 @@
 /**
- * reset.browser.ts: every part looks the same in an app with Tailwind and in one without. `bun run pictures:browser`.
+ * reset.browser.ts: every part looks the same in every app. `bun run pictures:browser`.
  *
  * Tailwind takes away what a browser does by itself: the space around a paragraph, the numbers of a list, the font of a button. And it measures
  * every element with its padding and its edge. So a part says itself what it needs, and leaves nothing of that to the app.
+ *
+ * And every app puts our sheets into another order. Where two of them say something about the same element, the stronger rule has to win, and
+ * not the one that comes last.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -15,7 +18,7 @@ import type { Scene } from './scene';
 import { serve } from './serve';
 
 const PARTS = join(import.meta.dir, '../packages/react/src');
-const OUT = join(import.meta.dir, 'out/tailwind');
+const OUT = join(import.meta.dir, 'out/apps');
 
 type Shown = Pick<Scene, 'name' | 'widths' | 'mouse'>;
 type OnPage = {
@@ -27,9 +30,10 @@ type OnPage = {
 
 let server: Awaited<ReturnType<typeof serve>>;
 let browser: Browser;
-/** The same page twice: alone, and in an app with Tailwind. */
+/** The same page three times: alone, in an app with Tailwind, and with our sheets in the opposite order. */
 let alone: Page;
 let inApp: Page;
+let backwards: Page;
 
 /** What an app with Tailwind has on its page, together with the two fonts from our tokens. */
 async function tailwind(): Promise<string> {
@@ -53,34 +57,43 @@ async function openPage(css?: string): Promise<Page> {
 beforeAll(async () => {
   server = await serve('reset.tsx');
   browser = await chromium.launch();
-  [alone, inApp] = await Promise.all([openPage(), openPage(await tailwind())]);
+  [alone, inApp, backwards] = await Promise.all([openPage(), openPage(await tailwind()), openPage()]);
 });
 afterAll(async () => {
   await browser.close();
   await server.stop(true);
 });
 
+/** Puts the first of our sheets last, and the last one first. */
+const turn = (page: Page): Promise<void> => page.evaluate(() => document.querySelectorAll('style[data-href]').forEach((sheet) => document.head.prepend(sheet)));
+
 async function take(page: Page, { name, mouse }: Shown, width: number): Promise<Buffer> {
   await page.setViewportSize({ width, height: 800 });
   await page.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark'), name);
+  if (page === backwards) await turn(page);
   if (mouse) await page.hover(mouse);
   const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });
   if (mouse) await page.mouse.move(0, 0);
+  // The next scene brings more of them, and those have to come after these.
+  if (page === backwards) await turn(page);
   return picture;
 }
 
-test('every part looks the same in an app with Tailwind', async () => {
+test('every part looks the same in every app', async () => {
   const scenes = await alone.evaluate(() => (globalThis as unknown as OnPage).scenes);
   const different: string[] = [];
   for (const scene of scenes) {
     for (const width of scene.widths) {
-      const [one, two] = await Promise.all([take(alone, scene, width), take(inApp, scene, width)]);
-      if (one.equals(two)) continue;
-      const { changed, difference } = compare(PNG.sync.read(one), PNG.sync.read(two));
-      if (changed === 0) continue;
-      different.push(`${scene.name} ${width}: ${changed} pixels`);
-      await mkdir(OUT, { recursive: true });
-      for (const [what, picture] of [['alone', one], ['in-app', two], ['difference', PNG.sync.write(difference)]] as const) await writeFile(join(OUT, `${scene.name}.${width}.${what}.png`), picture);
+      const [one, ...others] = await Promise.all([alone, inApp, backwards].map((page) => take(page, scene, width)));
+      for (const [at, app] of (['with-tailwind', 'sheets-turned-around'] as const).entries()) {
+        const two = others[at]!;
+        if (one!.equals(two)) continue;
+        const { changed, difference } = compare(PNG.sync.read(one!), PNG.sync.read(two));
+        if (changed === 0) continue;
+        different.push(`${scene.name} ${width} ${app}: ${changed} pixels`);
+        await mkdir(OUT, { recursive: true });
+        for (const [what, picture] of [['alone', one!], [app, two], [`${app}.difference`, PNG.sync.write(difference)]] as const) await writeFile(join(OUT, `${scene.name}.${width}.${what}.png`), picture);
+      }
     }
   }
   expect(different).toEqual([]);

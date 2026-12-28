@@ -50,6 +50,18 @@ test('it never leaves its ends, and stands on a step', async () => {
   expect(heard).toEqual([5, 5, 0, 0]);
 });
 
+test('it keeps every digit of its step', async () => {
+  const go = async (props: Partial<NockerlSliderProps>, times: number): Promise<(number | string | null)[]> => {
+    const { handle, heard } = await show({ value: props.min ?? 0, ...props });
+    for (let i = 0; i < times; i++) await press(handle, 'ArrowRight');
+    return [...heard, handle.getAttribute('aria-valuetext')];
+  };
+  expect(await go({ max: 1, step: 0.25 }, 4)).toEqual([0.25, 0.5, 0.75, 1, '1.00']);
+  expect(await go({ max: 10, step: 2.5 }, 3)).toEqual([2.5, 5, 7.5, '7.5']);
+  expect(await go({ max: 1, step: 0.1 }, 3)).toEqual([0.1, 0.2, 0.3, '0.3']);
+  expect(await go({ min: 0.5, max: 4, step: 1 }, 2)).toEqual([1.5, 2.5, '3']);
+});
+
 test('a press on the line takes the handle there, and it follows until the mouse is up', async () => {
   const { line, heard } = await show({ step: 5 });
   await mouse(line, 'pointerdown', 50);
@@ -70,6 +82,14 @@ test('one that is off stays where it is, and Tab leaves it out', async () => {
 test('a screen reader hears its name, its value with the unit, and its ends', async () => {
   const { handle } = await show({ value: 1.5, min: 0, max: 2, step: 0.1, unit: ' GB' });
   expect(['label', 'valuenow', 'valuetext', 'valuemin', 'valuemax'].map((name) => handle.getAttribute(`aria-${name}`))).toEqual(['Volume', '1.5', '1.5 GB', '0', '2']);
+});
+
+test('the two handles of a range stand at the ends of what is filled', async () => {
+  for (const [low, high] of [[20, 70], [10, 30], [0, 100]] as const) {
+    const { line, handles } = await draw(<NockerlRangeSlider label="Price" low={low} high={high} onChange={() => undefined} />);
+    const { left, width } = line.querySelector<HTMLElement>('.nk-sl__fill')!.style;
+    expect([left, width, ...handles.map((handle) => handle.style.left)]).toEqual([`${low}%`, `${high - low}%`, `${low}%`, `${high}%`]);
+  }
 });
 
 test('the two handles of a range have a name each, and never pass each other', async () => {
