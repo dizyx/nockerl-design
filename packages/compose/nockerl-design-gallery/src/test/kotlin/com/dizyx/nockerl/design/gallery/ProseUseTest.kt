@@ -151,7 +151,7 @@ class ProseUseTest {
             table.assertIsFocused()
             table.performKeyInput { repeat(9) { pressKey(Key.DirectionLeft) } }
             waitForIdle()
-            assertEquals("back at its start", 0f, place(row.first()).left)
+            assertEquals("back at its start, behind the frame", 1f, place(row.first()).left)
         }
 
     @Test

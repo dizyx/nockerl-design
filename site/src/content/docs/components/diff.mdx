@@ -154,7 +154,7 @@ NockerlDiff(
     { name: 'view', type: 'NockerlDiffView', default: 'NockerlDiffView.UNIFIED', description: '<code>SPLIT</code> has the old text at the left and the new one at the right. Below 640dp it is always <code>UNIFIED</code>.' },
     { name: 'collapseContext', type: 'Int', default: '3', description: 'So many unchanged lines stay beside a change. When more than that are behind them, they fold up. <code>Int.MAX_VALUE</code> folds nothing.' },
     { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top, less space, and no numbers.' },
-    { name: 'showLineNumbers', type: 'Boolean', default: 'size == NockerlCodeBlockSize.REGULAR', description: 'Numbers in front of the lines, and <code>@@</code> where a place in the file begins.' },
+    { name: 'showLineNumbers', type: 'Boolean', default: 'size == NockerlCodeBlockSize.REGULAR', description: 'The old and the new number in front of each line, and <code>@@</code> where a place in the file begins.' },
     { name: 'wrap', type: 'Boolean', default: 'size == NockerlCodeBlockSize.SLIM', description: 'Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed.' },
     { name: 'maxLines', type: 'Int', default: 'Int.MAX_VALUE', description: 'Shows only so many lines, with "Show all 214 lines" below.' },
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether all lines are shown, when the app keeps track of it.' },

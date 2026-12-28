@@ -56,10 +56,10 @@ class DiffRowsTest {
             listOf("~ @@ -118,3 +120,3 @@", "118 120  a", "119 . -b", ". 121 +c", "120 122  d") +
                 listOf("~ @@ -298,1 +300,2 @@", ". 300 +e", "298 301  f")
         assertEquals(expected, look(numbered(patch), hasWhere = true))
-        // A new file, and the place of a fold in the same band.
+        // A new file, and a place that begins with a fold.
         assertEquals("~ @@ -0,0 +1,1 @@", look(compared("", "a").orEmpty(), hasWhere = true)[0])
         val folded = look(compared(lines.joinToString("\n"), withNew(8)).orEmpty(), hasWhere = true)
-        assertEquals("~ @@ -1,30 +1,30 @@ 4", folded[0])
+        assertEquals(listOf("~ @@ -1,30 +1,30 @@", "~ 4"), folded.take(2))
     }
 
     @Test
@@ -67,7 +67,7 @@ class DiffRowsTest {
         val said = { before: String, after: String, first: Int ->
             val rows = compared(before, after).orEmpty()
             val lines = rows.map { NockerlDiffLine(it.kind, it.text, it.before?.plus(first)) }
-            sectionsOf(numbered(lines), 3, true).filterIsInstance<DiffSection.Where>().map { it.where.said }
+            sectionsOf(numbered(lines), 3, true).filterIsInstance<DiffSection.Where>().map { it.place.said }
         }
         assertEquals(listOf("From line 1"), said("a", "a\nb", 0))
         assertEquals("only the old one has a number", listOf("From line 8"), said("a", "", 7))
@@ -124,11 +124,8 @@ class DiffRowsTest {
         sectionsOf(rows, context, hasWhere).flatMap { section ->
             when (section) {
                 is DiffSection.Rows -> section.rows.map(::say)
-                is DiffSection.Where -> listOf("~ ${section.where.text}")
-                is DiffSection.Fold -> {
-                    val parts = listOfNotNull("~", section.where?.text, section.rows.size)
-                    listOf(parts.joinToString(" "))
-                }
+                is DiffSection.Where -> listOf("~ ${section.place.text}")
+                is DiffSection.Fold -> listOf("~ ${section.rows.size}")
             }
         }
 }

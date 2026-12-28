@@ -71,12 +71,23 @@ internal sealed interface DiffBlock {
         override val height: Int,
     ) : DiffBlock
 
-    /** A row without code, over the whole width. */
+    /** A row without code, over the whole width, with a thin line above and below it. */
     class Band(
+        /** What it says, or the place in the file where the next lines are. */
         val words: String?,
         val where: DiffPlace?,
-        override val height: Int,
-    ) : DiffBlock
+        private val inside: Int,
+        /** How thick its lines are. At the edge of the box, or below another band, there is a line already. */
+        val above: Int = 0,
+        val below: Int = 0,
+    ) : DiffBlock {
+        override val height: Int = above + inside + below
+
+        fun with(
+            above: Int,
+            below: Int,
+        ) = Band(words, where, inside, above, below)
+    }
 
     /** A band that opens what is folded up there. */
     class Fold(
@@ -92,6 +103,7 @@ internal sealed interface DiffBlock {
         override val rows: Int = if (isOpen) inside.sumOf { it.rows } else 0
 
         fun with(
+            band: Band = this.band,
             inside: List<DiffBlock> = this.inside,
             above: Int = this.above,
             below: Int = this.below,
@@ -207,12 +219,23 @@ internal class DiffGrid(
     ): String {
         val shown =
             when {
-                numbers == 0 -> emptyList()
+                numbers == 0 -> return line.kind.sign
                 numbers == 2 -> listOf(line.before, line.after)
-                isSplit -> listOf(if (column == 0) line.before else line.after)
-                else -> listOf(line.after ?: line.before)
+                column == 0 && isSplit -> listOf(line.before)
+                else -> listOf(line.after)
             }
-        return (shown.map { "${it ?: ""}".padStart(digits) } + line.kind.sign).joinToString(" ")
+        return shown.joinToString(BETWEEN) { "${it ?: ""}".padStart(digits) } + " " + line.kind.sign
+    }
+
+    companion object {
+        /** Between the old number and the new one, with a thin line in the middle. */
+        private const val BETWEEN = "  "
+
+        /** How many letters stand in front of each line. */
+        fun lettersInFront(
+            numbers: Int,
+            digits: Int,
+        ): Int = if (numbers == 0) 1 else numbers * digits + (numbers - 1) * BETWEEN.length + 2
     }
 }
 

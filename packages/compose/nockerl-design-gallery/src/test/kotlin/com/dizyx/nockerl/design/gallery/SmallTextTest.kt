@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -29,6 +30,7 @@ import com.dizyx.nockerl.design.components.NockerlProseDensity.COMPACT
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseStyle
 import com.dizyx.nockerl.design.components.NockerlProseTable
+import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlToolCard
@@ -36,6 +38,7 @@ import com.dizyx.nockerl.design.components.nockerlProseStyle
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,7 +94,7 @@ class SmallTextTest {
     @Test
     fun `a point in a card has a cyan dot, and its words are set in by 16`() {
         val places: Map<Float, @Composable (@Composable () -> Unit) -> Unit> =
-            mapOf(16f to { Card(it) }, 24f to { NockerlMessage(from = AGENT) { it() } })
+            mapOf(16f to { Card(it) }, 28f to { NockerlMessage(from = AGENT) { it() } })
         for ((indent, around) in places) {
             showInChat(density = 4f, content = {
                 around {
@@ -109,6 +112,48 @@ class SmallTextTest {
                 assertEquals(4.5f, dot.width / 4, 0.8f)
                 assertEquals(4.5f, dot.height / 4, 0.8f)
                 assertEquals(3f, dot.center.x / 4, 0.4f)
+            }
+        }
+    }
+
+    @Test
+    fun `in a card, the box of a task stands where other words begin, and its own words 8 behind it`() {
+        for (fontScale in listOf(1f, 1.5f)) {
+            showInChat(density = 4f, fontScale = fontScale, content = {
+                Card {
+                    val style = nockerlProseStyle(COMPACT)
+                    NockerlProseText(AnnotatedString("start"), style = style.text)
+                    NockerlProsePoint("•", style = style) { Text("point") }
+                    NockerlProseTask(done = false, style = style) { Text("task") }
+                }
+            }) {
+                val (start, point, task) = listOf("start", "point", "task").map { text(it).place.left }
+                val box = onNode(hasContentDescription("Not done"), useUnmergedTree = true).fetchSemanticsNode().place
+                assertEquals("$fontScale", point, box.left, 1f)
+                if (fontScale == 1f) assertEquals(listOf(16f, 16f), listOf(box.left - start, box.width).map { it / 4 })
+                // Both grow with the letters.
+                assertEquals("$fontScale", box.width / 2, task - box.right, 1f)
+            }
+        }
+    }
+
+    @Test
+    fun `a number in a card stands one space before the words, and one with three digits is inside of the card`() {
+        val numbers = listOf(1, 99, 188)
+        showInChat(density = 4f, content = {
+            Card {
+                val style = nockerlProseStyle(COMPACT)
+                NockerlProseText(AnnotatedString("start"), style = style.text)
+                for (number in numbers) NockerlProsePoint("$number.", style = style) { Text("point $number") }
+            }
+        }) {
+            val start = text("start").place.left
+            for (number in numbers) {
+                val (mark, words) = text("$number.").place to text("point $number").place
+                assertEquals("$number", 0.2f * 12, (words.left - mark.right) / 4, 0.3f)
+                assertEquals("$number: all words begin at the same place", 16f, (words.left - start) / 4, 0.3f)
+                // The card has 1 for its edge and 11 behind it.
+                assertTrue("$number: ${(mark.left - start) / 4}", (mark.left - start) / 4 >= -11.5f)
             }
         }
     }

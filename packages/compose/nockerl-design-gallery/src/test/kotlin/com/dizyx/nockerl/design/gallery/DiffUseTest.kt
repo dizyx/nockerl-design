@@ -86,7 +86,7 @@ class DiffUseTest {
                 // An unchanged line stands in both halves, and is said once.
                 listOf("1 new line, 1 old line", "Copy code", "Before", "After", "a\nOld: b", "New: c") to
                     { NockerlDiff("a\nb", "a\nc", view = SPLIT) },
-                listOf("1 new line, 0 old lines", "Copy code", "From line 1, Expand 9 unchanged lines") +
+                listOf("1 new line, 0 old lines", "Copy code", "From line 1", "Expand 9 unchanged lines") +
                     "line 10\nline 11\nline 12\nNew: 13" to { NockerlDiff(lines, "$lines\n13") },
             )
         for ((words, diff) in diffs) showInChat(content = diff) { assertEquals(words, readingOrder()) }
@@ -173,7 +173,7 @@ class DiffUseTest {
             clipboard.clearPrimaryClip()
             // From the first letter, over a band with its words and over the numbers behind it, to the last line.
             assertEquals(listOf("Expand 4 unchanged lines"), folds())
-            onNodeWithTag(BOX).performMouseInput { dragAndDrop(Offset(48f, 70f), Offset(400f, 205f)) }
+            onNodeWithTag(BOX).performMouseInput { dragAndDrop(Offset(76f, 70f), Offset(400f, 205f)) }
             waitForIdle()
             onNodeWithTag(BOX).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
             waitForIdle()
@@ -245,11 +245,13 @@ class DiffUseTest {
             // The numbers, the signs, and the words of the bands. Behind the bands and the changed lines, too.
             val now = screenshot()
             val height = onNodeWithTag(BOX).fetchSemanticsNode().place.height
-            for (area in listOf(Rect(1f, 0f, 39f, height), Rect(1f, 33f, 410f, 61f))) {
+            for (area in listOf(Rect(1f, 0f, 67f, height), Rect(1f, 34f, 410f, 34f + 25))) {
                 assertEquals("$area", picture.colors(area), now.colors(area))
             }
-            for (line in listOf(33 + 28 + 14 * 20, 33 + 28 + 15 * 20)) {
-                val edge = Rect(1f, line + 1f, 410f, line + 2f)
+            for (line in listOf(14, 15)) {
+                // Behind the thin line between the numbers.
+                val top = 34f + 25 + line * 20
+                val edge = Rect(36f, top, 410f, top + 1)
                 assertEquals("a line of one color, from one edge to the other", 1, now.colors(edge).toSet().size)
             }
         }
@@ -296,7 +298,7 @@ class DiffUseTest {
                 val parts = codeNodes().map { it.place }.sortedBy { it.top }
                 assertTrue("$name: ${parts.size} parts", parts.first().top <= 0 && parts.last().bottom >= 891)
                 for ((one, next) in parts.zipWithNext()) {
-                    assertTrue("$name: ${one.bottom}, then ${next.top}", next.top - one.bottom in listOf(0f, 28f))
+                    assertTrue("$name: ${one.bottom}, then ${next.top}", next.top - one.bottom in listOf(0f, 30f))
                 }
             }
         }

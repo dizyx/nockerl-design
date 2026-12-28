@@ -36,6 +36,9 @@ import com.dizyx.nockerl.design.components.NockerlProseStyle
 import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolFamily.EXTERNAL
+import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.nockerlProseStyle
 
 /**
@@ -58,6 +61,20 @@ fun GalleryProseFoldable() = ChatStage { NockerlMessage(from = AGENT) { Everythi
 @Preview(widthDp = TABLET)
 @Composable
 fun GalleryProseTablet() = ChatStage { NockerlMessage(from = AGENT) { Everything(NockerlProseDensity.COMPACT) } }
+
+/** The same text in the card of a tool. Its letters are smaller there, and its links look like the one in a row. */
+@ShowkaseComposable(name = "Prose · In a card", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProseInCard() {
+    ChatStage {
+        NockerlMessage(from = AGENT) {
+            NockerlToolCard("Fetch", GlobeIcon, line = LINK, family = EXTERNAL, status = DONE, defaultExpanded = true) {
+                Everything(NockerlProseDensity.COMPACT)
+            }
+        }
+    }
+}
 
 /** The same text on a page, with larger letters and more space. */
 @ShowkaseComposable(name = "Prose · On a page", group = GROUP, heightDp = TALL)
@@ -138,7 +155,7 @@ private fun Everything(density: NockerlProseDensity) {
         LIST to { Tasks(prose) },
         BOX to {
             NockerlProseQuote {
-                Text(prose.withEverything("A quote with ", "", "", "", ""), style = prose.text)
+                NockerlProseText(prose.withEverything("A quote with ", "", "", "", ""), style = prose.text)
                 Text("And its second paragraph.", style = prose.text)
             }
         },

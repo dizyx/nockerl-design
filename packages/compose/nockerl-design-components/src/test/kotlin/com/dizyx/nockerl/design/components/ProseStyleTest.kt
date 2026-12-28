@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.dizyx.nockerl.design.components.NockerlProseBlock.BOX
 import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
 import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
@@ -34,8 +35,8 @@ class ProseStyleTest {
             h6        | 12/16 500 muted | 14/20 500 muted
             quote     | 14/20 300 muted | 16/26 300 muted
             listMark  | 14/20 300 muted | 16/26 300 muted
-            table     | 12/16 300       | 14/20 300
-            tableHead | 12/16 500       | 14/20 500
+            table     | 12/20 300       | 14/24 300
+            tableHead | 12/20 500       | 14/24 500
             """.trimIndent()
         val elements =
             listOf(
@@ -57,6 +58,16 @@ class ProseStyleTest {
                 "${name.padEnd(9)} | ${inChat.padEnd(15)} | $onPage"
             }
         assertEquals(table, actual)
+    }
+
+    @Test
+    fun `only the letters of a heading are closer to each other`() {
+        for (style in listOf(chat, page)) {
+            val headings = style.run { listOf(h1, h2, h3, h4, h5, h6) }
+            assertEquals(setOf((-0.02).em), headings.map { it.letterSpacing }.toSet())
+            val others = style.run { listOf(text, quote, table, tableHead, listMark) }
+            assertTrue(others.none { it.letterSpacing.isEm })
+        }
     }
 
     @Test
@@ -84,9 +95,11 @@ class ProseStyleTest {
     }
 
     @Test
-    fun `the cells of a table have more room on a page`() {
-        assertEquals(listOf(8.dp, 6.dp, 8.dp, 6.dp), chat.roomInCell())
-        assertEquals(listOf(12.dp, 8.dp, 12.dp, 8.dp), page.roomInCell())
+    fun `the cells of a table and the words of a list have the same room in a chat and on a page`() {
+        for (style in listOf(chat, page)) {
+            assertEquals(listOf(12.dp, 8.dp, 12.dp, 8.dp), style.roomInCell())
+            assertEquals(28.dp, style.listIndent)
+        }
     }
 
     @Test
