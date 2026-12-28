@@ -3,9 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
-// Components nav is generated from the taxonomy: scripts/gen-component-stubs.mjs.
-// Re-run that script after adding a component; it rewrites this JSON.
-import componentsNav from './src/components-nav.json';
+import { menu } from './src/menu';
 
 // Nockerl Design: documentation site.
 // Themed by OUR OWN design tokens: src/styles/tokens.css is now a one-line `@import
@@ -120,43 +118,7 @@ export default defineConfig({
       ],
       // Default to dark: the Nockerl palette is dark-first.
       // (Starlight still ships the theme toggle; tokens.css maps the dark surfaces.)
-      sidebar: [
-        {
-          label: 'Getting started',
-          items: [
-            { label: 'Installation', slug: 'getting-started/installation' },
-            { label: 'Principles', slug: 'getting-started/principles' },
-          ],
-        },
-        {
-          label: 'Foundations',
-          items: [
-            { label: 'Color', slug: 'foundations/color' },
-            { label: 'Typography', slug: 'foundations/typography' },
-            { label: 'Spacing', slug: 'foundations/spacing' },
-            { label: 'Density', slug: 'foundations/density' },
-            { label: 'Layout grids', slug: 'foundations/layout-grids' },
-            { label: 'Radius', slug: 'foundations/radius' },
-            { label: 'Elevation & depth', slug: 'foundations/elevation-and-depth' },
-            { label: 'Motion', slug: 'foundations/motion' },
-            { label: 'Gradients', slug: 'foundations/gradients' },
-            { label: 'Iconography', slug: 'foundations/iconography' },
-            { label: 'Design laws', slug: 'foundations/design-laws' },
-            { label: 'Platform gotchas', slug: 'foundations/platform-gotchas' },
-          ],
-        },
-        {
-          // Components: the full system, nested per group. Generated from the
-          // taxonomy (scripts/gen-component-stubs.mjs -> src/components-nav.json):
-          // each group has an Overview (the theory) + its leaf component pages.
-          label: 'Components',
-          items: componentsNav,
-        },
-        {
-          label: 'Composition contracts',
-          link: '/composition/',
-        },
-      ],
+      sidebar: menu,
     }),
     react(),
   ],
