@@ -5422,7 +5422,25 @@
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Auto-dismiss after this many ms. 0 / undefined → PERSISTENT (no timeout); the toast then shows a \"pinned\" marker instead of the ring and waits for close."
+          "description": "Auto-dismiss after this many ms. 0, undefined or Infinity → PERSISTENT (no timeout); the toast then shows a \"pinned\" marker instead of the ring and waits for close."
+        }
+      ]
+    },
+    "NockerlToastHost": {
+      "file": "packages/react/src/composites/ToastHost.tsx",
+      "propsType": "NockerlToastHostProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "place",
+          "type": "NockerlToastPlace",
+          "optional": true,
+          "default": "'bottom'",
+          "description": "Where a message comes up that does not say it itself: in the lower right corner, or in the middle at the top.",
+          "words": [
+            "bottom",
+            "top"
+          ]
         }
       ]
     },
@@ -6124,6 +6142,34 @@
             "asc",
             "desc"
           ]
+        }
+      ]
+    },
+    "NockerlToastOptions": {
+      "file": "packages/react/src/composites/Toast.tsx",
+      "propsType": "NockerlToastOptions",
+      "extendsClause": "Omit<NockerlToastProps, 'onClose'>",
+      "props": [
+        {
+          "name": "duration",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How long it stays, in milliseconds. 5000 if you say nothing. With <code>0</code> it stays until somebody closes it."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Another message with the same id takes the place of this one."
+        },
+        {
+          "name": "place",
+          "type": "NockerlToastPlace",
+          "optional": true,
+          "default": null,
+          "description": "<code>bottom</code> is the lower right corner, <code>top</code> the middle at the top. If you say nothing, it is where the host says."
         }
       ]
     },

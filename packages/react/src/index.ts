@@ -48,7 +48,9 @@ export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlS
 export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, type NockerlStepperOrientation, type NockerlStepperProps } from './composites/Stepper.js';
 export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type NockerlTableColumn, type NockerlTableSort, type NockerlTableAlign, type NockerlTableSortDir, type NockerlTableDensity } from './composites/Table.js';
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
-export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent } from './composites/Toast.js';
+export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
+export { NOCKERL_TOAST_HOST_STYLES, NockerlToastHost, type NockerlToastHostProps } from './composites/ToastHost.js';
+export { nockerlToast } from './composites/toasts.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
 export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
 export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';

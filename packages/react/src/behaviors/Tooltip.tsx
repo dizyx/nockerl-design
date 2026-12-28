@@ -216,7 +216,7 @@ export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }
   );
   const tip = (
     <>
-      {open?.above ? <Above layerRef={layerRef}>{bubble}</Above> : bubble}
+      {open?.above ? <Above inline layerRef={layerRef}>{bubble}</Above> : bubble}
       <ComponentStyles name="tooltip" css={NOCKERL_TOOLTIP_STYLES} />
     </>
   );
