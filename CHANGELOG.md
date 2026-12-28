@@ -8,6 +8,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
 - **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
+- **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
+- **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 
 ## 2.6.1
 

@@ -27,6 +27,9 @@ hundred pictures, and the whole run below three minutes.
 A part has to look the same in an app with Tailwind, which takes a browser's own looks away, and in one without. `reset.browser.ts` takes
 every scene in both and compares them. A part without a scene that uses paragraphs, lists or fields goes into `reset.tsx`.
 
+A part has to bring each value that it reads, like `var(--nk-sd-surface)`, or say what counts without it. Otherwise a browser leaves out the whole
+line, and nobody notices as long as our own website gives the value. `reset.browser.ts` looks for that in every scene, too.
+
 A long path has to break, and may never run out of a part. A new one goes into `narrow.tsx`, with such a path in every text that an app gives it.
 
 A moving thing stands still in a picture, so a scene does not have to stop it. Never show the time of day
