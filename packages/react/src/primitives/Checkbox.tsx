@@ -91,6 +91,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
    still clears the target law, while negative margin keeps the box's visual edge
    aligned with the label's first line (box height == label.large line-height). */
 .nk-cb__hit {
+  box-sizing: border-box;
   position: relative; flex: 0 0 auto; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
   /* The hit slot is ALWAYS the label's first-line height (line-height-20), and the box
@@ -111,6 +112,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 
 /* The BOX is a recessed well (fields sink): darker than the card + inner shadow. */
 .nk-cb__box {
+  box-sizing: border-box;
   position: relative; pointer-events: none;
   /* Never shrink: the hit is a border-box flex parent whose padding narrows its
      content area below --cb-box, so a shrinkable box would collapse to half-width

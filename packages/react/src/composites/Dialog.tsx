@@ -87,14 +87,14 @@ export const NOCKERL_DIALOG_STYLES = `
    A header icon (destructive OR fork) renders the shared NockerlStatusDisc coin, ONE
    circular grammar with the alert family (Banner / Callout / Toast); the intent color
    rides only in the coin (error = red, fork = info cyan). No bespoke square plate. */
-.nk-dlg-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
-.nk-dlg-head__txt { flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
+.nk-dlg-head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
+.nk-dlg-head__txt { box-sizing: border-box; flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
 .nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card); }
 /* BODY: supporting copy + optional form field, title-aligned (left). */
-.nk-dlg-body { padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
+.nk-dlg-body { box-sizing: border-box; padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
 /* ACTIONS: right-aligned row of Cancel (ghost) + Confirm OUTLINE (tertiary cyan | destructive
    red). A lifted modal keeps OUTLINE actions (the emphasis budget), never a filled CTA. */
-.nk-dlg-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
+.nk-dlg-actions { box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
 @media (prefers-reduced-motion: reduce) {
   .nk-dlg-card { transition: none; transform: scale(1); }   /* no scale pop: appear in place */
 }

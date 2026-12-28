@@ -94,6 +94,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 
 /* ── A single option ROW: the whole label is the target (one a11y unit) ─────── */
 .nk-ro {
+  box-sizing: border-box;
   --rd-circle: 20px; --rd-dot: 8px;
   display: flex; align-items: flex-start; gap: var(--space-3);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -107,6 +108,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
    circle still clears the target law; negative margin keeps the circle's visual
    edge aligned with the label's first line (circle box == label line-height). */
 .nk-ro__hit {
+  box-sizing: border-box;
   position: relative; flex: 0 0 auto; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--rd-circle); height: var(--rd-circle);
@@ -216,7 +218,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* ── The group error message: color + icon + text (never color alone) ───────── */
 .nk-rg__err { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error); }
-.nk-rg__err-mark { display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
+.nk-rg__err-mark { box-sizing: border-box; display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
   border-radius: var(--radius-pill); border: var(--space-px) solid currentColor;
   font-size: var(--font-size-10); font-weight: var(--font-weight-bold); line-height: 1; }
 

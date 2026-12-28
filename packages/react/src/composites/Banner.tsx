@@ -105,6 +105,7 @@ export const NOCKERL_BANNER_STYLES = `
 /* The banner is a SOLID lifted card. The intent color rides in on --bn-c; the disc
    carries it, the surface stays neutral (at most a whisper of tint in the border). */
 .nk-bn {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: flex-start;

@@ -407,7 +407,7 @@ const proseKinds: Scene = {
             </tbody>
           </table>
           <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
-            <h3 style={{ margin: 0 }}>A card of ours keeps its own heading</h3>
+            <h3 className="own">A card of ours keeps its own heading</h3>
           </NockerlSurface>
         </NockerlProse>
       </NockerlMessage>

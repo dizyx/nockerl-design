@@ -62,6 +62,7 @@ const pressureTone = (ratio: number): ProgressTone => (ratio >= 0.85 ? 'error' :
 // A lifted card cell. Status stays in the dot; the card surface is neutral.
 export const NOCKERL_NODE_CELL_STYLES = `
 .nk-nc {
+  box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);

@@ -57,6 +57,7 @@ export interface NockerlDevStatusBarProps {
 // ride the segment baseline at their own (2635) compact size.
 export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 .nk-dsb {
+  box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   min-height: var(--space-6); padding: 0 var(--space-2);
   background: var(--color-chrome-surface);
@@ -70,6 +71,7 @@ export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 /* one SEGMENT: icon · dot · label · keycaps. Plain span = informational; button = a
    quiet interactive key (hover wash + ink, focus OUTLINE, never a colored shadow). */
 .nk-dsb__seg {
+  box-sizing: border-box;
   display: inline-flex; align-items: center; gap: var(--space-1);
   padding: var(--space-0-5) var(--space-1); border: 0; background: transparent;
   border-radius: var(--radius-track); color: inherit; font: inherit; white-space: nowrap;

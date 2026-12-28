@@ -86,7 +86,7 @@ export const NOCKERL_DRAWER_STYLES = `
    ground, a hairline on the inner side + an inner edge catch-light, no drop shadow.
    MODAL: sits in the NockerlOverlay wrap, slide keyed off the data-shown NockerlOverlay supplies.
    INLINE: absolutely positioned in the stage, slide keyed off its own data-shown. */
-.nk-dw-panel { position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
+.nk-dw-panel { box-sizing: border-box; position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
   background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt)); color: var(--color-on-card-alt);
   will-change: transform; transition: transform .3s var(--motion-easing-standard); }
 .nk-dw-panel--left { left: 0; transform: translateX(-100%); border-right: var(--space-px) solid var(--color-alt-hairline);
@@ -98,17 +98,17 @@ export const NOCKERL_DRAWER_STYLES = `
 .nk-dw-panel[data-shown="true"] { transform: translateX(0); }
 
 /* HEADER: title + optional subtitle + a close button; a divider rule under it. */
-.nk-dw-head { flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); }
+.nk-dw-head { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); }
 .nk-dw-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-dw-title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-dw-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 .nk-dw-rule { flex: 0 0 auto; height: var(--space-px); background: var(--color-alt-hairline); margin: 0 var(--space-4); }
 
 /* BODY: scrolls within the full panel height; padded. */
-.nk-dw-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); }
+.nk-dw-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); }
 
 /* FOOTER action row: pinned, a top hairline + right-aligned. */
-.nk-dw-foot { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2);
+.nk-dw-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2);
   padding: var(--space-3) var(--space-4); border-top: var(--space-px) solid var(--color-alt-hairline); }
 
 @media (prefers-reduced-motion: reduce) {

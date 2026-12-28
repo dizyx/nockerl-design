@@ -51,7 +51,7 @@ function nameOf(letters: string): { label: string; said: string } {
 export const UNSEEN_STYLES = `
 /* A block of its own. Some letters turn around everything that follows in the same line, and they can even close an element with a direction of its own. */
 .nk-unseen { display: inline-block; font-size: 0; line-height: 0; white-space: pre; }
-.nk-unseen::before { content: attr(data-label); display: inline-block; margin: 0 var(--space-px); padding: var(--space-px) calc(var(--space-1) - var(--space-px)); border-radius: var(--radius-track);
+.nk-unseen::before { box-sizing: border-box; content: attr(data-label); display: inline-block; margin: 0 var(--space-px); padding: var(--space-px) calc(var(--space-1) - var(--space-px)); border-radius: var(--radius-track);
   background: color-mix(in srgb, var(--color-status-warning) 14%, var(--nk-unseen-ground, transparent)); color: ${softInk('var(--color-status-warning)')}; font: var(--font-weight-regular) var(--font-size-10)/1 var(--font-family-mono); }
 `;
 

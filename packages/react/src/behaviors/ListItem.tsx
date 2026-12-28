@@ -101,6 +101,7 @@ const STATUS_ICON: Record<NockerlListItemStatus, React.ReactNode> = {
 export const NOCKERL_LIST_ITEM_STYLES = `
 /* The ROW is flat, with no shadow. It is one button = one tap target = one name. */
 .nk-li {
+  box-sizing: border-box;
   position: relative;
   width: 100%;
   display: flex;
@@ -114,7 +115,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   text-align: left;
   color: var(--color-on-card);
   cursor: pointer;
-  font-family: inherit;
+  font: inherit;
   transition: filter .12s, background-color .12s, transform .12s var(--motion-easing-standard);
 }
 .nk-li + .nk-li { border-top: var(--space-px) solid var(--color-card-hairline); }  /* hairline, not a shadow */
@@ -183,25 +184,29 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__chev--open { transform: rotate(180deg); color: var(--color-on-card); }
 /* ── Accordion item: the row + its revealed body are ONE unit; hairlines sit
       between units (not between a row and its own body). ── */
-.nk-li-acc { display: block; }
+.nk-li-acc { box-sizing: border-box; display: block; }
 .nk-li-acc + .nk-li-acc, .nk-li-acc + .nk-li, .nk-li + .nk-li-acc {
   border-top: var(--space-px) solid var(--color-card-hairline);
 }
 /* The body REGION below the row. The reveal animates INTERPOLATED props only: a
    grid row track (0fr collapsed -> 1fr expanded) + opacity, never a display swap,
-   never a fill swap. Matches the canonical nk-acc__panel reveal. */
+   never a fill swap. Matches the canonical nk-acc__panel reveal. The grid outweighs the
+   hidden attribute, so visibility keeps what is closed away from the keyboard and a
+   screen reader. */
 .nk-li__body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows .24s var(--motion-easing-standard), opacity .18s;
+  visibility: hidden;
+  transition: grid-template-rows .24s var(--motion-easing-standard), opacity .18s, visibility .24s;
   background: color-mix(in srgb, var(--color-on-card) 3%, transparent);
 }
-.nk-li__body--open { grid-template-rows: 1fr; opacity: 1; }
+.nk-li__body--open { grid-template-rows: 1fr; opacity: 1; visibility: inherit; }
 /* In the inner clip, overflow hides the body until the track opens; min-height:0 lets
    the 0fr track actually collapse the grid child. */
 .nk-li__body-inner { overflow: hidden; min-height: 0; }
 .nk-li__body-content {
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   color: var(--color-on-card-muted);
