@@ -25,7 +25,8 @@ export interface CutTextProps {
 
 export const CUT_TEXT_STYLES = `
 .nk-cut { flex: 1 1 auto; min-width: 0; scroll-margin: var(--space-4); }
-.nk-cut__text { overflow-wrap: anywhere; }
+/* Every space stays, also at the beginning and several in a row. */
+.nk-cut__text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-cut__text--cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
 /* What a mouse or a finger hits reaches further than the words, and takes no room. */
 .nk-cut__more { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1));

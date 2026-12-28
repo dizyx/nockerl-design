@@ -92,6 +92,15 @@ test('"Show all" shows everything, and "Show less" comes back to the beginning',
   await page.setViewportSize({ width: 1280, height: 720 });
 });
 
+test('a value stands there as it is, with every space', async () => {
+  const value = '    const   wait = 1000;';
+  for (const mono of [false, true]) {
+    await show(500, [{ label: 'old_string', value, mono }], { size: 'compact' });
+    // What somebody sees, and not what is in the page.
+    expect(await page.locator('.nk-cut__text').innerText()).toBe(value);
+  }
+});
+
 test('letters that load late count, too', async () => {
   const prompt = [{ label: 'prompt', value: PARAGRAPH }];
   await show(500, prompt, { size: 'compact', maxLines: 99 });

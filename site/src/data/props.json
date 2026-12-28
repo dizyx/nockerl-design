@@ -4610,7 +4610,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What it does, in one line behind the name: the command, or the file."
+          "description": "What it does, behind the name: the command, or the file. Of several lines, the first is shown, and all of them stand inside."
         },
         {
           "name": "icon",
@@ -4906,7 +4906,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "A text, or anything else: a badge, a link. Without it, \"Not set\" stands there."
+          "description": "A text, a number, a list of them, or anything else: a badge, a link. Without it, \"Not set\" stands there, and an empty text says \"Empty\"."
         },
         {
           "name": "mono",

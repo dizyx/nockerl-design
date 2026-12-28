@@ -4,6 +4,8 @@
  *
  * The label stands beside its value, and above it where there is little room. A value of several lines stands
  * in a code box. A long one is cut after a few lines, with "Show all" below, and it can always be copied.
+ *
+ * What a tool was given has to stand here exactly as it is, because somebody may have to allow it.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
@@ -18,7 +20,7 @@ import { NockerlCodeBlock } from './CodeBlock.js';
 export interface NockerlKeyValueItem {
   /** What it is: "Model", or the name of a parameter. */
   label: string;
-  /** A text, or anything else: a badge, a link. Without it, "Not set" stands there. */
+  /** A text, a number, a list of them, or anything else: a badge, a link. Without it, "Not set" stands there, and an empty text says "Empty". */
   value?: ReactNode;
   /** In the letters for code, with a copy button: an id, a path, a number of tokens. */
   mono?: boolean;
@@ -74,12 +76,15 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv.nk-kv--compact .nk-kv__fact:is(:has(.nk-code) + *, * + :has(.nk-code)) { padding-top: var(--space-2); }
 `;
 
-/** A number says itself, and so does `false`, which React would show as nothing at all. */
-const textOf = (value: ReactNode): string | undefined => (typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : undefined);
+/** What says itself. React would show `false` as nothing at all, and a list of texts as one long word. */
+const isPlain = (value: unknown): boolean => ['string', 'number', 'bigint', 'boolean'].includes(typeof value);
+const textOf = (value: ReactNode): string | undefined => (isPlain(value) ? String(value) : Array.isArray(value) && value.every(isPlain) ? value.join(', ') : undefined);
 
 function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValueItem & { maxLines: number; slim: boolean }) {
   const text = textOf(value);
-  if (value === undefined || value === null || text === '') return <span className="nk-kv__none">Not set</span>;
+  if (value === undefined || value === null) return <span className="nk-kv__none">Not set</span>;
+  // An empty text is a value, too. In a change of a file it means that something goes.
+  if (text === '') return <span className="nk-kv__none">Empty</span>;
   if (text?.includes('\n')) return <NockerlCodeBlock size="slim" code={text} wrap maxLines={maxLines} {...(copyText !== undefined && { copyText })} />;
   const copy = copyText ?? (mono || (text && text.length > LONG) ? text : undefined);
   return (
