@@ -154,7 +154,7 @@ private fun ActionWord(action: NockerlMessageAction) {
                     LineSign(action.icon, ink)
                 }
             }
-            Text(text = action.label, style = LineStyle, color = ink)
+            Text(text = action.label, style = LineStyle, fontWeight = FontWeight.Normal, color = ink)
         }
         // What shows a touch is a little larger than the words, and what feels it is larger still.
         Box(

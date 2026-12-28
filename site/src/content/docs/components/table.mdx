@@ -94,6 +94,7 @@ export function SessionsTable({ rows, sort, selected, onSort, onSelect }: Sessio
 // There is no table on Kotlin. It is rows with columns of a
 // fixed share, and numbers on the right.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.nockerlMono
 
 LazyColumn {
     itemsIndexed(sessions, key = { _, session -> session.id }) { index, session ->
@@ -102,7 +103,7 @@ LazyColumn {
             Text(
                 text = session.tokens,
                 modifier = Modifier.weight(0.5f),
-                fontFamily = FontFamily.Monospace,   // digits of equal width line up
+                style = MaterialTheme.typography.bodyMedium.nockerlMono(),   // digits line up
                 textAlign = TextAlign.End,
             )
         }
