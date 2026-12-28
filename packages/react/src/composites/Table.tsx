@@ -242,6 +242,7 @@ export const NOCKERL_TABLE_STYLES = `
 `;
 
 // ─── Inline glyphs (the shared NockerlIcon primitive, currentColor so each slot tints) ──
+// Lucide: arrow-up.
 const IconArrow = <NockerlIcon path="M12 5v14M6 11l6-6 6 6" />;
 const IconEmpty = (<NockerlIcon><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></NockerlIcon>);
 

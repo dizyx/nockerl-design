@@ -31,7 +31,7 @@ export const SIGN_CHIP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-sign__dot { animation: none; } }
 `;
 
-/** The signs, all from the same set of drawings. */
+/** The signs, all from the same set of drawings. Lucide: clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban. */
 export const SIGNS = {
   dot: <span className="nk-sign__dot" />,
   check: <NockerlIcon name="check" />,

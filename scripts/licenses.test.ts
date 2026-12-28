@@ -1,7 +1,8 @@
-// GitHub and npm only call a license MIT when its file has nothing else in it. And whoever gets a font from us gets
-// the license of that font with it.
+// GitHub and npm only call a license MIT when its file has nothing else in it. And whoever gets a font or a sign from us
+// that somebody else has made, gets its license with it.
 import { expect, test } from 'bun:test';
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parse } from 'opentype.js';
@@ -31,4 +32,37 @@ test('every font brings its license into the package', () => {
     expect(own, `the license of ${file} in ${folder}`).toHaveLength(1);
     expect(read(join(folder, own[0]!))).toContain('SIL OPEN FONT LICENSE Version 1.1');
   }
+});
+
+/** The license texts of the signs, letter for letter as the three sets have them. */
+const TEXTS = {
+  Lucide: ['ISC-Lucide.txt', 'b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57'],
+  Feather: ['MIT-Feather.txt', '308028e93fcf84972523cdf6e616f73168546b4953895f516d01287f16fe7bee'],
+  'Material Icons': ['Apache-Material-Icons.txt', '58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd'],
+} as const;
+const PACKAGES = [
+  { code: 'packages/react/src', licenses: 'packages/react/licenses', column: 3 },
+  { code: 'packages/compose/nockerl-design-components/src/main', licenses: 'packages/compose/nockerl-design-components/src/main/resources/META-INF/nockerl-design', column: 4 },
+];
+
+test.each(PACKAGES)('$code names every sign from others, and brings its license', ({ code, licenses, column }) => {
+  // The code says it beside the drawing, such as "Lucide: hand, ban."
+  const used = new Map<string, Set<string>>();
+  for (const file of execSync(`git ls-files ${code}`, { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter((name) => /\.(tsx?|kt)$/.test(name)))
+    for (const [, set, names] of read(file).matchAll(/\b(Lucide|Feather|Material Icons): ((?:[\w-]+, )*[\w-]+)/g))
+      used.set(set!, new Set([...(used.get(set!) ?? []), ...names!.split(', ')]));
+  expect(used.size).toBeGreaterThan(1);
+
+  for (const [set, [text, hash]] of Object.entries(TEXTS)) {
+    const row = read('THIRD-PARTY.md').split('\n').find((line) => line.startsWith(`| [${set}]`))!.split('|');
+    expect([...row[column]!.matchAll(/`([\w-]+)`/g)].map(([, name]) => name!), `${set} in THIRD-PARTY.md`).toEqual([...(used.get(set) ?? [])].sort());
+    // Exactly the licenses of what is in it.
+    expect(readdirSync(join(ROOT, licenses)).includes(text), `${text} in ${licenses}`).toBe(used.has(set));
+    if (used.has(set)) expect(createHash('sha256').update(read(join(licenses, text))).digest('hex')).toBe(hash);
+  }
+});
+
+test('the package on npm takes the licenses along', () => {
+  const { files } = JSON.parse(read('packages/react/package.json')) as { files: string[] };
+  expect(files).toContain('licenses');
 });

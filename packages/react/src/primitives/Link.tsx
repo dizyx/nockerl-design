@@ -131,6 +131,7 @@ export const NOCKERL_LINK_STYLES = `
 `;
 
 // ─── Inline glyphs (stroke icons in currentColor, so each link tints them) ───
+// Lucide: external-link.
 const IconExternal = (
   <NockerlIcon>
     <path d="M14 5h5v5" />

@@ -216,6 +216,7 @@ const ICONS: Record<Exclude<NockerlCalloutTone, 'quote'>, ReactNode> = {
   // important: a star (brand editorial emphasis; the one cyan tone)
   important: (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {/* Material Icons: star. */}
       <path d="M12 4.2 13.9 9l5.1.4-3.9 3.3 1.2 5L12 15.2 7.7 17.7l1.2-5L5 9.4 10.1 9Z" />
     </svg>
   ),

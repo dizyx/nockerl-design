@@ -192,6 +192,7 @@ const Part = memo(function Part({ items, numbers, digits, wrap, long }: PartProp
   );
 });
 
+// Lucide: chevrons-down-up.
 const UNFOLD = <NockerlIcon path="m7 4 5 5 5-5M7 20l5-5 5 5" />;
 const count = (number: number, word: string): string => `${number.toLocaleString('en')} ${word}${number === 1 ? '' : 's'}`;
 

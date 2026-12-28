@@ -140,6 +140,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 }
 `;
 
+// Lucide: circle-alert, triangle-alert, square.
 const alert = (
   <NockerlIcon>
     <circle cx="12" cy="12" r="10" />
