@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -65,17 +67,19 @@ internal fun AnnotatedString.withLabels(): AnnotatedString {
  * What the labels in a [text] look like, for `Text`.
  *
  * @param size how large the letters around them are. The labels don't change with it.
+ * @param ground lies below them, where the words are on a color. Amber could not be read on two others.
  */
 @Composable
 internal fun labelsIn(
     text: AnnotatedString,
     size: TextUnit = CODE,
+    ground: Color = Color.Transparent,
 ): Map<String, InlineTextContent> {
     val lengths =
         remember(text) {
             text.labels().map { labelOf(text.text.substring(it.start, it.end)).length }.distinct()
         }
-    return lengths.associate { "$it" to label(letters = it, size) }
+    return lengths.associate { "$it" to label(letters = it, size, ground) }
 }
 
 private fun AnnotatedString.labels(): List<AnnotatedString.Range<String>> = getStringAnnotations(SAID, 0, length)
@@ -100,6 +104,7 @@ internal fun Modifier.sayingLabels(text: AnnotatedString): Modifier =
 private fun label(
     letters: Int,
     size: TextUnit,
+    ground: Color,
 ): InlineTextContent {
     val colors = LocalNockerlColors.current
     val amber = colors.statusWarning
@@ -115,7 +120,7 @@ private fun label(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 1.dp)
-                    .background(amber.copy(alpha = WASH), RoundedCornerShape(Radius.track))
+                    .background(amber.copy(alpha = WASH).compositeOver(ground), RoundedCornerShape(Radius.track))
                     .clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {

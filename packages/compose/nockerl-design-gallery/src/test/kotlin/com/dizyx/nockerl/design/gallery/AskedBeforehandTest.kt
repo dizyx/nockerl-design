@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,6 +29,7 @@ import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
@@ -132,6 +135,12 @@ class AskedBeforehandTest {
             "a model call" to {
                 NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
             },
+            "a diff" to { NockerlDiff(SCRIPT, OTHER, path = "scripts/test.sh", language = "sh", isNew = true) },
+            "a diff in a card" to { NockerlDiff(SCRIPT, OTHER, path = "a.sh", showLineNumbers = false, wrap = true) },
+            "a diff with folded lines" to { NockerlDiff(LINES, "$LINES\n$SCRIPT") },
+            "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
+            "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
+            "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
         )
 
     @Test
@@ -152,8 +161,16 @@ class AskedBeforehandTest {
     }
 
     @Test
-    fun `it does so again when somebody has opened a long text in it`() {
-        val part: @Composable () -> Unit = { NockerlKeyValue(FACTS, size = COMPACT) }
+    fun `it does so again when somebody has opened something in it`() {
+        val show = hasContentDescription("Show all: prompt")
+        opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
+        opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
+    }
+
+    private fun opened(
+        button: SemanticsMatcher,
+        part: @Composable () -> Unit,
+    ) {
         showInChat(density = 2.625f, content = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Beside(Modifier.testTag("alone"), part)
@@ -162,7 +179,7 @@ class AskedBeforehandTest {
         }) {
             val closed = onNodeWithTag("alone").fetchSemanticsNode().size
             repeat(2) {
-                onAllNodes(hasContentDescription("Show all: prompt"))[0].performScrollTo().performClick()
+                onAllNodes(button)[0].performScrollTo().performClick()
                 waitForIdle()
             }
             val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
@@ -208,6 +225,8 @@ class AskedBeforehandTest {
                 "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
         const val REASON = "Stopped by the server, because it needed more time than it should"
+        val OTHER = SCRIPT.replace("--stacktrace", "--info")
+        val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}
         val FACTS =
             listOf(

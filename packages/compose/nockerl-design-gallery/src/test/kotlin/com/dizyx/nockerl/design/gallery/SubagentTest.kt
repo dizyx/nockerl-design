@@ -264,7 +264,6 @@ class SubagentTest {
                 }) {}
                 (System.nanoTime() - start) / 1_000_000
             }
-        println("XX 200 subagents: $times ms")
         assertTrue("$times", times.min() < 20_000)
     }
 

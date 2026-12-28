@@ -59,11 +59,21 @@ private fun AnnotatedString.withoutTabs(): AnnotatedString {
         for (index in text.indices) {
             if (text[index] != '\t') continue
             append(this@withoutTabs.subSequence(from, index))
-            repeat(TAB - length % TAB) { append(' ') }
+            repeat(spacesFor(length)) { append(' ') }
             from = index + 1
         }
         append(this@withoutTabs.subSequence(from, text.length))
     }
+}
+
+/** So many spaces stand for a tab, behind so many letters. */
+private fun spacesFor(letters: Int): Int = TAB - letters % TAB
+
+/** Where the letter at this [index] is, when there are spaces instead of the tabs before it. */
+internal fun String.shownIndex(index: Int): Int {
+    var shown = 0
+    for (at in 0..<index) shown += if (this[at] == '\t') spacesFor(shown) else 1
+    return shown
 }
 
 /** What stands below each other in the box: a line, or a part of one that had to break. */
@@ -92,18 +102,21 @@ internal fun rowsOf(
     code: CodeLines,
     room: Int?,
 ): CodeRows {
-    val most = room ?: ENDLESS
     val lines = ArrayList<Int>(code.size)
     val starts = ArrayList<Int>(code.size)
     for (line in 0 until code.size) {
-        val text = code[line]
-        val fits = text.length <= most && text.hasOnlyNormalLetters()
-        for (start in if (fits) FromTheStart else breaks(text, most)) {
+        for (start in code[line].rowStarts(room)) {
             lines += line
             starts += start
         }
     }
     return CodeRows(lines.toIntArray(), starts.toIntArray())
+}
+
+/** Where the rows of this line begin. */
+internal fun String.rowStarts(room: Int?): List<Int> {
+    val most = room ?: ENDLESS
+    return if (length <= most && hasOnlyNormalLetters()) FromTheStart else breaks(this, most)
 }
 
 private val FromTheStart = listOf(0)

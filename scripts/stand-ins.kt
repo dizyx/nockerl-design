@@ -123,6 +123,13 @@ data class Session(val name: String)
 val session = Session("x")
 fun delete(s: Session) {}
 
+// == diff
+val before = ""
+val after = ""
+val path = ""
+val oldText = ""
+val newText = ""
+
 // == drawer
 data class Destination(val label: String)
 val destinations = listOf(Destination("a"))
