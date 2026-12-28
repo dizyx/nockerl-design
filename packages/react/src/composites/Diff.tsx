@@ -7,13 +7,14 @@
  *
  * A long file costs little here, too: only what is near the screen is drawn.
  */
-import { forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { halves, linesOf, MOST_LINES, numbered, rowsOf, sections, wordsOf, type Band, type NockerlDiffLine, type Row } from '../diffRows.js';
+import { glued } from '../glued.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
@@ -38,6 +39,8 @@ export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   collapseContext?: number;
   /** Numbers in front of the lines, and `@@` where a place begins. By default only in the regular size. */
   showLineNumbers?: boolean;
+  /** Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed. */
+  wrap?: boolean;
   /** Shows only so many lines, with "Show all 214 lines" below. */
   maxLines?: number;
   /** Whether all lines are shown, when the caller keeps track of it. */
@@ -76,6 +79,8 @@ const DIFF_STYLES = `
 .nk-diff .nk-code__row { position: relative; background: var(--nk-code-ground); text-decoration: none; }
 .nk-diff .nk-code__row::before { content: attr(data-front) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter); position: sticky; left: 0;
   margin-left: calc(-1 * var(--nk-code-start)); margin-right: 1ch; padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
+/* A line that breaks goes on below its own words and not below its sign. So nobody takes a hyphen in it for the sign of the next line. */
+.nk-diff.nk-code--wrap .nk-code__row::before { position: absolute; margin: 0; }
 .nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${softInk(SUCCESS)}; }
 .nk-code__row--removed { --nk-code-ground: color-mix(in srgb, ${ERROR} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${ERROR}; color: ${softInk(ERROR)}; }
 .nk-diff :is(.nk-code__row--added, .nk-code__row--removed)::before { color: inherit; }
@@ -97,7 +102,6 @@ button.nk-diff__band:focus-visible { outline: var(--space-0-5) solid var(--color
 /* Two halves. Long lines break here, because two texts that scroll sideways by themselves cannot be compared. */
 .nk-diff__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .nk-diff__pair > * + * { border-left: var(--space-px) solid var(--color-card-hairline); }
-.nk-diff--split .nk-code__row::before { position: absolute; margin: 0; }
 .nk-diff__nothing { --nk-code-ground: color-mix(in srgb, var(--color-on-card) 3%, var(--color-canvas-alt)); background: var(--nk-code-ground); }
 .nk-diff__heads { color: var(--color-on-card-muted); font-family: var(--font-family-sans); user-select: none; }
 .nk-diff__heads > * { padding: var(--space-1) var(--nk-code-side); background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
@@ -124,23 +128,26 @@ interface LineProps {
   row: Row;
   numbers: number;
   digits: number;
+  /** Its words break, and a hyphen stays with what follows. */
+  wrap: boolean;
   /** For the second of two halves that say the same. */
   hidden?: boolean;
 }
 
 /** One line. A screen reader says that it is new or gone, because that is what `ins` and `del` mean. */
-function Line({ row, numbers, digits, hidden }: LineProps) {
+function Line({ row, numbers, digits, wrap, hidden }: LineProps) {
   const Tag = TAG[row.kind];
   const words = wordsOf(row) ?? [{ text: row.text, changed: false }];
+  const show = wrap ? glued : (text: string) => text;
   return (
     <Tag className={row.kind === 'same' ? 'nk-code__row' : `nk-code__row nk-code__row--${row.kind}`} data-front={frontOf(row, numbers, digits)} aria-hidden={hidden}>
       {words.map(({ text, changed }, i) =>
         changed ? (
           <span key={i} className="nk-diff__word">
-            {text}
+            {show(text)}
           </span>
         ) : (
-          text
+          <Fragment key={i}>{show(text)}</Fragment>
         ),
       )}
       {'\n'}
@@ -151,7 +158,7 @@ function Line({ row, numbers, digits, hidden }: LineProps) {
 /** An old line and the new one that stands for it. An unchanged line stands on both sides, each with its own number. */
 function Halves({ pair: [left, right], numbers, digits }: { pair: Pair; numbers: number; digits: number }) {
   const same = left?.kind === 'same' ? left : undefined;
-  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} {...(hidden && { hidden })} /> : <span className="nk-diff__nothing" />);
+  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} wrap {...(hidden && { hidden })} /> : <span className="nk-diff__nothing" />);
   return (
     <span className="nk-diff__pair">
       {half(same ? { kind: 'same', text: same.text, before: same.before! } : left)}
@@ -164,18 +171,19 @@ interface PartProps {
   items: Item[];
   numbers: number;
   digits: number;
+  wrap: boolean;
   /** It belongs to a long diff. */
   long: boolean;
 }
 
 /** Some rows that follow each other. */
-const Part = memo(function Part({ items, numbers, digits, long }: PartProps) {
+const Part = memo(function Part({ items, numbers, digits, wrap, long }: PartProps) {
   const box = useRef<HTMLSpanElement>(null);
   const near = useNear(box, !long);
   return (
     <span ref={box} className={near ? 'nk-code__part' : 'nk-code__part nk-code__part--plain'} style={{ '--nk-code-part': items.length } as CSSProperties}>
       {near
-        ? items.map((item, i) => (Array.isArray(item) ? <Halves key={i} pair={item} numbers={numbers} digits={digits} /> : <Line key={i} row={item} numbers={numbers} digits={digits} />))
+        ? items.map((item, i) => (Array.isArray(item) ? <Halves key={i} pair={item} numbers={numbers} digits={digits} /> : <Line key={i} row={item} numbers={numbers} digits={digits} wrap={wrap} />))
         : items.map((item) => `${(Array.isArray(item) ? (item[1] ?? item[0]) : item)!.text}\n`).join('')}
     </span>
   );
@@ -229,7 +237,7 @@ function inParts(groups: Group[], most: number): Group[] {
  * <NockerlDiff size="slim" before={input.old_string} after={input.new_string} />
  */
 export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function NockerlDiff(
-  { path, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
+  { path, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
   ref,
 ) {
   const compared = useMemo(() => (lines ? numbered(lines) : rowsOf(before, after)), [lines, before, after]);
@@ -298,7 +306,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
   const fresh = isNew && <NockerlBadge label="new file" tone="neutral" variant="soft" size="sm" mono />;
 
   const content = parts.map((part, at) => {
-    if ('items' in part) return <Part key={at} items={part.items} numbers={numbers} digits={digits} long={long} />;
+    if ('items' in part) return <Part key={at} items={part.items} numbers={numbers} digits={digits} wrap={wrap} long={long} />;
     const { folded, id } = part.band;
     // Side by side, "Before" and "After" stand at the top already.
     const where = split && at === 0 ? undefined : part.band.where;
@@ -314,7 +322,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     <CodeFrame
       {...rest}
       ref={ref}
-      className={['nk-diff', split ? 'nk-code--wrap nk-diff--split' : '', className].filter(Boolean).join(' ')}
+      className={['nk-diff', split ? 'nk-diff--split' : '', split || wrap ? 'nk-code--wrap' : '', className].filter(Boolean).join(' ')}
       style={{ '--nk-diff-front': numbers * (digits + 1) + 1, ...style } as CSSProperties}
       said={file ? `Changes in ${file}` : 'Changes'}
       name={name || changes}

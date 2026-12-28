@@ -76,6 +76,7 @@ export const CODE_FRAME_STYLES = `
 /* Long lines break. */
 .nk-code.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
 .nk-code--wrap :is(.nk-code__row, .nk-code__part--plain) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.nk-code__glue { white-space: nowrap; }
 /* A part that is not on the screen is skipped. Its height is known, and so is the width: all letters are as wide as each other. */
 .nk-code--long .nk-code__part { content-visibility: auto; contain-intrinsic-height: auto calc(var(--nk-code-part) * var(--nk-code-line)); }
 .nk-code.nk-code--long:not(.nk-code--wrap) .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }

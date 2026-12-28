@@ -1498,6 +1498,13 @@
           "description": "Numbers in front of the lines, and <code>@@</code> where a place begins. By default only in the regular size."
         },
         {
+          "name": "wrap",
+          "type": "boolean",
+          "optional": true,
+          "default": "size === 'slim'",
+          "description": "Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed."
+        },
+        {
           "name": "maxLines",
           "type": "number",
           "optional": true,
