@@ -6,6 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
+- **Enter on "Cancel" in a `NockerlDialog` cancels.** It said yes instead, and so did Enter on the X, or on a list inside of the dialog. Since 2.0.0 it did that, also with `tone="destructive"`. Enter still says yes from a field, and after a click on the words.
 - **Every part looks the same in an app with Tailwind and in one without.** Tailwind measures every element with its padding and its edge, and takes away what a browser does by itself. About 60 of our parts left that to the app, so without Tailwind a `NockerlBadge` was 2 to 6 pixels higher, and the number in a tab 8 pixels wider. Now each of them says itself what it needs.
 - **A vertical `NockerlDivider` is as high as its row,** also in an app with Tailwind. There it was 20 pixels high and hung from the top. And the words in a `NockerlTextArea` have the same 2 pixels of room around them everywhere.
 - **What is closed in a `NockerlListItem` cannot be reached with the keyboard** in an app without Tailwind either.

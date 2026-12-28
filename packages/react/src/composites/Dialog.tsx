@@ -31,9 +31,9 @@
  *
  * A11y: every action is a real <button>; role="dialog" aria-modal + aria-labelledby (title) +
  * aria-describedby (body); opening focuses a sensible control (the field, else the confirm);
- * Esc cancels; Enter fires the default action (unless typing a multi-line field or
- * confirmDisabled); focus is trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE:
- * every color/font/radius/spacing is a var(--token); literals remain only for pure geometry.
+ * Esc cancels; Enter confirms from a field, and on a button it presses that button; focus is
+ * trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE: every color/font/radius/spacing
+ * is a var(--token); literals remain only for pure geometry.
  */
 import { useCallback, useId, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
@@ -50,7 +50,7 @@ export interface NockerlDialogProps {
   open: boolean;
   /** Dismiss handler: scrim tap, Esc, Cancel, or the close (X) button. */
   onDismiss: () => void;
-  /** Default-action handler: the confirm button + Enter. */
+  /** Default-action handler: the confirm button, and Enter in a field. */
   onConfirm: () => void;
   /** Accessible title; carries the dialog name (aria-labelledby). */
   title: string;
@@ -120,6 +120,9 @@ const IconForkKnockout = (
   </svg>
 );
 
+/** The fields in which Enter has no meaning of its own. */
+const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"])';
+
 /**
  * A single Nockerl centered modal dialog: a lifted card pinned to the stage centre over
  * a flat scrim, with a left-aligned title (+ optional NockerlStatusDisc coin), body text and/or a
@@ -139,17 +142,15 @@ export function NockerlDialog({
   const bodyId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  // Enter fires the default action (unless typing a multi-line field or the confirm is
-  // disabled). NockerlOverlay owns Esc + the Tab focus-trap; this only adds Enter=confirm.
+  // Enter confirms from a field, and when nothing in the dialog has the focus. On anything else it does what it
+  // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        const tag = (e.target as HTMLElement).tagName;
-        if (tag !== 'TEXTAREA' && !confirmDisabled) {
-          e.preventDefault();
-          onConfirm();
-        }
-      }
+      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || e.nativeEvent.isComposing || confirmDisabled) return;
+      const at = e.target as HTMLElement;
+      if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
+      e.preventDefault();
+      onConfirm();
     },
     [onConfirm, confirmDisabled],
   );
