@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 98,
-    "withContract": 98,
-    "leaf": 75,
+    "components": 99,
+    "withContract": 99,
+    "leaf": 76,
     "optional": 17,
     "required": 6,
     "violations": 0,
@@ -995,6 +995,15 @@
         "button",
         "role=switch"
       ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
+    "SystemLine": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
       "hasContract": true,
       "renders": [],
       "consumers": []

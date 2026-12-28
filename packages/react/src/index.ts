@@ -80,4 +80,5 @@ export { NOCKERL_STATUS_DISC_STYLES, NockerlStatusDisc, type NockerlStatusDiscPr
 export { NOCKERL_STATUS_DOT_STYLES, NockerlStatusDot, type NockerlStatusDotProps, type StatusKind, type StatusSize } from './primitives/StatusDot.js';
 export { NockerlSurface, type NockerlSurfaceLevel, type NockerlSurfaceProps, type NockerlSurfaceVariant } from './primitives/Surface.js';
 export { NOCKERL_SWITCH_STYLES, NockerlSwitch, type NockerlSwitchProps, type NockerlSwitchSize } from './primitives/Switch.js';
+export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './primitives/SystemLine.js';
 export { NOCKERL_WELL_STYLES, NockerlWell, type NockerlWellLayout, type NockerlWellProps } from './primitives/Well.js';

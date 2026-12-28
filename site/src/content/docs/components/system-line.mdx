@@ -1,0 +1,60 @@
+---
+title: System line
+description: A short, quiet line between the messages of a conversation, about the conversation itself.
+status: approved
+platforms: [web]
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import SystemLineDemo from '../../../components/demos/SystemLineDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<StatusBadge status="approved" />
+
+<Example caption="Live · web">
+  <SystemLineDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="Quiet, because nobody has to do anything">
+- **Always gray.** Amber means that something waits for an answer, and here nothing does.
+- **Normal words,** no capitals: "Context compacted".
+- **It brings its space along,** 16 above it, like a [message](/components/message/). Both belong into the
+  same list, which leaves nothing free between its items.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage, NockerlSystemLine } from '@dizyx/nockerl-react';
+
+export function Conversation() {
+  return (
+    <>
+      <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
+      <NockerlSystemLine text="Context compacted" icon={<CompactIcon />} />
+      <NockerlMessage from="user">Then commit it.</NockerlMessage>
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlSystemLine" />
+
+</Fragment>
+</DocTabs>
+
+A screen reader reads the words like any other text. The lines beside them say nothing.

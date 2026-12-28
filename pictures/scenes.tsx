@@ -18,6 +18,7 @@ import {
   NockerlProductMark,
   NockerlSegmentedControl,
   NockerlSurface,
+  NockerlSystemLine,
   NockerlTabs,
 } from '../packages/react/src/index';
 
@@ -293,4 +294,23 @@ const messageLarge: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge];
+const compact = <NockerlIcon path="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />;
+const systemLine: Scene = {
+  name: 'system-line',
+  widths: SCREENS,
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
+      <NockerlSystemLine text="Context compacted" icon={compact} />
+      <NockerlSystemLine text="Without a sign" />
+      <NockerlSystemLine
+        text="Words that need more room than a folded phone has. They break, and the lines at both sides stay"
+        icon={compact}
+      />
+      <NockerlMessage from="user">Then commit it.</NockerlMessage>
+    </>
+  ),
+};
+
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge, systemLine];

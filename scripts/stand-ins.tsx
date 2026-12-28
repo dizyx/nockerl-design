@@ -215,6 +215,9 @@ declare const q: number;
 declare function setTopP(next: number): void;
 declare function setQ(next: number): void;
 
+// == system-line
+declare function CompactIcon(): ReactNode;
+
 // == table
 interface Session { id: string; name: string; status: 'active' | 'idle'; tokens: number; cost: number; updatedLabel: string }
 type Sort = import('@dizyx/nockerl-react').NockerlTableSort;
