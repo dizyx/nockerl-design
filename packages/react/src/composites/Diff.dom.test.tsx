@@ -35,7 +35,7 @@ async function mount(props: NockerlDiffProps) {
 }
 
 const LINES = Array.from({ length: 12 }, (_, i) => `line ${i + 1}`);
-const [OLD, NEW] = [LINES.join('\n'), LINES.with(9, 'line 10, new').join('\n')];
+const [OLD, NEW] = [LINES.join('\n'), LINES.join('\n').replace('line 10', 'line 10, new')];
 
 test('a screen reader hears how much has changed, and which lines are new and old', async () => {
   const { words, render } = await mount({ path: 'src/net/wait.ts', before: 'a\nb', after: 'a\nc\nd' });
