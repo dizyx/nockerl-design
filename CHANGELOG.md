@@ -2,6 +2,13 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.7.0
+
+### React
+
+- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
+- **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
+
 ## 2.6.1
 
 Released 2026-12-28. Fixes for the web, first of all for Enter in a `NockerlDialog`. There is nothing to change in your code. Android and Swift are the same as in 2.6.0.

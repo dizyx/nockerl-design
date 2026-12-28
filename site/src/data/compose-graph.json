@@ -1,18 +1,34 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 121,
-    "withContract": 121,
+    "components": 122,
+    "withContract": 122,
     "leaf": 85,
-    "optional": 30,
+    "optional": 31,
     "required": 6,
     "violations": 0,
     "byType": {}
   },
   "coverage": {
-    "opaqueSlotFills": 1
+    "opaqueSlotFills": 2
   },
   "components": {
+    "Above": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "Tooltip"
+      ]
+    },
     "Accordion": {
       "hierTier": "composite",
       "tier": "optional",
@@ -259,6 +275,7 @@
         "ToolCard",
         "Toolbar",
         "Tooltip",
+        "Tooltip.dom.test",
         "TopBar",
         "Wizard"
       ]
@@ -744,7 +761,9 @@
         "Overlay",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "Tooltip.dom.test"
+      ]
     },
     "EmptyState": {
       "hierTier": "composite",
@@ -1045,6 +1064,7 @@
         "Toast",
         "Toolbar",
         "Tooltip",
+        "Tooltip.dom.test",
         "TopBar",
         "_Breadcrumbs"
       ]
@@ -1730,6 +1750,7 @@
       "consumers": [
         "FormLayout",
         "Pagination",
+        "Tooltip.dom.test",
         "Wizard"
       ]
     },
@@ -2419,6 +2440,7 @@
       "owns": [],
       "hasContract": true,
       "renders": [
+        "Above",
         "Button",
         "DefinitionTrigger",
         "Icon",
@@ -2426,7 +2448,9 @@
         "Kbd",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "Tooltip.dom.test"
+      ]
     },
     "TopBar": {
       "hierTier": "pattern",

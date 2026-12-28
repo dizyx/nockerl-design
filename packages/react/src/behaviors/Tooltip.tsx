@@ -1,59 +1,29 @@
 /**
- * NockerlTooltip is the Tier-1 TOOLTIP primitive. ONE home for the inverted hint surface,
- * the open-delay + dismiss grammar, and the anchor → flip → clamp → beak
- * positioning engine, so a future tooltip change is ONE edit, not many. Composes
- * ONLY tokens.
+ * NockerlTooltip shows a few words about a button when somebody points at it, or comes to it with the keyboard. It is
+ * text only, and nobody can click into it. For more than a sentence, or for a button in it, there is `NockerlPopover`.
  *
- * A tooltip is a BRIEF, NON-INTERACTIVE text hint that appears on HOVER or
- * keyboard FOCUS of a control, after a short OPEN DELAY, and auto-dismisses on
- * leave / blur / Esc. You cannot click into it. DISTINCT from its neighbours: it
- * is NOT a rich anchored panel you tab into (`popover`), NOT a list of action
- * items (`menu`), and NOT a press-and-hold contextual pop (`long-press-pop`). A
- * tooltip names or clarifies a control: a few words, no controls, no focus of
- * its own.
+ * It has two forms:
+ *   - around one button: `<NockerlTooltip text="Copy link"><NockerlIconButton … /></NockerlTooltip>`. The words stand
+ *     above the whole page, so no column cuts them off.
+ *   - with a function, for several triggers and a stage of their own that no tooltip leaves. A stage that is not used
+ *     is no stage, and then these stand above the page, too.
  *
- * Sourced from the REAL apps (read-only). Voice (canonical, macOS): the native
- * `.help(String)` modifier IS the macOS tooltip, applied to icon-only buttons
- * (`UI/NockerlButtonStyles.swift` `NockerlIconButton.help`) and onboarding
- * controls (`OnboardingView` `.help(…)`); it carries a fixed ~2s system delay and
- * inherits the dark, high-contrast system tooltip surface (no styling hooks).
- * On Android, Material 3 `TooltipBox` + `PlainTooltip` is the intended path (not yet
- * adopted in-app; icon-only actions name themselves via `contentDescription`
- * today). PlainTooltip is high-contrast by default (`inverseSurface` /
- * `inverseOnSurface`, which the Nockerl theme maps to `onCanvas` / `canvas`), so
- * this web tooltip mirrors that: an INVERTED surface (the page's text color
- * becomes the surface; the page's background becomes the text), the one place a
- * Nockerl surface flips for maximum legibility of a transient hint.
+ * The bubble is the one surface of ours that is turned around: the color of the text is the ground, and the ground is
+ * the color of the text. Its beak has the same color, so it reads as one shape. Only size and opacity move, and with
+ * less motion nothing does. Every color, size and font is a token.
  *
- * Laws: DEPTH = neutral tinted drop shadow + a top catch-light, NEVER a glow. The
- * ARROW/beak is the SAME inverted surface so it reads as a continuous tail off the
- * bubble. flash-free: the fill is static; only scale + opacity animate the appear,
- * and the appear FREEZES under prefers-reduced-motion (it shows in place). The
- * trigger is a real focusable control; the tip is wired via `aria-describedby`;
- * the tip itself is `role="tooltip"`, NOT focusable, with no interactive content.
- * TOKEN-REACTIVE: every color / font / radius / spacing / type is a `var(--token)`
- * (see docs/demo-token-contract.md); literals remain only for pure geometry (icon
- * px, the beak's diagonal size, transition curves).
- *
- * Headless by construction: a consumer renders its own triggers inside a contained
- * STAGE (the clamp boundary) and wires each via the `triggerProps(cfg)` the
- * render-prop hands back; the tip itself (anchor → flip → clamp → beak, the open
- * delay, the appear, Esc/leave/blur dismiss) is owned here and floats inside the
- * stage. This keeps the positioning engine in ONE place. Moving a consumer's
- * trigger markup never re-derives the machinery.
- *
- * No forwardRef (API convention §9): NockerlTooltip is headless. It returns its children
- * render-prop result (`children({ stageRef, triggerProps, tip, shows })`) and floats the
- * tip itself, so it has no DOM root of its own to forward a ref to. Deliberate exemption.
+ * No forwardRef: it has no element of its own. The button keeps its own ref.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { passOn } from '../passOn.js';
+import { follow, place as findPlace, type Side } from '../place.js';
+import { Above } from './Above.js';
 
-// ─── Placement: the side of the trigger the tip prefers (it flips if it won't fit) ──
-export type Side = 'top' | 'bottom' | 'left' | 'right';
+export type { Side };
 
 /** The config a trigger declares (its hint text + preferred placement/sizing). */
 export interface TooltipConfig {
@@ -64,42 +34,47 @@ export interface TooltipConfig {
   width: number;           // max width hint (px)
 }
 
-interface OpenTip extends TooltipConfig {
-  ax: number; ay: number; aw: number; ah: number;   // anchor rect, stage-local
+/** The tooltip that is open. */
+interface OpenTip extends Omit<TooltipConfig, 'width'> {
+  width?: number | undefined;
+  /** What it belongs to. */
+  button: HTMLElement;
+  /** Nobody gave it a stage. */
+  above: boolean;
+  /** Its button is the last one in its row. */
+  last: boolean;
 }
 
 /** The props a trigger spreads to wire hover/focus → show, leave/blur → hide. */
 export interface NockerlTooltipTriggerProps {
   'aria-describedby': string | undefined;
-  onMouseEnter: (e: React.MouseEvent<HTMLElement>) => void;
+  onMouseEnter: (e: MouseEvent<HTMLElement>) => void;
   onMouseLeave: () => void;
-  onFocus: (e: React.FocusEvent<HTMLElement>) => void;
+  onFocus: (e: FocusEvent<HTMLElement>) => void;
   onBlur: () => void;
 }
 
 /** What the render-prop hands a consumer to mount its own stage + triggers. */
 export interface NockerlTooltipRenderArgs {
-  /** Ref for the contained STAGE, the clamp boundary every tip floats inside. */
-  stageRef: React.RefObject<HTMLDivElement | null>;
+  /** Ref for the STAGE that no tip leaves. Use it nowhere, and the tips stand above the whole page. */
+  stageRef: RefObject<HTMLDivElement | null>;
   /** Wire a trigger: hover + focus SHOW, leave + blur HIDE, plus aria-describedby. */
   triggerProps: (cfg: TooltipConfig) => NockerlTooltipTriggerProps;
-  /**
-   * The live tip element. Render it as the LAST child INSIDE the stage element
-   * (so it positions + clamps against the stage, never the page). It shows nothing
-   * while nothing is open.
-   */
+  /** The tip itself. With a stage, render it as the LAST child inside of it. It shows nothing while nothing is open. */
   tip: ReactNode;
   /** How many times a tip has opened (the live-island proof counter). */
   shows: number;
 }
 
 export interface NockerlTooltipProps {
-  /** Forced placement, or `auto` to use each trigger's own preferred side. */
+  /** The words. With them, `children` is the one button that they are about. Without any words, it is only the button. */
+  text?: string | undefined;
+  /** The side on which it stands, as long as there is room. `auto` is below, or what a trigger says for itself. */
   place?: 'auto' | Side | undefined;
-  /** Open delay in ms before a hovered/focused tip floats in (0 = instant). */
+  /** How long somebody has to point at the button, in milliseconds. `0` is at once. */
   delayMs?: number | undefined;
-  /** Render the stage + triggers; receives `{ stageRef, triggerProps, shows }`. */
-  children: (args: NockerlTooltipRenderArgs) => ReactNode;
+  /** The button. Or a function for several triggers, which gets `{ stageRef, triggerProps, tip, shows }`. */
+  children: ReactElement | ((args: NockerlTooltipRenderArgs) => ReactNode);
 }
 
 // the TOOLTIP: an INVERTED, lit-from-above bubble (page text color becomes the
@@ -111,7 +86,7 @@ export interface NockerlTooltipProps {
 export const NOCKERL_TOOLTIP_STYLES = `
 /* the TOOLTIP: an INVERTED, lit-from-above bubble (page text color becomes the
    surface; page bg becomes the text), neutral drop shadow + a top catch-light. */
-.nk-tt-tip { position: absolute; z-index: 30; max-width: var(--nk-tt-w, var(--size-container-sm)); width: max-content; box-sizing: border-box; pointer-events: none; font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); color: var(--color-canvas); background: var(--color-on-canvas); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) 60%, transparent); transform: scale(.92); opacity: 0; transform-origin: var(--nk-tt-origin, top center); transition: transform .13s var(--motion-easing-standard), opacity .1s ease; }
+.nk-tt-tip { position: absolute; z-index: 30; max-width: var(--nk-tt-w, var(--size-container-sm)); width: max-content; box-sizing: border-box; pointer-events: none; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); color: var(--color-canvas); background: var(--color-on-canvas); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) 60%, transparent); transform: scale(.92); opacity: 0; transform-origin: var(--nk-tt-origin, top center); transition: transform .13s var(--motion-easing-standard), opacity .1s ease; }
 .nk-tt-tip[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-tt-tip--multi { white-space: normal; }
 /* the ARROW/nub is a small square wearing the bubble's SAME inverted surface, so it reads as a
@@ -130,150 +105,160 @@ export const NOCKERL_TOOLTIP_STYLES = `
 }
 `;
 
+/** How long it takes to go away. */
+const GOES = 130;
+
+/** Whether somebody came with the keyboard. A click gives a button the focus too, and nobody needs the words then. */
+function cameByKey(button: Element): boolean {
+  try {
+    return button.matches(':focus-visible');
+  } catch {
+    return true; // a test without a real browser
+  }
+}
+
 /**
- * The Nockerl tooltip engine, the unit the spec documents. Headless: a consumer
- * renders its own triggers inside a contained stage (via the `stageRef`) and wires
- * each with the `triggerProps(cfg)` the render-prop hands back. HOVER or
- * keyboard-FOCUS a trigger → after the open delay a brief, non-interactive bubble
- * with a beak appears, auto-positioned to flip + clamp inside the stage; it
- * dismisses on leave / blur / Esc. The tip is wired via aria-describedby, is not
- * focusable, and holds text only. Token-driven; the appear freezes under
- * reduced-motion.
+ * A few words about a button, for the mouse and the keyboard:
+ *
+ * <NockerlTooltip text="Copy link">
+ *   <NockerlIconButton icon={copy} label="Copy link" onClick={copyLink} />
+ * </NockerlTooltip>
+ *
+ * It opens after a moment, on the side that has room, and goes when somebody leaves the button, presses it, scrolls,
+ * or presses Escape. There is none for a finger. A button that is off can have one, and that is the place to say why.
  */
-export function NockerlTooltip({ place = 'auto', delayMs = 600, children }: NockerlTooltipProps) {
+export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }: NockerlTooltipProps) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const layerRef = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLElement>(null);
+  const opens = useRef<number | undefined>(undefined);
+  const goes = useRef<number | undefined>(undefined);
+  const listens = useRef<AbortController | undefined>(undefined);
   const [open, setOpen] = useState<OpenTip | null>(null);
   const [shown, setShown] = useState(false);
   const [shows, setShows] = useState(0);
   const tipId = useId();
 
-  const clearTimer = () => {
-    if (timer.current !== undefined) { window.clearTimeout(timer.current); timer.current = undefined; }
-  };
-
-  // hover/focus a trigger → arm the open delay, then float the tip anchored to it.
-  const show = useCallback((cfg: Omit<OpenTip, 'ax' | 'ay' | 'aw' | 'ah'>, el: HTMLElement) => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    clearTimer();
-    timer.current = window.setTimeout(() => {
-      const sb = stage.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      setOpen({ ...cfg, side: place === 'auto' ? cfg.side : place, ax: r.left - sb.left, ay: r.top - sb.top, aw: r.width, ah: r.height });
-      setShows((n) => n + 1);
-    }, delayMs);
-  }, [place, delayMs]);
-
-  // leave / blur → cancel a pending open and dismiss any shown tip.
-  const hide = useCallback(() => {
-    clearTimer();
-    setShown(false);
-    window.setTimeout(() => setOpen((o) => (o ? null : o)), 130);
+  const stop = useCallback(() => {
+    window.clearTimeout(opens.current);
+    window.clearTimeout(goes.current);
+    listens.current?.abort();
   }, []);
 
-  // Esc dismisses immediately (a tooltip is transient and never traps focus).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); clearTimer(); };
-  }, [hide]);
+  const hide = useCallback(() => {
+    stop();
+    setShown(false);
+    goes.current = window.setTimeout(() => setOpen(null), GOES);
+  }, [stop]);
 
-  // Mount → next frame flips "shown" (scale/opacity-in).
+  const show = useCallback((cfg: Omit<OpenTip, 'button' | 'above' | 'last'>, button: HTMLElement) => {
+    window.clearTimeout(opens.current);
+    listens.current?.abort();
+    listens.current = new AbortController();
+    // Escape takes it away and stays free for the page, because nobody presses it for a tooltip.
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); }, { signal: listens.current.signal });
+    opens.current = window.setTimeout(() => {
+      window.clearTimeout(goes.current); // the one before it, which is still on its way out
+      setOpen({ ...cfg, side: place === 'auto' ? cfg.side : place, button, above: !stageRef.current, last: !button.nextElementSibling });
+      setShows((n) => n + 1);
+    }, delayMs);
+  }, [place, delayMs, hide]);
+
+  useEffect(() => stop, [stop]);
+
+  // It is there first, and comes up in the next frame.
   useEffect(() => {
     if (!open) return;
-    const raf = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(raf);
+    const frame = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
-  // After mount: position to the chosen side of the trigger, FLIP if it would
-  // overflow, CLAMP onto the stage, and center the beak on the trigger edge.
   useEffect(() => {
-    if (!open || !tipRef.current || !stageRef.current) return;
     const tip = tipRef.current;
-    const sb = stageRef.current.getBoundingClientRect();
-    const pad = 8;       // stage inset the bubble never crosses
-    const gap = 8;       // trigger ↔ bubble distance (leaves room for the beak)
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    const acx = open.ax + open.aw / 2;     // anchor center x
-    const acy = open.ay + open.ah / 2;     // anchor center y
-    let side = open.side;
-
-    const fits: Record<Side, boolean> = {
-      top: open.ay - gap - h >= pad,
-      bottom: open.ay + open.ah + gap + h <= sb.height - pad,
-      left: open.ax - gap - w >= pad,
-      right: open.ax + open.aw + gap + w <= sb.width - pad,
+    const room = open?.above ? layerRef.current : stageRef.current;
+    if (!open || !tip || !room) return;
+    const put = (): void => {
+      const from = room.getBoundingClientRect();
+      const { left, top, width, height } = open.button.getBoundingClientRect();
+      const at = findPlace(
+        { left: left - from.left, top: top - from.top, width, height },
+        { width: tip.offsetWidth, height: tip.offsetHeight },
+        from,
+        { side: open.side, gap: 8, edge: 8, corner: 10, inStage: !open.above },
+      );
+      tip.style.left = `${at.left}px`;
+      tip.style.top = `${at.top}px`;
+      tip.dataset.side = at.side;
+      tip.style.setProperty('--nk-tt-arrow', `${at.beak}px`);
+      tip.style.setProperty('--nk-tt-origin', { top: 'bottom center', bottom: 'top center', left: 'center right', right: 'center left' }[at.side]);
     };
-    const opp: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-    if (!fits[side] && fits[opp[side]]) side = opp[side];
+    put();
+    if (!open.above) return; // a stage takes its tooltip along
+    const gone = (e: Event): void => { if ((e.target as Node).contains(open.button)) hide(); };
+    document.addEventListener('scroll', gone, true);
+    const end = follow(open.button, put, hide);
+    return () => {
+      document.removeEventListener('scroll', gone, true);
+      end();
+    };
+  }, [open, text, hide]);
 
-    let left: number, top: number;
-    if (side === 'top' || side === 'bottom') {
-      left = acx - w / 2;                                  // center on the trigger
-      top = side === 'bottom' ? open.ay + open.ah + gap : open.ay - gap - h;
-    } else {
-      top = acy - h / 2;
-      left = side === 'right' ? open.ax + open.aw + gap : open.ax - gap - w;
-    }
-    // clamp onto the stage
-    left = Math.min(Math.max(pad, left), sb.width - w - pad);
-    top = Math.min(Math.max(pad, top), sb.height - h - pad);
-
-    tip.style.left = `${left}px`;
-    tip.style.top = `${top}px`;
-    tip.dataset.side = side;
-    // beak sits over the trigger center, even after clamping (kept off the corners)
-    if (side === 'top' || side === 'bottom') {
-      const ax = Math.min(Math.max(10, acx - left), w - 10);
-      tip.style.setProperty('--nk-tt-arrow', `${ax}px`);
-    } else {
-      const ay = Math.min(Math.max(10, acy - top), h - 10);
-      tip.style.setProperty('--nk-tt-arrow', `${ay}px`);
-    }
-    const ox = side === 'left' ? 'right' : side === 'right' ? 'left' : 'center';
-    const oy = side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : 'center';
-    tip.style.setProperty('--nk-tt-origin', `${oy} ${ox}`);
-  }, [open, place]);
-
-  // wire a trigger: hover + focus SHOW, leave + blur HIDE, and aria-describedby
-  // points at the live tip only while it owns the open tip (so SR reads it on focus).
-  const triggerProps = (cfg: Omit<OpenTip, 'ax' | 'ay' | 'aw' | 'ah'>) => ({
-    'aria-describedby': open?.key === cfg.key ? tipId : undefined,
-    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(cfg, e.currentTarget),
-    onMouseLeave: hide,
-    onFocus: (e: React.FocusEvent<HTMLElement>) => show(cfg, e.currentTarget),
-    onBlur: hide,
-  });
-
-  // The consumer drops the live tip as the LAST child INSIDE its stage, the
-  // exact tree position it held before (so it positions + clamps against the stage).
+  const Bubble = open?.above ? 'span' : 'div';
+  const bubble = open && (
+    <Bubble
+      ref={tipRef as Ref<HTMLDivElement & HTMLSpanElement>} className={`nk-tt-tip${open.multiline ? ' nk-tt-tip--multi' : ''}`}
+      id={tipId} role="tooltip" data-shown={shown} data-side={open.side}
+      style={open.width === undefined ? undefined : ({ '--nk-tt-w': `${open.width}px` } as CSSProperties)}
+    >
+      <span className="nk-tt-arrow" aria-hidden="true" />
+      {typeof children === 'function' ? open.text : text}
+    </Bubble>
+  );
   const tip = (
     <>
-      {/* the TOOLTIP, anchored to its trigger, flipped/clamped inside the stage, with a beak.
-          role="tooltip", not focusable, text only, pointer-events: none (never steals the pointer). */}
-      {open && (
-        <div
-          ref={tipRef} className={`nk-tt-tip${open.multiline ? ' nk-tt-tip--multi' : ''}`}
-          id={tipId} role="tooltip" data-shown={shown} data-side={open.side}
-          style={{ left: open.ax, top: open.ay + open.ah + 8, '--nk-tt-w': `${open.width}px` } as CSSProperties}
-        >
-          <span className="nk-tt-arrow" aria-hidden="true" />
-          {open.text}
-        </div>
-      )}
+      {open?.above ? <Above layerRef={layerRef}>{bubble}</Above> : bubble}
       <ComponentStyles name="tooltip" css={NOCKERL_TOOLTIP_STYLES} />
     </>
   );
 
-  return <>{children({ stageRef, triggerProps, tip, shows })}</>;
+  if (typeof children === 'function') {
+    const triggerProps = (cfg: TooltipConfig): NockerlTooltipTriggerProps => ({
+      'aria-describedby': open?.key === cfg.key ? tipId : undefined,
+      onMouseEnter: (e) => show(cfg, e.currentTarget),
+      onMouseLeave: hide,
+      onFocus: (e) => show(cfg, e.currentTarget),
+      onBlur: hide,
+    });
+    return <>{children({ stageRef, triggerProps, tip, shows })}</>;
+  }
+
+  const cfg = { key: 'button', text: text ?? '', side: 'bottom', multiline: true } as const;
+  // Nobody has to hear the name of a button twice.
+  const its = children.props as { label?: unknown; 'aria-label'?: unknown };
+  const saysMore = its.label !== text && its['aria-label'] !== text;
+  const button = text
+    ? passOn(children, {
+        'aria-describedby': open && saysMore ? tipId : undefined,
+        onPointerEnter: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') show(cfg, e.currentTarget); },
+        onPointerLeave: hide,
+        onPointerDown: hide,
+        onClick: hide,
+        onFocus: (e: FocusEvent<HTMLElement>) => { if (cameByKey(e.currentTarget)) show(cfg, e.currentTarget); },
+        onBlur: hide,
+      })
+    : children;
+  // A row often gives each of its children a margin, except the last one. So nothing may come behind the last one.
+  // The button is always the second of three, or it would be a new one whenever the words come or go.
+  return (
+    <>
+      {open && text && open.last && tip}
+      {button}
+      {open && text && !open.last && tip}
+    </>
+  );
 }
 
-// Headless HINT primitive: it renders its own tip surface (role="tooltip", not a
-// facsimile) + a beak span; the consumer supplies triggers via the `triggerProps`
-// render-prop (NockerlTooltip renders no trigger <button> of its own). No child design
-// components live in a slot, and no facsimile tag/role is rendered → a bare leaf.
+// Around one button, or headless. It draws no button of its own, only the words → a bare leaf.
 export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default NockerlTooltip;
