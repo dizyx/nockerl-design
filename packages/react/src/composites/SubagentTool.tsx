@@ -26,7 +26,7 @@ export interface NockerlSubagentToolProps extends Omit<HTMLAttributes<HTMLElemen
   note?: string;
 }
 
-/** So many lines of an input or a result are shown at first. */
+/** So many lines of an input or a result are shown at first. Long ones break, so that nobody has to scroll sideways. */
 const LINES = 12;
 
 export const NOCKERL_SUBAGENT_TOOL_STYLES = `
@@ -68,8 +68,8 @@ export const NockerlSubagentTool = forwardRef<HTMLElement, NockerlSubagentToolPr
           </>
         )}
       </div>
-      {input !== undefined && <NockerlCodeBlock size="slim" filename="Input" code={input} maxLines={LINES} />}
-      {result !== undefined && <NockerlCodeBlock size="slim" filename="Result" code={result} maxLines={LINES} />}
+      {input !== undefined && <NockerlCodeBlock size="slim" wrap filename="Input" code={input} maxLines={LINES} />}
+      {result !== undefined && <NockerlCodeBlock size="slim" wrap filename="Result" code={result} maxLines={LINES} />}
       <ComponentStyles name="subagent-tool" css={NOCKERL_SUBAGENT_TOOL_STYLES} />
     </NockerlSurface>
   );

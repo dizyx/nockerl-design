@@ -45,6 +45,12 @@ test('in the opened list every step stands there in full', async () => {
   expect([await count('.nk-step__all'), await page.locator('.nk-step__words').allInnerTexts()]).toEqual([0, [LONG, 'bash cd site\nbun run build']]);
 });
 
+test('on a folded Fold nobody has to scroll sideways to read what a tool was given and what came back', async () => {
+  await show(NARROW, [{ ...CARD, tools: [{ name: 'grep', input: `{ "pattern": "${'a'.repeat(90)}" }`, result: 'src/lib/theme.ts:12:  localStorage.setItem(KEY, theme); // the only place that writes it' }] }]);
+  await page.locator('.nk-opens__all').click();
+  expect(await page.locator('.nk-code__scroll').evaluateAll((boxes) => boxes.map((box) => box.scrollWidth - box.clientWidth))).toEqual([0, 0]);
+});
+
 test('a long result shows two lines, and all of it after a click', async () => {
   await show(NARROW, [{ ...CARD, result: `${LONG} ${LONG}` }]);
   const high = () => page.locator('.nk-cut__text').evaluate((text) => Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight)));

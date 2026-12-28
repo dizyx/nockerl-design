@@ -10,22 +10,30 @@ import {
   NockerlSubagentCard,
   NockerlSubagentGroup,
   NockerlSubagentStep,
+  NockerlSubagentTool,
   type NockerlSubagentCallProps,
   type NockerlSubagentCardProps,
   type NockerlSubagentStepProps,
+  type NockerlSubagentToolProps,
 } from '../packages/react/src/index';
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
 const root = createRoot(picture);
-/** A card as a test can write it: its steps and its calls as data. */
-export type Card = Omit<NockerlSubagentCardProps, 'latest' | 'steps' | 'calls' | 'onStop'> & { latest?: NockerlSubagentStepProps[]; steps?: NockerlSubagentStepProps[]; calls?: NockerlSubagentCallProps[]; stops?: boolean };
+/** A card as a test can write it: its steps, its tools and its calls as data. */
+export type Card = Omit<NockerlSubagentCardProps, 'latest' | 'steps' | 'calls' | 'onStop'> & {
+  latest?: NockerlSubagentStepProps[];
+  steps?: NockerlSubagentStepProps[];
+  tools?: Omit<NockerlSubagentToolProps, 'icon'>[];
+  calls?: NockerlSubagentCallProps[];
+  stops?: boolean;
+};
 let shown = 0;
 let stopped = 0;
 
 const stepsOf = (steps?: NockerlSubagentStepProps[]) => steps?.map((step, i) => <NockerlSubagentStep key={i} {...step} />);
-const cardOf = ({ latest, steps, calls, stops, ...card }: Card, i: number) => (
-  <NockerlSubagentCard key={i} {...card} latest={stepsOf(latest)} steps={stepsOf(steps)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
+const cardOf = ({ latest, steps, tools, calls, stops, ...card }: Card, i: number) => (
+  <NockerlSubagentCard key={i} {...card} latest={stepsOf(latest)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
 );
 
 /** Shows new cards, in a group or alone, and says how many milliseconds it took. */
