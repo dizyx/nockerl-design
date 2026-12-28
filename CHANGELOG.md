@@ -4,6 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.5.0
 
+Released 2026-12-28. The parts for a chat, on the web and on Android: a message with everything about it below the bubble, a quiet line from the system, the look of text from a parser, and one box for all code. What to look at when you update:
+
+- **Web:** `NockerlSwitch` shows its `label` now. If your page has the same words beside the switch already, pass them as `ariaLabel`.
+- **Android:** code and technical words are in Space Mono now, and every shadow has a hard edge. An app that builds a `NockerlColors` of its own has to pass `code`.
+- **Swift:** nothing to change in your code.
+
 ### Every platform
 
 - **Six colors for code,** for the words that a highlighter finds: `code.keyword`, `code.function`, `code.string`, `code.number`, `code.type` and `code.comment`. They are made for the sunken box that code stands in, `canvasAlt`, and reach a contrast of 4.5 or more there in both themes, also on a highlighted line. On the web they are `--color-code-keyword` and so on, on Android `LocalNockerlColors.current.code`, in Swift `codeKeyword` and so on in `NockerlPalette`. An Android app that builds a `NockerlColors` of its own has to pass `code` now. One that copies ours with `copy()` does not.
