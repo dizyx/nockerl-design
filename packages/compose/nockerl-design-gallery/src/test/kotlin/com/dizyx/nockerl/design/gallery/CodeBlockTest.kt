@@ -35,7 +35,9 @@ import com.dizyx.nockerl.design.components.NockerlCodeKind
 import com.dizyx.nockerl.design.components.NockerlCodePiece
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.tokens.NockerlTypography
 import com.dizyx.nockerl.design.tokens.ThemeMode
+import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -281,6 +283,26 @@ class CodeBlockTest {
                     from += row.length + 1
                 }
             }
+        }
+    }
+
+    @Test
+    fun `names from other languages are as wide as all other letters, and a table with them is straight`() {
+        // Polish, Czech, Hungarian, Turkish and Vietnamese. Space Mono has all of these letters.
+        val names = listOf("Łukasz Żółć", "Jiří Dvořák", "Győző Erdős", "Işık Çağ", "Nguyễn Thị Hằng")
+        val style = NockerlTypography.bodySmall.nockerlMono()
+        showInChat(density = 3f, content = { for (name in names + "test") Text(name, style = style) }) {
+            val letters = (names + "test").associateWith { text(it).lines.getLineRight(0) / it.length }
+            assertEquals("$letters", 1, letters.values.toSet().size)
+        }
+        // These two alphabets come from another font.
+        val all = names + "Ελένη" + "Дмитрий"
+        val table = all.joinToString("\n") { "│ ${it.padEnd(16)} │" }
+        showInChat(density = 3f, content = { NockerlCodeBlock(table) }) {
+            val code = codes().single()
+            val lines = table.indices.filter { table[it] == '│' }
+            val ends = lines.filterIndexed { index, _ -> index % 2 == 1 }.map { code.placeOf(it, it + 1).right }
+            assertTrue("$ends", ends.max() - ends.min() < 2)
         }
     }
 

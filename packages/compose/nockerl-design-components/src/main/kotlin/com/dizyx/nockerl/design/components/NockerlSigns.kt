@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
- * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy.
  */
 
 /** Done, or arrived. */
@@ -99,6 +99,15 @@ internal val ChipSign: ImageVector =
 
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
+
+/** Copies a code or a message. It fills more of the same room than the one of `NockerlCopyButton`. */
+internal val CopyTextSign: ImageVector =
+    sign(
+        name = "CopyText",
+        path =
+            "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z" +
+                "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+    )
 
 /** Something between two others is folded up. */
 internal val UnfoldSign: ImageVector = sign("Unfold", "m7 4 5 5 5-5M7 20l5-5 5 5")

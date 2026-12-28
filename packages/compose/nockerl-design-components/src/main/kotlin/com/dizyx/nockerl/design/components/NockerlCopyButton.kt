@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -191,7 +192,7 @@ private fun CopyButton(
     modifier: Modifier = Modifier,
 ) {
     NockerlIconButton(
-        icon = if (copied) Icons.Filled.Check else NockerlCopyIcon,
+        icon = if (copied) Icons.Filled.Check else LocalCopySign.current,
         contentDescription = name,
         onClick = onClick,
         modifier = modifier,
@@ -204,6 +205,9 @@ private fun CopyButton(
         iconModifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
     )
 }
+
+/** The sign on a copy button. A box for code and a message were drawn with another one, [CopyTextSign]. */
+internal val LocalCopySign = staticCompositionLocalOf { NockerlCopyIcon }
 
 /** How long the bare cyan check lingers after a copy before reverting. */
 private const val COPY_CONFIRM_MS = 2000L
