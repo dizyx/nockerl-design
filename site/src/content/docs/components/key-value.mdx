@@ -22,8 +22,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **A long text is cut after four lines,** with "Show all" below it. `maxLines` changes the four.
 - **Several lines stand in a [code block](/components/code-block/),** as a script or a part of a file. That happens by itself when
   the text has a line break.
-- **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. It is always
-  there, also on a phone, where no mouse could bring it out.
+- **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. With a mouse
+  it comes out when you point at the row. On a phone it is always there. In a card, only what has a `copyText` has one.
 - **It stands there exactly as it is,** with every space, because somebody may have to allow it. Even
   [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label. `false` and `0` are values,
   a list has ", " between its texts, and an empty text says "Empty". Only what is not there says "Not set".
@@ -177,8 +177,10 @@ without them.
 | | `compact` | `regular` |
 | --- | --- | --- |
 | **For** | A card, a popover | A surface of its own, a panel |
-| **Values** | Letters of 12, and 96 for the labels | Letters of 14, and 112 for the labels |
+| **Values** | Letters of 12 | Letters of 14 |
+| **The column of the labels** | As wide as the widest of them, and 96 at most | 112 |
 | **Between two facts** | A little space | A thin line |
+| **A copy button** | Only with a `copyText` | For everything in the letters for code, and for long texts |
 | **At its sides** | Nothing, because the card has room of its own | 16, so give it a surface without room of its own |
 
 **The label stands beside its value.** When the list is narrower than 360, it goes above it, so that the value gets the whole

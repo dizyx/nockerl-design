@@ -33,7 +33,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 | --- | --- |
 | `NockerlSubagentCard` | One subagent, alone or in a group |
 | `NockerlSubagentGroup` | Several that were started together |
-| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now |
+| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now. Before all of them stands its task |
 | `NockerlSubagentTool` | A tool in the opened steps, with its input and its result |
 | `NockerlSubagentCall` | One call of a model, in the opened model calls |
 
@@ -44,6 +44,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 ```tsx
 import {
+  NockerlCodeBlock,
   NockerlKeyValue,
   NockerlSubagentCall,
   NockerlSubagentCard,
@@ -71,7 +72,11 @@ export function Subagents() {
         }
         stepsLabel="3 earlier steps"
         steps={<AllSteps />}
+        stepsActions={[
+          { label: 'Refresh', icon: <RefreshIcon />, onClick: refresh },
+        ]}
         calls={<ModelCalls />}
+        callsActions={[{ label: 'Load more', onClick: loadMore }]}
         onStop={stop}
         stopping={stopping}
       />
@@ -83,10 +88,7 @@ export function Subagents() {
 function AllSteps() {
   return (
     <>
-      <NockerlKeyValue
-        size="compact"
-        items={[{ label: 'Task', value: 'Find every place that reads it.' }]}
-      />
+      <NockerlSubagentStep kind="task" text={task} />
       <NockerlSubagentStep kind="thought" text="First the direct calls." />
       <NockerlSubagentTool
         name="grep"
@@ -108,7 +110,14 @@ function ModelCalls() {
       status="done"
       statusText="OK"
       facts="8.4s · 412 out"
-    />
+      recordLabel="What was sent to the model"
+      record={<NockerlCodeBlock size="slim" code={request} wrap />}
+    >
+      <NockerlKeyValue
+        size="compact"
+        items={[{ label: 'endpoint', value: endpoint, mono: true }]}
+      />
+    </NockerlSubagentCall>
   );
 }
 ```
@@ -335,17 +344,21 @@ Before the first card is there, the group says "Waiting for the first sign of li
 
 `steps` and `calls` take anything. These parts are made for it:
 
+- **The task:** `NockerlSubagentStep` with `kind="task"`. It is one line at first, because it is often long, and a click shows
+  all of it.
 - **A tool with its input and its result:** `NockerlSubagentTool`.
 - **A thought, and a line that only tells something:** `NockerlSubagentStep`. In the opened list it is never cut off. With an
   `icon` of your own it is gray, for "Cut off here" or "Aborted".
-- **The task and the facts of a model call:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`.
-- **A model call:** `NockerlSubagentCall`, with everything else about it inside.
+- **A model call:** `NockerlSubagentCall`, with everything else about it inside. Its facts are a
+  [`NockerlKeyValue`](/components/key-value/) with `size="compact"`, and its settings a
+  [`NockerlProseTable`](/components/prose/) with `plain`.
+- **What was sent, word for word:** the `record` of a call. Its words open it, below everything else.
 - **How a tool or a call is doing** has the same words as in a [tool card](/components/tool-card/#how-a-call-is-doing).
-- **The settings of a call:** [`NockerlTable`](/components/table/) with `density="compact"`. Give each column a `width`. Then
-  the table scrolls sideways on a phone and cuts nothing off. On Kotlin it is
-  [`NockerlProseTable`](/components/prose/), which does that by itself.
 - **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is a `Text`, or your
   parser with `nockerlProseStyle(COMPACT)`.
+
+`stepsActions` and `callsActions` are small buttons below all of it, for "Refresh" and "Load more". They are only there while
+the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.

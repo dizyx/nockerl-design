@@ -52,8 +52,12 @@ async function openWindow(browser: Browser, address: string): Promise<Page> {
 async function take(page: Page, { scene, width, theme }: Shot): Promise<Buffer> {
   await page.setViewportSize({ width, height: 800 });
   await page.evaluate(([name, tone]) => (globalThis as unknown as { show: (name: string, theme: string) => Promise<void> }).show(name, tone), [scene.name, theme] as const);
+  if (scene.mouse) await page.hover(scene.mouse);
   // What moves for ever is stopped at its beginning, and what moves once is at its end.
-  return page.locator('#picture').screenshot({ animations: 'disabled' });
+  const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });
+  // The next scene has the same window.
+  if (scene.mouse) await page.mouse.move(0, 0);
+  return picture;
 }
 
 /** What the pull request says about a picture. `null` when nothing is different. */

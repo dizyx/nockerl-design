@@ -110,7 +110,7 @@ test('it says when it did not compare, and when only the ends of the lines are d
   expect([words('.nk-diff__band'), rows(), words('.nk-diff__counts')]).toEqual([['More than 5,000 lines are not compared. This is the new text.'], ['   1  |b'], []]);
 });
 
-test('every word can be read: on the wash of its row, on the stronger one of a changed word, and in the head', () => {
+test('every word can be read: on the wash of its row, on the stronger one of a changed word, and the folder in the head', () => {
   const css = (pattern: RegExp): string => pattern.exec(NOCKERL_DIFF_STYLES)![1]!;
   const strong = Number(css(/nk-diff__word \{ background: color-mix\(in srgb, var\(--nk-diff-tone\) (\d+)%/));
   for (const theme of THEMES) {
@@ -118,8 +118,9 @@ test('every word can be read: on the wash of its row, on the stronger one of a c
       const color = `var(--color-status-${tone})`;
       const row = Number(css(new RegExp(`nk-code__row--${kind} \\{ --nk-code-ground: color-mix\\(in srgb, var\\(--color-status-${tone}\\) (\\d+)%`)));
       const words = css(new RegExp(`nk-code__row--${kind} \\{.*? color: (color-mix\\(.+?\\)\\)); \\}`));
+      const changed = css(/nk-diff__word \{.*? color: (color-mix\(.+?\)\)); \}/).replace('var(--nk-diff-tone)', color);
       // Two washes of one color are one that is stronger.
-      for (const wash of [row, 100 - ((100 - row) * (100 - strong)) / 100]) expect(contrast(words, `color-mix(in srgb, ${color} ${wash}%, transparent)`, 'color-canvas-alt', theme), `${kind} ${wash} ${theme}`).toBeGreaterThan(4.5);
+      for (const [ink, wash] of [[words, row], [changed, 100 - ((100 - row) * (100 - strong)) / 100]] as const) expect(contrast(ink, `color-mix(in srgb, ${color} ${wash}%, transparent)`, 'color-canvas-alt', theme), `${kind} ${wash} ${theme}`).toBeGreaterThan(4.5);
     }
     const folder = css(/nk-diff__folder \{ color: (.+?); \}/);
     for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(folder, 'transparent', ground, theme), `folder ${ground} ${theme}`).toBeGreaterThan(4.5);

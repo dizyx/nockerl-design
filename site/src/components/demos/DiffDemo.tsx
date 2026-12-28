@@ -85,7 +85,7 @@ export default function DiffDemo() {
       <section className="nk-dfd__sec">
         <p className="nk-dfd__lbl">In the card of a tool</p>
         <NockerlToolCard family="shellFs" icon={PencilIcon} name="Edit" line="stream.ts" status="done" time="0.1s" defaultExpanded>
-          <NockerlDiff size="slim" before={WRITE} after={WRITE_NOW} />
+          <NockerlDiff path="stream.ts" before={WRITE} after={WRITE_NOW} showLineNumbers={false} wrap />
         </NockerlToolCard>
       </section>
     </div>

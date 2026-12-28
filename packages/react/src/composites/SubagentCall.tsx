@@ -10,6 +10,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { MoreButton } from '../primitives/MoreButton.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { softInk } from '../softInk.js';
@@ -38,6 +39,10 @@ export interface NockerlSubagentCallProps extends Omit<HTMLAttributes<HTMLElemen
   onExpandedChange?: (expanded: boolean) => void;
   /** Everything else about it: its values, its settings. It is only created while the call is open. */
   children?: ReactNode;
+  /** What was sent and what came back, word for word. It opens below everything else, and is only created then. */
+  record?: ReactNode;
+  /** The words that open the record: "What was sent to the model". */
+  recordLabel?: string;
 }
 
 export const NOCKERL_SUBAGENT_CALL_STYLES = `
@@ -58,6 +63,9 @@ export const NOCKERL_SUBAGENT_CALL_STYLES = `
 .nk-call__in { display: flex; flex-direction: column; gap: calc(var(--space-2) + var(--space-0-5)); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-call__in > * { min-width: 0; }
 .nk-call__in > p { margin: 0; }
+/* The words begin where everything else begins, and end where their arrow ends. */
+.nk-call__record { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: calc(-1 * (var(--space-1) + var(--space-0-5))); }
+.nk-call__record > :not(.nk-more) { align-self: stretch; min-width: 0; }
 .nk-call__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nk-call__all, .nk-call__arrow { transition: none; } }
 `;
@@ -69,11 +77,13 @@ export const NOCKERL_SUBAGENT_CALL_STYLES = `
  * <NockerlSubagentCall name="coder-small" line="local · iteration 3" when="2:03:41 PM" status="done" statusText="OK" facts="8.4s · 412 out" />
  */
 export const NockerlSubagentCall = forwardRef<HTMLElement, NockerlSubagentCallProps>(function NockerlSubagentCall(
-  { name, line, status = 'unknown', statusText, when, facts, error, expanded, defaultExpanded = false, onExpandedChange, className, children, ...rest },
+  { name, line, status = 'unknown', statusText, when, facts, error, record, recordLabel = 'Record', expanded, defaultExpanded = false, onExpandedChange, className, children, ...rest },
   ref,
 ) {
   const [ownOpen, setOwnOpen] = useState(defaultExpanded);
-  const filled = isFilled(children);
+  const [recordOpen, setRecordOpen] = useState(false);
+  const hasRecord = isFilled(record);
+  const filled = isFilled(children) || hasRecord;
   const open = filled && (expanded ?? ownOpen);
   const { tone, sign, word, said } = TOOL_STATUS[status];
   const shownWord = statusText ?? word;
@@ -106,13 +116,23 @@ export const NockerlSubagentCall = forwardRef<HTMLElement, NockerlSubagentCallPr
         </div>
         {filled ? <button type="button" className="nk-call__all" aria-expanded={open} aria-label={sentence} onClick={toggle} /> : <span className="nk-call__said">{sentence}</span>}
       </div>
-      {open && <div className="nk-call__in">{children}</div>}
+      {open && (
+        <div className="nk-call__in">
+          {children}
+          {hasRecord && (
+            <div className="nk-call__record">
+              <MoreButton words={recordLabel} open={recordOpen} onClick={() => setRecordOpen(!recordOpen)} />
+              {recordOpen && record}
+            </div>
+          )}
+        </div>
+      )}
       <ComponentStyles name="subagent-call" css={NOCKERL_SUBAGENT_CALL_STYLES} />
     </NockerlSurface>
   );
 });
 
 /** CONTAINER: inside it takes any parts. OWNS button: the whole upper part of the card is one. */
-export const compose = { slots: { default: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
+export const compose = { slots: { default: { accepts: '*' }, record: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlSubagentCall;

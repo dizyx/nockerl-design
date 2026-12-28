@@ -4,15 +4,15 @@
  */
 import { useState, type ReactNode } from 'react';
 import {
-  NockerlButton,
+  NockerlCodeBlock,
   NockerlKeyValue,
   NockerlProse,
+  NockerlProseTable,
   NockerlSubagentCall,
   NockerlSubagentCard,
   NockerlSubagentGroup,
   NockerlSubagentStep,
   NockerlSubagentTool,
-  NockerlTable,
   type NockerlSubagentStatus,
 } from '@dizyx/nockerl-react';
 import { FileIcon, RefreshIcon, ScissorsIcon, SearchIcon, SquareIcon } from './_toolIcons';
@@ -23,20 +23,20 @@ const STYLES = `
 .nk-sbd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
 .nk-sbd__open { align-self: stretch; }
-.nk-sbd__end { display: flex; justify-content: flex-end; gap: var(--space-2); }
 `;
+
+const nothing = (): void => {};
+const REFRESH = { label: 'Refresh', icon: RefreshIcon, onClick: nothing };
+const LOAD_MORE = { label: 'Load more', onClick: nothing };
 
 /** The task, a thought, a text, and two tools with everything that went in and came out. */
 const steps = (
   <>
-    <NockerlKeyValue size="compact" maxLines={1} items={[{ label: 'Task', value: 'Find every place that reads or writes localStorage.' }]} />
+    <NockerlSubagentStep kind="task" text={'Find every place that reads or writes localStorage.\nSay for each one which key it uses.'} />
     <NockerlSubagentStep kind="thought" text="First the direct calls, then the functions around them." />
     <p>Two files use the storage directly. I look at both.</p>
     <NockerlSubagentTool name="grep" icon={SearchIcon} input={'{\n  "pattern": "localStorage"\n}'} result="src/lib/theme.ts:12:  localStorage.setItem(KEY, theme);" status="done" />
     <NockerlSubagentTool name="read" icon={FileIcon} input={'{\n  "path": "src/lib/unit.ts"\n}'} result="No such file: src/lib/unit.ts" status="failed" />
-    <div className="nk-sbd__end">
-      <NockerlButton size="sm" variant="ghost" text="Refresh" leadingIcon={RefreshIcon} />
-    </div>
   </>
 );
 /** Steps that were cut off in the middle. */
@@ -49,47 +49,64 @@ const cutOff = (
   </>
 );
 
-const SETTINGS = [
-  { name: 'temperature', value: '0.6', wire: 'sent', source: 'registry-default' },
-  { name: 'reasoning_effort', value: 'low', wire: 'sent', source: 'client' },
-];
+/** What the model got, word for word. */
+const RECORD = `{
+  "model": "coder-small",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find every place that reads or writes localStorage."
+    }
+  ],
+  "temperature": 0.6,
+  "reasoning_effort": "low",
+  "max_tokens": 8192
+}`;
 const calls = (
   <>
     <NockerlSubagentCall name="coder-small" line="local · iteration 4" when="2:04:55 PM" facts="first output 700ms · 5.2s so far" status="running" />
-    <NockerlSubagentCall name="coder-small" line="local · iteration 3" when="2:03:41 PM" facts="first output 640ms · 8.4s · 12.1k in · 412 out · tool_calls · 2 tool calls: grep, read" status="done" statusText="OK" defaultExpanded>
+    <NockerlSubagentCall name="coder-small" line="local · iteration 3" when="2:03:41 PM" facts="first output 640ms · 8.4s · 12.1k in · 412 out · tool_calls · 2 tool calls: grep, read" status="done" statusText="OK" record={<NockerlCodeBlock size="slim" code={RECORD} language="json" wrap />} recordLabel="What was sent to the model" defaultExpanded>
       <NockerlKeyValue
         size="compact"
         items={[
           { label: 'call', value: 'call-3', mono: true },
-          { label: 'caller', value: 'agent' },
+          { label: 'caller', value: 'agent', mono: true },
           { label: 'turn', value: 'turn-7 · attempt 1', mono: true },
           { label: 'endpoint', value: '/v1/chat/completions', mono: true },
-          { label: 'request', value: '9 messages · 6 tools · 48.2k bytes · ~11.8k prompt tokens' },
-          { label: 'max_tokens', value: '8192 (from registry)' },
-          { label: 'timing', value: 'headers 180ms · first output 640ms · total 8.4s' },
-          { label: 'http', value: 200 },
-          { label: 'response', value: 'tool_calls · 210 chars · 90 reasoning chars' },
-          { label: 'tools emitted', value: 'grep, read' },
+          { label: 'request', value: '9 messages · 6 tools · 48.2k bytes · ~11.8k prompt tokens', mono: true },
+          { label: 'max_tokens', value: '8192 (from registry)', mono: true },
+          { label: 'timing', value: 'headers 180ms · first output 640ms · total 8.4s', mono: true },
+          { label: 'http', value: 200, mono: true },
+          { label: 'response', value: 'tool_calls · 210 chars · 90 reasoning chars', mono: true },
+          { label: 'tools emitted', value: 'grep, read', mono: true },
         ]}
       />
-      <NockerlTable
-        density="compact"
-        caption="Settings of this call"
-        columns={[
-          { key: 'name', header: 'Setting', width: '9rem', render: (row: (typeof SETTINGS)[number]) => row.name },
-          { key: 'value', header: 'Value', width: '5rem', render: (row: (typeof SETTINGS)[number]) => row.value },
-          { key: 'wire', header: 'Wire', width: '5rem', render: (row: (typeof SETTINGS)[number]) => row.wire },
-          { key: 'source', header: 'Source', width: '9rem', render: (row: (typeof SETTINGS)[number]) => row.source },
-        ]}
-        rows={SETTINGS}
-        getRowId={(row) => row.name}
-      />
+      <NockerlProseTable plain label="Settings of this call">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+            <th>Wire</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>temperature</td>
+            <td>0.6</td>
+            <td>sent</td>
+            <td>registry-default</td>
+          </tr>
+          <tr>
+            <td>reasoning_effort</td>
+            <td>low</td>
+            <td>sent</td>
+            <td>client</td>
+          </tr>
+        </tbody>
+      </NockerlProseTable>
     </NockerlSubagentCall>
     <NockerlSubagentCall name="coder-small" line="local · iteration 2" when="2:03:00 PM" facts="12.3s" error="The model server closed the connection." status="failed" statusText="Error" />
-    <div className="nk-sbd__end">
-      <NockerlButton size="sm" variant="ghost" text="Load more" />
-      <NockerlButton size="sm" variant="ghost" text="Refresh" leadingIcon={RefreshIcon} />
-    </div>
   </>
 );
 
@@ -107,7 +124,7 @@ function Running() {
   const card = (title: string, props: { type: string; model: string; place: string; placeDiffers?: boolean; latest: ReactNode; stepsLabel?: string }) => {
     const gone = state[title] === 'stopped';
     return (
-      <NockerlSubagentCard key={title} title={title} {...props} status={gone ? 'stoppedByYou' : 'running'} {...(gone && { time: '42s' })} steps={gone ? cutOff : steps} calls={calls} {...(!gone && { onStop: () => stop(title), stopping: state[title] === 'stopping' })} />
+      <NockerlSubagentCard key={title} title={title} {...props} status={gone ? 'stoppedByYou' : 'running'} {...(gone && { time: '42s' })} steps={gone ? cutOff : steps} stepsActions={[REFRESH]} calls={calls} callsActions={[LOAD_MORE, REFRESH]} {...(!gone && { onStop: () => stop(title), stopping: state[title] === 'stopping' })} />
     );
   };
   return (
@@ -146,7 +163,7 @@ export default function SubagentsDemo() {
       <section className="nk-sbd__sec">
         <p className="nk-sbd__lbl">When they are done</p>
         <NockerlSubagentGroup title="Spawned 2 subagents" label="research" facts="2m 5s · 12.9k tok">
-          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not. I would follow the first one." steps={steps} stepsFact="2 tool calls · 30 words" calls={calls} />
+          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not. I would follow the first one." steps={steps} stepsActions={[REFRESH]} stepsFact="2 tool calls · 30 words" calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
           <NockerlSubagentCard
             title="Look how other apps keep the last query"
             type="web-research"
@@ -159,8 +176,10 @@ export default function SubagentsDemo() {
             result="Most apps keep the query for one visit only. Three of eight keep it for longer, and all of these have a button that clears it. A list of the pages is below, with a picture of each search box and a note about what is good in it and what is not."
             trimmed="Output trimmed (24k chars). The steps have the full text."
             steps={steps}
+            stepsActions={[REFRESH]}
             stepsFact="4 tool calls · 610 words"
             calls={calls}
+            callsActions={[LOAD_MORE, REFRESH]}
           />
         </NockerlSubagentGroup>
       </section>
@@ -176,6 +195,7 @@ export default function SubagentsDemo() {
           time="2m 5s"
           prompt={'Find every place that reads or writes localStorage.\nSay for each one which key it uses, and whether a full storage is caught.\nDo not change anything.'}
           steps={steps}
+          stepsActions={[REFRESH]}
           stepsFact="2 tool calls"
           result={
             <NockerlProse density="compact">
@@ -192,7 +212,7 @@ export default function SubagentsDemo() {
         <p className="nk-sbd__lbl">What the two rows open</p>
         <div ref={openRows} className="nk-sbd__open">
           <NockerlSubagentGroup title="Spawned 1 subagent" facts="2m 5s · 8.4k tok">
-            <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not." steps={steps} stepsFact={<>2 tool calls · 30 words · <code>agent:a-steps</code></>} calls={calls} />
+            <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not." steps={steps} stepsActions={[REFRESH]} stepsFact={<>2 tool calls · 30 words · <code>agent:a-steps</code></>} calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
           </NockerlSubagentGroup>
         </div>
       </section>

@@ -9,16 +9,27 @@ import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { SmallButton } from '../primitives/SmallButton.js';
 import { smallProse } from '../smallProse.js';
 
 /** Whether something stands in a row that was opened. There is room for all of it then. */
 export const Opened = createContext(false);
+
+/** What can be done about what stands in the row. */
+export interface RowAction {
+  label: string;
+  icon?: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}
 
 export interface OpeningRowProps {
   sign: ReactNode;
   word: string;
   /** Beside the word, in gray. */
   fact?: ReactNode;
+  /** Small buttons below everything that the row opens. */
+  actions?: RowAction[] | undefined;
   children: ReactNode;
 }
 
@@ -42,11 +53,12 @@ export const OPENING_ROW_STYLES = `
 .nk-opens__in { display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); margin-bottom: var(--space-2); padding: var(--space-0-5) 0 var(--space-0-5) calc(var(--space-3) + var(--space-0-5)); border-left: var(--space-px) solid var(--color-divider);
   color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/1.5 var(--font-family-sans); }
 .nk-opens__in > * { min-width: 0; }
-.nk-opens__in > p { margin: 0; overflow-wrap: anywhere; }${smallProse('nk-opens__in')}
+.nk-opens__in > p { margin: 0; overflow-wrap: anywhere; }
+.nk-opens__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }${smallProse('nk-opens__in')}
 @media (prefers-reduced-motion: reduce) { .nk-opens__all, .nk-opens__arrow { transition: none; } }
 `;
 
-export function OpeningRow({ sign, word, fact, children }: OpeningRowProps) {
+export function OpeningRow({ sign, word, fact, actions = [], children }: OpeningRowProps) {
   const [open, setOpen] = useState(false);
   return (
     <div className="nk-opens">
@@ -61,6 +73,13 @@ export function OpeningRow({ sign, word, fact, children }: OpeningRowProps) {
       {open && (
         <div className="nk-opens__in">
           <Opened.Provider value>{children}</Opened.Provider>
+          {actions.length > 0 && (
+            <div className="nk-opens__actions">
+              {actions.map(({ label, icon, onClick, disabled = false }) => (
+                <SmallButton key={label} word={label} sign={icon} disabled={disabled} onClick={onClick} />
+              ))}
+            </div>
+          )}
         </div>
       )}
       <ComponentStyles name="opening-row" css={OPENING_ROW_STYLES} />

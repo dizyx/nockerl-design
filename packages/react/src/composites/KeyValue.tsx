@@ -3,7 +3,10 @@
  * what is known about a session. For many things with the same facts there is NockerlTable.
  *
  * The label stands beside its value, and above it where there is little room. A value of several lines stands
- * in a code box. A long one is cut after a few lines, with "Show all" below, and it can always be copied.
+ * in a code box. A long one is cut after a few lines, with "Show all" below.
+ *
+ * On a surface of its own, an id or a long text can be copied, and the button for that comes out under the mouse. In a
+ * card there is none, unless you ask for it.
  *
  * What a tool was given has to stand here exactly as it is, because somebody may have to allow it.
  */
@@ -23,9 +26,9 @@ export interface NockerlKeyValueItem {
   label: string;
   /** A text, a number, a list of them, or anything else: a badge, a link. Without it, "Not set" stands there, and an empty text says "Empty". */
   value?: ReactNode;
-  /** In the letters for code, with a copy button: an id, a path, a number of tokens. */
+  /** In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied. */
   mono?: boolean;
-  /** What is copied, when that is something else than the value. It always brings the button. */
+  /** What is copied, when that is something else than the value. It brings the button, in the compact size, too. */
   copyText?: string;
 }
 
@@ -48,7 +51,7 @@ const PICTURE = ':is(img, svg, .nk-av):first-child';
 
 export const NOCKERL_KEY_VALUE_STYLES = `
 /* column: how wide the labels are. side and above: the room around a fact. hit: how far the copy button reaches beyond its sign. */
-.nk-kv { --nk-kv-column: calc(var(--space-16) + var(--space-12)); --nk-kv-side: var(--space-4); --nk-kv-above: var(--space-3); --nk-kv-line: var(--font-line-height-20); --nk-kv-hit: 6px; --nk-kv-narrow: 360px;
+.nk-kv { --nk-kv-column: calc(var(--space-16) + var(--space-12)); --nk-kv-side: var(--space-4); --nk-kv-above: var(--space-3); --nk-kv-line: var(--font-line-height-20); --nk-kv-hit: var(--space-1); --nk-kv-narrow: 360px;
   margin: 0; min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--nk-kv-line) var(--font-family-sans); }
 .nk-kv__fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
 .nk-kv__fact + .nk-kv__fact { border-top: var(--space-px) solid var(--color-card-hairline); }
@@ -65,16 +68,29 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv__value--mono { font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-regular); }
 /* The sign ends where the row ends. What a mouse or a finger hits is larger, and takes no room. */
 .nk-ico.nk-kv__copy { flex: 0 0 auto; margin: calc(-1 * var(--space-1)) calc(-1 * var(--nk-kv-hit)); }
-.nk-ico.nk-copy.nk-kv__copy:not(.is-copied) { color: var(--color-on-card-muted); }
+/* With a mouse, the button comes out under it, and with the keyboard. A finger has nothing to point with, so there it is always to be seen. */
+@media (hover: hover) {
+  .nk-kv:not(.nk-kv--compact) .nk-kv__copy { opacity: 0; transition: opacity var(--motion-duration-fast), background-color var(--motion-duration-fast), transform var(--motion-duration-fast); }
+  .nk-kv:not(.nk-kv--compact) :is(.nk-kv__fact:is(:hover, :has(:focus-visible)) .nk-kv__copy, .nk-kv__copy.is-copied) { opacity: 1; }
+}
 
-.nk-kv--compact { --nk-kv-column: calc(var(--space-16) + var(--space-8)); --nk-kv-side: var(--space-0); --nk-kv-above: var(--space-0); --nk-kv-line: var(--font-line-height-16); --nk-kv-hit: 5px; font-size: var(--font-size-12); }
-/* A percentage here is the width of the list. So there are 4 between two facts, and 8 when the labels stand above, to show what belongs together. */
-.nk-kv--compact .nk-kv__fact + .nk-kv__fact { padding-top: clamp(var(--space-1), (var(--nk-kv-narrow) - 100%) * 999, var(--space-2)); border-top: 0; }
-.nk-kv--compact.nk-kv--aligned .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-1); }
-.nk-kv--compact.nk-kv--stacked .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-2); }
+/* In a card: smaller, and the labels are only as wide as the widest of them. */
+.nk-kv--compact { --nk-kv-column: calc(var(--space-16) + var(--space-8)); --nk-kv-line: calc(var(--font-line-height-16) + var(--space-0-5)); --nk-kv-hit: calc(var(--space-1) + var(--space-px)); container: nk-kv / inline-size; contain-intrinsic-inline-size: var(--nk-kv-narrow);
+  display: grid; grid-template-columns: fit-content(var(--nk-kv-column)) minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--font-size-12); }
+.nk-kv.nk-kv--compact .nk-kv__fact { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; padding: 0; border: 0; }
+.nk-kv--compact .nk-kv__label { font-weight: var(--font-weight-light); }
+.nk-kv--compact .nk-ico.nk-copy.nk-kv__copy:not(.is-copied) { color: var(--color-on-card-muted); }
+/* With the labels above their values, more room between two facts shows what belongs together. */
+.nk-kv.nk-kv--compact.nk-kv--stacked { row-gap: var(--space-2); }
+.nk-kv.nk-kv--compact.nk-kv--stacked .nk-kv__fact { grid-template-columns: 100%; row-gap: var(--space-0-5); }
+@container nk-kv (width < 360px) {
+  .nk-kv.nk-kv--compact:not(.nk-kv--aligned) .nk-kv__fact { grid-template-columns: 100%; row-gap: var(--space-0-5); }
+  .nk-kv.nk-kv--compact:not(.nk-kv--aligned, .nk-kv--stacked) .nk-kv__fact + .nk-kv__fact { padding-top: var(--space-1); }
+}
+@media (prefers-reduced-motion: reduce) { .nk-kv:not(.nk-kv--compact) .nk-kv__copy { transition: none; } }
 /* A box needs more room, also to its own label. */
-.nk-kv__fact:has(.nk-code) { row-gap: var(--space-1); }
-.nk-kv.nk-kv--compact .nk-kv__fact:is(:has(.nk-code) + *, * + :has(.nk-code)) { padding-top: var(--space-2); }
+.nk-kv.nk-kv .nk-kv__fact:has(.nk-code) { row-gap: var(--space-1); }
+.nk-kv.nk-kv--compact .nk-kv__fact:is(:has(.nk-code) + *, * + :has(.nk-code)) { padding-top: var(--space-1); }
 `;
 
 /** What says itself. React would show `false` as nothing at all, and a list of texts as one long word. */
@@ -87,7 +103,7 @@ function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValue
   // An empty text is a value, too. In a change of a file it means that something goes.
   if (text === '') return <span className="nk-kv__none">Empty</span>;
   if (text?.includes('\n')) return <NockerlCodeBlock size="slim" code={text} wrap maxLines={maxLines} {...(copyText !== undefined && { copyText })} />;
-  const copy = copyText ?? (mono || (text && text.length > LONG) ? text : undefined);
+  const copy = copyText ?? (!slim && (mono || (text && text.length > LONG)) ? text : undefined);
   return (
     <>
       {text === undefined ? (
@@ -98,7 +114,7 @@ function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValue
         </CutText>
       )}
       {copy !== undefined && (
-        <NockerlCopyButton className="nk-kv__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label={`Copy ${label}`} onCopy={() => navigator.clipboard.writeText(copy)} />
+        <NockerlCopyButton className="nk-kv__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 20} label={`Copy ${label}`} onCopy={() => navigator.clipboard.writeText(copy)} />
       )}
     </>
   );

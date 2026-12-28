@@ -41,7 +41,7 @@ export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   collapseContext?: number;
   /** Numbers in front of the lines, and `@@` where a place begins. By default only in the regular size. */
   showLineNumbers?: boolean;
-  /** Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed. */
+  /** Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed. */
   wrap?: boolean;
   /** Shows only so many lines, with "Show all 214 lines" below. */
   maxLines?: number;
@@ -53,7 +53,7 @@ export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   isNew?: boolean;
   /** Something else to copy than the new text. */
   copyText?: string;
-  /** `slim` has no bar at the top and less space, for a card. */
+  /** `slim` has no bar at the top and less space. */
   size?: 'regular' | 'slim';
 }
 
@@ -66,6 +66,8 @@ const WIDE = 640;
 
 const SUCCESS = 'var(--color-status-success)';
 const ERROR = 'var(--color-status-error)';
+/** The words of a new or an old line. In the pure color they cannot be read on the wash of the line. */
+const lineInk = (color: string): string => `color-mix(in srgb, ${color} 75%, var(--color-on-card))`;
 
 const DIFF_STYLES = `
 .nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * 1ch); --nk-code-start: calc(var(--nk-code-gutter) + 1ch); }
@@ -73,8 +75,8 @@ const DIFF_STYLES = `
 .nk-diff__folder { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
 .nk-diff__file { color: var(--color-on-card); }
 .nk-diff__counts { display: flex; gap: var(--space-2); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-diff__new { color: ${softInk(SUCCESS)}; }
-.nk-diff__old { color: ${softInk(ERROR)}; }
+.nk-diff__new { color: ${lineInk(SUCCESS)}; }
+.nk-diff__old { color: ${lineInk(ERROR)}; }
 .nk-diff__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them.
@@ -84,10 +86,11 @@ const DIFF_STYLES = `
   margin-left: calc(-1 * var(--nk-code-start)); margin-right: 1ch; padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
 /* A line that breaks goes on below its own words and not below its sign. So nobody takes a hyphen in it for the sign of the next line. */
 .nk-diff.nk-code--wrap .nk-code__row::before { position: absolute; margin: 0; }
-.nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${softInk(SUCCESS)}; }
-.nk-code__row--removed { --nk-code-ground: color-mix(in srgb, ${ERROR} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${ERROR}; color: ${softInk(ERROR)}; }
+.nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${lineInk(SUCCESS)}; }
+.nk-code__row--removed { --nk-code-ground: color-mix(in srgb, ${ERROR} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${ERROR}; color: ${lineInk(ERROR)}; }
 .nk-diff :is(.nk-code__row--added, .nk-code__row--removed)::before { color: inherit; }
-.nk-diff__word { background: color-mix(in srgb, var(--nk-diff-tone) 30%, transparent); border-radius: var(--radius-track); }
+/* What has changed in the line stands on a stronger wash, so it needs more ink. */
+.nk-diff__word { background: color-mix(in srgb, var(--nk-diff-tone) 30%, transparent); border-radius: var(--radius-track); color: ${softInk('var(--nk-diff-tone)')}; }
 
 .nk-diff .nk-code__part:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 
@@ -238,7 +241,7 @@ function inParts(groups: Group[], most: number): Group[] {
  *
  * @example
  * <NockerlDiff path="src/net/backoff.ts" before={old} after={now} />
- * <NockerlDiff size="slim" before={input.old_string} after={input.new_string} />
+ * <NockerlDiff path={input.file_path} before={input.old_string} after={input.new_string} showLineNumbers={false} wrap />
  */
 export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function NockerlDiff(
   { path, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },

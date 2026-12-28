@@ -27,13 +27,16 @@ export type Card = Omit<NockerlSubagentCardProps, 'latest' | 'steps' | 'calls' |
   tools?: Omit<NockerlSubagentToolProps, 'icon'>[];
   calls?: NockerlSubagentCallProps[];
   stops?: boolean;
+  /** The words of the buttons below the opened steps. */
+  actions?: string[];
 };
 let shown = 0;
 let stopped = 0;
+const clicked: string[] = [];
 
 const stepsOf = (steps?: NockerlSubagentStepProps[]) => steps?.map((step, i) => <NockerlSubagentStep key={i} {...step} />);
-const cardOf = ({ latest, steps, tools, calls, stops, ...card }: Card, i: number) => (
-  <NockerlSubagentCard key={i} {...card} latest={stepsOf(latest)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
+const cardOf = ({ latest, steps, tools, calls, stops, actions, ...card }: Card, i: number) => (
+  <NockerlSubagentCard key={i} {...card} {...(actions && { stepsActions: actions.map((label) => ({ label, onClick: () => void clicked.push(label) })) })} latest={stepsOf(latest)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
 );
 
 /** Shows new cards, in a group or alone, and says how many milliseconds it took. */
@@ -58,4 +61,4 @@ async function drawn(): Promise<void> {
   for (let i = 0; i < 2; i++) await new Promise((next) => requestAnimationFrame(() => setTimeout(next)));
 }
 
-Object.assign(globalThis, { show, drawn, stopped: () => stopped });
+Object.assign(globalThis, { show, drawn, stopped: () => stopped, clicked });

@@ -17,7 +17,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
-import { NockerlBadge } from '../primitives/Badge.js';
+import { CardLabel } from '../primitives/CardLabel.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
@@ -33,7 +33,7 @@ export interface CardSecondLine {
 }
 
 /** A label is gray. With `accent` it is cyan, for something that somebody should notice. */
-export type CardLabel = string | { text: string; accent: boolean };
+export type CardHeadLabel = string | { text: string; accent: boolean };
 
 /** What the row does not show, from the first word to the last: because it has no room, or because the text has more lines. */
 export interface CardCut {
@@ -54,7 +54,7 @@ export interface CardHeadProps {
   line?: string | undefined;
   /** `code` is for a tool, in one line. `words` is for a title, and it breaks. */
   letters?: 'code' | 'words';
-  labels?: CardLabel[];
+  labels?: CardHeadLabel[];
   secondLine?: CardSecondLine | undefined;
   /** How it is doing, at the right. It is only for the eye. */
   end?: ReactNode;
@@ -88,13 +88,12 @@ export const CARD_HEAD_STYLES = `
 .nk-head__line { color: var(--color-on-card-muted); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
-.nk-head__words .nk-badge { display: block; box-sizing: border-box; line-height: var(--font-line-height-14); }
 /* It is as wide as its words, so that the row notices when their letters load late. */
 .nk-head__below { flex: 1 0 100%; min-width: 0; display: flex; }
 .nk-head__second { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-head__second--mono { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 /* It lies above the button. */
-.nk-head__link { position: relative; z-index: 1; color: var(--color-on-card); text-decoration: underline var(--space-px) var(--color-accent-primary); text-underline-offset: .2em; }
+.nk-head__link { position: relative; z-index: 1; color: var(--color-on-card); text-decoration: underline var(--space-px) var(--color-accent-primary); text-underline-offset: calc(var(--space-0-5) + var(--space-px)); }
 .nk-head__link:hover { color: var(--color-accent-primary); }
 .nk-head__link:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 
@@ -103,12 +102,13 @@ export const CARD_HEAD_STYLES = `
 .nk-head__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-on-card-muted); }
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
-/* With a title made of words, everything breaks. Each piece keeps to the left edge of the title then. The arrow stays at the right. */
+/* With a title made of words, everything breaks. Each piece keeps to the left edge of the title then, and the tile stays beside the title. The arrow stays at the right. */
 .nk-head__rest { display: contents; }
-.nk-head--words { flex-wrap: nowrap; }
-.nk-head--words .nk-head__rest { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--nk-head-gap); }
-.nk-head--words .nk-head__words { flex-basis: calc(3 * var(--space-16) + var(--space-2)); }
-.nk-head--words .nk-head__words .nk-badge { height: auto; white-space: normal; overflow-wrap: anywhere; }
+.nk-head--words { --nk-head-in: calc(var(--space-6) + var(--nk-head-gap)); flex-wrap: nowrap; }
+.nk-head--words .nk-head__rest { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--nk-head-gap); padding-left: var(--nk-head-in); }
+.nk-head--words .nk-head__tile { margin-left: calc(-1 * var(--nk-head-in)); }
+.nk-head--words .nk-head__words { flex-basis: min(3 * var(--space-16) + var(--space-2), 100% - var(--space-px)); }
+.nk-head--words .nk-head__words .nk-label { white-space: normal; }
 .nk-head--words .nk-head__second { white-space: normal; overflow-wrap: anywhere; }
 .nk-head--words .nk-head__end { position: relative; z-index: 1; flex-wrap: wrap; margin-left: 0; gap: var(--space-1) var(--space-2); }
 .nk-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -127,6 +127,7 @@ export const SecondWords = ({ text, href, code }: CardSecondLine) =>
   ) : (
     <>
       {unseen(text)}
+      {code && ' '}
       {code && <span className="nk-head__code">{unseen(code)}</span>}
     </>
   );
@@ -138,7 +139,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
   const [lineGoesOn, secondGoesOn] = [goesOn(line), goesOn(secondLine?.text)];
   useLayoutEffect(() => {
     const name = words.current!.firstElementChild!;
-    const labels = [...words.current!.querySelectorAll('.nk-badge')];
+    const labels = [...words.current!.querySelectorAll('.nk-label')];
     const second = words.current!.querySelector('.nk-head__second');
     // The name ends before the space in front of the line.
     const until = name.querySelector('.nk-head__line')?.previousSibling;
@@ -166,10 +167,10 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
   return (
     <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')} style={{ '--nk-head-tile': color } as CSSProperties}>
       {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={unseenSaid(said)} onClick={onToggle} /> : <span className="nk-head__said">{unseenSaid(said)}</span>}
-      <span className="nk-head__tile" aria-hidden="true">
-        {icon}
-      </span>
       <span className="nk-head__rest">
+        <span className="nk-head__tile" aria-hidden="true">
+          {icon}
+        </span>
         <span ref={words} className="nk-head__words">
           <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
             {unseen(name)}
@@ -183,7 +184,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
           </span>
           {labels.map((label, i) => {
             const { text, accent } = typeof label === 'string' ? { text: label, accent: false } : label;
-            return <NockerlBadge key={i} label={text} tone={accent ? 'accent' : 'neutral'} variant="soft" size="sm" mono />;
+            return <CardLabel key={i} text={text} accent={accent} />;
           })}
           {secondLine && (
             <span className="nk-head__below">
