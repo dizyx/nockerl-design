@@ -26,7 +26,7 @@ export interface CardSecondLine {
   mono?: boolean;
 }
 
-/** What does not fit into the row, from the first word to the last. */
+/** What the row does not show, from the first word to the last: because it has no room, or because the text has more lines. */
 export interface CardCut {
   /** The name itself. Then the line behind it has no room at all. */
   name: boolean;
@@ -69,14 +69,15 @@ export const CARD_HEAD_STYLES = `
 
 /* A label that has no room behind the name goes below it. When there is less room than this for the words, how it is doing goes below them. */
 .nk-head__words { flex: 1 1 var(--space-16); min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); }
-.nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One line, with every space that a command has. */
+.nk-head__words > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .nk-head__name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-head__line { color: var(--color-on-card-muted); }
 .nk-head__words .nk-badge { display: block; box-sizing: border-box; line-height: var(--font-line-height-14); }
 /* It is as wide as its words, so that the row notices when their letters load late. */
 .nk-head__below { flex: 1 0 100%; min-width: 0; display: flex; }
-.nk-head__second { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+.nk-head__second { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-head__second--mono { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 /* It lies above the button. */
 .nk-head__link { position: relative; z-index: 1; color: var(--color-on-card); text-decoration: underline var(--space-px) var(--color-accent-primary); text-underline-offset: .2em; }
@@ -91,6 +92,13 @@ export const CARD_HEAD_STYLES = `
 .nk-head__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nk-head__all, .nk-head__arrow svg { transition: none; } }
 `;
+
+/** Of a text with several lines, the row shows the first. Read as one line, two commands would look like one. */
+const firstLine = (text: string): string => {
+  const [first, ...others] = text.trimEnd().split(/\r?\n/);
+  return others.length > 0 ? `${first} …` : text;
+};
+const goesOn = (text = ''): boolean => firstLine(text) !== text;
 
 /** Whether the words end behind their room. `scrollWidth` only knows whole pixels, and the three dots come for half of one, too. */
 function cutOff(box: Element, words: Node = box, dots = 0): boolean {
@@ -115,18 +123,19 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
   const words = useRef<HTMLSpanElement>(null);
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
+  const [lineGoesOn, secondGoesOn] = [goesOn(line), goesOn(secondLine?.text)];
   useLayoutEffect(() => {
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-badge')];
     const second = words.current!.querySelector('.nk-head__second');
     const look = (): void => {
-      const line = cutOff(name);
+      const noRoom = cutOff(name);
       const cut: CardCut = {
         // The three dots take the place of the last letters.
-        name: line && cutOff(name, name.firstChild!, parseFloat(getComputedStyle(name).fontSize)),
-        line,
+        name: noRoom && cutOff(name, name.firstChild!, parseFloat(getComputedStyle(name).fontSize)),
+        line: noRoom || lineGoesOn,
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
-        secondLine: second !== null && cutOff(second),
+        secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
       const next = JSON.stringify(cut);
       if (next !== known.current) onCut(cut);
@@ -137,7 +146,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
     const sizes = new ResizeObserver(look);
     for (const one of [name, ...labels, second]) if (one) sizes.observe(one);
     return () => sizes.disconnect();
-  }, [texts, onCut]);
+  }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
   return (
     <div className={open ? 'nk-head nk-head--open' : 'nk-head'} style={{ '--nk-head-tile': color } as CSSProperties}>
@@ -148,7 +157,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
       <span ref={words} className="nk-head__words">
         <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
           {name}
-          {line && <span className="nk-head__line"> {line}</span>}
+          {line && <span className="nk-head__line"> {firstLine(line)}</span>}
         </span>
         {labels.map((label, i) => (
           <NockerlBadge key={i} label={label} tone="neutral" variant="soft" size="sm" mono />
@@ -156,7 +165,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
         {secondLine && (
           <span className="nk-head__below">
             <span className={secondLine.mono ? 'nk-head__second nk-head__second--mono' : 'nk-head__second'} aria-hidden={secondLine.href ? undefined : true}>
-              <SecondWords {...secondLine} />
+              <SecondWords {...secondLine} text={firstLine(secondLine.text)} />
             </span>
           </span>
         )}

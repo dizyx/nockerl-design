@@ -29,7 +29,7 @@ export type NockerlToolSecondLine = CardSecondLine;
 export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The name of the tool: "Bash". */
   name: string;
-  /** What it does, in one line behind the name: the command, or the file. */
+  /** What it does, behind the name: the command, or the file. Of several lines, the first is shown, and all of them stand inside. */
   line?: string;
   /** The sign in the tile, an svg. */
   icon: ReactNode;
@@ -95,7 +95,7 @@ export const NOCKERL_TOOL_CARD_STYLES = `
 /* Text from a parser has small letters here, too. */
 .nk-tool__body .nk-prose--compact { --nk-prose-line: calc(var(--font-line-height-16) + var(--space-0-5)); --nk-prose-text: var(--font-size-12)/var(--nk-prose-line); --nk-prose-h1: var(--font-size-14)/var(--font-line-height-20);
   --nk-prose-gap: var(--space-2); --nk-prose-above: var(--space-3); }
-.nk-tool__full { overflow-wrap: anywhere; }
+.nk-tool__full { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 

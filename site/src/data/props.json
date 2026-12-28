@@ -4561,7 +4561,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What it does, in one line behind the name: the command, or the file."
+          "description": "What it does, behind the name: the command, or the file. Of several lines, the first is shown, and all of them stand inside."
         },
         {
           "name": "icon",
