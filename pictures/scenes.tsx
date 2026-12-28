@@ -5,36 +5,22 @@
  * whoever approves a new one sees at once how the states go together.
  */
 import type { CSSProperties, ReactNode } from 'react';
+import type { Scene } from './scene';
+import { CHAT } from './scenes-chat';
 import {
   NockerlBadge,
   NockerlButton,
   NockerlChip,
-  NockerlCodeBlock,
   NockerlIcon,
   NockerlIconButton,
   NockerlLanguageBadge,
   NockerlLockup,
   NockerlLogo,
-  NockerlMessage,
   NockerlProductMark,
   NockerlSegmentedControl,
   NockerlSurface,
-  NockerlSystemLine,
   NockerlTabs,
-  type NockerlCodePiece,
 } from '../packages/react/src/index';
-
-export interface Scene {
-  name: string;
-  /** The widths of the window, in pixels. A part that looks the same in every width needs one. */
-  widths: number[];
-  /** What it stands on. By default the page. */
-  on?: 'chat';
-  show: () => ReactNode;
-}
-
-/** A folded and an open Fold, a tablet, and a big window. For parts that change with the width. */
-const SCREENS = [411, 850, 1280, 1680];
 
 const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
 const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
@@ -209,180 +195,4 @@ const tabs: Scene = {
   ),
 };
 
-const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
-const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
-const LONG =
-  'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
-
-const message: Scene = {
-  name: 'message',
-  widths: SCREENS,
-  on: 'chat',
-  show: () => (
-    <>
-      <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>
-        Cap the retry count at 3.
-      </NockerlMessage>
-      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '1m 12s']}>
-        <p>{LONG}</p>
-        <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
-          A card, as wide as the message
-        </NockerlSurface>
-        <p>The tests run now.</p>
-      </NockerlMessage>
-      <NockerlMessage from="user" status="sent" meta={['10:28 AM']}>
-        Do the tests pass?
-      </NockerlMessage>
-      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:28 AM', 'Large 2.1', '4s']}>
-        Yes, all 48.
-      </NockerlMessage>
-      <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
-        Then write a short note for the others about what you changed and why, and how they can try it on their own machines.
-      </NockerlMessage>
-    </>
-  ),
-};
-
-const messageStates: Scene = {
-  name: 'message-states',
-  widths: [560],
-  on: 'chat',
-  show: () => (
-    <>
-      <NockerlMessage from="user" status="sending" meta={['10:26 AM']}>
-        Use exponential backoff.
-      </NockerlMessage>
-      <NockerlMessage from="user" status="unsure" actions={[RETRY, DISCARD]}>
-        Add a metric for it, too.
-      </NockerlMessage>
-      <NockerlMessage from="user" status="notSent" actions={[{ ...RETRY, disabled: true }, DISCARD]}>
-        Then try it once more.
-      </NockerlMessage>
-      <NockerlMessage from="agent" status="working" meta={['12s']} />
-      <NockerlMessage from="agent" status="stopped" meta={['10:30 AM']} onCopy={() => {}}>
-        I look at the reconnect loop first.
-      </NockerlMessage>
-      <NockerlMessage from="agent" status="failed" statusText="Reply failed: the gateway closed the connection" onCopy={() => {}} actions={[RETRY]}>
-        I look at the reconnect loop first.
-      </NockerlMessage>
-      {(['agent', 'user'] as const).map((from) =>
-        (['first', 'middle', 'last'] as const).map((position) => (
-          <NockerlMessage key={from + position} from={from} position={position} selected={position === 'middle'}>
-            The {position} one of a run
-          </NockerlMessage>
-        )),
-      )}
-      <NockerlMessage from="user" media={<div style={{ width: 160, height: 90, borderRadius: 12, background: 'var(--color-accent-tertiary)' }} />}>
-        With a photo
-      </NockerlMessage>
-    </>
-  ),
-};
-
-/** Twice as large, as for somebody who has set their browser to 200 %. Nothing may be cut off. */
-const messageLarge: Scene = {
-  name: 'message-large',
-  widths: [411],
-  on: 'chat',
-  show: () => (
-    <div style={{ zoom: 2 }}>
-      <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
-        Cap the retry count at 3.
-      </NockerlMessage>
-      <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '1m 12s']}>
-        See com.dizyx.nockerl.design.components.NockerlMessage
-      </NockerlMessage>
-    </div>
-  ),
-};
-
-const compact = <NockerlIcon path="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />;
-const systemLine: Scene = {
-  name: 'system-line',
-  widths: SCREENS,
-  on: 'chat',
-  show: () => (
-    <>
-      <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
-      <NockerlSystemLine text="Context compacted" icon={compact} />
-      <NockerlSystemLine text="Without a sign" />
-      <NockerlSystemLine
-        text="Words that need more room than a folded phone has. They break, and the lines at both sides stay"
-        icon={compact}
-      />
-      <NockerlMessage from="user">Then commit it.</NockerlMessage>
-    </>
-  ),
-};
-
-/** Colored code in one line for each line: words between two bars have the color of the letter in front of them. */
-const KINDS = { k: 'keyword', f: 'function', s: 'string', n: 'number', t: 'type', c: 'comment' } as const;
-const colored = (code: string): NockerlCodePiece[][] =>
-  code.split('\n').map((line) =>
-    line
-      .split(/([kfsntc]\|[^|]*\|)/)
-      .filter(Boolean)
-      .map((text) => (/^[kfsntc]\|.*\|$/.test(text) ? { text: text.slice(2, -1), kind: KINDS[text[0] as keyof typeof KINDS] } : { text })),
-  );
-const KOTLIN = colored(`k|suspend| k|fun| f|reconnect|(attempt: t|Int|) {
-  delay(nextDelay(attempt)) c|// at most 30 s|
-}`);
-const TYPESCRIPT = colored(`k|import| { nextDelay } k|from| s|'./backoff'|;
-
-k|export async function| f|reconnect|(attempt: t|number|) {
-  k|await| f|sleep|(f|nextDelay|(attempt)); c|// at most 30 s, and a little randomness, so that not every client comes back at once|
-  k|if| (attempt > n|12|) k|throw new| t|Error|(s|'The gateway does not answer'|);
-}`);
-const OUTPUT = Array.from({ length: 214 }, (_, i) => (i === 0 ? '> Task :app:testDebugUnitTest' : `${i} tests completed`)).join('\n');
-const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
-const PATH = 'packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt';
-
-const code: Scene = {
-  name: 'code',
-  widths: SCREENS,
-  on: 'chat',
-  show: () => (
-    <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM']}>
-      <p>{LONG}</p>
-      <NockerlCodeBlock filename="SseClient.kt" language="Kotlin" code={KOTLIN} />
-      <NockerlCodeBlock filename="Output" code={OUTPUT} maxLines={2} />
-      <NockerlCodeBlock filename="Command" code={COMMAND} wrap />
-    </NockerlMessage>
-  ),
-};
-
-const codeKinds: Scene = {
-  name: 'code-kinds',
-  widths: [560],
-  on: 'chat',
-  show: () => (
-    <NockerlMessage from="agent">
-      <NockerlCodeBlock filename={PATH} language="TypeScript" code={TYPESCRIPT} showLineNumbers highlightLines={[4]} />
-      <NockerlCodeBlock language="TypeScript" code={TYPESCRIPT} showLineNumbers firstLine={97} highlightLines={[100]} wrap />
-      <NockerlCodeBlock code="bun add @dizyx/nockerl-react" />
-      <NockerlCodeBlock code={TYPESCRIPT} highlightLines={[4]} />
-      <NockerlCodeBlock filename="Output" code={OUTPUT.split('\n').slice(0, 4).join('\n')} maxLines={2} expanded />
-      <NockerlCodeBlock filename="Result" tone="error" code={'e: Backoff.kt:14:18 unresolved reference: Random\nBUILD FAILED in 3s'} />
-      <NockerlCodeBlock size="slim" filename="Input" code={'{\n  "pattern": "localStorage"\n}'} />
-      <NockerlCodeBlock size="slim" filename="Result" language="TypeScript" code={TYPESCRIPT} showLineNumbers highlightLines={[4]} maxLines={5} />
-      <NockerlCodeBlock size="slim" code={COMMAND} wrap />
-      <NockerlCodeBlock size="slim" filename="Result" tone="error" code="No such file: src/lib/unit.ts" />
-    </NockerlMessage>
-  ),
-};
-
-const codeLarge: Scene = {
-  name: 'code-large',
-  widths: [411],
-  on: 'chat',
-  show: () => (
-    <div style={{ zoom: 2 }}>
-      <NockerlMessage from="agent">
-        <NockerlCodeBlock filename="Backoff.kt" language="Kotlin" code={KOTLIN} maxLines={2} />
-        <NockerlCodeBlock size="slim" filename="Command" code={COMMAND} wrap />
-      </NockerlMessage>
-    </div>
-  ),
-};
-
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, message, messageStates, messageLarge, systemLine, code, codeKinds, codeLarge];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT];

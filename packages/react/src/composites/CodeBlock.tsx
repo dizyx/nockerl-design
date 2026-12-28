@@ -11,7 +11,7 @@
  * A long file costs little, because only what is near the screen is drawn. The rest is there as plain text,
  * so that the search of the browser and a selection still find it.
  */
-import { Fragment, forwardRef, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -19,6 +19,7 @@ import { nockerlLanguageLabel } from '../languageLabel.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
+import { useScrollsSideways } from '../scrollsSideways.js';
 
 /** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
 export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'type' | 'comment';
@@ -86,18 +87,20 @@ export const NOCKERL_CODE_BLOCK_STYLES = `
 .nk-code__corner { position: absolute; z-index: 1; top: var(--space-1); right: calc(var(--nk-code-side) - var(--nk-code-hit)); display: flex; border-radius: var(--space-2); background: var(--nk-code-ground); }
 .nk-code__corner .nk-ico.nk-code__copy { margin: 0; }
 
-.nk-code__scroll { margin: 0; padding: var(--space-2) 0; font: inherit; tab-size: 4; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* Two classes, and everything set back: a page often has a look of its own for pre and code. */
+.nk-code .nk-code__scroll { margin: 0; padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; tab-size: 4;
+  overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .nk-code__scroll:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-code__lines { display: block; min-width: max-content; font: inherit; }
+.nk-code .nk-code__lines { display: block; min-width: max-content; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
 .nk-code__part { display: block; min-width: max-content; }
 .nk-code__row, .nk-code__part--plain { display: block; box-sizing: border-box; padding: 0 var(--nk-code-side) 0 var(--nk-code-start); white-space: pre; }
 /* Room for the button in the corner, so that the end of a line is not below it. */
 .nk-code--bare :is(.nk-code__row, .nk-code__part--plain) { padding-right: var(--space-10); }
 /* A part that is not on the screen is skipped. Its height is known, and so is the width: all letters are as wide as each other. */
 .nk-code--long .nk-code__part { content-visibility: auto; contain-intrinsic-height: auto calc(var(--nk-code-part) * var(--nk-code-line)); }
-.nk-code--long .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }
+.nk-code.nk-code--long .nk-code__lines { min-width: calc(var(--nk-code-columns) * 1ch + var(--nk-code-start) + var(--space-10)); }
 
-.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
+.nk-code.nk-code--wrap :is(.nk-code__lines, .nk-code__part) { min-width: 0; }
 .nk-code--wrap :is(.nk-code__row, .nk-code__part--plain) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
@@ -129,7 +132,7 @@ export const NOCKERL_CODE_BLOCK_STYLES = `
 .nk-code--slim { --nk-code-side: calc(var(--space-2) + var(--space-0-5)); --nk-code-line: var(--font-line-height-16); --nk-code-hit: 5px; border-radius: var(--space-2); }
 .nk-code--slim .nk-code__head { padding: var(--space-1) var(--nk-code-side) 0; border-bottom: 0; background: none; color: var(--color-on-card-muted); }
 .nk-code--slim .nk-code__name { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
-.nk-code--slim .nk-code__head + .nk-code__scroll { padding-top: var(--space-0-5); }
+.nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding-top: var(--space-0-5); }
 .nk-code--slim .nk-code__corner { color: var(--color-on-card-muted); }
 .nk-code--slim .nk-code__more { padding-block: var(--space-1); }
 
@@ -165,11 +168,13 @@ const Part = memo(
   function Part({ lines, first, numbered, marked, long }: PartProps) {
     const box = useRef<HTMLSpanElement>(null);
     const [near, setNear] = useState(!long);
-    useEffect(() => {
+    useLayoutEffect(() => {
       const part = box.current!;
       if (near) return;
-      // The browser says when it starts to draw a part that it has skipped until then.
-      if (!('oncontentvisibilityautostatechange' in part)) return setNear(true);
+      // What is on the screen already is drawn before anybody sees the page. Of everything else, the browser says when it
+      // starts to draw it.
+      const { top, bottom } = part.getBoundingClientRect();
+      if ((bottom > 0 && top < innerHeight) || !('oncontentvisibilityautostatechange' in part)) return setNear(true);
       const onChange = (event: Event): void => setNear(!(event as ContentVisibilityAutoStateChangeEvent).skipped);
       part.addEventListener('contentvisibilityautostatechange', onChange);
       return () => part.removeEventListener('contentvisibilityautostatechange', onChange);
@@ -247,20 +252,16 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const [ownOpen, setOwnOpen] = useState(false);
   const open = expanded ?? ownOpen;
 
-  // Only the browser knows whether a line is longer than the box, and how many rows a line takes that breaks.
   const scroller = useRef<HTMLPreElement>(null);
-  const [scrolls, setScrolls] = useState(false);
+  const scrolls = useScrollsSideways(scroller);
+  // Only the browser knows how many rows a line takes when it breaks.
   const [tall, setTall] = useState(false);
   useLayoutEffect(() => {
-    const box = scroller.current!;
-    const content = box.firstElementChild!;
-    const look = (): void => {
-      setScrolls(box.scrollWidth > box.clientWidth);
-      setTall(wrap && maxLines !== undefined && content.scrollHeight > maxLines * parseFloat(getComputedStyle(content).lineHeight));
-    };
+    if (!wrap || maxLines === undefined) return setTall(false);
+    const content = scroller.current!.firstElementChild!;
+    const look = (): void => setTall(content.scrollHeight > maxLines * parseFloat(getComputedStyle(content).lineHeight));
     look();
     const sizes = new ResizeObserver(look);
-    sizes.observe(box);
     sizes.observe(content);
     return () => sizes.disconnect();
   }, [lines, wrap, maxLines]);

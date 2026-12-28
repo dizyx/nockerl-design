@@ -26,6 +26,7 @@ export default defineConfig({
     '/components/date-range-picker/': '/components/date-picker/',
     '/components/chat-bubble/': '/components/message/',
     '/components/agent-message/': '/components/message/',
+    '/components/markdown-content/': '/components/prose/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).

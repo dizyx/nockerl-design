@@ -11,7 +11,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <StatusBadge status="approved" />
 
 Density is a **two-tier** system: **`compact`** and **`comfortable`**.
-[Markdown Content](/components/markdown-content/) has the same two, and so does the `density`
+[Prose](/components/prose/) has the same two, and so does the `density`
 prop of the [Table](/components/table/). There is **no third tier**, because no product has
 needed one.
 
@@ -26,7 +26,7 @@ The core rule:
 | --- | --- | --- | --- |
 | Min row height | 32px (`{space.8}`) | 48px (`{space.12}`) | `--density-row-height-*` |
 | Cell / row vertical padding | 4px (`{space.1}`) | 12px (`{space.3}`) | `--density-pad-y-*` |
-| Type ramp pairing | chat ramp (compact) | docs ramp (comfortable) | via [Markdown Content](/components/markdown-content/) |
+| Type ramp pairing | chat ramp (compact) | docs ramp (comfortable) | via [Prose](/components/prose/) |
 
 - **Row height is a floor.** Taller rows exceed it legitimately: the two-line List item
   is 56px in *comfortable*. Compact 32px is the documented dense List row.
@@ -68,7 +68,7 @@ density?: 'comfortable' | 'compact';   // default 'comfortable' (rhythm only)
   gain the prop.
 
 Shipped today: [Table](/components/table/) (`comfortable | compact`) and
-[Markdown Content](/components/markdown-content/) (`comfortable | compact` ramps).
+[Prose](/components/prose/) (`comfortable | compact` ramps).
 Documented but pending: [List](/components/list/). Its spec currently says
 `'comfortable' | 'dense'`; **`dense` is a naming drift** and conforms to `compact` when
 the List container is extracted (rhythm values already agree).

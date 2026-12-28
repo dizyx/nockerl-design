@@ -148,3 +148,13 @@ test('while code is written, the lines that are there do not move', async () => 
     expect(await start()).toEqual(before);
   }
 });
+
+// The last one, because after it the page belongs to another root.
+test('code that comes from a server gets its colors, too', async () => {
+  await page.evaluate((props) => (globalThis as unknown as { showFromServer: (props: unknown) => Promise<void> }).showFromServer(props), { code: long, showLineNumbers: true });
+  await goTo(0);
+  const rows = await onScreen();
+  expect(rows.length).toBeGreaterThan(30);
+  expect(rows.every(([, colored]) => colored === 1)).toBe(true);
+  expect((await file()).rows).toBeLessThan(500);
+});

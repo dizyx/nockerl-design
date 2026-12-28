@@ -4,7 +4,7 @@ Every pull request takes pictures of our web components, in both themes, and com
 in `approved/`. So nothing can look different without somebody noticing. Android has the same in
 `packages/compose`.
 
-`scenes.tsx` says what is in the pictures.
+`scenes.tsx` and `scenes-chat.tsx` say what is in the pictures.
 
 ## When the check is red
 
@@ -20,7 +20,7 @@ Something looks different, or it is new.
 
 ## A new part
 
-Add a scene to `scenes.tsx`. Put its states side by side into one picture, and not each into its own. A
+Add a scene to one of the two. Put its states side by side into one picture, and not each into its own. A
 part that changes with the width of the window gets the widths where it does. We want to stay at about a
 hundred pictures, and the whole run below three minutes.
 

@@ -1,0 +1,49 @@
+// What the frame around a text does, and that its words can be read. How it looks is in the pictures.
+import { expect, test } from 'bun:test';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { contrast, THEMES } from '../../../../scripts/contrast';
+import { NOCKERL_LINK_STYLES } from '../primitives/Link.js';
+import { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable } from './Prose.js';
+
+function mount(element: React.ReactElement): HTMLElement {
+  const host = document.createElement('div');
+  host.innerHTML = renderToStaticMarkup(element);
+  return host;
+}
+
+test('it is a frame around what the parser gives', () => {
+  const prose = (element: React.ReactElement) => mount(element).querySelector('.nk-prose')!;
+  expect(prose(<NockerlProse id="it"><h1>A</h1></NockerlProse>).outerHTML).toBe('<div id="it" class="nk-prose"><h1>A</h1></div>');
+  expect(prose(<NockerlProse density="compact" className="mine" />).className).toBe('nk-prose nk-prose--compact mine');
+  // A parser that gives a string of HTML. The caller has cleaned it, and here it is our own.
+  // eslint-disable-next-line no-restricted-syntax
+  expect(prose(<NockerlProse dangerouslySetInnerHTML={{ __html: '<p>B</p>' }} />).innerHTML).toBe('<p>B</p>');
+});
+
+test('a table keeps its rows and its attributes', () => {
+  const table = mount(
+    <NockerlProseTable id="it">
+      <tbody>
+        <tr>
+          <td>1</td>
+        </tr>
+      </tbody>
+    </NockerlProseTable>,
+  ).querySelector('.nk-prose-table > table')!;
+  expect([table.id, table.textContent]).toEqual(['it', '1']);
+});
+
+/** What text can stand on: a reply, a card, a message of the user, a quote, the page. */
+const GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);
+const INKS = ['on-card', 'on-card-muted'].map((name) => `var(--color-${name})`);
+
+test('links can be read on every ground, in normal and in gray text', () => {
+  const link = /--nk-lnk-ink: (.+?);/.exec(NOCKERL_PROSE_STYLES)![1]!;
+  expect(NOCKERL_LINK_STYLES).toContain('var(--nk-lnk-ink,');
+  for (const theme of THEMES) for (const ground of GROUNDS) for (const ink of INKS) expect(contrast(link.replace('currentColor', ink), 'transparent', ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
+});
+
+test('so can code in a line, on its wash', () => {
+  const [, words, wash] = / code \{.*? color: (.+?); background: (.+?);/.exec(NOCKERL_PROSE_STYLES)!;
+  for (const theme of THEMES) for (const ground of GROUNDS) for (const ink of INKS) expect(contrast(words!.replace('currentColor', ink), wash!.replace('currentColor', ink), ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
+});

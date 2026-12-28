@@ -1,6 +1,6 @@
 ---
-title: Markdown content
-description: The rendered-markdown prose system, the typographic scale and spacing rhythm for a block of assistant or docs markdown.
+title: Prose
+description: The look of text that comes from a parser, such as Markdown. Headings, lists, code, tables and quotes, for a chat or for a page.
 status: approved
 platforms: [web, android]
 ---
@@ -8,15 +8,23 @@ platforms: [web, android]
 import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
-import MarkdownContentDemo from '../../../components/demos/MarkdownContentDemo.tsx';
+import ProseDemo from '../../../components/demos/ProseDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 <StatusBadge status="approved" />
 
 <Example caption="Live · web">
-  <MarkdownContentDemo client:visible />
+  <ProseDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="You bring the parser">
+- **`NockerlProse` is a frame around plain HTML.** It styles what a parser makes: headings, paragraphs, lists, tasks,
+  quotes, code, links, tables, lines and pictures.
+- **Three parts go into the parser,** because they need more than a look: a table that scrolls sideways, code with a copy
+  button, and a link.
+- **The look ends where another part of ours begins.** A card inside a text keeps its own headings.
+</DocCallout>
 
 ## Code
 
@@ -24,19 +32,49 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. It renders a markdown string as prose, with our
-// headings, code and links.
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import {
+  NockerlCodeBlock,
+  NockerlLink,
+  NockerlProse,
+  NockerlProseTable,
+} from '@dizyx/nockerl-react';
 
-export function AssistantMessage({ markdown }: { markdown: string }) {
-  return (
-    <MarkdownContent
-      content={markdown}
-      density="compact"          // chat-bubble density; "comfortable" for docs
-      onImageClick={openLightbox}
+// A block of code comes as <pre><code class="language-ts">.
+type Code = ReactElement<{ className?: string; children: string }>;
+
+// With react-markdown. Other parsers have a place for this, too.
+const components = {
+  table: ({ children }: { children: ReactNode }) => (
+    <NockerlProseTable>{children}</NockerlProseTable>
+  ),
+  a: ({ href, children }: { href: string; children: ReactNode }) => (
+    <NockerlLink href={href} external={href.startsWith('http')}>
+      {children}
+    </NockerlLink>
+  ),
+  pre: ({ children }: { children: Code }) => (
+    <NockerlCodeBlock
+      code={children.props.children}
+      language={children.props.className?.slice(9) ?? ''}
     />
+  ),
+};
+
+// `compact` is for a chat. A page needs no density.
+export function Reply({ text }: { text: string }) {
+  return (
+    <NockerlProse density="compact">
+      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+        {text}
+      </Markdown>
+    </NockerlProse>
   );
 }
+
+// Your parser gives you a string of HTML? Clean it first.
+<NockerlProse dangerouslySetInnerHTML={{ __html: cleanHtml }} />;
 ```
 
 </Fragment>
@@ -106,15 +144,9 @@ Text(text)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'content', type: 'string', required: true, description: 'The raw markdown to render as styled prose.' },
-    { name: 'density', type: "'comfortable' | 'compact'", default: "'comfortable'", description: 'Typographic scale + spacing rhythm. <code>compact</code> = chat-bubble density (the Android heading map); <code>comfortable</code> = docs density (the scale stepped up).' },
-    { name: 'onImageClick', type: '(src: string) => void', description: 'Invoked when a rendered markdown image is clicked (opens a lightbox).' },
-    { name: 'textColor', type: 'string', description: 'Body text color override. Defaults to the surface\'s <code>on-*</code> token (e.g. <code>on-card</code> in an assistant bubble).' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlProse" of="NockerlProse" />
+
+<PropsTable nameLabel="Prop" component="NockerlProseTable" of="NockerlProseTable" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -138,7 +170,32 @@ There is no markdown view on Swift yet.
 </Fragment>
 </DocTabs>
 
+## Two densities
+
+| | `compact`, in a chat | `comfortable`, on a page |
+| --- | --- | --- |
+| Text | 14/20 | 16/26 |
+| `h1` | 16/24 | 24/32 |
+| `h2` | 14/20 | 20/28 |
+| `h3` | 14/20 | 18/26 |
+| `h4` | 14/20, gray | 16/24 |
+| `h5`, `h6` | 12/16, gray | 14/20, gray |
+| Between two blocks | 12 | 16 |
+| Above and below a heading | 20 and 8 | 24 and 8 |
+| Between two points of a list | 4 | 8 |
+| In a table | 12/16, cells 6 by 8 | 14/20, cells 8 by 12 |
+
+The first number is the size of the letters, the second one the height of a line. Text has the weight 300, headings and
+strong words 500.
+
+- **Inside of a point and of a quote** there are 8 above each further block. A box (code, a table, a quote) also has them
+  when it stands right below the words, as in "Install the packages:" with a command.
+- **Code in a line** is a bit smaller than the text around it, and breaks when it is too long.
+- **A quote** stands in a sunken box with a cyan mark, and gets no quote marks around its words.
+- **A task** that is done is gray. Its box is only a sign here, and nobody can click on it.
+
 <DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin tab is a
-proposal, taken from our own app. On Swift, simple markdown works with SwiftUI alone.
+- **Web:** ships `NockerlProse` and `NockerlProseTable`.
+- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
+- **Swift:** has none. Simple Markdown works with SwiftUI alone.
 </DocCallout>

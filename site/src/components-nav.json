@@ -263,8 +263,8 @@
         "slug": "components/diff-viewer"
       },
       {
-        "label": "Markdown content",
-        "slug": "components/markdown-content"
+        "label": "Prose",
+        "slug": "components/prose"
       },
       {
         "label": "Timeline / activity feed",

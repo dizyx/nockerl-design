@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { compare } from './compare';
-import { SCENES, type Scene } from './scenes';
+import type { Scene } from './scene';
+import { SCENES } from './scenes';
 import { serve } from './serve';
 
 export const APPROVED = join(import.meta.dir, 'approved');

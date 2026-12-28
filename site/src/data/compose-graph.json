@@ -3,8 +3,8 @@
   "counts": {
     "components": 99,
     "withContract": 99,
-    "leaf": 76,
-    "optional": 17,
+    "leaf": 75,
+    "optional": 18,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -603,15 +603,6 @@
       "renders": [],
       "consumers": []
     },
-    "MarkdownContent": {
-      "hierTier": "composite",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [],
-      "hasContract": true,
-      "renders": [],
-      "consumers": []
-    },
     "Menu": {
       "hierTier": "behavior",
       "tier": "leaf",
@@ -784,6 +775,20 @@
       "owns": [
         "role=progressbar"
       ],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
+    "Prose": {
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
       "hasContract": true,
       "renders": [],
       "consumers": []
