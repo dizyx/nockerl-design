@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.gallery
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +16,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +36,8 @@ import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
+import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.nockerlProseStyle
 import com.dizyx.nockerl.design.tokens.ThemeMode
@@ -159,7 +164,7 @@ class SmallTextTest {
     }
 
     @Test
-    fun `code in a card is as large as the words around it, and its box reaches 2 above and below it`() {
+    fun `code in a card is as large as the words around it, and its box is as high as its letters`() {
         for (isFromOutside in listOf(false, true)) {
             showInChat(density = 4f, content = {
                 val outside = nockerlProseStyle(COMPACT)
@@ -175,15 +180,82 @@ class SmallTextTest {
                 val ground = colors.onCard.copy(alpha = 0.1f).compositeOver(colors.cardSurface1)
                 val (place, feet) = node.place to node.place.top + node.lines.firstBaseline
                 // No letter reaches so high, so there is only the box.
-                val above = Rect(place.left, feet - 15 * 4, place.right, feet - 14 * 4)
+                val above = Rect(place.left, feet - 13 * 4, place.right, feet - 12 * 4)
                 val box = checkNotNull(screenshot().extent(ground, above))
                 val left = place.left + box.left + 4
                 val beside = Rect(left, place.top - 20, left + 8, place.bottom + 20)
                 val high = checkNotNull(screenshot().extent(ground, beside)).height
                 // Three letters with 7.34 each, and 4 at both sides. Its letters are 17.8 high.
                 assertEquals("$isFromOutside", 3 * 7.34f + 8, box.width / 4, 1f)
-                assertEquals("$isFromOutside", 17.8f + 4, high / 4, 0.5f)
+                assertEquals("$isFromOutside", 17.8f, high / 4, 0.5f)
             }
+        }
+    }
+
+    @Test
+    fun `boxes around code never lie on each other in a card, in rows of one text and in a list`() {
+        val path = "packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/NockerlMessage.kt"
+        for ((fontScale, dp) in listOf(1f to 4f, 1.5f to 4f, 1f to 2.625f, 1.5f to 2.625f)) {
+            showInChat(density = dp, fontScale = fontScale, content = {
+                Box(Modifier.width(280.dp)) {
+                    Card {
+                        val style = nockerlProseStyle(COMPACT)
+                        NockerlProseText(style.asCode(path), style = style.text)
+                        Column {
+                            for (file in FILES) {
+                                NockerlProsePoint("•", style = style) { NockerlProseText(style.asCode(file)) }
+                            }
+                        }
+                    }
+                }
+            }) { colors ->
+                val picture = screenshot()
+                val (rows, files) = text(path) to FILES.map { text(it).place }
+                assertTrue("it has several rows", rows.lines.lineCount > 2)
+                val wash = colors.onCard.copy(alpha = 0.1f).compositeOver(colors.cardSurface1)
+                val most = contrast(wash, colors.cardSurface1) + 0.01f
+                // Between the edge of a box and its first letter, which are 4 apart. The first row begins at the edge of
+                // the text, and the others in front of it.
+                val room = 4 * dp * fontScale
+                val second = rows.place.top + rows.lines.getLineTop(1)
+                val (left, first) = rows.place.left to files.first()
+                val columns =
+                    listOf(
+                        Rect(left - 0.6f * room, second, left - 0.4f * room, rows.place.bottom),
+                        Rect(first.left + 0.4f * room, first.top, first.left + 0.6f * room, files.last().bottom),
+                    )
+                for (column in columns) {
+                    val seen = picture.colors(column).map { contrast(Color(it), colors.cardSurface1) }
+                    assertTrue("$fontScale, $dp: ${seen.max()}, and one box has $most", seen.max() <= most)
+                    // Between two of them there is not even a pixel without a box.
+                    val boxed = seen.count { it > most - 0.02f } / seen.size.toFloat()
+                    assertTrue("$fontScale, $dp: $boxed", boxed > 0.9f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the box in the closed row of a task is a little higher, because there is only that row`() {
+        showInChat(density = 4f, content = {
+            Card {
+                val line = nockerlProseStyle(COMPACT).around("nnn")
+                NockerlSubagentStep(TASK, text = line + AnnotatedString("\nmore"))
+            }
+        }) { colors ->
+            val wash = colors.onCard.copy(alpha = 0.1f).compositeOver(colors.cardSurface1)
+
+            fun high(): Float {
+                val node = onNode(hasText("on nnn no", substring = true), useUnmergedTree = true).fetchSemanticsNode()
+                // Right in front of the first letter, where the corners are no longer round.
+                val letter = node.place.left + node.lines.getBoundingBox(3).left
+                val column = Rect(letter - 2, node.place.top - 4 * 4, letter, node.place.top + 22 * 4)
+                return checkNotNull(screenshot().extent(wash, column)).height / 4
+            }
+            assertEquals("closed", 17.8f + 4, high(), 0.5f)
+            onNode(hasContentDescription("Task") and hasClickAction()).performClick()
+            waitForIdle()
+            assertEquals("open", 17.8f, high(), 0.5f)
         }
     }
 
@@ -275,6 +347,7 @@ class SmallTextTest {
     }
 
     private companion object {
+        val FILES = listOf("src/theme.ts", "package.json")
         val CELLS = listOf("Setting", "Wire", "reasoning_effort", "low", "sent", "client")
         val Mono = TextStyle.Default.nockerlMono().fontFamily
     }
