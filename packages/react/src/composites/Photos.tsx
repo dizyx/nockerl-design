@@ -6,7 +6,7 @@
  * Where each photo stands is in photoPlaces.ts, and Android has the same lines. While the strip moves, the places are written by hand, because
  * React does not have to know of each step. One photo alone keeps its shape and does not move.
  */
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
@@ -88,16 +88,16 @@ const GONE = <NockerlIcon path="M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5
 /** What a photo has said about itself: that it is still on its way, how large it is, or that it cannot be loaded. */
 type Learned = { width: number; height: number } | 'loading' | 'failed';
 
-/** The pictures tell when they are there. Those events do not rise up, so they are caught on their way down. `again` forgets what one has said and creates it once more, and `tries` says how often. */
+/** The pictures tell when they are there. Those events do not rise up, so they are caught on their way down. `again` forgets that one has failed, so it is created once more. */
 function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]) {
   const [learned, setLearned] = useState(new Map<string, Learned>());
-  const [tries, setTries] = useState(new Map<string, number>());
+  const [tries, setTries] = useState(0);
   /** The ones that somebody has tried again, until they say how it went. */
   const waits = useRef(new Set<string>());
   const again = (id: string): void => {
     waits.current.add(id);
     setLearned((all) => new Map([...all].filter(([one]) => one !== id)));
-    setTries((all) => new Map(all).set(id, (all.get(id) ?? 0) + 1));
+    setTries((all) => all + 1);
   };
   const ids = photos.map(({ id }) => id).join(' ');
   useLayoutEffect(() => {
@@ -112,7 +112,7 @@ function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]
     };
     const hear = (event: Event): void => learn(event.target);
     for (const name of ['load', 'error']) box.addEventListener(name, hear, true);
-    // Some of them may have been quicker than this part.
+    // Some of them may have been quicker than this part, and one that is tried again has not said a word yet.
     box.querySelectorAll('img').forEach(learn);
     return () => {
       for (const name of ['load', 'error']) box.removeEventListener(name, hear, true);
@@ -124,7 +124,7 @@ function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]
   useEffect(() => {
     for (const { id, alt } of photos) if (learned.get(id) === 'failed' && waits.current.delete(id)) announce(`${alt}: not loaded`);
   }, [announce, learned, photos]);
-  return { learned, tries, again };
+  return { learned, again };
 }
 
 interface Shape {
@@ -150,7 +150,7 @@ const lookOf = ({ isGone, hasFailed }: Shape): string => ['nk-photos__one', isGo
 const saidOf = ({ alt }: NockerlPhoto, { isGone, hasFailed }: Shape): string => (isGone ? `${alt}, no longer stored` : hasFailed ? `${alt}, not loaded, try again` : alt);
 
 /** What stands in the place of one photo. */
-function Whole({ photo, shape, tries }: { photo: NockerlPhoto; shape: Shape; tries: number }) {
+function Whole({ photo, shape }: { photo: NockerlPhoto; shape: Shape }) {
   if (shape.isGone)
     return (
       <span className="nk-photos__gone">
@@ -174,7 +174,7 @@ function Whole({ photo, shape, tries }: { photo: NockerlPhoto; shape: Shape; tri
     );
   return (
     <>
-      <Fragment key={tries}>{photo.content}</Fragment>
+      {photo.content}
       {shape.isLoading && <NockerlSkeleton shape="thumb" className="nk-photos__loading" width="100%" height="100%" />}
     </>
   );
@@ -247,13 +247,13 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
   return { hidden, goTo, moving };
 }
 
-interface AloneProps extends Pick<StripProps, 'strip' | 'className' | 'tries' | 'onOpen'> {
+interface AloneProps extends Pick<StripProps, 'strip' | 'className' | 'onOpen'> {
   photo: NockerlPhoto;
   shape: Shape;
 }
 
 /** One alone keeps its shape and does not move. */
-function Alone({ strip, photo, shape, className, tries, onOpen }: AloneProps) {
+function Alone({ strip, photo, shape, className, onOpen }: AloneProps) {
   const { room, isGone } = shape;
   // In parts of its place, because that gets smaller in a very narrow message.
   const part = (one: number, all: number): string => `${(100 * one) / all}%`;
@@ -262,7 +262,7 @@ function Alone({ strip, photo, shape, className, tries, onOpen }: AloneProps) {
     <div ref={strip} className={className}>
       <button type="button" className={lookOf(shape)} data-photo={photo.id} style={{ width: room.width, aspectRatio: `${room.width} / ${room.height}` }} aria-label={saidOf(photo, shape)} disabled={isGone} onClick={() => onOpen(photo.id)}>
         <span className="nk-photos__whole" data-whole="" style={middle}>
-          <Whole photo={photo} shape={shape} tries={tries.get(photo.id) ?? 0} />
+          <Whole photo={photo} shape={shape} />
         </span>
       </button>
       <ComponentStyles name="photos" css={NOCKERL_PHOTOS_STYLES} />
@@ -277,13 +277,11 @@ interface StripProps {
   className: string;
   /** The one that is as large as the window right now. */
   large: string | undefined;
-  /** How often somebody has tried to load each one again. */
-  tries: Map<string, number>;
   /** Called for a click on any photo that is still stored. */
   onOpen: (id: string) => void;
 }
 
-function Strip({ strip, photos, shapes, className, large, tries, onOpen }: StripProps) {
+function Strip({ strip, photos, shapes, className, large, onOpen }: StripProps) {
   const widths = shapes.map(({ room }) => room.width);
   const { hidden, goTo, moving } = useMoving(strip, widths);
   // Whoever clicks a few times to get to the end must not open the photo below the button with the last click. So for a moment it is still there, and only nobody sees it.
@@ -376,7 +374,7 @@ function Strip({ strip, photos, shapes, className, large, tries, onOpen }: Strip
           <button key={photo.id} type="button" className={lookOf(shape)} data-photo={photo.id} tabIndex={i === at ? 0 : -1} aria-label={name} aria-disabled={shape.isGone || undefined}
             onFocus={(event) => reach(event.currentTarget, i)} onKeyDown={onKeyDown} onClick={() => !shape.isGone && onOpen(photo.id)}>
             <span className="nk-photos__whole" data-whole="" style={{ left: (width - size.width) / 2, top: (height - size.height) / 2, ...size }}>
-              <Whole photo={photo} shape={shape} tries={tries.get(photo.id) ?? 0} />
+              <Whole photo={photo} shape={shape} />
             </span>
           </button>
         );
@@ -396,7 +394,7 @@ function Strip({ strip, photos, shapes, className, large, tries, onOpen }: Strip
  */
 export function NockerlPhotos({ photos, onOpen, onRetry, className }: NockerlPhotosProps) {
   const strip = useRef<HTMLDivElement>(null);
-  const { learned, tries, again } = useLearned(strip, photos);
+  const { learned, again } = useLearned(strip, photos);
   const isAlone = photos.length === 1;
   const shapes = useMemo(() => photos.map((photo) => shapeOf(photo, learned.get(photo.id), isAlone)), [photos, learned, isAlone]);
   const [large, setLarge] = useState<string>();
@@ -413,7 +411,7 @@ export function NockerlPhotos({ photos, onOpen, onRetry, className }: NockerlPho
   const names = ['nk-photos', isAlone ? 'nk-photos--alone' : 'nk-photos--strip', className].filter(Boolean).join(' ');
   return (
     <>
-      {isAlone ? <Alone strip={strip} photo={first} shape={shapes[0]!} className={names} tries={tries} onOpen={open} /> : <Strip strip={strip} photos={photos} shapes={shapes} className={names} large={large} tries={tries} onOpen={open} />}
+      {isAlone ? <Alone strip={strip} photo={first} shape={shapes[0]!} className={names} onOpen={open} /> : <Strip strip={strip} photos={photos} shapes={shapes} className={names} large={large} onOpen={open} />}
       <NockerlPhotoViewer photos={sized} shown={large} onShow={setLarge} onDismiss={() => setLarge(undefined)} placeOf={placeOf} />
     </>
   );
