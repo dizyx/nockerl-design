@@ -157,7 +157,7 @@ const drawer: Scene = {
 
 const bottomSheet: Scene = {
   name: 'bottom-sheet',
-  widths: [411],
+  widths: [411, 850],
   waitFor: isUp,
   show: () => (
     <Page>
