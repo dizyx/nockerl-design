@@ -20,6 +20,19 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top right in what has opened, where a box with code has it.
 - **The `text` of a `NockerlThinking` can come from a parser,** in a `NockerlProse` with bold words and lists. Plain text stays as it is.
 - **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` is one red line below its title, it is read out, and "Stop" is there for another try.
+- **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
+
+### Android
+
+- **Four parts are outdated and go with 3.0,** with a warning until then:
+  - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
+  - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
+  - `NockerlApprovalSheet`: a `NockerlChatInput` takes the question. `NockerlApprovalContent` stays, for a sheet of the app's own.
+  - `NockerlBadgeDot`: take a `NockerlStatusDot`.
+
+### Swift
+
+- **`NockerlAgentWidget` and `NockerlFailedTurn` are outdated and go with 3.0,** `NockerlSpawnStatus` with them. The web and Android have a card for subagents instead, and a message that says by itself that it has failed.
 
 ## 2.9.0
 

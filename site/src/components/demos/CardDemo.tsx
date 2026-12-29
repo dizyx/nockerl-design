@@ -128,7 +128,7 @@ export function Card({
 const RUNGS: { level: CardElevation; px: string; use: string }[] = [
   { level: 'l1', px: '1px', use: 'Buttons, cards in a chat' },
   { level: 'l2', px: '1.5px', use: 'Most cards' },
-  { level: 'l3', px: '3px', use: 'Menus, chat input' },
+  { level: 'l3', px: '3px', use: 'Menus, message box' },
   { level: 'l4', px: '5px', use: 'Dialogs, toasts' },
 ];
 

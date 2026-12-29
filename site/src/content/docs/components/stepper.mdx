@@ -6,11 +6,12 @@ description: Shows where somebody is in a few steps that follow each other.
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import StepperDemo from '../../../components/demos/StepperDemo.tsx';
+import StepperFlowDemo from '../../../components/demos/StepperFlowDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 For a few steps that follow each other and have a name, like setting something up. It only shows where somebody is: the content
-of a step and the buttons are up to the app, as on the page [wizard](/components/wizard/). For something without such steps, take a
+of a step and the buttons are up to the app, as [further below](#with-fields-and-buttons). For something without such steps, take a
 [progress bar](/components/progress-bar/).
 
 <Example caption="Live · web">
@@ -96,6 +97,8 @@ NockerlStepper(
 ```swift
 import NockerlDesign
 
+@State private var step = 1
+
 NockerlStepper(
     steps: [
         NockerlStep("Workspace"),
@@ -119,6 +122,124 @@ NockerlStepper(
     orientation: .vertical,
     errorAt: 1
 )
+```
+
+</Fragment>
+</DocTabs>
+
+## With fields and buttons
+
+For something that somebody does seldom, and where one answer decides what comes next, like setting up a session. "Next" waits until
+the step has what it needs, and the last one shows all of it once more. When all questions have room on one page, a
+[form](/components/form-layout/) is quicker. No platform has this as one part. It is put together around the stepper.
+
+<Example caption="Live · web">
+  <StepperFlowDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlButton, NockerlSelect, NockerlStepper, NockerlSurface, NockerlTextField } from '@dizyx/nockerl-react';
+
+const STEPS = [{ label: 'Name' }, { label: 'Model' }];
+
+export function NewSession({ onCreate }: { onCreate: (name: string, model: string) => void }) {
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [model, setModel] = useState('large');
+  const last = step === STEPS.length - 1;
+  return (
+    <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-4)', padding: 'var(--space-4)' }}>
+      {/* A click on a step that is done goes back to it. */}
+      <NockerlStepper steps={STEPS} current={step} onStepClick={setStep} />
+
+      {step === 0 && <NockerlTextField label="Name" value={name} onChange={setName} />}
+      {step === 1 && (
+        <NockerlSelect
+          label="Model"
+          options={[{ value: 'large', label: 'Large' }, { value: 'small', label: 'Small' }]}
+          value={model}
+          onChange={setModel}
+        />
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <NockerlButton text="Back" variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)} />
+        <NockerlButton
+          text={last ? 'Create' : 'Next'}
+          disabled={name.trim() === ''}
+          onClick={() => (last ? onCreate(name, model) : setStep(step + 1))}
+        />
+      </div>
+    </NockerlSurface>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlStep
+import com.dizyx.nockerl.design.components.NockerlStepper
+import com.dizyx.nockerl.design.components.NockerlTextField
+
+val steps = listOf(NockerlStep("Name"), NockerlStep("Model"), NockerlStep("Review"))
+var step by remember { mutableIntStateOf(0) }
+
+Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    NockerlStepper(steps = steps, current = step, onStepClick = { step = it })
+
+    when (step) {
+        0 -> NockerlTextField(value = name, onValueChange = { name = it }, label = "Name")
+        1 -> ModelPicker()
+        else -> Summary()
+    }
+
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) {
+        if (step > 0) NockerlButton("Back", onClick = { step-- }, variant = NockerlButtonVariant.GHOST)
+        NockerlButton(
+            text = if (step == steps.lastIndex) "Create" else "Next",
+            onClick = { if (step == steps.lastIndex) createSession() else step++ },
+            enabled = step > 0 || name.isNotBlank(),
+        )
+    }
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+@State private var step = 0
+
+let steps = [NockerlStep("Name"), NockerlStep("Model"), NockerlStep("Review")]
+
+VStack(alignment: .leading, spacing: NockerlSpace.space4) {
+    NockerlStepper(steps: steps, current: step, onStepClick: { step = $0 })
+
+    switch step {
+    case 0: TextField("Name", text: $name).textFieldStyle(.plain).nockerlFieldWell()
+    case 1: ModelPicker()
+    default: Summary()
+    }
+
+    HStack {
+        Spacer()
+        if step > 0 { NockerlButton("Back", variant: .ghost) { step -= 1 } }
+        NockerlButton(step == steps.count - 1 ? "Create" : "Next") {
+            if step == steps.count - 1 { createSession() } else { step += 1 }
+        }
+        .disabled(step == 0 && name.isEmpty)
+    }
+}
 ```
 
 </Fragment>

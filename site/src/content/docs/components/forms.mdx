@@ -1,0 +1,47 @@
+---
+title: Forms
+description: Where somebody writes or chooses something, and which of the parts is for what.
+---
+
+import ComponentIndex from '../../../components/ComponentIndex.astro';
+
+Parts in which somebody **writes something or chooses it**.
+
+### Which part is for what
+
+| What somebody does | The part |
+| --- | --- |
+| Writes a short text | [Text field](/components/text-field/) |
+| Writes several lines | [Text area](/components/text-area/) |
+| Looks for something on the screen | [Search field](/components/search-field/) |
+| Turns a setting on or off, and it works at once | [Switch](/components/switch/) |
+| Says yes in a form, or chooses any number of things | [Checkbox](/components/checkbox/) |
+| Chooses one of two to five short things | [Segmented control](/components/segmented-control/) |
+| Chooses one of a few things that need an explanation | [Radio group](/components/radio-group/) |
+| Chooses one thing from a list | [Select](/components/select/) |
+| Chooses one or several things from a list that nobody wants to read | [Combobox](/components/combobox/) |
+| Drags a value between two ends | [Slider](/components/slider/) |
+| Chooses a day or a time | [Date and time](/components/date-picker/) |
+| Copies a code from a message | [Text field](/components/text-field/#a-code-from-a-message) |
+| Fills in a few pages, one after the other | [Stepper](/components/stepper/) |
+
+Not every platform has each of them. The page of a part says which ones do.
+
+How fields stand together, with their buttons, is on the page about a whole [form](/components/form-layout/). Files come along in the
+[message box](/components/chat-input/#to-choose-a-file).
+
+### What they have in common
+
+- **A field is sunken into the page,** and a card stands out from it.
+- **What goes into a field stands above it,** and stays there. A placeholder goes away with the first letter, so it is only an
+  example.
+- **Two fields below each other have 20 between them, and all of them begin at the same line.** No field brings that space
+  along. The form gives it, as a grid with `gap: var(--space-5)`. Right inside of a [dialog](/components/dialog/) or a
+  [sheet](/components/bottom-sheet/) it is there by itself.
+- **An error says in words what is wrong.** A red edge alone tells nobody what to do. More about that is on the page
+  [text field](/components/text-field/#when-something-is-wrong).
+- **What is on or chosen is cyan:** a box, a circle, a switch, a segment.
+
+## Components
+
+<ComponentIndex group="Forms" />

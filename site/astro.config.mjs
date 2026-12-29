@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { samplesInColor } from './src/codeColors';
 import { menu } from './src/menu';
+import { moved } from './src/moved';
 
 // Nockerl Design: documentation site.
 // Themed by OUR OWN design tokens: src/styles/tokens.css is now a one-line `@import
@@ -19,23 +20,7 @@ export default defineConfig({
   // Local dev host; build emits a static site under dist/.
   server: { host: 'localhost', port: 4321 },
 
-  // Retired pages. The deploy uploads files and never removes any, so a page that is simply
-  // deleted stays live at its old address.
-  redirects: {
-    '/components/date-range-picker/': '/components/date-picker/',
-    '/components/chat-bubble/': '/components/message/',
-    '/components/agent-message/': '/components/message/',
-    '/components/markdown-content/': '/components/prose/',
-    '/components/tool-call-card/': '/components/tool-card/',
-    '/components/diff-viewer/': '/components/diff/',
-    '/components/spawn-cards/': '/components/subagents/',
-    '/foundations/conformance/': '/getting-started/how-its-designed/',
-    '/foundations/design-laws/': '/getting-started/how-its-designed/',
-    '/getting-started/principles/': '/getting-started/how-its-designed/',
-    '/getting-started/how-we-design/': '/getting-started/how-its-designed/',
-    '/composition/': '/getting-started/something-new/',
-    '/review-queue/': '/',
-  },
+  redirects: moved,
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).
   devToolbar: { enabled: false },

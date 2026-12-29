@@ -8,13 +8,15 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/agentwidget-lifecycle.png';
 
+<DocCallout tone="warning" title="It goes with 3.0">
+On Kotlin, take the card of a [subagent](/components/subagents/). It also says what the agent was asked to do, and shows its steps and its
+result. On Swift, nothing takes its place.
+</DocCallout>
+
 <img src={goldenDark.src} alt="Three agents, each in a card of its own: one is running, one is done, and one has failed" style="border-radius: 12px;" />
 
-It says **who is working and how it goes:** the name of the agent with its initials in front of it, its model, how it is
-doing, and with `detail` one line about what it does right now.
-
-In a conversation, an agent that another one has started is a [subagent](/components/subagents/). That card says what it was
-asked to do, and shows its steps and its result. All parts of a chat are on the page [Conversation](/components/conversation/).
+It says **who is working and how it goes:** the name of the agent with its initials in front of it, its model, how it is doing, and with
+`detail` one line about what it does right now.
 
 ## Code
 
@@ -92,8 +94,3 @@ NockerlAgentWidget(
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin and Swift:** ship the same `NockerlAgentWidget`.
-- **Web:** has none.
-</DocCallout>

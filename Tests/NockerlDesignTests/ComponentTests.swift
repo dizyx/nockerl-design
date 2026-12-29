@@ -620,6 +620,7 @@ final class ComponentTests: XCTestCase {
 
     // MARK: FailedTurn: the calm failure grammar, compile coverage.
 
+    @available(*, deprecated) // It goes with 3.0.
     func testFailedTurnInstantiatesEveryForm() {
         // Bare (just "Failed" + retry), with detail, and display-only (no action).
         _ = NockerlFailedTurn(onRetry: {})
