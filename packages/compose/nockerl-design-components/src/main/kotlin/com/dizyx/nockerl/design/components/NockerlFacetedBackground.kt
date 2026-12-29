@@ -35,12 +35,10 @@ import kotlin.math.sin
 // drifting diagonally. NOT glow / aurora / neon; calm, "active but not busy".
 //
 // MAX-SMOOTHNESS TECHNIQUE (the native-butter contract):
-// 1. The phase derives from a THROTTLED frame clock CAPPED at ~20fps (v1.14.0 perf
-//    cut; was `rememberInfiniteTransition` running per-frame up to the display's
-//    120fps). For the slow ~18s sine the per-frame luminance step is ~0.001
-//    (sub-perceptual), so the look is IDENTICAL at a fraction of the CPU. `paused`
-//    (host occlusion), a non-animating host or a system with its animations turned
-//    off stops the clock outright: 0 CPU, the static field stays on screen.
+// 1. It paints ten times a second at most ([FACET_FRAME_INTERVAL_MILLIS]). Each time
+//    the whole window wakes up, and it lies behind a chat that stays open for hours.
+//    `paused` (host occlusion), a non-animating host or a system with its animations
+//    turned off stops the clock outright: 0 CPU, the static field stays on screen.
 // 2. `drawWithCache` builds the triangulation ONCE per size; the per-frame work
 //    is only a few dozen `drawPath` re-tints (no geometry rebuild, no
 //    allocation), so the frame budget is trivially met and the drift never
@@ -59,12 +57,10 @@ private val FACET_CELL_SIZE: Dp = 128.dp
 private const val WAVE_PERIOD_MILLIS: Int = 18_000
 
 /**
- * Tone-wave sampling interval: ~20fps (v1.14.0 perf cut). The phase is re-derived
- * from the frame clock at most this often; for the ~18s sine the per-step luminance
- * change is ~0.001 (sub-perceptual), so 20fps looks identical at ~6x less CPU than
- * the display's up-to-120fps refresh.
+ * How long one picture stays. The wave is so slow that no triangle changes by even half of one of
+ * the 255 steps of a color in that time, so nobody can see more of it with more pictures.
  */
-private const val FACET_FRAME_INTERVAL_MILLIS: Long = 50L
+private const val FACET_FRAME_INTERVAL_MILLIS: Long = 100L
 
 /** Peak luminance swing the moving tone-wave adds to a facet. */
 private const val WAVE_AMPLITUDE: Float = 0.05f
@@ -264,10 +260,9 @@ fun NockerlFacetedBackground(
 }
 
 /**
- * The drifting tone-wave phase (0 → 2π, ~18s, seamless loop), THROTTLED to ~20fps
- * (v1.14.0 perf cut), or 0 while the field stands still. A field that is not
- * [moving], and one on a system with its animations turned off, never runs the clock
- * at all (0 CPU).
+ * The drifting tone-wave phase (0 → 2π, ~18s, seamless loop), ten times a second at
+ * most, or 0 while the field stands still. A field that is not [moving], and one on a
+ * system with its animations turned off, never runs the clock at all (0 CPU).
  */
 @Composable
 private fun rememberFacetPhase(moving: Boolean): State<Float> =
