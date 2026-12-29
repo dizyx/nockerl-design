@@ -166,7 +166,7 @@ const STYLES = `
 .nk-tl--dense .nk-tl__event { grid-template-columns: var(--nk-tl-gutter, 2.75rem) var(--space-4) 1fr; column-gap: var(--space-2); }
 .nk-tl--dense .nk-tl__node { width: var(--space-2); height: var(--space-2); margin-top: calc(var(--space-1) + var(--space-0-5)); }
 .nk-tl--dense .nk-tl__content { padding-bottom: var(--space-3); }
-.nk-tl--dense .nk-tl__title { font-size: var(--font-size-13); }
+.nk-tl--dense .nk-tl__title { font-size: var(--font-size-14); }
 .nk-tl--dense .nk-tl__event:first-child .nk-tl__rail::before { top: var(--space-2); }
 .nk-tl--dense .nk-tl__event:last-child .nk-tl__rail::before { height: var(--space-2); }
 /* TWO-SIDED: odd events on the LEFT (content col 1, right-aligned), even on the RIGHT (col 3) */

@@ -54,7 +54,7 @@ const STYLES = `
 .nk-spin-row__lbl { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card-muted); }
 
 /* ── inline within a line of running text ── */
-.nk-spin-inline { font-size: var(--font-size-14); line-height: var(--font-line-height-22);
+.nk-spin-inline { font-size: var(--font-size-14); line-height: var(--font-line-height-24);
   color: var(--color-on-card-muted); max-width: 52ch; }
 .nk-spin-inline .nk-spin { margin: 0 var(--space-0-5); }
 .nk-spin-inline b { color: var(--color-on-card); font-weight: var(--font-weight-medium); }

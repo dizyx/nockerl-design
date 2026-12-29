@@ -139,7 +139,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__icon svg { display: block; width: 16px; height: 16px; }
 
 /* Label: folders read heavier than files (the canonical weight split). */
-.nk-tree__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-13); line-height: var(--font-line-height-16);
+.nk-tree__label { flex: 1 1 auto; min-width: 0; font-size: inherit; line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-tree__label--folder { font-weight: var(--font-weight-label); }
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
