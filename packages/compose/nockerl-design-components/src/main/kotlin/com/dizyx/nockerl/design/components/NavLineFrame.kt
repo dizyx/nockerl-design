@@ -5,25 +5,24 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 
 /**
  * The page and the line around it. A wide screen has the line at its side, and a small one across its top. Only the strip
  * with the signs belongs to the line, but it lies above the page, because its peak reaches into that.
  *
+ * Between the two is what catches a tap beside the names when they lie above the page.
+ *
  * @param grown how much larger the signs are, with large letters.
  */
 internal class NavLineFrame(
     private val model: NavLineModel,
-    private val on: OnNavLine<NavSign>,
+    private val all: NavSigns,
     private val open: String,
     private val grown: Float,
     private val insets: WindowInsets,
@@ -37,11 +36,24 @@ internal class NavLineFrame(
         val room = room(width, height)
         // It only tells the line. It must not be measured again because of what the line does with that.
         Snapshot.withoutReadObservation { model.stands(room) }
-        val strip = room.strip.dp.roundToPx()
+        // While the line goes out beside the page, that gets narrower with each picture. Otherwise nobody touches it.
+        val out = if (room.isBeside) (room.outBase - room.base) * model.outPart else 0.0
+        val begins = (room.strip + out).dp.roundToPx()
+        // Pulled out, the peak belongs to it, too. A tap there pushes it back.
+        val reach =
+            if (model.isAll) {
+                room.allBase
+            } else if (model.isOut) {
+                room.outBase
+            } else {
+                null
+            }
+        val strip = (reach?.plus(NAV_PEAK_DEEP) ?: room.strip).dp.roundToPx()
         val isSide = room.shape == NavLineShape.SIDE
-        val (left, top) = if (isSide) strip to 0 else 0 to strip
-        val (pages, lines) = measurables
+        val (left, top) = if (isSide) begins to 0 else 0 to begins
+        val (pages, catchers, lines) = measurables
         val page = pages.map { it.measure(Constraints.fixed(maxOf(0, width - left), maxOf(0, height - top))) }
+        val catcher = catchers.map { it.measure(Constraints.fixed(width, height)) }
         val line =
             lines.map {
                 it.measure(
@@ -50,7 +62,7 @@ internal class NavLineFrame(
             }
         return layout(width, height) {
             for (one in page) one.placeRelative(left, top)
-            for (one in line) one.placeRelative(0, 0)
+            for (one in catcher + line) one.placeRelative(0, 0)
         }
     }
 
@@ -80,21 +92,40 @@ internal class NavLineFrame(
         val pitch = NAV_PITCH * grown
         val stand =
             if (isSide) {
-                on.downTheSide(high - top - bottom, pitch, { it.id == open }, NavSign::weight)
+                all.on.downTheSide(high - top - bottom, pitch, { it.id == open }, NavSign::weight)
             } else {
-                on.acrossTheTop(wide - start - end, pitch, { it.id == open }, NavSign::weight)
+                all.on.acrossTheTop(wide - start - end, pitch, { it.id == open }, NavSign::weight)
             }
-        val at = stand.at + (NAV_DOTS to stand.more) + if (isSide) mapOf(NAV_LOGO to NAV_FIRST) else emptyMap()
+        // The dots only stand there when there is something behind them.
+        val hasMore = !isSide || all.groups.isNotEmpty() || stand.hidden.isNotEmpty()
+        val at =
+            stand.at + (if (hasMore) mapOf(NAV_DOTS to stand.more) else emptyMap()) +
+                if (isSide) mapOf(NAV_LOGO to NAV_FIRST) else emptyMap()
         return NavLineRoom(
             shape = if (isSide) NavLineShape.SIDE else NavLineShape.TOP,
             width = wide,
             height = high,
-            base = if (isSide) start + FROM_SIDE else top + HEAD * grown,
-            strip = if (isSide) start + FROM_SIDE + BESIDE * grown else top + HEAD * grown,
+            base = if (isSide) start + FROM_SIDE else top + NAV_HEAD * grown,
+            outBase = if (isSide) start + NAMES + WITH_NAMES * grown else listEnds(top, high - bottom),
+            isBeside = wide >= WIDE_FOR_NAMES,
+            allBase = if (isSide) minOf(start + WITH_ALL, wide - NAV_PITCH) else high - bottom - NAV_PITCH,
+            top = top,
+            strip = if (isSide) start + FROM_SIDE + BESIDE * grown else top + NAV_HEAD * grown,
             grown = grown.toDouble(),
             at = at.entries.associate { (sign, place) -> sign.id to place + if (isSide) top else start },
             hidden = stand.hidden,
         )
+    }
+
+    /** The list with all names goes down to there on a small screen: as far as it needs, but one always sees some of the page. */
+    private fun listEnds(
+        top: Double,
+        end: Double,
+    ): Double {
+        val (head, sessions, others) = listOf(1, all.on.sessions.size, all.on.others.size)
+        val rows = head + sessions + others + if (all.groups.isEmpty()) 0 else 1
+        val gap = if (others == 0) 0.0 else BETWEEN_ROWS
+        return minOf(top + LIST_HEAD + (rows * NAV_PITCH + LIST_PLACES) * grown + gap, end - 2 * NAV_PITCH)
     }
 
     // A frame takes all of the room. Whoever asks how large it wants to be hears that before anybody asks the page.
@@ -119,41 +150,17 @@ internal class NavLineFrame(
     ): Int = WITHOUT_END.roundToPx()
 }
 
-/** Puts each sign on the line. Whoever has no room has no place, so neither a finger nor a screen reader finds him. */
-internal fun signsOn(model: NavLineModel) =
-    MeasurePolicy { measurables, constraints ->
-        val room = model.room
-        val side = (NAV_PITCH * (room?.grown ?: 1.0)).dp.roundToPx()
-        val all = measurables.map { it.layoutId as NavSignState to it.measure(Constraints.fixed(side, side)) }
-        // The signs have a density of their own, so this is the one of the line.
-        val pixels = density
-        val isMirrored = layoutDirection == LayoutDirection.Rtl
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            if (room == null) return@layout
-            for ((state, sign) in all) {
-                if (!state.isSeen) continue
-                sign.placeWithLayer(0, 0) {
-                    model.frame
-                    val (x, y) = room.signAt(state.along.at)
-                    val fromLeft = if (isMirrored) constraints.maxWidth - x * pixels else x * pixels
-                    // Whole pixels, or the letters would not be sharp.
-                    translationX = (fromLeft - side / 2.0).roundToInt().toFloat()
-                    translationY = (y * pixels - side / 2.0).roundToInt().toFloat()
-                    val part = state.part.at.toFloat()
-                    alpha = part.coerceIn(0f, 1f)
-                    scaleX = GROWS_FROM + (1 - GROWS_FROM) * part
-                    scaleY = scaleX
-                }
-            }
-        }
-    }
-
-/** The middle of a sign: how far from the side, and how far from the top. Across the top they stand above the line. */
-private fun NavLineRoom.signAt(along: Double): Pair<Double, Double> =
-    if (shape == NavLineShape.SIDE) base to along else along to base - HEAD * grown / 2
-
 /** From this width on, the line stands at the side. */
 private const val WIDE_ENOUGH = 600.0
+
+/** From this width on, the names have room beside the page. */
+private const val WIDE_FOR_NAMES = 1000.0
+
+/** So much room the names have when they stay. */
+private const val WITH_NAMES = 172.0
+
+/** So far from the side the line stands with the list of all projects. */
+private const val WITH_ALL = 430.0
 
 /** So far from the edge the line stands at the side. A finger that begins closer to the edge means "Back" for Android. */
 private const val FROM_SIDE = 44.0
@@ -162,10 +169,7 @@ private const val FROM_SIDE = 44.0
 private const val BESIDE = 32.0
 
 /** How high the head of a small screen is. The line is its lower edge. */
-private const val HEAD = 54.0
-
-/** A sign that comes is so small at first, as the sign in the round button of the message box. */
-private const val GROWS_FROM = 0.6f
+internal const val NAV_HEAD = 54.0
 
 /** In something that scrolls there is no end to the room. */
 private val WITHOUT_END = 640.dp

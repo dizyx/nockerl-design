@@ -139,10 +139,12 @@ internal fun <T> letsGo(
  * a string, and the feet run together meanwhile.
  *
  * @param pulled how far the tip was pulled from its place at rest.
+ * @param staysOut whether the line comes after it, and stays there. Then nothing swings.
  */
 internal class NavLineLetGo(
     pulled: Double,
     private val shape: NavLineShape,
+    private val staysOut: Boolean = false,
 ) {
     private val tip = Moving(pulled)
     private val wide = Moving((pulled / shape.reach).coerceIn(0.0, 1.0))
@@ -157,8 +159,8 @@ internal class NavLineLetGo(
 
     /** One thousandth of a second further. */
     fun step() {
-        tip.step(0.0, SNAPS)
-        wide.step(0.0, FEET)
+        tip.step(0.0, if (staysOut) NAV_STAYS_OUT else SNAPS)
+        wide.step(0.0, if (staysOut) NAV_STAYS_OUT else FEET)
     }
 }
 

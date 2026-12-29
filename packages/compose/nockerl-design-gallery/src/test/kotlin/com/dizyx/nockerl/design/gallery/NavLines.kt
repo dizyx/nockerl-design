@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlNavGroup
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import kotlin.math.abs
@@ -39,12 +40,20 @@ internal class Garden(
     /** The ids that somebody has tapped on, one after the other. */
     val tapped = mutableListOf<String>()
 
+    /** Whether it opens the page that somebody wants to see. */
+    var follows = true
+
     var size by mutableStateOf(wide to high)
     var open by mutableStateOf("main")
     var project by mutableStateOf(NockerlNavStop("greenhouse", "Greenhouse"))
     var sessions by mutableStateOf(stops("Main", "PM", "Builder 1", "Builder 2"))
     var others by mutableStateOf(stops("Watering", "Weather"))
     var places by mutableStateOf(stops("Inbox", "Files"))
+    var groups by mutableStateOf(emptyList<NockerlNavGroup>())
+
+    /** Whether the names stand beside the page in the beginning, and what the app has heard about that since then. */
+    var defaultOut = false
+    val heard = mutableListOf<Boolean>()
 
     /** What the system needs at the edges. The screen of a test has some, too. */
     var insets by mutableStateOf(WindowInsets(0))
@@ -55,13 +64,17 @@ internal class Garden(
             open = open,
             onOpen = {
                 tapped += it
-                open = it
+                if (follows) open = it
             },
             project = project,
             modifier = Modifier.size(size.first.dp, size.second.dp),
             sessions = sessions,
             others = others,
             places = places,
+            groups = groups,
+            onNew = { tapped += "new" },
+            defaultOut = defaultOut,
+            onOutChange = { heard += it },
             animateBackground = false,
             insets = insets,
             page = page,
@@ -128,6 +141,20 @@ internal fun Bitmap.peak(
     val seen = (0 until length).filter { isLike(if (isSide) getPixel(across, it) else getPixel(it, across), cyan) }
     check(seen.isNotEmpty()) { "there is no peak" }
     return (seen.first() + seen.last() + 1) / 2f
+}
+
+/** Where the tip of the peak is: the end of the line that is farthest away from the edge of the screen. */
+internal fun Bitmap.tip(
+    cyan: Color,
+    isSide: Boolean = true,
+): Offset {
+    val (along, away) = if (isSide) height to width else width to height
+
+    fun rowAt(away: Int) =
+        (0 until along).filter { isLike(if (isSide) getPixel(away, it) else getPixel(it, away), cyan) }
+    val last = (away - 1 downTo 0).first { rowAt(it).isNotEmpty() }
+    val middle = rowAt(last).average().toFloat() + 0.5f
+    return if (isSide) Offset(last + 1f, middle) else Offset(middle, last + 1f)
 }
 
 /** Whether a pixel has this color, also when only a part of it is covered. */

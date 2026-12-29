@@ -1,6 +1,8 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.systemBars
@@ -9,9 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 
@@ -37,6 +42,12 @@ import androidx.compose.ui.platform.LocalDensity
  * @param sessions the sessions of the open project. When it has only one, leave them out.
  * @param others other projects where something goes on.
  * @param places pages that belong to no project, like the inbox. They stand at the lower end.
+ * @param groups every organization with all of its projects. They stand in the list behind the dots, with a search. Without
+ * them, the dots lead to what has no room on the line.
+ * @param onNew starts a new session. The plus for that stands beside the names. Without it there is none.
+ * @param defaultOut whether the names stand beside the signs in the beginning. That is only so on a screen that is wide
+ * enough for both, from 1000dp on. On all others they lie above the page, and only until somebody has chosen something.
+ * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
  * @param animateBackground whether the ground moves.
  * @param insets what the system needs at the edges. No sign stands there.
  * @param page the page for an id. What it keeps with `rememberSaveable` is still there when somebody comes back to it.
@@ -50,13 +61,20 @@ fun NockerlNavLine(
     sessions: List<NockerlNavStop> = emptyList(),
     others: List<NockerlNavStop> = emptyList(),
     places: List<NockerlNavStop> = emptyList(),
+    groups: List<NockerlNavGroup> = emptyList(),
+    onNew: (() -> Unit)? = null,
+    defaultOut: Boolean = false,
+    onOutChange: (Boolean) -> Unit = {},
     animateBackground: Boolean = true,
     insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     page: @Composable (id: String) -> Unit,
 ) {
-    val on = remember(project, sessions, others, places) { navSigns(project, sessions, others, places) }
-    val model = remember { NavLineModel(on, open) }
-    SideEffect { model.show(on, open) }
+    val all =
+        remember(project, sessions, others, places, groups) { NavSigns(project, sessions, others, places, groups) }
+    val opens by rememberUpdatedState(onOpen)
+    val changes by rememberUpdatedState(onOutChange)
+    val model = remember { NavLineModel(all, open, defaultOut, onOpen = { opens(it) }, onStaysOut = { changes(it) }) }
+    SideEffect { model.show(all, open) }
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     Box(modifier) {
@@ -65,12 +83,19 @@ fun NockerlNavLine(
             contents =
                 listOf(
                     { NavLinePage(open, page) },
-                    { NavLineSigns(model, grown, onOpen) },
+                    { if (model.liesAbove) TapBeside(model::clear) },
+                    { NavLineSigns(model, grown, onNew) },
                 ),
-            measurePolicy = remember(model, on, open, grown, insets) { NavLineFrame(model, on, open, grown, insets) },
+            measurePolicy =
+                remember(model, all, open, grown, insets) { NavLineFrame(model, all, open, grown, insets) },
         )
     }
+    GoesBack(model.liesAbove, model::goBack)
 }
+
+/** The names lie above the page. A tap beside them closes them, and does nothing else. */
+@Composable
+private fun TapBeside(onTap: () -> Unit) = Spacer(Modifier.pointerInput(Unit) { detectTapGestures { onTap() } })
 
 /** Something on a [NockerlNavLine]: a session, a project or a place. */
 @Immutable
@@ -92,8 +117,20 @@ data class NockerlNavStop(
     val mark: NockerlNavMark? = null,
     /** How many things are new there, for a place like the inbox. */
     val count: Int = 0,
+    /** A few words about it, for the moment when a finger is there: "Wants to push to main". */
+    val says: String? = null,
+    /** When something has happened there the last time, ready to read: "2m". It stands in the list on a small screen. */
+    val time: String? = null,
     /** Whether somebody can go there. If not, it is pale. */
     val enabled: Boolean = true,
+)
+
+/** An organization, or whatever else the projects of an app belong to. */
+@Immutable
+data class NockerlNavGroup(
+    val name: String,
+    /** All of its projects. What stands on the line has the same [NockerlNavStop.id] here. */
+    val projects: List<NockerlNavStop>,
 )
 
 /** Why somebody should go to a [NockerlNavStop]. */

@@ -26,6 +26,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.SENT
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
+import com.dizyx.nockerl.design.components.NockerlNavGroup
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavMark.ASKS
 import com.dizyx.nockerl.design.components.NockerlNavMark.FAILED
@@ -76,10 +77,17 @@ fun GalleryNavLineOneSession() =
         insets = WindowInsets(0),
     ) { Chat(Project.name) { Messages(few = true) } }
 
+/** The names stand beside the page here, because there is room for both. */
+@ShowkaseComposable(name = "NavLine · Names 1280dp", group = GROUP, widthDp = TABLET)
+@Preview(widthDp = TABLET, heightDp = 800)
 @Composable
-private fun Greenhouse(
+fun GalleryNavLineNames() = Greenhouse(TABLET, 800, defaultOut = true)
+
+@Composable
+internal fun Greenhouse(
     width: Int,
     height: Int,
+    defaultOut: Boolean = false,
 ) = NockerlNavLine(
     open = "main",
     onOpen = {},
@@ -88,6 +96,9 @@ private fun Greenhouse(
     sessions = Sessions,
     others = Others,
     places = Places,
+    groups = Groups,
+    onNew = {},
+    defaultOut = defaultOut,
     animateBackground = false,
     insets = WindowInsets(0),
 ) {
@@ -192,20 +203,32 @@ private val Project = NockerlNavStop("greenhouse", "Greenhouse")
 
 private val Sessions =
     listOf(
-        NockerlNavStop("main", "Main", works = true),
-        NockerlNavStop("plan", "Plan"),
-        NockerlNavStop("b1", "Builder 1", works = true),
-        NockerlNavStop("b2", "Builder 2", mark = ASKS),
-        NockerlNavStop("review", "Review", mark = NEW),
-        NockerlNavStop("night", "Night"),
+        NockerlNavStop("main", "Main", works = true, time = "now"),
+        NockerlNavStop("pm", "PM", time = "9:40 AM"),
+        NockerlNavStop("b1", "Builder 1", works = true, says = "Runs all tests", time = "6m"),
+        NockerlNavStop("b2", "Builder 2", mark = ASKS, says = "Wants to push to main", time = "2m"),
+        NockerlNavStop("review", "Review", mark = NEW, says = "Two things to look at", time = "2:48 PM"),
+        NockerlNavStop("night", "Night", time = "6:12 AM"),
     )
 
 private val Others =
     listOf(
-        NockerlNavStop("watering", "Watering", works = true),
-        NockerlNavStop("weather", "Weather", works = true, mark = ASKS),
-        NockerlNavStop("pond", "Pond", mark = FAILED),
+        NockerlNavStop("watering", "Watering", works = true, time = "12m"),
+        NockerlNavStop("weather", "Weather", works = true, mark = ASKS, says = "Which city?", time = "18m"),
+        NockerlNavStop("pond", "Pond", mark = FAILED, says = "No connection", time = "1:20 PM"),
     )
+
+private val Groups =
+    listOf(
+        NockerlNavGroup(
+            "Garden",
+            listOf(Project) + Others + stops("Seeds", "Compost", "Bees", "Tools", "Shop", "Path"),
+        ),
+        NockerlNavGroup("House", stops("Kitchen", "Roof", "Heating", "Windows")),
+        NockerlNavGroup("Boat", stops("Sails", "Engine")),
+    )
+
+private fun stops(vararg names: String) = names.map { NockerlNavStop(it.lowercase(), it) }
 
 private val Places =
     listOf(

@@ -100,12 +100,12 @@ internal fun MessageBox(
             },
     )
     LaunchedEffect(state) { state.live() }
-    Back(isOpen) { onOpenChange(null) }
+    GoesBack(isOpen) { onOpenChange(null) }
 }
 
-/** "Back" closes the box, as Escape does. In a preview there is no activity that could say it. */
+/** "Back" closes something, as Escape does. In a preview there is no activity that could say it. */
 @Composable
-private fun Back(
+internal fun GoesBack(
     isOpen: Boolean,
     onClose: () -> Unit,
 ) {

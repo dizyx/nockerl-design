@@ -13,12 +13,13 @@ class NavLineSignsTest {
     @Test
     fun `sessions have capitals, and all projects together have letters of which no two are the same`() {
         val on =
-            navSigns(
+            NavSigns(
                 project = NockerlNavStop("p", "Water"),
                 sessions = stops("Main", "PM", "Builder 1", "Release notes", "Map"),
                 others = stops("Watering", "Weather") + NockerlNavStop("own", "Wall", letters = "Wt"),
                 places = stops("Inbox", "Files"),
-            )
+                groups = emptyList(),
+            ).on
         assertEquals("Wa", on.head.letters)
         assertEquals(listOf("M", "PM", "B1", "RN", "MA"), on.sessions.map { it.letters })
         assertEquals("Wt belongs to the wall", listOf("We", "Wh", "Wt"), on.others.map { it.letters })
@@ -28,9 +29,9 @@ class NavLineSignsTest {
     @Test
     fun `a project stands for its only session, and in front of several ones`() {
         val project = NockerlNavStop("p", "Greenhouse")
-        val alone = navSigns(project, emptyList(), emptyList(), emptyList())
+        val alone = NavSigns(project, emptyList(), emptyList(), emptyList(), emptyList()).on
         assertEquals(NavSignKind.PROJECT, alone.head.kind)
-        val several = navSigns(project, stops("Main", "PM"), emptyList(), emptyList())
+        val several = NavSigns(project, stops("Main", "PM"), emptyList(), emptyList(), emptyList()).on
         assertEquals(NavSignKind.HEAD, several.head.kind)
         assertEquals("whose they are", listOf("Greenhouse", "Greenhouse"), several.sessions.map { it.project })
     }

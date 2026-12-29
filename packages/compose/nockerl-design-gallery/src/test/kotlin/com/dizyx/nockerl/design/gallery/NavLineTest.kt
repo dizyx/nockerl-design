@@ -294,6 +294,7 @@ class NavLineTest {
         showInChat(content = { garden.App { Text("The page") } }) {
             val all =
                 listOf(
+                    "Greenhouse",
                     "Main, Greenhouse",
                     "PM, Greenhouse",
                     "Builder 1, Greenhouse, works",
