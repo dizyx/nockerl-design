@@ -331,6 +331,7 @@ public enum NockerlLightColors {
 public enum NockerlRadius {
     public static let none: CGFloat = 0
     public static let track: CGFloat = 2
+    public static let small: CGFloat = 8
     public static let control: CGFloat = 12
     public static let panel: CGFloat = 12
     public static let card: CGFloat = 16

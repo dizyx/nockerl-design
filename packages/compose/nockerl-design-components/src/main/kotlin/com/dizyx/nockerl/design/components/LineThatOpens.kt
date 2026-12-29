@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import java.util.Locale
 
@@ -342,7 +343,7 @@ private fun LineButton(
                     .matchParentSize()
                     .padding(start = AT_START, end = AT_END)
                     .beyond(0.dp, aboveAndBelow = AROUND_WORDS)
-                    .clip(RoundedCornerShape(Space.space2))
+                    .clip(RoundedCornerShape(Radius.small))
                     .indication(touches, LocalIndication.current),
         )
     }

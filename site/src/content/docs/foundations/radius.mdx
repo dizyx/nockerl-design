@@ -1,6 +1,6 @@
 ---
 title: Radius
-description: Corners of 12 for a button, 16 for a card, and quite round only for chips, small labels and the message box.
+description: Corners of 12 for a button, 16 for a card, 8 for something small, and quite round only for chips, small labels and the message box.
 ---
 
 Two numbers are enough for nearly everything: **12** for what somebody uses, like a button or a field, and **16** for a card. Quite round is
@@ -12,6 +12,7 @@ only a chip, a small label and the message box. It is the same on every platform
 | --- | --- | --- |
 | `radius-none` | 0px | Sharp corners |
 | `radius-track` | 2px | The bar of a progress |
+| `radius-small` | 8px | A small button in a card, which is lower than every other one |
 | `radius-control` | 12px | **Buttons, fields, and nearly everything that somebody uses** |
 | `radius-panel` | 12px | A box in a card, like the one of a tool |
 | `radius-card` | 16px | **Cards** |
@@ -25,10 +26,13 @@ For something that somebody uses, there is nothing between 12 and quite round, o
 
 - **12:** a [button](/components/button/), a [field](/components/text-field/), an icon that is a button, an entry of a
   [menu](/components/menu/), a [tooltip](/components/tooltip/), a [segmented control](/components/segmented-control/), and a box in a card.
+- **8:** a [button](/components/button/) with the size `xs`, a line of words that unfolds the rest, and "Retry" below a
+  [message](/components/message/). A corner of 12 would make something so low quite round, and it would look like a chip.
 - **16:** a [card](/components/card/). All of them have four round corners, on every platform and in every place.
 - **Quite round:** a [chip](/components/chip/), a [badge](/components/badge/), an [avatar](/components/avatar/), a dot, and what somebody
   pulls on a [slider](/components/slider/).
-- **2:** the bar of a [progress](/components/progress-bar/). It has nearly sharp corners, so nobody takes it for a slider.
+- **2:** the bar of a [progress](/components/progress-bar/), the box of a [checkbox](/components/checkbox/) and a
+  [key](/components/kbd/). They have nearly sharp corners, so nobody takes a bar for a slider, or a key for a button.
 
 ## Tokens
 

@@ -394,7 +394,7 @@ private fun Corner(
             modifier
                 .padding(top = EDGE + Space.space1, end = EDGE + 6.dp)
                 .size(size)
-                .background(LocalNockerlColors.current.canvasAlt, RoundedCornerShape(Space.space2)),
+                .background(LocalNockerlColors.current.canvasAlt, RoundedCornerShape(Radius.small)),
         contentAlignment = Alignment.Center,
     ) { CopyCode(head, copyText) }
 }

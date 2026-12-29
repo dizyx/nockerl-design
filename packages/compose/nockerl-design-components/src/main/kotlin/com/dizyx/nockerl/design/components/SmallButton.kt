@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
@@ -45,7 +46,7 @@ internal fun SmallButton(
     onClick: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
-    val shape = RoundedCornerShape(Space.space2)
+    val shape = RoundedCornerShape(Radius.small)
     val ink = if (isEnabled) colors.onCard else colors.onCardMuted
     Row(
         modifier =
