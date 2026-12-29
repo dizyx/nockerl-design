@@ -23,6 +23,9 @@ class LanguageSignTest {
                 Triple(null, "C:\\app\\Main.KT", "kotlin"),
                 Triple(null, "docker/Dockerfile", "docker"),
                 Triple(null, ".github/workflows/ci.yml", "yaml"),
+                Triple(null, "android/gradlew", "bash"),
+                Triple(null, "bun.lock", "json"),
+                Triple(null, "App.entitlements", "xml"),
                 Triple("  ", "README.md", "markdown"),
                 // What somebody says counts more than the ending.
                 Triple("kotlin", "build.gradle.kts", "kotlin"),

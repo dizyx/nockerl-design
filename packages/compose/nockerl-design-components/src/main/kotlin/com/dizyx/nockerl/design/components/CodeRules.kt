@@ -873,6 +873,263 @@ internal val CodeRules: Map<String, List<CodeRule>> =
                 CodeRule("string", 8, "((?<==)(?:\"[^\"]*(?:\"|(?![\\s\\S]))|'[^']*(?:'|(?![\\s\\S]))))"),
                 CodeRule("number", 9, "(&#?[A-Za-z0-9]+;)"),
             ),
+        "toml" to
+            listOf(
+                CodeRule("comment", 1, "((?<![^ \\t\\n])#[^\\n]*|(?=;)(?<=(?<![^\\n])[ \\t]{0,60});[^\\n]*)"),
+                CodeRule(
+                    "type",
+                    2,
+                    "((?=\\[)(?<=(?<![^\\n])[ \\t]{0,60})\\[\\[?[A-Za-z0-9_\"'][^\\n\\]]*\\]\\]?(?=[ \\t]*(?:#" +
+                        "[^\\n]*)?(?![^\\n])))",
+                ),
+                CodeRule(
+                    "string",
+                    3,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9])(?:\"\"\"[\\s\\S]*?(?:\"\"\"|(?![\\s\\S]))|'''[\\s\\S]*?" +
+                        "(?:'''|(?![\\s\\S]))))",
+                ),
+                CodeRule(
+                    "keyword",
+                    4,
+                    "((?=[A-Za-z_\\u00c0-\\ud7ff0-9\"'./-])(?:(?<=(?<![^\\n])[ \\t]{0,60})|(?<=[{,][ ]{0,4}))" +
+                        "(?:(?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n][^\"\\\\\\n]*)*\"|(?<!\\\\)'[^'\\\\\\n]*(?:\\\\" +
+                        "[^\\n][^'\\\\\\n]*)*'|[A-Za-z_\\u00c0-\\ud7ff0-9./-]+)(?=[ \\t]*[=:](?!//)))",
+                ),
+                CodeRule(
+                    "string",
+                    5,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9])(?:(?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n][^\"\\\\\\n]*)*\"" +
+                        "|(?<!\\\\)'[^'\\\\\\n]*(?:\\\\[^\\n][^'\\\\\\n]*)*'))",
+                ),
+                CodeRule(
+                    "number",
+                    6,
+                    "((?=[tf0-9+-])(?<=[=:,\\[][ ]{0,4})(?:true|false|[+-]?(?:0[xob][0-9a-fA-F_]+|[0-9][0-9_]*" +
+                        "(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?))(?=[ \\t]*(?:[,\\]}#;]|(?![^\\n]))))",
+                ),
+            ),
+        "docker" to
+            listOf(
+                CodeRule("comment", 1, "((?=#)(?<=(?<![^\\n])[ \\t]{0,60})#[^\\n]*)"),
+                CodeRule(">bash", 2, "((?<=(?<![^\\n])[ \\t]{0,20}(?:RUN|run)[ ](?!\\[))(?:[^\\\\\\n]|\\\\[\\s\\S])+)"),
+                CodeRule(
+                    "keyword",
+                    3,
+                    "((?=[A-Za-z])(?<=(?<![^\\n])[ \\t]{0,60})(?:(?:FROM|RUN|CMD|LABEL|MAINTAINER|EXPOSE|ENV" +
+                        "|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL)|(?:from" +
+                        "|run|cmd|label|maintainer|expose|env|add|copy|entrypoint|volume|user|workdir|arg|onbuild" +
+                        "|stopsignal|healthcheck|shell))(?=[ \\t])|(?<=[ ])(?:AS|as)(?=[ ])|(?<=(?:ONBUILD" +
+                        "|HEALTHCHECK)[ ][^\\n]{0,80})(?:RUN|CMD|COPY|ADD|NONE)(?=[ ]|(?![^\\n])))",
+                ),
+                CodeRule(
+                    "string",
+                    4,
+                    "((?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n][^\"\\\\\\n]*)*\"|(?<!\\\\)'[^'\\\\\\n]*(?:\\\\" +
+                        "[^\\n][^'\\\\\\n]*)*')",
+                ),
+                CodeRule("type", 5, "(\\\$(?:\\{[^{}\\n]*\\}|[A-Za-z_][A-Za-z0-9_]*)|(?<=[ ])--[a-z-]+(?==|[ ]))"),
+                CodeRule(
+                    "number",
+                    6,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9.:/-])[0-9]+(?:\\.[0-9]+)*[smh]?(?!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9.:/-]))",
+                ),
+            ),
+        "graphql" to
+            listOf(
+                CodeRule("comment", 1, "((?<![^ \\t\\n;])#[^\\n]*)"),
+                CodeRule(
+                    "string",
+                    2,
+                    "(\"\"\"[\\s\\S]*?(?:\"\"\"|(?![\\s\\S]))|(?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n]" +
+                        "[^\"\\\\\\n]*)*\")",
+                ),
+                CodeRule("plain", 3, "(\\\$[A-Za-z_\\u00c0-\\ud7ff0-9]+)"),
+                CodeRule(
+                    "type",
+                    4,
+                    "(@[A-Za-z_][A-Za-z_\\u00c0-\\ud7ff0-9]*|(?<![A-Za-z_\\u00c0-\\ud7ff0-9\$])ID(?!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9]))",
+                ),
+                CodeRule(
+                    "number",
+                    5,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$@.#-])(?:true|false|null)(?!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9\$-]|\\??:(?!:)|=(?![=>]))|(?<=(?<!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9.-])case[ ])(?:true|false|null)(?=:))",
+                ),
+                CodeRule(
+                    "keyword",
+                    6,
+                    "((?=[a-z])(?:(?<![^\\n])|(?<=(?<![^\\n])extend[ ]))(?:directive|enum|extend|fragment|input" +
+                        "|interface|mutation|query|scalar|schema|subscription|type|union)(?!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9:])|(?<=[ ])(?:implements|repeatable)(?=[ ])|(?<=\\.\\.\\.[ ]?" +
+                        "|(?<![^\\n])fragment[ ][A-Za-z_\\u00c0-\\ud7ff0-9]{1,60}[ ]|(?<![^\\n])directive[ ]" +
+                        "[^\\n]{1,200}[ ])on(?=[ ]))",
+                ),
+                CodeRule(
+                    "number",
+                    7,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$.])(?:0[xXbBoO][0-9a-fA-F_]+|[0-9][0-9_]*(?:\\.[0-9]" +
+                        "[0-9_]*)?(?:[eE][+-]?[0-9]+)?|\\.[0-9]+)[A-Za-z_\\u00c0-\\ud7ff0-9]*)",
+                ),
+                CodeRule(
+                    "function",
+                    8,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$])[A-Za-z_\\u00c0-\\ud7ff\$]" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9\$]*(?=(?:<[^()=;\\n]*>)?\\())",
+                ),
+                CodeRule(
+                    "type",
+                    9,
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$])[A-Z](?:[A-Za-z_\\u00c0-\\ud7ff0-9\$]*[a-z]" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9\$]*)?(?![A-Za-z_\\u00c0-\\ud7ff0-9\$]))",
+                ),
+            ),
+        "markdown" to
+            listOf(
+                CodeRule(">yaml", 1, "((?<=(?<![\\s\\S])---\\n)[\\s\\S]*?(?=\\n---(?![^\\n])|(?![\\s\\S])))"),
+                CodeRule(
+                    ">typescript",
+                    2,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:ts|typescript|mts)(?:[ ][^\\n]{0,80})?\\n)(?!" +
+                        "[ ]*\\`\\`\\`)[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">react",
+                    3,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:tsx|jsx|js|javascript|mjs)(?:[ ][^\\n]{0,80})?\\n)(?!" +
+                        "[ ]*\\`\\`\\`)[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">bash",
+                    4,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:bash|sh|shell|zsh)(?:[ ][^\\n]{0,80})?\\n)(?!" +
+                        "[ ]*\\`\\`\\`)[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">json",
+                    5,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:jsonc?|json5)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">kotlin",
+                    6,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:kotlin|kts?)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">swift",
+                    7,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:swift)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">python",
+                    8,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:python|py)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">yaml",
+                    9,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:ya?ml)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">sql",
+                    10,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:sql)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">css",
+                    11,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:css)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    ">html",
+                    12,
+                    "((?<=(?<![^\\n])[ ]{0,8}\\`\\`\\`(?:html|xml|svg)(?:[ ][^\\n]{0,80})?\\n)(?![ ]*\\`\\`\\`)" +
+                        "[\\s\\S]*?(?=\\n[ ]{0,8}\\`\\`\\`|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    "comment",
+                    13,
+                    "(<!--[\\s\\S]*?(?:-->|(?![\\s\\S]))|(?=[\\`~])(?<=(?<![^\\n])[ \\t]{0,60})(?:\\`\\`\\`" +
+                        "|~~~)[^\\n]*|(?=>)(?<=(?<![^\\n])[ \\t]{0,60})>[^\\n]*|(?=[-*_])(?<![^\\n])(?:---+" +
+                        "|\\*\\*\\*+|___+)[ ]*(?![^\\n]))",
+                ),
+                CodeRule("keyword", 14, "((?=#)(?<![^\\n])#{1,6}[ ][^\\n]*)"),
+                CodeRule("string", 15, "((?<!\\`)\\`\\`[^\\n]+?\\`\\`(?!\\`)|(?<!\\`)\\`[^\\`\\n]+\\`(?!\\`))"),
+                CodeRule(
+                    "number",
+                    16,
+                    "((?=[-*+0-9])(?<=(?<![^\\n])[ \\t]{0,60})(?:[-*+]|[0-9]{1,3}[.)])(?=[ ])(?:[ ]\\[[ xX]\\]" +
+                        "(?=[ ]))?)",
+                ),
+                CodeRule(
+                    "type",
+                    17,
+                    "((?<=\\]\\()[^()\\n ]+(?=[ )])|<https?:[^>\\n ]+>|(?<=(?<![^\\n])\\[[^\\]\\n]{1,80}\\]:" +
+                        "[ ]{0,4})[^ \\n]+)",
+                ),
+                CodeRule("function", 18, "((?=\\[)!?\\[[^\\[\\]\\n]+\\](?=\\())"),
+            ),
+        "lisp" to
+            listOf(
+                CodeRule("comment", 1, "((?<!\\\\);[^\\n]*|#\\|[\\s\\S]*?(?:\\|#|(?![\\s\\S])))"),
+                CodeRule(
+                    "string",
+                    2,
+                    "(#\\\\(?:[A-Za-z][A-Za-z0-9_-]*|[\\s\\S])|(?<!\\\\)\"[^\"\\\\]*(?:\\\\[\\s\\S][^\"\\\\]*)*" +
+                        "(?:\"|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    "type",
+                    3,
+                    "((?<![^ \\t\\n()\\[\\]{}\"';,\\`|#])(?:#?:|&)[A-Za-z*+%][^ \\t\\n()\\[\\]{}\"';,\\`|]*)",
+                ),
+                CodeRule(
+                    "number",
+                    4,
+                    "((?<![^ \\t\\n()\\[\\]{}\"';,\\`|#]|#)(?:nil|NIL|t|T|true|false)(?![^ \\t\\n" +
+                        "()\\[\\]{}\"';,\\`|#])|(?<![^ \\t\\n()\\[\\]{}\"';,\\`|#]|#)(?:[+-]?[0-9]+(?:/[0-9]+|\\." +
+                        "[0-9]*)?(?:[esfdlESFDL][+-]?[0-9]+)?|\\.[0-9]+)(?![^ \\t\\n()\\[\\]{}\"';,\\`|#])|#" +
+                        "[xXbBoO][0-9a-fA-F/+-]+)",
+                ),
+                CodeRule(
+                    "type",
+                    5,
+                    "((?<=\\((?:defclass|defstruct|deftype|defpackage|in-package|define-condition|defprotocol" +
+                        "|defrecord|ns)[ ]\\(?)[^ \\t\\n()\\[\\]{}\"';,\\`|#]+)",
+                ),
+                CodeRule(
+                    "keyword",
+                    6,
+                    "((?<=\\()(?:and|block|case|catch|cond|ccase|ctypecase|declaim|declare|defclass|defconstant" +
+                        "|defgeneric|define-condition|define-compiler-macro|define-modify-macro" +
+                        "|define-setf-expander|define-symbol-macro|defmacro|defmethod|defn|defn-|def|defmulti" +
+                        "|defpackage|defparameter|defprotocol|defrecord|defsetf|defstruct|deftype|defun|defvar" +
+                        "|destructuring-bind|do|do[*]|dolist|dotimes|ecase|etypecase|eval-when|flet|fn|for|go" +
+                        "|handler-bind|handler-case|if|ignore-errors|in-package|labels|lambda|let|let[*]|locally" +
+                        "|loop|macrolet|multiple-value-bind|multiple-value-call|multiple-value-prog1" +
+                        "|multiple-value-setq|ns|or|prog|prog[*]|prog1|prog2|progn|progv|quote|recur|restart-bind" +
+                        "|restart-case|return|return-from|setf|setq|symbol-macrolet|tagbody|the|throw|try|typecase" +
+                        "|unless|unwind-protect|when|with-accessors|with-open-file|with-open-stream" +
+                        "|with-output-to-string|with-slots)(?![^ \\t\\n()\\[\\]{}\"';,\\`|#]))",
+                ),
+                CodeRule(
+                    "function",
+                    7,
+                    "((?=[^ \\t\\n()\\[\\]{}\"';,\\`|#0-9:&])(?<=(?<!['\\`])\\()(?<!\\((?:lambda|(?:defun" +
+                        "|defmacro|defgeneric|defmethod)[ ][^ \\t\\n()\\[\\]{}\"';,\\`|#]{1,60})[ ]\\()[^ \\t\\n" +
+                        "()\\[\\]{}\"';,\\`|#]+|(?<=\\()1[+-](?![^ \\t\\n()\\[\\]{}\"';,\\`|#])|(?<=\\((?:defun" +
+                        "|defmacro|defgeneric|defmethod|defn-?)[ ])[^ \\t\\n()\\[\\]{}\"';,\\`|#]+)",
+                ),
+            ),
         "console" to
             listOf(
                 CodeRule(">bash", 1, "((?<=(?<![^\\n])[\$%][ ])[^\\\\\\n]+(?:\\\\[\\s\\S][^\\\\\\n]*)*)"),
@@ -895,4 +1152,29 @@ internal val SameCodeRules: Map<String, String> =
         "mysql" to "sql",
         "sqlite" to "sql",
         "psql" to "sql",
+        "mdx" to "markdown",
+        "gradle" to "kotlin",
+        "clojure" to "lisp",
+        "common-lisp" to "lisp",
+        "cl" to "lisp",
+        "lsp" to "lisp",
+        "asd" to "lisp",
+        "el" to "lisp",
+        "ini" to "toml",
+        "cfg" to "toml",
+        "conf" to "toml",
+        "properties" to "toml",
+        "service" to "toml",
+        "timer" to "toml",
+        "socket" to "toml",
+        "xcconfig" to "toml",
+        "editorconfig" to "toml",
+        "gitconfig" to "toml",
+        "npmrc" to "toml",
+        "gitignore" to "toml",
+        "gitattributes" to "toml",
+        "dockerignore" to "toml",
+        "prettierignore" to "toml",
+        "npmignore" to "toml",
+        "codeowners" to "toml",
     )

@@ -6,10 +6,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
+- **More languages have colors in a `NockerlCodeBlock`:** TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 - **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
 
 ### Android
 
+- **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
 
 ## 2.8.0
