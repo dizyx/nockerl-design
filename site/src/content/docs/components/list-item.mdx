@@ -19,7 +19,7 @@ One row in a [list](/components/list/), for a session, a file or a setting. For 
 <DocCallout tone="tip" title="A row that opens">
 On the web, a row with `expandable` shows on a click what is in `details` below it, and hides it on the next one.
 
-- **You say whether it is open,** with `expanded`. A click calls `onToggle`.
+- **The app says whether it is open,** with `expanded`. A click calls `onToggle`.
 - **The arrow at its end** points down, and up when the row is open. The one to the right, `chevron`, is for a row that leads
   somewhere.
 - **A chosen row has its check at the start,** so the arrow keeps its place.
@@ -68,7 +68,7 @@ NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
             icon = task.icon,                        // the shape says the status as well as the color
-            tint = task.color,                       // the color of the status, from our tokens
+            tint = task.color,                       // the color of the status, from the tokens
             contentDescription = task.statusName,
         )
     },
@@ -105,7 +105,7 @@ NockerlListItemRow(
 
 ```swift
 // There is no list row component on Swift. Build the row
-// from a plain button and our tokens.
+// from a plain button and the tokens.
 import NockerlDesign
 
 HStack(spacing: NockerlSpace.space2) {
@@ -142,7 +142,7 @@ HStack(spacing: NockerlSpace.space2) {
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlListItemRow` puts a mark, your content and something at the end beside each other. It adds no height, no padding, no
+`NockerlListItemRow` puts a mark, some content and something at the end beside each other. It adds no height, no padding, no
 background and no click.
 
 <PropsTable
@@ -182,8 +182,8 @@ There is no row for a list on Swift. Rows stand in a [card](/components/card/) w
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row, and
   it can open.
-- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click and background are yours.
+- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click and background are up to the app.
 - **Swift:** has no row.
 - **A row that is chosen:** only the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and
-  Swift you draw it yourself, and without a colored ground.
+  Swift the app draws it, and without a colored ground.
 </DocCallout>

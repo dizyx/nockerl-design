@@ -9,8 +9,8 @@ import ListDemo from '../../../components/demos/ListDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, you put our rows, the
-[list items](/components/list-item/), into a card.
+The web package does not have this part yet. The example shows how it is drawn. Today, the rows, which are
+[list items](/components/list-item/), go into a card.
 
 For many things of the same kind: sessions, files, messages. To compare them in several columns, take a
 [table](/components/table/). For the facts about one thing there is [key-value](/components/key-value/), and for files in
@@ -59,7 +59,7 @@ export function SessionList({ groups, activeId, onSelect }: SessionListProps) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no list component on Kotlin. Put our rows in a
+// There is no list component on Kotlin. The rows go into a
 // LazyColumn.
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
 import com.dizyx.nockerl.design.components.NockerlListItemRow
@@ -127,7 +127,7 @@ There is no `NockerlList`. The rows stand in a `NockerlSurface`, as on the page 
 are on the page [list item](/components/list-item/).
 
 When the arrow keys choose a row, as in two of the lists in the example, the rows are `NockerlListboxOption`. They stand in an
-element with `role="listbox"`. That one has the focus and takes the keys, and both are yours:
+element with `role="listbox"`. That one has the focus and takes the keys, and both are up to the app:
 
 <PropsTable nameLabel="Prop" component="NockerlListboxOption" of="NockerlListboxOption" />
 
@@ -149,7 +149,7 @@ There is no `NockerlList` on Swift. The rows stand in a `LazyVStack` in a [card]
   rows={[
     { name: 'title', type: 'String', required: true, description: 'The name of the group. It is shown in capitals. Passed without a label.' },
     { name: 'tightTop', type: 'Bool', default: 'false', description: '<code>true</code> removes the space above. Use it for the first group in a container.' },
-    { name: 'trailing', type: '() -> Trailing', required: true, description: 'Something at the end of the row, such as a count. Leave it out if you do not need it.' },
+    { name: 'trailing', type: '() -> Trailing', required: true, description: 'Something at the end of the row, such as a count. It can be left out.' },
   ]}
 />
 
@@ -157,9 +157,9 @@ There is no `NockerlList` on Swift. The rows stand in a `LazyVStack` in a [card]
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The lines between the rows:** our row on the web brings them. On Kotlin and Swift you draw them.
+- **The lines between the rows:** the row on the web brings them. On Kotlin and Swift the app draws them.
 - **A row that is chosen:** the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and Swift
-  you draw it yourself, and without a colored ground.
+  the app draws it, and without a colored ground.
 - **A heading for a group:** Swift has `NockerlGroupHeader`. On the web a [divider](/components/divider/) with a label does
   it, and on Kotlin a plain text.
 - **Striped rows** are an experiment. Only the [accordion](/components/accordion/) on Kotlin and Swift has an option for them,

@@ -1,6 +1,6 @@
 ---
 title: Split button
-description: A button for the usual action, and an arrow beside it that opens a few others. Not in our packages yet.
+description: A button for the usual action, and an arrow beside it that opens a few others. Not in the packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -24,7 +24,7 @@ none of them is the usual one, a [menu](/components/menu/) alone is enough.
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no split button of ours on Kotlin. This is the one
+// There is no split button for Kotlin yet. This is the one
 // of Material. Its first part does the usual thing, and the
 // arrow opens the menu.
 var expanded by remember { mutableStateOf(false) }
@@ -65,7 +65,7 @@ DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
 <Fragment slot="swift">
 
 ```swift
-// There is no split button of ours on Swift. The menu of the
+// There is no split button for Swift yet. The menu of the
 // system is one, as soon as it has a primaryAction.
 @State private var current = "send"
 

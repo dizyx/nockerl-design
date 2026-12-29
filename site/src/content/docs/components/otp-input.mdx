@@ -1,6 +1,6 @@
 ---
 title: OTP / PIN input
-description: Takes a code that somebody gets in a message, one digit in each field. Not in our packages yet.
+description: Takes a code that somebody gets in a message, one digit in each field. Not in the packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -34,7 +34,7 @@ export function CodeField({ error }: { error?: string }) {
       onChange={(typed) => setCode(typed.replace(/\D/g, '').slice(0, 6))}
       inputMode="numeric"              // a phone shows digits
       autoComplete="one-time-code"     // some browsers offer the code from the message
-      helperText="We have sent you six digits."
+      helperText="Six digits are on their way."
       errorText={error}
     />
   );
@@ -45,14 +45,14 @@ export function CodeField({ error }: { error?: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no code input on Kotlin. This is our text field.
+// There is no code input on Kotlin. This is a text field.
 import com.dizyx.nockerl.design.components.NockerlTextField
 
 NockerlTextField(
     value = code,
     onValueChange = { code = it.filter(Char::isDigit).take(6) },
     label = "Code",
-    helperText = "We have sent you six digits.",
+    helperText = "Six digits are on their way.",
     errorText = codeError,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
 )
@@ -63,7 +63,7 @@ NockerlTextField(
 
 ```swift
 // There is no code input on Swift. This is SwiftUI's own field,
-// in the look of ours.
+// in the look of Nockerl.
 import NockerlDesign
 
 TextField("Code", text: $code)

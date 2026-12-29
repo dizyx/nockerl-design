@@ -62,7 +62,7 @@ export function SessionActions() {
 
 ```kotlin
 // There is no NockerlMenu on Kotlin. This is Material's
-// menu, opened by our icon button.
+// menu, opened by a NockerlIconButton.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 
 var expanded by remember { mutableStateOf(false) }
@@ -162,7 +162,7 @@ The entries are data. Each one is a `MenuItem`:
 
 - `id` names the entry, and `label` has its words. `icon` puts a sign in front of them, and `shortcut` a hint at the end.
 - `disabled` shows an entry that nobody can choose.
-- `href` makes a real link of it, which one can also open in a new tab. For your own router, call `event.preventDefault()` in
+- `href` makes a real link of it, which one can also open in a new tab. For the router of an app, call `event.preventDefault()` in
   `onActivate(item, event)`.
 - `kind` is `'action'`, `'checkbox'` or `'radio'`. The last two have a check in front of them, and after a click on a
   `checkbox` the menu stays open.
@@ -177,7 +177,7 @@ What else it does:
 - **The keys:** the arrows, Home and End go through the entries, and the first letters of an entry go right there. The right
   arrow opens the list beside an entry, and the left arrow leaves it. Enter chooses, and Escape closes one list after the
   other.
-- **The focus is back on the button before `onActivate` is called.** So you can put it into a field from there, and a dialog
+- **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog
   that an entry opens gives it back to the button.
 - **A tooltip for the same button goes inside:** the menu around the tooltip, and the tooltip around the button.
 - **A button that is only seen under the mouse** needs `[aria-expanded="true"]` in its rule, too. While the menu is open, the

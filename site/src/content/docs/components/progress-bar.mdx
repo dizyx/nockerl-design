@@ -68,8 +68,8 @@ export function ExportProgress({ done }: { done: number }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no progress bar of ours on Kotlin. This is the one of
-// Material, in our shape and our colors.
+// There is no progress bar on Kotlin. This is the one of
+// Material, in the shape and the colors of Nockerl.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -125,7 +125,7 @@ The ring:
 </Fragment>
 <Fragment slot="kotlin">
 
-`NockerlProgressTrackShape` gives the bar of Material our corners of 2 dp. Our colors are in `LocalNockerlColors`.
+`NockerlProgressTrackShape` gives the bar of Material its corners of 2 dp. The colors are in `LocalNockerlColors`.
 
 </Fragment>
 <Fragment slot="swift">
@@ -159,7 +159,7 @@ The ring:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The number:** from 0 to 100 on the web. On Swift from 0 to 1, or to a `total` of your own.
+- **The number:** from 0 to 100 on the web. On Swift from 0 to 1, or to any other `total`.
 - **How high:** on the web, `thin` is 4 and `thick` 8. On Swift, they are 3 and 4.
 - **Steps, a second bar for what is loaded, and yellow:** only on the web.
 - **Kotlin:** has none of its own.

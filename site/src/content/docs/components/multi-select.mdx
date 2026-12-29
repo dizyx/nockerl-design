@@ -1,13 +1,13 @@
 ---
 title: Multi-select
-description: Chooses several things from a list, and shows them as chips. Not in our packages yet.
+description: Chooses several things from a list, and shows them as chips. Not in the packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
 import MultiSelectDemo from '../../../components/demos/MultiSelectDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, you put it
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, it is put
 together from [chips](/components/chip/) and [checkboxes](/components/checkbox/), as in the code below.
 
 For choosing several things from a list, like the labels of a task. When there are only a few, the checkboxes alone are enough.
@@ -56,7 +56,7 @@ export function LabelPicker({ labels }: { labels: string[] }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no multi-select on Kotlin. These are our chips and
+// There is no multi-select on Kotlin. It is made of chips and
 // checkboxes.
 import androidx.compose.ui.state.ToggleableState
 import com.dizyx.nockerl.design.components.NockerlCheckbox
@@ -85,7 +85,7 @@ labels.forEach { label ->
 <Fragment slot="swift">
 
 ```swift
-// There is no multi-select on Swift. These are our chips and
+// There is no multi-select on Swift. It is made of chips and
 // checkboxes.
 import NockerlDesign
 

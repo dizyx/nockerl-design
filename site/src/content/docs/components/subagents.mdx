@@ -234,14 +234,14 @@ fun ModelCalls() {
     { name: 'placeDiffers', type: 'Boolean', default: 'false', description: 'The place is another one than usual. It is cyan then.' },
     { name: 'id', type: 'String?', default: 'null', description: 'Its id, below the title. Only alone.' },
     { name: 'status', type: 'NockerlSubagentStatus', default: 'NockerlSubagentStatus.UNKNOWN', description: 'How it is doing, as a sign, a word and a color.' },
-    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word for the status.' },
     { name: 'time', type: 'String?', default: 'null', description: 'How long it took, ready to read: "2m 5s".' },
     { name: 'tokens', type: 'String?', default: 'null', description: 'How much it used, ready to read: "8.4k tok".' },
     { name: 'prompt', type: 'CharSequence?', default: 'null', description: 'What it was asked to do. Only alone.' },
     { name: 'result', type: 'CharSequence?', default: 'null', description: 'What it found. An <code>AnnotatedString</code> brings its styles along.' },
     { name: 'error', type: 'CharSequence?', default: 'null', description: 'Why it did not end well.' },
     { name: 'trimmed', type: 'String?', default: 'null', description: 'Says that its output was shortened, and where all of it is.' },
-    { name: 'promptContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The whole prompt as you show it, for example with lists and code. It stands there instead of the text as soon as nothing is cut off.' },
+    { name: 'promptContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The whole prompt as the app shows it, for example with lists and code. It stands there instead of the text as soon as nothing is cut off.' },
     { name: 'resultContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same for the result.' },
     { name: 'errorContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same for the error.' },
     { name: 'latest', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Its last steps, each a <code>NockerlSubagentStep</code>.' },
@@ -304,7 +304,7 @@ fun ModelCalls() {
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'line', type: 'String?', default: 'null', description: 'Behind the model, in gray: "local · iteration 3".' },
     { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing.' },
-    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status: "OK".' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word for the status: "OK".' },
     { name: 'at', type: 'String?', default: 'null', description: 'When it was, ready to read: "2:03:41 PM".' },
     { name: 'facts', type: 'String?', default: 'null', description: 'What is known about it, in one line: "first output 640ms · 8.4s".' },
     { name: 'error', type: 'String?', default: 'null', description: 'What went wrong.' },
@@ -338,7 +338,7 @@ On Kotlin the names are written in capitals, like `NockerlSubagentStatus.RATE_LI
 | `depthGate`, `invalidSpec` | Depth gate, Invalid spec | Red. It was never started |
 | `aborted`, `stoppedByYou` | Aborted, Stopped by you | Gray, and so is `error`, because nothing is broken |
 | `truncated` | Truncated | Gray. The model came to its limit |
-| `unknown` | Unknown | For a status that you do not know |
+| `unknown` | Unknown | For a status that nobody knows |
 
 When something goes wrong while the card is on the page, a screen reader reads it out once.
 
@@ -357,13 +357,13 @@ Before the first card is there, the group says "Waiting for the first sign of li
   all of it.
 - **A tool with its input and its result:** `NockerlSubagentTool`.
 - **A thought, and a line that only tells something:** `NockerlSubagentStep`. In the opened list it is never cut off. With an
-  `icon` of your own it is gray, for "Cut off here" or "Aborted".
+  `icon` it is gray, for "Cut off here" or "Aborted".
 - **A model call:** `NockerlSubagentCall`, with everything else about it inside. Its facts are a
   [`NockerlKeyValue`](/components/key-value/) with `size="compact"`, and its settings a
   [`NockerlProseTable`](/components/prose/) with `plain`.
 - **What was sent, word for word:** the `record` of a call. Its words open it, below everything else.
 - **How a tool or a call is doing** has the same words as in a [tool card](/components/tool-card/#how-a-call-is-doing).
-- **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is a `Text`, or your
+- **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is a `Text`, or a
   parser with `nockerlProseStyle(COMPACT)`.
 
 `stepsActions` and `callsActions` are small buttons below all of it, for "Refresh" and "Load more". They are only there while
@@ -371,7 +371,7 @@ the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
-- **Content of your own:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
+- **Any other content:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
   `resultContent` beside `result`, and the same for the other two. The first lines are always the text.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
 - **Swift:** has no card for subagents, because Nockerl Voice has no chat.
