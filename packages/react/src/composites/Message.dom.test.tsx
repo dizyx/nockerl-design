@@ -7,6 +7,7 @@ import { contrast, lowest, resolve, THEMES } from '../../../../scripts/contrast'
 import { softInk } from '../softInk.js';
 import type { NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageStatus } from './Message.js';
+import { NockerlProse } from './Prose.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => void | Promise<void> }).act;
 let root: Root | undefined;
@@ -201,6 +202,88 @@ test('an app can say why "Now" is not possible, and that is read out once', () =
   render(at('nextStep'));
   expect(line()!.querySelector('.nk-msg__about')!.textContent).toBe(NEXT);
   expect(heard()).toEqual(['Next step, subagents still work', 'Next step, one subagent still works']);
+});
+
+const Nothing = (): null => null;
+test.each([
+  ['nothing', undefined],
+  ['false', false],
+  ['no words', ''],
+  ['only spaces', ' \n'],
+  ['a part that draws nothing yet', <Nothing key="part" />],
+  ['a frame for a text without a text', <NockerlProse key="text" />],
+  ['the same, with a part that draws nothing yet', <NockerlProse key="text"><Nothing /></NockerlProse>],
+] as const)('a reply without a word yet has no box, and a line in its place: %s', (_, children) => {
+  const { article, render } = mount(<NockerlMessage from="agent" status="working">{children}</NockerlMessage>);
+  const seen = (): [isEmpty: boolean, lines: number] => [article().querySelector('.nk-msg__bubble')!.hasAttribute('data-empty'), article().querySelectorAll('.nk-first').length];
+  expect(seen()).toEqual([true, 1]);
+  // It has ended without a word, and after a reload it is the same.
+  for (const status of ['failed', 'stopped', undefined] as const) {
+    render(<NockerlMessage key={status} from="agent" status={status}>{children}</NockerlMessage>);
+    expect([status, ...seen()]).toEqual([status, true, 0]);
+  }
+  // What React writes into a page from a server is nothing either.
+  article().querySelector('.nk-msg__bubble')!.append(document.createComment('$'));
+  render(<NockerlMessage from="agent" status="working">{children}</NockerlMessage>);
+  expect(seen()).toEqual([true, 1]);
+  // A message of the user is never like that.
+  render(<NockerlMessage key="mine" from="user" status="sending">{children}</NockerlMessage>);
+  expect(seen()).toEqual([false, 0]);
+});
+
+test.each([
+  ['words', 'Yes'],
+  ['a text', <NockerlProse key="text"><p>Yes</p></NockerlProse>],
+  ['a number', 0],
+  ['a picture', <img key="picture" alt="" />],
+  ['a shape without words', <div key="shape" />],
+] as const)('a reply that has something in it has its box at once: %s', (_, children) => {
+  const { article } = mount(<NockerlMessage from="agent" status="working">{children}</NockerlMessage>);
+  expect([article().querySelectorAll('.nk-first').length, article().querySelector('.nk-msg__bubble')!.getAttributeNames()]).toEqual([0, ['class']]);
+});
+
+test('the line goes when the box is open, also in the strict mode of React, and the style of the app stays', () => {
+  const waits: FrameRequestCallback[] = [];
+  const { requestAnimationFrame: next, cancelAnimationFrame: cancel } = globalThis;
+  globalThis.requestAnimationFrame = (run) => waits.push(run);
+  globalThis.cancelAnimationFrame = () => void waits.splice(0);
+  try {
+    let now = 0;
+    const goOn = (pictures: number): void => {
+      for (let i = 0; i < pictures; i++) void act(() => waits.splice(0).forEach((run) => run((now += 16))));
+    };
+    const at = (words?: string) => (
+      <React.StrictMode>
+        <NockerlMessage from="agent" status="working" style={{ opacity: 0.5 }}>
+          {words}
+        </NockerlMessage>
+      </React.StrictMode>
+    );
+    const { host, article, render } = mount(at());
+    goOn(60);
+    const lines = (): number => host.querySelectorAll('.nk-first').length;
+    expect([lines(), article().querySelector<HTMLElement>('.nk-first__view')!.style.opacity, waits.length]).toEqual([1, '1', 0]);
+    render(at('Yes'));
+    goOn(10);
+    expect([lines(), article().querySelector('.nk-msg__bubble')!.getAttributeNames()]).toEqual([1, ['class', 'data-opens']]);
+    goOn(30);
+    expect([lines(), article().querySelector('.nk-msg__bubble')!.getAttributeNames(), article().getAttribute('style'), waits.length]).toEqual([0, ['class'], 'opacity: 0.5;', 0]);
+    // In a tab that nobody sees, all of that is done at once.
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    render(at());
+    expect([lines(), waits.length]).toEqual([1, 0]);
+    render(at('Yes'));
+    expect([lines(), waits.length, article().querySelector('.nk-msg__bubble')!.getAttributeNames()]).toEqual([0, 0, ['class']]);
+    Reflect.deleteProperty(document, 'hidden');
+    // Somebody leaves the page in the middle.
+    render(at());
+    goOn(5);
+    void act(() => root!.unmount());
+    expect(waits.length).toBe(0);
+  } finally {
+    globalThis.requestAnimationFrame = next;
+    globalThis.cancelAnimationFrame = cancel;
+  }
 });
 
 test('bad news is read out once, and only when it is news', () => {

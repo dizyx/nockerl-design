@@ -3,7 +3,7 @@
  *
  * What the user wrote stands on the right and is only as wide as its words. A reply stands on the left and
  * always takes the whole width, up to --size-chat-bubble-max. It has that width from its first word on, so
- * nothing moves while it is being written.
+ * nothing moves while it is being written. Until that word comes, a thin line stands in its place.
  *
  * Everything ABOUT a message stands below the bubble and never in it: whether it arrived, when, by which
  * model, and what can be done about it. So the words always stay, also when something went wrong. The line
@@ -16,6 +16,7 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } f
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
+import { BELOW, FirstLine, useFirstWord } from '../behaviors/FirstWord.js';
 import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -49,7 +50,7 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   fromLabel?: string | undefined;
   /** Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above. */
   position?: NockerlMessagePosition | undefined;
-  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. */
+  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box. */
   status?: NockerlMessageStatus | undefined;
   /** Other words for `status` or `waits`, such as "Not sent: no connection". For `waits`, they can say why "Now" is not possible. */
   statusText?: string | undefined;
@@ -69,7 +70,7 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   media?: ReactNode;
   /** Props for the bubble alone, for example an `onContextMenu` that opens a menu. */
   bubbleProps?: HTMLAttributes<HTMLDivElement> | undefined;
-  /** The message itself. Its parts stand below each other. */
+  /** The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box. */
   children?: ReactNode;
 }
 
@@ -83,7 +84,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 
 .nk-msg__bubble { box-sizing: border-box; max-width: min(100%, var(--size-chat-bubble-max)); display: flex; flex-direction: column; gap: 10px;
   padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
-  /* a reply without any words yet is as high as one with a single line */
+  /* the smallest one is as high as one with a single line of text */
   min-height: calc(var(--type-body-medium-line-height) + 2 * var(--space-3) + 2 * var(--space-px));
   box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: opacity var(--motion-duration-fast), filter var(--motion-duration-fast); }
@@ -95,6 +96,13 @@ export const NOCKERL_MESSAGE_STYLES = `
   border-color: color-mix(in srgb, var(--color-user-card) 72%, var(--color-shadow-tint)); }
 /* A short reply is as wide as a long one. Without this line it is only as wide as its words. */
 .nk-msg--agent .nk-msg__bubble { width: 100%; }
+/* With nothing in it, there is no box. In its place stands the line of FirstWord.tsx, or nothing, when the reply has ended without a word. */
+.nk-msg--agent .nk-msg__bubble:is(:empty, [data-empty]) { height: 0; min-height: 0; margin-bottom: ${BELOW}px; padding-block: 0; border-block-width: 0; box-shadow: none; overflow: clip; }
+/* With its first word it opens down from that line, as round as its height allows. What is in it stands still, below a curtain that goes away. */
+.nk-msg--first-word { isolation: isolate; }
+.nk-msg__bubble[data-opens] { position: relative; isolation: isolate; height: var(--nk-first-high); min-height: 0; padding-top: clamp(0px, var(--nk-first-high) - 2 * var(--space-px), var(--space-3)); padding-bottom: 0;
+  border-block-width: min(var(--space-px), var(--nk-first-high) / 2); margin-bottom: var(--nk-first-below); overflow: clip; }
+.nk-msg__bubble[data-opens]::after { content: ""; position: absolute; inset: 0; z-index: 9; background: inherit; opacity: var(--nk-first-curtain); }
 
 /* The small corner is on the side of the one who wrote it, at the top. In a run, the first message has none, and one in the middle has two. */
 .nk-msg--agent:not(.nk-msg--first) .nk-msg__bubble { border-top-left-radius: var(--radius-bubble-tail); }
@@ -218,11 +226,15 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
     article.current!.focus({ preventScroll: true });
   });
 
-  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, waits || status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
+  const bubble = useRef<HTMLDivElement>(null);
+  const firstWord = useFirstWord(bubble, from === 'agent', status === 'working');
+
+  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, firstWord.isThere ? 'nk-msg--first-word' : '', waits || status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
   const about = !!state || meta.length > 0;
   return (
     <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
-      <div {...bubbleProps} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
+      {firstWord.isThere && <FirstLine lineRef={firstWord.line} />}
+      <div {...bubbleProps} ref={bubble} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
         {media}
         {children}
       </div>
