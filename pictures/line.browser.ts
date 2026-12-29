@@ -16,7 +16,7 @@ beforeEach(() => page.emulateMedia({ reducedMotion: 'reduce' }));
 afterEach(() => page.clock.resume());
 
 type Line = Omit<NockerlSystemLineProps, 'icon'>;
-/** A folded Fold, and a big window. */
+/** A narrow phone, and a big window. */
 const [NARROW, WIDE] = [411, 1280];
 const drawn = (): Promise<void> => page.evaluate(() => (globalThis as unknown as { drawn: () => Promise<void> }).drawn());
 const resize = async (width: number): Promise<void> => {

@@ -83,12 +83,11 @@ const about = ({ text, pictures }: Sent): string => text || (pictures.length ===
 const SPOKEN = 'Can you look into this?';
 const WORDS: Partial<Record<Sent['reply'], string>> = { done: 'It runs in the background now. The line below shows it.', denied: 'All right, it stays as it is.' };
 
-// The wide-proof stage widths: real device extremes (Pixel Fold
-// folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
+// A Pixel 10 Fold, closed and open, and a window in which a chat is as wide as it gets (--size-chat-column-max).
 const WIDE_STAGES = [
-  { label: 'Folded · 360', width: 360 },
-  { label: 'Unfolded · 840', width: 840 },
-  { label: 'Wide · 1040 (columnMax)', width: 1040 },
+  { label: 'Closed · 443', width: 443 },
+  { label: 'Open · 852', width: 852 },
+  { label: 'Wide · 1040', width: 1040 },
 ];
 
 // Demo chrome only: the contained stage + the floating positioner (the pill itself is
@@ -119,10 +118,8 @@ const STYLES = `
 .nk-cid__dock > * { pointer-events: auto; }
 /* the attachments row + Recording HUD render INSIDE the component's own host stack
    (the published API owns the alignment); the demo dock just positions it. */
-/* ── the WIDE-STAGE PROOF: three fixed-width chat columns (folded 360 ·
-   unfolded 840 · wide 1040 = --size-chat-column-max) in a scrollable strip, proving the
-   caps on a foldable and a tablet: a reply takes the whole width up to bubbleMax, and so
-   does the input pill, CENTERED, so content never stretches edge-to-edge. ── */
+/* Three chats beside each other, each as wide as its screen. A reply takes the whole width up to
+   --size-chat-bubble-max, and so does the pill, which stands in the middle then. */
 .nk-cid__widestrip { display: flex; gap: var(--space-4); align-items: flex-start;
   overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }
 .nk-cid__wstage { flex: 0 0 auto; position: relative; overflow: hidden;
@@ -298,7 +295,7 @@ export default function ChatInputDemo() {
       </div>
 
       <p className="nk-cid__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        On a folded Fold (360), an open one (840) and a wide window (1040): a reply and the pill are equally wide. Scroll to
+        On a closed Fold (443), an open one (852) and in a wide window (1040): a reply and the pill are equally wide. Scroll to
         the right
       </p>
       <div className="nk-cid__widestrip">

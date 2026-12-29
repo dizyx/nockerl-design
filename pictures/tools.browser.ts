@@ -10,7 +10,7 @@ beforeAll(async () => void ({ page, close } = await open('tools.tsx')));
 afterAll(() => close());
 
 type Card = Omit<NockerlToolCardProps, 'icon'>;
-/** A folded Fold, and a big window. */
+/** A narrow phone, and a big window. */
 const [NARROW, WIDE] = [411, 1680];
 const resize = async (width: number): Promise<void> => {
   await page.setViewportSize({ width, height: 900 });
@@ -23,7 +23,7 @@ const show = async (width: number, ...cards: Card[]): Promise<void> => {
 const count = (selector: string): Promise<number> => page.locator(selector).count();
 const body = (): Promise<string> => page.locator('.nk-frame__body').innerText();
 
-/** Too long for the Fold, and there is room for it in the big window. */
+/** Too long for the phone, and there is room for it in the big window. */
 const COMMAND = './gradlew :app:testDebugUnitTest --no-daemon --stacktrace';
 const STATUSES = ['waiting', 'running', 'done', 'failed', 'stopped', 'needsAnswer', 'denied', 'unknown'] as const;
 

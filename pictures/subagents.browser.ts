@@ -9,7 +9,7 @@ beforeAll(async () => void ({ page, close } = await open('subagents.tsx')));
 afterAll(() => close());
 
 type OnPage = { show: (cards: Card[], group: boolean) => Promise<number>; drawn: () => Promise<void>; stopped: () => number; clicked: string[] };
-/** A folded Fold, and a big window. */
+/** A narrow phone, and a big window. */
 const [NARROW, WIDE] = [411, 1680];
 const show = async (width: number, cards: Card[], group = true): Promise<number> => {
   await page.setViewportSize({ width, height: 900 });
@@ -45,7 +45,7 @@ test('in the opened list every step stands there in full', async () => {
   expect([await count('.nk-step__all'), await page.locator('.nk-step__words').allInnerTexts()]).toEqual([0, [LONG, 'bash cd site\nbun run build']]);
 });
 
-test('on a folded Fold nobody has to scroll sideways to read what a tool was given and what came back', async () => {
+test('on a narrow phone nobody has to scroll sideways to read what a tool was given and what came back', async () => {
   await show(NARROW, [{ ...CARD, tools: [{ name: 'grep', input: `{ "pattern": "${'a'.repeat(90)}" }`, result: 'src/lib/theme.ts:12:  localStorage.setItem(KEY, theme); // the only place that writes it' }] }]);
   await page.locator('.nk-opens__all').click();
   expect(await page.locator('.nk-code__scroll').evaluateAll((boxes) => boxes.map((box) => box.scrollWidth - box.clientWidth))).toEqual([0, 0]);
@@ -134,12 +134,12 @@ const lost = (selector: string): Promise<string[]> =>
     return out;
   }, selector);
 
-test.each([true, false])('on a folded Fold nothing of the first rows is cut off, and nothing sticks out (in a group: %p)', async (group) => {
+test.each([true, false])('on a narrow phone nothing of the first rows is cut off, and nothing sticks out (in a group: %p)', async (group) => {
   await show(NARROW, [{ ...CARD, id: 'b41c7d20', model: 'a'.repeat(70), stops: true, status: 'running' }], group);
   expect(await lost('.nk-sub')).toEqual([]);
 });
 
-test('on a folded Fold everything of a model call can be read', async () => {
+test('on a narrow phone everything of a model call can be read', async () => {
   await show(NARROW, [{ ...CARD, calls: [{ name: 'a'.repeat(50), line: 'openrouter · iteration 12', when: '12:03:00 PM', facts: 'first output 640ms · 8.4s · 12.1k in · 412 out · 2 tool calls: grep, read', error: 'The model server closed the connection.', status: 'failed', statusText: 'Error', children: 'All facts' }] }]);
   await page.locator('.nk-opens__all').click();
   expect(await lost('.nk-call')).toEqual([]);

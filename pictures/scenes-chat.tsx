@@ -128,7 +128,7 @@ const clock = (
 );
 const ASK = 'Look whether the tests on main are done, and go on with the list.';
 const POINTS = Array.from({ length: 40 }, (_, i) => `${i + 1}. What is still missing on the page about lists`).join('\n');
-/** The line with more to say: closed, with nothing to open, and open. On the Fold its words are cut off, and in the tablet they have room. */
+/** The line with more to say: closed, with nothing to open, and open. On a phone its words are cut off, and in the tablet they have room. */
 const systemLineOpens: Scene = {
   name: 'system-line-opens',
   widths: [411, 850],
