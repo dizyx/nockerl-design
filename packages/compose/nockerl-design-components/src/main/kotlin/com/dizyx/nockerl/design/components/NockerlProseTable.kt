@@ -162,10 +162,11 @@ private class RowsAndColumns(
         height: Int,
     ): Int = widths(measurables, space = 0).sum()
 
+    /** So wide that no words have to break. A row gives it that much, or all that is left. */
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
         height: Int,
-    ): Int = widths(measurables, space = 0).sum()
+    ): Int = measurables.chunked(columns).natural().sum()
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
@@ -305,10 +306,13 @@ private fun columnWidths(
     comfortable: Int,
 ): IntArray {
     val columns = cells.first().indices
-    val natural = columns.map { column -> cells.maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
     val longestWord = columns.map { column -> cells.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) } }
-    return shareWidth(natural, longestWord, space, readable, comfortable)
+    return shareWidth(cells.natural(), longestWord, space, readable, comfortable)
 }
+
+/** How wide each column is when no words in it break. */
+private fun List<List<IntrinsicMeasurable>>.natural(): List<Int> =
+    first().indices.map { column -> maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
 
 /**
  * How wide each column is, in a table with room for [space].

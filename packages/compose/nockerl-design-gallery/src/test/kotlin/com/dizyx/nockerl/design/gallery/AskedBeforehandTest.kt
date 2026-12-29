@@ -232,25 +232,34 @@ class AskedBeforehandTest {
     @Test
     fun `every part says beforehand how high it will be`() = asked(1f, 1.3f, 2f)
 
+    @Test
+    fun `it does so when it gets all of the room, too`() = asked(1f, takesAll = true)
+
     /** Some parts are never wider than their words can be read. They have to ask for that width, and not for all the room. */
     @Test
     @Config(qualifiers = "w1280dp-h800dp-xxhdpi")
-    fun `on a wide screen, too`() = asked(1f)
+    fun `and on a wide screen`() = asked(1f, takesAll = true)
 
-    private fun asked(vararg fontScales: Float) {
+    /** @param takesAll all of the room is for the part. Without it, a row first asks how wide it wants to be. */
+    private fun asked(
+        vararg fontScales: Float,
+        takesAll: Boolean = false,
+    ) {
+        val wrong = mutableListOf<String>()
         for ((name, part) in parts) {
             for (fontScale in fontScales) {
                 showInChat(density = 2.625f, fontScale = fontScale, content = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Beside(Modifier.testTag("alone"), part)
-                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                        Beside(Modifier.testTag("alone"), takesAll, part)
+                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), takesAll, part)
                     }
                 }) {
                     val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
-                    assertEquals("$name, letters $fontScale times as large", alone, asked)
+                    if (alone != asked) wrong += "$name, letters $fontScale times as large: $alone, but it said $asked"
                 }
             }
         }
+        assertEquals(emptyList<String>(), wrong)
     }
 
     @Test
@@ -281,8 +290,8 @@ class AskedBeforehandTest {
     ) {
         showInChat(density = 2.625f, content = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Beside(Modifier.testTag("alone"), part)
-                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                Beside(Modifier.testTag("alone"), takesAll = false, part)
+                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), takesAll = false, part)
                 // What a finger hits can reach a little below the last part. Without some room there, `performScrollTo`
                 // never ends.
                 Box(Modifier.height(50.dp))
@@ -324,10 +333,11 @@ class AskedBeforehandTest {
     @Composable
     private fun Beside(
         modifier: Modifier,
+        takesAll: Boolean,
         part: @Composable () -> Unit,
     ) = Row(modifier) {
         Box(Modifier.width(2.dp).fillMaxHeight())
-        Box { part() }
+        Box(if (takesAll) Modifier.weight(1f) else Modifier) { part() }
     }
 
     private companion object {

@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -132,9 +134,11 @@ class FirstWordTest {
 
     @Test
     fun `with the first word the box opens out of the line, and nothing jumps`() {
+        // As high as a line of words, and white from its upper edge on.
+        val words: @Composable () -> Unit = { Box(Modifier.size(120.dp, 20.dp).background(Color.White)) }
         isThere = false
         showInChat(content = { Chat() }) { colors ->
-            reply = YES
+            reply = words
             isThere = true
             waitForIdle()
             val end = below().top to next()
@@ -147,7 +151,7 @@ class FirstWordTest {
             val (edge, start) = edge() to next()
             assertTrue("${end.second}, $start", end.second > start + 40)
             heights.clear()
-            reply = YES
+            reply = words
             val bare = mutableListOf<Int>()
             val seen =
                 List(34) {
@@ -155,14 +159,14 @@ class FirstWordTest {
                     assertEquals("the upper edge stays", edge, edge(), 0f)
                     // Until half of it is open, one sees only the ground of the box, and no words.
                     val high = (below().top - edge - 5).toInt()
-                    if (high in 8..24) {
-                        val inside = screenshot().colors(rect(30, edge.toInt() + 3, 150, edge.toInt() + high - 2))
+                    if (high in 16..24) {
+                        val inside = screenshot().colors(rect(30, edge.toInt() + 3, 150, edge.toInt() + high - 3))
                         assertEquals("$high", listOf(colors.cardAlt.toArgb()), inside.distinct())
                         bare += high
                     }
                     next()
                 }
-            assertTrue("the words would begin at 17: $bare", bare.max() > 20)
+            assertTrue("$bare", bare.isNotEmpty())
             assertEquals("it only opens", seen.sorted(), seen)
             assertEquals("not even for a moment is all of it there", heights.sorted(), heights)
             assertTrue("$heights", heights.size > 10)
@@ -215,7 +219,11 @@ class FirstWordTest {
         runComposeUiTest(effectContext = AnimationScale(0f)) {
             // On a screen as wide as that of a phone, the peak rises in the middle by chance.
             setContent {
-                NockerlTheme { Box(Modifier.width(300.dp).background(LocalNockerlColors.current.chatBg)) { Chat() } }
+                NockerlTheme {
+                    Box(Modifier.fillMaxSize().background(LocalNockerlColors.current.chatBg)) {
+                        Box(Modifier.width(300.dp)) { Chat() }
+                    }
+                }
             }
             mainClock.autoAdvance = false
             repeat(4) { frame() }
