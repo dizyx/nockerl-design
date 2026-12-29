@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -26,6 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** Two pages beside each other, as a chat and its files. Each of them has a peak of its own on the line. */
 @OptIn(ExperimentalTestApi::class)
@@ -68,13 +70,22 @@ class NavLineTwoPagesTest {
         }
 
     @Test
-    fun `the first page gets narrower with each picture, and nothing jumps`() =
+    fun `it comes from the edge of the screen, and the first page makes room for it`() =
         show {
             mainClock.autoAdvance = false
-            garden.beside = "files"
-            val ways = List(60) { frame().place("main").right }
-            assertEquals(1280f - 592, ways.last(), 1f)
-            assertTrue("$ways", ways.zipWithNext { one, next -> one - next }.all { it in 0f..90f })
+            for ((beside, end) in listOf("files" to 1280f - 592, null to 1280f)) {
+                garden.beside = beside
+                val before = place("main").right
+                val ways =
+                    List(60) {
+                        val card = frame().onAllNodesWithTag("files").fetchSemanticsNodes().singleOrNull()
+                        place("main").right to (card?.place?.left ?: 1280f)
+                    }
+                val steps = ways.map { it.first }.fold(listOf(before)) { all, next -> all + next }
+                assertEquals(end, steps.last(), 1f)
+                assertTrue("nothing jumps: $steps", steps.zipWithNext { one, next -> abs(one - next) }.all { it < 90 })
+                assertTrue("nobody lies above the other one: $ways", ways.all { (page, card) -> card >= page })
+            }
         }
 
     @Test

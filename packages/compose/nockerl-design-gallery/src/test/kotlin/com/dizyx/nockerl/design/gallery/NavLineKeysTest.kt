@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -19,11 +17,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlNavGroup
@@ -160,19 +160,17 @@ class NavLineKeysTest {
 
     private fun show(then: ComposeUiTest.(NockerlColors) -> Unit) {
         lateinit var mode: InputModeManager
-        lateinit var focus: FocusManager
         showInChat(content = {
             mode = LocalInputModeManager.current
-            focus = LocalFocusManager.current
             garden.App {
-                Box(
-                    Modifier.fillMaxSize(),
-                ) { Box(Modifier.size(100.dp).testTag("button on the page").clickable {}) }
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.size(100.dp).testTag("button on the page").clickable {})
+                }
             }
         }) { colors ->
             runOnIdle { mode.requestInputMode(InputMode.Keyboard) }
-            // With a keyboard, the system may already have gone somewhere.
-            runOnIdle { focus.clearFocus(force = true) }
+            // With a keyboard, the system goes somewhere by itself: to whatever stands closest to the corner.
+            onNodeWithTag("button on the page").requestFocus()
             then(colors)
         }
     }

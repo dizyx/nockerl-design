@@ -35,7 +35,7 @@ internal class NavLineSecond {
             shown = wanted
         }
         shown?.let { along.step(room.placeOf(it), NAV_RUNS_ALONG) }
-        way.step(if (wanted != null) 1.0 else 0.0, if (wanted != null) COMES else GOES)
+        way.step(if (wanted != null) 1.0 else 0.0, NAV_STAYS_OUT)
     }
 
     fun isStill(room: NavLineRoom): Boolean {

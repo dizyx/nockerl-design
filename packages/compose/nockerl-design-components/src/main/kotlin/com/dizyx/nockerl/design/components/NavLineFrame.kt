@@ -53,17 +53,17 @@ internal class NavLineFrame(
         val (left, top) = if (isSide) begins to 0 else 0 to begins
         val (pages, seconds, catchers, lines) = measurables
 
-        // The second page is a card at the other side. While it comes, the first one makes room for it.
+        // The second page is a card at the other side. It comes from there, and the first one makes room for it.
+        val part = if (seconds.isEmpty()) 0.0 else model.second.part
         val ends = room.screen.width - room.screen.end
-        val free = ends - left.toDp().value
-        val wide = secondWidth(free)
-        val taken = if (seconds.isEmpty()) 0.0 else (wide + 2 * NAV_AROUND_SECOND) * model.second.part
+        val wide = secondWidth(ends - left.toDp().value)
+        val taken = (wide + 2 * NAV_AROUND_SECOND) * part
         val pageWidth = maxOf(0, width - left - taken.dp.roundToPx())
         val page = pages.map { it.measure(Constraints.fixed(pageWidth, maxOf(0, height - top))) }
         val above = maxOf(NAV_AROUND_SECOND, room.screen.top)
         val high = room.screen.height - above - maxOf(NAV_AROUND_SECOND, room.screen.bottom)
         val second = seconds.map { it.measure(Constraints.fixed(wide.dp.roundToPx(), maxOf(0, high.dp.roundToPx()))) }
-        val secondAt = ends - NAV_AROUND_SECOND - wide
+        val secondAt = room.screen.width - (room.screen.end + NAV_AROUND_SECOND + wide) * part
         val catcher = catchers.map { it.measure(Constraints.fixed(width, height)) }
         val line =
             lines.map {
@@ -76,11 +76,7 @@ internal class NavLineFrame(
             for (one in line) one.placeRelative(0, 0, zIndex = 2f)
             for (one in catcher) one.placeRelative(0, 0, zIndex = 1f)
             for (one in page) one.placeRelative(left, top)
-            for (one in second) {
-                one.placeRelativeWithLayer(secondAt.dp.roundToPx(), above.dp.roundToPx()) {
-                    alpha = model.second.part.toFloat()
-                }
-            }
+            for (one in second) one.placeRelativeWithLayer(secondAt.dp.roundToPx(), above.dp.roundToPx())
         }
     }
 
