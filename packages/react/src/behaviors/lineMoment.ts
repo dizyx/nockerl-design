@@ -129,6 +129,8 @@ function measured(host: HTMLElement) {
  * whether a tag has another width now.
  */
 export function fit(host: HTMLElement, { open }: Wanted, { widths }: Moment): boolean {
+  // What is not shown has no width. It is measured when it is.
+  if (sizeOf(host, 'width') === 0) return false;
   const room = sizeOf(host, 'width') - FROM_LEFT;
   let tags = measured(host);
   for (const { first } of tags) first.style.removeProperty('--nk-ci-most');
