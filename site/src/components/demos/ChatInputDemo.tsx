@@ -74,7 +74,7 @@ interface Sent {
 /** So long it takes here until the agent asks, until it is done after that, and until something has stopped. */
 const [ASKS, WRITES, STOPS] = [1500, 4000, 700];
 const isWritten = ({ reply }: Sent): boolean => ['working', 'asks', 'goes on', 'stopping'].includes(reply);
-const WORDS: Partial<Record<Sent['reply'], string>> = { done: 'It runs in the background now. You see it on the line below.', denied: 'Then I leave that.' };
+const WORDS: Partial<Record<Sent['reply'], string>> = { done: 'It runs in the background now. The line below shows it.', denied: 'All right, it stays as it is.' };
 
 // The wide-proof stage widths: real device extremes (Pixel Fold
 // folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
@@ -249,7 +249,7 @@ export default function ChatInputDemo() {
                 {one.text}
               </NockerlMessage>
               <NockerlMessage from="agent" status={isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined} statusText={one.reply === 'asks' ? 'Waits for you' : undefined}>
-                {WORDS[one.reply] ?? 'I look into it.'}
+                {WORDS[one.reply] ?? 'Looking into it.'}
               </NockerlMessage>
             </Fragment>
           ))}

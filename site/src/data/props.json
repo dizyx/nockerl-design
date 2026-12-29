@@ -6335,7 +6335,7 @@
           "type": "(expanded: boolean) => void",
           "optional": true,
           "default": null,
-          "description": "Called when the box opens or closes for it, also when it opens by itself."
+          "description": "Called when the box opens or closes for it, also by itself: when it comes, and when it is answered."
         }
       ]
     },
@@ -6377,7 +6377,7 @@
           "type": "(expanded: boolean) => void",
           "optional": true,
           "default": null,
-          "description": "Called when somebody opens or closes the list, and when it closes by itself."
+          "description": "Called when somebody opens or closes the list, and when it closes because the last job is gone."
         }
       ]
     },

@@ -51,15 +51,20 @@ const press = (at: EventTarget, key: string): void => act(() => void at.dispatch
 test('it opens by itself, also when it is there from the beginning, and the app hears it once', () => {
   const heard: string[] = [];
   const onExpandedChange = (open: boolean): void => void heard.push(open ? 'opens' : 'closes');
-  const { inBox, render, tags } = mount({ question: asks({ onExpandedChange }) });
+  const { host, inBox, render, tags } = mount({ question: asks({ onExpandedChange }) });
   expect([inBox(), tags(), heard]).toEqual(['Run this command?', ['1 question'], ['opens']]);
   // The same one, with something else in it.
   render({ question: asks({ onExpandedChange, content: 'bun run build' }) });
   expect(heard).toEqual(['opens']);
+  // Answered, the app takes it away, and hears that the box has closed.
   render({});
-  expect([inBox(), tags()]).toEqual([undefined, []]);
+  expect([inBox(), tags(), heard]).toEqual([undefined, [], ['opens', 'closes']]);
   render({ question: asks({ id: 'b', onExpandedChange }) });
-  expect([inBox(), heard]).toEqual(['Run this command?', ['opens', 'opens']]);
+  expect([inBox(), heard]).toEqual(['Run this command?', ['opens', 'closes', 'opens']]);
+  // One that somebody has put away does not close again.
+  act(() => host.querySelector<HTMLButtonElement>('.nk-ci-tag')!.click());
+  render({});
+  expect(heard).toEqual(['opens', 'closes', 'opens', 'closes']);
 });
 
 test('put away it stays away, until one more comes', () => {

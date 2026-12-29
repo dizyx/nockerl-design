@@ -34,7 +34,7 @@ export interface NockerlRunning {
   jobs: NockerlRunningJob[];
   /** Whether the list is open, when the caller keeps track of it. */
   expanded?: boolean | undefined;
-  /** Called when somebody opens or closes the list, and when it closes by itself. */
+  /** Called when somebody opens or closes the list, and when it closes because the last job is gone. */
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
 }
 
@@ -141,7 +141,9 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
   }
   const isOpen = { question: !!question && (question.expanded ?? own === 'question'), running: isListed && (running.expanded ?? own === 'running') };
   const open: Opener | undefined = isOpen.question ? 'question' : isOpen.running ? 'running' : undefined;
-  const say = (id: Opener, next: boolean): void => props[id]?.onExpandedChange?.(next);
+  // An app often takes a question or the list away together with its function. It hears all the same that the box has closed.
+  const given = useRef({ question, running });
+  const say = (id: Opener, next: boolean): void => (props[id] ?? given.current[id])?.onExpandedChange?.(next);
   const change = (id: Opener, next: boolean): void => {
     setOwn((now) => (next ? id : now === id ? undefined : now));
     say(id, next);
@@ -172,8 +174,8 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
       setSeen((was) => ({ ...was, tags: was.tags.filter(({ gone }) => !gone), contents: was.contents.filter(({ gone }) => !gone), rows: was.rows.filter(({ gone }) => !gone) }));
   });
 
-  // When a question comes, the caller hears that the box opens for it, and closes for the list. When the last job is gone, the list closes. And it stays
-  // closed when the next one comes.
+  // When a question comes, the caller hears that the box opens for it, and closes for the list. When the question is answered, or the last job is gone, the
+  // box closes. And the list stays closed when the next job comes.
   const was = useRef<{ question: NockerlQuestion | undefined; open: Opener | undefined; isListed: boolean }>({ question: undefined, open: undefined, isListed });
   useLayoutEffect(() => {
     const before = was.current;
@@ -181,7 +183,9 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
     if (hasCome(before.question, question) && before.open !== 'question') {
       say('question', true);
       if (before.open === 'running') say('running', false);
-    } else if (before.isListed && !isListed && (running?.expanded ?? own === 'running')) change('running', false);
+    } else if (before.question && !question && before.open === 'question') change('question', false);
+    if (before.isListed && !isListed && ((running ?? given.current.running)?.expanded ?? own === 'running')) change('running', false);
+    given.current = { question, running };
   });
 
   const announce = useAnnounce();

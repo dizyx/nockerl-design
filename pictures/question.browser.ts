@@ -22,7 +22,7 @@ test('it opens by itself, and whoever writes goes on writing', async () => {
   await page.clock.runFor(NOT_YET);
   await answer('Deny').click();
   await page.keyboard.type(' now');
-  expect([await page.locator('textarea').inputValue(), (await called()).at(-1), await count('.nk-ci-ask')]).toEqual(['Look at the tests now', 'deny build', 0]);
+  expect([await page.locator('textarea').inputValue(), (await called()).slice(1), await count('.nk-ci-ask')]).toEqual(['Look at the tests now', ['deny build', 'closes'], 0]);
 });
 
 test('the answers do nothing in the first 0.7 seconds, with the mouse and with the keyboard', async () => {
@@ -36,7 +36,7 @@ test('the answers do nothing in the first 0.7 seconds, with the mouse and with t
   expect(await called()).toEqual(['opens']);
   await page.clock.runFor(60);
   await page.keyboard.press('Enter');
-  expect(await called()).toEqual(['opens', 'always build']);
+  expect(await called()).toEqual(['opens', 'always build', 'closes']);
 });
 
 test('whoever clicks twice allows only what he has seen', async () => {
@@ -193,7 +193,7 @@ test('whoever puts it away and brings it back in the middle of that has to wait 
   expect((await called()).filter((one) => one.startsWith('allow'))).toEqual([]);
   await page.clock.runFor(400);
   await answer('Allow').click();
-  expect((await called()).at(-1)).toBe('allow build');
+  expect((await called()).slice(-2)).toEqual(['allow build', 'closes']);
 });
 
 test('the cross of a notice comes together with its words', async () => {

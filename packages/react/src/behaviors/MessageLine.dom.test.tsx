@@ -251,6 +251,24 @@ test('when the last job goes the box closes first, and then the tag goes with it
   expect([says(), list(), asked]).toEqual(['1 running', null, [true, false]]);
 });
 
+test('an app that takes the list away together with the last job hears that it has closed', () => {
+  const asked: boolean[] = [];
+  const running: NockerlRunning = { line: '1 running', jobs: [job('a')], onExpandedChange: (open) => void asked.push(open) };
+  const { host, render } = mountBox({ running });
+  act(() => host.querySelector<HTMLButtonElement>('.nk-ci-tag')!.click());
+  render({});
+  expect(asked).toEqual([true, false]);
+  // And the next one does not open it.
+  render({ running });
+  expect([asked, host.querySelectorAll('.nk-ci-line__list').length]).toEqual([[true, false], 0]);
+  // So does an app that keeps track of it by itself.
+  asked.length = 0;
+  render({ running: { ...running, expanded: true } });
+  render({});
+  render({});
+  expect(asked).toEqual([false]);
+});
+
 test('an app hears once that the list has closed, also when it does nothing about it', () => {
   const asked: boolean[] = [];
   const running = { expanded: true, onExpandedChange: (open: boolean) => void asked.push(open) };

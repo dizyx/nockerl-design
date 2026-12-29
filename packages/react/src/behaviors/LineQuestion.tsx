@@ -35,7 +35,7 @@ export interface NockerlQuestion {
   actions: ReactNode;
   /** Whether the box is open for it, when the caller keeps track of it. */
   expanded?: boolean | undefined;
-  /** Called when the box opens or closes for it, also when it opens by itself. */
+  /** Called when the box opens or closes for it, also by itself: when it comes, and when it is answered. */
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
 }
 
@@ -47,7 +47,7 @@ export const LINE_QUESTION_STYLES = `
 .nk-ci-ask__head { display: flex; align-items: center; gap: calc(var(--space-2) + var(--space-px)); }
 .nk-ci-ask__hand { flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--color-status-warning); color: var(--color-core-black); }
 .nk-ci-ask__hand svg, .nk-ci-ask__risk svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
-.nk-ci-ask__title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font: var(--font-weight-medium) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
+.nk-ci-ask__title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font: var(--font-weight-label) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-ci-ask__place { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-1); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); white-space: nowrap; }
 .nk-ci-ask__arrow { all: unset; position: relative; border-radius: var(--space-1); cursor: pointer; }
 .nk-ci-ask__arrow::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-3)); }
