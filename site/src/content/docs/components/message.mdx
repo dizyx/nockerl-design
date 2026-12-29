@@ -6,6 +6,7 @@ description: One message of a conversation, from the user or from the agent, wit
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MessageDemo from '../../../components/demos/MessageDemo.tsx';
+import MessageWaitsDemo from '../../../components/demos/MessageWaitsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -187,6 +188,58 @@ A reply that is done needs no status. Its time, its model and how long it took s
 A screen reader says who wrote a message, then the message, then the line below it. When a message
 changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, that is read out once.
 Good news and progress are not.
+
+## While a reply is written
+
+Somebody can send a message while a reply is still being written. It stands in the chat at once, and `waits` says below it when it
+will be read. Two small buttons change that, as long as it has not been read.
+
+<Example caption="Live · web">
+  <MessageWaitsDemo client:visible />
+</Example>
+
+| Word | When it is read |
+| --- | --- |
+| **Next step** | As soon as the command that runs is done. The reply goes on with it in mind. That is what "Send" does |
+| **When done** | When the reply is finished |
+| **Now** | At once. The reply stops, and a command that runs goes on in the background |
+
+- **The words and the signs come from the part,** so they are the same in every app.
+- **`waits` stands in the place of `status`,** and the bubble is as pale as one that is being sent. Leave `waits` out as soon as the
+  message has been read.
+- **It stays where it was read,** and the reply goes on below it. So that reply has two parts, and only the lower one has a line below
+  it: with the state, the time and a copy button that takes both.
+- **After "Now" there is nothing left to choose,** and the dot pulses until the message has been read. When the app can't do that
+  right now, it sets `waits` back, and the buttons are there again. `statusText` says the reason in the place of the word: "Next step,
+  subagents still work".
+- **A double click counts once.** In the place of the button stands another one by then, and that would take the choice back.
+- **A screen reader** hears what each button does: "Now: stops the reply and reads it". A change is read out once.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage } from '@dizyx/nockerl-react';
+
+<NockerlMessage
+  from="user"
+  status="sent"
+  waits={sent.waits}                              // 'nextStep' at first, and undefined as soon as it has been read
+  onWaitsChange={(when) => readAt(sent.id, when)}
+>
+  {sent.text}
+</NockerlMessage>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no message that waits on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Width:** up to 730 on the web and 760 on Android.

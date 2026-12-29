@@ -12,10 +12,11 @@
  * It brings its space along, 16px above it, or 8 inside a run. So put it into a list that leaves nothing
  * free between its items.
  */
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
+import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { COPY_TEXT, CopySign, NockerlCopyButton } from '../primitives/CopyButton.js';
@@ -50,8 +51,12 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   position?: NockerlMessagePosition | undefined;
   /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. */
   status?: NockerlMessageStatus | undefined;
-  /** Other words than ours for the status, such as "Not sent: no connection". */
+  /** Other words for `status` or `waits`, such as "Not sent: no connection". For `waits`, they can say why "Now" is not possible. */
   statusText?: string | undefined;
+  /** Only for the user: it has not been read yet, because a reply is still being written, and this is when it will be. It stands in the place of `status`. With `now`, its dot pulses until the message has been read. */
+  waits?: NockerlMessageWaits | undefined;
+  /** Shows the other two as small buttons, and is called with the one that somebody has clicked on. */
+  onWaitsChange?: ((when: NockerlMessageWaits) => void) | undefined;
   /** What else there is to say about it, ready to read: the time, the model, how long it took. */
   meta?: string[] | undefined;
   /** Shows a copy button at the start of the line. Write to the clipboard in here, and give back its promise. */
@@ -98,6 +103,9 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--user.nk-msg--middle .nk-msg__bubble { border-bottom-right-radius: var(--radius-bubble-tail); }
 
 .nk-msg--sending .nk-msg__bubble { opacity: .82; filter: brightness(.92); }
+/* Its buttons have gone, and the focus is on the message itself. */
+.nk-msg[tabindex="-1"]:focus { outline: none; }
+.nk-msg[tabindex="-1"]:focus-visible .nk-msg__bubble { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-msg--selected .nk-msg__bubble { outline-offset: var(--space-0-5);
   outline: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 
@@ -117,8 +125,10 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--nk-msg-tone);
   animation: nk-msg-pulse var(--motion-duration-pulse) ease-in-out infinite alternate; }
 @keyframes nk-msg-pulse { from { opacity: 1; } to { opacity: .3; } }
+/* It can wait for minutes, so its dot stands still. */
+.nk-msg__status--waits:not([data-now]) .nk-msg__dot { animation: none; }
 
-.nk-msg__status--sending, .nk-msg__status--stopped { ${tone('var(--color-on-canvas-muted)')} }
+.nk-msg__status--sending, .nk-msg__status--waits, .nk-msg__status--stopped { ${tone('var(--color-on-canvas-muted)')} }
 .nk-msg__status--sent { ${tone('var(--color-status-success)')} }
 .nk-msg__status--unsure { ${tone('var(--color-status-warning)')} }
 .nk-msg__status--notSent, .nk-msg__status--failed { ${tone('var(--color-status-error)')} }
@@ -166,8 +176,10 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   from,
   fromLabel = from === 'user' ? 'You' : 'Reply',
   position = 'alone',
-  status,
+  status: given,
   statusText,
+  waits: wanted,
+  onWaitsChange,
   meta = [],
   onCopy,
   actions = [],
@@ -178,21 +190,38 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   children,
   ...rest
 }, ref) {
+  const waits = from === 'user' ? wanted : undefined;
+  const status = waits ? undefined : given;
+  const state = waits ?? status;
   const words = status && (statusText ?? STATUS[status].word);
 
   // Only a change while the message is on the page is news. One from yesterday says it when it is its turn.
   const announce = useAnnounce();
-  const before = useRef(status);
+  const before = useRef({ state, statusText });
   useEffect(() => {
-    if (status === before.current) return;
-    before.current = status;
-    if (status && words && WORTH_HEARING.includes(status)) announce(words);
-  }, [announce, status, words]);
+    const isNew = state !== before.current.state;
+    const isSaid = !!statusText && statusText !== before.current.statusText;
+    before.current = { state, statusText };
+    if (waits) {
+      if (isNew || isSaid) announce(statusText ?? WAITS[waits].news);
+    } else if (isNew && status && words && WORTH_HEARING.includes(status)) announce(words);
+  }, [announce, state, status, statusText, waits, words]);
 
-  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
-  const about = status !== undefined || meta.length > 0;
+  // When the buttons of a message that waits go with the focus on them, it stays at the message.
+  const article = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => article.current!, []);
+  const focusLost = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusLost.current) return;
+    focusLost.current = false;
+    if (!article.current!.hasAttribute('tabindex')) article.current!.tabIndex = -1;
+    article.current!.focus({ preventScroll: true });
+  });
+
+  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, waits || status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
+  const about = !!state || meta.length > 0;
   return (
-    <article {...rest} ref={ref} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
+    <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
       <div {...bubbleProps} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
         {media}
         {children}
@@ -208,18 +237,19 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
             <div className="nk-msg__words">
               {about && (
                 <div className="nk-msg__about">
-                  {status && (
-                    <span className={`nk-msg__status nk-msg__status--${status}`}>
+                  {state && (
+                    <span className={`nk-msg__status nk-msg__status--${waits ? 'waits' : status}`} data-now={waits === 'now' ? '' : undefined}>
                       <span className="nk-msg__sign" aria-hidden="true">
-                        {STATUS[status].sign}
+                        {status ? STATUS[status].sign : dot}
                       </span>
-                      {words}
+                      {waits ? statusText ?? <Waits when={waits} /> : words}
                     </span>
                   )}
-                  {status && meta.length > 0 && ' '}
+                  {state && meta.length > 0 && ' '}
                   {meta.length > 0 && <span className="nk-msg__meta">{meta.join(' · ')}</span>}
                 </div>
               )}
+              {waits && onWaitsChange && <MessageWaits waits={waits} onChange={onWaitsChange} focusLostRef={focusLost} />}
               {actions.map(({ label, icon, onClick, disabled = false }) => (
                 <button key={label} type="button" className="nk-msg__action" disabled={disabled} onClick={onClick}>
                   {icon}

@@ -2910,7 +2910,26 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Other words than ours for the status, such as \"Not sent: no connection\"."
+          "description": "Other words for <code>status</code> or <code>waits</code>, such as \"Not sent: no connection\". For <code>waits</code>, they can say why \"Now\" is not possible."
+        },
+        {
+          "name": "waits",
+          "type": "NockerlMessageWaits",
+          "optional": true,
+          "default": null,
+          "description": "Only for the user: it has not been read yet, because a reply is still being written, and this is when it will be. It stands in the place of <code>status</code>. With <code>now</code>, its dot pulses until the message has been read.",
+          "words": [
+            "nextStep",
+            "whenDone",
+            "now"
+          ]
+        },
+        {
+          "name": "onWaitsChange",
+          "type": "(when: NockerlMessageWaits) => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows the other two as small buttons, and is called with the one that somebody has clicked on."
         },
         {
           "name": "meta",

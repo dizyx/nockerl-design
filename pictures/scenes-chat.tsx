@@ -480,4 +480,37 @@ const proseKinds: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+/** Sent while a reply is written: at the next step, when that is done, and right now. And what an app can say and add. */
+const messageWaits: Scene = {
+  name: 'message-waits',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlMessage from="agent" status="working">
+        I look at the three places where the storage is used, and then
+      </NockerlMessage>
+      {(['nextStep', 'whenDone', 'now'] as const).map((when) => (
+        <NockerlMessage key={when} from="user" waits={when} onWaitsChange={() => {}}>
+          Leave the login alone
+        </NockerlMessage>
+      ))}
+      <NockerlMessage from="user" waits="whenDone" meta={['3:20 PM']}>
+        An app that lets nobody choose
+      </NockerlMessage>
+      <NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} meta={['3:20 PM']} actions={[DISCARD]}>
+        With a time and an action of the app
+      </NockerlMessage>
+      <NockerlMessage from="user" waits="nextStep" statusText="Next step, subagents still work" onWaitsChange={() => {}} meta={['3:20 PM']}>
+        It could not be read right now
+      </NockerlMessage>
+      <div style={{ width: 210, marginLeft: 'auto' }}>
+        <NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} meta={['3:20 PM']}>
+          With little room, the line breaks
+        </NockerlMessage>
+      </div>
+    </>
+  ),
+};
+
+export const CHAT: Scene[] = [message, messageStates, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];

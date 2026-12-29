@@ -37,6 +37,8 @@ export async function open(file: string, args: string[] = [], device: BrowserCon
   const browser = await launch(args);
   const page = await browser.newPage(device);
   await page.goto(server.url.href);
+  // React draws a page a moment after the browser has loaded it. On a busy computer, a test would come first.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
   const close = async (): Promise<void> => {
     await browser.close();
     await server.stop(true);
