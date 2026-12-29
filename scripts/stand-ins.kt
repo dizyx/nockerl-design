@@ -113,7 +113,7 @@ data class Node(val name: String, val gpuTrend: List<Float>)
 val nodes = listOf<Node>()
 
 // == code-block
-val highlighted = AnnotatedString("")
+val file = ""
 val output = ""
 val command = ""
 val input = ""

@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.components
 import android.icu.lang.UCharacter
 import android.icu.lang.UProperty
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 
 /**
@@ -11,6 +12,8 @@ import androidx.compose.ui.text.buildAnnotatedString
  */
 internal class CodeLines(
     private val lines: List<String>,
+    /** Finds the colors while somebody reads. Whoever shows a line looks again when it has them. */
+    val inColor: CodeInColor? = null,
     private val colored: (IntRange) -> List<AnnotatedString>,
 ) {
     val size: Int get() = lines.size
@@ -20,8 +23,17 @@ internal class CodeLines(
     fun colored(range: IntRange): List<AnnotatedString> = colored.invoke(range)
 }
 
-/** Any text as lines. The last line break of a file is not one more line. */
-internal fun codeLines(code: CharSequence): CodeLines {
+/**
+ * Any text as lines. The last line break of a file is not one more line.
+ *
+ * @param inColor finds the colors of its words, for a text that has none.
+ * @param style how a word of each kind looks.
+ */
+internal fun codeLines(
+    code: CharSequence,
+    inColor: CodeInColor? = null,
+    style: (NockerlCodeKind) -> SpanStyle = { SpanStyle() },
+): CodeLines {
     val text = code.toString()
     val starts = mutableListOf(0)
     for (index in text.indices) if (text[index] == '\n') starts += index + 1
@@ -34,8 +46,16 @@ internal fun codeLines(code: CharSequence): CodeLines {
     }
     val lines = starts.indices.map { AnnotatedString(text.substring(starts[it], end(it))).asShown() }
     val colors = code as? AnnotatedString
-    return CodeLines(lines.map { it.text }) { range ->
-        if (colors == null) {
+    return CodeLines(lines.map { it.text }, inColor) { range ->
+        if (inColor != null) {
+            range.zip(inColor.inLines(range)) { line, words ->
+                if (words.isEmpty()) return@zip lines[line]
+                val plain = text.substring(starts[line], end(line))
+                // A line can end with a letter for Windows that nobody sees, and that is not shown.
+                val spans = words.map { AnnotatedString.Range(style(it.kind), it.from, minOf(it.to, plain.length)) }
+                AnnotatedString(plain, spans.filter { it.start < it.end }).asShown()
+            }
+        } else if (colors == null) {
             range.map { lines[it] }
         } else {
             // All lines of the range at once, because each cut goes through every color of the text.

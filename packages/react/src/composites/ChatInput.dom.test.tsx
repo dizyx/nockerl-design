@@ -113,8 +113,9 @@ test('after sending, the round button goes by the words again', async () => {
   await act(() => new Promise((done) => setTimeout(done, 520)));
   expect(round().getAttribute('aria-label')).toBe('Voice input');
   await key('Enter');
-  await write('And now?');
-  expect([heard, round().getAttribute('aria-label')]).toEqual([['sends Yes', 'writes And now?'], 'Send']);
+  // Also when they are the same ones.
+  await write('Yes');
+  expect([heard, round().getAttribute('aria-label')]).toEqual([['sends Yes', 'writes Yes'], 'Send']);
 });
 
 test('switched off, nobody can write, send, attach or take a picture away', async () => {
@@ -132,6 +133,35 @@ test('the plus is only there when somebody can attach something, and an app can 
 });
 
 const PICTURES = ['One', 'Two', 'Three'].map((alt) => ({ src: `data:,${alt}`, alt }));
+
+test('a picture is enough to send, with the round button and with Enter, and without one there is nothing to send again', async () => {
+  const { round, key, named, click } = await show({ attachments: PICTURES.slice(0, 1) });
+  expect(round().getAttribute('aria-label')).toBe('Send');
+  await click(round());
+  expect([await key('Enter', { shiftKey: true }), await key('Enter'), heard]).toEqual([true, false, ['sends ', 'sends ']]);
+  await click(named('Remove One')!);
+  expect([await key('Enter'), round().getAttribute('aria-label'), heard.slice(2)]).toEqual([false, 'Voice input', ['removes 0']]);
+});
+
+test('while somebody still speaks, Enter leaves a picture where it is, because its words are on their way', async () => {
+  const action = { icon: <i />, label: 'Finish the recording', onClick: () => heard.push('finishes') };
+  const { key, write } = await show({ attachments: PICTURES, action });
+  expect([await key('Enter'), heard]).toEqual([false, []]);
+  await write('The left one');
+  await key('Enter');
+  expect(heard).toEqual(['writes The left one', 'sends The left one']);
+});
+
+test('a long press brings the microphone back for a picture, and as soon as the words have come, the button sends', async () => {
+  const { round, click, write } = await show({ attachments: PICTURES });
+  await act(() => void round().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await act(() => new Promise((done) => setTimeout(done, 520)));
+  await click(round()); // the click at the end of the long press
+  await click(round());
+  expect([round().getAttribute('aria-label'), heard]).toEqual(['Voice input', ['records']]);
+  await write('The left one');
+  expect(round().getAttribute('aria-label')).toBe('Send');
+});
 
 test('whoever takes a picture away with the mouse goes on writing', async () => {
   const { field, named } = await show({ attachments: PICTURES });

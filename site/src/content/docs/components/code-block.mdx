@@ -65,21 +65,8 @@ export function Reply() {
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlCodeBlockTone
-import com.dizyx.nockerl.design.components.NockerlCodeKind
-import com.dizyx.nockerl.design.components.NockerlCodePiece
 
-// The colors come from a highlighter: a list of lines, and each
-// line is a list of pieces. A piece without a kind is plain text.
-val file = listOf(
-    listOf(
-        NockerlCodePiece("const", NockerlCodeKind.KEYWORD),
-        NockerlCodePiece(" limit = "),
-        NockerlCodePiece("30_000", NockerlCodeKind.NUMBER),
-        NockerlCodePiece(";"),
-    ),
-    listOf(NockerlCodePiece("// in milliseconds", NockerlCodeKind.COMMENT)),
-)
-
+// The words get their colors by the language.
 NockerlCodeBlock(
     code = file,
     filename = "src/net/backoff.ts",
@@ -89,9 +76,7 @@ NockerlCodeBlock(
     highlightLines = listOf(12), // by the number that stands in front of it
 )
 
-// A highlighter that gives an AnnotatedString? Then pass that.
-// Plain text is fine as well.
-NockerlCodeBlock(code = highlighted, filename = "Backoff.kt")
+// What a command prints stays gray.
 NockerlCodeBlock(code = output, filename = "Output", maxLines = 12)
 NockerlCodeBlock(code = command, filename = "Command", wrap = true)
 
@@ -139,7 +124,7 @@ NockerlCodeBlock(longLine, wrap: true)
   of="NockerlCodeBlock"
   nameLabel="Parameter"
   rows={[
-    { name: 'code', type: 'CharSequence', required: true, description: 'The code, shown exactly as it is. In an <code>AnnotatedString</code> it brings its colors along. A second <code>NockerlCodeBlock</code> takes lines of colored pieces here, a <code>List&lt;List&lt;NockerlCodePiece&gt;&gt;</code>.' },
+    { name: 'code', type: 'CharSequence', required: true, description: 'The code, shown exactly as it is. An <code>AnnotatedString</code> with colors of its own keeps them. A second <code>NockerlCodeBlock</code> takes lines of colored pieces here, a <code>List&lt;List&lt;NockerlCodePiece&gt;&gt;</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'filename', type: 'String?', default: 'null', description: 'Stands in the bar at the top: the name of the file, or a word like "Output" or "Command".' },
     { name: 'language', type: 'String?', default: 'null', description: 'What language it is, in any spelling. It stands in the place of the name, or as a small label beside one, and decides the sign. Without it and a <code>filename</code> there is no bar.' },
@@ -153,6 +138,7 @@ NockerlCodeBlock(longLine, wrap: true)
     { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the code.' },
     { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top and less space, for where many of them stand below each other.' },
     { name: 'tone', type: 'NockerlCodeBlockTone', default: 'NockerlCodeBlockTone.NEUTRAL', description: '<code>ERROR</code> makes the name red, with a sign before it, and the edge a thin red. A screen reader says "error" after the name.' },
+    { name: 'colors', type: 'Boolean', default: 'true', description: 'Whether the words of a text get their colors. The <code>language</code> says which rules count, or the ending of the <code>filename</code>. Without rules for it, the code stays gray.' },
   ]}
 />
 
@@ -184,10 +170,10 @@ The header also has a copy button. The code is set in the system's monospaced fo
 
 ## Colors
 
-On the web, the words of a code get their colors by themselves in TypeScript, JavaScript, React, Kotlin, Swift, Python,
+On the web and on Kotlin, the words of a code get their colors by themselves in TypeScript, JavaScript, React, Kotlin, Swift, Python,
 Rust, Go, SQL, Bash, JSON, YAML, CSS, HTML, Astro, Svelte, Vue and XML. The `language` says which one it is, in any
 spelling, or the ending of the `filename`. In every other language the code stays gray, and `colors={false}` turns the
-colors off.
+colors off, on Kotlin `colors = false`. Both platforms have the same rules, so the same code looks the same.
 
 - **They come from short lists of rules,** and nothing really reads the code. So at an odd place a word can have the
   wrong color. The text is always the right one.
@@ -232,8 +218,8 @@ export const Limit = () => <NockerlCodeBlock filename="limit.ts" code={limit} />
   [code panel](/components/code-panel/).
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On the web, a text gets them by itself.
-  On Kotlin they come along with it, in pieces or as an `AnnotatedString`.
+- **Web and Kotlin:** ship the same `NockerlCodeBlock`, with the same colors for the code. An app that has its own can
+  pass them as an `AnnotatedString` on Kotlin, too.
 - **Swift:** has no signs of languages yet.
 - **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
 - **Font:** the web and Kotlin use Space Mono, and Swift the monospaced font of the system.

@@ -10,8 +10,8 @@
  * out `[attach] [text field] [send/mic]`.
  *
  * **The one refinement: a CLEAN send↔mic switch.** The trailing 48px accent
- * circle is a single toggle: SEND when there's text (auto), MIC when empty; a
- * long-press flips a manual override (cleared the moment a send fires). Where the app
+ * circle is a single toggle: SEND as soon as a text or a picture waits (auto), MIC before that; a
+ * long-press flips a manual override (until the words change, or a send fires). Where the app
  * hard-swapped two same-color glyphs (busy, ambiguous), the glyph now CROSS-FADES +
  * scales between mic and send on the fast/standard motion tokens: one legible morph,
  * an interpolatable-props transition (design-laws §4), frozen under
@@ -77,7 +77,7 @@ export interface NockerlChatInputProps {
   attachIcon?: ReactNode;
   /** Another control in place of the attach button. */
   leadingAccessory?: ReactNode;
-  /** Pictures that wait to be sent. They stand above the pill, as a `NockerlAttachmentPopover`. */
+  /** Pictures that wait to be sent. They stand above the pill, as a `NockerlAttachmentPopover`. One of them is a message, also without a text. */
   attachments?: NockerlAttachment[] | undefined;
   /** Called with the place of a picture in the list, when somebody takes it away. */
   onRemoveAttachment?: ((index: number) => void) | undefined;
@@ -252,10 +252,13 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   },
   ref,
 ) {
-  // Auto mode: SEND when there's content, MIC when empty. A long-press sets a manual
-  // override (true = send, false = mic); it clears the moment a send fires.
-  const [override, setOverride] = useState<boolean | null>(null);
-  const sendMode = override ?? value.trim().length > 0;
+  const hasWords = value.trim().length > 0;
+  const hasAttachments = attachments != null && attachments.length > 0;
+  // Auto mode: SEND when there's content, a text or a picture, and MIC when there is none. A long-press turns that
+  // around, for the words that are there. So whoever has turned to the microphone, to say something about a picture,
+  // can send as soon as his words have come.
+  const [override, setOverride] = useState<{ sends: boolean; words: string } | null>(null);
+  const sendMode = override?.words === value ? override.sends : hasWords || hasAttachments;
   // Its sign fades out when it is over, so it stays until then.
   const [lastAction, setLastAction] = useState(action);
   if (action && action !== lastAction) setLastAction(action);
@@ -305,10 +308,11 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
       // Web platform behavior: Enter sends, Shift+Enter breaks the line.
       if (e.key === 'Enter' && !e.shiftKey && !endsAWord(e.nativeEvent)) {
         e.preventDefault();
-        if (!disabled && value.trim().length > 0) fireSend();
+        // While the button does something else, like ending a recording, the words for a picture may still be on their way.
+        if (!disabled && (hasWords || (hasAttachments && !action))) fireSend();
       }
     },
-    [disabled, value, fireSend],
+    [disabled, hasWords, hasAttachments, action, fireSend],
   );
 
   // Long-press on the action circle flips the send/mic override (the native
@@ -328,10 +332,10 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
       clearPress();
       pressTimer.current = setTimeout(() => {
         longPressed.current = true;
-        setOverride(!sendMode);
+        setOverride({ sends: !sendMode, words: value });
       }, LONG_PRESS_MS);
     },
-    [disabled, action, sendMode, clearPress],
+    [disabled, action, sendMode, value, clearPress],
   );
   const onActionClick = useCallback(() => {
     if (longPressed.current) {
@@ -399,7 +403,6 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     </div>
   );
 
-  const hasAttachments = attachments != null && attachments.length > 0;
   // Whoever takes the last picture away with the keyboard is in the field then.
   const wasAtPicture = useRef(false);
   const removeAttachment = (index: number): void => {

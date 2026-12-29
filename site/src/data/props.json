@@ -876,7 +876,7 @@
           "type": "NockerlAttachment[]",
           "optional": true,
           "default": null,
-          "description": "Pictures that wait to be sent. They stand above the pill, as a <code>NockerlAttachmentPopover</code>."
+          "description": "Pictures that wait to be sent. They stand above the pill, as a <code>NockerlAttachmentPopover</code>. One of them is a message, also without a text."
         },
         {
           "name": "onRemoveAttachment",
@@ -2203,7 +2203,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What stands at the end, like a button."
+          "description": "What else stands at the end, like a small label. Nothing that somebody can click, because the whole row is one button."
         },
         {
           "name": "onSelect",
