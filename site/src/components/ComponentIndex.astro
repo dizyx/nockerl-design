@@ -6,6 +6,7 @@
 // status column, and those still called finished components "queued" months after they shipped.
 import { getEntry } from 'astro:content';
 import componentsNav from '../components-nav.json';
+import { wip } from '../wip';
 
 interface Props {
   /** The menu group's label, exactly as components-nav.json spells it. */
@@ -22,7 +23,7 @@ const pages = await Promise.all(
     .map(async ({ label, slug }) => {
       const page = await getEntry('docs', slug);
       if (!page) throw new Error(`ComponentIndex: the menu lists "${slug}", which is not a page`);
-      return { label, href: `/${slug}/`, description: page.data.description };
+      return { label, href: `/${slug}/`, description: page.data.description, unfinished: wip.get(slug) };
     }),
 );
 ---
@@ -34,7 +35,10 @@ const pages = await Promise.all(
   <tbody>
     {pages.map((page) => (
       <tr>
-        <td><a href={page.href}>{page.label}</a></td>
+        <td>
+          <a href={page.href}>{page.label}</a>
+          {page.unfinished && <span class="nk-wip" title={page.unfinished.missing}>WIP</span>}
+        </td>
         <td>{page.description}</td>
       </tr>
     ))}

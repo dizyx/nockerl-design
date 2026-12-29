@@ -2,9 +2,18 @@
  * menu.ts: the menu at the left of the website, and the order of the pages in llms.txt.
  *
  * The menu of the components is components-nav.json. Each group begins with an overview, and then come its
- * parts.
+ * parts. The ones that are not finished get their "WIP" from wip.ts.
  */
 import components from './components-nav.json';
+import { wip } from './wip';
+
+const labelled = components.map((group) => ({
+  ...group,
+  items: group.items.map((item) => {
+    const unfinished = wip.get(item.slug);
+    return unfinished ? { ...item, badge: { text: 'WIP', class: 'nk-wip' }, attrs: { title: unfinished.missing } } : item;
+  }),
+}));
 
 export const menu = [
   {
@@ -31,6 +40,6 @@ export const menu = [
       { label: 'Platform gotchas', slug: 'foundations/platform-gotchas' },
     ],
   },
-  { label: 'Components', items: components },
+  { label: 'Components', items: labelled },
   { label: 'Composition contracts', link: '/composition/' },
 ];
