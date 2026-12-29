@@ -2,7 +2,20 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.8.0
+
+### Android
+
+- **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
+
 ## 2.7.0
+
+Released 2026-12-29. A chat gets everything around it, on the web and on Android: a message box that shows what still runs, stops a reply and opens by itself when Nockerl asks something, the photos of a message in one strip, a moment before the first word that is no empty box any more, and a message that says when it will be read. All small words are a step thinner, and the headings in a chat are large and thin. What to look at in an app that updates:
+
+- **Web and Android:** a reply that has begun and has nothing in it yet shows a thin line in the place of its box. So a placeholder or an empty paragraph has to go.
+- **Web:** the fields of a form bring no space of their own any more. A form gives it, with `gap: var(--space-5)`. The `className` of a `NockerlChatInput` is on the frame around all of it. And with Tailwind 4, the tokens belong into a layer, see "Fonts".
+- **Android:** a heading that an app draws itself with `NockerlEyebrow` or `titleSmall` gets thinner. `NockerlFailedTurn` and `NockerlAgentTranscriptPanel` still work until 3.0, with a warning.
+- **Swift:** `NockerlAgentTranscriptPanel` still works until 3.0, with a warning. Nothing else changes in an app.
 
 ### Every platform
 
@@ -13,42 +26,43 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
-- **All fields of a form have the same distance, and begin at the same line.** A `NockerlTextField`, a `NockerlSelect` and a `NockerlTextArea` brought a space above them, but only below another one of the same kind, and a text area had an empty line below it. Nothing of that is there any more: the form gives the space, `gap: var(--space-5)`. Right inside of a `NockerlDialog`, a `NockerlBottomSheet` or a `NockerlDrawer`, two fields have it by themselves. A `NockerlCheckbox` and the circles of a `NockerlRadioGroup` stood 4 pixels too far to the left, and the words in a text area 2 too far to the right.
-- **The cards of a `NockerlRadioGroup` stand below each other when there is no room for them,** also with `orientation="horizontal"`. On a phone, three of them had room for one word in each line.
-- **A `NockerlSwitch` that is on and can't be changed is paler,** as it was meant to be. It looked like one that works.
-- **A `NockerlSystemLine` can say more, and opens.** With a `line`, a `time`, a `fullText` or `children` its words stand at the left, and a click turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. Of a long `fullText` it shows 12 lines and a button for the rest. With only a `text` and an `icon` it looks as before.
-- **A `NockerlBottomSheet` is at most 640 wide,** and stands in the middle of a wide window. It was as wide as the window. On a phone nothing is different. The number is the new token `--size-sheet-max`.
+#### The message box
+
 - **The message box shows what still runs.** `NockerlChatInput` takes `running`: a tag in its edge ("2 running", "3:30 PM"), and a list with a "Stop" for each job. A click on the tag pulls the cyan line up, and it becomes the edge of the list. It opens over the conversation and pushes nothing away, and one can go on writing. Without `running`, the box is the one of before.
 - **"Stop" stands on the line of the message box while a reply is written,** with `onStop` of a `NockerlChatInput`. So the round button stays what it is, and somebody can write or speak meanwhile. With `stopping` it says "Stopping", and nobody can press it twice.
 - **The message box opens by itself when Nockerl asks something,** with `question` of a `NockerlChatInput`: a yellow tag on the line, what it asks, what it is about, and the answers. Those are always in view, also below a long text, and do nothing in the first 0.7 seconds. So nobody allows something that he has not seen. Escape puts the question away, and the tag brings it back.
 - **A `notice` stands on the same line,** like "The recording gave no text", in red when something went wrong. And `action` gives the round button something else to do for as long as it is there, like finishing a recording or trying again.
-- **Until the first word of a reply comes, there is no empty box any more.** A `NockerlMessage` from the agent with `status="working"` and nothing in it shows a thin cyan line in its place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens down from it. The message finds that out by itself, so an app passes nothing until then, no placeholder and no empty paragraph. A reply that ends without a single word has no box either, only the line below it.
-- **A message that is sent while a reply is written can wait,** and says when it will be read: `waits` of a `NockerlMessage`, with "Next step", "When done" or "Now". With `onWaitsChange`, the other two stand beside it as small buttons. `statusText` can say why "Now" is not possible.
 - **`NockerlApprovalActions` takes more answers,** as `others`, between no and yes: "Always allow". And with `tone="neutral"`, no and yes look the same, for something that can't be undone.
-- **The `className` of a `NockerlChatInput` is on the frame around all of it,** and no longer on the pill alone. So a width or a margin from the app counts for the pill, its line and the pictures above them together. Until now, the pill went back to its own width as soon as a picture came.
 - **Whoever is writing in a `NockerlChatInput` goes on writing when a picture or a chip comes.** The field was made anew with the first one, so it lost the cursor, for example after pasting a picture. The frame around the pill is always there now. It looks the same.
-- **The same goes for a click on "Send", on the microphone and on the plus:** the cursor stays in the field. Until now, somebody had to click into it again after each message that was not sent with Enter.
 - **And when a picture goes, too.** With the mouse, the cursor stays in the field. With the keyboard, the focus goes to the next picture, and to the field after the last one. The other pictures stay as they are, and are not drawn anew.
+- **The same goes for a click on "Send", on the microphone and on the plus:** the cursor stays in the field. Until now, somebody had to click into it again after each message that was not sent with Enter.
 - **Enter only ends a word that is still being put together,** as in Japanese or Chinese, and sends nothing in a `NockerlChatInput`. In Safari, that is so in a `NockerlDialog` as well, and Escape closes nothing then.
 - **The field of a `NockerlChatInput` is as high as its lines, however wide it is.** In a window that got wider or narrower, it kept its old height until somebody wrote something. And one that was hidden in the beginning had none.
-- **An app with Tailwind 4 gets its own bold text back.** The tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as the README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component uses the two names any more, so all of them look the same whichever wins.
-- **`--font-weight-semibold` and `--font-weight-bold` go with 3.0.** Take `--font-weight-medium` instead, it is 500 on both sides.
-- **Load all five weights of Outfit,** 100 to 500. The README named only 300, 400 and 500. Without 100 and 200, large headings and the name beside a logo are thicker than they should be.
-- **A step that has failed says what went wrong.** A vertical `NockerlStepper` shows the `description` of the step in red. Until now it said "Couldn't verify, check and retry" for every step, and only one without a `description` says that now.
-- **A `NockerlListItem` that only leads somewhere is a plain button for a screen reader.** It said "not pressed" for every row. Now only a row with `selected` says whether it is chosen, so pass `selected={false}` for the ones that somebody can choose.
-- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A screen reader hears the words together with the button. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
-- **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
+- **The `className` of a `NockerlChatInput` is on the frame around all of it,** and no longer on the pill alone. So a width or a margin from the app counts for the pill, its line and the pictures above them together. Until now, the pill went back to its own width as soon as a picture came.
+
+#### A chat
+
+- **Until the first word of a reply comes, there is no empty box any more.** A `NockerlMessage` from the agent with `status="working"` and nothing in it shows a thin cyan line in its place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens down from it. The message finds that out by itself, so an app passes nothing until then, no placeholder and no empty paragraph. A reply that ends without a single word has no box either, only the line below it.
+- **A message that is sent while a reply is written can wait,** and says when it will be read: `waits` of a `NockerlMessage`, with "Next step", "When done" or "Now". With `onWaitsChange`, the other two stand beside it as small buttons. `statusText` can say why "Now" is not possible.
+- **New: `NockerlPhotos`,** the photos of a message in one strip, all equally high. What has no room becomes a thin edge at the side, so one always sees how many there are. Two round buttons, a trackpad and the arrow keys move it on. A click makes a photo as large as the window: it grows out of its place, one can go closer and to the next one, and it goes back into its place. `NockerlPhotoViewer` does the same for a photo somewhere else.
+- **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
+- **A `NockerlSystemLine` can say more, and opens.** With a `line`, a `time`, a `fullText` or `children` its words stand at the left, and a click turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. Of a long `fullText` it shows 12 lines and a button for the rest. With only a `text` and an `icon` it looks as before.
+- **The head of a `NockerlCodeBlock` says more.** With `tone="error"`, the name is red and has a sign before it, and until now only the thin edge was red. A `language` without a `filename` stands at the left, in the place of the name. Beside a `filename` it is a small label, as before.
+- **The sign of the language stands before the name** in the head of a `NockerlCodeBlock` and a `NockerlDiff`, small and gray, for 33 languages. The `language` says which one, in any spelling, and without it the ending of the `filename` does. A slim box has none, and for an error its own sign stands there.
+- **Whoever copies a text gets only what one sees.** A sentence with a link that opens in a new tab had "(opens in a new tab)" in it, and a card its whole sentence for a screen reader.
+
+#### Above the page
+
 - **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
-- **Paragraphs in a `NockerlDialog` and a `NockerlBottomSheet` stand as far apart as everything else in it.** In an app without Tailwind, the browser added its own margin to that. Whoever has taken it away by hand can leave that out now.
 - **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
 - **Escape does one thing at a time.** When a dialog closes with it, nothing behind it hears the key.
+- **Paragraphs in a `NockerlDialog` and a `NockerlBottomSheet` stand as far apart as everything else in it.** In an app without Tailwind, the browser added its own margin to that. Whoever has taken it away by hand can leave that out now.
+- **A `NockerlBottomSheet` is at most 640 wide,** and stands in the middle of a wide window. It was as wide as the window. On a phone nothing is different. The number is the new token `--size-sheet-max`.
 - **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of the website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
 - **A `NockerlToast` waits while the tab is in the background,** as it does while somebody points at it. And `duration={Infinity}` stays, as `0` does. It closed at once.
 - **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
-- **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
-- **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
-- **A `NockerlSelect` has one ring for somebody with a keyboard,** in cyan. The white or black one of the browser lay on top of it.
-- **Letters choose in a `NockerlSelect` that is closed, too,** as in the list of a browser: "c" takes "Coder", and nothing opens.
+- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A screen reader hears the words together with the button. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
+- **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
 - **A `NockerlMenu` and a `NockerlPopover` in one line around a button:** `<NockerlMenu items={actions} onActivate={run}>`, and `<NockerlPopover label="Cluster" content={<Cluster />}>`. They lie above the whole page, so no column cuts them off, and take care of the keys and the focus by themselves. Without room on their side they open on another one, or they get lower and scroll. The forms with a function and with a `handleRef` stay as they are, and need no `stageRef`, `triggerRefs` or `boundaryRef` any more.
 - **An entry of a menu can be off, with `disabled`, or a real link, with `href`.** And `onActivate` also gets the click, for a router.
 - **The list that an entry of a menu opens stands right beside its menu,** wherever that is. It stood too far to the right and too low, by as much as its menu was away from the corner of the stage. At the lower right it was outside of the window.
@@ -56,19 +70,35 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The mouse may go straight to the list beside an entry.** The entries that it crossed on its way took the list away.
 - **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog that an entry opens gives it back to the button.
 - **The `place` of a `NockerlPopover` counts.** It did nothing until now.
+- **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
+- **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
+- **A `NockerlSelect` has one ring for somebody with a keyboard,** in cyan. The white or black one of the browser lay on top of it.
+- **Letters choose in a `NockerlSelect` that is closed, too,** as in the list of a browser: "c" takes "Coder", and nothing opens.
+
+#### Forms
+
+- **All fields of a form have the same distance, and begin at the same line.** A `NockerlTextField`, a `NockerlSelect` and a `NockerlTextArea` brought a space above them, but only below another one of the same kind, and a text area had an empty line below it. Nothing of that is there any more: the form gives the space, `gap: var(--space-5)`. Right inside of a `NockerlDialog`, a `NockerlBottomSheet` or a `NockerlDrawer`, two fields have it by themselves. A `NockerlCheckbox` and the circles of a `NockerlRadioGroup` stood 4 pixels too far to the left, and the words in a text area 2 too far to the right.
+- **The cards of a `NockerlRadioGroup` stand below each other when there is no room for them,** also with `orientation="horizontal"`. On a phone, three of them had room for one word in each line.
+- **A `NockerlSwitch` that is on and can't be changed is paler,** as it was meant to be. It looked like one that works.
+- **A slider keeps all digits of its `step`.** With a `step` of 0.25 it said 0.3, 0.5 and 0.8, and with one of 2.5 it said 3 and 5. The app got these values, too.
+- **The two handles of a `NockerlRangeSlider` stand at the ends of the filled part.** With 20 and 70 of 100, they stood at 29 and 63.
+- **A step that has failed says what went wrong.** A vertical `NockerlStepper` shows the `description` of the step in red. Until now it said "Couldn't verify, check and retry" for every step, and only one without a `description` says that now.
+
+#### Fonts
+
+- **An app with Tailwind 4 gets its own bold text back.** The tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as the README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component uses the two names any more, so all of them look the same whichever wins.
+- **`--font-weight-semibold` and `--font-weight-bold` go with 3.0.** Take `--font-weight-medium` instead, it is 500 on both sides.
+- **Load all five weights of Outfit,** 100 to 500. The README named only 300, 400 and 500. Without 100 and 200, large headings and the name beside a logo are thicker than they should be.
+
+#### Everything else
+
+- **A `NockerlListItem` that only leads somewhere is a plain button for a screen reader.** It said "not pressed" for every row. Now only a row with `selected` says whether it is chosen, so pass `selected={false}` for the ones that somebody can choose.
 - **New: `NockerlEmptyState`,** for a list without entries, a search without a match, or something that could not be loaded: a sunken icon, a title, a text and buttons. It stands in the middle of the room that it gets, and `compact` is for a card or a narrow column.
 - **New: `NockerlSkeleton` and `NockerlSkeletonGroup`,** gray shapes in place of what is still loading. Each has the corners and the height of the real thing, so nothing moves when that is there. They pulse, or a light band runs across with `motion="shimmer"`. A screen reader hears the `label` of the group once, and none of the shapes.
-- **New: `NockerlPhotos`,** the photos of a message in one strip, all equally high. What has no room becomes a thin edge at the side, so one always sees how many there are. Two round buttons, a trackpad and the arrow keys move it on. A click makes a photo as large as the window: it grows out of its place, one can go closer and to the next one, and it goes back into its place. `NockerlPhotoViewer` does the same for a photo somewhere else.
-- **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
 - **A `NockerlButton` and a `NockerlIconButton` with an `href` are real links,** and look exactly like the buttons. So somebody can open one in a new tab or copy its address. One that is off or still loading leads nowhere.
-- **The head of a `NockerlCodeBlock` says more.** With `tone="error"`, the name is red and has a sign before it, and until now only the thin edge was red. A `language` without a `filename` stands at the left, in the place of the name. Beside a `filename` it is a small label, as before.
-- **The sign of the language stands before the name** in the head of a `NockerlCodeBlock` and a `NockerlDiff`, small and gray, for 33 languages. The `language` says which one, in any spelling, and without it the ending of the `filename` does. A slim box has none, and for an error its own sign stands there.
-- **Whoever copies a text gets only what one sees.** A sentence with a link that opens in a new tab had "(opens in a new tab)" in it, and a card its whole sentence for a screen reader.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that it gets,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
-- **The two handles of a `NockerlRangeSlider` stand at the ends of the filled part.** With 20 and 70 of 100, they stood at 29 and 63.
-- **A slider keeps all digits of its `step`.** With a `step` of 0.25 it said 0.3, 0.5 and 0.8, and with one of 2.5 it said 3 and 5. The app got these values, too.
 - **The line in a `NockerlSessionChip` and a `NockerlContextChip` shows how full the context is.** It was always empty.
 - **A `NockerlFileExplorer` without files looks the same in every app.** The box with "No files" was 90 or 58 pixels high, depending on which style sheet came last.
 - **A folder that is off in a `NockerlTree` stays as it is,** also with the arrow keys. A click did nothing already.
@@ -77,35 +107,45 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Android
 
-- **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
-- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 400,** like all small words now. They were 300, because both took the style of the buttons.
-- **Nobody gets a bold any more that was never drawn.** The boldest weight of Nockerl is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
-- **A `NockerlBadge` takes any `color`,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
-- **New: `NockerlProseHeading`,** a heading of a formatted text with its look, its one weight, and a mark for a screen reader. `NockerlProseBlock.CHAPTER` stands for `h1` and `h2`, which have more space above them in a chat than the others.
-- **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that the parts themselves use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
-- **A `NockerlSystemLine` can say more, and opens,** as on the web. With a `line`, a `time`, a `fullText` or `content` its words stand at the start, and a tap turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. In a list, the line stays where it is below the finger. With only a `text` and an `icon` it looks as before.
-- **A card that the app opens by itself,** with `expanded` and without a tap on it, opens as fast as after a tap. It got higher by one pixel with each picture, so a long text took seconds. That was so in `NockerlToolCard`, `NockerlThinking` and `NockerlSubagentCall`.
-- **Until the first word of a reply comes, there is no empty box any more,** as on the web. A `NockerlMessage` from the agent with the status `WORKING` and nothing in it shows a thin cyan line in its place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens down from it. The message finds that out by itself, so an app puts nothing into it until then, no placeholder and no empty box. A reply that ends without a single word has no box either, only the line below it.
-- **A `NockerlMessage` says when it will be read** that somebody has sent while a reply is still being written. With `waits` there stands "Next step", "When done" or "Now" below it, and with `onWaitsChange` the other two as small buttons. `statusText` can say why "Now" is not possible. The bubble is a little paler as long as that. A quick second tap does not take a choice back, and a screen reader hears what each button does.
-- **The line below a `NockerlMessage` says beforehand how high it will be,** also when its words break. It said too little then, so a row with `IntrinsicSize.Min` cut it off.
-- **In a row with `IntrinsicSize.Min`, nothing is cut off any more on a wide screen or in a table.** A card, a message, a banner and a vertical `NockerlStepper` stop at a width of their own, but said how high they would be with all of the room. And a `NockerlProseTable` whose words break said a line too little.
+#### The message box
+
 - **The message box shows what still runs, and "Stop",** as on the web. `NockerlChatInput` takes `running`: a tag in its edge ("2 running", "3:30 PM"), and a list with a "Stop" for each job. A tap on the tag pulls the cyan line up, and it becomes the edge of the list. It opens over the conversation and pushes nothing away, and one can go on writing. "Back" closes it again. With `onStop`, a second tag stops the reply that is written right now, also while the box is not `enabled`. What stands above the box, like a picture or a recording, goes up with the line. Without both, the box looks as before.
 - **The message box opens by itself when Nockerl asks something,** as on the web, with `question` of a `NockerlChatInput`: a yellow tag on the line, what it asks, what it is about, and the answers. Those are always in view, also below a long text, and do nothing in the first 0.7 seconds. So nobody allows something that he has not seen. "Back" puts the question away, and the tag brings it back.
 - **A `notice` stands on the same line,** like "The recording gave no text", in red when something went wrong. And `action` gives the round button something else to do for as long as the app passes it, like finishing a recording or trying again.
 - **`NockerlApprovalActions` takes more answers,** as `others`, between no and yes: "Always allow". And with `neutral`, no and yes look the same, for something that can't be undone.
-- **A keyboard and a screen reader can press the round button of a `NockerlChatInput`.** It only knew fingers.
 - **The round button of a `NockerlChatInput` does what it shows.** After somebody had written something, it showed the arrow, but a tap on it still began to record. `Modifier.longPressPop` always did what it was told first, so everything else with it is repaired, too.
+- **A keyboard and a screen reader can press the round button of a `NockerlChatInput`.** It only knew fingers.
 - **Whoever is writing in a `NockerlChatInput` goes on writing when a picture or a chip comes.** The field was made anew with the first one, so it lost the focus, and the keyboard of the phone went away.
 - **A `NockerlChatInput` that is off has one edge.** Around its field was a second, thin one.
+
+#### A chat
+
+- **Until the first word of a reply comes, there is no empty box any more,** as on the web. A `NockerlMessage` from the agent with the status `WORKING` and nothing in it shows a thin cyan line in its place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens down from it. The message finds that out by itself, so an app puts nothing into it until then, no placeholder and no empty box. A reply that ends without a single word has no box either, only the line below it.
+- **A `NockerlMessage` says when it will be read** that somebody has sent while a reply is still being written. With `waits` there stands "Next step", "When done" or "Now" below it, and with `onWaitsChange` the other two as small buttons. `statusText` can say why "Now" is not possible. The bubble is a little paler as long as that. A quick second tap does not take a choice back, and a screen reader hears what each button does.
 - **New: `NockerlPhotos`,** the photos of a message in one strip, all equally high, as on the web. What has no room becomes a thin edge at the side, so one always sees how many there are. A tap makes a photo as large as the screen: it grows out of its place, a double tap or two fingers bring it closer, a swipe leads to the next one, and it goes back into its place when somebody pulls it down. `NockerlPhotoViewer` does the same for a photo somewhere else, with `rememberNockerlPhotoPlaces()`.
-- **A `NockerlSegmented` crashes no row any more.** A row that is as high as what is in it, with `IntrinsicSize.Min`, asks for that beforehand, and the control had no answer. It looks as before. A screen reader says now which segment is chosen and how many there are, and somebody with a keyboard sees which one he has reached. Without an end to the room, all segments are as wide as the widest one, and the chosen one has its edge there, too.
-- **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
+- **A `NockerlSystemLine` can say more, and opens,** as on the web. With a `line`, a `time`, a `fullText` or `content` its words stand at the start, and a tap turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. In a list, the line stays where it is below the finger. With only a `text` and an `icon` it looks as before.
+- **A card that the app opens by itself,** with `expanded` and without a tap on it, opens as fast as after a tap. It got higher by one pixel with each picture, so a long text took seconds. That was so in `NockerlToolCard`, `NockerlThinking` and `NockerlSubagentCall`.
+- **New: `NockerlProseHeading`,** a heading of a formatted text with its look, its one weight, and a mark for a screen reader. `NockerlProseBlock.CHAPTER` stands for `h1` and `h2`, which have more space above them in a chat than the others.
+- **The head of a `NockerlCodeBlock` says more,** as on the web. With the tone `ERROR`, the name is red and has a sign before it, and until now only the thin edge was red. A `language` without a `filename` stands at the start, in the place of the name. Beside one it is a small label, as before.
+- **The sign of the language stands before the name** in the head of a `NockerlCodeBlock` and a `NockerlDiff`, small and gray, for 33 languages. The `language` says which one, in any spelling, and without it the ending of the file does. A slim box has none. With very little room, or very large letters, the sign stands alone, without the small label.
+- **The line below a `NockerlMessage` says beforehand how high it will be,** also when its words break. It said too little then, so a row with `IntrinsicSize.Min` cut it off.
+
+#### New parts
+
 - **New: `NockerlSwitch`,** with the look of the web. With a `label` it is a whole row, and a tap anywhere on it counts. It is 48dp high for a finger, a screen reader says "On" or "Off", and `loading` shows in its thumb that the app is still at it.
 - **New: `NockerlRadioGroup`,** with the look of the web, for exactly one of a few things. The options stand below or beside each other, as a list or in cards. The whole row counts, a finger can hit it 48dp high, and a screen reader says which one is chosen and how many there are. With `invalid` it says that somebody has to choose.
 - **New: `NockerlSlider`,** with the look of the web. A tap goes there, a finger that moves sideways takes the handle along, and one that moves up or down still scrolls the page. The value stands above the handle meanwhile. Steps of 0.05 are exactly that, and the volume keys of a screen reader and the arrow keys move it by one.
 - **New: `NockerlSpinner`,** with the look of the web, for something that takes a moment. It comes in four sizes, or in any other.
-- **The head of a `NockerlCodeBlock` says more,** as on the web. With the tone `ERROR`, the name is red and has a sign before it, and until now only the thin edge was red. A `language` without a `filename` stands at the start, in the place of the name. Beside one it is a small label, as before.
-- **The sign of the language stands before the name** in the head of a `NockerlCodeBlock` and a `NockerlDiff`, small and gray, for 33 languages. The `language` says which one, in any spelling, and without it the ending of the file does. A slim box has none. With very little room, or very large letters, the sign stands alone, without the small label.
+
+#### Everything else
+
+- **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
+- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 400,** like all small words now. They were 300, because both took the style of the buttons.
+- **Nobody gets a bold any more that was never drawn.** The boldest weight of Nockerl is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
+- **A `NockerlBadge` takes any `color`,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
+- **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that the parts themselves use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
+- **In a row with `IntrinsicSize.Min`, nothing is cut off any more on a wide screen or in a table.** A card, a message, a banner and a vertical `NockerlStepper` stop at a width of their own, but said how high they would be with all of the room. And a `NockerlProseTable` whose words break said a line too little.
+- **A `NockerlSegmented` crashes no row any more.** A row that is as high as what is in it, with `IntrinsicSize.Min`, asks for that beforehand, and the control had no answer. It looks as before. A screen reader says now which segment is chosen and how many there are, and somebody with a keyboard sees which one he has reached. Without an end to the room, all segments are as wide as the widest one, and the chosen one has its edge there, too.
 - **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
 - **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0. An app that shows a chat has more to do than this list can: it follows a reply that is still being written, holds the line that somebody is reading, and loads what is older. A `LazyColumn` with `NockerlMessage` and the cards in it takes its place.
 
