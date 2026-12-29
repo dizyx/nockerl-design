@@ -56,30 +56,27 @@ export interface NockerlOverlayRenderApi {
 }
 
 export interface NockerlOverlayProps {
-  /** Whether the overlay is presented. */
+  /** Whether it is there. */
   open: boolean;
-  /** Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless the app puts it somewhere here. */
+  /** Called by Escape, and by a click beside the panel. The focus goes back by itself, unless the app puts it somewhere here. */
   onDismiss: () => void;
   /** Leave it out, and the overlay lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;
-  /** Panel position + which wrap layout to use. Default 'center'. */
+  /** Where the panel stands: in the middle, or at an edge of the screen. */
   placement?: NockerlOverlayPlacement | undefined;
-  /** ms the exit animation runs before unmount (match the panel's transition). Default 240. */
+  /** How long the panel needs to go away, in milliseconds. It is taken from the page after that. */
   closeDurationMs?: number | undefined;
-  /**
-   * Consumer keydown (e.g. Dialog's Enter=confirm). Runs BEFORE the built-in Esc/Tab
-   * trap; call e.preventDefault() in it to stop the trap from also acting on that key.
-   */
+  /** Hears every key first, like Enter for the main button. After `event.preventDefault()`, Escape and Tab do nothing else. */
   onKeyDown?: ((e: ReactKeyboardEvent) => void) | undefined;
-  /** CSS selector for the preferred initial focus target inside the panel (e.g. a field). */
+  /** Which element in the panel gets the focus, as a CSS selector. Without it, the panel itself. */
   initialFocus?: string | undefined;
-  /** Explicit initial focus target (used when the selector matches nothing, e.g. a confirm button ref). */
+  /** The element that gets the focus when `initialFocus` finds nothing. */
   initialFocusRef?: RefObject<HTMLElement | null> | undefined;
-  /** Accessible name for the scrim dismiss button. Default 'Dismiss'. */
+  /** What a screen reader calls the dark ground, which is a button. */
   scrimLabel?: string | undefined;
-  /** false = a transparent (non-dimming) click-catcher instead of the modal dim. Default true. */
+  /** `false` leaves the page as bright as it is. A click beside the panel still closes it. */
   dim?: boolean | undefined;
-  /** Render the panel; receives the wiring api. */
+  /** Draws the panel. `panelRef` and `panelProps` go to its outermost element, and `shown` says when it may come in. */
   children: (api: NockerlOverlayRenderApi) => ReactNode;
 }
 

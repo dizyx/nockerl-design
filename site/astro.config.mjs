@@ -32,6 +32,7 @@ export default defineConfig({
     '/foundations/design-laws/': '/getting-started/how-its-designed/',
     '/getting-started/principles/': '/getting-started/how-its-designed/',
     '/getting-started/how-we-design/': '/getting-started/how-its-designed/',
+    '/composition/': '/getting-started/something-new/',
     '/review-queue/': '/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures

@@ -35,7 +35,7 @@
  * TOKEN-REACTIVE: every color/font/radius/spacing/type is a `var(--token)`; literals
  * remain only for pure geometry (icon sizes, hold duration, curves, math).
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlKbd, NockerlMenu, type ComposeContract, type MenuItem, type MenuTriggerApi } from '@dizyx/nockerl-react';
 

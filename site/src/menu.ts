@@ -41,5 +41,4 @@ export const menu = [
     ],
   },
   { label: 'Components', items: labelled },
-  { label: 'Composition contracts', link: '/composition/' },
 ];

@@ -112,6 +112,35 @@ A dialog with a lot in it is never higher than the window: its middle scrolls, a
 `position: relative` as its `stage`, and render it inside of that element. Then it covers only this one, and the rest of
 the page stays awake.
 
+**A panel of another kind.** A dialog, a [drawer](/components/drawer/) and a [bottom sheet](/components/bottom-sheet/) are made of
+`NockerlOverlay`. It brings the darker page, the focus, Escape, and the click beside the panel. The panel itself comes from the app:
+
+```tsx
+import { NockerlButton, NockerlOverlay, NockerlSurface } from '@dizyx/nockerl-react';
+
+export function Welcome({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <NockerlOverlay open={open} onDismiss={onClose}>
+      {({ panelRef, panelProps }) => (
+        <NockerlSurface ref={panelRef} level={4} role="dialog" aria-modal="true" aria-label="Welcome" className="welcome" {...panelProps}>
+          <p>Everything is ready.</p>
+          <NockerlButton text="Begin" onClick={onClose} />
+        </NockerlSurface>
+      )}
+    </NockerlOverlay>
+  );
+}
+```
+
+`data-shown` on the panel says when it may come in, and when it goes:
+
+```css
+.welcome { padding: var(--space-6); opacity: 0; transform: scale(.96); transition: opacity .24s, transform .24s; }
+.welcome[data-shown='true'] { opacity: 1; transform: none; }
+```
+
+<PropsTable nameLabel="Prop" component="NockerlOverlay" />
+
 </Fragment>
 <Fragment slot="kotlin">
 

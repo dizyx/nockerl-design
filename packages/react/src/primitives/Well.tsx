@@ -76,16 +76,15 @@ export const NOCKERL_WELL_STYLES = `
 
 export interface NockerlWellProps
   extends Omit<AllHTMLAttributes<HTMLElement>, 'className' | 'style' | 'children' | 'as'> {
-  /** Sanctioned layout: 'field' (flex row, 44px) | 'area' (block). The ONLY divergence. */
+  /** `field` is a row and at least 44 high, for one line of text. `area` is a box with space around its content, for several lines. */
   layout: NockerlWellLayout;
-  /** Element tag to render. Default 'div'. */
+  /** Another element, like `label`. */
   as?: ElementType | undefined;
-  /**
-   * Consumer classes. Pass the state ladder here (is-focus / is-error / is-disabled /
-   * is-readonly) plus any legacy/own class the consumer's descendant selectors need.
-   */
+  /** A class for the frame. These say how the field is doing: `is-focus`, `is-error`, `is-warning`, `is-success`, `is-disabled` and `is-readonly`. */
   className?: string | undefined;
+  /** Styles for the frame. */
   style?: CSSProperties | undefined;
+  /** An `<input>` or a `<textarea>` without an edge of its own, and what stands beside it. */
   children?: ReactNode;
 }
 
