@@ -19,8 +19,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **It is as wide as the messages above it:** up to 730 pixels on the web and 760 dp on an Android tablet, and the whole
   width on a phone.
 - **The field grows with the text,** up to five lines. Then it scrolls.
-- **One round button does two things.** It sends when there is a text, and it records when there is none. A long press changes
-  over by hand.
+- **One round button does two things.** It sends as soon as there is a text or a picture, and it records before that. A long press
+  changes over by hand.
 - **It only knows how it looks.** The microphone, the upload and the sending belong to the app.
 </DocCallout>
 
@@ -123,6 +123,8 @@ As soon as something is attached, a row of small pictures stands right above the
 its `attachments`. In the example, the plus attaches a picture, the small red button takes it away again, and
 sending empties the row.
 
+- **A picture is a message, also without a text.** The round button sends it, and a long press on it brings the microphone, to say something
+  about the picture.
 - **Its edge is orange,** and as thick as the cyan one of the pill.
 - **When there are too many pictures,** the row scrolls sideways.
 - **The app brings the pictures.** To choose them, to make them smaller and to upload them belongs to it.

@@ -29,6 +29,7 @@ import {
   NockerlFacetedBackground,
   NockerlIcon,
   NockerlMessage,
+  NockerlPhotos,
   type NockerlAttachment,
   type NockerlRunningJob,
 } from '@dizyx/nockerl-react';
@@ -69,11 +70,16 @@ const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
 /** What somebody has sent, and how far the reply to it is. In the middle of each, the agent asks for a command. */
 interface Sent {
   text: string;
+  pictures: NockerlAttachment[];
   reply: 'working' | 'asks' | 'goes on' | 'stopping' | 'done' | 'denied' | 'stopped';
 }
 /** So long it takes here until the agent asks, until it is done after that, and until something has stopped. */
 const [ASKS, WRITES, STOPS] = [1500, 4000, 700];
 const isWritten = ({ reply }: Sent): boolean => ['working', 'asks', 'goes on', 'stopping'].includes(reply);
+/** What a message is about, in words. It can be only a picture. */
+const about = ({ text, pictures }: Sent): string => text || (pictures.length === 1 ? 'the picture' : `${pictures.length} pictures`);
+/** There is no real microphone here, so everybody says the same. */
+const SPOKEN = 'Can you look into this?';
 const WORDS: Partial<Record<Sent['reply'], string>> = { done: 'It runs in the background now. The line below shows it.', denied: 'All right, it stays as it is.' };
 
 // The wide-proof stage widths: real device extremes (Pixel Fold
@@ -153,7 +159,7 @@ export default function ChatInputDemo() {
   const [pending, setPending] = useState<NockerlAttachment[]>([]);
   const [jobs, setJobs] = useState(JOBS);
   // The RECORDING flow: mic starts it; the HUD pops above the pill with a live
-  // timer + synthetic levels; its ghost Cancel (or the mic again) ends it.
+  // timer + synthetic levels. The check ends it and brings the words; its ghost Cancel brings none.
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [levels, setLevels] = useState<number[]>([0.32, 0.74, 0.5, 0.86, 0.4]);
@@ -184,13 +190,17 @@ export default function ChatInputDemo() {
     setElapsed(0);
     setRecording(true);
   };
+  const finishRecording = () => {
+    setRecording(false);
+    setValue((words) => [words.trim(), SPOKEN].filter(Boolean).join(' '));
+  };
 
   const send = () => {
     const msg = value.trim();
-    if (!msg) return;
+    if (!msg && pending.length === 0) return;
     const place = sent.length;
     // A message is an answer, too: the agent leaves what it asked for, and reads this one.
-    setSent((all) => [...all.map((one) => (one.reply === 'asks' ? { ...one, reply: 'denied' as const } : one)), { text: msg, reply: 'working' }]);
+    setSent((all) => [...all.map((one) => (one.reply === 'asks' ? { ...one, reply: 'denied' as const } : one)), { text: msg, pictures: pending, reply: 'working' }]);
     setValue('');
     setPending([]); // a send consumes the pending attachments (real-composer behavior)
     after(ASKS, place, 'working', () => (always ? allow(place) : turn(place, 'asks')));
@@ -212,7 +222,7 @@ export default function ChatInputDemo() {
     turn(place, 'goes on');
     after(WRITES, place, 'goes on', () => {
       turn(place, 'done');
-      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${latest.current[place]!.text}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
+      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${about(latest.current[place]!)}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
     });
   };
   const asked = sent.findIndex(({ reply }) => reply === 'asks');
@@ -245,7 +255,11 @@ export default function ChatInputDemo() {
           <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
           {sent.map((one, i) => (
             <Fragment key={i}>
-              <NockerlMessage from="user" status="sent">
+              <NockerlMessage
+                from="user"
+                status="sent"
+                media={one.pictures.length > 0 && <NockerlPhotos photos={one.pictures.map(({ src, alt = '' }, at) => ({ id: `${at}`, alt, width: 104, height: 104, content: <img src={src} alt="" /> }))} />}
+              >
                 {one.text}
               </NockerlMessage>
               <NockerlMessage from="agent" status={isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined} statusText={one.reply === 'asks' ? 'Waits for you' : undefined}>
@@ -265,7 +279,8 @@ export default function ChatInputDemo() {
             value={value}
             onValueChange={setValue}
             onSend={send}
-            onMic={() => (recording ? setRecording(false) : startRecording())}
+            onMic={startRecording}
+            action={recording ? { icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: finishRecording } : undefined}
             onAttach={attach}
             attachments={pending}
             onRemoveAttachment={(i) => setPending((p) => p.filter((_, j) => j !== i))}
@@ -281,7 +296,7 @@ export default function ChatInputDemo() {
                     id: `${asked}`,
                     line: '1 question',
                     title: 'Run this command?',
-                    content: <NockerlCodeBlock size="slim" code={`bun run look-into "${sent[asked]!.text}"`} wrap />,
+                    content: <NockerlCodeBlock size="slim" code={`bun run look-into "${about(sent[asked]!)}"`} wrap />,
                     actions: (
                       <NockerlApprovalActions
                         confirmLabel="Allow"
@@ -330,9 +345,10 @@ export default function ChatInputDemo() {
       <p className="nk-cid__count">
         <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
         {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
-        The plus attaches a picture, the microphone records until the next click on it or on Cancel, and Enter sends. A long
-        press on the round button changes over between the two. The tag on the line shows what still runs, and while a reply is written,
-        "Stop" stands beside it. In the middle of it, the agent asks whether it may run a command.
+        The plus attaches a picture, which is a message by itself. The microphone records until a click on the check, which puts a few words into
+        the field, or on Cancel. Enter sends, and a long press on the round button changes over between sending and recording. The tag on the
+        line shows what still runs, and while a reply is written, "Stop" stands beside it. In the middle of it, the agent asks whether it may
+        run a command.
       </p>
     </div>
   );
