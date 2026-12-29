@@ -408,8 +408,10 @@ class CodeBlockTest {
                 }) {
                     assertEquals("$scale", emptyList<String>(), cutOff())
                     val name = text("src/net/backoff.ts").place
-                    val language = text("typescript").place
-                    assertTrue("$scale, beside each other: $name, $language", name.right <= language.left)
+                    val language = text("typescript")
+                    // Letters twice as large make the head narrow, and there the sign of the language is enough.
+                    assertEquals("$scale", scale == 1f, language.layoutInfo.isPlaced)
+                    if (scale == 1f) assertTrue("beside each other", name.right <= language.place.left)
                     height = codes().first().rows().let { (one, two) -> two.second - one.second }
                 }
                 height
@@ -428,7 +430,7 @@ class CodeBlockTest {
     private fun ComposeUiTest.codes(): List<SemanticsNode> =
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult))
             .fetchSemanticsNodes()
-            .filter { !it.lines.layoutInput.softWrap }
+            .filter { it.layoutInfo.isPlaced && !it.lines.layoutInput.softWrap }
 
     /** With a finger on the last row. */
     private fun ComposeUiTest.scrollToTheEnd() {

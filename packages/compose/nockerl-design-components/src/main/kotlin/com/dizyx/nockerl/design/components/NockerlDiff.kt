@@ -184,22 +184,23 @@ private fun DiffBox(
         DiffOptions(wantsHalves, context, hasNumbers, wrap, most = maxLines.coerceAtLeast(1), opened = opened.toSet())
     val size = rememberDiffSize(head, text, options)
     val place = rememberKeepsItsPlace()
-    val hasName = !head.filename.isNullOrEmpty()
+    val path = head.filename?.takeIf { it.isNotEmpty() }
+    val hasTitle = head.title != null
     CodeFrame(
         head = head,
         place = place,
         copyText = { copyText ?: text.copy() },
         modifier = modifier,
         name = { here, style ->
-            if (hasName) {
-                DiffPath(head.filename, here, style)
-            } else {
-                Box(here.height(style.lineInDp()), contentAlignment = Alignment.CenterStart) { Counts(text) }
+            when {
+                path != null -> DiffPath(path, here, style)
+                hasTitle -> CodeTitle(head, here, style)
+                else -> Box(here.height(style.lineInDp()), contentAlignment = Alignment.CenterStart) { Counts(text) }
             }
         },
         facts = {
             if (isNew) EdgedPill(AnnotatedString("new file"))
-            if (hasName) Counts(text)
+            if (hasTitle) Counts(text)
         },
     ) { inner ->
         BoxWithConstraints(AnswersEarly(size, isOpen)) {
@@ -213,7 +214,7 @@ private fun DiffBox(
                     blocks = blocks,
                     head = head,
                     place = place,
-                    label = if (hasName) "Changes in ${head.filename.nameOfFile()}" else "Changes",
+                    label = if (path != null) "Changes in ${path.nameOfFile()}" else "Changes",
                     shape = RoundedCornerShape(bottomStart = below, bottomEnd = below),
                 ) { opened = opened + it }
                 if (layout.isCut) {
