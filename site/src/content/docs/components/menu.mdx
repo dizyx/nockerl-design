@@ -205,7 +205,7 @@ import { NockerlMenu } from '@dizyx/nockerl-react';
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier on the menu surface (e.g. <code>fillMaxWidth(0.85f)</code> for an anchored exposed dropdown).' },
     { name: 'item.text', type: '@Composable () -> Unit', required: true, description: 'The row label, usually <code>Text("…")</code>. Use <code>color = colorScheme.error</code> for the destructive item.' },
     { name: 'item.leadingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'Optional icon before the label.' },
-    { name: 'item.trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'Trailing slot. Render a <code>Check</code> for a selected row (M3 has no native checkable item).' },
+    { name: 'item.trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands behind the words, like a <code>Check</code> for the one that is chosen. Material has nothing of its own for that.' },
     { name: 'item.enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the row is dimmed and non-interactive.' },
     { name: 'item.onClick', type: '() -> Unit', required: true, description: 'Row activation. Typically sets <code>expanded = false</code> then runs the action.' },
   ]}

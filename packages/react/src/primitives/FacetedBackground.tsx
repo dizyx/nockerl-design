@@ -49,28 +49,11 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivElement> {
-  /**
-   * Force the single composed static frame.
-   *
-   * The system setting does not need it: the component reads
-   * `prefers-reduced-motion` itself and follows it live. It exists for the
-   * cases the media query cannot see, like a host-level "reduce motion" switch,
-   * a print or screenshot pass, or a page that wants the field still regardless.
-   *
-   * ONE WAY ONLY. `true` freezes the field. `false` does not start it moving for
-   * somebody whose system asked for reduced motion: the two are OR-ed, never
-   * overridden, so a default-valued prop cannot animate at an unwilling viewer.
-   */
+  /** Holds it still. For somebody who wants less motion it stands still by itself, and `false` does not change that. */
   reduced?: boolean | undefined;
-  /**
-   * BARE mode: render just the full-bleed facet field with NO surface chrome (no border,
-   * radius, shadow, or 16:9 aspect). Use it for a full-bleed app-shell / stage background. The
-   * default is the bordered card-radius signature surface. The MESH + tone-wave are identical
-   * either way (one implementation); `bare` only drops the chrome. Positioned `absolute inset:0`,
-   * so the parent must be positioned.
-   */
+  /** Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a `position`. */
   bare?: boolean | undefined;
-  /** Children render ON the surface (proving legibility over the live mesh). */
+  /** What stands on it. */
   children?: React.ReactNode | undefined;
 }
 
@@ -79,7 +62,7 @@ export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivEle
 // FacetBackground.swift. They describe the signature field's geometry + motion
 // and are identical across all shipped platforms. Editing the look means editing
 // these in lock-step everywhere. There is deliberately no runtime control.
-const CELL_PX = 128; // FACET_CELL_SIZE = 128.dp (Android canonical; Swift port: 130)
+const CELL_PX = 128; // the same on Android and in Swift
 const JITTER_FRACTION = 0.34; // point stray as a fraction of the cell
 const AMPLITUDE = 0.05; // WAVE_AMPLITUDE: peak tone-wave luminance swing
 const STATIC_JITTER = 0.022; // baked per-facet tonal grain (STATIC_FACET_JITTER)

@@ -1,56 +1,41 @@
 ---
-title: Layout Grids
-description: The page-level grid, with breakpoint classes, column counts, gutter, outer margin, and the container ladder that clamps content.
+title: Layout grids
+description: How many columns a page has, how much room is between them, and how wide its content gets.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
 
-The layout grid is the **page-level** rhythm: how a screen divides into columns, how far
-content sits from the viewport edge, and where a content column stops growing. It sits one
-level above the [4px spacing grid](/foundations/spacing/). Every grid value is a spacing
-multiple, so page layout and component insets share one rhythm.
+A page divides into columns. Three things are always the same: how far apart they are, how much room is left at the edge of the window, and
+how wide all of it gets. Their numbers are steps of the [spacing scale](/foundations/spacing/).
 
-Three tokens carry the whole model: one **gutter**, one minimum **outer margin**, and a
-three-step **container ladder**. Column *counts* are deliberately **not tokens**. They
-change per breakpoint inside layout code (CSS grid, Compose `Row`/window-size classes,
-SwiftUI stacks), and a number that only ever feeds a `grid-template-columns` expression is
-layout, not paint.
+## Four widths
 
-## Breakpoint classes
-
-Four viewport classes, aligned with the platform conventions each client already honors
-(CSS media queries on web, `WindowSizeClass` on Android, size classes on Apple platforms):
-
-| Class | Viewport width | Columns | Container clamp |
+| | Width of the window | Columns | The content is at most |
 | --- | --- | --- | --- |
-| **Phone** | < 768px | 4 | none (full width minus margins) |
-| **Tablet** | 768 to 1023px | 8 | `--grid-container-md` (768px) |
-| **Desktop** | 1024 to 1439px | 12 | `--grid-container-lg` (1024px) |
-| **Wide** | ≥ 1440px | 12 | `--grid-container-xl` (1280px) |
+| **Phone** | below 768 | 4 | as wide as the window |
+| **Tablet** | 768 to 1023 | 8 | 768 |
+| **Desktop** | 1024 to 1439 | 12 | 1024 |
+| **Wide** | from 1440 | 12 | 1280 |
 
-The column count is a *ceiling*, not a mandate: a settings page on desktop may use a
-single reading column inside the `lg` container; a dashboard uses all 12. What never
-changes per class: the gutter between columns and the minimum margin at the edges.
+No page has to use all of them. Settings stand in one column, and an overview fills all twelve.
 
 ## The tokens
 
-| Token | Value | Meaning |
+| Token | Value | What it is |
 | --- | --- | --- |
-| `--grid-gutter` | 20px (`{space.5}`) | Gap between page-grid columns. This is the shipped two-column [Form Layout](/components/form-layout/) column-gap, promoted to the page grid. |
-| `--grid-margin` | 16px (`{space.4}`) | **Minimum** outer margin between content and the viewport edge, matching App Shell's shipped content inset. |
-| `--grid-container-md` | 768px | Tablet-class content clamp for docs and reading surfaces. |
-| `--grid-container-lg` | 1024px | Desktop-class content clamp for standard app pages. |
-| `--grid-container-xl` | 1280px | Wide-class content clamp for dashboards and data-dense pages. |
+| `--grid-gutter` | 20px | The room between two columns, two boxes, or two fields beside each other |
+| `--grid-margin` | 16px | The least room at the edge of the window |
+| `--grid-container-md` | 768px | How wide the content gets on a tablet |
+| `--grid-container-lg` | 1024px | On a desktop |
+| `--grid-container-xl` | 1280px | In a wide window |
 
-Compose: `NockerlGrid.gutter` / `.margin` / `.containerMd` / `.containerLg` /
-`.containerXl` (dp). Swift: `NockerlGrid` (pt). Source:
-`tokens/semantic/grid.json`.
+In Kotlin and in Swift they are `NockerlGrid.gutter`, `.margin`, `.containerMd`, `.containerLg` and `.containerXl`.
 
-<DocCallout tone="warning" title="Not the overlay ladder">
-`--size-container-xs…lg` (216 to 360px) is a **different ladder**: the footprints of
-self-clamped overlays (menus, tooltips, popovers, the vertical stepper). Grid containers
-clamp **page shells**; size containers clamp **floating surfaces**. Never substitute one
-for the other.
+How many columns there are is no token. It changes with the window, so an app writes it where it lays out the page.
+
+<DocCallout tone="warning" title="These are not for what floats">
+`--size-container-xs` to `--size-container-lg` (216 to 360px) say how wide a menu, a tooltip or a popover gets. The ones here are only
+for a page.
 </DocCallout>
 
 <DocCallout tone="note" title="A chat has a width of its own">
@@ -60,67 +45,49 @@ for code, so a message does not change it with what is in it. On a phone and on 
 the whole width.
 </DocCallout>
 
-Margins **grow by centering, not by token**: past the container clamp the leftover space
-becomes symmetric auto margins. `--grid-margin` only guarantees the floor on small
-viewports, as in the classic `margin-inline: auto; padding-inline: var(--grid-margin);
-max-width: var(--grid-container-lg)` shell.
+## In a wider window
 
-## How the shells compose it
+The content stands in the middle then, and what is left over goes to both sides:
 
-- **[App Shell](/components/app-shell/)** owns the outermost frame: nav rail/drawer on the
-  leading edge, then a content region padded by `--grid-margin` (16px, the shipped
-  content inset). The grid applies **inside** the content region. The rail is chrome,
-  not a column.
-- **[Panel](/components/containers/)** regions split the content area on `--grid-gutter`
-  gaps. A two-panel desktop split (list + detail) is an 8+4 or 6+6 column division;
-  panels snap to column edges, never to arbitrary pixels.
-- **[Form Layout](/components/form-layout/)** is the two-column precedent: a form clamps
-  to its own 560px reading measure inside the page container, and its `1fr 1fr` field
-  pairs sit on the same 20px gutter the page grid uses. One rhythm, two scales.
+```css
+.page {
+  box-sizing: border-box;
+  max-width: var(--grid-container-lg);
+  margin-inline: auto;
+  padding-inline: var(--grid-margin);
+}
+```
 
-## Worked examples
+## How a page is put together
 
-One per breakpoint class, using only shipped pieces:
+- **The [app shell](/components/app-shell/)** is the frame: the navigation at the side, and the content beside it. The navigation is no
+  column. The columns begin where the content begins.
+- **Boxes beside each other** end where a column ends: 8 and 4, or 6 and 6, and never somewhere in between.
+- **A [form](/components/form-layout/)** is at most 560 wide, because nobody likes to fill in a field that goes across the whole window. Two
+  fields beside each other have the same 20 between them.
 
-- **Phone (< 768).** Chat session view: a single 4-column-wide region; bubbles, input
-  bar, and cards all run full-bleed to the 16px margins. No clamp, since the viewport
-  *is* the measure.
-- **Tablet (768 to 1023).** Docs/settings: content clamps to `--grid-container-md`; a
-  [Form Section](/components/form-layout/) stays single-column (field pairs may go
-  `1fr 1fr` above 768 per the form spec).
-- **Desktop (1024 to 1439).** Sessions list + detail: content clamps to
-  `--grid-container-lg`; the [Table](/components/table/) spans 8 columns, a detail
-  [Card](/components/card/) takes the remaining 4, separated by one 20px gutter.
-- **Wide (≥ 1440).** Dashboard: clamps to `--grid-container-xl`; four
-  [Stat Cards](/components/data-display/) sit 3 columns each; charts below span 6+6.
-  Auto margins absorb everything past 1280px.
+Four examples:
 
-## Rules
+| | What it shows | How it is divided |
+| --- | --- | --- |
+| **Phone** | A chat | One column. Messages and the message box go up to the 16 at the edge |
+| **Tablet** | Settings | One column, 768 wide. Two short fields may stand beside each other |
+| **Desktop** | A list of sessions, and one of them | A [table](/components/table/) over 8 columns, and a [card](/components/card/) over 4 |
+| **Wide** | An overview | Four [numbers](/components/data-display/) over 3 columns each, and two charts below them over 6 each |
 
-1. **Margins are a floor.** Content may gain margin from clamping; it never sits closer
-   than 16px to the edge.
-2. **Columns are layout code.** Counts live in CSS/Compose/SwiftUI per breakpoint.
-   Never hardcode a column *width*; derive it from the container, count, and gutter.
-3. **One gutter.** Page columns, panel splits, and form field pairs all separate on
-   20px. Denser internal gaps belong to components (the [spacing
-   scale](/foundations/spacing/)), not the grid.
-4. **Chrome is not a column.** Nav rails, drawers, and top bars sit outside the grid;
-   the grid governs the content region App Shell hands out.
-5. **Clamp per class, never per page.** A page picks its class's container (or a
-   narrower reading measure inside it). It never invents a bespoke max-width.
+## Five rules
 
-## Platform notes
+1. **At the edge there are at least 16.** More is fine, less never.
+2. **Nobody writes down how wide a column is.** It comes from how wide the content is.
+3. **Between two columns there are 20,** always. In a part, things stand closer together, and that is up to the part.
+4. **The navigation, a drawer and the bar at the top are no columns.**
+5. **A page takes one of the three widths,** or something narrower inside of it for a long text. It never has a number of its own.
 
-- **Web:** the shell pattern above; column division via CSS grid
-  (`repeat(12, minmax(0, 1fr))` with `gap: var(--grid-gutter)`).
-- **Android:** map breakpoint classes to `WindowWidthSizeClass`
-  (Compact/Medium/Expanded ≈ phone/tablet/desktop+); `NockerlGrid.containerLg` clamps a
-  `Column` via `widthIn(max = …)`; gutters via `Arrangement.spacedBy(NockerlGrid.gutter)`.
-- **Swift:** size-class driven; clamp with `.frame(maxWidth: NockerlGrid.containerLg)`;
-  gutters via `HStack(spacing: NockerlGrid.gutter)`. Honor-the-platform (§9): NavigationSplitView
-  supplies its own column chrome, so the grid governs the detail content, not the split chrome.
+## On each platform
 
-## Tokens
-
-Published in `@dizyx/nockerl-tokens` as `--grid-*` CSS custom properties, and as
-`NockerlGrid` on Compose (dp) and Swift (pt), built from `tokens/semantic/grid.json`.
+- **Web:** `grid-template-columns: repeat(12, minmax(0, 1fr))`, and `gap: var(--grid-gutter)`.
+- **Android:** `WindowWidthSizeClass` says which width it is: `Compact` is the phone, `Medium` the tablet, and `Expanded` the desktop.
+  `Modifier.widthIn(max = NockerlGrid.containerLg)` keeps the content together, and `Arrangement.spacedBy(NockerlGrid.gutter)` puts the room
+  between two columns.
+- **Swift:** `.frame(maxWidth: NockerlGrid.containerLg)`, and `HStack(spacing: NockerlGrid.gutter)`. A `NavigationSplitView` has columns of
+  its own, so these are only for what stands in its last one.

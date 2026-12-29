@@ -184,16 +184,12 @@ Show at most three toasts at once, with the newest on top (`NockerlToastDefaults
 </DocTabs>
 
 <DocCallout tone="note" title="Toast vs banner vs dialog">
-Three feedback surfaces, three jobs. Don't reach for the wrong one:
+Each of the three says something, and only one of them stops somebody:
 
-- **Toast (this page)**: *transient + floating + non-blocking.* It appears in a
-  corner, **stacks**, **auto-dismisses on a timer**, and never takes focus. For
-  ephemeral confirmations ("Saved", "Undo?") and passing errors.
-- **[Banner](/components/banner/)**: *inline + persistent.* It sits **in the
-  layout** and stays until the state clears or the user dismisses it. For ongoing
-  app state (read-only, degraded mode, an approval waiting).
-- **[Dialog](/components/dialog/)**: *modal + blocking.* It **interrupts** with a
-  scrim and demands a decision. For destructive confirms and required choices.
+- **A toast** comes up in a corner and goes away by itself. It never takes the focus. It is for something that has just happened, like
+  "Saved".
+- **A [banner](/components/banner/)** stands in the page and stays as long as what it says is true, like "No connection".
+- **A [dialog](/components/dialog/)** stops everything else until somebody has answered. It is for something that can't be taken back.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">

@@ -48,50 +48,31 @@ import { dropShadow } from '../dropShadow.js';
 export type SheetDetent = 'half' | 'full';
 
 export interface NockerlBottomSheetProps {
-  /** Whether the sheet is presented. */
+  /** Whether it is open. */
   open: boolean;
-  /** Dismiss handler: scrim tap, Esc, or (when opted-in) the close button. */
+  /** Called when somebody wants to close it: with a click beside it, Escape, or the X. */
   onDismiss: () => void;
-  /** Accessible title shown in the header (carries the dialog name). */
+  /** Its title. A screen reader says it when the sheet opens. */
   title: string;
-  /** Optional supporting line under the title. */
+  /** A smaller line below the title. */
   subtitle?: string | undefined;
-  /**
-   * Optional LEADING ICON shown top-left beside the title (e.g. a settings cog next to
-   * "Settings"). A plain functional glyph on the on-plane ink, NOT a status disc, NOT cyan.
-   * It aligns to the title line; omit for the default text-only header. The header divider is
-   * unchanged either way (explicitly neutral, never cyan).
-   */
+  /** An icon in front of the title, like a gear for "Settings". */
   leadingIcon?: React.ReactNode | undefined;
-  /** Detent: a half-height peek or a near-full panel. */
+  /** How high it gets: `half` is at most 58 percent of the window, and `full` 92. With less in it, it is lower. */
   detent?: SheetDetent | undefined;
-  /** Show the drag grip at the top. */
+  /** The small bar at the top. It is only a sign, and nothing can be pulled there. */
   grip?: boolean | undefined;
-  /**
-   * OPT-IN close (X) button. Material canon: a bottom sheet has NO X by default. The
-   * drag handle + scrim-tap + Esc ARE the dismissal. Set true only when a persistent,
-   * always-visible dismiss affordance is genuinely warranted. Default false.
-   */
+  /** An X at the upper right. Without it, a click beside the sheet and Escape close it. */
   showClose?: boolean | undefined;
   /** Leave it out, and the sheet lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;
-  /**
-   * PINNED FOOTER-ACTION BAR: an approve/deny row that NEVER scrolls away,
-   * rendered below the scrolling body on the sheet's own plane, with a hairline top
-   * edge and an upward scroll-under cue when more body remains beneath it. Compose the
-   * ratified CTA grammar in here (outline confirm · ghost cancel · destructive
-   * outline-red, the Dialog canon). Empty = no footer, byte-identical sheet.
-   */
+  /** What stays in view at the bottom while the rest scrolls, like the buttons. */
   footer?: React.ReactNode | undefined;
-  /**
-   * NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back
-   * chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the
-   * host (swap `title`/`children` on a state of its own); this is the affordance + a11y.
-   */
+  /** Shows an arrow in front of the title, for a sheet with several steps. What stands there after a click on it is up to the app. */
   onBack?: (() => void) | undefined;
-  /** Accessible name for the back affordance. Default "Back". */
+  /** What a screen reader says for that arrow. */
   backLabel?: string | undefined;
-  /** Sheet body. */
+  /** What is in it. When it has no room, it scrolls. */
   children: React.ReactNode;
 }
 

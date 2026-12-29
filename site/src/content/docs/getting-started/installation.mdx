@@ -48,9 +48,8 @@ checks it after installing.
    @import '@dizyx/nockerl-tokens/tokens.css';
    ```
 
-   This defines the full token set as CSS custom properties (`--color-*`, `--space-*`,
-   `--radius-*`, `--font-*`, `--elevation-*`, and the typography ramp) under `:root`
-   (light) and `.dark` (dark).
+   All tokens are CSS variables then: `--color-*`, `--space-*`, `--radius-*`, `--font-*`, `--type-*`, `--elevation-*`
+   and so on. The light ones stand under `:root`, and the dark ones under `.dark`.
 
    **With Tailwind 4,** import them above Tailwind and in a layer of their own:
 
@@ -115,9 +114,8 @@ checks it after installing.
    }
    ```
 
-5. **Reference tokens, never raw values** in the app's own chrome. Bind to the variables,
-   including the depth recipe: a neutral drop shadow **plus** the inset top catch-light,
-   never a glow.
+5. **Take the tokens for everything that the app draws by itself,** and never a number or a color by hand. That goes for something
+   raised, too. It has a hard shadow below it and a bright line at the top, and it never glows:
 
    ```css
    .card {
@@ -125,17 +123,16 @@ checks it after installing.
      border-radius: var(--radius-card);     /* 16px */
      color: var(--color-on-card);
      box-shadow:
-       /* neutral drop shadow, standard card rung: the rung token is the y offset,
-          the blur is a constant 0, so the shadow is crisp rather than a halo */
+       /* the shadow: how far it falls, with a hard edge, and how dark it is */
        0 var(--elevation-level2) var(--elevation-blur) 0
          color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
-       /* top catch-light, lit from above */
+       /* the bright line at the top */
        inset 0 var(--space-px) 0 var(--color-surface-highlight);
    }
    ```
 
-   Swap the `--elevation-level*` and matching alpha token for a different rung; the other
-   three are listed in [Elevation &amp; depth](/foundations/elevation-and-depth/).
+   Something that lies higher or lower takes another `--elevation-level*`, with the alpha of the same name.
+   [Elevation &amp; depth](/foundations/elevation-and-depth/) has all four.
 
 </Steps>
 
@@ -177,10 +174,9 @@ components.
 
   **Status: available.** Two Maven artifacts on **Maven Central**: `design-tokens` (the
   `NockerlTheme` + palettes + typography + shapes, with the Outfit variable font bundled in)
-  and `design-components` (the component layer: buttons and
-  controls, inputs and form rows, surfaces and sheets, navigation and app chrome, feedback,
-  and the agent and chat surfaces). Both resolve from **`mavenCentral()`**, like any other
-  public dependency: no account, no token, no extra repository.
+  and `design-components` (all parts: buttons and fields, cards and sheets, the navigation, and
+  everything for a chat and for agents). Both come from **`mavenCentral()`**, like any other public
+  package: no account, no token, no extra repository.
 
   The app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
 
@@ -215,10 +211,10 @@ components.
   }
   ```
 
-  `NockerlTheme` is Activity-safe (it no-ops the system-bar sync outside an Activity), so it
-  works in `@Preview` and non-Activity hosts. See
+  `NockerlTheme` also works without an Activity, like in a `@Preview`. It leaves the bars of the
+  system alone then. See
   [`packages/compose/README.md`](https://github.com/dizyx/nockerl-design/blob/main/packages/compose/README.md)
-  for the full consumer guide.
+  for everything else.
 
   </Fragment>
   <Fragment slot="swift">
@@ -241,7 +237,7 @@ components.
   ]
   ```
 
-  Use the shipped components; they bring the tokens with them:
+  The parts bring the tokens along:
 
   ```swift
   import SwiftUI
@@ -254,7 +250,7 @@ components.
   }
   ```
 
-  And read the tokens directly for the app's own chrome, never hardcode values:
+  What an app draws by itself takes the tokens, too, and never a number by hand:
 
   ```swift
   import NockerlDesign
@@ -266,7 +262,7 @@ components.
   ```
 
   The colors are in `NockerlPalette`, sizes in `NockerlRadius`, `NockerlSpace`, `NockerlElevation` and
-  `NockerlFontSize`, and `.nockerlType(_:)` sets the font for a role in the type ramp.
+  `NockerlFontSize`. `.nockerlType(_:)` sets the font of a [role](/foundations/typography/).
 
   </Fragment>
 </DocTabs>
