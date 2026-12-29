@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
@@ -176,7 +177,8 @@ private fun MenuEntry(
         if (columns.hasIcons) MenuSign(item.icon, signInk)
         Text(
             text = item.label,
-            modifier = Modifier.weight(1f),
+            // Only as wide as the words. From right to left, words of another language begin at the right then, too.
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = NockerlLabelWeight,
             color = ink,
