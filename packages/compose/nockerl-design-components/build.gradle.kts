@@ -61,6 +61,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.material3)
+    // Only for "Back". Material brings it along anyway.
+    implementation(libs.androidx.activity.compose)
     implementation(libs.compose.ui.tooling.preview)
     // icons-CORE only (slim common set): self-contained defaults like the search
     // field's magnifier/clear. icons-extended remains banned in published modules.
