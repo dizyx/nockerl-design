@@ -20,14 +20,13 @@ export const isPackageFile = (abs: string): boolean => abs.includes('/packages/r
 /** What only the website has. The tiers are 1 primitive, 2 behavior, 3 composite, 4 pattern, and 5 for the pages. */
 const WEBSITE: Record<string, number> = {
   // docs infrastructure
-  Example: 5, PropsTable: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComponentIndex: 5,
+  Example: 5, PropsTable: 5, SiteTitle: 5, TypeSpecimen: 5, ComponentIndex: 5,
   // tier 1: primitives
   ProgressBar: 1, Card: 1, TextField: 1, TextArea: 1,
   // tier 3: composites
-  SplitButton: 3, Combobox: 3, MultiSelect: 3, DatePicker: 3, TimePicker: 3, SearchField: 3, Breadcrumbs: 3, Accordion: 3, StatCard: 3,
-  ContextGauge: 3, FileUpload: 3, OtpInput: 3, FieldValidation: 3, List: 3, Fab: 3, Chart: 3, Timeline: 3,
-  // tier 4: patterns / shells
-  AppShell: 4, TopBar: 4, Sidebar: 4, Panel: 4, CommandPalette: 4, Wizard: 4, LongPressPop: 4, FormLayout: 4, Toolbar: 4,
+  Combobox: 3, DatePicker: 3, TimePicker: 3, SearchField: 3, StatCard: 3, ContextGauge: 3, Chart: 3,
+  // tier 4: patterns
+  Sidebar: 4, FormLayout: 4,
 };
 
 export const TIER_NAME = ['', 'primitive', 'behavior', 'composite', 'pattern', 'docs-infra'];

@@ -6,6 +6,7 @@ description: A few areas of one page, of which one is open. Each tab has content
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import TabsDemo from '../../../components/demos/TabsDemo.tsx';
+import TabsToCloseDemo from '../../../components/demos/TabsToCloseDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -92,6 +93,32 @@ NockerlTabs(
 
 </Fragment>
 </DocTabs>
+
+## Tabs that somebody can close
+
+For files or pages that are open at the same time. On the web and on Swift.
+
+<Example caption="Live · web">
+  <TabsToCloseDemo client:visible />
+</Example>
+
+- **`onClose`** gives every tab an X. The Delete key closes the one with the focus. The app takes the tab out, and says which one is
+  open then.
+- **`dirty`** on a tab shows a dot, for a file with changes that are not saved. Under the mouse, the X takes its place.
+- **More tabs than there is room** scroll sideways, and fade out at the edges.
+
+```tsx
+import { NockerlTabs } from '@dizyx/nockerl-react';
+
+<NockerlTabs
+  label="Open files"
+  size="sm"
+  tabs={files.map((file) => ({ value: file.path, label: file.name, dirty: file.unsaved }))}
+  value={openFile}
+  onChange={setOpenFile}
+  onClose={closeFile}
+/>
+```
 
 ## Parameters
 

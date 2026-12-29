@@ -36,7 +36,7 @@
  * SVG geometry (coordinate space, viewBox) + transition curves.
  */
 import { useState } from 'react';
-import { NockerlButton, GAUGE_BAND_FILL, GAUGE_BAND_WORD, NockerlContextChip, NockerlGauge, NockerlIcon, NockerlSlider, NockerlSurface, gaugeBand, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlButton, GAUGE_BAND_FILL, GAUGE_BAND_WORD, NockerlGauge, NockerlIcon, NockerlSessionChip, NockerlSlider, NockerlSurface, gaugeBand, type ComposeContract } from '@dizyx/nockerl-react';
 
 import { formatTokenCount } from './format';
 
@@ -102,10 +102,7 @@ const STYLES = `
 .nk-bands__item b { color: var(--color-on-card); font-family: var(--font-family-mono); font-weight: var(--font-weight-medium); }
 .nk-bands__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); flex: 0 0 auto; }
 
-/* ── Inline chip strip: the SessionChipsBar session chip ────────────────────── */
-/* The chip itself (pill + label row + the context LINE INSIDE the pill) is the shared
-   package NockerlContextChip canon (.nk-cchip*, self-injected), the SAME chip the
-   Floating pills island uses (Dashboard). Only the row wrapper stays local. */
+/* ── The chips of sessions ────────────────────── */
 .nk-chips { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
 /* ── Interactive driver: a real slider + step buttons ───────────────────────── */
@@ -126,12 +123,7 @@ const STYLES = `
 /* The inline chip strip's motion (context line + press) is frozen by the chip's own styles. */
 `;
 
-// ── Inline glyphs (the shared NockerlIcon primitive, currentColor so each slot tints correctly).
-//    These are leading GLYPHS (cloud = Cloud Agent, chip = Local Engine), not the `NockerlChip`
-//    primitive, and named *Glyph so they never shadow a primitive (docs/audit-2-code.md). ───
-const Cloud = (
-  <NockerlIcon path="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.34 9.5 4 4 0 0 0 7 17.5" />
-);
+/** For a session that runs on hardware of its own. */
 const ChipGlyph = (
   <NockerlIcon>
     <rect x="7" y="7" width="10" height="10" rx="1.5" />
@@ -214,44 +206,21 @@ function BandLegend() {
   );
 }
 
-// ── Inline chip variant: the SessionChipsBar keycap + context underline ───────
-type ChipSpec = { name: string; engine: 'cloud' | 'nockerl'; ratio: number | null };
-const CHIPS: ChipSpec[] = [
-  { name: 'primary', engine: 'nockerl', ratio: 0.41 },
-  { name: 'gateway', engine: 'nockerl', ratio: 0.72 },
-  { name: 'audit', engine: 'nockerl', ratio: 0.93 },
-  { name: 'docs', engine: 'cloud', ratio: null }, // Cloud Agent = unmanaged → empty track, never faked
+// ── In the chips of sessions ───────
+const CHIPS: { name: string; ratio: number | null }[] = [
+  { name: 'Main', ratio: 0.41 },
+  { name: 'Builder 1', ratio: 0.72 },
+  { name: 'Builder 2', ratio: 0.93 },
+  { name: 'Notes', ratio: null },
 ];
+/** The first one goes along with the slider. */
 function ContextChips({ live }: { live: number }) {
+  const [open, setOpen] = useState('Main');
   return (
-    <div className="nk-chips" role="group" aria-label="Session context chips">
-      {CHIPS.map((c) => {
-        // the PRIMARY chip is the LIVE/current session: its ratio tracks the driver slider so
-        // its inner underline recolors in lock-step with the meters (the others are fixed peer
-        // sessions). This wires the strip to the same usage toggle as the rail.
-        const ratio = c.name === 'primary' ? live : c.ratio;
-        const has = ratio !== null;
-        // clamp to the meter's 0..1 domain; a null ratio = unmanaged (a faint empty track)
-        const clamped = has ? Math.min(1, ratio as number) : null;
-        const band = has ? gaugeBand(clamped as number) : 'safe';
-        const desc = has
-          ? `${c.name}, ${Math.round((clamped as number) * 100)}% context, ${GAUGE_BAND_WORD[band]}`
-          : `${c.name}, context not tracked (Cloud Agent)`;
-        // The promoted NockerlContextChip renders the context LINE INSIDE the pill, the
-        // same session chip Floating pills uses (Dashboard). Its inner line ramps
-        // cyan -> amber -> red on the SAME tokens as GAUGE_BAND_FILL, so the strip stays
-        // in lock-step with the named meter above. Static: no dot, no selection state.
-        return (
-          <NockerlContextChip
-            key={c.name}
-            engineGlyph={c.engine === 'cloud' ? Cloud : ChipGlyph}
-            name={c.name}
-            ratio={clamped}
-            tooltip={desc}
-            ariaLabel={desc}
-          />
-        );
-      })}
+    <div className="nk-chips" role="group" aria-label="Sessions">
+      {CHIPS.map(({ name, ratio }, i) => (
+        <NockerlSessionChip key={name} name={name} dot="idle" ratio={i === 0 ? live : ratio} active={open === name} onSelect={() => setOpen(name)} />
+      ))}
     </div>
   );
 }
@@ -275,7 +244,6 @@ export default function ContextGaugeDemo() {
 
   return (
     <div className="nk-ctx-demo">
-      {/* the shared session-chip canon (pill w/ inner context line), the same block used by Floating pills () */}
       <style>{STYLES}</style>
 
       <p className="nk-ctx-demo__lbl">Move the slider: yellow from 60 percent, red from 85</p>

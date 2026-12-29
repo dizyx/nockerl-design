@@ -1,11 +1,12 @@
 ---
 title: Menu
-description: The click-triggered dropdown menu, with actions anchored to a trigger.
+description: A list of things to do, which a button opens beside itself, or a long press on a message or a row.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MenuDemo from '../../../components/demos/MenuDemo.tsx';
+import MenuAtPointDemo from '../../../components/demos/MenuAtPointDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -146,6 +147,104 @@ Menu {
 </Fragment>
 </DocTabs>
 
+## For a message or a row
+
+Where there is no room for buttons, the menu opens at the place that somebody presses: with the right button of the mouse, or with a long
+press on a phone. Nobody sees that it is there. So the same entries need a second way, like the button with three dots.
+
+<Example caption="Live · web">
+  <MenuAtPointDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMenu, NockerlMessage, type MenuItem } from '@dizyx/nockerl-react';
+
+const ACTIONS: MenuItem[] = [
+  { id: 'copy', label: 'Copy' },
+  { id: 'delete', label: 'Delete', danger: true, dividerAbove: true },
+];
+
+export function Reply({ text }: { text: string }) {
+  return (
+    <NockerlMenu onActivate={(item) => run(item.id)}>
+      {(menu) => (
+        <NockerlMessage
+          from="agent"
+          bubbleProps={{
+            // A right click. In Chrome on Android, a long press does
+            // it, too.
+            onContextMenu: (event) => {
+              event.preventDefault();
+              menu.openAt(event.clientX, event.clientY, ACTIONS, null, false);
+            },
+          }}
+        >
+          {text}
+        </NockerlMessage>
+      )}
+    </NockerlMenu>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlMenu
+import com.dizyx.nockerl.design.components.NockerlMenuItem
+import com.dizyx.nockerl.design.components.longPressPop
+import com.dizyx.nockerl.design.tokens.NockerlCard
+
+val actions = listOf(
+    NockerlMenuItem("copy", "Copy"),
+    NockerlMenuItem("delete", "Delete", danger = true, dividerAbove = true),
+)
+
+var isOpen by remember { mutableStateOf(false) }
+
+NockerlMenu(
+    expanded = isOpen,
+    onDismissRequest = { isOpen = false },
+    items = actions,
+    onActivate = { viewModel.run(it.id, message) },
+    atFinger = true,
+) {
+    NockerlCard(
+        modifier = Modifier.longPressPop(
+            // The card gets a little smaller first, and the phone
+            // vibrates.
+            onLongPress = { isOpen = true },
+            onTap = { open(message) },
+        ),
+    ) { Text(message.text, Modifier.padding(16.dp)) }
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+// There is no such part on Swift. The menu of the
+// system opens with a right click or a long press.
+TranscriptionRow(record: record)
+    .contextMenu {
+        Button { copy(record) } label: { Label("Copy", systemImage: "doc.on.doc") }
+        Button { share(record) } label: { Label("Share", systemImage: "square.and.arrow.up") }
+        Divider()
+        Button(role: .destructive) { delete(record) } label: { Label("Delete", systemImage: "trash") }
+    }
+```
+
+</Fragment>
+</DocTabs>
+
+A tap on a message can choose it instead, when somebody picks several of them. That is `selected` of the
+[message](/components/message/), and the two get along with each other.
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -170,24 +269,7 @@ What else it does:
 - **A button that is only seen under the mouse** needs `[aria-expanded="true"]` in its rule, too. While the menu is open, the
   row below it does not count as "under the mouse" in Chrome and Safari.
 
-For several buttons, or for a menu that opens where somebody clicks, `children` is a function:
-
-```tsx
-import { NockerlMenu } from '@dizyx/nockerl-react';
-
-<NockerlMenu onActivate={(item) => run(item.id)}>
-  {(menu) => (
-    <div
-      onContextMenu={(e) => {
-        e.preventDefault();
-        menu.openAt(e.clientX, e.clientY, entries, e.currentTarget, false);
-      }}
-    >
-      A session
-    </div>
-  )}
-</NockerlMenu>
-```
+For several buttons, or for [a message or a row](#for-a-message-or-a-row), `children` is a function.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -232,8 +314,7 @@ What else it does:
 
 - **It opens below its button,** or above it when there is more room, and scrolls when there is too little. It keeps clear of the
   bars of the system and of the keyboard, and goes along when its button moves.
-- **For a long press on something large,** `atFinger` opens it beside the finger, so that the hand covers no entry. An example is on
-  the page of the [long-press pop](/components/long-press-pop/).
+- **For a long press on something large,** `atFinger` opens it beside the finger, so that the hand covers no entry.
 - **"Back" closes one thing after the other:** first the list of an entry, then the menu. A touch beside the menu closes all of it,
   and does nothing else.
 - **With a keyboard:** the arrows, Home, End and Tab go through the entries, and the first letters of an entry go right there. The
@@ -241,6 +322,20 @@ What else it does:
   around.
 - **The app has the keyboard again before `onActivate` is called.** So it can open a dialog or go to a field from there.
 - **With larger letters,** the menu gets wider, and long words go on in a second line.
+
+`Modifier.longPressPop` is what somebody feels and sees while pressing [a message or a row](#for-a-message-or-a-row):
+
+<PropsTable
+  of="longPressPop"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'onLongPress', type: '() -> Unit', required: true, description: 'Called when somebody has pressed long enough. Open the menu here.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code>: nothing happens on a press.' },
+    { name: 'onTap', type: '(() -> Unit)?', default: 'null', description: 'Called for a normal tap.' },
+    { name: 'rippleColor', type: 'Color?', default: 'null', description: 'The color of the wave below the finger. Without one it is cyan.' },
+    { name: 'haptic', type: 'Boolean', default: 'true', description: 'Whether the phone vibrates when the press was long enough.' },
+  ]}
+/>
 
 </Fragment>
 <Fragment slot="swift">
@@ -268,8 +363,8 @@ structure comes from `Section`, `Divider`, nested `Menu`, and `Button(role:)`.
 <DocCallout tone="note" title="When to take another one">
 - For choosing a value, like a model or a language, a [select](/components/select/). It shows what is chosen.
 - For anything else than a list, a [popover](/components/popover/).
-- For the same entries after a long press on a message or a row, a [long-press pop](/components/long-press-pop/).
-- For everything that the whole app can do, a [command palette](/components/command-palette/).
+- For the usual thing and a few others that are close to it, like "Send" and "Send later", a [button](/components/button/) with a menu
+  beside it.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">

@@ -6,15 +6,16 @@ description: Lies on the page and holds one thing, like a session or a project. 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import CardDemo from '../../../components/demos/CardDemo.tsx';
+import CardWithHeadDemo from '../../../components/demos/CardWithHeadDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 The web package does not have this part yet. The example shows how it is drawn. Today, take its ground,
 `NockerlSurface`, and put the content on it, as in the code below.
 
-For one thing that stands for itself, like a session, a project or a number. A whole area of the page with a heading and buttons of
-its own is a [panel](/components/panel/). Many things of the same kind stand in a [list](/components/list/), and all of them lie on
-one card.
+For one thing that stands for itself, like a session, a project or a number. A whole area of the page has a
+[head and a foot](#with-a-head-and-a-foot) as well. Many things of the same kind are [rows](/components/list-item/), and all of them
+lie on one card.
 
 <Example caption="Live · web">
   <CardDemo client:visible />
@@ -107,6 +108,107 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
 </Fragment>
 </DocTabs>
 
+## With a head and a foot
+
+For an area of the page that stays where it is and has a heading of its own, like the settings of a session or the details of a file.
+The head says what it is, sometimes with buttons beside it. The foot has the buttons that count for all of it. No platform has this as
+a part yet. So it is put together on the ground of a card, with corners of 12 in place of 16.
+
+<Example caption="Live · web">
+  <CardWithHeadDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import {
+  NockerlButton, NockerlDivider, NockerlIconButton, NockerlSurface,
+} from '@dizyx/nockerl-react';
+import { RotateCw } from 'lucide-react';
+
+const row = {
+  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+  padding: 'var(--space-3) var(--space-4)',
+};
+
+export function SettingsCard() {
+  return (
+    <NockerlSurface variant="panel" level={2}>
+      <div style={row}>
+        <h3 style={{ flex: 1 }}>Session settings</h3>
+        <NockerlIconButton
+          icon={<RotateCw />}
+          label="Refresh"
+          size={32}
+          onClick={refresh}
+        />
+      </div>
+      <NockerlDivider />
+      <div style={{ padding: 'var(--space-4)' }}>
+        <SessionSettings />
+      </div>
+      <NockerlDivider />
+      <div style={{ ...row, justifyContent: 'flex-end' }}>
+        <NockerlButton text="Reset" variant="ghost" onClick={reset} />
+        <NockerlButton text="Save" onClick={save} />
+      </div>
+    </NockerlSurface>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// The head opens and closes it.
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+
+var expanded by remember { mutableStateOf(true) }
+
+NockerlCard(
+    modifier = Modifier.fillMaxWidth(),
+    shape = NockerlPanelShape,
+    elevation = NockerlElevation.Level1,
+) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Session settings", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = if (expanded) "Collapse" else "Expand")
+        }
+        AnimatedVisibility(visible = expanded) {
+            SessionSettings(Modifier.padding(12.dp))
+        }
+    }
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+VStack(alignment: .leading, spacing: NockerlSpace.space3) {
+    Text("Session settings").nockerlType(.titleSmall)
+    SessionSettings()
+}
+.padding(NockerlSpace.space3)
+.frame(maxWidth: .infinity, alignment: .leading)
+.nockerlSurface(variant: .panel, level: .level1)
+```
+
+A group of settings with a heading is a [part of a form](/components/form-layout/).
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -152,6 +254,22 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
   ]}
 />
 
+`.nockerlSurface(…)` gives any view the ground of a card: its color, the thin line around it, the shadow and the corners.
+`NockerlSurface` does the same as a view around its content:
+
+<PropsTable
+  of="NockerlSurface"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'variant', type: 'NockerlSurfaceVariant', default: '.card', description: 'Its corners: <code>.card</code> has 16 pt, and <code>.panel</code> 12.' },
+    { name: 'level', type: 'NockerlSurfaceLevel', default: '.level2', description: 'How high it lies: <code>.level1</code> to <code>.level4</code>. The higher, the longer its shadow.' },
+    { name: 'fill', type: 'AnyShapeStyle?', default: 'nil', description: 'Another color than the one of a card.' },
+    { name: 'borderColor', type: 'Color?', default: 'nil', description: 'The color of the line around it. With <code>nil</code>, it is the thin gray one of a card.' },
+    { name: 'borderWidth', type: 'CGFloat', default: 'NockerlSpace.spacePx', description: 'How thick that line is.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By itself, there is no space around it.' },
+  ]}
+/>
+
 </Fragment>
 </DocTabs>
 
@@ -159,6 +277,5 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
 - **The part:** Kotlin and Swift have `NockerlCard`. The web has only the ground of it, with the same four heights.
 - **To choose one of several cards:** Swift has `selected`. On Kotlin, the cyan goes into `border`. On the web, a
   [radio group](/components/radio-group/) can look like cards.
-- **Another color or another line:** a parameter on Kotlin, and `style` on the web. On Swift, take `NockerlSurface`, which is on the
-  page about the [panel](/components/panel/).
+- **Another color or another line:** a parameter on Kotlin, and `style` on the web. On Swift, take `NockerlSurface`.
 </DocCallout>

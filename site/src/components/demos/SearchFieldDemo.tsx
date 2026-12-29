@@ -1,37 +1,13 @@
 /**
- * SearchFieldDemo: the live, interactive Nockerl SEARCH field island for the web.
+ * SearchFieldDemo: a drawing of the search field, which the web does not have yet. A field that makes a list on the same page shorter.
+ * Nothing is chosen in it: that is the combobox. In the empty field, the last searches open below it.
  *
- * This is the search-SPECIFIC affordance (distinct from text-field, combobox, and
- * command-palette): a single recessed well that FILTERS content IN PLACE. It is
- * sourced from the shipped Swift `HistorySection.searchBar` (NockerlVoice):
- * leading `magnifyingglass`, a plain "Search …" placeholder, an `xmark.circle.fill`
- * clear button that appears only when non-empty, a recessed `canvasAlt` well with a
- * hairline border. It is NOT a value-selecting autocomplete (that is `combobox`,
- * which commits an option + shows a check) and NOT a modal launcher (that is
- * `command-palette`, the ⌘K sheet).
- *
- * Reuses the shipped field vocabulary (recessed well, 12px control radius, cyan
- * focus OUTLINE) and the suggestions-popover vocabulary from combobox, but every
- * row here just REPLAYS a query, it never selects a value.
- *
- * Laws verbatim: the field SINKS (darker inset + INNER shadow), the suggestions
- * popover LIFTS (neutral drop shadow + top catch-light), one light source, no
- * glow / colored shadow; focus is a cyan OUTLINE, never a halo; the spinner +
- * clear + popover animate interpolatable props only (rotation / opacity / transform),
- * and freeze under prefers-reduced-motion.
- *
- * A11y: a real `type="search"` input with `role="searchbox"`, an `aria-label`,
- * Enter submits, Esc clears (then closes recents), the clear button is its own
- * focusable target, recents are arrow-navigable (`aria-activedescendant`), and an
- * `aria-live` region announces the result count. Pill vs. standard shape + a
- * compact toolbar size + a disabled state are all shown.
- *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (docs/demo-token-contract.md). The dark stage resolves them to the
- * dark palette; literals remain only for pure geometry (icon sizes, curves).
+ * With the keyboard: Enter searches, Esc empties the field and then closes the last searches, and up and down go through them. A screen
+ * reader hears how many there are after each letter.
  */
 import { useId, useMemo, useRef, useState } from 'react';
-import { NockerlIcon, NockerlIconButton, NockerlKbd, NockerlListboxOption, NockerlSurface, NockerlWell, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlIcon, NockerlIconButton, NockerlKbd, NockerlSurface, NockerlWell, type ComposeContract } from '@dizyx/nockerl-react';
+import { OPTION_ROW_STYLES, OptionRow, STATUS_COLOR, type OptionStatus } from './_OptionRow.tsx';
 
 export type SearchShape = 'control' | 'pill';
 export type SearchSize = 'md' | 'sm';
@@ -109,9 +85,6 @@ const STYLES = `
 @keyframes nk-search-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-search__pop-head { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-3) var(--space-1); }
 .nk-search__recents { list-style: none; margin: 0; padding: var(--space-1); }
-/* a recent ROW is the NockerlListboxOption primitive (.nk-opt recipe, self-injected). It REPLAYS
-   a query, so it passes only the active state (the keyboard highlight + cyan ring), never
-   selected (no committed value, no check). */
 /* results panel under the live field: a lifted card the rows sit flat on.
    bg / hairline / card-radius / shadow come from <NockerlSurface level={2}>; this rule adds only the flow margin. */
 .nk-search-demo .nk-search__results { margin-top: var(--space-3); overflow: hidden; }
@@ -247,10 +220,10 @@ export function SearchField({
           <ul className="nk-search__recents" id={listId} role="listbox" aria-label="Recent searches">
             {recentList.map((q, i) => (
               <li key={q} role="presentation">
-                <NockerlListboxOption
+                <OptionRow
                   id={`${id}-r-${i}`}
                   primary={q}
-                  leadingIcon={IconClock}
+                  icon={IconClock}
                   active={i === active}
                   onActivate={() => setActive(i)}
                   onSelect={() => pick(q)}
@@ -264,17 +237,13 @@ export function SearchField({
           the ::-webkit-search-cancel-button suppression. Without it a bare import renders an
           UNSTYLED input AND the browser's native search clear-X duplicates our own.
           Injected as the LAST child; identical injected blocks dedupe in effect. */}
-      <style>{STYLES}</style>
+      <style>{STYLES + OPTION_ROW_STYLES}</style>
     </div>
   );
 }
 
 // ─── Demo data from a real Nockerl surface: searchable sessions ───────────────────
-type Row = { primary: string; secondary: string; status: string };
-const STATUS_COLOR: Record<string, string> = {
-  info: 'var(--color-status-info)', success: 'var(--color-status-success)',
-  warning: 'var(--color-status-warning)', error: 'var(--color-status-error)', idle: 'var(--color-dot-idle)',
-};
+type Row = { primary: string; secondary: string; status: OptionStatus };
 const SESSIONS: Row[] = [
   { primary: 'nockerl-design · docs site', secondary: 'Streaming · 2 tools running', status: 'info' },
   { primary: 'api-server · gateway refactor', secondary: 'Idle · last active 12m ago', status: 'success' },
@@ -299,7 +268,7 @@ function highlight(text: string, q: string) {
  * pill shape, a compact toolbar size, a recent-searches dropdown, an async
  * loading state, and a disabled field. Fully keyboard-operable.
  */
-// LEAF, the search-input primitive: it OWNS the real <input type="search" role="searchbox"> it renders (it IS the field) + composes NockerlWell (the recessed shell), NockerlSurface (the recents popover), NockerlIconButton (the trailing clear ✕), and NockerlListboxOption (the recent-query rows).
+// It draws the field itself, so the input is its own.
 export const compose = { tier: 'leaf', owns: ['input'] } satisfies ComposeContract;
 
 export default function SearchFieldDemo() {

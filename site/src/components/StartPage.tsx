@@ -128,7 +128,7 @@ const WALL: [name: string, page: string, part: ReactNode, size?: 'half' | 'full'
   ['Typography', '/foundations/typography/', <span className="nk-wall__type">Aa</span>],
   ['Gauge', 'context-gauge', <NockerlGauge shape="ring" value={41} label="Context" centerPrimary="41%" centerSecondary="used" />],
   ['Switch', 'switch', <Setting />, 'full'],
-  ['Code block', 'code-block', <NockerlCodeBlock size="slim" code={CODE} />, 'full'],
+  ['Code', 'code-block', <NockerlCodeBlock size="slim" code={CODE} />, 'full'],
   ['Avatar', 'avatar', <div className="nk-wall__faces">{['Ada Lovelace', 'Grace Hopper', 'Alan Turing'].map((name) => <NockerlAvatar key={name} name={name} />)}</div>],
   ['Chart', 'chart', <NockerlSparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} width={140} height={48} stroke="var(--color-accent-primary)" showLast ariaLabel="Going up" />],
   ['Chip', 'chip', <Chips />],

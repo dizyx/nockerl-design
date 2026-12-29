@@ -4,15 +4,14 @@ description: A thin row at the bottom of the window that says what goes on. Only
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
-import Example from '../../../components/Example.astro';
-import DevStatusBarDemo from '../../../components/demos/DevStatusBarDemo.tsx';
+import DocCallout from '../../../components/DocCallout.astro';
 
-For small things that somebody wants to see now and then, like the branch, or whether an agent is working. What somebody does often belongs
-in a [toolbar](/components/toolbar/).
+<DocCallout tone="warning" title="It goes with 3.0">
+What goes on stands right where it happens: at each session in the [pill](/components/sessions/), and on the line of the
+[message box](/components/chat-input/#what-still-runs).
+</DocCallout>
 
-<Example caption="Live · web">
-  <DevStatusBarDemo client:visible />
-</Example>
+For small things that somebody wants to see now and then, like the branch, or whether an agent is working.
 
 ## Code
 

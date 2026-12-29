@@ -1,5 +1,5 @@
 ---
-title: Approval content
+title: Question
 description: What somebody is asked to approve, with a preview, options, a note about the risk, and the two buttons. It fits in a sheet, a dialog or a panel.
 ---
 
@@ -19,7 +19,7 @@ import DocCallout from '../../../components/DocCallout.astro';
   there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 - **It fits into a panel, a dialog and a sheet.** The place may change. The content and its order never do.
 - **No button is filled.** The one that says yes has a cyan edge, or a red one when something can't be taken back.
-- **In a chat, take `question` of the [chat input](/components/chat-input/#when-nockerl-asks-something).** It opens by itself, right where
+- **In a chat, take `question` of the [message box](/components/chat-input/#when-nockerl-asks-something).** It opens by itself, right where
   somebody writes, and has the same answers.
 </DocCallout>
 
@@ -39,12 +39,12 @@ From the top to the bottom:
 
 | Place | The heading | The buttons |
 | --- | --- | --- |
-| A [bottom sheet](/components/bottom-sheet/) | `title` of the sheet | In the `footer` of the sheet, so they never scroll away |
+| A [sheet](/components/bottom-sheet/) | `title` of the sheet | In the `footer` of the sheet, so they never scroll away |
 | A [dialog](/components/dialog/) | `title` of the dialog | The ones of the dialog |
 | A panel in the page | `title` of the content | `actions` of the content |
 
-On the web with a mouse, show it in a panel in the page, and never in a bottom sheet. On a narrow or a touch screen, put the same
-content into a bottom sheet. Android has that sheet ready-made, `NockerlApprovalSheet`. The switch in the example shows both.
+On the web with a mouse, show it in a panel in the page, and never in a sheet. On a narrow or a touch screen, put the same content into a
+sheet. The switch in the example shows both.
 
 ## Three questions, one form
 
@@ -101,21 +101,32 @@ import {
 import com.dizyx.nockerl.design.components.NockerlAlertIntent
 import com.dizyx.nockerl.design.components.NockerlApprovalActions
 import com.dizyx.nockerl.design.components.NockerlApprovalContent
-import com.dizyx.nockerl.design.components.NockerlApprovalSheet
 import com.dizyx.nockerl.design.components.NockerlBanner
+import com.dizyx.nockerl.design.components.NockerlBottomSheet
+import com.dizyx.nockerl.design.components.NockerlSheetFooter
+import com.dizyx.nockerl.design.components.NockerlSheetHeader
 
 // In a sheet. The title is on the sheet, and the buttons stay in
 // view at the bottom.
-NockerlApprovalSheet(
-    onDismissRequest = ::deny,     // also what the cancel button does
-    title = "Approve shell command",
-    subheading = "This command changes the working tree",
-    preview = { CommandPreview("rm -rf build/") },
-    riskNote = { NockerlBanner("This deletes files.", intent = NockerlAlertIntent.WARNING) },
-    confirmLabel = "Run anyway",
-    onConfirm = ::approve,
-    destructive = true,
-)
+NockerlBottomSheet(onDismissRequest = ::deny) {
+    NockerlSheetHeader("Approve shell command", subheading = "This command changes the working tree")
+    NockerlApprovalContent(
+        preview = { CommandPreview("rm -rf build/") },
+        riskNote = { NockerlBanner("This deletes files.", intent = NockerlAlertIntent.WARNING) },
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    )
+    NockerlSheetFooter {
+        NockerlApprovalActions(
+            confirmLabel = "Run anyway",
+            onConfirm = ::approve,
+            onCancel = ::deny,
+            destructive = true,
+        )
+    }
+}
 
 // In the page. The content brings its own title and buttons.
 NockerlApprovalContent(
@@ -186,35 +197,11 @@ NockerlApprovalContent(
   ]}
 />
 
-`NockerlApprovalSheet` puts both in a sheet:
-
-<PropsTable
-  of="NockerlApprovalSheet"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when somebody taps cancel, taps outside or goes back.' },
-    { name: 'title', type: 'String', required: true, description: 'The heading of the sheet.' },
-    { name: 'confirmLabel', type: 'String', required: true, description: 'Label of the confirm button.' },
-    { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped.' },
-    { name: 'preview', type: '@Composable () -> Unit', required: true, description: 'What is being approved.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'subheading', type: 'String?', default: 'null', description: 'A line under the heading.' },
-    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'Shows a back arrow, when the sheet was opened from another one.' },
-    { name: 'options', type: '(@Composable () -> Unit)?', default: 'null', description: 'The choices somebody has to make first.' },
-    { name: 'riskNote', type: '(@Composable () -> Unit)?', default: 'null', description: 'A warning, usually a <code>NockerlBanner</code> or a <code>NockerlCallout</code>.' },
-    { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of the cancel button.' },
-    { name: 'destructive', type: 'Boolean', default: 'false', description: '<code>true</code> makes the confirm button red.' },
-    { name: 'confirmDisabled', type: 'Boolean', default: 'false', description: 'Blocks the confirm button, for example until a choice is made.' },
-  ]}
-/>
-
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The sheet:** Kotlin has `NockerlApprovalSheet`, with the title and buttons already in place. On web
-  the content goes into a [bottom sheet](/components/bottom-sheet/).
-- **A line below the heading:** `subtitle` on web. On Kotlin only the sheet has one, `subheading`.
+- **A line below the heading:** `subtitle` on web. On Kotlin only the header of a [sheet](/components/bottom-sheet/) has one, `subheading`.
 - **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin. The same goes for `neutral`.
 - **Cancel:** web hides the button for `cancelLabel={null}`. Kotlin always shows it.
 - **Swift:** has none, because Nockerl Voice has no chat.
