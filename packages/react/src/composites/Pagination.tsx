@@ -17,7 +17,7 @@
  * prev/next) · 'prev-next' (a labelled Prev/Next pair). ArrowLeft/Right + Home/End move a
  * page while the bar is focused.
  */
-import { forwardRef } from 'react';
+import { forwardRef, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlButton } from '../primitives/Button.js';
@@ -103,7 +103,19 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
   className,
   ...rest
 }, ref) {
-  const go = (p: number) => onChange(Math.min(Math.max(p, 1), pageCount));
+  /** The bar, after an arrow key in it. The focus goes along to the page that opens, because the button where it was can be gone. */
+  const goesAlong = useRef<HTMLElement | null>(null);
+  const go = (p: number, bar: HTMLElement | null = null) => {
+    const next = Math.min(Math.max(p, 1), pageCount);
+    if (next === page) return;
+    goesAlong.current = bar;
+    onChange(next);
+  };
+  useLayoutEffect(() => {
+    const bar = goesAlong.current;
+    goesAlong.current = null;
+    if (bar && (document.activeElement === document.body || bar.contains(document.activeElement))) bar.querySelector<HTMLElement>('button[aria-current="page"]')?.focus();
+  }, [page]);
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     let to: number;
     if (e.key === 'ArrowLeft') to = page - 1;
@@ -112,7 +124,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
     else if (e.key === 'End') to = pageCount;
     else return;
     e.preventDefault();
-    go(to);
+    go(to, e.currentTarget);
   };
 
   const prevDisabled = page <= 1;
@@ -138,7 +150,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
                   variant="ghost"
                   size="md"
                   text={String(tok)}
-                  onClick={() => tok !== page && go(tok)}
+                  onClick={() => go(tok)}
                   ariaLabel={tok === page ? `Page ${tok}, current page` : `Go to page ${tok}`}
                   {...(tok === page ? { 'aria-current': 'page' as const } : {})}
                 />

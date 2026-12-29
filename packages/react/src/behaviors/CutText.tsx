@@ -36,7 +36,7 @@ export const CUT_TEXT_STYLES = `
 .nk-cut__text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-cut__text--cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
 .nk-cut--corner { position: relative; }
-.nk-cut--corner > .nk-cut__text { padding-right: calc(var(--space-6) + var(--space-1)); }
+.nk-cut--corner > .nk-cut__text { box-sizing: border-box; padding-right: calc(var(--space-6) + var(--space-1)); }
 .nk-cut--corner > .nk-cut__text > .nk-ico { position: absolute; top: 0; right: 0; }
 /* The text is the button. It lies over the words and does not contain them. */
 .nk-cut--quiet { position: relative; }

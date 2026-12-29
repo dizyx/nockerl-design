@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   NockerlBadge, NockerlBanner, NockerlCallout, NockerlJobRow, NockerlProgressTrack, NockerlSessionChip, NockerlStatusDisc, NockerlStatusDot, NockerlSubagentCard, NockerlSubagentStep, NockerlSubagentTool,
-  NockerlTextArea, NockerlTextField, NockerlThinking, NockerlToast,
+  NockerlSystemLine, NockerlTextArea, NockerlTextField, NockerlThinking, NockerlToast, type NockerlBadgeTone,
 } from './index.js';
 
 const nothing = (): void => {};
@@ -25,8 +25,18 @@ test.each([
   ['what an agent thinks', <NockerlThinking text="So" defaultExpanded />],
   ['a subagent, its steps and its calls', <NockerlSubagentCard title="Look around" latest={<NockerlSubagentStep kind="thought" text="Two more." />} steps={<p>One</p>} calls={<p>One</p>} />],
   ['a tool of a subagent', <NockerlSubagentTool name="grep" icon={null} status="done" />],
+  ['a job that is done, as a line', <NockerlSystemLine text="Job done" status="done" line="48 passed" />],
 ])('%s has no green, purple or orange', (_name, part) => {
   expect(colorIn(part)).toBeUndefined();
+});
+
+test('a label is gray, because nobody can press it, and only one that warns has a color', () => {
+  const style = (tone: NockerlBadgeTone): string => /style="([^"]*)"/.exec(renderToStaticMarkup(<NockerlBadge label="Draft" variant="soft" tone={tone} />))![1]!;
+  const gray = style('neutral');
+  for (const tone of ['accent', 'info', 'success'] as const) expect(style(tone), tone).toBe(gray);
+  expect([style('warning').includes('--color-status-warning'), style('danger').includes('--color-status-error')]).toEqual([true, true]);
+  // An app that gives it a color of its own has a reason for it.
+  expect(renderToStaticMarkup(<NockerlBadge label="Draft" variant="soft" color="var(--color-accent-primary)" />)).toContain('var(--color-accent-primary) 16%');
 });
 
 test('what is online and a bar that is full are cyan, because they run or did until now', () => {

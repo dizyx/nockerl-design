@@ -7,7 +7,7 @@
  * What belongs to it but is long, all of its steps and its model calls, stands in rows that open. Their content is only
  * created then.
  */
-import { createContext, forwardRef, useContext, useEffect, useRef } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
@@ -16,6 +16,7 @@ import { CardHead } from '../behaviors/CardHead.js';
 import { CutText } from '../behaviors/CutText.js';
 import { OpeningRow } from '../behaviors/OpeningRow.js';
 import { StopButton } from '../behaviors/StopButton.js';
+import { Unfolds } from '../behaviors/Unfolds.js';
 import { BETWEEN_WORDS, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
@@ -93,7 +94,7 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   onStop?: (() => void) | undefined;
   /** It is stopping already. Then there is nothing to press. */
   stopping?: boolean | undefined;
-  /** Why it goes on although somebody has stopped it: "Could not be stopped. The gateway did not answer." One red line below the title says it, and "Stop" is there for another try. */
+  /** Why it goes on although somebody has stopped it: "Could not be stopped. The gateway did not answer." It stands in one red line below the title, and "Stop" is there for another try. */
   stopError?: string | undefined;
 }
 
@@ -123,7 +124,8 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub__gray { color: var(--color-on-card-muted); }
 .nk-sub__red { color: ${softInk(ERROR)}; }
 /* Why it could not be stopped. Its sign stands below the first letter of the title. */
-.nk-sub__why { display: flex; gap: calc(var(--space-2) - var(--space-px)); margin-top: var(--space-0-5); overflow-wrap: anywhere; }
+.nk-sub__why { display: flex; gap: calc(var(--space-2) - var(--space-px)); overflow-wrap: anywhere; }
+.nk-sub--small .nk-sub__why { margin-top: var(--space-0-5); }
 .nk-sub__why > svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: calc(var(--space-0-5) + .5px); }
 .nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
 
@@ -193,17 +195,20 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   const { tone, sign, word } = STATUS[status];
   const shownWord = statusText ?? word;
 
+  /** Why it goes on. Somebody has pressed "Stop" again when it is stopping, so the last reason is gone. */
+  const goesOn = stopping ? undefined : stopError;
+  const [reason, setReason] = useState(goesOn);
+  if (goesOn && goesOn !== reason) setReason(goesOn); // it keeps its words while it folds up
+
   // That something went wrong is read out once. The others can wait until somebody comes by.
   const announce = useAnnounce();
-  const before = useRef(status);
+  const before = useRef({ status, goesOn });
   useEffect(() => {
-    if (status === before.current) return;
-    before.current = status;
-    if (tone === ERROR) announce(`${title}: ${shownWord}`);
-  }, [announce, shownWord, status, title, tone]);
-  useEffect(() => {
-    if (stopError) announce(unseenSaid(`${title}: ${stopError}`));
-  }, [announce, stopError, title]);
+    const was = before.current;
+    before.current = { status, goesOn };
+    if (status !== was.status && tone === ERROR) announce(`${title}: ${shownWord}`);
+    if (goesOn && goesOn !== was.goesOn) announce(unseenSaid(`${title}: ${goesOn}`));
+  }, [announce, goesOn, shownWord, status, title, tone]);
 
   const text = (what: string, content: ReactNode, ink: string): ReactNode =>
     isFilled(content) && (
@@ -231,11 +236,15 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     </>
   );
   const chip = <SignChip tone={tone} sign={sign} word={shownWord} time={time} />;
-  const goesOn = stopError && (
-    <div className="nk-sub__why nk-sub__red">
-      {SIGNS.x}
-      <span>{unseen(stopError)}</span>
-    </div>
+  const whyItGoesOn = (
+    <Unfolds open={Boolean(goesOn)}>
+      {() => (
+        <div className={small ? 'nk-sub__why nk-sub__red' : 'nk-sub__part nk-sub__why nk-sub__red'}>
+          {SIGNS.x}
+          <span>{unseen(reason!)}</span>
+        </div>
+      )}
+    </Unfolds>
   );
   const ending = [shownWord, time && spokenTime(time)].filter(Boolean).join(', ');
   const stop = (onStop || stopping) && <StopButton about={title} onStop={() => onStop?.()} stopping={stopping} />;
@@ -260,7 +269,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
           </span>
         </div>
         <div className="nk-sub__title">{unseen(title)}</div>
-        {goesOn}
+        {whyItGoesOn}
         {text('result', result, 'nk-sub__gray')}
         {why}
         {short}
@@ -296,7 +305,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
         said={[title, type, model, place, id && `Subagent ${id}`, tokens, ending].filter(Boolean).join(', ')}
         open
       />
-      {goesOn && <div className="nk-sub__part">{goesOn}</div>}
+      {whyItGoesOn}
       {part('Prompt', text('prompt', prompt, 'nk-sub__gray'))}
       {(last || hasSteps || hasCalls) && (
         <div className="nk-sub__part nk-sub__part--steps">

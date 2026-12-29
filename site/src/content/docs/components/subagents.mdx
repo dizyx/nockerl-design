@@ -18,7 +18,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   content is only created then. So a long conversation stays fast.
 - **What is cut off opens in full with a click:** a step that has no room, a long prompt, a long result.
 - **On a narrow screen a row breaks.** The type, the model, the place and the tokens can always be read.
-- **"Stop" asks back first,** and two quick clicks stop nothing.
+- **"Stop" asks back first,** and two quick clicks stop nothing. When it goes on all the same, `stopError` says why, in one red line below
+  the title, and "Stop" is there for another try.
 </DocCallout>
 
 ## The five parts
@@ -73,6 +74,8 @@ export function Subagents() {
         callsActions={[{ label: 'Load more', onClick: loadMore }]}
         onStop={stop}
         stopping={stopping}
+        // Only when it goes on: "Could not be stopped. The gateway did not answer."
+        stopError={whyNot}
       />
     </NockerlSubagentGroup>
   );
@@ -370,6 +373,7 @@ the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
+- **Only on the web so far:** `stopError`.
 - **Gray on the web, and not on Kotlin yet:** the sign of a thought is purple there, and the signs of the rows that open are orange.
 - **Any other content:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
   `resultContent` beside `result`, and the same for the other two. The first lines are always the text.

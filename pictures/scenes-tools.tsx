@@ -221,7 +221,7 @@ const thinking: Scene = {
         {output}
       </NockerlToolCard>
       <NockerlThinking label="Reasoning" detail="61 words" text={THOUGHTS} defaultExpanded />
-      <NockerlThinking detail="58 words" text={PARSED} onCopy={nothing} defaultExpanded />
+      <NockerlThinking detail="54 words" text={PARSED} onCopy={nothing} defaultExpanded />
       <NockerlThinking />
     </NockerlMessage>
   ),

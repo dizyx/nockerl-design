@@ -113,6 +113,9 @@ export const NOCKERL_SYSTEM_LINE_STYLES = `
   color: var(--color-on-canvas); font: var(--font-weight-light) calc(var(--font-size-12) + var(--space-px))/var(--font-line-height-20) var(--font-family-sans); }
 .nk-sys__in > * { min-width: 0; }
 .nk-sys__full { margin: 0; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
+/* Without a text of its own, the button that copies stands beside whatever comes first. */
+.nk-sys__own { display: flow-root; }
+.nk-sys__own > .nk-copies ~ * + * { margin-top: var(--space-2); }
 /* After "Show less", one sees the line again, too. */
 .nk-sys__in .nk-cut { scroll-margin-top: var(--space-10); }
 @media (prefers-reduced-motion: reduce) { .nk-sys__kind, .nk-sys__what, .nk-sys__time, .nk-sys__arrow { transition: none; } }
@@ -248,7 +251,7 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
   const said = unseenSaid([text, line && firstLine(line), time && spokenTime(time)].filter(Boolean).join(', '));
   /** What stands above the full text, because it has no room in the line. */
   const texts = [...(cut.text ? [['text', text] as const] : []), ...(cut.line && !repeats ? [['line', line!] as const] : [])];
-  const corner = onCopy && <CopyCorner about={text} onCopy={onCopy} />;
+  const copies = onCopy && <CopyCorner about={text} onCopy={onCopy} />;
 
   return (
     <div {...rest} ref={ref} className={classes('nk-sys', className)}>
@@ -284,16 +287,23 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
             <div className="nk-sys__in">
               {texts.map(([name, words], i) => (
                 <p key={name} className="nk-sys__full">
-                  {i === 0 && corner}
+                  {i === 0 && copies}
                   {unseen(words)}
                 </p>
               ))}
               {fullText && (
-                <CutText lines={LINES} more={(count) => `Show all ${count.toLocaleString('en-US')} lines`} about={unseenSaid(text)} corner={texts.length === 0 && corner}>
+                <CutText lines={LINES} more={(count) => `Show all ${count.toLocaleString('en-US')} lines`} about={unseenSaid(text)} corner={texts.length === 0 && copies}>
                   {unseen(fullText)}
                 </CutText>
               )}
-              {children}
+              {copies && !fullText && texts.length === 0 ? (
+                <div className="nk-sys__own">
+                  {copies}
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
             </div>
           </div>
         )}

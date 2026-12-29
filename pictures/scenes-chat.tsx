@@ -14,10 +14,13 @@ import {
 import { codeColors } from '../packages/react/src/codeColors';
 import EXAMPLES from '../packages/compose/nockerl-design-components/src/test/resources/code-examples.txt' with { type: 'text' };
 
+const nothing = (): void => {};
 const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
 const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
 const LONG =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
+
+const UP = <NockerlIcon path="M12 19V5M5 12l7-7 7 7" />;
 
 const message: Scene = {
   name: 'message',
@@ -40,6 +43,9 @@ const message: Scene = {
       </NockerlMessage>
       <NockerlMessage from="agent" onCopy={() => {}} meta={['10:28 AM', 'Large 2.1', '4s']}>
         Yes, all 48.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" statusText="Had arrived already, at 10:28 AM" actions={[{ label: 'Show it', icon: UP, onClick: nothing }]}>
+        Do the tests pass?
       </NockerlMessage>
       <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
         Then write a short note for the others about what you changed and why, and how they can try it on their own machines.
