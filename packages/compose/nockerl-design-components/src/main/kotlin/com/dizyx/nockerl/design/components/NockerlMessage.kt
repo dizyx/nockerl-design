@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -36,8 +37,10 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -152,13 +155,18 @@ data class NockerlMessageAction(
  * @param fromLabel what a screen reader says before the message, for example the name of the agent.
  * @param position where the message stands in a run. It decides the corners and the space above.
  * @param status how it is doing, as a sign and a word below the message. `null` shows nothing.
- * @param statusText other words than ours for [status], like "Not sent: no connection".
+ * @param statusText other words for [status] or [waits], like "Not sent: no connection". For [waits], they can say why
+ *   "Now" is not possible.
  * @param meta what else there is to say, ready to read: the time, the model, how long it took.
  * @param onCopy shows a copy button at the start of the line. The caller writes to the clipboard.
  * @param actions what can be done about the message, at the end of the line.
  * @param selected draws a thin cyan line around the bubble.
  * @param bubbleModifier for the bubble alone, like a long press that opens a menu.
  * @param media photos and the like, above the text.
+ * @param waits for a message of the user that was sent while a reply is still being written: when it will be read. It
+ *   stands in the place of [status], and the bubble is a little paler as long as that.
+ * @param onWaitsChange shows the other two ways as buttons, and is called with the one that somebody taps on. A tap
+ *   counts half a second after the last change, so a quick second one does not take a choice back.
  * @param content the message itself. Its parts stand below each other, with 10dp between them.
  */
 @Composable
@@ -175,10 +183,16 @@ fun NockerlMessage(
     selected: Boolean = false,
     bubbleModifier: Modifier = Modifier,
     media: (@Composable ColumnScope.() -> Unit)? = null,
+    waits: NockerlWaits? = null,
+    onWaitsChange: ((NockerlWaits) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
     val fromUser = from == NockerlMessageFrom.USER
+    val waitsNow = waits.takeIf { fromUser }
+    val isOnItsWay = waitsNow != null || status == NockerlMessageStatus.SENDING
+    val focus = remember { MessageFocus() }
+    if (fromUser) focus.StaysHere(waitsNow != null && waitsNow != NockerlWaits.NOW && onWaitsChange != null)
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
@@ -198,8 +212,8 @@ fun NockerlMessage(
         OnGround(
             modifier =
                 width
-                    .then(if (selected) Modifier.ring(colors, shape) else Modifier)
-                    .then(if (fromUser) Modifier.palerWhile(status == NockerlMessageStatus.SENDING) else Modifier)
+                    .then(ring(selected, isReached = focus.isAtMessage, shape))
+                    .then(if (fromUser) Modifier.palerWhile(isOnItsWay) else Modifier)
                     .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
                     .cutTo(shape)
                     .then(bubbleModifier)
@@ -211,7 +225,7 @@ fun NockerlMessage(
             ground = {
                 Box(
                     modifier =
-                        Modifier.semantics {
+                        (if (fromUser) focus.atMessage else Modifier).semantics {
                             contentDescription = fromLabel
                             if (selected) this.selected = true
                         },
@@ -234,12 +248,16 @@ fun NockerlMessage(
                 }
             }
         }
-        if (status != null || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
+        val hasWord = waitsNow != null || status != null
+        if (hasWord || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
             NockerlMessageLine(
                 side = side,
                 status = status,
                 isNews = isNews,
                 statusText = statusText,
+                waits = waitsNow,
+                onWaitsChange = onWaitsChange,
+                focus = focus,
                 meta = meta,
                 onCopy = onCopy,
                 actions = actions,
@@ -313,13 +331,31 @@ private fun bubbleEdge(
         NockerlMessageFrom.AGENT -> colors.altHairline
     }
 
-/** The thin cyan line around a chosen message. It runs 2dp outside of the bubble and follows its corners. */
+/** The thin cyan line around a chosen message, or a stronger one around a message that the keyboard has reached. */
+@Composable
+private fun ring(
+    selected: Boolean,
+    isReached: Boolean,
+    shape: RoundedCornerShape,
+): Modifier {
+    val cyan = LocalNockerlColors.current.accentPrimary
+    // A finger never sees the one for the keyboard.
+    val hasKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    return when {
+        isReached && hasKeys -> Modifier.ring(cyan, KEYS_RING, shape)
+        selected -> Modifier.ring(cyan.copy(NockerlBorderOpacity.selection), NockerlBorder.widthSelection, shape)
+        else -> Modifier
+    }
+}
+
+/** It runs 2dp outside of the bubble and follows its corners. */
 private fun Modifier.ring(
-    colors: NockerlColors,
+    color: Color,
+    thick: Dp,
     shape: RoundedCornerShape,
 ): Modifier =
     drawBehind {
-        val line = NockerlBorder.widthSelection.toPx()
+        val line = thick.toPx()
         val away = Space.space05.toPx() + line / 2
 
         fun around(corner: CornerSize) = CornerSize(corner.toPx(size, this) + away)
@@ -331,11 +367,7 @@ private fun Modifier.ring(
                 bottomStart = around(shape.bottomStart),
             ).createOutline(Size(size.width + 2 * away, size.height + 2 * away), layoutDirection, this)
         translate(left = -away, top = -away) {
-            drawOutline(
-                outline = outline,
-                color = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection),
-                style = Stroke(line),
-            )
+            drawOutline(outline = outline, color = color, style = Stroke(line))
         }
     }
 
@@ -366,6 +398,9 @@ private fun darker(brightness: Float): ColorFilter =
 
 /** Between two parts of a message, like a text and a tool card. */
 private val PARTS_GAP = 10.dp
+
+/** As around every control that the keyboard has reached. */
+private val KEYS_RING = 2.dp
 
 /** Holds the hard shadow of a bubble, which falls 1.5dp. */
 private val SHADOW_ROOM = 2.dp
