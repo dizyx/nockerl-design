@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- With a bar at the top, every test has to hide that before it takes a picture. -->
+    <application android:theme="@android:style/Theme.Material.NoActionBar" />
+</manifest>

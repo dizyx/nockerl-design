@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -63,7 +64,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
  * @param animateBackground whether the ground moves.
  * @param insets what the system needs at the edges. No sign stands there.
- * @param page the page for an id. What it keeps with `rememberSaveable` is still there when somebody comes back to it.
+ * @param page the page for an id. What it keeps with `rememberSaveable` is still there when somebody comes back to it, and
+ * also when he turns his tablet and it gets another place.
  */
 @Composable
 fun NockerlNavLine(
@@ -92,7 +94,8 @@ fun NockerlNavLine(
     SideEffect { model.show(all, open, beside) }
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
-    val pages = setOfNotNull(open, beside)
+    val stays = setOfNotNull(open, beside)
+    val pages = rememberNavLinePages(page)
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
     val second = beside.takeIf { it != open }
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }
@@ -107,13 +110,14 @@ fun NockerlNavLine(
         Layout(
             contents =
                 listOf(
-                    { NavLinePage(model.shown, page) },
-                    { model.second.shown?.let { SecondPage(it, page) } },
+                    // Another screen can bring another page, and then that is there at once.
+                    { key(model.swaps) { NavLinePage(model.shown, pages) { !model.second.has(it) } } },
+                    { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
                     { if (model.liesAbove) TapBeside(model::clear) },
                     { NavLineSigns(model, grown, onNew) },
                 ),
             measurePolicy =
-                remember(model, all, pages, grown, insets) { NavLineFrame(model, all, pages, grown, insets) },
+                remember(model, all, stays, grown, insets) { NavLineFrame(model, all, stays, grown, insets) },
         )
     }
     // Whatever lies above the pages hears it before them.
@@ -124,8 +128,9 @@ fun NockerlNavLine(
 @Composable
 private fun SecondPage(
     id: String,
-    page: @Composable (id: String) -> Unit,
-) = NockerlCard { Box(Modifier.fillMaxSize().padding(EDGE).clip(NockerlCardShape)) { NavLinePage(id, page) } }
+    pages: NavLinePages,
+    isHere: (id: String) -> Boolean,
+) = NockerlCard { Box(Modifier.fillMaxSize().padding(EDGE).clip(NockerlCardShape)) { NavLinePage(id, pages, isHere) } }
 
 /** The names lie above the page. A tap beside them closes them, and does nothing else. */
 @Composable
