@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
- * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, zap, corner-down-right.
  */
 
 /** Done, or arrived. */
@@ -35,6 +35,17 @@ internal val SquareSign: ImageVector =
 
 /** It is not its turn yet. */
 internal val ClockSign: ImageVector = sign("Clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM12 6v6l4 2")
+
+/** Now. */
+internal val BoltSign: ImageVector =
+    sign(
+        "Bolt",
+        "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63" +
+            "l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+    )
+
+/** At the next step. */
+internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12")
 
 /** It failed. */
 internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")

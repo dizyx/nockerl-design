@@ -159,6 +159,9 @@ data class NockerlMessageAction(
  * @param selected draws a thin cyan line around the bubble.
  * @param bubbleModifier for the bubble alone, like a long press that opens a menu.
  * @param media photos and the like, above the text.
+ * @param waits for a message of the user that was sent while a reply is still being written: when it will be read. It
+ *   stands in the place of [status], and the bubble is a little paler as long as that.
+ * @param onWaitsChange shows the other two ways as buttons, and is called with the one that somebody taps on.
  * @param content the message itself. Its parts stand below each other, with 10dp between them.
  */
 @Composable
@@ -175,10 +178,15 @@ fun NockerlMessage(
     selected: Boolean = false,
     bubbleModifier: Modifier = Modifier,
     media: (@Composable ColumnScope.() -> Unit)? = null,
+    waits: NockerlWaits? = null,
+    onWaitsChange: ((NockerlWaits) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
     val fromUser = from == NockerlMessageFrom.USER
+    val waitsNow = waits.takeIf { fromUser }
+    val isOnItsWay = waitsNow != null || status == NockerlMessageStatus.SENDING
+    val focus = remember { MessageFocus() }
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
@@ -198,8 +206,9 @@ fun NockerlMessage(
         OnGround(
             modifier =
                 width
+                    .then(if (waitsNow != null) focus.target else Modifier)
                     .then(if (selected) Modifier.ring(colors, shape) else Modifier)
-                    .then(if (fromUser) Modifier.palerWhile(status == NockerlMessageStatus.SENDING) else Modifier)
+                    .then(if (fromUser) Modifier.palerWhile(isOnItsWay) else Modifier)
                     .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
                     .cutTo(shape)
                     .then(bubbleModifier)
@@ -234,12 +243,16 @@ fun NockerlMessage(
                 }
             }
         }
-        if (status != null || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
+        val hasWord = waitsNow != null || status != null
+        if (hasWord || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
             NockerlMessageLine(
                 side = side,
                 status = status,
                 isNews = isNews,
                 statusText = statusText,
+                waits = waitsNow,
+                onWaitsChange = onWaitsChange,
+                message = focus,
                 meta = meta,
                 onCopy = onCopy,
                 actions = actions,

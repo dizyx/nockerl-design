@@ -58,6 +58,9 @@ internal fun NockerlMessageLine(
     status: NockerlMessageStatus?,
     isNews: Boolean,
     statusText: String?,
+    waits: NockerlWaits?,
+    onWaitsChange: ((NockerlWaits) -> Unit)?,
+    message: MessageFocus,
     meta: List<String>,
     onCopy: (() -> Unit)?,
     actions: List<NockerlMessageAction>,
@@ -79,21 +82,26 @@ internal fun NockerlMessageLine(
                 )
             }
         }
-        if (status != null || meta.isNotEmpty() || actions.isNotEmpty()) {
+        val hasWord = waits != null || status != null
+        if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Space.space4, side),
                 verticalArrangement = Arrangement.spacedBy(Space.space2),
             ) {
-                if (status != null || meta.isNotEmpty()) {
+                if (hasWord || meta.isNotEmpty()) {
                     FlowRow(
                         // One stop for a screen reader: "Sent, 10:25 AM".
                         modifier = Modifier.semantics(mergeDescendants = true) {},
                         horizontalArrangement = Arrangement.spacedBy(6.dp, side),
                     ) {
-                        if (status != null) StatusWord(status, isNews, text = statusText ?: status.label)
+                        when {
+                            waits != null -> WaitsWord(waits)
+                            status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
+                        }
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
                     }
                 }
+                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, message)
                 for (action in actions) ActionWord(action)
             }
         }
@@ -142,9 +150,17 @@ private fun MetaText(text: String) {
     )
 }
 
-/** One thing that can be done. It takes only the room of its sign and its word. */
+/**
+ * One thing that can be done. It takes only the room of its sign and its word.
+ *
+ * @param said what a screen reader says for it.
+ */
 @Composable
-private fun ActionWord(action: NockerlMessageAction) {
+internal fun ActionWord(
+    action: NockerlMessageAction,
+    modifier: Modifier = Modifier,
+    said: String = action.label,
+) {
     val colors = LocalNockerlColors.current
     val ink = if (action.enabled) colors.onCanvas else colors.onCanvas.copy(alpha = DISABLED_ALPHA)
     val touches = remember { MutableInteractionSource() }
@@ -174,7 +190,8 @@ private fun ActionWord(action: NockerlMessageAction) {
                 Modifier
                     .matchParentSize()
                     .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
-                    .semantics { text = AnnotatedString(action.label) }
+                    .semantics { text = AnnotatedString(said) }
+                    .then(modifier)
                     .clickable(
                         interactionSource = touches,
                         indication = null,
@@ -186,7 +203,7 @@ private fun ActionWord(action: NockerlMessageAction) {
     }
 }
 
-private val LineStyle: TextStyle
+internal val LineStyle: TextStyle
     @Composable get() = MaterialTheme.typography.bodySmall.withFullLines()
 
 @Composable
@@ -262,19 +279,19 @@ private val NockerlMessageStatus.sign: ImageVector?
         }
 
 @Composable
-private fun Dp.grown(): Dp = grownWith(LETTERS)
+internal fun Dp.grown(): Dp = grownWith(LETTERS)
 
 private val LETTERS = 12.sp
 
 /** One line of them. */
-private val LINE = 16.dp
+internal val LINE = 16.dp
 
 /** Free above and below it, so that the whole line is 20dp high. */
-private val LINE_ROOM = 2.dp
+internal val LINE_ROOM = 2.dp
 
 private val SIGN = 13.dp
 
-private val DOT = 7.dp
+internal val DOT = 7.dp
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp
