@@ -2,7 +2,6 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** How a session is doing. It is never two of these at once. */
@@ -76,7 +75,7 @@ data class NockerlRunsOn(
             when {
                 isEmpty -> if (until == null) "empty" else "empty until $until"
                 // Whatever is left is never nothing.
-                isLow -> "${ceil((left ?: 0f) * 100).toInt()}% left"
+                isLow -> "${((left ?: 0f) * 100).roundToInt().coerceAtLeast(1)}% left"
                 else -> null
             }
 

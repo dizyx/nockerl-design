@@ -86,6 +86,11 @@ internal class SessionChipsState(
             }
         return out.firstOrNull { it.end == RowEnd.END } ?: out.lastOrNull()
     }
+
+    suspend fun bringsToMiddle(id: String) {
+        val place = places[id] ?: return
+        scroll.animateScrollTo(place.from + place.wide / 2 - seen.wide / 2)
+    }
 }
 
 /** A session that one does not see, at which edge it is, and how much the open one takes there. */
@@ -118,6 +123,8 @@ internal fun SessionChips(
     // It only changes when somebody goes out of view or comes back, and not with each step of the finger.
     val waits by remember(state, asks, open, sign) { derivedStateOf { state.outOfView(asks, open, sign) } }
     ComesIntoView(state, open)
+    // The hand goes as soon as he comes, so it can't be the one that brings him.
+    val scope = rememberCoroutineScope()
     Box(modifier) {
         val ground = LocalNockerlColors.current.chromeSurface
         Layout(
@@ -125,8 +132,8 @@ internal fun SessionChips(
                 for (session in sessions) {
                     key(session.id) {
                         val isOpen = session.id == open
-                        // Whoever goes by behind the open one must not be seen at its round ends.
-                        val place = if (isOpen) Modifier.drawBehind { drawRect(ground) } else Modifier
+                        // Whoever goes by behind the open one must not be seen at its round ends, nor beside it.
+                        val place = if (isOpen) Modifier.coversWith(ground) else Modifier
                         Box(place) {
                             val hold = onHold?.let { { it(session.id) } }
                             SessionChip(session, isOpen, { onOpen(session.id) }, Modifier, hold, isTight)
@@ -146,9 +153,17 @@ internal fun SessionChips(
                     SessionChipsLayout(state, sessions.map { it.id }, open, gap = if (isTight) 6.dp else Space.space2)
                 },
         )
-        waits?.let { WaitsFurtherOn(it, state) }
+        waits?.let { one ->
+            WaitsFurtherOn(one, state.around) { scope.launch { state.bringsToMiddle(one.session.id) } }
+        }
     }
 }
+
+private fun Modifier.coversWith(ground: Color): Modifier =
+    drawBehind {
+        val beside = AROUND_CHIPS.toPx()
+        drawRect(ground, Offset(-beside, 0f), Size(size.width + 2 * beside, size.height))
+    }
 
 @Composable
 private fun AddSession(onAdd: () -> Unit) =
@@ -239,10 +254,10 @@ private fun ComesIntoView(
 @Composable
 private fun BoxScope.WaitsFurtherOn(
     waits: OutOfView,
-    state: SessionChipsState,
+    around: Int,
+    onClick: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val beside = with(LocalDensity.current) { (state.around + waits.open).toDp() }
+    val beside = with(LocalDensity.current) { (around + waits.open).toDp() }
     val isAtStart = waits.end == RowEnd.START
     Box(
         modifier =
@@ -252,10 +267,7 @@ private fun BoxScope.WaitsFurtherOn(
                 .size(HAND_BUTTON)
                 .clip(CircleShape)
                 .semantics { contentDescription = "${waits.session.name} waits for an answer" }
-                .clickable(role = Role.Button) {
-                    val place = state.places[waits.session.id] ?: return@clickable
-                    scope.launch { state.scroll.animateScrollTo(place.from + place.wide / 2 - state.seen.wide / 2) }
-                },
+                .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(HandSign, null, Modifier.size(HAND), tint = LocalNockerlColors.current.statusWarning)
