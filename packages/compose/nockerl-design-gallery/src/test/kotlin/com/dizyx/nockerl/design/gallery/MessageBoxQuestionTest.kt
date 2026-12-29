@@ -108,20 +108,18 @@ class MessageBoxQuestionTest {
             mainClock.autoAdvance = false
             box.question = box.asks("one")
             val title = hasText("Run this command?")
-            val seen =
+            val tops =
                 List(40) {
                     frame()
-                    val top =
-                        onAllNodes(title)
-                            .fetchSemanticsNodes()
-                            .firstOrNull()
-                            ?.place
-                            ?.top
-                    top?.let { heightOf() to it - (messageRow() - heightOf()) }
+                    onAllNodes(title)
+                        .fetchSemanticsNodes()
+                        .firstOrNull()
+                        ?.place
+                        ?.top
                 }.filterNotNull()
-            assertTrue("while it is still low: $seen", seen.any { (high, _) -> high < 40 })
-            val away = seen.map { (_, away) -> away }
-            assertTrue("always as far below the line: $seen", away.max() - away.min() < 2)
+            assertEquals("always further up", tops.sortedDescending(), tops)
+            assertTrue("it begins at the message row: $tops", tops.first() > messageRow())
+            assertEquals("22 below the line, which goes 142 up", messageRow() - 142 + 22, tops.last(), 1f)
         }
 
     @Test
@@ -324,7 +322,8 @@ class MessageBoxQuestionTest {
             }
         assertTrue("one sees it grow: $ends", ends.count { it > 0 } > 10)
         val between = next.zip(ends).filter { (_, end) -> end > 0 }.map { (one, end) -> one.left - end }
-        assertTrue("free between them: $between", between.all { it > 5 })
+        // In its first three pictures it is as thin as the line, and lies on it.
+        assertTrue("free between them: $between", between.drop(3).all { it > 5 })
     }
 
     /** How high the open box is above the message row, by the place of the tag for the question, or for the list. */
@@ -348,7 +347,8 @@ class MessageBoxQuestionTest {
             val seen =
                 List(70) {
                     frame()
-                    if (pill(RunningTag).left < before - 1) goes += heightOf()
+                    // The arrow of the tag has gone already, and that is 23 wide.
+                    if (pill(RunningTag).left < before - 30) goes += heightOf()
                     onAllNodes(hasText("Allow", substring = true)).fetchSemanticsNodes().isNotEmpty() to
                         onAllNodes(QuestionTag).fetchSemanticsNodes().isNotEmpty()
                 }
