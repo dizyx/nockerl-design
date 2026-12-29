@@ -61,10 +61,6 @@ export interface AccordionItemProps {
   onExpandedChange?: (next: boolean) => void;
   /** Initial open state for UNCONTROLLED usage (the item self-manages). Default false. */
   defaultExpanded?: boolean;
-  /** @deprecated Back-compat alias for `expanded` (pre-). Prefer `expanded`. */
-  open?: boolean;
-  /** @deprecated Back-compat alias for a zero-arg toggle. Prefer `onExpandedChange`. */
-  onToggle?: () => void;
   /** Inert + clearly-seen (never invisible) state. */
   disabled?: boolean;
   /** Revealed panel content. */
@@ -165,24 +161,18 @@ export function AccordionItem({
   expanded,
   onExpandedChange,
   defaultExpanded = false,
-  open,
-  onToggle,
   disabled = false,
   children,
 }: AccordionItemProps) {
-  // Controlled iff either the canonical `expanded` or the legacy `open` alias is given;
-  // otherwise UNCONTROLLED (self-managed, seeded by defaultExpanded).
-  const controlledValue = expanded ?? open;
-  const isControlled = controlledValue !== undefined;
+  // Without `expanded` it keeps track of it by itself, and begins with `defaultExpanded`.
   const [internalOpen, setInternalOpen] = useState(defaultExpanded);
-  const isOpen = isControlled ? Boolean(controlledValue) : internalOpen;
+  const isOpen = expanded ?? internalOpen;
 
   const requestToggle = () => {
     if (disabled) return;
     const next = !isOpen;
-    if (!isControlled) setInternalOpen(next);
+    setInternalOpen(next);
     onExpandedChange?.(next);
-    onToggle?.(); // legacy alias
   };
 
   const listItem = (
@@ -279,8 +269,8 @@ export default function AccordionDemo() {
             hint="Temperature, top-p, penalties"
             icon={IconTune}
             pill={{ text: 'MODIFIED', tone: 'accent' }}
-            open={openOne === 'sampling'}
-            onToggle={() => pick('sampling')}
+            expanded={openOne === 'sampling'}
+            onExpandedChange={() => pick('sampling')}
           >
             <p>Only for this session. Without a change, the values of the model count.</p>
             <div className="nk-acc__well" style={{ marginTop: 'var(--space-3)' }}>temperature 0.7 · top_p 0.95 · max_tokens 4096</div>
@@ -290,8 +280,8 @@ export default function AccordionDemo() {
             title="Vocabulary · Nockerl"
             hint="3 mistakes put right"
             icon={IconKey}
-            open={openOne === 'vocab'}
-            onToggle={() => pick('vocab')}
+            expanded={openOne === 'vocab'}
+            onExpandedChange={() => pick('vocab')}
           >
             <div className="nk-acc__chips">
               <NockerlChip text="knuckle" token />
@@ -304,8 +294,8 @@ export default function AccordionDemo() {
             title="Workspace"
             hint="Locked by your administrator"
             icon={IconLock}
-            open={false}
-            onToggle={() => {}}
+            expanded={false}
+            onExpandedChange={() => {}}
             disabled
           >
             <p>Inaccessible.</p>
@@ -320,8 +310,8 @@ export default function AccordionDemo() {
             title="Bash · build"
             hint="exit 0 · 2.4s"
             pill={{ text: 'DONE', tone: 'success' }}
-            open={openMany.has('bash')}
-            onToggle={() => toggleMany('bash')}
+            expanded={openMany.has('bash')}
+            onExpandedChange={() => toggleMany('bash')}
           >
             <div className="nk-acc__well">
               $ bun run build
@@ -332,8 +322,8 @@ export default function AccordionDemo() {
           <AccordionItem
             title="Subagent · transcript"
             hint="research · 8 steps"
-            open={openMany.has('agent')}
-            onToggle={() => toggleMany('agent')}
+            expanded={openMany.has('agent')}
+            onExpandedChange={() => toggleMany('agent')}
           >
             <p>What it has done so far:</p>
             <p>Read 4 files · searched 2 sources · drafted summary.</p>
@@ -343,8 +333,8 @@ export default function AccordionDemo() {
             title="Permissions · push"
             hint="Approval required"
             pill={{ text: 'REVIEW', tone: 'warning' }}
-            open={openMany.has('perm')}
-            onToggle={() => toggleMany('perm')}
+            expanded={openMany.has('perm')}
+            onExpandedChange={() => toggleMany('perm')}
           >
             <p>A push to <code>main</code> waits for your answer.</p>
           </AccordionItem>
