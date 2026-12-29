@@ -81,6 +81,7 @@ fun NockerlBadge(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
+            fontWeight = TagWeight,
             color = LocalNockerlColors.current.inkOn(color),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -134,6 +135,8 @@ fun NockerlBadge(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
+            // The letters for code have only one weight.
+            fontWeight = if (mono) null else TagWeight,
             color = if (solid) colors.inkOn(color) else colors.softInk(color),
             maxLines = 1,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),

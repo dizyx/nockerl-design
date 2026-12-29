@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -55,6 +56,9 @@ internal val MinTouchTarget: Dp = 40.dp
 /** The words on a control, like the ones of a button: Outfit at 300, as in `labelLarge`. */
 internal val NockerlControlTextStyle: TextStyle
     @Composable get() = MaterialTheme.typography.labelLarge
+
+/** How thick the words on a badge and on a chip are, as on the web and on the Mac. The ones on a button are thinner. */
+internal val TagWeight: FontWeight = FontWeight.Medium
 
 /**
  * The ink for a small sign on a card. In the dark theme it is the pure [tone]. On a light card that would be too pale,

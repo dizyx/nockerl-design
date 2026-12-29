@@ -81,6 +81,7 @@ fun NockerlChip(
             Text(
                 text = text,
                 style = NockerlControlTextStyle,
+                fontWeight = TagWeight,
                 color = resolvedContent,
             )
             if (onRemove != null) {

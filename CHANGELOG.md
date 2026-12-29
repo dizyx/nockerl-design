@@ -49,6 +49,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Android
 
 - **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
+- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 500,** as on the web and on the Mac. They were 300, because both took the style of our buttons.
 - **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
 - **A `NockerlBadge` takes a `color` of your own,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
 - **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that our own parts use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
@@ -56,6 +57,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlSpinner`,** with the look of the web, for something that takes a moment. It comes in four sizes, or in one of your own.
 - **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
 - **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0. An app that shows a chat has more to do than this list can: it follows a reply that is still being written, holds the line that somebody is reading, and loads what is older. Build a `LazyColumn` of your own with `NockerlMessage` and the cards in it.
+
+### Swift
+
+- **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0, `NockerlTranscriptItem` with it, as on Android. An app that shows a chat has more to do than this list can, like following a reply that is still being written.
 
 ## 2.6.1
 
