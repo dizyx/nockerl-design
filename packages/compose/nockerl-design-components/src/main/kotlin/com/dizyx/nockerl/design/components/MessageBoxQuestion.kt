@@ -1,6 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -75,9 +75,13 @@ internal fun QuestionInBox(
             Spacer(Modifier.height(10.dp))
             // Another question begins at its top.
             key(says.id) {
-                val scroll = rememberScrollState()
+                val lines = remember { LinesInside() }
                 val place = Modifier.weight(1f, fill = false).fillMaxWidth()
-                Box(place.cutsThroughALine(scroll).verticalScroll(scroll)) { says.content() }
+                CompositionLocalProvider(LocalLinesInside provides lines) {
+                    Box(place.cutThrough(lines).verticalScroll(rememberScrollState()).then(lines.place)) {
+                        says.content()
+                    }
+                }
             }
         }
         if (says.riskNote != null) RiskNote(says.riskNote)
@@ -209,18 +213,10 @@ private fun RiskNote(words: String) {
     }
 }
 
-/**
- * When not all of it has room, its lower edge goes through the middle of a line. So one sees that there is more. The
- * lines are the ones of a code block.
- */
-private fun Modifier.cutsThroughALine(scroll: ScrollState): Modifier =
+/** When not all of it has room, its lower edge goes through the middle of a line. So one sees that there is more. */
+private fun Modifier.cutThrough(lines: LinesInside): Modifier =
     layout { measurable, space ->
-        val line = 18.sp.roundToPx()
-        val first = 11.dp.roundToPx() + line / 2
-        val cut = first + ((space.maxHeight - first) / line).coerceAtLeast(0) * line
-        // How much is hidden is not known before the first time.
-        val isLong = scroll.maxValue in 1..<Int.MAX_VALUE
-        val all = measurable.measure(if (isLong) space.copy(maxHeight = cut.coerceAtMost(space.maxHeight)) else space)
+        val all = measurable.measure(space.copy(maxHeight = lines.cutFor(space.maxHeight) ?: space.maxHeight))
         layout(all.width, all.height) { all.place(0, 0) }
     }
 

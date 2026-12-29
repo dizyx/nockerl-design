@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -52,7 +53,7 @@ internal fun rememberMessageBox(says: OnLine): Pair<MessageBoxState, (BoxContent
 
     QuestionComes(says.question) { change(BoxContent.QUESTION) }
     val view = LocalView.current
-    LaunchedEffect(says.notice?.line) { says.notice?.let { view.announceForAccessibility(it.line) } }
+    LaunchedEffect(says.notice?.line) { says.notice?.let { view.readOut(it.line) } }
     return state to change
 }
 
@@ -108,7 +109,13 @@ private fun QuestionComes(
         val comes = waiting > seenWaiting || isAnother && waiting == seenWaiting
         seen = question?.id
         seenWaiting = waiting
-        if (isAnother) view.announceForAccessibility("Question: ${question.title}")
+        if (isAnother) view.readOut("Question: ${question.title}")
         if (comes) onCome()
     }
 }
+
+/**
+ * Lets a screen reader say something once. Android 16 calls this function old, and names a live region instead. But that
+ * only speaks when its words change while it is there, and a question or a notice has just come.
+ */
+private fun View.readOut(words: String) = announceForAccessibility(words)

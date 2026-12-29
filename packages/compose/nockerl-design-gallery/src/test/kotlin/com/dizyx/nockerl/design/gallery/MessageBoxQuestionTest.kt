@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +19,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -25,6 +28,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -37,11 +41,18 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlApprovalActions
 import com.dizyx.nockerl.design.components.NockerlApprovalAnswer
 import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlKeyValue
+import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -322,11 +333,7 @@ class MessageBoxQuestionTest {
             box.asks("one", content = List(60) { "line $it" }.joinToString("\n"), riskNote = "2 commits get lost")
         showBox {
             val whole = field().fetchSemanticsNode().place.bottom + 6 - (messageRow() - heightOf())
-            assertTrue("two thirds of 891, or a line of 18 less: $whole", whole in 576f..594.5f)
-            val scrolls = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-            val seen = onNode(scrolls).fetchSemanticsNode().place.height
-            // 11 above the first line, and half of the last one.
-            assertEquals("the last row is cut through its middle: $seen", 0f, (seen - 11 - 9) % 18, 0.5f)
+            assertEquals("two thirds of 891", 594f, whole, 1f)
             val places =
                 listOf("Run this command?", "2 commits get lost", "Allow").map {
                     onNodeWithText(it).fetchSemanticsNode().place
@@ -339,6 +346,47 @@ class MessageBoxQuestionTest {
             waitForIdle()
             assertTrue("it has moved: $before, ${long()}", long() < before - 100)
             assertEquals("no answer, and nothing in the chat", listOf("opens"), box.said)
+        }
+    }
+
+    @Test
+    fun `what is long ends in the middle of a line, whatever it is, and nothing short is cut`() {
+        val script = List(60) { "echo line $it" }.joinToString("\n")
+        val words = AnnotatedString("It reads every file and changes a few of them. ".repeat(4))
+        val slim = @Composable { NockerlCodeBlock(script, size = SLIM) }
+        val contents =
+            mapOf<String, @Composable () -> Unit>(
+                "a slim box" to slim,
+                "a regular one" to { NockerlCodeBlock(script, filename = "Command") },
+                "a text above a slim box" to {
+                    Column {
+                        NockerlProseText(words)
+                        slim()
+                    }
+                },
+                "a text" to { NockerlProseText(words + words + words + words + words + words) },
+                "facts" to { NockerlKeyValue(List(30) { NockerlKeyValueItem("Name $it", "Value") }) },
+                "a diff" to { NockerlDiff("", script, path = "a.sh") },
+                "something short" to { NockerlCodeBlock("bun test", size = SLIM) },
+            )
+        val scrolls = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        val texts = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(scrolls)
+        for ((what, content) in contents) {
+            box.question = box.asks(what).copy(content = content)
+            showBox {
+                val edge = onNode(scrolls).fetchSemanticsNode().place.bottom
+                val middles =
+                    onAllNodes(texts, useUnmergedTree = true).fetchSemanticsNodes().flatMap { node ->
+                        val text = node.lines
+                        val inIt = (0..<text.lineCount).map { (text.getLineTop(it) + text.getLineBottom(it)) / 2 }
+                        inIt.map { it + node.place.top }
+                    }
+                // The lines of a diff say nothing about themselves. But its last row of pixels is full of letters.
+                val colors = screenshot().colors(Rect(60f, edge - 1, 350f, edge)).distinct().size
+                val isCut = if (what == "a diff") colors > 8 else middles.any { abs(it - edge) <= 1 }
+                val seen = "$what ends at $edge with $colors colors, and its lines are at $middles"
+                assertEquals(seen, what != "something short", isCut)
+            }
         }
     }
 
