@@ -117,20 +117,42 @@ test('what is closed cannot be reached with the keyboard', async () => {
   }
 });
 
-// Our tokens have no 13. So the words in a table and in a tree are as large as the ones around them, and which size they should have is still open.
-// Whoever decides it takes this away.
-const OPEN = /var\(--font-size-13\)/;
-
 test('every part brings each value that it reads', async () => {
   const missing = new Set<string>();
   let lines = 0;
   for (const { name } of await alone.evaluate(() => (globalThis as unknown as OnPage).scenes)) {
     const found = await alone.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark').then(() => (globalThis as unknown as OnPage).read()), name);
     lines += found.lines;
-    for (const one of found.missing) if (!OPEN.test(one)) missing.add(one);
+    for (const one of found.missing) missing.add(one);
   }
   expect(lines).toBeGreaterThan(30_000);
   expect([...missing]).toEqual([]);
+}, 60_000);
+
+// An app with letters of 16 had them in a table and in a tree, too, where they had no room. What an app itself puts into a card is up to the app.
+test('no part takes the size of its letters from the page', async () => {
+  const taken = new Set<string>();
+  let texts = 0;
+  for (const { name } of await alone.evaluate(() => (globalThis as unknown as OnPage).scenes)) {
+    await alone.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark'), name);
+    const found = await alone.evaluate(() => {
+      const page = [document.documentElement, document.body, document.getElementById('picture')!];
+      const written = [...document.body.querySelectorAll<HTMLElement>('[class*="nk-"], [class*="nk-"] *')].filter(
+        (element) => element.tagName !== 'STYLE' && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()),
+      );
+      const sizes = (): string[] => written.map((element) => getComputedStyle(element).fontSize);
+      const before = sizes();
+      for (const element of page) element.style.fontSize = '23px';
+      const after = sizes();
+      for (const element of page) element.style.fontSize = '';
+      const changed = written.filter((element, at) => before[at] !== after[at] && getComputedStyle(element).clipPath === 'none');
+      return { texts: written.length, taken: changed.map((element) => element.closest('[class*="nk-"]')!.className).filter((part) => !/^nk-(surface|nc__foot)\b/.test(part)) };
+    });
+    texts += found.texts;
+    for (const part of found.taken) taken.add(part);
+  }
+  expect(texts).toBeGreaterThan(1_000);
+  expect([...taken]).toEqual([]);
 }, 60_000);
 
 /** Every style sheet of the package by its name, also of parts that are in no picture. */

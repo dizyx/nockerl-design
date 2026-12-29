@@ -2,6 +2,16 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.8.0
+
+### React
+
+- **The words in a `NockerlTable`, a `NockerlTree` and in "Page 3 of 12" have a size of their own,** 14 in lines of 20, like in all other lists. They were as large as the text of the app, so mostly 16. In a tree, the lower ends of some letters were cut off then.
+- **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
+- **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
+- **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
+- **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
+
 ## 2.7.0
 
 Released 2026-12-29. A chat gets everything around it, on the web and on Android: a message box that shows what still runs, stops a reply and opens by itself when Nockerl asks something, the photos of a message in one strip, a moment before the first word that is no empty box any more, and a message that says when it will be read. All small words are a step thinner, and the headings in a chat are large and thin. What to look at in an app that updates:
@@ -91,10 +101,6 @@ Released 2026-12-29. A chat gets everything around it, on the web and on Android
 - **New: `NockerlSkeleton` and `NockerlSkeletonGroup`,** gray shapes in place of what is still loading. Each has the corners and the height of the real thing, so nothing moves when that is there. They pulse, or a light band runs across with `motion="shimmer"`. A screen reader hears the `label` of the group once, and none of the shapes.
 - **A `NockerlButton` and a `NockerlIconButton` with an `href` are real links,** and look exactly like the buttons. So somebody can open one in a new tab or copy its address. One that is off or still loading leads nowhere.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
-- **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
-- **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
-- **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
-- **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that it gets,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
 - **The line in a `NockerlSessionChip` and a `NockerlContextChip` shows how full the context is.** It was always empty.
