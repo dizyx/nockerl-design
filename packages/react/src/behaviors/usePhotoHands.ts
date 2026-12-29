@@ -27,6 +27,8 @@ interface Point {
 interface Grip {
   does: 'nothing' | 'side' | 'down' | 'pan' | 'pinch';
   start: Point;
+  /** Where the photo was. A finger can catch it on its way. */
+  photo: Point;
   zoom: Zoom;
   apart: number;
   /** The last place and time, and how quick it was there, in pixels for each thousandth of a second. */
@@ -98,7 +100,8 @@ export function usePhotoHands(stage: RefObject<HTMLElement | null>, { look, room
   };
   const begin = (does: Grip['does'], time: number): void => {
     const { middle, apart } = both();
-    grip.current = { does, start: middle, zoom: take().zoom, apart, last: { ...middle, time }, quick: { x: 0, y: 0 } };
+    const { zoom, side, down } = take();
+    grip.current = { does, start: middle, photo: { x: side.at, y: down.at }, zoom, apart, last: { ...middle, time }, quick: { x: 0, y: 0 } };
   };
 
   const onPointerDown = (event: PointerEvent<HTMLElement>): void => {
@@ -135,8 +138,8 @@ export function usePhotoHands(stage: RefObject<HTMLElement | null>, { look, room
     if (event.pointerType === 'mouse') return;
     if (now.does === 'nothing') now.does = Math.abs(x) > Math.abs(y) ? 'side' : 'down';
     // Where there is no other photo, it follows only a little.
-    look.current.side.at = now.does === 'down' || latest.current.isThere(x < 0 ? 1 : -1) ? x : x / 4;
-    look.current.down.at = now.does === 'down' ? y : 0;
+    look.current.side.at = now.photo.x + (now.does === 'down' || latest.current.isThere(x < 0 ? 1 : -1) ? x : x / 4);
+    look.current.down.at = now.photo.y + (now.does === 'down' ? y : 0);
     draw();
   };
 
@@ -146,7 +149,8 @@ export function usePhotoHands(stage: RefObject<HTMLElement | null>, { look, room
     if (!fingers.current.delete(event.pointerId) || !now) return;
     if (fingers.current.size > 0) return begin('pan', event.timeStamp);
     grip.current = undefined;
-    if (now.does !== 'side' && now.does !== 'down') return;
+    // It may have been caught on its way, also by a tap.
+    if (now.does !== 'side' && now.does !== 'down') return settle(1);
     const quick = event.timeStamp - now.last.time > RESTS ? { x: 0, y: 0 } : now.quick;
     // The photo goes on as quickly as the finger was.
     const speed = (one: number): number => Math.min(QUICKEST, Math.max(-QUICKEST, one * 1000));

@@ -316,11 +316,14 @@ test('a click goes closer, right there, and the wheel moves it then', async () =
   // One can take it and move it now.
   const cursor = (): Promise<string> => page.locator('.nk-view__photo:not([aria-hidden]) .nk-view__whole').evaluate((one) => getComputedStyle(one).cursor);
   expect(await cursor()).toBe('grab');
+  // Not every browser has done that already when the test goes on.
+  const isAt = (x: number) => page.waitForFunction((to) => document.querySelector('.nk-view__photo:not([aria-hidden])')!.getBoundingClientRect().x === to, x);
   await page.mouse.wheel(200, 0);
-  expect((await flying()).x).toBe(near.x - 200);
+  await isAt(near.x - 200);
   // At its edge it stops, and it does not go on to the next one.
   await page.mouse.wheel(5000, 0);
-  expect([(await flying()).x, await page.locator('.nk-view__place span').innerText()]).toEqual([-900, '1 of 2']);
+  await isAt(-900);
+  expect(await page.locator('.nk-view__place span').innerText()).toBe('1 of 2');
   await page.mouse.click(300, 300);
   expect([await cursor(), await flying()]).toMatchObject(['zoom-in', { x: 0, width: 900 }]);
   // The next one is as far away as every other one.
@@ -414,6 +417,60 @@ test('a finger leads to the next one, and pulls it down to close it', async () =
   expect([await large(), (await flying()).y, await ground()]).toEqual([1, 68.75, 1]);
   await swipe([450, 300], [460, 500]);
   expect(await large()).toBe(0);
+});
+
+test('a finger catches a photo on its way, and when it lets go, the photo comes to rest where it belongs', async () => {
+  await show([WIDE, WIDE, WIDE, WIDE]);
+  await photo(0).click();
+  await hold();
+  const left = (i: number): Promise<number> => page.locator(`.nk-view [data-photo=p${i}]`).evaluate((one) => one.getBoundingClientRect().left);
+  /** Goes on to one, and catches it half way. */
+  const caught = async (i: number): Promise<number> => {
+    await page.keyboard.press('ArrowRight');
+    await page.clock.runFor(100);
+    await touch('pointerdown', [450, 350]);
+    const at = await left(i);
+    expect(at, `${i}`).toBeWithin(100, 800);
+    await page.clock.runFor(200);
+    expect(await left(i)).toBe(at);
+    return at;
+  };
+  // Only a tap.
+  await caught(1);
+  await touch('pointerup', [450, 350]);
+  await page.clock.runFor(1500);
+  expect(await left(1)).toBe(0);
+  // It takes the photo along from where that is. In between it rests, or it would count as a quick one.
+  const at = await caught(2);
+  await touch('pointermove', [430, 350]);
+  expect(Math.round(at - (await left(2)))).toBe(20);
+  await page.clock.runFor(200);
+  await touch('pointerup', [430, 350]);
+  await page.clock.runFor(1500);
+  expect([await left(2), await page.locator('.nk-view__place span').innerText()]).toEqual([0, '3 of 4']);
+  // The same on its way back up.
+  await swipe([450, 300], [450, 370], 4, 'stays');
+  await page.clock.runFor(200);
+  await touch('pointerup', [450, 370]);
+  await page.clock.runFor(50);
+  await touch('pointerdown', [450, 350]);
+  const { y } = await flying();
+  expect(y).toBeWithin(75, 130);
+  await touch('pointermove', [430, 350]);
+  expect([(await flying()).y, (await flying()).x]).toEqual([y, -20]);
+  await page.clock.runFor(200);
+  await touch('pointerup', [430, 350]);
+  await page.clock.runFor(1500);
+  expect([(await flying()).y, (await flying()).x]).toEqual([68.75, 0]);
+  // Two of them go closer, and the photo is at its place after that.
+  await caught(3);
+  await touch('pointerdown', [500, 350], 91);
+  await touch('pointermove', [600, 350], 91);
+  await touch('pointerup', [600, 350], 91);
+  await touch('pointerup', [450, 350]);
+  await page.clock.runFor(1500);
+  const { x, width } = await flying();
+  expect([width > 1000, x <= 0, x + width >= 900]).toEqual([true, true, true]);
 });
 
 test('the next photo goes on as quickly as the finger was, and stops where it belongs', async () => {

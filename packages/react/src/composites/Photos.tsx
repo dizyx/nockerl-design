@@ -48,7 +48,7 @@ export const NOCKERL_PHOTOS_STYLES = `
 .nk-photos--strip:not([data-placed]) > button { visibility: hidden; }
 .nk-photos--alone > .nk-photos__one { position: relative; max-width: 100%; }
 /* A thin light edge, so that a dark photo is seen on a dark ground. */
-.nk-photos__one::after { content: ""; position: absolute; inset: 0; border: var(--space-px) solid color-mix(in srgb, var(--color-on-card) 22%, transparent); border-radius: inherit; pointer-events: none; }
+.nk-photos__one::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--space-px) solid color-mix(in srgb, var(--color-on-card) 22%, transparent); border-radius: inherit; pointer-events: none; }
 .nk-photos__one:focus-visible::after { border: var(--space-0-5) solid var(--color-accent-primary); }
 .nk-photos__whole { position: absolute; }
 .nk-photos__whole > * { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
