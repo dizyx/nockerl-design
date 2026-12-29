@@ -128,18 +128,18 @@ fun NockerlSessionChipsBar(
                 }
             }
             if (title != null) {
-                TagInEdge(colors.accentPrimary, onTitle, Modifier.layoutId(Edge.UPPER)) {
+                TagInEdge(colors.accentPrimary, onTitle, Modifier.layoutId(BarEdge.UPPER)) {
                     WordsInTag(AnnotatedString(title), colors.onChrome)
                 }
             }
-            if (runsOn != null) RunsOnInEdge(runsOn, onHold?.let { { it(open) } }, Modifier.layoutId(Edge.LOWER))
+            if (runsOn != null) RunsOnInEdge(runsOn, onHold?.let { { it(open) } }, Modifier.layoutId(BarEdge.LOWER))
         },
         modifier = modifier,
         measurePolicy = if (isNarrow) NARROW_BAR else WIDE_BAR,
     )
 }
 
-private enum class Edge { UPPER, LOWER }
+private enum class BarEdge { UPPER, LOWER }
 
 /** The pill, and in the middle of its upper and its lower edge a small label. */
 private class BarLayout(
@@ -153,7 +153,10 @@ private class BarLayout(
         val least = if (isNarrow && constraints.hasBoundedWidth) most else 0
         val pill = measurables.first().measure(Constraints(minWidth = least, maxWidth = most))
         val free = Constraints(maxWidth = (pill.width - 2 * SHOULDER.roundToPx()).coerceAtLeast(0))
-        val (upper, lower) = Edge.entries.map { edge -> measurables.firstOrNull { it.layoutId == edge }?.measure(free) }
+        val (upper, lower) =
+            BarEdge.entries.map { edge ->
+                measurables.firstOrNull { it.layoutId == edge }?.measure(free)
+            }
         val above = (upper?.height ?: 0) / 2
         val below = (lower?.height ?: 0) / 2
         return layout(pill.width, above + pill.height + below) {
