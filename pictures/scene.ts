@@ -13,5 +13,5 @@ export interface Scene {
   show: () => ReactNode;
 }
 
-/** A folded and an open Fold, a tablet, and a big window. For parts that change with the width. */
+/** A narrow phone, an open Fold, a tablet, and a big window. For parts that change with the width. */
 export const SCREENS = [411, 850, 1280, 1680];

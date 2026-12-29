@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach } from 'bun:test';
 import type { Given } from './running';
 import { open } from './serve';
 
-/** A folded Fold. */
+/** A narrow phone. */
 export const PHONE = { width: 411, height: 900 };
 export let page: Awaited<ReturnType<typeof open>>['page'];
 

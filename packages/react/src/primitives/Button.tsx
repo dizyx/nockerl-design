@@ -144,6 +144,8 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn.is-pressed { background: none; color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-btn.is-pressed:hover:not(:disabled) { filter: none; transform: translateY(-1px); }
 .nk-btn.is-pressed:active:not(:disabled) { transform: scale(.985); }
+/* None of the smallest size moves, so this one does not either. */
+.nk-btn--xs.is-pressed:is(:hover, :active):not(:disabled) { transform: none; }
 /* two-face width RESERVATION: the resting composition ([icon] text [icon]) and the
    loading composition (spinner + loadingText) BOTH render, stacked in one grid cell; the
    hidden face keeps its layout (visibility, not display), so the button's width is
