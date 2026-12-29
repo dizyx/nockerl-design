@@ -39,9 +39,9 @@ internal class NavLineSecond {
     }
 
     fun isStill(room: NavLineRoom): Boolean {
-        val wanted = wanted(room)
-        val isThere = wanted == null || along.isStill(room.placeOf(wanted), close = 0.05)
-        return shown == wanted && isThere && way.isStill(if (wanted != null) 1.0 else 0.0)
+        // When it goes, its page is there until nobody sees it any more.
+        val wanted = wanted(room) ?: return way.isStill(0.0)
+        return shown == wanted && along.isStill(room.placeOf(wanted), close = 0.05) && way.isStill(1.0)
     }
 
     fun rest(room: NavLineRoom) {

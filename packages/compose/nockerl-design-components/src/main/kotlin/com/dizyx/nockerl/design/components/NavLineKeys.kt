@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -83,6 +83,6 @@ internal class NavLineKeys(
             }.focusRequester(state.focus)
             .focusProperties { canFocus = isReached(state.sign.id) }
 
-    /** Forgets where it was when the keyboard leaves the line. */
-    fun leaves(): Modifier = Modifier.onFocusChanged { if (!it.hasFocus) reached = null }
+    /** Forgets where it was when the keyboard leaves the line, so that it comes to the open sign again. */
+    fun leaves(): Modifier = Modifier.focusProperties { onExit = { reached = null } }.focusGroup()
 }

@@ -81,6 +81,18 @@ class NavLineTwoPagesTest {
     }
 
     @Test
+    fun `both are at the same place on a screen with other pixels`() {
+        garden.beside = "files"
+        show(density = 0.75f) {
+            assertEquals((1280 - 592) * 0.75f, place("main").right, 1f)
+            val card = place("files")
+            assertEquals(705 * 0.75f, card.left, 1f)
+            assertEquals(1263 * 0.75f, card.right, 1f)
+            assertEquals(783 * 0.75f, card.bottom, 1f)
+        }
+    }
+
+    @Test
     fun `on a narrower screen it stands there alone, and back leads to the first one`() {
         garden.size = 852 to 883
         show {
@@ -108,11 +120,13 @@ class NavLineTwoPagesTest {
         }
     }
 
-    private fun show(then: ComposeUiTest.(NockerlColors) -> Unit) =
-        showInChat(content = {
-            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
-            garden.App { Box(Modifier.fillMaxSize().testTag(it)) }
-        }) { then(it) }
+    private fun show(
+        density: Float = 1f,
+        then: ComposeUiTest.(NockerlColors) -> Unit,
+    ) = showInChat(density = density, content = {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+        garden.App { Box(Modifier.fillMaxSize().testTag(it)) }
+    }) { then(it) }
 
     private fun ComposeUiTest.place(id: String): Rect = onNodeWithTag(id).fetchSemanticsNode().place
 

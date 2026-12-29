@@ -54,7 +54,8 @@ internal class NavLineFrame(
         val (pages, seconds, catchers, lines) = measurables
 
         // The second page is a card at the other side. While it comes, the first one makes room for it.
-        val free = room.screen.run { width - end } - left.toDp().value
+        val ends = room.screen.width - room.screen.end
+        val free = ends - left.toDp().value
         val wide = secondWidth(free)
         val taken = if (seconds.isEmpty()) 0.0 else (wide + 2 * NAV_AROUND_SECOND) * model.second.part
         val pageWidth = maxOf(0, width - left - taken.dp.roundToPx())
@@ -62,7 +63,7 @@ internal class NavLineFrame(
         val above = maxOf(NAV_AROUND_SECOND, room.screen.top)
         val high = room.screen.height - above - maxOf(NAV_AROUND_SECOND, room.screen.bottom)
         val second = seconds.map { it.measure(Constraints.fixed(wide.dp.roundToPx(), maxOf(0, high.dp.roundToPx()))) }
-        val secondAt = room.screen.run { width - end } - NAV_AROUND_SECOND - wide
+        val secondAt = ends - NAV_AROUND_SECOND - wide
         val catcher = catchers.map { it.measure(Constraints.fixed(width, height)) }
         val line =
             lines.map {
@@ -74,8 +75,7 @@ internal class NavLineFrame(
             for (one in page) one.placeRelative(left, top)
             for (one in second) {
                 one.placeRelativeWithLayer(secondAt.dp.roundToPx(), above.dp.roundToPx()) {
-                    alpha =
-                        model.second.part.toFloat()
+                    alpha = model.second.part.toFloat()
                 }
             }
             for (one in catcher + line) one.placeRelative(0, 0)
