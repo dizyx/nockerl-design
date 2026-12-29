@@ -81,15 +81,17 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 `;
 
 export interface NockerlSessionChipsBarProps {
-  /** The keycaps: NockerlSessionChip children, rendered inside the fading scroller. */
+  /** The sessions, each a `NockerlSessionChip`. When there are more than have room, the row scrolls, and they fade out at its ends. */
   children: ReactNode;
-  /** Renders the trailing cyan "+" CTA (the real NockerlIconButton filled-circle) and wires it. */
+  /** Shows a round button with a plus at the end of the row. Called when somebody clicks it. */
   onAdd?: (() => void) | undefined;
-  /** Accessible label for the "+" CTA. */
+  /** What that button does, for a screen reader. */
   addLabel?: string | undefined;
-  /** Accessible name for the bar (role="group"). */
+  /** What the row is, for a screen reader. */
   ariaLabel?: string | undefined;
+  /** A class for the row. */
   className?: string | undefined;
+  /** Its style, like where it stands above the chat. */
   style?: CSSProperties | undefined;
 }
 

@@ -442,60 +442,56 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Whether the sheet is presented."
+          "description": "Whether it is open."
         },
         {
           "name": "onDismiss",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler: scrim tap, Esc, or (when opted-in) the close button."
+          "description": "Called when somebody wants to close it: with a click beside it, Escape, or the X."
         },
         {
           "name": "title",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible title shown in the header (carries the dialog name)."
+          "description": "Its title. A screen reader says it when the sheet opens."
         },
         {
           "name": "subtitle",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional supporting line under the title."
+          "description": "A smaller line below the title."
         },
         {
           "name": "leadingIcon",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional LEADING ICON shown top-left beside the title (e.g. a settings cog next to \"Settings\"). A plain functional glyph on the on-plane ink, NOT a status disc, NOT cyan. It aligns to the title line; omit for the default text-only header. The header divider is unchanged either way (explicitly neutral, never cyan)."
+          "description": "An icon in front of the title, like a gear for \"Settings\"."
         },
         {
           "name": "detent",
           "type": "SheetDetent",
           "optional": true,
           "default": "'half'",
-          "description": "Detent: a half-height peek or a near-full panel.",
-          "words": [
-            "half",
-            "full"
-          ]
+          "description": "How high it gets: <code>half</code> is at most 58 percent of the window, and <code>full</code> 92. With less in it, it is lower."
         },
         {
           "name": "grip",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Show the drag grip at the top."
+          "description": "The small bar at the top. It is only a sign, and nothing can be pulled there."
         },
         {
           "name": "showClose",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "OPT-IN close (X) button. Material canon: a bottom sheet has NO X by default. The drag handle + scrim-tap + Esc ARE the dismissal. Set true only when a persistent, always-visible dismiss affordance is genuinely warranted. Default false."
+          "description": "An X at the upper right. Without it, a click beside the sheet and Escape close it."
         },
         {
           "name": "stage",
@@ -509,28 +505,28 @@
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "PINNED FOOTER-ACTION BAR: an approve/deny row that NEVER scrolls away, rendered below the scrolling body on the sheet's own plane, with a hairline top edge and an upward scroll-under cue when more body remains beneath it. Compose the ratified CTA grammar in here (outline confirm · ghost cancel · destructive outline-red, the Dialog canon). Empty = no footer, byte-identical sheet."
+          "description": "What stays in view at the bottom while the rest scrolls, like the buttons."
         },
         {
           "name": "onBack",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the host (swap <code>title</code>/<code>children</code> on a state of its own); this is the affordance + a11y."
+          "description": "Shows an arrow in front of the title, for a sheet with several steps. What stands there after a click on it is up to the app."
         },
         {
           "name": "backLabel",
           "type": "string",
           "optional": true,
           "default": "'Back'",
-          "description": "Accessible name for the back affordance. Default \"Back\"."
+          "description": "What a screen reader says for that arrow."
         },
         {
           "name": "children",
           "type": "React.ReactNode",
           "optional": false,
           "default": null,
-          "description": "Sheet body."
+          "description": "What is in it. When it has no room, it scrolls."
         }
       ]
     },
@@ -1020,7 +1016,7 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Visible label. Bound to the label type role."
+          "description": "Its words."
         },
         {
           "name": "selected",
@@ -1034,42 +1030,42 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Toggle/tap handler. Ignored while disabled."
+          "description": "Called when somebody clicks it."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + clearly-seen (never invisible) state."
+          "description": "Dims the chip, and nobody can click it."
         },
         {
           "name": "leadingIcon",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional leading glyph (e.g. a status dot) before the label."
+          "description": "<code>\"dot\"</code> puts a small dot in front of the words. Any other text stands there as it is, like an emoji."
         },
         {
           "name": "swatch",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike <code>leadingIcon='dot'</code> (which is the cyan of the chip), this paints an arbitrary fixed color, so a row of chips can each carry a distinct key color."
+          "description": "A dot in any color in front of the words, like the one of a line in a chart."
         },
         {
           "name": "onRemove",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "When set, renders a trailing x; invoked when it is pressed (input idiom)."
+          "description": "Puts an X behind the words. Called when somebody clicks that."
         },
         {
           "name": "token",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "TOKEN mode: render the chip as a NON-interactive &lt;span&gt; container (NOT a &lt;button&gt;), so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect trigger &lt;button&gt;) without nesting a real &lt;button&gt; (the React #418 nested-button hydration bug). The removable x stays its own span[role=button] control (a span, never a nested &lt;button&gt;). A token is a static tag + a remove, not a toggle, so <code>selected</code> / <code>onClick</code> / <code>aria-pressed</code> do not apply in this mode."
+          "description": "For a chip inside of a button, like in a field for several things. It is no button then, and only its X can be clicked."
         }
       ]
     },
@@ -1272,35 +1268,35 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The engine identity glyph (an &lt;NockerlIcon&gt;, currentColor)."
+          "description": "A sign in front of its name, like for where it runs."
         },
         {
           "name": "name",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The session name (ellipsized)."
+          "description": "Its name. What has no room is cut off."
         },
         {
           "name": "ratio",
           "type": "number | null",
           "optional": false,
           "default": null,
-          "description": "Context-usage ratio 0..1 → the inner line; null = a faint empty track."
+          "description": "How full its context is, between 0 and 1, or <code>null</code> when nobody knows."
         },
         {
           "name": "tooltip",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Native hover tooltip. Named <code>tooltip</code> because <code>title</code> means heading-text everywhere else in the family."
+          "description": "What the browser shows under the mouse."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "What a screen reader says."
         }
       ]
     },
@@ -1468,63 +1464,63 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Whether the dialog is presented."
+          "description": "Whether it is open."
         },
         {
           "name": "onDismiss",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler: scrim tap, Esc, Cancel, or the close (X) button."
+          "description": "Called when somebody says no: with \"Cancel\", the X, Escape, or a click beside it."
         },
         {
           "name": "onConfirm",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Default-action handler: the confirm button, and Enter in a field."
+          "description": "Called when somebody says yes: with the main button, or with Enter in a field."
         },
         {
           "name": "title",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible title; carries the dialog name (aria-labelledby)."
+          "description": "What it asks. A screen reader says it when the dialog opens."
         },
         {
           "name": "confirmLabel",
           "type": "string",
           "optional": true,
           "default": "'Confirm'",
-          "description": "Confirm-button label."
+          "description": "The words on the main button."
         },
         {
           "name": "cancelLabel",
           "type": "string | null",
           "optional": true,
           "default": "'Cancel'",
-          "description": "Cancel-button label. <code>null</code> hides Cancel (a single-action alert)."
+          "description": "The words on the other button. <code>null</code> leaves it out, for a dialog that only says something."
         },
         {
           "name": "tone",
           "type": "'primary' | 'destructive'",
           "optional": true,
           "default": "'primary'",
-          "description": "Emphasis of the default action: primary cyan or destructive red."
+          "description": "<code>destructive</code> makes the main button red, for something that can't be taken back."
         },
         {
           "name": "icon",
           "type": "'warning' | 'fork'",
           "optional": true,
           "default": null,
-          "description": "Optional leading header glyph key (warning for destructive, fork for branch)."
+          "description": "A sign in front of the title: <code>warning</code> in red, or <code>fork</code> in cyan, for a session that gets a copy."
         },
         {
           "name": "confirmDisabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Disable the confirm action (e.g. an unsatisfied form)."
+          "description": "Turns the main button off, and Enter with it, like for as long as a field is empty."
         },
         {
           "name": "stage",
@@ -1538,7 +1534,7 @@
           "type": "React.ReactNode",
           "optional": false,
           "default": null,
-          "description": "Body: supporting text and/or a form field."
+          "description": "What stands between the title and the buttons: a text, or fields."
         }
       ]
     },
@@ -1706,21 +1702,21 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Whether the drawer is presented."
+          "description": "Whether it is open."
         },
         {
           "name": "onDismiss",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler: scrim tap, Esc, or the close button."
+          "description": "Called when somebody wants to close it: with the X, Escape, or a click beside it."
         },
         {
           "name": "edge",
           "type": "DrawerEdge",
           "optional": true,
           "default": "'left'",
-          "description": "Which vertical edge the panel is anchored to + slides from.",
+          "description": "At which side it stands, and comes in from.",
           "words": [
             "left",
             "right"
@@ -1731,28 +1727,28 @@
           "type": "DrawerMode",
           "optional": true,
           "default": "'overlay'",
-          "description": "'overlay' = the drawer role (scrim + focus trap); 'inline' = the persistent nav-rail role (no scrim, app stays live). 'modal' is a deprecated alias of 'overlay'. Default 'overlay'."
+          "description": "<code>overlay</code> lies above the page, which gets darker and waits. <code>inline</code> lies at the edge of the element around it, which needs a <code>position</code>, and everything beside it can still be used. <code>modal</code> is the old name of <code>overlay</code>."
         },
         {
           "name": "title",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible title shown in the header (carries the dialog/region name)."
+          "description": "Its title. A screen reader says it when the drawer opens."
         },
         {
           "name": "subtitle",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional supporting line under the title."
+          "description": "A smaller line below the title."
         },
         {
           "name": "footer",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional right-aligned action row pinned to the panel footer."
+          "description": "What stays in view at the bottom while the rest scrolls, like the buttons."
         },
         {
           "name": "stage",
@@ -1766,7 +1762,7 @@
           "type": "React.ReactNode",
           "optional": false,
           "default": null,
-          "description": "Panel body: a nav list (left) or detail content (right)."
+          "description": "What is in it: the places of an app, or the details of something."
         }
       ]
     },
@@ -1829,21 +1825,21 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Force the single composed static frame. The system setting does not need it: the component reads <code>prefers-reduced-motion</code> itself and follows it live. It exists for the cases the media query cannot see, like a host-level \"reduce motion\" switch, a print or screenshot pass, or a page that wants the field still regardless. ONE WAY ONLY. <code>true</code> freezes the field. <code>false</code> does not start it moving for somebody whose system asked for reduced motion: the two are OR-ed, never overridden, so a default-valued prop cannot animate at an unwilling viewer."
+          "description": "Holds it still. For somebody who wants less motion it stands still by itself, and <code>false</code> does not change that."
         },
         {
           "name": "bare",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "BARE mode: render just the full-bleed facet field with NO surface chrome (no border, radius, shadow, or 16:9 aspect). Use it for a full-bleed app-shell / stage background. The default is the bordered card-radius signature surface. The MESH + tone-wave are identical either way (one implementation); <code>bare</code> only drops the chrome. Positioned <code>absolute inset:0</code>, so the parent must be positioned."
+          "description": "Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
         },
         {
           "name": "children",
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Children render ON the surface (proving legibility over the live mesh)."
+          "description": "What stands on it."
         }
       ]
     },
@@ -2053,35 +2049,35 @@
           "type": "IconName",
           "optional": true,
           "default": null,
-          "description": "Registry glyph (exact-match only - else use <code>path</code>)."
+          "description": "One of the eight that come with it."
         },
         {
           "name": "path",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Exact path 'd' for a bespoke glyph."
+          "description": "Any other one: the <code>d</code> of its path, in a box of 24 by 24."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Multi-element glyph: raw &lt;path&gt;/&lt;circle&gt;/... children."
+          "description": "One of several shapes, like a <code>&lt;path&gt;</code> and a <code>&lt;circle&gt;</code>, in the same box."
         },
         {
           "name": "size",
           "type": "number | IconSizeToken",
           "optional": true,
           "default": null,
-          "description": "width+height. number = px; scale key = ICON_SIZE[key]. Omit -&gt; CSS sizes it."
+          "description": "<code>xs</code> is 12 large, <code>sm</code> 14, <code>md</code> 16, <code>lg</code> 18, <code>xl</code> 20 and <code>2xl</code> 24. Any other number is in pixels. Without it, the style sheet decides."
         },
         {
           "name": "title",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name -&gt; role=\"img\" + &lt;title&gt;. Omit -&gt; decorative (aria-hidden)."
+          "description": "What a screen reader says. Without it, it says nothing, because the words beside the icon do."
         }
       ]
     },
@@ -2256,7 +2252,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The key legend: a glyph or short label (e.g. the cmd glyph, K, Esc, a chevron)."
+          "description": "What stands on the key, like \"K\", \"Esc\" or \"⌘\"."
         }
       ]
     },
@@ -3947,77 +3943,70 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Selected keycap: the sanctioned cyan selection tint + higher lift + aria-pressed."
+          "description": "Whether it is the open session. Then it has a cyan ground and lies a little higher."
         },
         {
           "name": "dot",
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "Leading status dot from the priority ladder. attention/streaming pulse.",
-          "words": [
-            "attention",
-            "streaming",
-            "unread",
-            "active",
-            "idle"
-          ]
+          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> cyan, <code>unread</code> blue, <code>active</code> green and <code>idle</code> gray. The first two pulse."
         },
         {
           "name": "engineGlyph",
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The engine identity glyph (an &lt;NockerlIcon&gt;, currentColor)."
+          "description": "A sign in front of its name, like for where it runs."
         },
         {
           "name": "name",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The session name (ellipsized). Carries the accessible name."
+          "description": "Its name. What has no room is cut off."
         },
         {
           "name": "mark",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional selection mark (an accent check) shown only while active."
+          "description": "A sign behind the name, like a check. Only the open session shows it."
         },
         {
           "name": "ratio",
           "type": "number | null",
           "optional": false,
           "default": null,
-          "description": "Context-usage ratio 0..1 → the inner line (cyan → amber → red); null = a faint empty track."
+          "description": "How full its context is, between 0 and 1. The line below the name is cyan at first, yellow from 0.6 and red from 0.85. <code>null</code> leaves it empty, for a session that does not say it."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "Called when somebody clicks it."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the chip."
         },
         {
           "name": "style",
           "type": "CSSProperties",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Its style."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "What a screen reader says instead of the name."
         }
       ]
     },
@@ -4031,42 +4020,42 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The keycaps: NockerlSessionChip children, rendered inside the fading scroller."
+          "description": "The sessions, each a <code>NockerlSessionChip</code>. When there are more than have room, the row scrolls, and they fade out at its ends."
         },
         {
           "name": "onAdd",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Renders the trailing cyan \"+\" CTA (the real NockerlIconButton filled-circle) and wires it."
+          "description": "Shows a round button with a plus at the end of the row. Called when somebody clicks it."
         },
         {
           "name": "addLabel",
           "type": "string",
           "optional": true,
           "default": "'New session'",
-          "description": "Accessible label for the \"+\" CTA."
+          "description": "What that button does, for a screen reader."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": "'Sessions'",
-          "description": "Accessible name for the bar (role=\"group\")."
+          "description": "What the row is, for a screen reader."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the row."
         },
         {
           "name": "style",
           "type": "CSSProperties",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Its style, like where it stands above the chat."
         }
       ]
     },
@@ -5678,7 +5667,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the card."
         }
       ]
     },

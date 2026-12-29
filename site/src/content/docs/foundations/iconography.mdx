@@ -1,131 +1,83 @@
 ---
 title: Iconography
-description: The stroke-icon system, built on one primitive, a 12-24 sizing ramp, a 2px stroke, and the brand-illustration vs platform-glyph split.
+description: Thin lines in one color, six sizes from 12 to 24, and what an icon says by how it lies there.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
+import PropsTable from '../../../components/PropsTable.astro';
 
-Icons are **stroke-first, monochrome, and token-colored**. There is one home for the SVG shell
-(the `NockerlIcon` primitive), so every glyph shares the same viewBox, stroke, caps, and
-`currentColor` inheritance, and a system-wide change is one edit, not a sweep through hand-rolled
-`<svg>` tags. An icon is a **shape**, never a halo: it carries meaning through silhouette and
-(where paired) a status color, never through a glow or a colored shadow (see
-[How it's designed](/getting-started/how-its-designed/)).
+An icon is a thin line in the color of the words beside it. It has no color of its own, no glow and no shadow. It stands in front of the
+words, because a sign is seen before a word is read.
 
-## The set
+## Where they come from
 
-The utility set is **[Lucide](https://lucide.dev) geometry**, an even-stroke, rounded,
-open-source line set drawn on a **24-unit grid** (`viewBox="0 0 24 24"`). It is a deliberate
-choice: Lucide's weight and corner treatment match the thin-forward brand (geometric, unfussy,
-no filled blobs), and its glyphs line up 1:1 with Material Symbols (Android) and SF Symbols
-(Swift), so the same concept resolves to a near-identical silhouette on every platform.
+- **Web:** the lines of [Lucide](https://lucide.dev), drawn with `NockerlIcon`.
+- **Kotlin:** the same lines for the small signs beside a word. The icon of a button, like the X of a message, is one of Material's, and
+  those are solid.
+- **Swift:** SF Symbols, which every Mac brings along.
 
-`NockerlIcon` ships a small **registry** of the glyphs that were being re-typed across the app
-(chevrons, `check`, `x`, `plus`, `minus`) behind a `name` prop; any other glyph is passed as SVG
-path children on the same 24-grid. The registry is intentionally tiny: it is a convenience for
-the handful of universal control glyphs, **not** a bundled icon font. Product surfaces bring
-their own glyphs; the framework owns the *shell and the rules*, not an exhaustive library.
+So an icon looks like the ones that somebody knows from the rest of the same phone or computer. The packages bring only what their own
+parts need, and every app has its own icons for everything else.
 
-| Concern | Rule |
-| --- | --- |
-| Grid | `viewBox="0 0 24 24"` (every glyph is drawn to the same 24-unit box) |
-| Geometry | Lucide line set (rounded, even-weight); custom glyphs match its construction |
-| Fill | `fill: none`, outline by default (see [Outline vs filled](#outline-vs-filled)) |
-| Color | `stroke: currentColor`. The icon inherits its host's text color; never a hardcoded hue |
-| Registry | `NockerlIcon name="…"` for the universal control glyphs; path children for the rest |
+## One of its own
 
-## Sizing scale
+Eight icons have a name in `NockerlIcon`, because nearly every app needs them: `check`, `x`, `plus`, `minus`, and the four chevrons. For
+any other one, it takes the drawing:
 
-Icon sizes are **tokens**, not literals: a six-step ramp from 12 to 24, mirrored in code as
-`ICON_SIZE` and in CSS as `--icon-*`. Omit the size and the surrounding CSS sizes the glyph (the
-dominant pattern, so an icon tracks its text); pass a scale key when a glyph needs a fixed box.
+```tsx
+import { NockerlIcon } from '@dizyx/nockerl-react';
 
-| Token | Value | Typical use |
+const FOLDER = 'M4 6h6l2 2h8v11H4z';
+
+export const Signs = () => (
+  <>
+    <NockerlIcon name="check" size="md" />
+    <NockerlIcon path={FOLDER} size="md" />
+    {/* Without words beside it, it says what it is. */}
+    <NockerlIcon path={FOLDER} size="xl" title="Folder" />
+  </>
+);
+```
+
+<PropsTable nameLabel="Prop" component="NockerlIcon" of="NockerlIcon" />
+
+## Six sizes
+
+| Token | Size | Where it stands |
 | --- | --- | --- |
-| `--icon-xs` | 12px | Dense inline marks, tiny meta rows, delta glyphs |
-| `--icon-sm` | 14px | Chip / badge glyphs, compact captions, inline note checks |
-| `--icon-md` | 16px | The **default** control glyph: buttons, fields, menu rows |
-| `--icon-lg` | 18px | List-row leading marks, tool-call tiles, section affordances |
-| `--icon-xl` | 20px | Icon-buttons, toolbar actions, dialog header coins |
-| `--icon-2xl` | 24px | Empty-state and hero glyphs, the largest inline icon |
+| `--icon-xs` | 12 | In a tag, or beside the smallest words |
+| `--icon-sm` | 14 | In a chip, a badge, or a small button |
+| `--icon-md` | 16 | In a button, a field, or an entry of a menu. The usual one |
+| `--icon-lg` | 18 | In front of a row of a list |
+| `--icon-xl` | 20 | Alone in a round button |
+| `--icon-2xl` | 24 | In a place that has nothing else to show |
 
-The ramp is **even and small on purpose**: icons support text, they do not shout. Anything larger
-than 24 is an *illustration*, not an icon (see below).
+They are close to each other on purpose, because an icon goes with words and never takes their place. In TypeScript they are
+`size="xs"` to `size="2xl"`, and `ICON_SIZE` has the numbers. Without a `size`, the style sheet around it decides. Kotlin and Swift have
+no names for them, so an app writes the number there.
 
-## Stroke &amp; drawing rules
+## How one is drawn
 
-Every glyph obeys the same drawing contract, encoded once in the primitive:
+- **In a box of 24 by 24, with a line of 2.** Its ends and corners are round, like the letters of Outfit. A larger icon has a thicker
+  line, because all of it grows.
+- **In one color.** The line is `currentColor`, so it always has the color of the words. When a word turns red, its icon does, too.
+- **Without a fill.** Only a sign in a full circle is different, like the check of a [toast](/components/toast/): the circle has the
+  color, and the sign in it has the one of the page.
+- **A check in a small circle has a thicker line,** up to 2.6. Otherwise nobody would see it.
 
-- **Stroke weight `2`** on the 24-grid (`stroke-width: 2`), scaling with the box. A heavier
-  `2.4` is used only for a few emphasis marks (a bold check); nothing goes thinner than the type
-  it sits beside would imply.
-- **Round caps and joins** (`stroke-linecap: round`, `stroke-linejoin: round`), the soft
-  terminal that matches Outfit's geometry and the pill/soft-corner language.
-- **`currentColor` stroke, `none` fill:** the icon is a silhouette that takes its host's ink.
-  Status color, when an icon carries it, comes from a semantic token on the host, never a literal.
-- **No glow, ever.** Depth and attention come from shape, weight, and (for status) a filled
-  disc, never a blurred or colored shadow behind the glyph (Design laws §1 / §6).
+## What it says by how it lies there
 
-## Outline vs filled
+| It lies | It says |
+| --- | --- |
+| Flat, beside words | What the words are about |
+| Flat, and alone | Here is something to click, like the X that closes a window |
+| In a raised circle | Here is something to click, and it matters more |
+| In a sunken circle | How something is. Nobody can click it |
 
-The **default is outline** (stroke on transparent). A glyph goes *filled* in exactly one
-situation: as a **knockout**, a solid shape cut out of a colored surface. That is the alert
-family's grammar (Design laws §6): severity and categorical family ride in a **filled status /
-family disc or tile**, with the glyph knocked out to the canvas ink. So the same `check` is an
-outline stroke inline, and a knockout inside a success disc. One geometry, two treatments,
-chosen by the surface, not by a separate "filled" icon set. There is **no** parallel filled
-icon library; filled is a compositing decision, not a glyph variant.
+The last one is the rule that is broken most easily. What is sunken only tells something, so a click on it never does anything. That is the
+third sentence of [How it's designed](/getting-started/how-its-designed/).
 
-## Illustrations vs utility glyphs
-
-<DocCallout tone="note" title="Two kinds of marks">
-There are **two** classes of mark, and they source differently:
-
-- **Illustrations:** the larger, brand-expressive art in **empty states** (an empty inbox, a
-  no-results panel, a first-run canvas). These are **one stroke-SVG brand set on every platform**.
-  Web, Android, and Swift render the *same* Nockerl-drawn illustration so an empty state reads
-  as unmistakably Nockerl, not as a stock OS graphic.
-- **Utility glyphs:** the small functional icons on controls (a chevron, a close, a search, a
-  trash). These **stay platform-native**: Material Symbols on Android, SF Symbols on Swift, the
-  Lucide-geometry `NockerlIcon` on web. They match the OS the user already knows, and the
-  cross-platform geometry is close enough that the brand still reads as one system.
-
-The line is **size and role**, not taste: a functional control glyph is native; a brand
-illustration is Nockerl's. Iconography never forks the brand on the small stuff and never cedes the
-brand on the big stuff.
+<DocCallout tone="note" title="For somebody who does not see it">
+An icon beside words says nothing, or everybody would hear the same thing twice. An icon that stands alone needs words: `title` at
+`NockerlIcon`, `label` at an [icon button](/components/icon-button/), `contentDescription` in Kotlin, and `.accessibilityLabel` in Swift.
 </DocCallout>
-
-## Interactivity reads from treatment
-
-**An icon's treatment says whether it is interactive**, before any hover or focus.
-
-- **Interactive:** a **flat / plain glyph** (a control's own icon) or a **filled-circle-with-height**
-  (an icon button / FAB coin). Both sit *up* and read as pressable.
-- **Informational:** the **inset** (recessed-well) icon treatment, e.g. the EmptyState glyph. It
-  sits *down* and is **never interactive**: an inset element carries **no click handler**. If a spot
-  needs to be pressable, it uses a pressable treatment, never an inset that also clicks.
-
-This pairs with the fields-sink / lift laws (§2): pressable things lift, informational insets sink,
-so pressability is legible from depth alone (never color or hover alone; see §13).
-
-## Per-platform
-
-Icons follow the standing posture of *unify brand expression, honor platform behavior* (Design
-laws §12):
-
-- **Web:** `NockerlIcon` renders the SVG shell (Lucide geometry, `currentColor`, the `--icon-*`
-  ramp). Utility glyphs and illustrations are both SVG here.
-- **Android:** utility glyphs are **Material Symbols** (outlined, weight matched to the ramp);
-  empty-state **illustrations** are the shared Nockerl stroke-SVG set (imported as vectors).
-- **Swift:** utility glyphs are **SF Symbols** (matched to the ramp via `.imageScale` /
-  point size); empty-state **illustrations** are the shared Nockerl stroke-SVG set.
-
-The **stroke, sizing intent, and `currentColor` behavior are the unified part**; the concrete
-glyph source for utility icons is the honored platform delta.
-
-## Tokens
-
-The sizing ramp is published in `@dizyx/nockerl-tokens` as `--icon-xs … --icon-2xl` (authored in
-`tokens/core/dimension.json`), and mirrored in `@dizyx/nockerl-react` as the `ICON_SIZE` scale on
-the `NockerlIcon` primitive. Consume the tokens. An icon size, like every other value, is never
-hardcoded in a client or a demo.

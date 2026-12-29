@@ -1,6 +1,6 @@
 ---
 title: Motion
-description: How the parts move. What opens grows from its line, feedback is quick, and nothing swaps its fill. One curve, a few durations, and everything stands still with less motion.
+description: What opens grows out of its line, and a button answers at once. One curve, a few durations, and nothing moves for somebody who wants less motion.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
@@ -10,36 +10,26 @@ nothing jumps. [How it's designed](/getting-started/how-its-designed/) shows it.
 
 And for the small answers to a mouse or a finger:
 
-> **Feedback animates interpolatable properties only**: brightness, scale, elevation,
-> opacity, transform. **Never tween between two fills or gradients.**
+> **Only brightness, size, place, shadow and opacity change.** A color never slowly becomes another gradient.
 
-CSS cannot interpolate between two backgrounds and Compose's `Brush` can't either. Both
-hard-cut and flash. So the fill stays static and feedback rides on brightness + transform +
-shadow instead.
+Neither CSS nor Compose can go from one gradient to another one. It jumps, and somebody sees a flash. So the ground stays as it is.
 
-## The standard curve
+## One curve
 
-Almost everything eases on **one curve**: `cubic-bezier(.2, 0, 0, 1)`. A slight ease-in,
-a long decelerate: motion arrives with momentum and settles gently, which reads as physical
-rather than mechanical. It is by far the dominant easing in the primitives; the rare
-exception is a keyframed spring-overshoot (a pop that lands slightly past its target and
-back) for entrances that should feel bouncy.
+Nearly everything moves on the same curve, `cubic-bezier(.2, 0, 0, 1)`. It starts at once and comes to rest slowly, like something that has
+a weight. What opens out of a line moves on a spring instead, so that it can turn around in the middle.
 
-## Durations
+## How long it takes
 
-State feedback is **fast**; larger choreographed moves take longer. The values in use
-cluster into a small set:
-
-| Feel | Duration | Where |
+| Name | How long | Where |
 | --- | --- | --- |
-| Instant | `0s` | reduced-motion, immediate swaps |
-| Fast | `~.12s` | hover / press / focus, the common control feedback |
-| Base | `~.2s` | standard state transitions |
-| Slow | `~.26s` to `.35s` | larger choreographed moves, segmented-control slide, reveals |
-| Sheet | `~.4s` | overlay / bottom-sheet enter and exit |
+| Instant | 0 | Everything, for somebody who wants less motion |
+| Fast | 0.12 s | What the mouse or a finger does to a button |
+| Base | 0.2 s | When something is on or off, or chosen |
+| Slow | 0.32 s | When something larger moves, or something opens |
+| Sheet | 0.4 s | When a sheet comes and goes |
 
-`~.12s` is the overwhelmingly common one: control feedback should feel immediate, not
-animated. Springs are reserved for the larger moves where a little physicality pays off.
+Most of it is fast. A button has to answer at once, and nobody should notice that it moves.
 
 ## In practice
 
@@ -54,18 +44,13 @@ animated. Springs are reserved for the larger moves where a little physicality p
 .button:active { filter: brightness(0.9);  transform: scale(0.985); }
 ```
 
-- **Only interpolatable properties move**: `transform`, `opacity`, `filter`, `box-shadow`.
-  The fill (`background`) never tweens; brightness rides on `filter` so the surface stays a
-  single static color that can't hard-cut.
-- **Fast for feedback, springs for moves.** `~.12s` for state feedback; a keyframed spring
-  for larger choreographed transitions.
-- **Honor the platform.** Android adds a ripple from the touch point and haptics on
-  long-press; web uses hover + a focus-visible ring; macOS uses pointer + focus ring.
+- **Only `transform`, `opacity`, `filter` and `box-shadow` move.** The `background` stays the same.
+- **Each platform has its own answers, too.** On Android a wave goes out from the finger, and holding something down can be felt. On the web
+  and on a Mac, something gets a little brighter under the mouse.
 
-## Reduced motion
+## For somebody who wants less motion
 
-**Every primitive honors `prefers-reduced-motion: reduce`**. It is a system-wide law, not a
-per-component nicety. Motion doesn't just speed up; it *stops*:
+Then nothing moves, in every part. It doesn't get faster, it *stops*:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -73,24 +58,19 @@ per-component nicety. Motion doesn't just speed up; it *stops*:
 }
 ```
 
-- **Transitions freeze** (`transition: none`). Hover lifts, scale pops, and slides resolve
-  instantly to their end state.
-- **Entrances appear in place.** A tooltip or popover shows without its scale-pop.
-- **Infinite loops degrade.** A spinner's continuous spin becomes a slow, gentle opacity
-  pulse on a static arc; never a fast infinite spin.
+- **What changes** is different at once. Nothing slides or grows.
+- **What opens** is simply there. A tooltip stands in its place from the beginning.
+- **What turns without an end** stands still. It gets a little paler and stronger again, very slowly.
 
-The freeze applies to *decorative* motion. Meaning is never carried by animation alone: a
-spinner still announces via `role="status"`, and state changes stay legible with motion off.
+So a motion never says something that nothing else says. A spinner, for example, also has words for a screen reader.
 
-<DocCallout tone="note" title="The published motion token set">
-The set above comes from `tokens/core/motion.json` and ships on all three platforms:
+<DocCallout tone="note" title="The tokens">
+All three platforms have them:
 
 - **Web** (`@dizyx/nockerl-tokens`): `--motion-duration-instant / fast / base / slow / sheet /
   pulse` (0 / 120 / 200 / 320 / 400 / 800 ms) and `--motion-easing-standard / emphasized / exit`.
 - **Compose**: `NockerlMotionDuration` + the easing curves in `NockerlTokens.kt`.
 - **SwiftUI**: `NockerlMotion` in `NockerlTokens.swift`.
 
-The web components use the standard curve through its token, `var(--motion-easing-standard)`. Two
-things are still written out in them: a few curves that have no token, such as a spring that
-overshoots, and many of the durations. In an app, use the token names.
+An app takes these names. The parts of the web package do that for the curve, and still have many durations written out.
 </DocCallout>

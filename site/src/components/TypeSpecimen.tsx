@@ -1,14 +1,6 @@
 /**
- * TypeSpecimen: the live, token-reactive specimen for the Typography foundations
- * page. It is the Nockerl type system showing itself: the brand lockup, the
- * size-driven heading scale, emphasis-by-contrast, prose, the button
- * treatment, and the weight ramp with its 500 cap.
- *
- * TOKEN-REACTIVE (docs/demo-token-contract.md): every size/weight/family/color is
- * a `var(--token)`. The scale rows render the COMPOSITE `--type-*` role tokens
- * verbatim, so a token remodel (or a theme flip) is reflected here with no edit.
- * The only non-tokenized property is per-role letter-spacing (tracking), applied
- * inline because tracking is not yet a token (tracked follow-up).
+ * TypeSpecimen: the example on the page about letters. It shows the name with its sign, all sizes, a stressed word, a text, the words on a
+ * button, and the five weights. Every value is a token, so a change of one shows here by itself.
  */
 import { NockerlLockup } from '@dizyx/nockerl-react';
 
@@ -92,11 +84,11 @@ const STYLES = `
 const PRODUCTS = ['CtxMS', 'Security', 'Design'];
 
 const WEIGHTS: Array<{ tag: string; var: string }> = [
-  { tag: 'Thin · 100 (thin pole)', var: 'var(--font-weight-thin)' },
+  { tag: 'Thin · 100', var: 'var(--font-weight-thin)' },
   { tag: 'Extralight · 200', var: 'var(--font-weight-extralight)' },
-  { tag: 'Light · 300 (body)', var: 'var(--font-weight-light)' },
+  { tag: 'Light · 300 (text)', var: 'var(--font-weight-light)' },
   { tag: 'Regular · 400', var: 'var(--font-weight-regular)' },
-  { tag: 'Medium · 500 (bold cap)', var: 'var(--font-weight-medium)' },
+  { tag: 'Medium · 500 (bold)', var: 'var(--font-weight-medium)' },
 ];
 
 /** The live type specimen mounted on /foundations/typography/. */
@@ -107,7 +99,7 @@ export default function TypeSpecimen() {
 
       {/* Brand lockup */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Brand lockup: Nockerl 200 + product 400 cyan</p>
+        <p className="nk-ts__eyebrow">The name: Nockerl 200, the product 400 in cyan</p>
         <div className="nk-ts__lockcol">
           <NockerlLockup size={44} product="Voice" />
           <NockerlLockup size={28} />
@@ -121,35 +113,35 @@ export default function TypeSpecimen() {
 
       {/* Heading scale */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Scale: hierarchy from size, weights stay thin</p>
+        <p className="nk-ts__eyebrow">The larger, the thinner</p>
         <div className="nk-ts__scale">
           <div className="nk-ts__line"><span className="nk-ts__tag">Display · 100</span><span className="nk-ts__d">Beyond the default</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H1 · headline-lg · 200</span><span className="nk-ts__h1">Design that breathes</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H2 · headline-md · 200</span><span className="nk-ts__h2">All agents, at a glance</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H3 · headline-sm · 500</span><span className="nk-ts__h3">Recent activity</span></div>
-          <div className="nk-ts__line"><span className="nk-ts__tag">Title · 500</span><span className="nk-ts__ti">Card &amp; dialog title</span></div>
-          <div className="nk-ts__line"><span className="nk-ts__tag">Body · 300</span><span className="nk-ts__bo">The default reading size for paragraphs and chat.</span></div>
-          <div className="nk-ts__line"><span className="nk-ts__tag">Label · 300</span><span className="nk-ts__la">Captions · metadata · secondary detail</span></div>
+          <div className="nk-ts__line"><span className="nk-ts__tag">Title · 500</span><span className="nk-ts__ti">The title of a dialog</span></div>
+          <div className="nk-ts__line"><span className="nk-ts__tag">Body · 300</span><span className="nk-ts__bo">The usual size for a text and for a chat.</span></div>
+          <div className="nk-ts__line"><span className="nk-ts__tag">Label · 300</span><span className="nk-ts__la">Small words · a time · a hint</span></div>
         </div>
       </section>
 
       {/* Emphasis by contrast */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Emphasis by contrast: two poles, never additive bold</p>
+        <p className="nk-ts__eyebrow">A stressed word goes to the other end</p>
         <div className="nk-ts__emph">
           <div>
-            <p className="nk-ts__lbl">Light baseline (H1 · 200) → emphasize UP to 500</p>
+            <p className="nk-ts__lbl">In a thin heading (200), it is 500</p>
             <p className="nk-ts__e-h1">Design that <strong>breathes</strong>, end to end.</p>
           </div>
           <div>
-            <p className="nk-ts__lbl">Heavy baseline (H3 · 500) → invert DOWN to thin 100</p>
+            <p className="nk-ts__lbl">In a heavy heading (500), it is 100</p>
             <p className="nk-ts__e-h3">Recent activity: <strong>live</strong> right now.</p>
           </div>
           <div>
-            <p className="nk-ts__lbl">Body (300) → up to 500 (legible at small size)</p>
+            <p className="nk-ts__lbl">In a text (300), it is 500</p>
             <p className="nk-ts__e-bo">
-              Pushed the QA fixes and the build is <strong>green</strong>; next I&apos;ll run the sweep.
-              (Here&apos;s <span className="thin">thin-100 emphasis</span> for comparison: striking, but lighter to read at body size.)
+              The repairs are in, and the build is <strong>green</strong>. The next step is the sweep.
+              At 100, <span className="thin">a stressed word</span> is too thin to be read in a text.
             </p>
           </div>
         </div>
@@ -157,24 +149,24 @@ export default function TypeSpecimen() {
 
       {/* Prose */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Prose: body 300, bold = 500, heading emphasis inverts to thin</p>
+        <p className="nk-ts__eyebrow">A text with all of it</p>
         <div className="nk-ts__prose">
           <p>
-            Body copy in Outfit 300 at the body-large size, with <strong>bold (500)</strong>, <em>italic</em>,
-            and <a href="/foundations/color/">cyan links</a>. Inline code reads in <code>Space Mono</code>.
+            A text in Outfit at 300, with <strong>bold (500)</strong> and <em>slanted</em> words and
+            a <a href="/foundations/color/">cyan link</a>. Code in a line stands in <code>Space Mono</code>.
           </p>
-          <h3>A subsection with an inverted <strong>emphasis</strong></h3>
-          <p>The H3 above sits at 500; its emphasized word drops to thin 100, so it becomes the one that reads.</p>
+          <h3>A heading with a <strong>stressed</strong> word</h3>
+          <p>The heading above has 500, and its stressed word has 100. So that one is seen first.</p>
           <ul>
-            <li>A list item at body weight</li>
-            <li>A second item with a <strong>bold (500)</strong> fragment</li>
+            <li>A point of a list</li>
+            <li>Another one with a <strong>bold (500)</strong> word</li>
           </ul>
         </div>
       </section>
 
       {/* Buttons */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Buttons: normal words, light 300</p>
+        <p className="nk-ts__eyebrow">Buttons: normal words at 300</p>
         <div className="nk-ts__btnrow">
           <span className="nk-ts__btn nk-ts__btn--p">Create session</span>
           <span className="nk-ts__btn nk-ts__btn--s">Files</span>
@@ -184,7 +176,7 @@ export default function TypeSpecimen() {
 
       {/* Weight ramp */}
       <section className="nk-ts__group">
-        <p className="nk-ts__eyebrow">Weights: five steps, 500 is the cap</p>
+        <p className="nk-ts__eyebrow">Five weights, and nothing is heavier than 500</p>
         <div className="nk-ts__weights">
           {WEIGHTS.map((w) => (
             <div className="nk-ts__wrow" key={w.tag}>
@@ -194,8 +186,7 @@ export default function TypeSpecimen() {
           ))}
         </div>
         <p className="nk-ts__note">
-          <b>semibold</b> and <b>bold</b> are aliases that resolve to 500, so old references are capped by themselves. Type
-          is never heavier than medium; emphasis comes from contrast, not added weight.
+          The older names <b>semibold</b> and <b>bold</b> are 500 as well.
         </p>
       </section>
     </div>

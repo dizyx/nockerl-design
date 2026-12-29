@@ -1,6 +1,6 @@
 ---
 title: Keyboard key
-description: A single raised keycap, the dimensional key-hint chip shared across shortcuts, menu hints, and the command palette.
+description: One key of a keyboard, raised like a real one, for a shortcut in a menu, a tooltip or a sentence.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -9,16 +9,11 @@ import KbdDemo from '../../../components/demos/KbdDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-`Kbd` is a **single raised keycap**, the dimensional key-hint chip the whole system shares:
-the command palette's trigger + per-row hints, menu / tooltip / popover shortcut legends, and
-any "press X" caption. It renders a real `<kbd>` (so it is keyboard input in the a11y tree).
-The host still owns the accessible shortcut description.
+One key, with its letter on it. It says which key does something: in the [command palette](/components/command-palette/), in a menu, in a
+tooltip, or in a sentence like "press Esc". For several keys at once, several of them stand beside each other.
 
-Depth is built the same way every other lifted surface is (the lift law): a mono legend on a
-raised surface, a 1px **top catch-light**, and a **weighted neutral bottom** (the side wall of the
-key, with a hard edge). No glow, no colored shadow, no fat bottom border. On `:active` the
-cap **depresses** (it travels down and the bottom weight collapses), the way a physical key moves.
-For a chord, render several caps side by side in a tight flex row.
+It looks like a real key, a little raised, with a bright line at the top and a side below it. While somebody presses it with the mouse, it
+goes down. It only shows the key. What the key does, and how a screen reader hears of it, is up to the app.
 
 <Example caption="Live · web">
   <KbdDemo client:visible />
@@ -103,16 +98,16 @@ Button("Search commands") { openPalette() }
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no keycap on Kotlin yet.
+There is none on Kotlin yet.
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no keycap on Swift yet. `.keyboardShortcut` makes the shortcut work, and draws nothing.
+There is none on Swift yet. `.keyboardShortcut` makes a shortcut work, and draws nothing.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Only web ships a keycap, `NockerlKbd`. On Kotlin and Swift a shortcut is plain monospaced text.
+Only web has `NockerlKbd`. On Kotlin and Swift, a shortcut is a text in the letters for code.
 </DocCallout>
