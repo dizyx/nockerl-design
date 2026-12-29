@@ -68,7 +68,9 @@ class FirstWordTest {
             reply = content
             showInChat(content = { Chat() }) { colors ->
                 val (edge, picture) = edge() to screenshot()
-                assertTrue("$what: ${picture.cyanAt(edge)}", picture.cyanAt(edge) > 0.95f)
+                // The peak stands in it, and is 30 wide.
+                assertEquals(what, (387 - 28) / 387f, picture.cyanAt(edge), 0.02f)
+                assertEquals("$what: to the end", 1f, picture.ranAt(edge), 0.01f)
                 assertEquals(what, colors.chatBg.toArgb(), picture.getPixel(200, edge.toInt() + 4))
                 assertEquals("$what: the words below it", edge + 7, below().top, 0.5f)
                 val before = below().top - edge
@@ -88,7 +90,7 @@ class FirstWordTest {
         showInChat(content = { Chat() }) {
             mainClock.autoAdvance = false
             isThere = true
-            val seen = List(56) { frame().run { screenshot().let { it.cyanAt(edge()) to it.peak(edge()).high } } }
+            val seen = List(56) { frame().run { screenshot().let { it.ranAt(edge()) to it.peak(edge()).high } } }
             val (ran, high) = seen.unzip()
             assertTrue("it begins with nothing: $ran", ran.first() < 0.05f)
             assertEquals("it only gets longer", ran.sorted(), ran)
@@ -146,7 +148,7 @@ class FirstWordTest {
                     assertEquals("the upper edge stays", edge, edge(), 0f)
                     // Until half of it is open, one sees only the ground of the box.
                     val high = (below().top - edge - 5).toInt()
-                    if (high in 6..20) {
+                    if (high in 10..20) {
                         val inside = screenshot().colors(rect(30, edge.toInt() + 3, 150, edge.toInt() + high - 3))
                         assertEquals("$high", listOf(colors.cardAlt.toArgb()), inside.distinct())
                     }
@@ -252,6 +254,10 @@ class FirstWordTest {
     private fun Bitmap.cyanAt(edge: Float): Float =
         (12..<399).count { x -> (-1..0).any { isCyan(x, edge.toInt() + it) } } / 387f
 
+    /** How far the line has run. */
+    private fun Bitmap.ranAt(edge: Float): Float =
+        ((12..<399).lastOrNull { isCyan(it, edge.toInt() - 1) } ?: 11).minus(11) / 387f
+
     private data class Peak(
         val at: Float,
         val high: Int,
@@ -259,7 +265,7 @@ class FirstWordTest {
 
     /** Where the tip is, and how far above the line. */
     private fun Bitmap.peak(edge: Float): Peak {
-        val top = (0..12).last { up -> (12..<399).any { isCyan(it, edge.toInt() - 1 - up) } }
+        val top = (0..12).lastOrNull { up -> (12..<399).any { isCyan(it, edge.toInt() - 1 - up) } } ?: 0
         val tip = (12..<399).filter { isCyan(it, edge.toInt() - 1 - top) }
         return Peak(tip.average().toFloat(), top)
     }

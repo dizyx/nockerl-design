@@ -99,12 +99,12 @@ class MessageTest {
         }
 
     @Test
-    fun `without any words yet it is as high as with one line, also with a larger font`() {
+    fun `without any words it is as high as with one line, also with a larger font`() {
         for (scale in listOf(1f, 1.3f, 2f)) {
             val (empty, full) =
                 listOf("", "Yes.").map { text ->
                     var height = 0f
-                    showInChat(density = 4f, fontScale = scale, content = { Message(AGENT, text) }) {
+                    showInChat(density = 4f, fontScale = scale, content = { Message(USER, text) }) {
                         height = bubble().height
                     }
                     height
