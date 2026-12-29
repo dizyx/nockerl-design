@@ -7,7 +7,7 @@ import { open } from './serve';
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 beforeAll(async () => {
-  ({ page, close } = await open('code.tsx'));
+  ({ page, close } = await open('code.tsx', [], { reducedMotion: 'reduce' }));
   await page.setViewportSize({ width: 850, height: 900 });
 });
 afterAll(() => close());

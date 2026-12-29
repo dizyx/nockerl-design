@@ -1,0 +1,104 @@
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
+
+/** It is there after a quarter of a second, about as fast as the arrow turns, and never goes too far. */
+const UNFOLDS: Spring = { stiffness: 600, damping: 1 };
+
+interface Folds<T> {
+  /** Whether there is anything to open at all. When there is not, it is gone at once: a window got wider, and nobody has clicked. */
+  can?: boolean | undefined;
+  /** How high it is while it is closed, for a text of which one sees the first lines. Without it, there is nothing then. */
+  closed?: ((box: T) => number) | undefined;
+  /**
+   * The button at the end of it. When it closes and its beginning is out of view, the page scrolls along. So the button stays below the mouse, or
+   * goes down just as far as the beginning needs, and nobody ends up somewhere far below it.
+   */
+  button?: ((box: T) => Element | null) | undefined;
+}
+
+export interface Unfolding<T extends HTMLElement> {
+  /** All of it exists, from the click that opens it until it has closed again. */
+  there: boolean;
+  /** What gets higher and lower. At rest it has no height of its own, so it can still grow. */
+  box: RefObject<T | null>;
+}
+
+/** Free above the beginning when it comes back into view. */
+const ABOVE = 16;
+
+function atRest(box: HTMLElement | null): void {
+  box?.style.removeProperty('height');
+  box?.style.removeProperty('overflow');
+}
+
+/** What scrolls when something in it gets lower. */
+function scrollerOf(element: Element): Element {
+  for (let at = element.parentElement; at; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight) return at;
+  return document.scrollingElement ?? document.documentElement;
+}
+
+/**
+ * For a button that opens something below itself. It unfolds from there and folds up again, and whoever changes his mind in between sees it turn
+ * around. Open from the beginning, it is simply there.
+ */
+export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, closed = () => 0, button }: Folds<T> = {}): Unfolding<T> {
+  const [there, setThere] = useState(open);
+  if (open && !there) setThere(true);
+  const box = useRef<T>(null);
+  const moving = useRef<Moving>({ at: open ? 1 : 0, speed: 0 });
+  const stop = useRef<(() => void) | undefined>(undefined);
+  const was = useRef({ open, can });
+
+  useLayoutEffect(() => {
+    const before = was.current;
+    was.current = { open, can };
+    if (before.open === open) return;
+    stop.current?.();
+    const one = box.current;
+    const to = open ? 1 : 0;
+    const end = (): void => {
+      moving.current = { at: to, speed: 0 };
+      // React takes the rest away a moment later. Without its height, all of it would be there until then.
+      if (open) atRest(one);
+      else setThere(false);
+    };
+    if (!one || !can || !before.can || wantsLessMotion()) return end();
+
+    const topOf = (element: Element): number => element.getBoundingClientRect().top;
+    const scroller = !open && button ? scrollerOf(one) : undefined;
+    const view = scroller ? Math.max(0, topOf(scroller)) : 0;
+    const last = topOf(one) < view ? (button?.(one) ?? null) : null;
+    const place = last ? topOf(last) : 0;
+    let way = 0;
+    const draw = (): void => {
+      one.style.removeProperty('height');
+      const [least, at] = [closed(one), moving.current.at];
+      way = one.offsetHeight - least;
+      one.style.height = `${least + way * at}px`;
+      one.style.overflow = 'clip';
+      if (!last || !scroller) return;
+      const room = view + ABOVE + topOf(last) - topOf(one.parentElement!) - way * at;
+      scroller.scrollBy({ top: topOf(last) - place - Math.max(0, room - place) * (1 - at), behavior: 'instant' });
+    };
+    draw();
+    if (!(way > 0)) return end(); // nothing to see, for example in a tab that is hidden
+    const step = (): boolean => {
+      pull(moving.current, to, UNFOLDS);
+      return isStill(moving.current, to, way);
+    };
+    stop.current = play(step, draw, end);
+    // Only when it opens or closes. Everything else it reads from the page.
+  }, [open, can]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!there) atRest(box.current);
+  }, [there]);
+  useEffect(() => () => stop.current?.(), []);
+
+  return { there: there || open, box };
+}
+
+/** How high a text is with so many of its lines. The box around it can have a space of its own above them and below. */
+export function linesHigh(box: HTMLElement, most: number, text: Element = box): number {
+  const line = parseFloat(getComputedStyle(text).lineHeight);
+  return box.offsetHeight - (text as HTMLElement).offsetHeight + most * line;
+}

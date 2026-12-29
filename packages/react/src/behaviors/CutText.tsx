@@ -12,6 +12,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MoreButton } from '../primitives/MoreButton.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 
 export interface CutTextProps {
   /** So many lines are shown at first. */
@@ -41,21 +42,22 @@ export const CUT_TEXT_STYLES = `
 `;
 
 export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, children }: CutTextProps) {
-  const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   /** How many lines the text has, as one sees them. */
   const [count, setCount] = useState(0);
   const tall = count > lines;
   const [open, setOpen] = useState(false);
-  const comesBack = useBackIntoView(box, open);
+  const { there, box } = useUnfolds<HTMLDivElement>(open, { can: tall, closed: (text) => linesHigh(text, lines), button: (text) => text.nextElementSibling });
+  const comesBack = useBackIntoView(frame, there);
   useLayoutEffect(() => {
-    const text = box.current!.firstElementChild!;
+    const text = box.current!;
     // `scrollHeight` is a whole number, and can be one too many.
     const look = (): void => setCount(Math.ceil((text.scrollHeight - 1) / parseFloat(getComputedStyle(text).lineHeight)));
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(text);
     return () => sizes.disconnect();
-  }, [children]);
+  }, [children, box]);
   // The button at the text and the one below it take turns, and the keyboard goes along.
   const button = useRef<HTMLButtonElement>(null);
   const moves = useRef(false);
@@ -72,8 +74,10 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
   const label = about && `${word}: ${about}`;
 
   return (
-    <div ref={box} className={quiet ? 'nk-cut nk-cut--quiet' : 'nk-cut'} style={{ '--nk-cut-lines': lines } as CSSProperties}>
-      <div className={tall && !open ? 'nk-cut__text nk-cut__text--cut' : 'nk-cut__text'}>{children}</div>
+    <div ref={frame} className={quiet ? 'nk-cut nk-cut--quiet' : 'nk-cut'} style={{ '--nk-cut-lines': lines } as CSSProperties}>
+      <div ref={box} className={tall && !there ? 'nk-cut__text nk-cut__text--cut' : 'nk-cut__text'}>
+        {children}
+      </div>
       {tall && (quiet && !open ? <button ref={button} type="button" className="nk-cut__all" aria-expanded={false} aria-label={label ?? word} onClick={toggle} /> : <MoreButton ref={button} words={word} label={label} open={open} onClick={toggle} />)}
       <ComponentStyles name="cut-text" css={CUT_TEXT_STYLES} />
     </div>

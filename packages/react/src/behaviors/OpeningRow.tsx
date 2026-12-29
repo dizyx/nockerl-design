@@ -11,6 +11,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { smallProse } from '../smallProse.js';
+import { Unfolds } from './Unfolds.js';
 
 /** Whether something stands in a row that was opened. There is room for all of it then. */
 export const Opened = createContext(false);
@@ -70,18 +71,20 @@ export function OpeningRow({ sign, word, fact, actions = [], children }: Opening
           <NockerlIcon name="chevronDown" />
         </span>
       </button>
-      {open && (
-        <div className="nk-opens__in">
-          <Opened.Provider value>{children}</Opened.Provider>
-          {actions.length > 0 && (
-            <div className="nk-opens__actions">
-              {actions.map(({ label, icon, onClick, disabled = false }) => (
-                <NockerlButton size="xs" key={label} text={label} leadingIcon={icon} disabled={disabled} onClick={onClick} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <Unfolds open={open}>
+        {() => (
+          <div className="nk-opens__in">
+            <Opened.Provider value>{children}</Opened.Provider>
+            {actions.length > 0 && (
+              <div className="nk-opens__actions">
+                {actions.map(({ label, icon, onClick, disabled = false }) => (
+                  <NockerlButton size="xs" key={label} text={label} leadingIcon={icon} disabled={disabled} onClick={onClick} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Unfolds>
       <ComponentStyles name="opening-row" css={OPENING_ROW_STYLES} />
     </div>
   );

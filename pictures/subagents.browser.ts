@@ -5,7 +5,7 @@ import type { Card } from './subagents';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
-beforeAll(async () => void ({ page, close } = await open('subagents.tsx')));
+beforeAll(async () => void ({ page, close } = await open('subagents.tsx', [], { reducedMotion: 'reduce' })));
 afterAll(() => close());
 
 type OnPage = { show: (cards: Card[], group: boolean) => Promise<number>; drawn: () => Promise<void>; stopped: () => number; clicked: string[] };

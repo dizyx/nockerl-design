@@ -11,6 +11,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { smallProse } from '../smallProse.js';
 import { CardHead, NOTHING_CUT, type CardCut, type CardHeadProps } from './CardHead.js';
+import { Unfolds } from './Unfolds.js';
 
 export interface CardFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The row at the top. */
@@ -49,7 +50,7 @@ export const CardFrame = forwardRef<HTMLElement, CardFrameProps>(function CardFr
   return (
     <NockerlSurface {...rest} {...(!flat && { level: 1 })} ref={ref} variant="panel" className={['nk-frame', className].filter(Boolean).join(' ')}>
       <CardHead {...head} open={open} onToggle={more ? toggle : undefined} onCut={setCut} />
-      {open && <div className="nk-frame__body">{children(cut)}</div>}
+      <Unfolds open={open} can={more}>{() => <div className="nk-frame__body">{children(cut)}</div>}</Unfolds>
       <ComponentStyles name="card-frame" css={CARD_FRAME_STYLES} />
     </NockerlSurface>
   );
