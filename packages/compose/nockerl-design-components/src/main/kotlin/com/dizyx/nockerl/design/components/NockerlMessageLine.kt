@@ -62,11 +62,12 @@ internal fun NockerlMessageLine(
     meta: List<String>,
     onCopy: (() -> Unit)?,
     actions: List<NockerlMessageAction>,
+    modifier: Modifier,
 ) {
     Row(
         // A group, because what a finger can hit reaches over the bubble. Without it, a screen reader
         // would read the actions before the message.
-        modifier = Modifier.padding(horizontal = Space.space2).semantics { isTraversalGroup = true },
+        modifier = modifier.padding(horizontal = Space.space2).semantics { isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (onCopy != null) {

@@ -2,8 +2,11 @@ package com.dizyx.nockerl.design.gallery
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,8 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlSegmented
@@ -89,6 +97,45 @@ class SegmentedTest {
 
             mainClock.advanceTimeBy(1_000)
             assertEquals(LEFT_EDGE.first() + HALF, edge())
+        }
+
+    @Test
+    fun `a screen reader hears which one is chosen, and a tap on another one chooses that`() =
+        show(ThemeMode.DARK, words = true) {
+            val segments = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+
+            fun heard() =
+                onAllNodes(segments).fetchSemanticsNodes().map {
+                    it.config[SemanticsProperties.Text].single().text to it.config[SemanticsProperties.Selected]
+                }
+            assertEquals(listOf("List" to true, "Grid" to false), heard())
+            onNodeWithText("Grid").performClick()
+            waitForIdle()
+            assertEquals(listOf("List" to false, "Grid" to true), heard())
+            val group = SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)
+            assertEquals("how many there are", 1, onAllNodes(group).fetchSemanticsNodes().size)
+        }
+
+    @Test
+    fun `without an end to the room, all are as wide as the widest one, and the chosen one has its edge`() =
+        runComposeUiTest {
+            lateinit var colors: NockerlColors
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    colors = LocalNockerlColors.current
+                    Row(Modifier.background(colors.cardSurface1).horizontalScroll(rememberScrollState())) {
+                        NockerlSegmented(listOf("a", "A much longer one"), "a", onSelect = {}, label = { it })
+                    }
+                }
+            }
+            waitForIdle()
+            val (short, long) = listOf("a", "A much longer one").map { onNodeWithText(it).fetchSemanticsNode().place }
+            assertEquals(long.width, short.width, 0f)
+            assertEquals("one ends where the other one begins", short.right, long.left, 0f)
+            val cyan = colors.accentPrimary.copy(alpha = 0.45f).compositeOver(colors.cardSurface1)
+            val edge = screenshot().middleRow().where { it.isNear(cyan) }
+            assertEquals("its left end", short.left, edge.first().toFloat(), 0f)
+            assertEquals("its right end", short.right, edge.last() + 1f, 0f)
         }
 
     private fun show(
