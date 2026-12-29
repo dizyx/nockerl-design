@@ -101,9 +101,6 @@
   background-color: transparent;
   border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent);
 }
-/* The page status badge ("In review") sits above the lede and was touching it. Give it
-   clear air below (it's an inline-flex pill, so the margin extends its line box). */
-.sl-markdown-content > .nk-status { margin-bottom: var(--space-5); }
 
 /* == SINGLE-SOURCED: the values that ARE ours ==================================
    These eight docs-theme variables hold exactly the value of a design token, in BOTH
@@ -455,45 +452,6 @@ site-search .dialog-frame {
 }
 
 /* ── Doc-component primitives (theme-adaptive via --nk-* + --sl-color-*) ───── */
-/* Status pill, a member of OUR Badge family: sans soft-label + a leading filled
-   status disc. Token-reactive (no mono, no rgba literals, no emoji). */
-.nk-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  font-family: var(--sl-font);
-  font-size: var(--font-size-12, 12px);
-  font-weight: var(--font-weight-medium, 500);
-  letter-spacing: var(--font-tracking-normal);
-  padding: 2px 10px;
-  border-radius: 9999px;
-  white-space: nowrap;
-  vertical-align: middle;
-  font-variant-numeric: tabular-nums;
-}
-/* the wash, the edge and the disc have the tone itself, the words are half the tone and half the ink */
-.nk-status--approved { --nk-status-c: var(--color-status-success); }
-.nk-status--review { --nk-status-c: var(--color-accent-primary); }
-.nk-status--approved,
-.nk-status--review {
-  background: color-mix(in srgb, var(--nk-status-c) 16%, transparent);
-  color: color-mix(in srgb, var(--nk-status-c) 50%, var(--color-on-card));
-  border: 1px solid color-mix(in srgb, var(--nk-status-c) 30%, transparent);
-}
-.nk-status--draft {
-  background: color-mix(in srgb, var(--color-on-card) 12%, transparent);
-  color: var(--color-on-card-muted);
-  border: 1px solid var(--color-card-hairline);
-}
-/* the leading mark is a small filled status disc in the tone (not an emoji) */
-.nk-status__mark {
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: 9999px;
-  background: var(--nk-status-c, currentColor);
-  flex: 0 0 auto;
-}
-
 .nk-props code {
   font-family: var(--sl-font-mono);
   font-size: 0.85em;

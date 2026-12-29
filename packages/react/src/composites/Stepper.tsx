@@ -34,22 +34,24 @@ export type StepStatus = 'done' | 'current' | 'upcoming' | 'error';
 export type NockerlStepperOrientation = 'horizontal' | 'vertical';
 
 export interface Step {
-  /** Short label rendered under (horizontal) / beside (vertical) the disc. */
+  /** The words of the step. No two steps have the same. */
   label: string;
-  /** Optional supporting line - vertical orientation only (body.small role). */
+  /** A smaller line below it, and what went wrong when the step has failed. Only a `vertical` stepper shows it. */
   description?: string | undefined;
-  /** Optional per-step glyph; replaces the index when the step is not done/error. */
+  /** An icon instead of the number, until the step is done. */
   icon?: React.ReactNode | undefined;
 }
 
 export interface NockerlStepperProps extends HTMLAttributes<HTMLOListElement> {
+  /** The steps, from the first to the last. */
   steps: Step[];
-  /** Index of the current (active) step. */
+  /** Which step it is now, counted from 0. All steps before it are done. */
   current: number;
+  /** `horizontal` puts the steps beside each other, and `vertical` below each other. */
   orientation?: NockerlStepperOrientation | undefined;
-  /** Index that is in an error state (only when it is also the current step). */
+  /** Which step has failed. It only shows when that is the current one. */
   errorAt?: number | undefined;
-  /** Jump handler - when set, DONE steps become real buttons. */
+  /** Makes a button of each step that is done, for going back. The later ones never are. */
   onStepClick?: ((index: number) => void) | undefined;
 }
 
@@ -65,7 +67,7 @@ export const NOCKERL_STEPPER_STYLES = `
   width: var(--space-8); height: var(--space-8);          /* 32: clears the 24px web target */
   border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums; line-height: 1;
   border: var(--space-px) solid transparent;
   transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--motion-easing-standard), box-shadow .2s;
@@ -126,7 +128,10 @@ export const NOCKERL_STEPPER_STYLES = `
 .nk-stp__title--error { color: var(--color-status-error); }
 .nk-stp__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-stp__hint { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error);
-  display: inline-flex; align-items: center; gap: var(--space-1); }
+  display: inline-flex; align-items: flex-start; gap: var(--space-1); }
+/* The sign stands in the middle of the first line, however long the words are. */
+.nk-stp__hint svg { flex: 0 0 auto; margin-top: var(--space-px); }
+.nk-stp__why { min-width: 0; }
 
 /* ── VERTICAL: disc + label per row, connector is the rail BELOW each disc ── */
 .nk-stp--v { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-width: var(--size-container-lg); }
@@ -249,7 +254,8 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
                   </span>
                   {status === 'error' ? (
                     <span className="nk-stp__hint">
-                      {IconAlertSm} Couldn&rsquo;t verify, check and retry
+                      {IconAlertSm}
+                      <span className="nk-stp__why">{step.description || 'Couldn’t verify, check and retry'}</span>
                     </span>
                   ) : (
                     step.description && <span className="nk-stp__desc">{step.description}</span>

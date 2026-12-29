@@ -92,6 +92,7 @@ NockerlButton(
 
 `NockerlIconButton` and `NockerlChip` follow the same pattern. All read the ambient
 `LocalNockerlColors`, so they restyle with the active `ThemeMode` and never hardcode a value.
+Every component and its parameters are at [design.nockerl.ai](https://design.nockerl.ai).
 
 ## Building / publishing (maintainers)
 

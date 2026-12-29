@@ -1,18 +1,13 @@
 ---
 title: Chat input
 description: Where somebody writes. A pill that floats over the conversation, with a button for files, and one that sends the text or records the voice.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ChatInputDemo from '../../../components/demos/ChatInputDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ChatInputDemo client:visible />
@@ -106,7 +101,7 @@ NockerlChatInput(
     { name: 'onRemoveAttachment', type: '((Int) -> Unit)?', default: 'null', description: 'Called with the index of an attachment to remove.' },
     { name: 'contextAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something between the attachments and the pill.' },
     { name: 'maxLines', type: 'Int', default: '5', description: 'How many lines the field grows to before it scrolls.' },
-    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when something happens that deserves a vibration, so you can add one.' },
+    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when somebody sends, records or changes over with a long press, so that you can add a vibration. A long press already has one.' },
     { name: 'attachContentDescription', type: 'String', default: '"Attach"', description: 'The accessible name of the attach button.' },
     { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
     { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
@@ -122,8 +117,7 @@ As soon as something is attached, a row of small pictures stands right above the
 you pass `attachments`. Try it in the example: the plus attaches a picture, the small red button takes it away again, and
 sending empties the row.
 
-- **Its edge is orange and as thick as the one of the pill.** Cyan is for what stays, and orange for what somebody can take
-  away.
+- **Its edge is orange,** and as thick as the cyan one of the pill.
 - **When there are too many pictures,** the row scrolls sideways.
 - **You bring the pictures.** To choose them, to make them smaller and to upload them belongs to your app.
 

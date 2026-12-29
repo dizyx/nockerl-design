@@ -1,18 +1,17 @@
 ---
 title: Segmented control
-description: A connected single-track view/mode switch, equal segments with one sliding cyan outline on the active peer.
-status: approved
-platforms: [web, android, swift]
+description: Chooses one of two to five short things that stand beside each other.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import SegmentedControlDemo from '../../../components/demos/SegmentedControlDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For two to five things of which one always counts, like a list, a grid and a board of the same tasks. When each one has
+content of its own, take [tabs](/components/tabs/). When they need an explanation, take a [radio group](/components/radio-group/),
+and when there are more of them, a [select](/components/select/).
 
 <Example caption="Live · web">
   <SegmentedControlDemo client:visible />
@@ -46,8 +45,8 @@ export function TaskViewSwitch() {
   );
 }
 
-// Only icons, for a small space: pass `icon` + `title` (the
-// accessible name) and no `label`.
+// Only icons, for a small space. A screen reader hears the
+// title.
 <NockerlSegmentedControl label="Appearance" size="sm" value={theme} onChange={setTheme}
   segments={[
     { value: 'light', icon: 'sun', title: 'Light' },
@@ -99,6 +98,10 @@ NockerlSegmented(
 
 <PropsTable nameLabel="Prop" component="NockerlSegmentedControl" />
 
+Each segment is a `Segment`:
+
+<PropsTable nameLabel="Field" component="Segment" of="Segment" />
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -107,14 +110,14 @@ NockerlSegmented(
   nameLabel="Parameter"
   rows={[
     { name: 'options', type: 'List<T>', required: true, description: 'The segments, in order. Usually the entries of an <code>enum</code>.' },
-    { name: 'selected', type: 'T', required: true, description: 'The active option.' },
-    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the option that was tapped.' },
-    { name: 'label', type: '(T) -> String', required: true, description: 'Turns an option into its text.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a control as wide as its container.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the whole control and stops it from responding.' },
-    { name: 'segmentIcon', type: '((T) -> ImageVector?)?', default: 'null', description: 'An icon before the text of a segment.' },
+    { name: 'selected', type: 'T', required: true, description: 'The chosen one.' },
+    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the one that somebody chooses.' },
+    { name: 'label', type: '(T) -> String', required: true, description: 'Makes the words of a segment.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> makes it as wide as what is around it.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims all of it, and nobody can choose.' },
+    { name: 'segmentIcon', type: '((T) -> ImageVector?)?', default: 'null', description: 'An icon before the words of a segment.' },
     { name: 'segmentEnabled', type: '(T) -> Boolean', default: '{ true }', description: 'Turns single segments off.' },
-    { name: 'size', type: 'NockerlSegmentedSize', default: 'MD', description: '<code>MD</code>, or <code>SM</code> for a tight settings row.' },
+    { name: 'size', type: 'NockerlSegmentedSize', default: 'MD', description: '<code>MD</code>, or <code>SM</code> for a narrow row of settings.' },
   ]}
 />
 
@@ -126,12 +129,12 @@ NockerlSegmented(
   nameLabel="Parameter"
   rows={[
     { name: 'options', type: '[T]', required: true, description: 'The segments, in order. Usually all cases of an <code>enum</code>.' },
-    { name: 'selected', type: 'T', required: true, description: 'The active option.' },
-    { name: 'label', type: '(T) -> String', required: true, description: 'Turns an option into its text.' },
-    { name: 'icon', type: '((T) -> String?)?', default: 'nil', description: 'Name of an SF Symbol before the text of a segment.' },
+    { name: 'selected', type: 'T', required: true, description: 'The chosen one.' },
+    { name: 'label', type: '(T) -> String', required: true, description: 'Makes the words of a segment.' },
+    { name: 'icon', type: '((T) -> String?)?', default: 'nil', description: 'The name of an SF Symbol, for an icon before the words of a segment.' },
     { name: 'segmentEnabled', type: '(T) -> Bool', default: '{ _ in true }', description: 'Turns single segments off.' },
-    { name: 'size', type: 'NockerlSegmentedSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a tight settings row.' },
-    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Called with the option that was clicked. You keep the state.' },
+    { name: 'size', type: 'NockerlSegmentedSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a narrow row of settings.' },
+    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Called with the one that somebody chooses. You keep it in <code>selected</code>.' },
   ]}
 />
 
@@ -139,15 +142,9 @@ NockerlSegmented(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Use a segmented control to switch between two and five views of the same thing. When each choice has
-its own page of content, use [tabs](/components/tabs/). When options need a description, use a
-[radio group](/components/radio-group/).
+Everywhere, a thin cyan line slides to the chosen segment, whose words are cyan. Nothing is filled.
 
-The look is the same everywhere: a thin gray line around all segments, and a thin cyan one around the
-active segment, whose text is cyan, too. Nothing is filled. The cyan line slides to the new segment, and
-its color never fades from one state to the other.
-
-- **Icons without text, and segments below each other:** only on web, with `title` and `orientation`.
-- **Width:** web has `fullWidth`. On Kotlin the `modifier` decides, and on Swift the control takes all the
-  room it gets.
+- **Only icons, and segments below each other:** only on the web, with `title` and `orientation`.
+- **How wide it is:** as wide as its words on the web, or as what is around it with `fullWidth`. On Kotlin the `modifier` decides,
+  and on Swift it takes all the room it gets.
 </DocCallout>

@@ -1,22 +1,27 @@
 ---
 title: Text field
-description: The Nockerl single-line text field, a recessed input well.
-status: approved
-platforms: [web, android, swift]
+description: A field for a short text on one line, like a name, an address or a password.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import TextFieldDemo from '../../../components/demos/TextFieldDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For a short text on one line: a name, an address, a password. For several lines there is the
+[text area](/components/text-area/), and to look for something the [search field](/components/search-field/). What somebody can
+choose from a list is a [select](/components/select/).
 
 <Example caption="Live · web">
   <TextFieldDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="What the words around it are for">
+- **The label says what goes into the field,** and it stays there. A placeholder goes away with the first letter, so it is only
+  an example.
+- **An error says what is wrong.** The red edge alone tells nobody what to do.
+</DocCallout>
 
 ## Code
 
@@ -75,7 +80,7 @@ NockerlTextField(
 
 ```swift
 // There is no NockerlTextField on Swift. The field is
-// SwiftUI's own, in our recessed well.
+// SwiftUI's own, in the look of ours.
 import NockerlDesign
 
 VStack(alignment: .leading, spacing: NockerlSpace.space1) {
@@ -111,13 +116,13 @@ SecureField("API key", text: $key)
     { name: 'value', type: 'String', required: true, description: 'The text in the field.' },
     { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called when the text changes.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'label', type: 'String?', default: 'null', description: 'The visible label. It stays when somebody types. A placeholder does not replace it.' },
-    { name: 'placeholder', type: 'String?', default: 'null', description: 'Shown while the field is empty.' },
-    { name: 'helperText', type: 'String?', default: 'null', description: 'A line under the field.' },
-    { name: 'errorText', type: 'String?', default: 'null', description: 'Turns the field red and replaces <code>helperText</code>. <code>null</code> means there is no error.' },
+    { name: 'label', type: 'String?', default: 'null', description: 'What goes into the field. It stays there when somebody types.' },
+    { name: 'placeholder', type: 'String?', default: 'null', description: 'Stands in the field while it is empty.' },
+    { name: 'helperText', type: 'String?', default: 'null', description: 'A line below the field.' },
+    { name: 'errorText', type: 'String?', default: 'null', description: 'What is wrong. The field turns red, and these words take the place of <code>helperText</code>. <code>null</code> means that nothing is wrong.' },
     { name: 'leadingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'An icon before the text.' },
-    { name: 'trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'An icon after the text, such as a button that shows a password.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
+    { name: 'trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something behind the text, like a button that shows a password.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field, and nobody can write in it.' },
     { name: 'singleLine', type: 'Boolean', default: 'true', description: '<code>false</code> allows more than one line.' },
     { name: 'maxLines', type: 'Int', default: 'if (singleLine) 1 else 5', description: 'How many lines the field grows to before it scrolls.' },
     { name: 'visualTransformation', type: 'VisualTransformation', default: 'None', description: '<code>PasswordVisualTransformation()</code> hides a password.' },
@@ -129,17 +134,17 @@ SecureField("API key", text: $key)
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` puts any `TextField` or `SecureField` in
-our recessed well. It takes no parameters. The label and an error message are text of your own beside
-the field, and `NockerlHint` is the quiet line under it.
+There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` gives any `TextField` or `SecureField` the look of ours, and takes
+no parameters. The label and an error are texts of your own, and `NockerlHint` is the quiet line below the field.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Every platform draws the field as the same recessed well with 12 px corners.
+Everywhere the field is sunken into the page.
 
-- **Web and Kotlin:** ship `NockerlTextField`, with the label, the hint and the error built in.
-- **Swift:** ships the well as a modifier. The label and the messages are yours.
-- **Required, a character limit and read-only:** only web has them built in.
+- **Web and Kotlin:** `NockerlTextField` brings the label, the line below it and the error, and has a cyan edge while somebody
+  writes in it.
+- **Swift:** has only the look of the field, without the cyan edge. The words around it are yours.
+- **Only on the web:** a star for a field that can't stay empty, counting the letters, and a field that one can only read.
 </DocCallout>

@@ -224,14 +224,14 @@ function Row({ cmd: c, id, query, active, onActivate, onRun }: RowProps) {
 
 // ─── Demo data: real Nockerl commands (actions, navigation, recents) ──────────
 const COMMANDS: Command[] = [
-  { id: 'new-session', label: 'New session', hint: 'Start a fresh Cloud Agent session', group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'] },
-  { id: 'run-task', label: 'Run task…', hint: 'Dispatch the next queued ticket', group: 'Actions', icon: 'bolt', shortcut: ['⌘', '↵'] },
-  { id: 'open-terminal', label: 'Open web console', hint: 'Attach to the running session', group: 'Actions', icon: 'terminal', shortcut: ['⌘', 'J'] },
-  { id: 'toggle-theme', label: 'Toggle theme', hint: 'NockerlSwitch light / dark appearance', group: 'Actions', icon: 'theme', shortcut: ['⌘', '⇧', 'L'] },
-  { id: 'pull-memory', label: 'Search memory', hint: 'Vector context (coming soon)', group: 'Actions', icon: 'doc', disabled: true },
-  { id: 'go-projects', label: 'Go to Projects', hint: 'All workspaces and repos', group: 'Navigation', icon: 'folder', shortcut: ['G', 'P'] },
-  { id: 'go-inbox', label: 'Go to Inbox', hint: '3 unread notifications', group: 'Navigation', icon: 'inbox', shortcut: ['G', 'I'] },
-  { id: 'go-cluster', label: 'Go to Cluster', hint: 'local cluster · 4 nodes online', group: 'Navigation', icon: 'cluster', shortcut: ['G', 'C'] },
+  { id: 'new-session', label: 'New session', hint: 'Begin with an empty chat', group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'] },
+  { id: 'run-task', label: 'Run task…', hint: 'Begin with the next one', group: 'Actions', icon: 'bolt', shortcut: ['⌘', '↵'] },
+  { id: 'open-terminal', label: 'Open web console', hint: 'See what runs', group: 'Actions', icon: 'terminal', shortcut: ['⌘', 'J'] },
+  { id: 'toggle-theme', label: 'Toggle theme', hint: 'Light or dark', group: 'Actions', icon: 'theme', shortcut: ['⌘', '⇧', 'L'] },
+  { id: 'pull-memory', label: 'Search memory', hint: 'Comes later', group: 'Actions', icon: 'doc', disabled: true },
+  { id: 'go-projects', label: 'Go to Projects', hint: 'All of them', group: 'Navigation', icon: 'folder', shortcut: ['G', 'P'] },
+  { id: 'go-inbox', label: 'Go to Inbox', hint: 'Three are unread', group: 'Navigation', icon: 'inbox', shortcut: ['G', 'I'] },
+  { id: 'go-cluster', label: 'Go to Cluster', hint: 'Four computers are online', group: 'Navigation', icon: 'cluster', shortcut: ['G', 'C'] },
   { id: 'recent-design', label: 'nockerl-design · docs site', hint: 'Streaming · 2 tools running', group: 'Recent', icon: 'doc' },
   { id: 'recent-gateway', label: 'api-server · gateway refactor', hint: 'Idle · last active 12m ago', group: 'Recent', icon: 'terminal' },
   { id: 'recent-credential-store', label: 'credential-store · allowlist audit', hint: 'Needs attention · approval required', group: 'Recent', icon: 'folder' },
@@ -450,20 +450,18 @@ export const compose = {
  */
 export default function CommandPaletteDemo() {
   const [ran, setRan] = useState<string | null>(null);
-  const [count, setCount] = useState(0);
-  const onRun = (label: string) => { setRan(label); setCount((c) => c + 1); };
 
   return (
     <div className="nk-cmd-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-cmd-demo__lbl">Press ⌘K (or Ctrl-K) inside the stage: type, ↑↓, Enter, Esc</p>
-      <CommandPalette onRun={onRun} />
+      <p className="nk-cmd-demo__lbl">Press ⌘K or Ctrl K, or the button</p>
+      <CommandPalette onRun={setRan} />
 
       <p className="nk-cmd-demo__count" role="status" aria-live="polite">
         {ran
-          ? <>Ran <span className="nk-cmd-demo__ran">“{ran}”</span> · <b>{count}</b> command{count === 1 ? '' : 's'} run. The island is live.</>
-          : <>No command run yet. Launch the palette and press Enter on a row.</>}
+          ? <>Chosen: <span className="nk-cmd-demo__ran">“{ran}”</span></>
+          : <>Nothing chosen yet</>}
       </p>
     </div>
   );

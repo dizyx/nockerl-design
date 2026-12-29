@@ -2,15 +2,15 @@
  * NockerlPagination: the Tier-3 numeric page-navigation primitive. ONE home for the windowed
  * page bar the dashboard + any list endpoint needs, so page navigation can never drift.
  * It COMPOSES the real controls: NockerlIconButton (prev/next), NockerlButton (page cells + the
- * current-page cyan-selected fill). The rows-per-page Select + the "showing X-Y of Z"
+ * current page, which is off and so has a gray ground). The rows-per-page Select + the "showing X-Y of Z"
  * summary stay with the consumer (they speak the limit/offset/total vocabulary the apps
  * use); NockerlPagination owns only the control row.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - every cell is the house control (12px radius, static fill, flash-free feedback).
  *     It is a NockerlButton, so that rule lives in ONE place.
- *   - the CURRENT page reuses the button-primary SELECTED treatment (solid cyan
- *     lit from above, aria-current="page"); prev/next disable at the bounds (still SEEN).
+ *   - the CURRENT page is a button that is off, so its ground is gray, with
+ *     aria-current="page"; prev/next disable at the bounds (still SEEN).
  *   - ellipsis is a non-interactive truncation gap, never a button.
  *   - focus is an OUTLINE ring (from the composed NockerlButton/NockerlIconButton).
  *
@@ -33,24 +33,19 @@ const IconPrev = <NockerlIcon path="m15 6-6 6 6 6" />;
 const IconNext = <NockerlIcon path="m9 6 6 6-6 6" />;
 
 export interface NockerlPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
-  /** Current page (1-based). */
+  /** The current page. The first one is 1. */
   page: number;
-  /** Total number of pages. */
+  /** How many pages there are. */
   pageCount: number;
-  /** Called with the next page (already clamped to 1..pageCount). */
+  /** Called with the number of the page that somebody wants. */
   onChange: (page: number) => void;
-  /** numbered (default) · compact · prev-next. */
+  /** `numbered` has a button for each page. `compact` says "Page 3 of 12" between two arrows, and `prev-next` has two buttons with words. */
   variant?: NockerlPaginationVariant | undefined;
-  /** How many page cells to show either side of the current page (numbered). */
+  /** With `numbered`: how many pages stand at each side of the current one. What is left out becomes "…". */
   siblings?: number | undefined;
-  /**
-   * Color of the compact "Page X of Y" label. 'neutral' (default) keeps the WHOLE phrase in the
-   * card text color (accent-restraint law); 'accent' tints the ENTIRE phrase cyan. Never a partial
-   * tint: the whole phrase shares one color, never a lone cyan digit. No effect on the
-   * numbered / prev-next variants.
-   */
+  /** With `compact`: `neutral` has the color of any other text, and `accent` makes all of the words cyan. */
   tone?: NockerlPaginationTone | undefined;
-  /** Accessible name for the <nav> landmark. */
+  /** What it is, for a screen reader. */
   label?: string | undefined;
 }
 

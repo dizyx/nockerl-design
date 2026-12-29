@@ -56,21 +56,21 @@ export type CheckedState = boolean | 'mixed';
  */
 export interface NockerlCheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'checked' | 'size'> {
-  /** Tri-state checked value. `'mixed'` renders the indeterminate dash. */
+  /** `true`, `false`, or `'mixed'` for a box that stands for several others, when only some of them are checked. */
   checked: CheckedState;
-  /** Fired with the next boolean value. Ignored while disabled. */
+  /** Called with `true` or `false` when somebody clicks. */
   onChange?: ((next: boolean) => void) | undefined;
-  /** Persistent visible label (rendered beside the box, the box is its target). */
+  /** The words beside the box. A click on them counts, too. */
   label?: string | undefined;
-  /** Supporting line under the label. */
+  /** A smaller line below the words. */
   description?: string | undefined;
-  /** Box scale. `md` matches the platform default. */
+  /** `sm` is 16 large, and `md` 20. */
   size?: NockerlCheckboxSize | undefined;
-  /** Inert + clearly-seen (never invisible) state. */
+  /** Dims the box, and nobody can change it. */
   disabled?: boolean | undefined;
-  /** Invalid: warm error border + a "!" mark + a message. Color is never alone. */
+  /** For a box that somebody has to check. Its edge turns red, and "Required to continue" stands below the words. */
   invalid?: boolean | undefined;
-  /** aria-label when there is no visible `label` (standalone / inline use). */
+  /** What the box is for, for a screen reader, when there is no `label`. */
   ariaLabel?: string | undefined;
 }
 
@@ -182,7 +182,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb--invalid .nk-cb__box { border-color: var(--color-status-error); }
 .nk-cb--invalid .nk-cb__bang { color: var(--color-status-error); opacity: 1; }
 .nk-cb__bang { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0;
-  font-size: var(--font-size-12); font-weight: var(--font-weight-bold); line-height: 1; pointer-events: none; }
+  font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: 1; pointer-events: none; }
 .nk-cb__input:checked ~ .nk-cb__box .nk-cb__bang { opacity: 0; }
 
 /* The disabled state stays inert but clearly legible (never faded to invisible). */

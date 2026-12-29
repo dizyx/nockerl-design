@@ -1,18 +1,16 @@
 ---
 title: Skeleton loader
-description: Content-shaped placeholder blocks with a token-driven shimmer, shown while content loads so the layout never jumps.
-status: approved
-platforms: [web, android, swift]
+description: Gray boxes in the shape of what will stand there.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import SkeletonDemo from '../../../components/demos/SkeletonDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For waiting when it is clear what will stand there, like the rows of a list. The boxes have the size of what is coming, so nothing
+jumps when it comes. Without a known shape, take a [spinner](/components/spinner/). A [table](/components/table/) has gray lines of
+its own, with `loading`.
 
 <Example caption="Live · web">
   <SkeletonDemo client:visible />
@@ -49,8 +47,8 @@ export function SessionList({ sessions }: { sessions?: Session[] }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no skeleton on Kotlin. Draw boxes in the shape
-// of what is coming.
+// There is no skeleton on Kotlin. These are boxes in our gray,
+// in the shape of a row.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -73,8 +71,8 @@ Row(
 <Fragment slot="swift">
 
 ```swift
-// There is no skeleton on Swift. SwiftUI turns any view
-// into its own placeholder, at its exact size.
+// There is no skeleton of ours on Swift. SwiftUI turns any view
+// into gray boxes of the same size.
 SessionRow(session: placeholder)
     .redacted(reason: .placeholder)
     .accessibilityLabel("Loading session")
@@ -83,36 +81,12 @@ SessionRow(session: placeholder)
 </Fragment>
 </DocTabs>
 
-## Parameters
+On Swift, `.unredacted()` keeps a part of the view as it is.
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
+## Parameters
 
 <PropsTable nameLabel="Prop" component="NockerlSkeleton" of="NockerlSkeleton" />
 
 <PropsTable nameLabel="Prop" component="NockerlSkeletonGroup" of="NockerlSkeletonGroup" />
 
-With less motion, both stand still.
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no skeleton on Kotlin yet.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no skeleton on Swift, and you hardly need one. Put `.redacted(reason: .placeholder)` on the real
-view while it loads. `.unredacted()` keeps a part of it visible.
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-Use a skeleton when you know the shape of what is coming. For waiting without a shape, use a
-[spinner](/components/spinner/). For a known length, use a [progress bar](/components/progress-bar/).
-
-- **Web:** `NockerlSkeleton`, and `NockerlSkeletonGroup` around all shapes for one thing.
-- **Kotlin:** draw it yourself, as shown above.
-- **Swift:** the system does it, and its shapes stand still.
-</DocCallout>
+For somebody who wants less motion, the shapes stand still.

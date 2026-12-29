@@ -55,9 +55,9 @@ export type ShellNavSurface = 'solid' | 'translucent';
 export type ShellPreset = 'web' | 'android' | 'voice';
 interface PresetConfig { label: string; topBar: boolean; brandInTopBar: boolean; defaultLayout: ShellLayout; defaultNavSurface: ShellNavSurface; }
 const PRESETS: Record<ShellPreset, PresetConfig> = {
-  web: { label: 'Web · mix', topBar: true, brandInTopBar: true, defaultLayout: 'expanded', defaultNavSurface: 'translucent' },
-  android: { label: 'Android · top bar', topBar: true, brandInTopBar: true, defaultLayout: 'rail', defaultNavSurface: 'solid' },
-  voice: { label: 'Voice · left nav', topBar: false, brandInTopBar: false, defaultLayout: 'expanded', defaultNavSurface: 'translucent' },
+  web: { label: 'Web', topBar: true, brandInTopBar: true, defaultLayout: 'expanded', defaultNavSurface: 'translucent' },
+  android: { label: 'Android', topBar: true, brandInTopBar: true, defaultLayout: 'rail', defaultNavSurface: 'solid' },
+  voice: { label: 'Voice', topBar: false, brandInTopBar: false, defaultLayout: 'expanded', defaultNavSurface: 'translucent' },
 };
 
 export interface ShellDestination {
@@ -89,10 +89,10 @@ const DESTINATIONS: ShellDestination[] = [
 
 // Per-destination copy so the content region visibly swaps on selection.
 const BODY: Record<string, { kicker: string; head: string; sub: string }> = {
-  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Designing the app-shell scaffold to the token standard.' },
-  tasks: { kicker: 'Needs attention · 1 approval', head: 'Reconcile control radius', sub: 'Promote the on-accent helpers to first-class tokens.' },
-  files: { kicker: 'Working tree · 3 changed', head: 'AppShellDemo.tsx', sub: 'Self-contained, token-only, keyboard-operable.' },
-  cluster: { kicker: 'Idle · 4 nodes online', head: 'Compute Cluster', sub: 'Tensor parallel across the local fabric.' },
+  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Works on the page about the app shell.' },
+  tasks: { kicker: 'Needs attention · 1 approval', head: 'Look at the new corners', sub: 'Somebody has to say yes or no.' },
+  files: { kicker: 'Working tree · 3 changed', head: 'AppShellDemo.tsx', sub: 'Changed five minutes ago.' },
+  cluster: { kicker: 'Idle · 4 nodes online', head: 'Cluster', sub: 'All four of them are here.' },
 };
 
 // ─── The signature faceted field is the shipped NockerlFacetedBackground primitive: one
@@ -120,7 +120,7 @@ const STYLES = `
   background: var(--color-canvas); height: 360px;
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-as__facets { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.nk-as__grid { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; }
+.nk-as__grid { position: absolute; inset: 0; display: grid; grid-template: auto 1fr / minmax(0, 1fr); }
 
 /* ── Top bar, lifted off the facet ground (a cyan line + the shadow of a card) ── */
 .nk-as__topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); min-height: var(--space-12);
@@ -159,7 +159,7 @@ const STYLES = `
 .nk-as__content { position: relative; flex: 1 1 auto; min-width: 0; padding: var(--space-4); overflow: hidden; }
 .nk-as__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
-.nk-as__card { position: relative; padding: var(--space-4); max-width: 320px; }
+.nk-as__card { position: relative; padding: var(--space-4); min-width: var(--size-container-xs); max-width: 320px; }   /* on a phone, the stage cuts it off */
 .nk-as__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-as__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-as__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
@@ -306,8 +306,8 @@ export function AppShell({
 }
 
 const LAYOUTS: { id: ShellLayout; label: string }[] = [
-  { id: 'expanded', label: 'Expanded' },
-  { id: 'rail', label: 'Rail' },
+  { id: 'expanded', label: 'With names' },
+  { id: 'rail', label: 'Only icons' },
 ];
 
 // AppShell is a LEAF shell: nav is DATA (destinations[]) and the content region is internal (no
@@ -340,29 +340,29 @@ export default function AppShellDemo() {
     <div className="nk-as">
       <style>{STYLES}</style>
 
-      <div className="nk-as__toolbar" role="group" aria-label="Shell configuration">
+      <div className="nk-as__toolbar" role="group" aria-label="What the example shows">
         <span className="nk-as__navlabel" style={{ margin: 0 }}>Platform</span>
         <NockerlSegmentedControl
           segments={(Object.keys(PRESETS) as ShellPreset[]).map((p) => ({ value: p, label: PRESETS[p].label }))}
           value={preset}
           onChange={(n) => pickPreset(n as ShellPreset)}
-          label="Platform preset"
+          label="Platform"
           size="sm"
         />
-        <span className="nk-as__navlabel" style={{ margin: 0 }}>Nav</span>
+        <span className="nk-as__navlabel" style={{ margin: 0 }}>Places</span>
         <NockerlSegmentedControl
           segments={LAYOUTS.map((l) => ({ value: l.id, label: l.label }))}
           value={layout}
           onChange={(n) => setLayout(n as ShellLayout)}
-          label="Nav layout"
+          label="The places at the side"
           size="sm"
         />
-        <span className="nk-as__navlabel" style={{ margin: 0 }}>Surface</span>
+        <span className="nk-as__navlabel" style={{ margin: 0 }}>Ground</span>
         <NockerlSegmentedControl
-          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'Translucent' }]}
+          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'See-through' }]}
           value={navSurface}
           onChange={(n) => setNavSurface(n as ShellNavSurface)}
-          label="Nav surface"
+          label="The ground behind the places"
           size="sm"
         />
       </div>
@@ -377,8 +377,7 @@ export default function AppShellDemo() {
       />
 
       <p className="nk-as__hint">
-        <b>{PRESETS[preset].label}</b> · nav <b>{LAYOUTS.find((l) => l.id === layout)!.label}</b> · viewing{' '}
-        <b>{DESTINATIONS.find((d) => d.id === selected)!.label}</b>. The brand sits ONCE (the top bar for web and Android, the nav for Voice), never duplicated; bottom-nav is retired. Tab in, arrow-key the destinations, the facet drifts behind. Live.
+        On <b>{PRESETS[preset].label}</b>, the name of the app stands {PRESETS[preset].brandInTopBar ? 'in the top bar' : 'above the places'}.
       </p>
     </div>
   );

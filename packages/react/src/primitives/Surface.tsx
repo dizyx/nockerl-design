@@ -49,16 +49,22 @@ const SURFACE_CSS = `
 
 export interface NockerlSurfaceProps
   extends Omit<AllHTMLAttributes<HTMLElement>, 'className' | 'style' | 'children' | 'as'> {
-  /** Sanctioned surface type: 'card' (--radius-card) | 'panel' (--radius-panel). Default card. */
+  /** Its corners: `card` has 16, and `panel` 12. */
   variant?: NockerlSurfaceVariant | undefined;
-  /** How far it lifts: 1 resting, 2 card, 3 floating, 4 dialog or toast. Without it, there is no shadow. */
+  /**
+   * How high it lies. The higher, the longer its shadow: 1 for a card in a chat, 2 for any other card, 3 for what floats over the page, and
+   * 4 for a dialog or a toast. Without it, there is no shadow.
+   */
   level?: NockerlSurfaceLevel | undefined;
-  /** Drop the hairline border (depth then reads from shadow + sheen alone). */
+  /** Leaves out the thin line around it. */
   flat?: boolean | undefined;
-  /** Element tag to render. Default 'div'. */
+  /** Another element, like `section`, or `button` for a card that somebody can press. */
   as?: ElementType | undefined;
+  /** A class of your own. */
   className?: string | undefined;
+  /** Styles of your own, like `padding`. By itself, it has no space around its content. */
   style?: CSSProperties | undefined;
+  /** What stands on it. */
   children?: ReactNode;
 }
 

@@ -1,16 +1,11 @@
 ---
 title: Typography
 description: The Nockerl type system. Outfit, thin-forward, hierarchy from size, 500 as the bold cap, and emphasis by contrast.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import TypeSpecimen from '../../../components/TypeSpecimen.tsx';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <DocCallout tone="tip" title="Migrating a macOS app?">
 Apple reuses text-style names across iOS and macOS at **different sizes**. Read the
@@ -44,9 +39,9 @@ as it gets *larger*:
 
 ## 500 is the bold cap
 
-Nockerl type is **never set heavier than 500** (medium). The legacy `semibold` and `bold`
-weights are aliases that resolve to **500**, so any older reference auto-caps. There is no
-600 / 700 anywhere. "Bold," in Nockerl, means 500.
+Nockerl type is **never set heavier than 500** (medium). There is no 600 or 700 anywhere: "bold," in
+Nockerl, means 500. The older names `semibold` and `bold` are 500 as well. On the web they go with
+3.0, because Tailwind has the same two names with 600 and 700. Take `--font-weight-medium`.
 
 ## Emphasis by contrast, never additive bold
 
@@ -143,7 +138,7 @@ sparingly; the system leans on **weight and color** for emphasis rather than sla
 ## Tokens
 
 Published as `--font-family-*`, `--font-weight-*` (thin 100 · extralight 200 · light 300 ·
-regular 400 · medium 500, with `semibold` / `bold` capped to 500), `--font-size-*`,
+regular 400 · medium 500), `--font-size-*`,
 `--font-line-height-*`, and the composite `--type-*-{font-family,font-weight,font-size,line-height}`
 sets in `@dizyx/nockerl-tokens`. On web, Outfit and Space Mono load as web fonts.
 

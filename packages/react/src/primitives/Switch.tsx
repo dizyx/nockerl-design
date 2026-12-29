@@ -52,19 +52,19 @@ export type NockerlSwitchSize = 'sm' | 'md';
  */
 export interface NockerlSwitchProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
-  /** Controlled checked state. */
+  /** Whether it is on. */
   checked: boolean;
-  /** Fired with the next checked value. Ignored while disabled or loading. */
+  /** Called with `true` or `false` when somebody switches. */
   onChange?: ((next: boolean) => void) | undefined;
   /** The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too. */
   label?: string | undefined;
   /** A second line below the label. */
   description?: string | undefined;
-  /** Track + thumb scale. `md` matches the Material/system default. */
+  /** `sm` is 22 high, and `md` 26. */
   size?: NockerlSwitchSize | undefined;
-  /** Inert + clearly-seen (never invisible) state. */
+  /** Dims the switch, and nobody can change it. */
   disabled?: boolean | undefined;
-  /** Awaiting async confirmation. Shows a spinner in the thumb and blocks re-toggle. */
+  /** For the moment in which your app saves the setting. A ring turns in the switch, and nobody can change it. */
   loading?: boolean | undefined;
   /** The name for a screen reader, for a switch without a `label`. */
   ariaLabel?: string | undefined;

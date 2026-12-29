@@ -1,18 +1,18 @@
 ---
 title: Split button
-description: A default action welded to a caret that opens a menu of alternatives.
-status: approved
-platforms: [web, android, swift]
+description: A button for the usual action, and an arrow beside it that opens a few others. Not in our packages yet.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import SplitButtonDemo from '../../../components/demos/SplitButtonDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, a [button](/components/button/) beside a
+[menu](/components/menu/) does the same.
+
+For something that somebody mostly does in one way, with a few others that are close to it, like "Send" and "Send later". When
+none of them is the usual one, a [menu](/components/menu/) alone is enough.
 
 <Example caption="Live · web">
   <SplitButtonDemo client:visible />
@@ -21,40 +21,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 ## Code
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. The main part runs onAction. Only the caret
-// opens the menu.
-
-export function ComposeBar() {
-  const [defaultId, setDefaultId] = useState('send');
-  return (
-    <SplitButton
-      variant="primary"
-      leadingIcon="send"
-      defaultActionId={defaultId}
-      onAction={(id) => runSend(id)}          // primary OR a picked menu item
-      onDefaultChange={setDefaultId}          // a picked item becomes the new default
-      actions={[
-        { id: 'send', label: 'Send now', icon: 'send' },
-        { id: 'later', label: 'Send later', icon: 'clock' },
-        { id: 'archive', label: 'Send & archive', icon: 'archive' },
-        { id: 'draft', label: 'Save as draft', icon: 'edit', keepDefault: true },
-      ]}
-    />
-  );
-}
-```
-
-</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no split button of ours on Kotlin yet. This is
-// Material's, which is still experimental. The main part runs the
-// current default, and the arrow opens the menu.
+// There is no split button of ours on Kotlin. This is the one
+// of Material. Its first part does the usual thing, and the
+// arrow opens the menu.
 var expanded by remember { mutableStateOf(false) }
 var default by remember { mutableStateOf("send") }
 
@@ -93,9 +65,8 @@ DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
 <Fragment slot="swift">
 
 ```swift
-// There is no split button of ours on Swift. A system menu
-// with a primaryAction is one: the label runs the action, and the
-// arrow opens the menu.
+// There is no split button of ours on Swift. The menu of the
+// system is one, as soon as it has a primaryAction.
 @State private var current = "send"
 
 Menu {
@@ -106,77 +77,19 @@ Menu {
 } label: {
     Label(label(for: current), systemImage: "paperplane.fill")
 } primaryAction: {
-    run(current)                               // the primary segment's default action
+    run(current)                               // a click on the words
 }
 .menuStyle(.button)
 .buttonStyle(.borderedProminent)
 
-func run(_ id: String) { current = id; send(id) } // a picked item becomes the new default
+func run(_ id: String) { current = id; send(id) } // what somebody chooses becomes the usual one
 ```
 
 </Fragment>
 </DocTabs>
 
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'actions', type: 'SplitAction[]', required: true, description: 'Ordered list of <code>{ id, label, icon?, danger?, keepDefault? }</code>. The first is the initial default; the caret menu lists them all.' },
-    { name: 'onAction', type: '(id: string) => void', required: true, description: 'Fired by the primary segment (current default) AND by a picked menu item. Ignored while <code>disabled</code>.' },
-    { name: 'defaultActionId', type: 'string', description: 'Controlled id of the action the primary segment fires. Uncontrolled if omitted (tracks the last pick).' },
-    { name: 'onDefaultChange', type: '(id: string) => void', description: 'Called when a picked item promotes itself to the new default (skipped for <code>keepDefault</code> items).' },
-    { name: 'variant', type: "'primary' | 'secondary' | 'tertiary' | 'destructive'", default: "'primary'", description: 'Shared fill across both segments, following the Button emphasis ladder. One primary per view.' },
-    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Control height + padding; the caret is a square of the same height.' },
-    { name: 'leadingIcon', type: 'string', description: 'Optional glyph before the default label on the primary segment.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'The WHOLE control inert and <strong>clearly seen</strong> (never faded to invisible). A split never half-disables: both segments always share one state.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'leadingButton', type: '@Composable () -> Unit', required: true, description: 'The default-action segment. Wrap <code>SplitButtonDefaults.LeadingButton(onClick = …)</code>. Rounds the leading corners.' },
-    { name: 'trailingButton', type: '@Composable () -> Unit', required: true, description: 'The caret segment: <code>SplitButtonDefaults.TrailingButton(checked, onCheckedChange)</code> toggling a <code>DropdownMenu</code>. Rounds the trailing corners.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the two-segment layout.' },
-    { name: 'spacing', type: 'Dp', default: 'SplitButtonDefaults.Spacing', description: 'The hairline gap between the two segments (the divider seam).' },
-    { name: 'expanded', type: 'Boolean', default: 'false', description: 'State you hold for the menu; bind to the trailing button’s <code>checked</code> and the <code>DropdownMenu</code>’s <code>expanded</code>.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'Passed to BOTH inner buttons together, because a split never half-disables (the whole control shares one state).' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="swift">
-
-`Menu(primaryAction:)` is the native split button: the label fires `primaryAction`,
-the attached caret opens the menu. State (`isEnabled`, pressed) comes from the
-SwiftUI environment. There is no button style of ours yet, so this uses the system's prominent one.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'content', type: '@ViewBuilder', description: 'The menu body: <code>Button</code>/<code>Label</code> rows, <code>Section</code>, <code>Divider()</code>; a leading <code>systemImage: "checkmark"</code> marks the current default.' },
-    { name: 'label', type: '@ViewBuilder', description: 'The primary segment’s content (the default action’s <code>Label</code>).' },
-    { name: 'primaryAction', type: '() -> Void', description: 'Fired by the primary segment directly, which is the split-button behaviour. Without it, the whole control is a plain Menu (no default action).' },
-    { name: '.menuStyle(.button)', type: 'MenuStyle', description: 'Renders the trigger as a button with the attached caret (the welded two-segment look).' },
-    { name: '.buttonStyle(.borderedProminent)', type: 'ButtonStyle', description: "The system's filled button. Add <code>.tint(_:)</code> for our cyan." },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
 <DocCallout tone="note" title="Where the platforms differ">
-Use a split button when one action is the obvious one and a few others are close to it. For a single action
-use a [button](/components/button/), and when none is obvious a [menu](/components/menu/).
-
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin:** Material's `SplitButtonLayout`, which is still experimental.
-- **Swift:** the system's `Menu` with a `primaryAction`. On an iPhone a long press opens the menu.
+- **Web:** has none.
+- **Kotlin:** Material has one, `SplitButtonLayout`. It is still an experiment there, and in the look of Material.
+- **Swift:** the `Menu` of the system with a `primaryAction` is one. On an iPhone, a long press opens the menu.
 </DocCallout>

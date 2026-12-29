@@ -4,7 +4,7 @@
  * This is the COLLECTION, not the row. The single row (leading mark + primary +
  * secondary + trailing) is documented by `list-item`; here we compose many rows
  * and document how the container ARRANGES them: section headers, the hairline
- * dividers BETWEEN rows, density (comfortable vs dense), grouped-card (inset) vs
+ * dividers BETWEEN rows, grouped-card (inset) vs
  * full-bleed, list-level selection (single + multi), a sticky section header in a
  * scroll region, and the loading / empty affordances.
  *
@@ -35,7 +35,6 @@
  *     NOT a glow, NOT a fill swap. Cyan is the only brand accent; the
  *     leading STATUS mark is a status-colored ICON (shape + color dual-coding, never a
  *     bare dot).
- *   • density changes spacing only (row min-height + padding), never the fill.
  *   • a selectable list is a real listbox (roles + arrow-key roving focus);
  *     focus is an OUTLINE ring, never a colored shadow.
  *
@@ -46,9 +45,8 @@
  * skeleton-shimmer keyframe, transition curves).
  */
 import { useState } from 'react';
-import { NockerlDivider, NockerlIcon, NockerlListItem, NockerlListboxOption, NockerlSegmentedControl, NockerlSurface, listboxRun, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlDivider, NockerlIcon, NockerlListItem, NockerlListboxOption, NockerlSurface, listboxRun, type ComposeContract } from '@dizyx/nockerl-react';
 
-type Density = 'comfortable' | 'dense';
 type Status = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
 // The leading STATUS mark (an ICON: shape + color dual-coding, never a bare
@@ -57,7 +55,7 @@ type Status = 'success' | 'warning' | 'error' | 'info' | 'idle';
 // live here (feeding a `leadingIcon` wrapper) moved into the primitive verbatim.
 
 // The container owns layout: section headers (muted label), hairlines BETWEEN
-// rows (inset to the content column), density (spacing only), grouped-card vs
+// rows (inset to the content column), grouped-card vs
 // full-bleed, and the selected-row cyan treatment. Rows are intentionally minimal
 // inline markup; the row's own anatomy is the `list-item` page's job.
 const STYLES = `
@@ -101,9 +99,6 @@ const STYLES = `
    wash, leading mark, trailing value/check, and selection wash. The row + divider
    recipes that used to live here (.nk-ls-row*, .nk-ls-div*) moved into those
    primitives (and the NockerlDivider primitive), so only the CONTAINER chrome remains. */
-/* DENSITY: the compact toggle now only tightens the section-header padding; the
-   NockerlListItem / NockerlListboxOption rows have no density variant (see the demo FLAG note). */
-.nk-ls--dense .nk-ls-sec { padding: var(--space-2) var(--space-3) var(--space-1); }
 
 /* ── Loading: skeleton rows (shimmer is interpolatable opacity, not a fill swap) ── */
 .nk-ls-sk { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
@@ -122,11 +117,9 @@ const STYLES = `
 .nk-ls-empty__t { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 .nk-ls-empty__s { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 
-/* ── A scrollable region (proves the sticky header + density). ──────────── */
+/* ── A scrollable region (proves the sticky header). ────────────────────── */
 .nk-ls-scroll { max-height: 224px; overflow-y: auto; }
 
-/* ── controls ──────────────────────────────────────────────────────────── */
-.nk-ls-ctl { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
 
 .nk-ls__cap { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-ls__cap b { color: var(--color-accent-primary); }
@@ -189,7 +182,6 @@ const FILES: Row[] = [
 export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default function ListDemo() {
-  const [density, setDensity] = useState<Density>('comfortable');
   const [picked, setPicked] = useState('r2');                       // single-select
   const [checked, setChecked] = useState<Set<string>>(new Set(['f1', 'f3'])); // multi
 
@@ -210,25 +202,14 @@ export default function ListDemo() {
     setChecked((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
-    <div className={`nk-ls${density === 'dense' ? ' nk-ls--dense' : ''}`}>
+    <div className="nk-ls">
       <style>{STYLES}</style>
-
-      <div className="nk-ls-ctl">
-        <span className="nk-ls__lbl" style={{ margin: 0 }}>Density</span>
-        <NockerlSegmentedControl
-          segments={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'dense', label: 'Dense' }]}
-          value={density}
-          onChange={(n) => setDensity(n as Density)}
-          label="Density"
-          size="sm"
-        />
-      </div>
 
       <div className="nk-ls__grid">
         {/* 1. GROUPED-CARD (inset): section headers carry structure; rows wrapped so
             the NockerlListItem inter-row hairline is suppressed (this list has no dividers). */}
         <div>
-          <p className="nk-ls__lbl">Grouped card: sections carry structure, no inset hairlines</p>
+          <p className="nk-ls__lbl">In a card, with a heading for each group</p>
           <NockerlSurface level={2} className="nk-ls-card">
             <Section label="Running" count={RUNNING.length} />
             {RUNNING.map((r) => (
@@ -247,7 +228,7 @@ export default function ListDemo() {
 
         {/* 2b. ZEBRA (experimental): opt-in alternating-row tone on a plain card. */}
         <div>
-          <p className="nk-ls__lbl">Zebra (experimental): opt-in alternating row tone</p>
+          <p className="nk-ls__lbl">Striped rows, an experiment</p>
           <NockerlSurface level={2} className="nk-ls-card nk-ls-card--zebra">
             {FILES.map((r) => (
               <div key={r.id}>
@@ -259,7 +240,7 @@ export default function ListDemo() {
 
         {/* 2. FULL-BLEED (plain): the dense tree idiom, no card, full-width NockerlDivider rules. */}
         <div>
-          <p className="nk-ls__lbl">Full-bleed (plain): no card, edge-to-edge rules</p>
+          <p className="nk-ls__lbl">Without a card, with lines across the whole width</p>
           <div className="nk-ls-plain">
             <Section label="Project files" count={FILES.length} />
             {FILES.map((r, i) => (
@@ -276,7 +257,7 @@ export default function ListDemo() {
         {/* 3. SELECTABLE (single): a real listbox of NockerlListboxOption rows; the listbox
             keeps focus + points aria-activedescendant at the selected option. Up/Down move. */}
         <div>
-          <p className="nk-ls__lbl">Selectable · single · ↑/↓ to move, one cyan indicator</p>
+          <p className="nk-ls__lbl">To choose one, also with the arrow keys</p>
           <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-label="Active sessions" tabIndex={0}
             aria-activedescendant={`opt-${picked}`} onKeyDown={onListKey}>
             {all.map((r) => (
@@ -298,7 +279,7 @@ export default function ListDemo() {
         {/* 4. SELECTABLE (multi): a multi-select listbox of NockerlListboxOption rows with the
             leading checkbox indicator (the primitive's recessed-well tick box). */}
         <div>
-          <p className="nk-ls__lbl">Selectable · multi · leading checkboxes</p>
+          <p className="nk-ls__lbl">To choose several</p>
           <NockerlSurface level={2} className="nk-ls-card" role="listbox" aria-multiselectable="true" aria-label="Files (multi-select)">
             {FILES.map((r, i) => (
               <NockerlListboxOption
@@ -322,7 +303,7 @@ export default function ListDemo() {
       <div className="nk-ls__grid">
         {/* 5. STICKY section header in a scroll region. */}
         <div>
-          <p className="nk-ls__lbl">Sticky section header: scroll the region</p>
+          <p className="nk-ls__lbl">The heading stays while the rows scroll</p>
           <NockerlSurface level={2} className="nk-ls-card">
             <div className="nk-ls-scroll">
               <Section label="Today" count={RUNNING.length} sticky />
@@ -345,7 +326,7 @@ export default function ListDemo() {
 
         {/* 6. LOADING (skeleton rows) + EMPTY hint, side by side. */}
         <div>
-          <p className="nk-ls__lbl">Loading (skeleton) &amp; empty affordance</p>
+          <p className="nk-ls__lbl">While it loads, and when it is empty</p>
           <NockerlSurface level={2} className="nk-ls-card" aria-busy="true" aria-label="Loading sessions">
             {[0, 1, 2].map((i) => (
               <div key={i}>
@@ -371,8 +352,8 @@ export default function ListDemo() {
       </div>
 
       <p className="nk-ls__cap">
-        Selected session <b>{picked}</b> · {checked.size} file{checked.size === 1 ? '' : 's'} checked ·{' '}
-        <b>{density}</b> density. The container is live: change <b>--color-divider</b> and every hairline moves.
+        Chosen session: <b>{picked}</b> · {checked.size} file{checked.size === 1 ? '' : 's'} chosen. All lines have the color{' '}
+        <b>--color-divider</b>.
       </p>
     </div>
   );

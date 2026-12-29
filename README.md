@@ -73,8 +73,11 @@ NockerlSurface(elevation = NockerlElevation.Level2) {
 
 ## Documentation
 
-Every component has a page with live examples, a props table, and the code for all three
-platforms. Build the docs site locally:
+Every component has a page at **[design.nockerl.ai](https://design.nockerl.ai)**, with its
+parameters and the code for each platform that has it. Most have a live example. The same pages
+as plain text are in [llms.txt](https://design.nockerl.ai/llms.txt).
+
+To build the website yourself:
 
 ```bash
 bun install

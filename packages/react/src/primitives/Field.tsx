@@ -42,40 +42,33 @@ export type FieldStatus = 'error' | 'warning' | 'success';
  */
 export interface NockerlTextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'type' | 'onChange'> {
-  /** Persistent label, bound to the field via htmlFor / id. Never a placeholder. */
+  /** What goes into the field. It stands above it. */
   label: string;
-  /** Current value (controlled). */
+  /** The text in the field. */
   value: string;
-  /** Change handler. Ignored while disabled or read-only. */
+  /** Called with the new text when it changes. */
   onChange?: ((value: string) => void) | undefined;
-  /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
+  /** Stands in the field while it is empty. */
   placeholder?: string | undefined;
-  /** Helper text under the well. Replaced by errorText / statusText when set. */
+  /** A line below the field. An error or `statusText` takes its place. */
   helperText?: string | undefined;
-  /** When set, the field renders its error treatment (red border + this message). */
+  /** What is wrong. The edge of the field turns red, and these words stand below it. */
   errorText?: string | undefined;
-  /**
-   * The validation ladder: warning / success (or error) border + a matching,
-   * icon-carrying help line showing `statusText`. `errorText` still wins if both
-   * are set (back-compat). Color is never the only signal (a glyph always rides along).
-   */
+  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
   status?: FieldStatus | undefined;
-  /** The message shown for `status` (ignored when `errorText` is set). */
+  /** The words below the field for its `status`. */
   statusText?: string | undefined;
-  /** Marks the field required: renders the status-colored `*` after the label. */
+  /** Puts a red star behind the label. A form can't be sent while the field is empty. */
   required?: boolean | undefined;
-  /**
-   * Optional max length: adds a footer row with a right-aligned character counter
-   * (help on the left, "{len} / {max}" on the right); over the cap = error treatment.
-   */
+  /** Counts the letters below the field. Somebody can write more than that, and then it is an error. */
   maxLength?: number | undefined;
-  /** Inert + clearly-seen (never invisible). */
+  /** Dims the field, and nobody can write in it. */
   disabled?: boolean | undefined;
-  /** Value shown, selectable, not editable. */
+  /** Nobody can change the text, only read and copy it. */
   readOnly?: boolean | undefined;
-  /** Optional leading glyph rendered inside the well, before the text. */
+  /** A sign before the text, like "@". */
   leadingIcon?: string | undefined;
-  /** input type (text, email, password, …). */
+  /** What kind of text it is, as in HTML: `email`, `url`, `password`. */
   type?: string | undefined;
 }
 
@@ -89,37 +82,33 @@ export interface NockerlTextFieldProps
  */
 export interface NockerlTextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> {
-  /** Persistent label, bound to the field via htmlFor / id. Never a placeholder. */
+  /** What goes into the field. It stands above it. */
   label: string;
-  /** Current value (controlled). */
+  /** The text in the field. */
   value: string;
-  /** Change handler. Ignored while disabled or read-only. */
+  /** Called with the new text when it changes. */
   onChange?: ((value: string) => void) | undefined;
-  /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
+  /** Stands in the field while it is empty. */
   placeholder?: string | undefined;
-  /** Helper text under the well. Replaced by errorText / statusText when set. */
+  /** A line below the field. An error or `statusText` takes its place. */
   helperText?: string | undefined;
-  /** When set, the area renders its error treatment (red border + this message). */
+  /** What is wrong. The edge of the field turns red, and these words stand below it. */
   errorText?: string | undefined;
-  /**
-   * The validation ladder: warning / success (or error) border + a matching,
-   * icon-carrying help line showing `statusText`. `errorText` (and an over-cap
-   * counter) still win if set. Color is never the only signal. A glyph rides along.
-   */
+  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
   status?: FieldStatus | undefined;
-  /** The message shown for `status` (ignored when `errorText` / over-cap wins). */
+  /** The words below the field for its `status`. */
   statusText?: string | undefined;
-  /** Marks the field required: renders the status-colored `*` after the label. */
+  /** Puts a red star behind the label. A form can't be sent while the field is empty. */
   required?: boolean | undefined;
-  /** Inert + clearly-seen (never invisible). */
+  /** Dims the field, and nobody can write in it. */
   disabled?: boolean | undefined;
-  /** Value shown, selectable, not editable. */
+  /** Nobody can change the text, only read and copy it. */
   readOnly?: boolean | undefined;
-  /** Optional max length; drives the character counter + over-cap error. */
+  /** Counts the letters below the field. Somebody can write more than that, and then it is an error. */
   maxLength?: number | undefined;
-  /** Rows the field starts at before it auto-grows. */
+  /** How many lines it has at the beginning. */
   minRows?: number | undefined;
-  /** Rows it grows to before it starts scrolling instead. */
+  /** How many lines it grows to while somebody types. After that it scrolls. */
   maxRows?: number | undefined;
 }
 
@@ -159,7 +148,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
 `;
 
 // The recessed WELL recipe (fill / border / radius / inner shadow / focus OUTLINE /
@@ -189,7 +178,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
 `;
 
 /** A single Nockerl text field, the unit the spec documents. */

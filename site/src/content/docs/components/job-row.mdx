@@ -1,18 +1,13 @@
 ---
 title: Job notification row
 description: One background job or inbox notification as a list row, with a state mark, title, relative time, and unread ink.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import JobRowDemo from '../../../components/demos/JobRowDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <JobRowDemo client:visible />

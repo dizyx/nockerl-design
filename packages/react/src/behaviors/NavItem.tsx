@@ -38,9 +38,9 @@ import { softInk } from '../softInk.js';
 export type NockerlNavItemLayout = 'row' | 'rail' | 'stack';
 export type NockerlNavItemStatus = 'streaming' | 'attention' | 'idle';
 export interface NavItemCount {
-  /** The number shown in the trailing pill. */
+  /** The number. */
   value: number;
-  /** neutral = mono chip (a plain count); attention = warm (needs-attention). */
+  /** `neutral` is gray and says how many there are. `attention` is yellow, for what waits for somebody. */
   tone?: 'neutral' | 'attention' | undefined;
 }
 
@@ -52,40 +52,35 @@ const DOT_COLOR: Record<NockerlNavItemStatus, string> = {
 
 export interface NockerlNavItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type' | 'title'> {
-  /** Visible label, the row's accessible name (also the rail tooltip). */
+  /** Its name. */
   label: string;
-  /** Leading glyph (an <NockerlIcon>). STAYS visible + tints cyan when active. */
+  /** An icon in front of the name, an svg. */
   icon?: ReactNode;
-  /** row (sidebar, default) · rail (icon-only + tooltip) · stack (icon-over-label, bottom-nav). */
+  /** `row` has the name beside the icon, and `stack` below it. `rail` is only the icon, for a narrow column. The browser shows its name under the mouse. */
   layout?: NockerlNavItemLayout | undefined;
-  /** Active destination: a thin cyan border + cyan icon and label at medium weight, with no
-   *  fill, plus aria-current="page" (the icon stays; no check, no rail). */
+  /** Whether it is the current place. It gets a thin cyan line around it and cyan letters, and a screen reader says so. */
   active?: boolean | undefined;
-  /** aria-current override, independent of the active VISUAL (e.g. a parent row that
-   *  shows the active outline because a child is selected, but is not itself the current
-   *  page). Defaults to `active`. */
+  /** `false` for a row that only looks like the current place because one below it is. Then a screen reader says it for that one alone. */
   current?: boolean | undefined;
-  /** Tint-only active (no border either), for a bar that carries its OWN selection
-   *  indicator (a bottom-nav's sliding pill). The active row still tints cyan + aria-current. */
+  /** Takes the line around the current place away, so only its letters are cyan. */
   flat?: boolean | undefined;
-  /** Status dot riding the icon corner (status colors only, never cyan). */
+  /** A dot at the icon, for how it is doing: `streaming` is cyan, `attention` yellow and `idle` gray. */
   status?: NockerlNavItemStatus | undefined;
-  /** Trailing count pill (row/stack); in the rail it collapses to a corner attention dot. */
+  /** A number at the end of the row, but not on one that is `expandable`. With `rail`, there is only a yellow dot at the icon. */
   count?: NavItemCount | undefined;
-  /** Show the label. false hides it VISUALLY but keeps it as the accessible name, for a
-   *  bottom-nav in "labels: selected-only" mode (unselected tabs are icon-only). */
+  /** `false` hides the name, and only a screen reader still says it. */
   showLabel?: boolean | undefined;
-  /** Nested sub-row: denser, no icon, indented under a parent (the shell draws the guide rail). */
+  /** A smaller row without an icon, for something below another row. How far it is set in is up to you. */
   sub?: boolean | undefined;
-  /** Disclosure row: the trailing chevron rotates 90° when expanded (aria-expanded). */
+  /** It has rows below it. So it gets an arrow, and a click calls `onToggle`. */
   expandable?: boolean | undefined;
-  /** Expanded state for an expandable row. */
+  /** Whether the rows below it are shown. You show them yourself. */
   expanded?: boolean | undefined;
-  /** Toggle handler for an expandable row (whole-row tap). */
+  /** Called when somebody clicks a row that is `expandable`. */
   onToggle?: (() => void) | undefined;
-  /** Activate handler (whole-row tap) for a non-expandable row. */
+  /** Called when somebody clicks any other row. */
   onSelect?: (() => void) | undefined;
-  /** Accessible-name override (when the label alone is ambiguous). */
+  /** What a screen reader says instead of the name. */
   ariaLabel?: string | undefined;
 }
 
@@ -121,7 +116,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
    the unselected row takes is deliberately NOT reused here: on an already-cyan edge it would
    read as a downgrade, and a selected row that answers nothing at all reads as disabled. */
 .nk-nav--on { color: var(--color-accent-primary);
-  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); font-weight: var(--font-weight-semibold); }
+  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 .nk-nav--on:hover:not(:disabled) { border-color: var(--color-accent-primary); }
 .nk-nav--on .nk-nav__ico, .nk-nav--on .nk-nav__chev { color: var(--color-accent-primary); }
 /* FLAT active carries no row-level mark at all: the bar owns the selection indicator (a
@@ -145,7 +140,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 /* trailing count pill: neutral (mono) or attention (warm). */
 .nk-nav__count { box-sizing: border-box; flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
-  font-weight: var(--font-weight-bold); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
+  font-weight: var(--font-weight-medium); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }
 .nk-nav__count--attention { color: ${softInk('var(--color-dot-attention)', 'var(--color-on-chrome)')}; background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
 

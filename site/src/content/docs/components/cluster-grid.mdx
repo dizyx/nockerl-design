@@ -1,18 +1,13 @@
 ---
 title: Cluster status grid
 description: The fleet wall, an auto-fill mosaic of node tiles composing StatusDot, Sparkline, ProgressTrack and Badge.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ClusterGridDemo from '../../../components/demos/ClusterGridDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ClusterGridDemo client:visible />

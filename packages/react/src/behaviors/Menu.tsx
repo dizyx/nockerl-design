@@ -40,7 +40,7 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-menu[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-mn-menu--sub { z-index: 31; }
 /* a SECTION LABEL: small, muted, uppercase; the menu's wayfinding (Voice's caption row). */
-.nk-mn-section { box-sizing: border-box; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+.nk-mn-section { box-sizing: border-box; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
 /* a SEPARATOR: a full-width hairline (Compose HorizontalDivider / Swift NockerlDivider). */
 .nk-mn-sep { height: var(--space-px); margin: var(--space-1) var(--space-2); background: var(--color-card-hairline); }
 /* an ITEM ROW: [check col] · [icon col] · label · [shortcut / chevron]. One row = one name. */

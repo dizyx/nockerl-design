@@ -22,7 +22,7 @@ export interface NockerlEmptyStateProps extends Omit<HTMLAttributes<HTMLDivEleme
   description?: ReactNode;
   /** The color of the icon: `neutral` is gray, `brand` is cyan, for somebody who is there for the first time, and `error` is red. */
   tone?: NockerlEmptyStateTone | undefined;
-  /** Buttons below the words. */
+  /** Buttons below the words, or a link. */
   actions?: ReactNode;
   /** Smaller, for a card or a narrow column. */
   compact?: boolean | undefined;
@@ -49,7 +49,7 @@ export const NOCKERL_EMPTY_STATE_STYLES = `
  * <NockerlEmptyState icon={<InboxIcon />} title="No matches" description="Try a different search." />
  */
 export const NockerlEmptyState = forwardRef<HTMLDivElement, NockerlEmptyStateProps>(function NockerlEmptyState({ title, icon, description, tone = 'neutral', actions, compact = false, className, ...rest }, ref) {
-  assertComposeChildren('NockerlEmptyState', ['NockerlButton', 'NockerlIconButton'], actions, 'actions');
+  assertComposeChildren('NockerlEmptyState', compose.slots.actions.accepts, actions, 'actions');
   return (
     // A screen reader hears it when a list turns empty. The title is no heading, or it would be one too many on somebody's page.
     <div role="status" {...rest} ref={ref} className={['nk-es', compact && 'nk-es--compact', className].filter(Boolean).join(' ')}>
@@ -70,7 +70,7 @@ export const NockerlEmptyState = forwardRef<HTMLDivElement, NockerlEmptyStatePro
   );
 });
 
-/** CONTAINER: `actions` are its buttons. */
-export const compose = { slots: { actions: { accepts: ['NockerlButton', 'NockerlIconButton'] } } } satisfies ComposeContract;
+/** CONTAINER: `actions` are its buttons, or a link to where somebody can change something. */
+export const compose = { slots: { actions: { accepts: ['NockerlButton', 'NockerlIconButton', 'NockerlLink'] } } } satisfies ComposeContract;
 
 export default NockerlEmptyState;

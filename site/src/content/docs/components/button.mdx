@@ -1,22 +1,30 @@
 ---
 title: Button
-description: The Nockerl button, the primary action control.
-status: approved
-platforms: [web, android, swift]
+description: Does something as soon as somebody presses it, like "Save" or "Delete".
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ButtonDemo from '../../../components/demos/ButtonDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+Does something at once: it saves, sends or deletes. To go somewhere, take a [link](/components/link/). Where only an icon has
+room, there is the [icon button](/components/icon-button/).
 
 <Example caption="Live · web">
   <ButtonDemo client:visible />
 </Example>
+
+## Which one for what
+
+| Variant | For what |
+| --- | --- |
+| **Primary** | What counts most, like "Create". It is the only one with a full cyan fill, so there is one of it on a surface |
+| **Secondary** | What goes with it, like "Allow all" beside "Allow" |
+| **Tertiary** | Something quieter, like "Edit" or "Archive all". In a [dialog](/components/dialog/), it is the one that says yes |
+| **Ghost** | The quietest, like "Cancel" |
+| **Destructive** | What nobody can undo, like "Delete". It is an outline, too, so it isn't the loudest thing on the screen |
 
 ## Code
 
@@ -28,7 +36,7 @@ import { NockerlButton } from '@dizyx/nockerl-react';
 
 export function SessionToolbar() {
   return (
-    <div className="toolbar">
+    <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
       <NockerlButton text="Create session" variant="primary" leadingIcon="+" onClick={createSession} />
       <NockerlButton text="Files" variant="secondary" onClick={openFiles} />
       <NockerlButton text="Archive all" variant="tertiary" onClick={archiveAll} />
@@ -46,8 +54,6 @@ export function SessionToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package
-// com.dizyx.nockerl.design.components (Maven Central).
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 
@@ -67,9 +73,6 @@ NockerlButton("Delete", onClick = ::confirmDelete, variant = NockerlButtonVarian
 <Fragment slot="swift">
 
 ```swift
-// SwiftUI: the published NockerlDesign SwiftPM package.
-// `NockerlButton` is a self-contained View. The full
-// five-step ladder ships, tertiary included.
 import NockerlDesign
 
 NockerlButton("Create session", variant: .primary) { createSession() }
@@ -115,15 +118,15 @@ of it.
   of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The label.' },
+    { name: 'text', type: 'String', required: true, description: 'The words on the button.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a button as wide as its container.' },
-    { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'From strongest to quietest: <code>PRIMARY · SECONDARY · TERTIARY · GHOST</code>, and <code>DESTRUCTIVE</code>.' },
-    { name: 'size', type: 'NockerlButtonSize', default: 'MD', description: '<code>SM · MD · LG</code>.' },
+    { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'From the strongest to the quietest: <code>PRIMARY</code>, <code>SECONDARY</code>, <code>TERTIARY</code>, <code>GHOST</code>. And <code>DESTRUCTIVE</code>, in red.' },
+    { name: 'size', type: 'NockerlButtonSize', default: 'MD', description: '<code>SM</code> is 32 high, <code>MD</code> 40 and <code>LG</code> 48.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
     { name: 'contentPadding', type: 'PaddingValues', default: 'size.padding', description: 'Padding inside the button. By default it follows <code>size</code>.' },
-    { name: 'maxLines', type: 'Int', default: 'MAX_VALUE', description: 'How many lines the label may take before it is cut off.' },
-    { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the label, usually an icon.' },
+    { name: 'maxLines', type: 'Int', default: 'MAX_VALUE', description: 'How many lines the words may take before they are cut off.' },
+    { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the words, usually an icon.' },
   ]}
 />
 
@@ -134,9 +137,9 @@ of it.
   of="NockerlButton"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The label. Passed without a label.' },
-    { name: 'variant', type: 'NockerlButtonVariant', default: '.primary', description: 'From strongest to quietest: <code>.primary · .secondary · .tertiary · .ghost</code>, and <code>.destructive</code>.' },
-    { name: 'size', type: 'NockerlButtonSize', default: '.md', description: '<code>.sm · .md · .lg</code>.' },
+    { name: 'text', type: 'String', required: true, description: 'The words on the button. Passed without a label.' },
+    { name: 'variant', type: 'NockerlButtonVariant', default: '.primary', description: 'From the strongest to the quietest: <code>.primary</code>, <code>.secondary</code>, <code>.tertiary</code>, <code>.ghost</code>. And <code>.destructive</code>, in red, and <code>.neutralOutline</code>, a gray one.' },
+    { name: 'size', type: 'NockerlButtonSize', default: '.md', description: '<code>.sm</code> is 32 high, <code>.md</code> 40 and <code>.lg</code> 48.' },
     { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
   ]}
 />
@@ -147,10 +150,11 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The five variants and the three sizes are the same everywhere.
-
-- **Icon:** `leadingIcon` and `trailingIcon` on web, `leadingContent` on Kotlin. Swift has none yet.
-- **Loading:** only web has `loading`.
-- **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
-- **A link:** `href`, only on web.
+- **An icon:** `leadingIcon` and `trailingIcon` on the web, `leadingContent` on Kotlin. Swift has none.
+- **While it loads, and one that stays on:** only the web has `loading` and `pressed`.
+- **To turn it off:** `disabled` on the web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
+- **A sixth variant:** Swift has a gray outline, `.neutralOutline`, for something that is empty or not in use yet.
+- **Where one can tap it:** Kotlin and Swift make the area around a small button larger, to 48 and 44. On the web it is the button
+  itself.
+- **A link:** `href`, only on the web.
 </DocCallout>

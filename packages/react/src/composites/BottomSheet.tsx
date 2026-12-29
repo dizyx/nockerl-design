@@ -146,7 +146,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-head__icon { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-bs-head__icon svg { display: block; width: var(--space-5); height: var(--space-5); }
 .nk-bs-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-bs-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold);
+.nk-bs-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-bs-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 /* CONTENT: scrolls within the detent; padded; bottom-safe gap. */

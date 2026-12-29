@@ -22,7 +22,7 @@
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   • the INDICATOR is ONE element whose static cyan fill NEVER tweens. It SLIDES
- *     (translateX) + resizes (width) to the active tab; labels cross-fade color/weight
+ *     (translateX) + resizes (width) to the active tab; labels cross-fade their color
  *     only. 12px control radius on the enclosed track + pill (never a stadium).
  *   • cyan is the SELECTION signal only; count badges reuse the soft-accent badge
  *     treatment (NOT a status color).
@@ -45,53 +45,44 @@ export type NockerlTabsVariant = 'underline' | 'enclosed';
 export type NockerlTabsSize = 'sm' | 'md';
 
 export interface TabItemDef {
-  /** Stable value emitted on selection (and used as the panel key). */
+  /** Names the tab. `onChange` is called with it. */
   value: string;
-  /** Visible label: the tab's accessible name carrier. */
+  /** The words on the tab. */
   label: string;
-  /** Optional leading glyph (any node; tints with the label via currentColor). */
+  /** An icon before the words. */
   icon?: ReactNode;
-  /** Optional trailing count badge (e.g. an unread / item count). */
+  /** A number behind the words. */
   count?: number | undefined;
-  /** Inert + clearly-seen single tab (skipped by arrow keys). */
+  /** Shows the tab, but nobody can open it. */
   disabled?: boolean | undefined;
-  /**
-   * UNSAVED marker (dev-tab-bar): a small neutral dot in the trailing slot,
-   * the editor "dirty" idiom. With `onClose` it yields to the close X on hover/focus.
-   */
+  /** A dot at the end of the tab, for something that is not saved yet. With `onClose`, the X takes its place under the mouse. */
   dirty?: boolean | undefined;
-  /** The associated tabpanel body. */
+  /** The content of the tab. */
   panel?: ReactNode;
 }
 
 export interface NockerlTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The tabs, left-to-right. Each owns a panel rendered via `renderPanel` or its own `panel`. */
+  /** The tabs, from left to right. */
   tabs: TabItemDef[];
-  /** The active tab value (controlled). Exactly one tab is selected. */
+  /** The `value` of the open tab. */
   value: string;
-  /** Fired with the next value. Ignored for a disabled tab. */
+  /** Called with the `value` of the tab that somebody opens. */
   onChange?: ((next: string) => void) | undefined;
-  /** Accessible name for the whole tablist (wired via aria-label). */
+  /** What the tabs are about, for a screen reader. */
   label: string;
-  /** Underline indicator (default) vs. 'enclosed': the same cyan underline seated inside a recessed well. */
+  /** `underline` puts the tabs on the page. `enclosed` puts them into a sunken bar. */
   variant?: NockerlTabsVariant | undefined;
-  /** Tab height + padding + type role. */
+  /** `md` is 40 high, and `sm` 32 with smaller letters. */
   size?: NockerlTabsSize | undefined;
-  /** Renders the body for the active tab. Falls back to the tab's own `panel`. */
+  /** Makes the content of the open tab, from its `value`. Without it, the `panel` of the tab stands there. */
   renderPanel?: ((value: string) => ReactNode) | undefined;
-  /**
-   * CLOSABLE tabs (dev-tab-bar): when set, every tab grows a trailing close
-   * affordance (pointer) and DELETE / BACKSPACE closes the focused tab (the keyboard half
-   * of the ARIA deletable-tabs pattern; the X itself stays out of the tab order). The list
-   * stays CONTROLLED: this only reports the value; the host removes the tab + moves
-   * selection.
-   */
+  /** Gives every tab an X, and Delete or Backspace closes the one with the focus. You take the tab out of `tabs`, and say which one is open then. */
   onClose?: ((value: string) => void) | undefined;
 }
 
 // The TABLIST is a baseline strip with a full-width hairline; the active tab's UNDERLINE
 // is ONE static cyan line that SLIDES + resizes over it. The enclosed variant nests tabs
-// in a recessed well with ONE soft-cyan pill that slides. Labels cross-fade color/weight
+// in a recessed well with ONE soft-cyan pill that slides. Labels cross-fade their color
 // only. No fill ever tweens. All values are tokens; literals are pure geometry / curves.
 export const NOCKERL_TABS_STYLES = `
 /* ── The TABS wrapper (tablist + panel share one width) ───────────────────── */
@@ -113,13 +104,13 @@ export const NOCKERL_TABS_STYLES = `
   pointer-events: none; z-index: 1; }
 .nk-tb__ind--hidden { opacity: 0; }   /* before first measure / no selection */
 
-/* A TAB: centered both axes; inactive = muted, no cyan; only color/weight cross-fade. */
+/* A TAB: centered both axes; inactive = muted, no cyan; only the color cross-fades. */
 .nk-tb__tab { box-sizing: border-box; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: 0; background: transparent; cursor: pointer; white-space: nowrap;
   font: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
-  transition: color .2s, background-color .2s, font-weight .2s; }
-.nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+  transition: color .2s, background-color .2s; }
+.nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); }
 .nk-tb__tab:not([aria-selected="true"]):not(:disabled):hover { color: var(--color-on-card);
   background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-tb__tab:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); border-radius: var(--radius-control); }
@@ -138,7 +129,7 @@ export const NOCKERL_TABS_STYLES = `
 /* count badge: soft-accent treatment (NOT a status color); brightens on the active tab. */
 .nk-tb__badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border-radius: var(--radius-pill);
-  font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); line-height: 1;
+  font-size: var(--font-size-10); font-weight: var(--font-weight-medium); line-height: 1;
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent); color: var(--color-on-card-muted);
   transition: background-color .2s, color .2s; }
 .nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }
@@ -155,8 +146,8 @@ export const NOCKERL_TABS_STYLES = `
    spacing step, since only the bar's thickness is a border-weight decision). */
 .nk-tb--enclosed .nk-tb__ind { top: auto; bottom: var(--space-0-5); height: var(--border-width-indicator); left: 0;
   border-radius: var(--radius-pill); background: var(--color-accent-primary); border: 0; box-shadow: none; }
-.nk-tb--enclosed .nk-tb__tab { border-radius: calc(var(--radius-control) - var(--space-0-5)); font-weight: var(--font-weight-medium); }
-.nk-tb--enclosed .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+.nk-tb--enclosed .nk-tb__tab { border-radius: calc(var(--radius-control) - var(--space-0-5)); }
+.nk-tb--enclosed .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); }
 .nk-tb--enclosed .nk-tb__tab:not([aria-selected="true"]):not(:disabled):hover { background: color-mix(in srgb, var(--color-on-card-alt) 6%, transparent); color: var(--color-on-card-alt); }
 /* : the sm/md enclosed min-heights pointed at UNDEFINED tokens (--space-7/--space-9, which
    the scale skips) and have resolved to auto since birth; removed rather than silently

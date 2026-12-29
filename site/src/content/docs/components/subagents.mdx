@@ -1,18 +1,13 @@
 ---
 title: Subagents
 description: What a subagent does, on which model and where, its last steps, and how it ended. Alone, or several that were started together.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import SubagentsDemo from '../../../components/demos/SubagentsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <SubagentsDemo client:visible />
@@ -24,7 +19,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **What is cut off opens in full with a click:** a step that has no room, a long prompt, a long result.
 - **On a narrow screen a row breaks.** The type, the model, the place and the tokens can always be read.
 - **"Stop" asks back first,** and two quick clicks stop nothing.
-- **In a card, orange is only for subagents.** So you find them quickly in a long conversation.
+- **In a card, orange is only for subagents.**
 </DocCallout>
 
 ## The five parts
@@ -350,8 +345,7 @@ When something goes wrong while the card is on the page, a screen reader reads i
 ## Alone or in a group
 
 **Alone** it is as large as the card of a tool, with its id, its prompt and its result. **In a `NockerlSubagentGroup`** it is
-smaller. The cards know that by themselves. There is no prompt and no id then, because the group already says what was
-asked for.
+smaller, and shows no prompt and no id. The cards know by themselves that they stand in one.
 
 Before the first card is there, the group says "Waiting for the first sign of life".
 
@@ -380,7 +374,7 @@ the row is open.
 - **Content of your own:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
   `resultContent` beside `result`, and the same for the other two. The first lines are always the text.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
-- **Swift:** will have no card for subagents, because Nockerl Voice has no chat.
+- **Swift:** has no card for subagents, because Nockerl Voice has no chat.
 - **Two old cards,** `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, are still there on Kotlin and in Swift. They go
   with 3.0.
 </DocCallout>

@@ -162,3 +162,13 @@ test('web: a denial without a name counts on the component\'s own page', () => {
   expect(webClaims(tab('typescript', '```tsx\n<Menu />\n```'), 'NockerlMenu')).toEqual(['the package exports NockerlMenu, and the TypeScript tab does not use it']);
   expect(webClaims(`${page('')}\n- **Kotlin:** has none, and it is not shipped yet.\n${tab('swift', 'It is not shipped.')}`, 'NockerlMenu')).toEqual([]);
 });
+
+test('web: what a page says about a part that is only drawn goes when the part is there', () => {
+  const says = (text: string): string[] => webClaims(`${text}\n${tab('typescript', "```tsx\nimport { NockerlMenu } from '@dizyx/nockerl-react';\n```")}`, 'NockerlMenu').map((w) => /says "(.*)"/.exec(w)?.[1] ?? w);
+  expect(says('description: Opens a list. Not on the web yet.')).toEqual(['Not on the web yet']);
+  expect(says('description: Opens a list. Not in our packages yet.')).toEqual(['Not in our packages yet']);
+  expect(says('The web package does not have this part yet. The example shows how it is drawn. Today, take a\n[select](/x/).')).toEqual(['does not have this part']);
+  expect(says('- **Web:** has none yet.')).toEqual(['- **Web:** has none']);
+  expect(says('- **Web and Swift:** have none.')).toEqual(['- **Web and Swift:** have none']);
+  expect(says('- **Kotlin and Swift:** have none.\n- **Swift:** has none.\n- **Web:** has only one.')).toEqual([]);
+});

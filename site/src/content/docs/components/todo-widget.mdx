@@ -1,18 +1,13 @@
 ---
 title: Todo widget
 description: The plan of an agent, and how far it is. Each step is done, running, blocked or still to come.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import TodoWidgetDemo from '../../../components/demos/TodoWidgetDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <TodoWidgetDemo client:visible />
@@ -22,8 +17,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **Nobody clicks on a step.** The card says what an agent has planned, and how far it is. For steps that somebody goes through
   himself there is the [stepper](/components/stepper/).
 - **Every step has a sign of its own:** a check when it is done, a spinner while it runs, a triangle when it is blocked, and an
-  empty ring for what comes later. So nobody needs the colors, and a screen reader says the same in words.
-- **What is done is gray,** so the eye goes to what happens right now.
+  empty ring for what comes later. So nobody needs the colors.
+- **What is done is gray.** All other steps have the normal color of a text.
 - **A blocked step says why,** in amber below it.
 - **At the top** stand the heading, how many steps are done, and a bar with one piece for each of them.
 </DocCallout>
@@ -44,7 +39,7 @@ import { NockerlTodoWidget } from '@dizyx/nockerl-react';
     { id: 'read', label: 'Read the failing test', state: 'done' },
     { id: 'extract', label: 'Extract shared retry logic', state: 'running' },
     { id: 'tests', label: 'Add unit tests', state: 'pending' },
-    { id: 'gates', label: 'Run the gates', state: 'blocked', detail: 'waiting on a ruling' },
+    { id: 'checks', label: 'Run all checks', state: 'blocked', detail: 'waiting for a decision' },
   ]}
 />
 ```
@@ -63,7 +58,7 @@ NockerlTodoWidget(
         NockerlTodoItem("Read the failing test", NockerlTodoState.DONE),
         NockerlTodoItem("Extract shared retry logic", NockerlTodoState.RUNNING),
         NockerlTodoItem("Add unit tests", NockerlTodoState.PENDING),
-        NockerlTodoItem("Run the gates", NockerlTodoState.BLOCKED, detail = "waiting for a decision"),
+        NockerlTodoItem("Run all checks", NockerlTodoState.BLOCKED, detail = "waiting for a decision"),
     ),
     modifier = Modifier.fillMaxWidth(),
 )
@@ -90,7 +85,7 @@ NockerlTodoWidget(
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
     { name: 'title', type: 'String?', default: 'null', description: 'The heading of the card.' },
     { name: 'headerTrailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end of the header.' },
-    { name: 'stateDescription', type: '(NockerlTodoState) -> String', default: '::nockerlTodoStateDescription', description: 'What a screen reader says for each state.' },
+    { name: 'stateDescription', type: '(NockerlTodoState) -> String', default: '::nockerlTodoStateDescription', description: 'What a screen reader says for a step that is done or blocked.' },
   ]}
 />
 
@@ -98,8 +93,9 @@ NockerlTodoWidget(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The card ships on web and Kotlin. There is no Swift version yet.
-
 - **Title:** "Plan" by default on web. On Kotlin there is none until you pass one.
-- **Something in the header:** `headerAccessory` on web, `headerTrailing` on Kotlin.
+- **Something in the header:** `headerAccessory` on web, behind the title. `headerTrailing` on Kotlin, at the end.
+- **A screen reader:** says the state of every step on web. On Kotlin it says that a step is done or blocked, and nothing about
+  the others.
+- **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

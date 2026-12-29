@@ -35,22 +35,21 @@ export type NockerlLinkVariant = 'default' | 'muted';
 
 export interface NockerlLinkProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'onClick'> {
-  /** Visible link text. */
+  /** The words. */
   children: React.ReactNode;
-  /** Destination. The default `#` is a placeholder: a click on it does nothing. */
+  /** Where it goes. With the default, a click does nothing. */
   href?: string | undefined;
-  /** Emphasis: cyan accent (default) or subtle/inherit-color (muted). */
+  /** `default` is cyan. `muted` has the color of the text around it, for a link that counts less. */
   variant?: NockerlLinkVariant | undefined;
-  /** Renders on a cyan accent surface, so text flips to the on-accent token. */
+  /** For a link on a cyan ground. */
   onAccent?: boolean | undefined;
-  /** Force the visited (already-read) treatment regardless of history: the recede
-   *  state a real visited link earns via :visited. For docs/showcase + tests. */
+  /** Looks as if somebody had been there. The browser does that by itself, for every `href` that somebody has opened. */
   visited?: boolean | undefined;
-  /** Marks the link as external: adds the ↗ glyph + target/rel + a11y hint. */
+  /** Opens in a new tab. A small arrow behind the words says so, and a screen reader hears it. */
   external?: boolean | undefined;
-  /** Inert + clearly-seen (never invisible) state. aria-disabled, not focusable. */
+  /** Dims the link, and it goes nowhere. */
   disabled?: boolean | undefined;
-  /** Optional leading glyph (e.g. a download icon), baseline-aligned. */
+  /** An icon before the words. */
   leadingIcon?: React.ReactNode | undefined;
   /**
    * Runs before the browser goes to `href`. To go there with your own router, call
@@ -104,7 +103,7 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk--muted:hover { color: var(--color-accent-primary); text-decoration-color: currentColor; filter: none; }
 
 /* On an ON-ACCENT surface, the cyan tile flips link text to the contrast label */
-.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-semibold);
+.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-medium);
   text-decoration-color: color-mix(in srgb, var(--color-on-accent) 55%, transparent); }
 .nk-lnk--on-accent:hover { color: var(--color-on-accent); filter: brightness(1.12); text-decoration-color: currentColor; }
 .nk-lnk--on-accent:focus-visible { outline-color: var(--color-on-accent); }

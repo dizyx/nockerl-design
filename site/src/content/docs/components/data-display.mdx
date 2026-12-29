@@ -1,42 +1,39 @@
 ---
 title: Data display & lists
-description: Components that present data, including the row grammar, tables, trees, and display primitives.
-status: approved
-platforms: [web, android, swift]
+description: What shows something, like a list, a table or a number, and which of the parts is for what.
 ---
 
 import ComponentIndex from '../../../components/ComponentIndex.astro';
-import StatusBadge from '../../../components/StatusBadge.astro';
 
-<StatusBadge status="approved" />
+Parts that **show something**.
 
-Components that **present data**. The scrollable list and its row grammar are the backbone;
-everything else hangs off the same rules.
+### Which part is for what
 
-### One row grammar
+| What there is to show | The part |
+| --- | --- |
+| Many things of the same kind | A [list](/components/list/), made of [list items](/components/list-item/) |
+| Many things that somebody sorts, or compares in columns | [Table](/components/table/) |
+| Files in folders | [Tree](/components/tree/) |
+| The facts about one thing | [Key-value](/components/key-value/) |
+| What happened, one after the other | [Timeline](/components/timeline/) |
+| One number that counts | [Stat card](/components/stat-card/) |
+| How numbers change | [Chart](/components/chart/) |
+| A text with headings, lists and links | [Prose](/components/prose/) |
+| Code, or what a command has printed | [Code block](/components/code-block/) |
+| What has changed in a file | [Diff](/components/diff/) |
+| A number, a word or a dot that belongs to something else | [Badge](/components/badge/) |
+| Something small that one chooses or takes away, like a filter | [Chip](/components/chip/) |
+| A person or an agent | [Avatar](/components/avatar/) |
+| A key to press | [Keyboard key](/components/kbd/) |
 
-Every row reads in the same four zones, left to right:
+Not every platform has each of them. The page of a part says which ones do.
 
-- **Leading:** avatar, icon, status dot, or checkbox.
-- **Primary:** the title / main label.
-- **Supporting:** secondary text under or beside the primary.
-- **Trailing:** value, timestamp, chevron, or action.
+### What they have in common
 
-Consistency across [list item](/components/list-item/), table, and tree is what makes the
-data scannable.
-
-### Density & depth
-
-- Pick a **density** (comfortable / compact) per surface and hold it: don't mix row
-  heights in one list.
-- **Rows are flat.** Depth comes from the container they sit in, not from lifting each row
-  (see [Elevation &amp; depth](/foundations/elevation-and-depth/)).
-
-### Color
-
-- **Categorical data** (file types, model types, families) uses the dedicated
-  **categorical token ramp**, never brand cyan, so cyan stays the single brand anchor.
-- [Chips / tags](/components/chip/) are the other place the full pill radius is allowed.
+- **Rows are flat.** The card around them stands out, and a thin line lies between two of them.
+- **A row that is chosen has cyan words, a check and cyan lines,** and no filled ground.
+- **A type of file has a color of its own,** `--color-file-type-…` in the tokens, and so has a family of tools, with
+  `--color-family-…`.
 
 ## Components
 

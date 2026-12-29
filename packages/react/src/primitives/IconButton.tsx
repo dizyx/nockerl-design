@@ -29,27 +29,22 @@ export type NockerlIconButtonStyle = 'plain' | 'filled-circle';
  */
 export interface NockerlIconButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes {
-  /** The glyph to render (inline SVG node - e.g. <NockerlIcon .../>). */
+  /** The icon, like `<NockerlIcon name="plus" />`. */
   icon: ReactNode;
-  /** Accessible name (REQUIRED - the only thing that names an icon-only control). */
+  /** What it does, for a screen reader. Nobody sees it. */
   label: string;
-  /** The icon-button idiom. Defaults to `plain`. */
+  /** `plain` is only the icon. `filled-circle` is the round one for sending and stopping. */
   variant?: NockerlIconButtonStyle | undefined;
-  /** Circle fill for `filled-circle` (defaults to the cyan accent token). Pass a var(--token). */
+  /** The color of the circle. `plain` ignores it. */
   accent?: string | undefined;
-  /** Touch-target dimension in px. Defaults to 40 (Compose default). */
+  /** Its width and its height. */
   size?: number | undefined;
   /**
    * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
    * leads nowhere.
    */
   href?: string | undefined;
-  /**
-   * TOGGLE mode: when set, the icon button HOLDS state: renders `aria-pressed` and, when
-   * true, the pressed VISUAL is the selection outline (a selection-weight cyan ring plus a
-   * cyan glyph, and no fill, design-laws section 6). The primary home for icon toggles
-   * (toolbar toggles, wrap, etc.). Omit for a plain command icon button.
-   */
+  /** For a button that stays on, like "Bold". `true` gives it a cyan outline and a cyan icon. A button that does something once goes without it. */
   pressed?: boolean | undefined;
 }
 

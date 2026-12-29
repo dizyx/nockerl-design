@@ -1,24 +1,20 @@
 ---
 title: List
-description: The list container, covering sections, hairline dividers, density, grouped-card vs full-bleed, and list-level selection.
-status: approved
-platforms: [web, android, swift]
+description: Rows of the same kind below each other. There is no part for the list itself yet, only for its rows.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ListDemo from '../../../components/demos/ListDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, you put our rows, the
+[list items](/components/list-item/), into a card.
 
-<DocCallout tone="tip" title="Experimental: striped rows">
-An opt-in **zebra** wash tones alternating rows (even rows `on-card` @ 4%, odd rows plain)
-on the list **container**: theme-following, default off, resting surface only (beneath
-hairlines / selection / hover). It may change or go away.
-</DocCallout>
+For many things of the same kind: sessions, files, messages. To compare them in several columns, take a
+[table](/components/table/). For the facts about one thing there is [key-value](/components/key-value/), and for files in
+folders a [tree](/components/tree/).
 
 <Example caption="Live · web">
   <ListDemo client:visible />
@@ -30,34 +26,32 @@ hairlines / selection / hover). It may change or go away.
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. The list is the container. Its rows are
-// published, as NockerlListItem.
-import { NockerlListItem } from '@dizyx/nockerl-react';
+import { NockerlDivider, NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 
-export function SessionList({ groups, activeId, onSelect, density }: SessionListProps) {
-  return (
-    // variant: 'card' is a lifted card, 'plain' fills the width.
-    // selection: 'single' picks one row with the arrow keys, and
-    // 'multi' puts a checkbox before every row.
-    <List variant="card" density={density} selection="single" aria-label="Sessions">
-      {groups.map((g) => (
-        <ListSection key={g.key} label={g.label} count={g.items.length} sticky>
-          {g.items.map((s) => (
-            <NockerlListItem
-              key={s.id}
-              primary={s.name}
-              secondary={s.statusLine}
-              status={s.status}          // 'success' | 'warning' | 'error' | 'info'
-              value={s.timeAgo}
-              selected={s.id === activeId}
-              onSelect={() => onSelect(s.id)}
-            />
-          ))}
-        </ListSection>
-      ))}
-    </List>
-  );
+export function SessionList({ groups, activeId, onSelect }: SessionListProps) {
+  return groups.map((group) => (
+    <section key={group.label}>
+      <NockerlDivider
+        label={group.label}
+        sectionLabel
+        style={{ margin: 'var(--space-4) 0 var(--space-2)' }}
+      />
+      {/* The rows have square corners, so the card cuts them off. */}
+      <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+        {group.sessions.map((session) => (
+          <NockerlListItem
+            key={session.id}
+            primary={session.name}
+            secondary={session.statusLine}
+            status={session.status}      // 'success', 'warning', 'error', 'info' or 'idle'
+            value={session.timeAgo}
+            selected={session.id === activeId}
+            onSelect={() => onSelect(session.id)}
+          />
+        ))}
+      </NockerlSurface>
+    </section>
+  ));
 }
 ```
 
@@ -129,36 +123,25 @@ NockerlCard {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-`List` is the container; `ListSection` groups rows under a header; the row itself is
-[`ListItem`](/components/list-item/). Selection, density, and the card-vs-plain surface
-are **list-level** concerns set on `List`.
+There is no `NockerlList`. The rows stand in a `NockerlSurface`, as on the page [card](/components/card/), and their parameters
+are on the page [list item](/components/list-item/).
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'variant', type: "'card' | 'plain'", default: "'card'", description: '<strong>Surface treatment.</strong> <code>card</code> = a lifted, inset grouped card (depth on the container; inset hairlines). <code>plain</code> = full-bleed, no card or shadow, edge-to-edge rules (the dense tree).' },
-    { name: 'density', type: "'comfortable' | 'dense'", default: "'comfortable'", description: 'Row height + padding only, never the fill. <code>dense</code> tightens spacing and drops the supporting line.' },
-    { name: 'selection', type: "'none' | 'single' | 'multi'", default: "'none'", description: 'List-level selection. <code>single</code> renders a <code>listbox</code> with arrow-key roving focus + the selected-row cyan edge + cyan ink + leading check (never a stripe, never a wash, Law 6); <code>multi</code> adds leading checkboxes.' },
-    { name: 'children', type: 'ReactNode', required: true, description: '<code>ListSection</code> groups or bare <code>ListItem</code> rows.' },
-    { name: 'label (ListSection)', type: 'string', required: true, description: 'Section header text, a muted uppercase label on the surface.' },
-    { name: 'count (ListSection)', type: 'number', description: 'Optional trailing count shown beside the section label.' },
-    { name: 'sticky (ListSection)', type: 'boolean', default: 'false', description: 'Pin the header to the top of a scroll region; keeps the surface token under it so rows never bleed through.' },
-    { name: 'divider (ListItem)', type: 'boolean', default: 'true', description: 'Render the hairline after the row, <strong>inset to the content column</strong> (clears the leading slot). Pass <code>false</code> on the last row of a group.' },
-  ]}
-/>
+When the arrow keys choose a row, as in two of the lists in the example, the rows are `NockerlListboxOption`. They stand in an
+element with `role="listbox"`. That one has the focus and takes the keys, and both are yours:
+
+<PropsTable nameLabel="Prop" component="NockerlListboxOption" of="NockerlListboxOption" />
 
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no `NockerlList`. The container is a plain `LazyColumn`, and the parameters of the rows are on
-the [list item](/components/list-item/) page. For a list of cards, leave out the dividers and use
-`Arrangement.spacedBy(6.dp)`.
+There is no `NockerlList`. The rows stand in a plain `LazyColumn`, and their parameters are on the page
+[list item](/components/list-item/).
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlList` on Swift. The container is a `LazyVStack` in a [card](/components/card/).
-`NockerlGroupHeader` names a group of rows:
+There is no `NockerlList` on Swift. The rows stand in a `LazyVStack` in a [card](/components/card/).
+`NockerlGroupHeader` names a group of them:
 
 <PropsTable
   of="NockerlGroupHeader"
@@ -174,11 +157,11 @@ There is no `NockerlList` on Swift. The container is a `LazyVStack` in a [card](
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-This page is about the container. The row itself is the [list item](/components/list-item/).
-
-- **Web:** `List` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet. The row
-  is exported, as `NockerlListItem`.
-- **Kotlin and Swift:** have no container of their own. Use the platform's lazy stack, as shown above.
-- **Selecting rows:** the web spec does it for the whole list, with the keyboard too. On Kotlin and Swift
-  it is up to you. Mark a selected row with a cyan edge and a check, not with a colored fill.
+- **The lines between the rows:** our row on the web brings them. On Kotlin and Swift you draw them.
+- **A row that is chosen:** the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and Swift
+  you draw it yourself, and without a colored ground.
+- **A heading for a group:** Swift has `NockerlGroupHeader`. On the web a [divider](/components/divider/) with a label does
+  it, and on Kotlin a plain text.
+- **Striped rows** are an experiment. Only the [accordion](/components/accordion/) on Kotlin and Swift has an option for them,
+  `zebra`.
 </DocCallout>

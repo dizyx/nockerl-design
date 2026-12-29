@@ -1,18 +1,17 @@
 ---
 title: Empty state
-description: The centered, full-region zero-data placeholder with icon, title, description, and optional action.
-status: approved
-platforms: [web, android, swift]
+description: Says that there is nothing here, why, and what one can do.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import EmptyStateDemo from '../../../components/demos/EmptyStateDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For an area with nothing in it: there is no session yet, a search has found nothing, or something could not be loaded. While it
+still loads, take a [skeleton](/components/skeleton/) or a [spinner](/components/spinner/). The [table](/components/table/) and
+the [file explorer](/components/file-explorer/) have a place for it already.
 
 <Example caption="Live · web">
   <EmptyStateDemo client:visible />
@@ -25,35 +24,27 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 ```tsx
 import { NockerlButton, NockerlEmptyState } from '@dizyx/nockerl-react';
-import { Inbox, Plus, RotateCcw } from 'lucide-react';
+import { MessagesSquare, Search, TriangleAlert } from 'lucide-react';
 
-// Somebody is here for the first time: a cyan icon, and the
-// button that begins.
+// For somebody who is here for the first time.
 <NockerlEmptyState
-  icon={<Plus />}
+  icon={<MessagesSquare />}
   tone="brand"
   title="No sessions yet"
-  description="Spin up your first Cloud Agent session and it'll show up here."
-  actions={<NockerlButton text="Create session" variant="primary" onClick={createSession} />}
+  description="Your first one shows up here."
+  actions={<NockerlButton text="New session" onClick={createSession} />}
 />;
 
-// A search has found nothing. In a card or in a narrow column,
-// `compact` makes all of it smaller.
-<NockerlEmptyState
-  compact
-  icon={<Inbox />}
-  title="No matches"
-  description="Try a different search or clear the filter."
-  actions={<NockerlButton text="Clear filter" variant="secondary" onClick={clearFilter} />}
-/>;
+// A smaller one, for a card or a narrow column.
+<NockerlEmptyState compact icon={<Search />} title="Nothing found" description="No session has that in its name." />;
 
-// Something could not be loaded: a red icon, and a second try.
+// Something could not be loaded.
 <NockerlEmptyState
-  icon={<RotateCcw />}
+  icon={<TriangleAlert />}
   tone="error"
-  title="Couldn't load files"
-  description="Check your connection and try again."
-  actions={<NockerlButton text="Retry" variant="tertiary" onClick={reload} />}
+  title="The files could not be loaded"
+  description="There is no connection."
+  actions={<NockerlButton text="Try again" variant="tertiary" onClick={reload} />}
 />;
 ```
 
@@ -69,19 +60,19 @@ import com.dizyx.nockerl.design.components.NockerlInsetIconTone
 
 NockerlEmptyState(
     icon = Icons.Filled.Search,
-    title = "No matches",
-    description = "Try a different search.",
+    title = "Nothing found",
+    description = "No session has that in its name.",
 )
 
 NockerlEmptyState(
     icon = Icons.Filled.Warning,
-    title = "Couldn't load files",
-    description = "Check your connection and try again.",
+    title = "The files could not be loaded",
+    description = "There is no connection.",
     tone = NockerlInsetIconTone.ERROR,
-    action = { NockerlButton("Retry", onClick = ::reload, variant = NockerlButtonVariant.TERTIARY) },
+    action = { NockerlButton("Try again", onClick = ::reload, variant = NockerlButtonVariant.TERTIARY) },
 )
 
-// The recessed icon on its own.
+// Only the sunk icon.
 NockerlInsetIcon(Icons.Filled.Search, contentDescription = null)
 ```
 
@@ -93,20 +84,20 @@ import NockerlDesign
 
 NockerlEmptyState(
     systemImage: "magnifyingglass",
-    title: "No matches",
-    description: "Try a different search."
+    title: "Nothing found",
+    description: "No session has that in its name."
 )
 
 NockerlEmptyState(
     systemImage: "exclamationmark.triangle",
-    title: "Couldn't load files",
-    description: "Check your connection and try again.",
+    title: "The files could not be loaded",
+    description: "There is no connection.",
     tone: .error
 ) {
-    NockerlButton("Retry", variant: .tertiary) { reload() }
+    NockerlButton("Try again", variant: .tertiary) { reload() }
 }
 
-// The recessed icon on its own.
+// Only the sunk icon.
 NockerlInsetIcon(systemName: "magnifyingglass", size: .sm)
 ```
 
@@ -120,8 +111,8 @@ NockerlInsetIcon(systemName: "magnifyingglass", size: .sm)
 
 <PropsTable nameLabel="Prop" component="NockerlEmptyState" />
 
-It takes all the room that a column or a grid has left, and stands in its middle. The title is no heading, so it does not
-change the outline of your page.
+It takes all the room that a column or a grid has left, and stands in its middle. The title is no heading for a screen reader, so
+the outline of your page stays as it is.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -130,55 +121,55 @@ change the outline of your page.
   of="NockerlEmptyState"
   nameLabel="Parameter"
   rows={[
-    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon, drawn in a recessed well. It is decoration: the title carries the meaning.' },
-    { name: 'title', type: 'String', required: true, description: 'The heading, such as "No sessions yet".' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The content centers itself in the space you give it.' },
-    { name: 'description', type: 'String?', default: 'null', description: 'A line under the heading.' },
-    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'Tint of the icon well: <code>NEUTRAL</code>, <code>BRAND</code> for a first run, <code>ERROR</code> when something failed.' },
-    { name: 'action', type: '(@Composable () -> Unit)?', default: 'null', description: 'What to do next, usually a <code>NockerlButton</code>.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon, sunk into its ground. A screen reader doesn\'t hear it.' },
+    { name: 'title', type: 'String', required: true, description: 'The heading, like "No sessions yet".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Everything stands below each other, in the middle of the width.' },
+    { name: 'description', type: 'String?', default: 'null', description: 'A line below the heading.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'The color of the icon: <code>NEUTRAL</code> is gray, <code>BRAND</code> is cyan, for the very first time, and <code>ERROR</code> is red, when something has failed.' },
+    { name: 'action', type: '(@Composable () -> Unit)?', default: 'null', description: 'What one can do now, usually a <code>NockerlButton</code>.' },
   ]}
 />
 
-The recessed icon is also a component of its own:
+The sunk icon is also a part of its own. Nobody can tap it, because a sunk icon only says something:
 
 <PropsTable
   of="NockerlInsetIcon"
   nameLabel="Parameter"
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
-    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. Pass <code>null</code> when text beside it already says the same.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'What it says, for a screen reader. <code>null</code> when words beside it say the same.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'Tint of the well: <code>NEUTRAL</code>, <code>BRAND</code> or <code>ERROR</code>.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: 'NEUTRAL', description: 'Its color, as above.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-A second initializer leaves out `action`:
+`action` can be left out:
 
 <PropsTable
   of="NockerlEmptyState"
   nameLabel="Parameter"
   rows={[
-    { name: 'systemImage', type: 'String', required: true, description: 'Name of an SF Symbol, drawn in a recessed well. It is decoration: the title carries the meaning.' },
-    { name: 'title', type: 'String', required: true, description: 'The heading, such as "No sessions yet".' },
-    { name: 'description', type: 'String?', default: 'nil', description: 'A line under the heading.' },
-    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'Tint of the icon well: <code>.neutral</code>, <code>.brand</code> for a first run, <code>.error</code> when something failed.' },
-    { name: 'action', type: '() -> Action', required: true, description: 'What to do next, usually a <code>NockerlButton</code>.' },
+    { name: 'systemImage', type: 'String', required: true, description: 'The name of an SF Symbol. It is sunk into its ground, and a screen reader doesn\'t hear it.' },
+    { name: 'title', type: 'String', required: true, description: 'The heading, like "No sessions yet".' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A line below the heading.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'The color of the icon: <code>.neutral</code> is gray, <code>.brand</code> is cyan, for the very first time, and <code>.error</code> is red, when something has failed.' },
+    { name: 'action', type: '() -> Action', required: true, description: 'What one can do now, usually a <code>NockerlButton</code>.' },
   ]}
 />
 
-The recessed icon is also a component of its own:
+The sunk icon is also a part of its own. Nobody can tap it, because a sunk icon only says something:
 
 <PropsTable
   of="NockerlInsetIcon"
   nameLabel="Parameter"
   rows={[
-    { name: 'systemName', type: 'String', required: true, description: 'Name of an SF Symbol.' },
-    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'The accessible name. <code>nil</code> marks it as decoration.' },
-    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'Tint of the well: <code>.neutral</code>, <code>.brand</code> or <code>.error</code>.' },
-    { name: 'size', type: 'NockerlInsetIconSize', default: '.md', description: '<code>.md</code> (64 pt) or <code>.sm</code> (32 pt).' },
+    { name: 'systemName', type: 'String', required: true, description: 'The name of an SF Symbol.' },
+    { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'What it says, for a screen reader. <code>nil</code> when words beside it say the same.' },
+    { name: 'tone', type: 'NockerlInsetIconTone', default: '.neutral', description: 'Its color, as above.' },
+    { name: 'size', type: 'NockerlInsetIconSize', default: '.md', description: '<code>.md</code> is 64 pt large, and <code>.sm</code> 32.' },
   ]}
 />
 
@@ -186,8 +177,8 @@ The recessed icon is also a component of its own:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Icon:** an svg on the web, an `ImageVector` on Kotlin, an SF Symbol on Swift.
-- **Buttons:** `actions` on the web, `action` on Kotlin and Swift.
-- **A smaller one:** `compact`, only on the web.
-- **The sunken icon alone:** `NockerlInsetIcon` on Kotlin and Swift. On the web it is only a part of this one.
+- **Buttons:** `actions` on the web, and `action` on Kotlin and Swift.
+- **The room:** on the web it takes what is left and stands in the middle. On Kotlin and Swift it is as high as its content.
+- **A smaller one:** only the web has `compact`.
+- **The sunk icon alone:** `NockerlInsetIcon` on Kotlin and Swift. The web has none yet.
 </DocCallout>

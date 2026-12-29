@@ -157,11 +157,11 @@ export const NOCKERL_TOAST_STYLES = `
 /* text column: title (status color, semibold) over message (on-card / muted). */
 .nk-to__body { box-sizing: border-box; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
   padding-block: 1px; padding-right: var(--space-8); }   /* clear the floating corner X () */
-.nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-20); color: var(--to-c); }
 .nk-to__msg { color: var(--color-on-card); word-break: break-word; }
 .nk-to--titled .nk-to__msg { color: var(--color-on-card-muted); }
-.nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 /* the close X (+ the persistent pin) float in the TOP-RIGHT CORNER, out of the message flow,
    so the message reads full-width. Composed from NockerlIconButton (recipe lives there). */
 .nk-to__corner { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1;

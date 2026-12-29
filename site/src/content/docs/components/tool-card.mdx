@@ -1,18 +1,13 @@
 ---
 title: Tool card
 description: One call of a tool in a conversation. What it does, how it is doing, and what came out, with nothing that stays cut off.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ToolCardDemo from '../../../components/demos/ToolCardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ToolCardDemo client:visible />
@@ -21,8 +16,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="Whatever is cut off opens in full">
 - **An arrow means that there is something to see:** a result, a longer command, or words that have no room in the row. The
   card finds that out by itself, and again when the width changes. Without an arrow, nothing is hidden.
-- **In every status,** also while a tool waits, runs or needs an answer. That is when somebody most wants to see the whole
-  command.
+- **In every status,** also while a tool waits, runs or needs an answer.
 - **The row stays as it is when the card opens.** The whole text stands inside, over the full width and with a copy button.
 - **What is inside is only created while the card is open.** So a long conversation stays fast.
 </DocCallout>
@@ -223,20 +217,12 @@ looks as if it was about `noteshs.md`. So each of them has a small amber label w
 effect any more, and the text around it stands in its normal order.
 
 - **Where:** in the row of this card, in a [code block](/components/code-block/), in a [list of facts](/components/key-value/),
-  in a [diff](/components/diff/), and in the cards for [subagents](/components/subagents/). Not in
-  [`NockerlProse`](/components/prose/), because nobody allows anything there.
+  in a [diff](/components/diff/), in a [badge](/components/badge/), and in the cards for [subagents](/components/subagents/).
+  [`NockerlProse`](/components/prose/) shows a text as it is.
 - **Which ones:** all that Unicode calls a control or a format character, the separators of lines and paragraphs, and
   everything else that it says not to show. Not a tab, a line break, or what holds an emoji together.
 - **Several in a row are one label,** like "U+E0020 +19". In that way, somebody can hide a whole text behind an emoji.
 - **A screen reader** says "invisible character U+202E". Whoever copies the text gets it exactly as it came.
-
-## When a whole session dies
-
-That is bigger than one tool that failed, and it needs no part of its own:
-
-1. A [banner](/components/banner/) says what died and why, and has "Retry" in it.
-2. Below it stands what was left behind: the card of the last tool, or a [code block](/components/code-block/) with the log.
-3. If somebody has to decide something, the [approval](/components/approval-content/) follows.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlToolCard`. Its row is 40 high on the web, and 48 on Kotlin, for a finger.

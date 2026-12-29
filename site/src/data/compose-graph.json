@@ -792,7 +792,8 @@
         "actions": {
           "accepts": [
             "NockerlButton",
-            "NockerlIconButton"
+            "NockerlIconButton",
+            "NockerlLink"
           ],
           "required": false
         }
@@ -1257,7 +1258,6 @@
         "Icon",
         "ListItem",
         "ListboxOption",
-        "SegmentedControl",
         "Surface"
       ],
       "consumers": []
@@ -1289,6 +1289,7 @@
         "BottomSheet",
         "JobRow",
         "List",
+        "ListItem.dom.test",
         "Wizard"
       ]
     },
@@ -1809,7 +1810,6 @@
         "FileExplorer",
         "FormLayout",
         "KeyValue",
-        "List",
         "MultiSelect",
         "Popover",
         "Prose",
@@ -2067,6 +2067,7 @@
         "PageDots"
       ],
       "consumers": [
+        "Stepper.dom.test",
         "Wizard"
       ]
     },

@@ -454,7 +454,7 @@ export default function MultiSelectDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-ms-demo__group">
-        <p className="nk-ms-demo__lbl">Token display: chips + "+N more" overflow, optional inline filter</p>
+        <p className="nk-ms-demo__lbl">As chips, or as a number</p>
         <div style={{ marginBottom: 'var(--space-3)' }}>
           <NockerlSegmentedControl
             label="Field display mode" size="sm"
@@ -465,35 +465,35 @@ export default function MultiSelectDemo() {
         <MultiSelect
           label="Labels" options={LABELS} value={labels} onChange={track(setLabels)} boundaryRef={stageRef}
           display={display} maxTokens={3} filterable placeholder="Add labels…"
-          helperText="Open · Space toggles a row · Backspace removes the last · Enter confirms."
+          helperText="Space chooses a row, Backspace takes away the last one, Enter closes."
         />
       </div>
       <div className="nk-ms-demo__group">
-        <p className="nk-ms-demo__lbl">Count summary: Select all / Clear all in the header</p>
+        <p className="nk-ms-demo__lbl">As a number, and all of them at once</p>
         <MultiSelect
           label="Permission scopes" options={SCOPES} value={scopes} onChange={track(setScopes)} boundaryRef={stageRef}
           display="count" placeholder="Grant scopes…"
-          helperText="The header states the running total and offers bulk actions."
+          helperText="At the top of the list stands how many are chosen."
         />
       </div>
       <div className="nk-ms-demo__group">
-        <p className="nk-ms-demo__lbl">Max-selection limit: unchecked rows lock at the cap</p>
+        <p className="nk-ms-demo__lbl">Three at most</p>
         <MultiSelect
           label="Pin projects (max 3)" options={PROJECTS} value={projects} onChange={track(setProjects)} boundaryRef={stageRef}
           display="tokens" maxTokens={3} max={3} placeholder="Pick up to 3…"
-          helperText="Select all fills up to the cap; the rest disable until you remove one."
+          helperText="After three, the others are off until one goes."
         />
       </div>
       <div className="nk-ms-demo__group">
-        <p className="nk-ms-demo__lbl">Disabled: inert, still legible</p>
+        <p className="nk-ms-demo__lbl">Turned off</p>
         <MultiSelect
           label="Locked field" options={SCOPES} value={['repos', 'issues']} onChange={() => {}} boundaryRef={stageRef}
-          display="tokens" disabled helperText="Inert, but the chosen values stay readable."
+          display="tokens" disabled helperText="Nobody can change it."
         />
       </div>
 
       <p className="nk-ms-demo__count">
-        Edited the selection <b>{edits}</b> {edits === 1 ? 'time' : 'times'}. The island is live.
+        Changed <b>{edits}</b> {edits === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

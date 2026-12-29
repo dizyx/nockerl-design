@@ -422,7 +422,7 @@ export default function TimePickerDemo() {
       <div className="nk-tp-demo__grid">
         {/* ── Field + popover (single, 12h) ── */}
         <div>
-          <p className="nk-tp-demo__lbl">Field + popover · 12-hour · AM / PM</p>
+          <p className="nk-tp-demo__lbl">A field that opens the clock</p>
           <div className="nk-tp-pop" ref={stageRef}>
             <div className="nk-tp-field">
               <span className="nk-tp-field__label" id="tp-trigger-lbl">Reminder time</span>
@@ -452,31 +452,31 @@ export default function TimePickerDemo() {
                   <div className="nk-tp-toolbar">
                     <ModeToggle use24={aMode} onChange={setAMode} />
                   </div>
-                  <div className="nk-tp-foot">Type or scroll a field · dial the hour then minute · Esc closes</div>
+                  <div className="nk-tp-foot">Type it, or choose the hour and then the minute. Esc closes</div>
                 </div>
               )}
             />
           </div>
-          <p className="nk-tp-demo__out">Selected: <b>{fmt(a.h24, a.minute, aMode)}</b></p>
+          <p className="nk-tp-demo__out">Chosen: <b>{fmt(a.h24, a.minute, aMode)}</b></p>
         </div>
 
         {/* ── Inline · 24h switch · 5-min step · min bound ── */}
         <div>
-          <p className="nk-tp-demo__lbl">Inline · 12 / 24h · 5-min step · no past times</p>
+          <p className="nk-tp-demo__lbl">Always open, in steps of 5 minutes</p>
           <NockerlSurface level={2} className="nk-tp-panel">
             <Clock h24={b.h24} minute={b.minute} use24={bMode} minuteStep={STEP}
               inBounds={bInBounds} onPick={(next) => { if (bInBounds(next.h24, next.minute)) setB(next); }} />
             <div className="nk-tp-toolbar">
               <ModeToggle use24={bMode} onChange={setBMode} />
             </div>
-            <div className="nk-tp-foot">Step {STEP} min · selectable from {fmt(NOW.h24, NOW.m, bMode)} onward</div>
+            <div className="nk-tp-foot">From {fmt(NOW.h24, NOW.m, bMode)} on, in steps of {STEP} minutes</div>
           </NockerlSurface>
-          <p className="nk-tp-demo__out">Selected: <b>{fmt(b.h24, b.minute, bMode)}</b></p>
+          <p className="nk-tp-demo__out">Chosen: <b>{fmt(b.h24, b.minute, bMode)}</b></p>
         </div>
 
         {/* ── States: empty placeholder + disabled ── */}
         <div>
-          <p className="nk-tp-demo__lbl">States · empty placeholder · disabled</p>
+          <p className="nk-tp-demo__lbl">Empty, and turned off</p>
           <div className="nk-tp-field" style={{ marginBottom: 'var(--space-4)' }}>
             <span className="nk-tp-field__label">Snooze until</span>
             <button type="button" className="nk-tp-trigger" aria-haspopup="dialog">
@@ -485,7 +485,7 @@ export default function TimePickerDemo() {
             </button>
           </div>
           <div className="nk-tp-field">
-            <span className="nk-tp-field__label">Locked (server-set)</span>
+            <span className="nk-tp-field__label">Backup</span>
             <button type="button" className="nk-tp-trigger" disabled aria-disabled="true">
               <span className="nk-tp-trigger__val">06:00 AM</span>
               <span className="nk-tp-trigger__icon">{IconClock}</span>

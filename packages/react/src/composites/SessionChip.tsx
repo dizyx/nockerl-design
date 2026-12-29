@@ -114,7 +114,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
   background: color-mix(in srgb, var(--color-accent-primary) 18%, var(--color-card-surface2));
   border: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) 45%, transparent);
   color: var(--color-on-card);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }

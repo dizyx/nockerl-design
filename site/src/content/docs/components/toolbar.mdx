@@ -1,18 +1,17 @@
 ---
 title: Toolbar
-description: A grouped strip of actions (icon buttons, toggles, separators, and an overflow menu) for editors, formatting, and selections.
-status: approved
-platforms: [web, android, swift]
+description: A row of buttons for what is on the screen, like a text or the chosen rows. You make it from our parts.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import ToolbarDemo from '../../../components/demos/ToolbarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For what somebody can do with the thing on the screen: a text, a picture, the chosen rows. The title of a page and the way to
+other pages belong in the [top bar](/components/top-bar/).
+
+There is no component for it on any platform. It is a row of our parts, as in the code below.
 
 <Example caption="Live · web">
   <ToolbarDemo client:visible />
@@ -24,47 +23,41 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// The parts ship, the toolbar around them does not yet.
-// `Toolbar` is the one in the live demo: an element with
-// role="toolbar" that moves the focus with the arrow keys. A
-// button that stays on uses `pressed`.
 import { useState } from 'react';
-import { NockerlIconButton, NockerlButton, NockerlDivider, NockerlSegmentedControl } from '@dizyx/nockerl-react';
+import {
+  NockerlButton, NockerlDivider, NockerlIconButton, NockerlSegmentedControl, NockerlSurface,
+} from '@dizyx/nockerl-react';
+import { Bold, Italic, Plus } from 'lucide-react';
 
-export function FormattingToolbar() {
-  const [marks, setMarks] = useState({ bold: true, italic: false });
+export function NotesToolbar() {
+  const [bold, setBold] = useState(false);
+  const [italic, setItalic] = useState(false);
   const [view, setView] = useState('split');
-  // reg / tab / onKey come from the toolbar container's
-  // roving-tabindex hook: each child registers its DOM node
-  // (NockerlIconButton/NockerlButton forward the ref), is the
-  // sole tab stop when tab === idx, and forwards Arrow/Home/End
-  // to the container. See ToolbarDemo.
   return (
-    <Toolbar label="Text formatting">
-      {({ reg, tab, onKey }) => (
-        <>
-          <span className="toolbar-group">
-            <NockerlIconButton icon={<BoldIcon />} label="Bold" pressed={marks.bold}
-              ref={(el) => reg(0, el)} tabIndex={tab === 0 ? 0 : -1} onKeyDown={(e) => onKey(e, 0)}
-              onClick={() => setMarks((m) => ({ ...m, bold: !m.bold }))} />
-            <NockerlIconButton icon={<ItalicIcon />} label="Italic" pressed={marks.italic}
-              ref={(el) => reg(1, el)} tabIndex={tab === 1 ? 0 : -1} onKeyDown={(e) => onKey(e, 1)}
-              onClick={() => setMarks((m) => ({ ...m, italic: !m.italic }))} />
-          </span>
-          <NockerlDivider orientation="vertical" />
-          {/* One of several. The names of the icons come from SEGMENT_ICONS. */}
-          <NockerlSegmentedControl label="View" value={view} onChange={setView} size="sm"
-            segments={[{ value: 'split', icon: 'split' }, { value: 'list', icon: 'list' }, { value: 'grid', icon: 'grid' }]} />
-          <NockerlDivider orientation="vertical" />
-          {/* one filled primary (labelled NockerlButton); the ⋯ overflow trigger is a plain NockerlIconButton */}
-          <NockerlButton variant="primary" size="sm" leadingIcon={<PlusIcon />} text="New session"
-            ref={(el) => reg(2, el)} tabIndex={tab === 2 ? 0 : -1} onKeyDown={(e) => onKey(e, 2)} onClick={createSession} />
-          <NockerlIconButton variant="plain" icon={<KebabIcon />} label="More actions"
-            ref={(el) => reg(3, el)} tabIndex={tab === 3 ? 0 : -1} onKeyDown={(e) => onKey(e, 3)}
-            aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(true)} />
-        </>
-      )}
-    </Toolbar>
+    <NockerlSurface
+      role="group"
+      aria-label="Notes"
+      variant="panel"
+      level={2}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)',
+        padding: 'var(--space-1)', background: 'var(--color-chrome-surface)',
+      }}
+    >
+      {/* `pressed` is for a button that stays on. */}
+      <NockerlIconButton icon={<Bold />} label="Bold" size={32} pressed={bold} onClick={() => setBold(!bold)} />
+      <NockerlIconButton icon={<Italic />} label="Italic" size={32} pressed={italic} onClick={() => setItalic(!italic)} />
+      <NockerlDivider orientation="vertical" />
+      <NockerlSegmentedControl
+        label="View"
+        size="sm"
+        value={view}
+        onChange={setView}
+        segments={[{ value: 'split', icon: 'split', title: 'Split' }, { value: 'list', icon: 'list', title: 'List' }]}
+      />
+      <NockerlDivider orientation="vertical" />
+      <NockerlButton text="New note" size="sm" leadingIcon={<Plus />} onClick={createNote} />
+    </NockerlSurface>
   );
 }
 ```
@@ -101,14 +94,14 @@ Row(
 <Fragment slot="swift">
 
 ```swift
-// There is no toolbar of ours on Swift. This is the
-// system's, with a menu for what does not fit.
+// There is no toolbar of ours on Swift. This is the one of the
+// system, with a menu for what has no room.
 .toolbar {
     ToolbarItemGroup(placement: .principal) {
         Toggle(isOn: $bold) { Label("Bold", systemImage: "bold") }
         Toggle(isOn: $italic) { Label("Italic", systemImage: "italic") }
 
-        Divider()   // a full-height separator between groups
+        Divider()
 
         Picker("Alignment", selection: $align) {
             Image(systemName: "text.alignleft").tag(Align.left)
@@ -120,7 +113,7 @@ Row(
     ToolbarItemGroup(placement: .primaryAction) {
         Button("New", systemImage: "plus") { createSession() }
             .buttonStyle(.borderedProminent)
-        Menu {                                   // the overflow ⋯
+        Menu {
             Button("Insert image", systemImage: "photo") { insertImage() }
         } label: { Label("More actions", systemImage: "ellipsis") }
     }
@@ -130,58 +123,10 @@ Row(
 </Fragment>
 </DocTabs>
 
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Accessible name for the strip (wired to <code>role="toolbar"</code> via <code>aria-label</code>). Required: a toolbar is one focus group and needs a name.' },
-    { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: 'Layout axis. Arrow keys follow it: Left/Right when horizontal, Up/Down when vertical.' },
-    { name: 'children', type: '(roving) => ReactNode', description: 'The container SLOTS the real primitives: <code>IconButton</code>, <code>Button</code>, <code>Divider</code>, <code>SegmentedControl</code>, and the overflow ⋯ (a plain <code>IconButton</code> + a Menu). NOT a bespoke Toolbar*Button family. The render-prop hands each child its roving plumbing (<code>reg</code> / <code>tab</code> / <code>onKey</code>).' },
-    { name: 'IconButton.pressed / Button.pressed', type: 'boolean', description: 'TOGGLE mode on the real primitive: renders the selection-weight cyan ring and cyan glyph, with no wash (law §6, state by outline), and sets <code>aria-pressed</code>. Use for sticky formatting marks (bold/italic) or a labelled toggle (Wrap). Omit for a plain command control.' },
-    { name: 'Button.variant', type: "'primary' | 'ghost' | …", default: "'primary'", description: "Labelled toolbar buttons are the Button primitive. Use <code>primary</code> for the one filled CTA (max one per strip), <code>ghost</code> for plain labelled actions (Filter / Share). A destructive icon tints via <code>style={{ color: 'var(--color-status-error)' }}</code> (IconButton has no danger idiom)." },
-    { name: 'roving = { reg, tab, onKey }', type: '{ reg; tab; onKey }', description: 'Wire each slotted primitive with <code>ref={(el) => reg(idx, el)}</code>, <code>tabIndex={tab === idx ? 0 : -1}</code>, <code>onKeyDown={(e) => onKey(e, idx)}</code>. <code>onKey</code> is <code>(e: React.KeyboardEvent, i: number) => void</code>, so the event goes first: drop it and arrow-key navigation stops working. Button + IconButton forward the ref and spread these native attrs, so the container keeps exactly one child tabbable and Arrow/Home/End move focus across controls.' },
-    { name: 'SegmentedControl', type: 'primitive', description: 'A mutually-exclusive segment group inside the toolbar (e.g. alignment) is the real <code>SegmentedControl</code> (<code>segments</code> / <code>value</code> / <code>onChange</code>, single-select). Its own <code>role="radiogroup"</code> + roving tabindex nests inside the strip.' },
-    { name: 'Overflow ⋯ items', type: 'OverflowItem[]', description: 'The ⋯ trigger is a plain <code>IconButton</code> opening a Menu of folded-away actions (icon + label, optional <code>checked</code> / <code>danger</code>). Use to collapse low-priority or space-tight controls.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no toolbar on Kotlin yet. The buttons are on the [icon button](/components/icon-button/) page.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no toolbar of ours on Swift. The system's `.toolbar` takes groups, toggles, dividers and menus.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.toolbar { … }', type: 'View modifier', description: 'Attaches the action strip to a view / window. The system places it as native chrome.' },
-    { name: 'ToolbarItemGroup(placement:)', type: 'ToolbarContent', description: 'A grouped run of controls. <code>.principal</code> centers (formatting); <code>.primaryAction</code> trails (primary + overflow).' },
-    { name: 'Toggle(isOn:)', type: 'View', description: 'A sticky toggle button, the pressed mark. Carries its own <code>isOn</code> binding.' },
-    { name: 'Divider()', type: 'View', description: 'A full-height separator between groups inside a group run.' },
-    { name: '.pickerStyle(.segmented)', type: 'View modifier', description: 'A connected single-select group (e.g. alignment), the segmented-control idiom inside the toolbar.' },
-    { name: 'Menu { … }', type: 'View', description: 'The overflow ⋯: a trailing menu of folded-away / low-priority actions.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
 <DocCallout tone="note" title="Where the platforms differ">
-No platform ships a toolbar as one component. It is a row of parts, and those do ship.
-
-- **Web:** [icon buttons](/components/icon-button/), [buttons](/components/button/),
-  [dividers](/components/divider/) and the [segmented control](/components/segmented-control/), in an
-  element with `role="toolbar"`.
+- **Web:** [icon buttons](/components/icon-button/), [buttons](/components/button/), [dividers](/components/divider/) and a
+  [segmented control](/components/segmented-control/) on a surface. In the example at the top, the arrow keys go from one to
+  the next. In this code each of them is a stop of its own for the Tab key.
 - **Kotlin:** icon buttons on a strip in the color of the app's frame.
-- **Swift:** the system's `.toolbar`.
-- **Toolbar or top bar:** a toolbar has actions for what is on the screen. The
-  [top bar](/components/top-bar/) has the title and the navigation of the whole app.
+- **Swift:** the `.toolbar` of the system.
 </DocCallout>

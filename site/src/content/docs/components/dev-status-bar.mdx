@@ -1,18 +1,13 @@
 ---
 title: Dev status bar
 description: The thin console strip of quiet status segments, dots and keyboard hints pinned to the bottom edge.
-status: approved
-platforms: [web]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import DevStatusBarDemo from '../../../components/demos/DevStatusBarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <DevStatusBarDemo client:visible />

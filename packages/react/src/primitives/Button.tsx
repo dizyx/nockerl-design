@@ -34,37 +34,32 @@ export type NockerlButtonSize = 'sm' | 'md' | 'lg';
  */
 export interface NockerlButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes {
-  /** Visible label. */
+  /** The words on the button. */
   text: string;
-  /** Emphasis ladder. */
+  /** From the strongest to the quietest: `primary`, `secondary`, `tertiary`, `ghost`. And `destructive`, in red. */
   variant?: NockerlButtonVariant | undefined;
-  /** Control height + padding. */
+  /** `sm` is 32 high, `md` 40 and `lg` 48. */
   size?: NockerlButtonSize | undefined;
-  /** Shows a spinner, holds the button width, blocks re-click. */
+  /** Shows a turning ring before the words, and nobody can click it again. */
   loading?: boolean | undefined;
-  /** Optional leading glyph (icon slot). */
+  /** An icon before the words. */
   leadingIcon?: ReactNode;
-  /** Optional trailing glyph (icon slot AFTER the label), e.g. a chevron / arrow. */
+  /** An icon behind the words, like an arrow. */
   trailingIcon?: ReactNode;
-  /** Label shown WHILE loading (e.g. "Saving…"); falls back to `text`. */
+  /** Other words while it loads, like "Saving…". With them, the button has the same width in both states. */
   loadingText?: string | undefined;
   /**
    * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
    * or still loading leads nowhere.
    */
   href?: string | undefined;
-  /** Native button type: `submit`/`reset` for real forms (default `button`). */
+  /** `submit` sends the form around it, and `reset` empties it. */
   type?: 'button' | 'submit' | 'reset' | undefined;
-  /** Stretch to the container width (e.g. a full-width CTA / sheet action). */
+  /** As wide as what is around it. */
   fullWidth?: boolean | undefined;
-  /** Accessible name override (when the label alone is ambiguous). */
+  /** Other words for a screen reader, when the ones on the button don't say enough. */
   ariaLabel?: string | undefined;
-  /**
-   * TOGGLE mode: when set, the button HOLDS state: it renders `aria-pressed` and, when
-   * true, the pressed VISUAL is the selection outline (a selection-weight cyan border plus
-   * cyan ink, and no fill, design-laws section 6), NOT a separate control. Omit it for a
-   * plain command button.
-   */
+  /** For a button that stays on, like "Wrap lines". `true` gives it a cyan outline and cyan words. A button that does something once goes without it. */
   pressed?: boolean | undefined;
 }
 

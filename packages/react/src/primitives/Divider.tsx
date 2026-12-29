@@ -36,15 +36,18 @@ export type NockerlDividerOrientation = 'horizontal' | 'vertical';
 export type NockerlDividerTone = 'default' | 'alt' | 'accent' | 'status' | 'warm';
 
 export interface NockerlDividerProps extends HTMLAttributes<HTMLHRElement> {
-  /** Lay the rule horizontally (default) or vertically between inline items. */
+  /** `horizontal` between two things below each other, and `vertical` between two beside each other. */
   orientation?: NockerlDividerOrientation | undefined;
-  /** Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line. */
+  /**
+   * Its color. `default` is gray, and so is `alt`, for a sheet. `status` is yellow, for a warning. `accent` is cyan and `warm` orange, and
+   * these two are a little thicker.
+   */
   tone?: NockerlDividerTone | undefined;
-  /** Symmetric inset (indent) from the container edges, in token spacing steps. */
+  /** Space at both of its ends, like `var(--space-4)`. */
   inset?: string | undefined;
-  /** Optional centered label ("OR") with balanced rules on each side. */
+  /** A word in the middle of the line, like "or". It is shown in capitals. */
   label?: string | undefined;
-  /** Render the label flush-left as a section header (one trailing rule). */
+  /** Puts the `label` at the start, as a small heading, with the line behind it. */
   sectionLabel?: boolean | undefined;
 }
 
@@ -103,7 +106,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled--section .nk-dv-labeled__lbl {
   font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-normal);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 `;
 

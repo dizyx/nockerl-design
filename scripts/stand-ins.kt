@@ -56,7 +56,7 @@ fun dismiss() {}
 fun confirmDelete() {}
 
 // == card
-fun openSession() {}
+fun openProject() {}
 
 // == message
 val reply = ""
@@ -217,6 +217,10 @@ fun onDelete() {}
 // == multi-select
 val labels = listOf("bug")
 
+// == otp-input
+var code by mutableStateOf("")
+val codeError: String? = null
+
 // == pagination
 val tasks = listOf<Task>()
 data class Task(val title: String)
@@ -320,10 +324,9 @@ fun copyLink() {}
 fun search() {}
 
 // == transcript-panel
-val askedAt = 1L
-val startedAt = 2L
-val failedAt = 3L
-fun retry() {}
+class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
+val messages = listOf<Said>()
+fun nameOfTheDay(firstMoment: Long) = "Saturday"
 
 // == wizard
 var name by mutableStateOf("")

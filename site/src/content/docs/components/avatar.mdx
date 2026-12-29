@@ -1,18 +1,13 @@
 ---
 title: Avatar
 description: A person or session's identity, with image, initials fallback, presence, and stacks.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import AvatarDemo from '../../../components/demos/AvatarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <AvatarDemo client:visible />

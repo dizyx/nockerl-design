@@ -84,7 +84,7 @@ export function buildGrid(y: number, m: number): Day[] {
 export const NOCKERL_CALENDAR_STYLES = `
 /* weekday headers - over their columns, optically centered */
 .nk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-px); }
-.nk-cal-wd { box-sizing: border-box; text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
+.nk-cal-wd { box-sizing: border-box; text-align: center; font-size: var(--font-size-10); font-weight: var(--font-weight-medium); letter-spacing: var(--font-tracking-normal); color: var(--color-on-card-muted); padding: var(--space-1) 0 var(--space-2); }
 
 /* the animated body - month change tweens transform + opacity only (no fill swap) */
 .nk-cal-body { animation: nk-cal-in .18s var(--motion-easing-standard); }
@@ -111,7 +111,7 @@ export const NOCKERL_CALENDAR_STYLES = `
 /* TODAY - a cyan RING (a shape, not a glow) */
 .nk-cal-day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 var(--space-px) var(--color-accent-primary); color: var(--color-accent-primary); }
 /* SELECTED / endpoints - static cyan accent fill + on-accent label (the brand accent) */
-.nk-cal-day.is-selected { background: var(--color-accent-primary); color: var(--color-on-accent); font-weight: var(--font-weight-semibold); }
+.nk-cal-day.is-selected { background: var(--color-accent-primary); color: var(--color-on-accent); }
 .nk-cal-day.is-selected:hover { background: var(--color-accent-primary); filter: brightness(1.06); }
 
 /* IN-RANGE / PREVIEW tint - a soft cyan band drawn BEHIND the day (edges round) */
@@ -131,43 +131,41 @@ export type NockerlCalendarMode = 'single' | 'range';
 
 export interface NockerlCalendarProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
-  /** The month/year this grid renders. */
+  /** The month that it shows. `m` is 0 for January. */
   view: { y: number; m: number };
-  /** 'single' (a `selected` day) or 'range' (a `range` of two endpoints + preview). Default 'single'. */
+  /** `single` is for one day, and `range` for the time from one day to another. */
   mode?: NockerlCalendarMode | undefined;
-  /** SINGLE mode: the chosen day (accent fill). */
+  /** The chosen day, for `single`. */
   selected?: Day | null | undefined;
-  /** RANGE mode: the committed start/end endpoints (accent fill + in-range tint between them). */
+  /** The first and the last day, for `range`. Each is `null` until somebody has chosen it. */
   range?: { start: Day | null; end: Day | null } | undefined;
-  /**
-   * RANGE mode: the live preview end - the hovered/focused day while only the start is
-   * chosen. Draws the lighter preview band from start toward it. Ignored once the range is full.
-   */
+  /** The day that somebody points at, for `range`, while only the first day is chosen. The days up to it get a light color. */
   preview?: Day | null | undefined;
-  /** Inclusive selectable bounds; days outside are disabled (still legible). */
+  /** The first day that somebody can choose. */
   min?: Day | undefined;
+  /** The last day that somebody can choose. */
   max?: Day | undefined;
-  /** Click / Enter / Space on an in-bounds day. */
+  /** Called with the day that somebody chooses. */
   onPick: (d: Day) => void;
-  /** RANGE mode: hover/blur a day (drives the preview band). Optional - omit to skip preview wiring. */
+  /** Called with the day that somebody points at, and with `null` after that. It gives you the `preview`. */
   onHover?: ((d: Day | null) => void) | undefined;
-  /** Roving-focus cell index for THIS grid (0-41). Default: internal state seeded to today/selected. */
+  /** Which of the 42 days the keyboard is on, counted from 0. Only for an app that moves on to another month with the keyboard. It needs `setFocusIdx` and `onKey` as well. */
   focusIdx?: number | undefined;
-  /** Roving-focus setter (when the parent owns focus across multiple grids). */
+  /** Called when the keyboard is on another day. */
   setFocusIdx?: ((i: number) => void) | undefined;
-  /** Keyboard handler for the grid (when the parent owns multi-grid arrow paging). */
+  /** Called for each key, instead of what the calendar does by itself. */
   onKey?: ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined;
-  /** Forwarded ref to the day-grid element (for the parent's roving-focus queries). */
+  /** For the element with the days, when your app moves the keyboard in it. */
   gridRef?: Ref<HTMLDivElement> | undefined;
-  /** Drives the today RING. Default: a fixed demo date is NOT assumed - pass the demo TODAY. */
+  /** Which day is today. It has a cyan ring. Without it, no day has one. */
   today?: Day | undefined;
-  /** Per-cell day min-height (px). DatePicker 34, DateRangePicker 32. Default 32. */
+  /** How high a day is at least, in pixels. */
   cellMinHeight?: number | undefined;
-  /** Out-of-month dim opacity. DatePicker .55, DateRangePicker .5. Default .55. */
+  /** How well one sees the days of the months before and after, from 0 to 1. */
   outsideOpacity?: number | undefined;
-  /** Accessible name for the day grid (e.g. "June 2026"). */
+  /** What the calendar is for, for a screen reader. */
   ariaLabel?: string | undefined;
-  /** Extra class on the day grid (for a demo's column-width sizing). */
+  /** A class of your own for the element with the days. */
   className?: string | undefined;
 }
 

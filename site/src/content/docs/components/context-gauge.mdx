@@ -1,18 +1,13 @@
 ---
 title: Context gauge
 description: The Nockerl context-window / token-budget meter, showing used/total tokens with cyan, amber, and red status bands.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ContextGaugeDemo from '../../../components/demos/ContextGaugeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ContextGaugeDemo client:visible />

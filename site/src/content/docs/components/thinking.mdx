@@ -1,18 +1,13 @@
 ---
 title: Thinking
 description: What an agent thinks before it answers. A quiet purple card in a reply, which somebody can open.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ThinkingDemo from '../../../components/demos/ThinkingDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ThinkingDemo client:visible />
@@ -23,8 +18,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
 - **No other card is purple.** So nobody takes it for the answer, for a subagent (orange), or for something that waits for
   you (amber).
-- **Without a text there is nothing to open,** and then there is no arrow. Some models only say that they thought.
-- **Your model may call it reasoning, or a chain of thought.** `label` changes the title.
+- **Without a text there is nothing to open,** and then there is no arrow.
+- **`label` changes the title,** for example when your model calls it reasoning.
 </DocCallout>
 
 ## Code
@@ -92,7 +87,7 @@ NockerlMessage(
   ]}
 />
 
-**A long text stays fast while it is growing.** With 20,000 words in an open card, one more takes 2 ms on a computer. As in a
+**A long text stays fast while it is growing,** because only its last part is laid out again. As in a
 [tool card](/components/tool-card/), the row stays below the finger when the card opens in a list.
 
 **The calls of 2.5 still work until 3.0,** with `reasoning` and `onToggle`. The card is purple for them as well.

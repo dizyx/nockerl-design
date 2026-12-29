@@ -47,7 +47,7 @@ export default function TextAreaDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-area-demo__group">
-        <p className="nk-area-demo__lbl">Interactive: type, watch the counter</p>
+        <p className="nk-area-demo__lbl">Try them</p>
         <NockerlTextArea
           label="Task instructions"
           value={prompt}
@@ -61,26 +61,26 @@ export default function TextAreaDemo() {
           value={note}
           onChange={setNote}
           placeholder="Anything else to remember?"
-          helperText="Auto-grows as you type, up to 8 rows."
+          helperText="It grows while you type, up to 8 lines."
           minRows={2}
         />
       </div>
 
       <div className="nk-area-demo__group">
-        <p className="nk-area-demo__lbl">States: disabled, read-only</p>
+        <p className="nk-area-demo__lbl">Turned off, and one that is only to read</p>
         <NockerlTextArea
-          label="Disabled"
+          label="Turned off"
           value="Locked while the run is in progress."
           disabled
           minRows={2}
-          helperText="Inert, but still readable."
+          helperText="Nobody can write here."
         />
         <NockerlTextArea
-          label="Read-only"
-          value={'Generated changelog\n- Added text field + text area docs\n- Recessed well treatment'}
+          label="Only to read"
+          value={'What is new\n- The pages about the fields\n- Plain words everywhere'}
           readOnly
           minRows={3}
-          helperText="Value you can select but not change."
+          helperText="One can copy it, but not change it."
         />
       </div>
     </div>

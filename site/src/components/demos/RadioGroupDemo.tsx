@@ -75,8 +75,8 @@ const STYLES = `
 `;
 
 const ENGINE = [
-  { value: 'cloud-agent', label: 'Cloud Agent', description: 'SDK manages context in JSONL' },
-  { value: 'api-server', label: 'Local Engine', description: 'Our lossless context management' },
+  { value: 'cloud-agent', label: 'Cloud Agent', description: 'Runs in the cloud' },
+  { value: 'api-server', label: 'Local Engine', description: 'Runs on your own machines' },
 ];
 
 const VISIBILITY = [
@@ -130,7 +130,7 @@ export default function RadioGroupDemo() {
       <style>{STYLES}</style>
 
       <p className="nk-rg-demo__lbl">
-        Vertical list: label + description, one chosen (the filled dot). Tab in, Arrow to move + select
+        Below each other, each with a line that explains it
       </p>
       <div className="nk-rg-card">
         <NockerlRadioGroup
@@ -141,7 +141,7 @@ export default function RadioGroupDemo() {
         />
       </div>
 
-      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Inline / horizontal: compact single choice on one line</p>
+      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Beside each other</p>
       <div className="nk-rg-card">
         <NockerlRadioGroup
           label="Visibility"
@@ -152,7 +152,7 @@ export default function RadioGroupDemo() {
         />
       </div>
 
-      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Radio cards: selectable cards, the chosen one gets a cyan ring + wash</p>
+      <p className="nk-rg-demo__lbl nk-rg-demo__sect">In cards</p>
       <div className="nk-rg-card nk-rg-card--wide">
         <NockerlRadioGroup
           label="Default model"
@@ -164,7 +164,7 @@ export default function RadioGroupDemo() {
         />
       </div>
 
-      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Disabled option: inert but still legible (Plan mode is locked)</p>
+      <p className="nk-rg-demo__lbl nk-rg-demo__sect">One of them is off</p>
       <div className="nk-rg-card">
         <NockerlRadioGroup
           label="Tool approvals"
@@ -174,7 +174,7 @@ export default function RadioGroupDemo() {
         />
       </div>
 
-      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Error / required: warm ring + a message (color is never alone)</p>
+      <p className="nk-rg-demo__lbl nk-rg-demo__sect">When nobody has chosen yet</p>
       <div className="nk-rg-card">
         <NockerlRadioGroup
           label="Delivery method"
@@ -189,7 +189,7 @@ export default function RadioGroupDemo() {
         />
       </div>
 
-      <p className="nk-rg-demo__lbl nk-rg-demo__sect">Sizes: sm and md</p>
+      <p className="nk-rg-demo__lbl nk-rg-demo__sect">The two sizes</p>
       <div className="nk-rg-demo__grid">
         <div className="nk-rg-card nk-rg-card--half">
           <NockerlRadioGroup label="Engine (small)" size="sm" options={ENGINE} value={smallEngine} onChange={choose(setSmallEngine)} />
@@ -200,7 +200,7 @@ export default function RadioGroupDemo() {
       </div>
 
       <p className="nk-rg-demo__count">
-        Selection changed <b>{changes}</b> {changes === 1 ? 'time' : 'times'}. The island is live.
+        Chosen <b>{changes}</b> {changes === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

@@ -125,7 +125,7 @@
         "slug": "components/card"
       },
       {
-        "label": "Panel / well",
+        "label": "Panel",
         "slug": "components/panel"
       },
       {
@@ -223,7 +223,7 @@
         "slug": "components/kbd"
       },
       {
-        "label": "List / virtualized list",
+        "label": "List",
         "slug": "components/list"
       },
       {

@@ -1,21 +1,17 @@
 ---
 title: Agent widget
 description: One agent at work, in a small card. Who it is, on which model, how it is doing, and what it does right now.
-status: approved
-platforms: [android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/agentwidget-lifecycle.png';
 
-<StatusBadge status="approved" />
+<img src={goldenDark.src} alt="Three agents, each in a card of its own: one is running, one is done, and one has failed" style="border-radius: 12px;" />
 
-<img src={goldenDark.src} alt="Three agent-run widgets: running with detail, done, and failed" style="border-radius: 12px;" />
-
-For a place where somebody only wants to know **who is working and how it goes**, like a list of all sessions. The name of
-the agent comes first, with its initials in front of it, and `detail` has one line about what it does right now.
+It says **who is working and how it goes:** the name of the agent with its initials in front of it, its model, how it is
+doing, and with `detail` one line about what it does right now.
 
 In a conversation, an agent that another one has started is a [subagent](/components/subagents/). That card says what it was
 asked to do, and shows its steps and its result. All parts of a chat are on the page [Conversation](/components/conversation/).
@@ -34,7 +30,7 @@ NockerlAgentWidget(
     status = NockerlSpawnStatus.RUNNING,
     model = "large-2",
     elapsed = "2m 40s",
-    detail = "Recording goldens for the spawn cards",
+    detail = "Running the tests of the chat",
     modifier = Modifier.fillMaxWidth(),
 )
 ```
@@ -50,7 +46,7 @@ NockerlAgentWidget(
     status: .running,
     model: "large-2",
     elapsed: "2m 40s",
-    detail: "Recording goldens for the spawn cards"
+    detail: "Running the tests of the chat"
 )
 ```
 
@@ -66,14 +62,14 @@ NockerlAgentWidget(
   of="NockerlAgentWidget"
   nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', required: true, description: "The agent's display name. The avatar takes its initials from it." },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>RUNNING</code>, <code>SUCCESS</code> or <code>ERROR</code>. The spawn cards use the same type.' },
+    { name: 'name', type: 'String', required: true, description: 'The name of the agent. Its initials stand in front of it.' },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'How it is doing: <code>RUNNING</code>, <code>SUCCESS</code> or <code>ERROR</code>. The card says "Running", "Done" or "Failed".' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'model', type: 'String?', default: 'null', description: 'Model name, shown as a small monospaced badge.' },
-    { name: 'elapsed', type: 'String?', default: 'null', description: 'Elapsed time, shown in the status chip.' },
+    { name: 'model', type: 'String?', default: 'null', description: 'The model, as a small badge behind the name.' },
+    { name: 'elapsed', type: 'String?', default: 'null', description: 'How long it has taken, ready to read: "2m 40s".' },
     { name: 'detail', type: 'String?', default: 'null', description: 'One line under the name: the current step, or the last output.' },
     { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse on a running agent, for example in a screenshot test.' },
-    { name: 'statusLabel', type: 'String?', default: 'null', description: "Replaces the text in the chip, for example to translate it. By default it is the status's own English label." },
+    { name: 'statusLabel', type: 'String?', default: 'null', description: 'Another word than ours for the status.' },
   ]}
 />
 
@@ -84,15 +80,20 @@ NockerlAgentWidget(
   of="NockerlAgentWidget"
   nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', required: true, description: "The agent's display name. The avatar takes its initials from it." },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>.running</code>, <code>.success</code> or <code>.error</code>.' },
-    { name: 'model', type: 'String?', default: 'nil', description: 'Model name, shown as a small monospaced badge.' },
-    { name: 'elapsed', type: 'String?', default: 'nil', description: 'Elapsed time, shown in the status chip.' },
+    { name: 'name', type: 'String', required: true, description: 'The name of the agent. Its initials stand in front of it.' },
+    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'How it is doing: <code>.running</code>, <code>.success</code> or <code>.error</code>. The card says "Running", "Done" or "Failed".' },
+    { name: 'model', type: 'String?', default: 'nil', description: 'The model, as a small badge behind the name.' },
+    { name: 'elapsed', type: 'String?', default: 'nil', description: 'How long it has taken, ready to read: "2m 40s".' },
     { name: 'detail', type: 'String?', default: 'nil', description: 'One line under the name: the current step, or the last output.' },
     { name: 'animate', type: 'Bool', default: 'true', description: '<code>false</code> stops the pulse on a running agent, for example in a snapshot test.' },
-    { name: 'statusLabel', type: 'String?', default: 'nil', description: "Replaces the text in the chip, for example to translate it. By default it is the status's own English label." },
+    { name: 'statusLabel', type: 'String?', default: 'nil', description: 'Another word than ours for the status.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Kotlin and Swift:** ship the same `NockerlAgentWidget`.
+- **Web:** has none.
+</DocCallout>
