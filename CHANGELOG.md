@@ -17,6 +17,13 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Android
 
+- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
+- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
+- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
+- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
+- **What went well is gray, as on the web:** a `NockerlToast` and a `NockerlBanner` with `SUCCESS`, a `NockerlJobRow` that is done, and a soft `NockerlBadge` like "Passed". `NockerlAlertIntent` says the same to an app that asks it for a color.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `SUCCESS` is cyan, also in a `NockerlNodeCell`. The check at "Pasted" in a `NockerlRecordingHud` is cyan, too, as on the web and on the Mac.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
   - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
@@ -26,13 +33,6 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Swift
 
 - **`NockerlAgentWidget` and `NockerlFailedTurn` are outdated and go with 3.0,** `NockerlSpawnStatus` with them. The web and Android have a card for subagents instead, and a message that says by itself that it has failed.
-
-### Android
-
-- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
-- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
-- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
-- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
 
 ## 2.9.0
 
