@@ -122,7 +122,7 @@ the page stays awake.
     { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when somebody taps outside, goes back, or taps the dismiss button. Close the dialog here.' },
     { name: 'title', type: 'String', required: true, description: 'The heading.' },
     { name: 'confirmLabel', type: 'String', required: true, description: 'Label of the confirm button. It is outlined, never filled.' },
-    { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped. The dialog stays open until you close it.' },
+    { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped. The dialog stays open until the app closes it.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier for the panel.' },
     { name: 'body', type: 'String?', default: 'null', description: 'Text under the heading.' },
     { name: 'icon', type: 'NockerlAlertIntent?', default: 'null', description: 'A recessed status icon beside the heading, in the color of this intent. <code>null</code> shows none.' },
@@ -131,8 +131,8 @@ the page stays awake.
   ]}
 />
 
-`NockerlDialogCard` is the same panel without the window around it, for when you handle the window
-yourself.
+`NockerlDialogCard` is the same panel without the window around it, for an app that has a window
+already.
 
 </Fragment>
 <Fragment slot="swift">
@@ -157,7 +157,7 @@ mobile. Same scrim + focus-trap + Esc/scrim-dismiss vocabulary; different anchor
 - **Swift:** uses the system's own dialogs, so macOS and iOS decide the look and the button order.
 - **Content:** web takes any content as `children`. Kotlin takes a `body` text.
 - **Icon:** `warning` or `fork` on web, any `NockerlAlertIntent` on Kotlin.
-- **Dismiss button:** web shows "Cancel" unless you pass `cancelLabel={null}`. Kotlin shows one only
-  when you pass `dismissLabel`.
+- **Dismiss button:** web shows "Cancel", and none with `cancelLabel={null}`. Kotlin shows one only
+  with `dismissLabel`.
 - **Blocking the confirm button:** only web has `confirmDisabled`.
 </DocCallout>

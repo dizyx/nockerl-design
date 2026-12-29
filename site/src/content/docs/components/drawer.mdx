@@ -105,7 +105,7 @@ Row {
 <Fragment slot="swift">
 
 ```swift
-// There is no drawer of ours on Swift. These are the
+// There is no NockerlDrawer on Swift. These are the
 // system's. On the left, a sidebar that can be hidden.
 NavigationSplitView(columnVisibility: $columns) {
     List(selection: $section) {
@@ -160,7 +160,7 @@ color of its own gets `onChrome`, which is readable on the panel in both themes.
 </Fragment>
 <Fragment slot="swift">
 
-There is no drawer of ours on Swift. The system has two views for it: `NavigationSplitView` for the left,
+There is no `NockerlDrawer` on Swift. The system has two views for it: `NavigationSplitView` for the left,
 from macOS 13 and iOS 16, and the `.inspector` modifier for the right, from macOS 14 and iOS 17.
 
 <PropsTable
@@ -183,6 +183,6 @@ A drawer slides over the content or pushes it aside. When the same panel always 
 
 - **Web:** ships `NockerlDrawer`, with a title, a close button, a footer and a sliding motion.
 - **Kotlin:** ships the panel alone, as `NockerlNavSurface`. The title, the footer and a way to close it are
-  up to you.
+  up to the app.
 - **Swift:** has none. Use the system's `NavigationSplitView` and `.inspector`.
 </DocCallout>

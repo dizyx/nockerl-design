@@ -1,13 +1,13 @@
 ---
 title: Dev tab bar
-description: The open files above an editor, which somebody can close. It is our tabs. Only on the web.
+description: The open files above an editor, which somebody can close. It is made of tabs. Only on the web.
 ---
 
 import Example from '../../../components/Example.astro';
 import DevTabBarDemo from '../../../components/demos/DevTabBarDemo.tsx';
 import DocCallout from '../../../components/DocCallout.astro';
 
-For files that are open at the same time. It is no part of its own: our [tabs](/components/tabs/) can do that. All that they take is on their
+For files that are open at the same time. It is no part of its own: [tabs](/components/tabs/) can do that. All that they take is on their
 page.
 
 <Example caption="Live · web">
@@ -15,7 +15,7 @@ page.
 </Example>
 
 <DocCallout tone="tip" title="What is special about files">
-- **`onClose`** gives every tab an X. The Delete key closes the one with the focus. You take the tab out and say which one is open then.
+- **`onClose`** gives every tab an X. The Delete key closes the one with the focus. The app takes the tab out and says which one is open then.
 - **`dirty`** on a tab shows a dot, for a file with changes that are not saved. Under the mouse, the X takes its place.
 - **More tabs than there is room** scroll sideways, and fade out at the edges.
 </DocCallout>

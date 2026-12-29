@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 The web package does not have this part yet. The example shows how it is drawn. Today, a
-[text field](/components/text-field/) of the type `date` opens the calendar of the browser. Ours is there as well, without a
+[text field](/components/text-field/) of the type `date` opens the calendar of the browser. The calendar of Nockerl is there as well, without a
 field around it: `NockerlCalendar`.
 
 For a day, like when something is due, or for the time from one day to another. For a time of the day there is the
@@ -27,7 +27,7 @@ For a day, like when something is due, or for the time from one day to another. 
 
 ```tsx
 // There is no field for a date on the web yet. The calendar in it
-// is there. It shows one month, and the two arrows are yours.
+// is there. It shows one month, and the app draws the two arrows.
 import { useState } from 'react';
 import {
   MONTHS, NockerlCalendar, NockerlIcon, NockerlIconButton, addMonths, toDay, type Day,
@@ -138,7 +138,7 @@ into a `Date` and back.
 </Fragment>
 <Fragment slot="swift">
 
-Both are SwiftUI's own `DatePicker` in our colors.
+Both are SwiftUI's own `DatePicker` in the colors of Nockerl.
 
 <PropsTable
   of="NockerlDatePicker"
