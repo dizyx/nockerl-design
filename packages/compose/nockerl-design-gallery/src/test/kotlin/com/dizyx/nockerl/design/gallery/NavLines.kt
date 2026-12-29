@@ -1,0 +1,177 @@
+package com.dizyx.nockerl.design.gallery
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlNavGroup
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
+import kotlin.math.abs
+
+/** An app in a garden, with the line around its pages, and everything that it can change about that. */
+internal class Garden(
+    wide: Int = 1280,
+    high: Int = 800,
+) {
+    /** The ids that somebody has tapped on, one after the other. */
+    val tapped = mutableListOf<String>()
+
+    /** Whether it opens the page that somebody wants to see. */
+    var follows = true
+
+    /** The page beside the open one, and the ones that stand there when somebody opens them. */
+    var beside by mutableStateOf<String?>(null)
+    var standBeside = emptySet<String>()
+
+    private fun open(id: String) {
+        tapped += id
+        if (!follows) return
+        val isBeside = id in standBeside && id != beside
+        beside = if (isBeside) id else null
+        if (id !in standBeside) open = id
+    }
+
+    var size by mutableStateOf(wide to high)
+    var open by mutableStateOf("main")
+    var project by mutableStateOf(NockerlNavStop("greenhouse", "Greenhouse"))
+    var sessions by mutableStateOf(stops("Main", "PM", "Builder 1", "Builder 2"))
+    var others by mutableStateOf(stops("Watering", "Weather"))
+    var places by mutableStateOf(stops("Inbox", "Files"))
+    var groups by mutableStateOf(emptyList<NockerlNavGroup>())
+
+    /** Whether the names stand beside the page in the beginning, and what the app has heard about that since then. */
+    var defaultOut = false
+    val heard = mutableListOf<Boolean>()
+
+    /** What the system needs at the edges. The screen of a test has some, too. */
+    var insets by mutableStateOf(WindowInsets(0))
+
+    @Composable
+    fun App(page: @Composable (String) -> Unit = { Box(Modifier.fillMaxSize().testTag(PAGE)) }) {
+        NockerlNavLine(
+            open = open,
+            onOpen = ::open,
+            project = project,
+            modifier = Modifier.size(size.first.dp, size.second.dp),
+            sessions = sessions,
+            others = others,
+            places = places,
+            groups = groups,
+            onNew = { tapped += "new" },
+            beside = beside,
+            defaultOut = defaultOut,
+            onOutChange = { heard += it },
+            animateBackground = false,
+            insets = insets,
+            page = page,
+        )
+    }
+
+    /** Changes the session with this id. */
+    fun session(
+        id: String,
+        change: NockerlNavStop.() -> NockerlNavStop,
+    ) {
+        sessions = sessions.map { if (it.id == id) it.change() else it }
+    }
+
+    companion object {
+        const val PAGE = "page"
+
+        /** The id of "Builder 1" is "builder1". */
+        fun stops(vararg names: String): List<NockerlNavStop> =
+            names.map { NockerlNavStop(it.lowercase().replace(" ", ""), it) }
+    }
+}
+
+private val IsSign = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
+
+/** The sign with a name that begins like that. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.sign(name: String): SemanticsNodeInteraction =
+    onNode(IsSign and hasContentDescription(name, substring = true))
+
+/** Every sign that stands on the line and leads somewhere: what a screen reader says, and where its middle is. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.signs(): Map<String, Offset> =
+    onAllNodes(IsSign)
+        .fetchSemanticsNodes()
+        .filter { it.layoutInfo.isPlaced }
+        .associate { it.said to it.boundsInRoot.center }
+
+private val SemanticsNode.said: String
+    get() = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
+
+/** The names alone, in the order of the line. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.names(): List<String> =
+    signs().entries.sortedBy { it.value.x + it.value.y }.map { it.key.substringBefore(',') }
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.page(): Rect = onNodeWithTag(Garden.PAGE).fetchSemanticsNode().place
+
+/** A finger that comes down there, and lets go at once. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.tap(at: Offset) {
+    onRoot().performTouchInput { click(at) }
+    waitForIdle()
+}
+
+/** Where the peak is, along the line: the middle between its two sides, right before its tip. */
+internal fun Bitmap.peak(
+    cyan: Color,
+    isSide: Boolean = true,
+): Float {
+    val length = if (isSide) height else width
+    val across = if (isSide) 44 + 22 else 54 + 22
+    val seen = (0 until length).filter { isLike(if (isSide) getPixel(across, it) else getPixel(it, across), cyan) }
+    check(seen.isNotEmpty()) { "there is no peak" }
+    return (seen.first() + seen.last() + 1) / 2f
+}
+
+/** Where the tip of the peak is: the end of the line that is farthest away from the edge of the screen. */
+internal fun Bitmap.tip(
+    cyan: Color,
+    isSide: Boolean = true,
+): Offset {
+    val (along, away) = if (isSide) height to width else width to height
+
+    fun rowAt(away: Int) =
+        (0 until along).filter { isLike(if (isSide) getPixel(away, it) else getPixel(it, away), cyan) }
+    val last = (away - 1 downTo 0).first { rowAt(it).isNotEmpty() }
+    val middle = rowAt(last).average().toFloat() + 0.5f
+    return if (isSide) Offset(last + 1f, middle) else Offset(middle, last + 1f)
+}
+
+/** Whether a pixel has this color, also when only a part of it is covered. */
+internal fun isLike(
+    pixel: Int,
+    color: Color,
+): Boolean {
+    val now = Color(pixel)
+    return abs(now.red - color.red) + abs(now.green - color.green) + abs(now.blue - color.blue) < 0.5f
+}

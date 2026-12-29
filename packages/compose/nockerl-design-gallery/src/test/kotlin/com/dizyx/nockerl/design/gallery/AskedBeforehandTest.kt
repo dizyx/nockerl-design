@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -46,6 +47,8 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -227,6 +230,7 @@ class AskedBeforehandTest {
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
             },
+            "the frame of an app" to { NockerlNavLine("pond", {}, NockerlNavStop("pond", "Pond")) { LazyColumn {} } },
         )
 
     @Test

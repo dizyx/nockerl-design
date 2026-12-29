@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
  *
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
+ * Lucide: plus, search.
  */
 
 /** Done, or arrived. */
@@ -159,11 +160,19 @@ internal val PhotoOffSign: ImageVector =
                 "M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9",
     )
 
+/** Something new. It stands alone and is larger than the others here, so its lines are thinner. */
+internal val PlusSign: ImageVector = sign("Plus", "M5 12h14M12 5v14", thick = 1.5f)
+
+/** Finds something. It is as thin as the plus beside it. */
+internal val SearchSign: ImageVector =
+    sign("Search", "M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM21 21l-4.3-4.3", thick = 1.5f)
+
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(
     name: String,
     path: String,
     isFull: Boolean = false,
+    thick: Float = 2f,
 ): ImageVector =
     ImageVector
         .Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
@@ -171,7 +180,7 @@ private fun sign(
             pathData = PathParser().parsePathString(path).toNodes(),
             fill = if (isFull) SolidColor(Color.Black) else null,
             stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
+            strokeLineWidth = thick,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ).build()

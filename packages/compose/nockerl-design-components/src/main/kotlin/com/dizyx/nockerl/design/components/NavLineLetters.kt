@@ -15,10 +15,13 @@ internal enum class LettersOf { SESSIONS, PROJECTS }
  * Whoever stands first gets the ones that say most, so the names have to be in the order of their age. Then a new name at
  * the end never changes the letters of another one. The only exception is a second project with the same first word: from
  * then on, that word does not count for both.
+ *
+ * @param own letters that the app has chosen for one of them. He keeps them, and nobody else gets them.
  */
 internal fun lettersOf(
     names: List<String>,
     kind: LettersOf,
+    own: List<String?> = names.map { null },
 ): List<String> {
     val words = names.map { it.words() }
     val shared =
@@ -27,8 +30,10 @@ internal fun lettersOf(
             .groupingBy { it }
             .eachCount()
             .filterValues { it > 1 }
-    val taken = mutableSetOf<String>()
-    return names.zip(words) { name, all ->
+    val taken = own.filterNotNull().toMutableSet()
+    return names.mapIndexed { i, name ->
+        own[i]?.let { return@mapIndexed it }
+        val all = words[i]
         val ways =
             when {
                 all.isEmpty() -> sequenceOf(name.firstSign())

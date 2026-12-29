@@ -56,6 +56,59 @@ internal fun straightPieces(
     return pieces + NavLinePiece(from, length)
 }
 
+/** A point of the line: how far along it, and how far away from it, toward the page. */
+internal data class NavLinePoint(
+    val along: Double,
+    val away: Double,
+)
+
+/** A peak of the line: where its tip is, along the line, how far that is away, and how far its feet are away from the tip. */
+internal data class NavLinePeak(
+    val at: Double,
+    val deep: Double = NAV_PEAK_DEEP,
+    val half: Double = NAV_PEAK_HALF,
+) {
+    /** What it takes of the line. */
+    val span: NavLinePiece get() = NavLinePiece(at - half, at + half)
+}
+
+/**
+ * The line from point to point, in as many pieces as it has. What it goes out of and into beside a peak is one piece with
+ * it, so that its feet are corners, too.
+ */
+internal fun lineWithPeaks(
+    length: Double,
+    gaps: List<NavLinePiece>,
+    peaks: List<NavLinePeak>,
+): List<List<NavLinePoint>> {
+    val straight =
+        straightPieces(length, gaps + peaks.map { it.span })
+            .map { listOf(NavLinePoint(it.from, 0.0), NavLinePoint(it.to, 0.0)) }
+    val pointed =
+        peaks.map {
+            listOf(NavLinePoint(it.span.from, 0.0), NavLinePoint(it.at, it.deep), NavLinePoint(it.span.to, 0.0))
+        }
+    val pieces = mutableListOf<List<NavLinePoint>>()
+    for (next in (straight + pointed).sortedBy { it.first().along }) {
+        val last = pieces.lastOrNull()
+        if (last?.last() == next.first()) pieces[pieces.lastIndex] = last + next.drop(1) else pieces += next
+    }
+    return pieces
+}
+
+/**
+ * What is left of a second peak when the first one comes by. It makes room for that, and grows again behind it.
+ *
+ * @param part how much of it is there, from 0 to 1.
+ */
+internal fun NavLinePeak.secondBeside(
+    first: NavLinePeak,
+    part: Double,
+): NavLinePeak? {
+    val left = part * softly(abs(at - first.at), first.half, first.half + NAV_PEAK_HALF)
+    return if (left > 0.01) copy(deep = deep * left, half = half * left) else null
+}
+
 /**
  * The sign that a finger is at, and nothing when none is close. It has to be a little closer than the last one, so that
  * nothing flickers between the two.
@@ -110,10 +163,12 @@ internal fun <T> letsGo(
  * a string, and the feet run together meanwhile.
  *
  * @param pulled how far the tip was pulled from its place at rest.
+ * @param staysOut whether the line comes after it, and stays there. Then nothing swings.
  */
 internal class NavLineLetGo(
     pulled: Double,
     private val shape: NavLineShape,
+    private val staysOut: Boolean = false,
 ) {
     private val tip = Moving(pulled)
     private val wide = Moving((pulled / shape.reach).coerceIn(0.0, 1.0))
@@ -128,8 +183,8 @@ internal class NavLineLetGo(
 
     /** One thousandth of a second further. */
     fun step() {
-        tip.step(0.0, SNAPS)
-        wide.step(0.0, FEET)
+        tip.step(0.0, if (staysOut) NAV_STAYS_OUT else SNAPS)
+        wide.step(0.0, if (staysOut) NAV_STAYS_OUT else FEET)
     }
 }
 

@@ -1,0 +1,377 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.MotionDurationScale
+import kotlinx.coroutines.flow.first
+import kotlin.coroutines.coroutineContext
+import kotlin.math.min
+
+/**
+ * The line and its signs, and where all of them are right now. **One clock moves everything.** Whoever draws or places
+ * something reads [frame], and nothing is composed or measured meanwhile.
+ */
+@Stable
+internal class NavLineModel(
+    all: NavSigns,
+    open: String,
+    beside: String?,
+    staysOut: Boolean,
+    private val onOpen: (String) -> Unit,
+    onStaysOut: (Boolean) -> Unit,
+) {
+    /** From the beginning of the line to its end. Whoever goes stays in here until nobody sees him any more. */
+    val signs = mutableStateListOf<NavSignState>()
+
+    /** What the app has given: what should be on the line, and all projects. */
+    private var all by mutableStateOf(all)
+    val on: OnNavLine<NavSign> get() = all.on
+    val groups: List<NavGroup> get() = all.groups
+
+    var open by mutableStateOf(open)
+        private set
+
+    /** Where everything has to stand. */
+    var room by mutableStateOf<NavLineRoom?>(null)
+        private set
+
+    var frame by mutableLongStateOf(0L)
+        private set
+
+    /** Where the peak is without a finger, along the line. */
+    private val peak = Moving(0.0)
+    private val pull = NavLinePull()
+    private val out = NavLineOut(staysOut, onStaysOut)
+
+    /** The page beside the open one. */
+    val second = NavLineSecond()
+
+    /** The page that stands alone, or first. Where there is no room for two, that is the second one, because it came later. */
+    val shown: String get() = second.id?.takeIf { room?.isBeside == false } ?: open
+
+    /** Counts how often a finger has come or gone, so that the clock hears of it. */
+    private var fingers by mutableIntStateOf(0)
+
+    /** The sign that the finger is at. */
+    private var touched by mutableStateOf<String?>(null)
+
+    /** Where a finger has let go. The peak goes there at once, and not only when the app has opened that page. */
+    private var chosen by mutableStateOf<String?>(null)
+
+    /** The sign whose name is cyan. */
+    val lit: String? get() = touched ?: chosen
+
+    /** Whether the line stays pulled out, with all names. */
+    val isOut: Boolean get() = room?.let(out::isOut) == true
+
+    /** Whether the list of all projects is there. */
+    val isAll: Boolean get() = out.isAll
+
+    /** Whether something of the line lies above the page. */
+    val liesAbove: Boolean get() = isAll || isOut && room?.isBeside == false
+
+    /** How far it is on its way there. Only whoever measures or composes reads this. */
+    val outPart: Double get() = out.part
+    val allPart: Double get() = out.allPart
+
+    /** Meanwhile somebody has come or gone. While a finger is on the line, nobody moves. */
+    private var waits: NavLineRoom? = null
+
+    val keys = NavLineKeys(this)
+
+    /** The sign that a mouse stands on. */
+    var hovered by mutableStateOf<String?>(null)
+
+    /** Whether somebody has opened the list of all projects to write something. */
+    var searches by mutableStateOf(false)
+        private set
+
+    init {
+        show(all, open, beside)
+    }
+
+    /**
+     * The dots with a word for what they lead to. Across the top there is less room, so these are the names first, and all
+     * projects come after them. They have the strongest mark of whatever has no room, and say how many things are new there.
+     */
+    fun dots(): NavSign {
+        val hidden = room?.hidden.orEmpty().map { it.stop }
+        val name = if (room?.shape == NavLineShape.TOP) "All names" else NAV_DOTS.stop.name
+        val mark = hidden.mapNotNull { it.mark }.maxOrNull()
+        return NAV_DOTS.copy(stop = NAV_DOTS.stop.copy(name = name, mark = mark, count = hidden.sumOf { it.count }))
+    }
+
+    /** Takes over what the app says. */
+    fun show(
+        all: NavSigns,
+        open: String,
+        beside: String?,
+    ) {
+        val next = beside.takeIf { it != open }
+        if (open != this.open || next != second.id) chosen = null
+        this.all = all
+        this.open = open
+        second.id = next
+        val now = on.fromStart()
+        val ids = now.mapTo(mutableSetOf()) { it.id }
+        for (state in signs) state.isThere = state.sign.id in ids
+        signs.removeAll { !it.isThere && !it.isSeen }
+        var place = 0
+        for (sign in now) {
+            val at = signs.indexOfFirst { it.sign.id == sign.id }
+            if (at < 0) {
+                signs.add(place++, NavSignState(sign).also { it.isSeen = room == null })
+            } else {
+                signs[at].sign = sign
+                place = maxOf(place, at + 1)
+            }
+        }
+    }
+
+    /**
+     * Called with each measurement. A new sign grows where it stands, and the others make room for it. On another screen,
+     * for example after somebody has opened his Fold, everything is at its new place at once.
+     */
+    fun stands(now: NavLineRoom) {
+        val before = room
+        val isSame = before != null && now.screen == before.screen
+        waits = now.takeIf { isSame && pull.isHeld }
+        if (now == before || waits != null) return
+        room = now
+        if (!isSame) {
+            letGo(isTakenBack = true)
+            pull.rest()
+            out.forget()
+            return rest()
+        }
+        for (state in signs) {
+            val goal = now.at[state.sign.id] ?: continue
+            if (!state.isSeen) state.along.rest(goal)
+            state.isSeen = true
+        }
+    }
+
+    /** Where the line is right now. */
+    fun now(room: NavLineRoom): NavLineNow =
+        NavLineNow(
+            base = out.base(room),
+            along = pull.along(peak.at),
+            pulled = pull.pulled,
+            feet = pull.feet(room.shape),
+            out = out.now,
+            all = out.allNow,
+            shape = room.shape,
+            isBeside = room.isBeside,
+            second = second.at,
+            secondPart = second.now,
+        )
+
+    /** Somebody wants to see this page. Whatever lies above the page has done its work with that. */
+    fun goTo(id: String) {
+        if (id != shown) onOpen(id)
+        clear()
+    }
+
+    /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
+    fun tap(sign: NavSign) =
+        when {
+            sign.kind == NavSignKind.DOTS && room?.shape == NavLineShape.SIDE -> goAll(!isAll)
+            sign.leads && sign.id != shown -> goTo(sign.id)
+            else -> goOut(!isOut)
+        }
+
+    /**
+     * A tap on the line itself. Between two signs it brings the names. When it is out, it goes back with a tap on its peak.
+     *
+     * @param away how far that was from the edge of the screen.
+     */
+    fun tap(away: Double) {
+        val room = room ?: return
+        if (!isOut && !isAll) {
+            goOut(true)
+        } else if (away > out.base(room)) {
+            pushBack()
+        }
+    }
+
+    /** One step back, also when the names stand beside the page. */
+    fun pushBack() = if (isAll) goAll(false) else goOut(false)
+
+    /** Pulls the line out with all names, or pushes it back. */
+    fun goOut(isOut: Boolean) {
+        out.isAll = false
+        out.go(isOut, room ?: return)
+    }
+
+    /** Pulls it out farther, with the list of all projects. */
+    fun goAll(
+        isAll: Boolean,
+        searches: Boolean = false,
+    ) {
+        this.searches = searches
+        out.isAll = isAll
+    }
+
+    /** The organization of the open project. */
+    fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == on.head.id } }?.name
+
+    /** What stands in the list of all projects, see [findAll]. */
+    fun find(
+        words: String,
+        chosen: String?,
+    ): List<NavFound> {
+        // On a small screen, all names stand in the list that leads here.
+        val hidden = room?.takeIf { it.shape == NavLineShape.SIDE }?.hidden.orEmpty()
+        return findAll(words, chosen, on, groups, hidden)
+    }
+
+    /** Nothing lies above the page any more. */
+    fun clear() {
+        out.isAll = false
+        if (room?.isBeside == false) goOut(false)
+    }
+
+    /** One step back: from all projects to the names, and from the names to the page. */
+    fun goBack() = if (isAll) goAll(false) else clear()
+
+    /** A finger pushes the line back. [by] is how far, or nothing when it has let go. */
+    fun push(by: Double?) {
+        out.push(by, room ?: return)
+        fingers++
+        frame++
+    }
+
+    /** A finger begins to pull the line. */
+    fun pullFrom(at: NavLinePoint) {
+        pull.begin(at, peak.at)
+        fingers++
+    }
+
+    /**
+     * The finger that pulls the line is there now.
+     *
+     * @return whether it has got to another sign.
+     */
+    fun pullTo(at: NavLinePoint): Boolean {
+        val room = room ?: return false
+        if (!pull.isHeld) return false
+        pull.goOn(at)
+        val before = touched
+        val choice = signs.filter { it.sign.canBeChosen && it.sign.stop.enabled && it.sign.id in room.at }
+        touched =
+            if (at.away < NAV_LEAST_PULL) {
+                null
+            } else {
+                signAt(at.along, choice.associate { it.sign.id to it.along.at }, last = before)
+            }
+        frame++
+        return touched != null && touched != before
+    }
+
+    /**
+     * The finger has let go, or it has been taken away from here. Then everything is as before. At the open sign, and
+     * where there is none, the line stays pulled out.
+     */
+    fun letGo(isTakenBack: Boolean) {
+        val room = room
+        if (room == null || !pull.isHeld) return
+        val end = if (isTakenBack) NavLineLetsGo.Back else letsGo(pull.away, touched) { it == shown }
+        val staysOut = end == NavLineLetsGo.StaysOut
+        if (staysOut) out.go(true, room)
+        // Somebody can be gone while the finger is still there.
+        chosen = (end as? NavLineLetsGo.To)?.sign?.takeIf { id -> signs.any { it.sign.id == id && it.isThere } }
+        touched = null
+        peak.rest(pull.along(peak.at))
+        pull.letGo(room.shape, staysOut)
+        fingers++
+        waits?.let { stands(it) }
+        val goes = chosen ?: return
+        if (goes != NAV_DOTS.id) return goTo(goes)
+        chosen = null
+        tap(NAV_DOTS)
+    }
+
+    /** Runs for as long as the line is on the screen, and only works while something has to move. */
+    suspend fun live() {
+        while (true) {
+            snapshotFlow { isStill() }.first { !it }
+            var last: Long? = null
+            var left = 0.0
+            while (!isStill()) {
+                val speed = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+                if (speed == 0f) break
+                withFrameNanos { now ->
+                    // After a pause it goes on from where it was.
+                    left += min(LONGEST, (now - (last ?: now)) / 1_000_000.0 / speed)
+                    while (left >= 1) {
+                        step()
+                        left--
+                    }
+                    last = now
+                    out.tell()
+                    second.tell()
+                    frame++
+                }
+            }
+            withFrameNanos { rest() }
+        }
+    }
+
+    private fun isStill(): Boolean {
+        val room = room ?: return true
+        fingers
+        return pull.isStill() &&
+            out.isStill(room) &&
+            second.isStill(room) &&
+            (pull.isHeld || peak.isStill(goal(room), close = 0.05)) &&
+            signs.all { it.isStill(room.at[it.sign.id], showsRing(it)) }
+    }
+
+    /** Where the peak belongs. All projects stand behind the dots. */
+    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) NAV_DOTS.id else shown)
+
+    /** One thousandth of a second further. */
+    private fun step() {
+        val room = room ?: return
+        pull.step()
+        out.step(room)
+        second.step(room)
+        peak.step(goal(room), NAV_RUNS_ALONG)
+        for (state in signs) state.step(room.at[state.sign.id], showsRing(state))
+    }
+
+    /** Everything is where it has to be. */
+    private fun rest() {
+        val room = room ?: return
+        pull.rest()
+        out.rest(room)
+        second.rest(room)
+        peak.rest(goal(room))
+        // When the app has not opened that page until now, the peak goes back to the open one.
+        chosen = null
+        for (state in signs) state.rest(room.at[state.sign.id], showsRing(state))
+        signs.removeAll { !it.isThere }
+        frame++
+    }
+
+    /** Whether somebody sees this page right now. */
+    fun isOpen(id: String): Boolean = id == shown || id == second.id
+
+    /** Not around the open one: there, the page says it. And the head only says whose sessions they are. */
+    private fun showsRing(state: NavSignState): Boolean =
+        state.sign.run { stop.works && !isOpen(id) && kind != NavSignKind.HEAD }
+}
+
+/** Everything on the line, in its order. */
+private fun OnNavLine<NavSign>.fromStart(): List<NavSign> =
+    listOf(NAV_LOGO, head) + sessions + others + NAV_DOTS + places
+
+/** One picture is never longer than that, in thousandths of a second. */
+private const val LONGEST = 64.0

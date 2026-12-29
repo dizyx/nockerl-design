@@ -1,0 +1,203 @@
+package com.dizyx.nockerl.design.components
+
+/*
+ * The measures of the frame around an app, and how much one sees of what in each moment. Only numbers, in dp from the edges
+ * of the screen, and nothing of Android. So the web can take them as they are.
+ */
+
+/**
+ * The screen of an app, and what the system needs at its edges. [start] is the side where one begins to read, so mostly the
+ * left one.
+ *
+ * @param grown how much larger the signs are, with large letters.
+ */
+internal data class NavLineScreen(
+    val width: Double,
+    val height: Double,
+    val start: Double = 0.0,
+    val end: Double = 0.0,
+    val top: Double = 0.0,
+    val bottom: Double = 0.0,
+    val grown: Double = 1.0,
+)
+
+/** Where everything has to stand on a screen. */
+internal data class NavLineRoom(
+    val screen: NavLineScreen,
+    val shape: NavLineShape,
+    /** Where the line is: so far from the side, or from the top. */
+    val base: Double,
+    /** Where the page begins. */
+    val strip: Double,
+    /** Where the line is when it stays pulled out with all names, and whether the page then stands beside it. */
+    val outBase: Double,
+    val isBeside: Boolean,
+    /** Where it is with the list of all projects. */
+    val allBase: Double,
+    /** The middle of each sign, along the line. */
+    val at: Map<String, Double>,
+    /** Whoever has no room. */
+    val hidden: List<NavSign>,
+) {
+    fun placeOf(id: String): Double = at[id] ?: at[NAV_DOTS.id] ?: at.values.first()
+}
+
+/** A wide screen has the line at its side, and a small one across its top. The [open] pages never leave it. */
+internal fun NavSigns.roomOn(
+    screen: NavLineScreen,
+    open: Set<String>,
+): NavLineRoom = if (screen.width >= WIDE_ENOUGH) atTheSide(screen, open) else acrossTheTop(screen, open)
+
+private fun NavSigns.atTheSide(
+    screen: NavLineScreen,
+    open: Set<String>,
+): NavLineRoom =
+    screen.run {
+        val stand = on.downTheSide(height - top - bottom, NAV_PITCH * grown, { it.id in open }, NavSign::weight)
+        // The dots only stand there when there is something behind them.
+        val dots = if (groups.isEmpty() && stand.hidden.isEmpty()) emptyMap() else mapOf(NAV_DOTS to stand.more)
+        NavLineRoom(
+            screen = this,
+            shape = NavLineShape.SIDE,
+            base = start + FROM_SIDE,
+            strip = start + FROM_SIDE + NAV_BESIDE * grown,
+            outBase = start + NAMES + WITH_NAMES * grown,
+            isBeside = width >= WIDE_FOR_NAMES,
+            allBase = minOf(start + WITH_ALL, width - NAV_PITCH),
+            at = (stand.at + dots + (NAV_LOGO to NAV_FIRST)).entries.associate { (sign, at) -> sign.id to top + at },
+            hidden = stand.hidden,
+        )
+    }
+
+private fun NavSigns.acrossTheTop(
+    screen: NavLineScreen,
+    open: Set<String>,
+): NavLineRoom =
+    screen.run {
+        val stand = on.acrossTheTop(width - start - end, NAV_PITCH * grown, { it.id in open }, NavSign::weight)
+        // The list with all names goes down as far as it needs, but one always sees some of the page.
+        val rows = 1 + on.sessions.size + on.others.size + if (groups.isEmpty()) 0 else 1
+        val gap = if (on.others.isEmpty()) 0.0 else BETWEEN_ROWS
+        val list = LIST_HEAD + (rows * NAV_PITCH + LIST_PLACES) * grown + gap
+        NavLineRoom(
+            screen = this,
+            shape = NavLineShape.TOP,
+            base = top + NAV_HEAD * grown,
+            strip = top + NAV_HEAD * grown,
+            outBase = minOf(top + list, height - bottom - 2 * NAV_PITCH),
+            isBeside = false,
+            allBase = height - bottom - NAV_PITCH,
+            at = (stand.at + (NAV_DOTS to stand.more)).entries.associate { (sign, at) -> sign.id to start + at },
+            hidden = stand.hidden,
+        )
+    }
+
+/** The card with a second page beside the first one: how wide it is when both of them have so much room. */
+internal fun secondWidth(room: Double): Double =
+    (room - LEAST_FIRST - 2 * NAV_AROUND_SECOND).coerceIn(LEAST_SECOND, WIDEST_SECOND)
+
+/** The line in one moment, in dp. */
+internal data class NavLineNow(
+    /** Where it is: so far from the side, or from the top. */
+    val base: Double,
+    /** Where the tip of its peak is, along the line. */
+    val along: Double,
+    /** How far that is pulled from its place at rest, and how far the feet of the peak are away from it. */
+    val pulled: Double = 0.0,
+    val feet: Double = NAV_PEAK_HALF,
+    /** How far the whole line is pulled out, from 0 to 1: with the names, and with all projects. */
+    val out: Double = 0.0,
+    val all: Double = 0.0,
+    val shape: NavLineShape = NavLineShape.SIDE,
+    /** Whether the names stand beside the page, and do not lie above it. */
+    val isBeside: Boolean = false,
+    /** Where the sign of a second page is, along the line, and how much of its peak is there. */
+    val second: Double = 0.0,
+    val secondPart: Double = 0.0,
+) {
+    val peaks: List<NavLinePeak>
+        get() {
+            val first = NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
+            return listOfNotNull(first, NavLinePeak(second).secondBeside(first, secondPart))
+        }
+
+    /** How much larger the name is that the finger is at, from 0 to 1. */
+    val large: Double get() = (pulled / SOLID_AT).coerceIn(0.0, 1.0)
+
+    /** How much one sees of the ground with the names. Beside the page, the triangles go through. */
+    val solid: Double
+        get() =
+            when {
+                shape == NavLineShape.TOP -> 1.0
+                isBeside -> maxOf(large, softly(all, 0.0, 0.4))
+                else -> maxOf(large, softly(maxOf(out, all), 0.0, 0.4))
+            }
+
+    /** How much one sees of the names that stay, and of all projects. What was there before goes first. */
+    val namesSeen: Double get() = softly(out, HALF_GONE, 1.0) * (1 - softly(all, 0.0, HALF_GONE))
+    val allSeen: Double get() = softly(all, HALF_GONE, 1.0)
+
+    /** The names beside the signs are there as soon as the line has left them behind, and also for a finger. */
+    val besideSeen: Double get() = if (out > 0 || pulled > 0) 1 - softly(all, 0.0, HALF_GONE) else 0.0
+
+    /** Across the top, the signs go before their names come. */
+    val acrossSeen: Double get() = 1 - softly(maxOf(out, all), 0.0, HALF_GONE)
+
+    private companion object {
+        const val HALF_GONE = 0.35
+
+        /** So far the line has to be pulled that one sees nothing any more through the ground of the names. */
+        const val SOLID_AT = 130.0
+    }
+}
+
+/** What a sign stands for, and how much of the line is free before and behind its middle. */
+internal enum class NavSignKind(
+    val free: Double,
+) {
+    LOGO(20.0),
+
+    /** The open project, when it stands in front of its sessions. It only says whose sessions they are. */
+    HEAD(15.0),
+    SESSION(15.0),
+    PROJECT(15.0),
+    DOTS(12.0),
+    PLACE(16.0),
+}
+
+/** So much is free around a ring: the line ends in the middle of its edge. */
+internal const val NAV_AROUND_RING = 17.75
+
+/** From this width on, the line stands at the side. */
+private const val WIDE_ENOUGH = 600.0
+
+/** So far from the edge it stands there. A finger that begins closer to the edge means "Back" for Android. */
+private const val FROM_SIDE = 44.0
+
+/** So much room beside the line belongs to it. The peak needs 27 of that. */
+internal const val NAV_BESIDE = 32.0
+
+/** So far from the side the names begin, and so much room they have when they stay. */
+internal const val NAMES = 84.0
+private const val WITH_NAMES = 172.0
+
+/** From this width on, the page has room beside the names. */
+private const val WIDE_FOR_NAMES = 1000.0
+
+/** So far from the side the list of all projects begins, and there the line stands then. */
+internal const val NAV_ALL_FROM = 82.0
+private const val WITH_ALL = 430.0
+
+/** Two pages: the first one has at least so much room, and the second one is a card with some room around it. */
+private const val LEAST_FIRST = 480.0
+private const val LEAST_SECOND = 360.0
+private const val WIDEST_SECOND = 560.0
+internal const val NAV_AROUND_SECOND = 16.0
+
+/** How high the head of a small screen is. The line is its lower edge. */
+internal const val NAV_HEAD = 54.0
+
+/** The list with all names there: its head, the free room between two groups, and the row with the places. */
+internal const val LIST_HEAD = 56.0
+internal const val BETWEEN_ROWS = 12.0
+internal const val LIST_PLACES = 60.0
