@@ -5,11 +5,11 @@
 //
 //   - REDUCE-FILLS (ratified: "state by OUTLINE, not fill"): selection and
 //     hover carry NO wash. Selection = the thin cyan `accentPrimary`@45% BORDER + cyan
-//     ink + a MEDIUM label weight. Hover (unselected) = an ink raise (`onChromeMuted`→
+//     ink + the weight of every small word. Hover (unselected) = an ink raise (`onChromeMuted`→
 //     `onChrome`) + a NEUTRAL GRAY `divider` hairline border (never cyan: cyan is
 //     reserved for selection). At rest: muted ink, LIGHT weight, no border.
 //   - resting ink is `onChromeMuted`; the label weight rides selection (light at rest →
-//     medium when selected; the §11 ramp caps at 500, so never `.semibold`).
+//     `.nockerlLabel` when selected, never more).
 //   - canon keeps the press feedback (scale 0.985: a transform, law §7).
 //
 // Depth is FLAT. The chrome panel the rows sit on carries the shadow, never the

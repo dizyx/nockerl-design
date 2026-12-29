@@ -90,7 +90,7 @@ public struct NockerlAvatar: View {
                     ZStack {
                         palette.accentPrimarySoft
                         Text(Self.initials(from: name))
-                            // 500 is the bold cap (law §11): medium, never bold.
+                            // The weight of every small word.
                             .font(.nockerl(size: size.initialsSize, weight: .nockerlLabel))
                             .foregroundColor(palette.accentPrimary)
                             .lineLimit(1)
