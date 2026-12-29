@@ -14,11 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import com.dizyx.nockerl.design.tokens.softInk
@@ -61,7 +61,7 @@ internal fun RowScope.SignChip(
                 text = word,
                 modifier = Modifier.weight(1f, fill = false),
                 style = small.withFullLines(),
-                fontWeight = FontWeight.Medium,
+                fontWeight = NockerlLabelWeight,
                 color = ink,
             )
         }

@@ -27,11 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
@@ -303,7 +303,7 @@ private fun StepNumber(
     Text(
         text = (index + 1).toString(),
         style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Medium, // 500 is the bold cap (law §11)
+        fontWeight = NockerlLabelWeight,
         color = color,
     )
 }
@@ -318,8 +318,7 @@ private fun StepLabel(
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
-        fontWeight =
-            if (state == NockerlStepVisualState.UPCOMING) FontWeight.Normal else FontWeight.Medium,
+        fontWeight = NockerlLabelWeight,
         color =
             when (state) {
                 NockerlStepVisualState.ERROR -> colors.statusError

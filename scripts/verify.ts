@@ -167,23 +167,23 @@ check('kt grid.containerLg', kt.match(/val containerLg = ([0-9.]+)\.dp/)?.[1], '
 check('kt density.padYComfortable', kt.match(/val padYComfortable = ([0-9.]+)\.dp/)?.[1], '12');
 check('swift density.rowHeightComfortable', swift.match(/static let rowHeightComfortable: CGFloat = ([0-9.]+)/)?.[1], '48');
 
-console.log('--- Typography: eyebrow role (v1.18.0; ONE shared section-overline @ 500) ---');
-// The unified section-eyebrow role must round-trip as Outfit / weight 500 / 12 / 16 on every
-// target (GroupHeader + FormSection + StatCard route through it; 500 is the whole point: a
+console.log('--- Typography: eyebrow role (ONE shared section-overline @ 400) ---');
+// The unified section-eyebrow role must round-trip as Outfit / weight 400 / 12 / 16 on every
+// target (GroupHeader + FormSection + StatCard route through it; 400 is the whole point: a
 // silent drop back to labelMedium's 300 would re-open the drift this change closed).
 const swiftEyebrow = swift.match(
   /static let eyebrow = NockerlTextStyle\(fontFamily: "([^"]+)", fontWeight: (\d+), fontSize: ([0-9.]+), lineHeight: ([0-9.]+)\)/,
 );
 check('swift eyebrow family', swiftEyebrow?.[1], 'Outfit');
-check('swift eyebrow weight (500)', swiftEyebrow?.[2], '500');
+check('swift eyebrow weight (400)', swiftEyebrow?.[2], '400');
 check('swift eyebrow size', swiftEyebrow?.[3], '12');
 check('swift eyebrow lineHeight', swiftEyebrow?.[4], '16');
 const ktEyebrow = kt.match(/val eyebrow = NockerlTextStyle\("([^"]+)", (\d+), ([0-9.]+)\.sp, ([0-9.]+)\.sp\)/);
 check('kt eyebrow family', ktEyebrow?.[1], 'Outfit');
-check('kt eyebrow weight (500)', ktEyebrow?.[2], '500');
+check('kt eyebrow weight (400)', ktEyebrow?.[2], '400');
 check('kt eyebrow size', ktEyebrow?.[3], '12');
 check('kt eyebrow lineHeight', ktEyebrow?.[4], '16');
-check('css --type-eyebrow-font-weight (500)', cssVar(':root', '--type-eyebrow-font-weight'), '500');
+check('css --type-eyebrow-font-weight (400)', cssVar(':root', '--type-eyebrow-font-weight'), '400');
 check('css --type-eyebrow-font-size', cssVar(':root', '--type-eyebrow-font-size'), '12px');
 check('css --type-eyebrow-line-height', cssVar(':root', '--type-eyebrow-line-height'), '16px');
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.softInk
@@ -81,6 +82,7 @@ fun NockerlChip(
             Text(
                 text = text,
                 style = NockerlControlTextStyle,
+                fontWeight = NockerlLabelWeight,
                 color = resolvedContent,
             )
             if (onRemove != null) {
