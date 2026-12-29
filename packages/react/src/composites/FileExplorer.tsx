@@ -72,8 +72,9 @@ export const NOCKERL_FILE_EXPLORER_STYLES = `
 /* body: the tree scrolls inside the panel */
 .nk-fx__body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
   padding: var(--space-2); max-height: var(--nk-fx-max, none); }
-/* the built-in EMPTY state: the packaged recessed well, centered + quiet */
-.nk-fx__empty { box-sizing: border-box; margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
+/* the built-in EMPTY state: the packaged recessed well, centered + quiet. Both classes, because
+   the well has a padding of its own, and otherwise the sheet that comes last decides. */
+.nk-fx__empty.nk-well { box-sizing: border-box; margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
   gap: var(--space-1); padding: var(--space-6) var(--space-4); text-align: center; }
 .nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 .nk-fx__empty-msg { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }

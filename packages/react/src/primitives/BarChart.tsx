@@ -1,5 +1,5 @@
 /**
- * NockerlBarChart, the Tier-1 categorical BAR primitive. ONE home for the token-colored flex
+ * NockerlBarChart, the Tier-1 categorical BAR primitive. ONE home for the token-colored
  * bar strip: the value figure, the rise-in fill with its top catch-light sheen, and the
  * category label, so the grouped bar chart every panel draws is a single edit, not a
  * copy-paste. Composes ONLY tokens + CSS geometry (no other primitive); the card chrome
@@ -22,7 +22,7 @@
  * only literals are the default coordinate height + the transition curve, exactly what
  * design tokens do not cover.
  */
-import { forwardRef } from 'react';
+import { forwardRef, Fragment } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -44,27 +44,32 @@ export interface NockerlBarChartProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const NOCKERL_BAR_CHART_STYLES = `
-/* Bar chart, a flat flex strip over a baseline axis, flat fills inside the card. */
-.nk-bars { box-sizing: border-box; display: flex; align-items: flex-end; gap: var(--space-3); padding-top: var(--space-2);
+/* Bar chart, a flat strip over a baseline axis, flat fills inside the card. The labels have a row of their own. So all
+   bars stand on one line and have the same room, also when a label needs two lines. */
+.nk-bars { box-sizing: border-box; display: grid; grid: minmax(0, 1fr) auto / auto-flow 1fr; gap: var(--space-2) var(--space-3); padding-top: var(--space-2);
   border-bottom: var(--space-px) solid var(--color-outline-subtle); }
-.nk-bar { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); height: 100%; }
+.nk-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 /* Rise-in: ONLY the interpolatable transform (scaleY) animates (the law). The top
-   catch-light sheen is a static highlight gradient, never a glow. */
-.nk-bar__fill { width: 100%; border-radius: var(--radius-track) var(--radius-track) 0 0; min-height: var(--space-1);
+   catch-light sheen is a static highlight gradient, never a glow. A bar takes its part of what the figure leaves over,
+   so it is half as high for half the value. In percent of the whole strip, every large bar would be squeezed to the same height. */
+.nk-bar__fill { flex: var(--nk-bar-part) 1 0; width: 100%; border-radius: var(--radius-track) var(--radius-track) 0 0; min-height: var(--space-1);
   position: relative; transform-origin: bottom; animation: nk-rise .5s var(--motion-easing-standard) both;
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-bar__fill::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-highlight) 90%, transparent), transparent 42%); }
 @keyframes nk-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.nk-bar__val { font-size: var(--font-size-12); font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
-.nk-bar__lbl { font-size: var(--font-size-10); color: var(--color-on-card-muted); }
+.nk-bar__val { font-size: var(--font-size-12); font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-medium); white-space: nowrap; }
+.nk-bar__lbl { justify-self: center; font-size: var(--font-size-10); color: var(--color-on-card-muted); }
 @media (prefers-reduced-motion: reduce) {
   .nk-bar__fill { animation: none; }
 }
 `;
 
+/** How much of the full height a value gets, from 0 to 1. */
+const partOf = (value: number, scale: number): number => (scale > 0 ? Math.min(1, Math.max(0, value / scale)) : 0);
+
 /**
- * A single Nockerl bar strip, the categorical chart the spec documents. A flat flex row of
+ * A single Nockerl bar strip, the categorical chart the spec documents. A flat row of
  * token-colored bars over a baseline axis, each with a monospaced value figure and a muted
  * label; the fills rise in via transform only (frozen under reduced-motion). The caller owns
  * the card chrome (title / total).
@@ -93,21 +98,20 @@ export const NockerlBarChart = forwardRef<HTMLDivElement, NockerlBarChartProps>(
       style={{ height: `${height}px`, ...style } as CSSProperties}
     >
       {bars.map((b) => (
-        <div className="nk-bar" key={b.label}>
-          <span className="nk-bar__val">{fmt(b.value)}</span>
-          <div
-            className="nk-bar__fill"
-            style={{ height: `${scale > 0 ? (b.value / scale) * 100 : 0}%`, background: b.color }}
-          />
+        <Fragment key={b.label}>
+          <div className="nk-bar" style={{ '--nk-bar-part': partOf(b.value, scale) } as CSSProperties}>
+            <span className="nk-bar__val">{fmt(b.value)}</span>
+            <div className="nk-bar__fill" style={{ background: b.color }} />
+          </div>
           <span className="nk-bar__lbl">{b.label}</span>
-        </div>
+        </Fragment>
       ))}
       <ComponentStyles name="bar-chart" css={NOCKERL_BAR_CHART_STYLES} />
     </div>
   );
 });
 
-/** LEAF: a flat flex strip of token-colored bars (div/span only). No facsimile elements,
+/** LEAF: a flat strip of token-colored bars (div/span only). No facsimile elements,
  *  no child design-components; `bars` is a data array, not a slot. Owns nothing. */
 export const compose = { tier: 'leaf' } satisfies ComposeContract;
 

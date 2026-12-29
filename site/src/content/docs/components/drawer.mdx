@@ -24,13 +24,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 import { useState } from 'react';
 import { NockerlDrawer, NockerlNavItem, NockerlButton } from '@dizyx/nockerl-react';
 
-export function Workspace({ stage }: { stage: HTMLElement | null }) {
+export function Workspace() {
   const [nav, setNav] = useState(false);
   const [inspect, setInspect] = useState(false);
   return (
     <>
       {/* LEFT: an overlay navigation drawer (mobile nav over a scrim) */}
-      <NockerlDrawer open={nav} onDismiss={() => setNav(false)} stage={stage} edge="left" mode="overlay" title="Nockerl" subtitle="dizyx workspace">
+      <NockerlDrawer open={nav} onDismiss={() => setNav(false)} edge="left" mode="overlay" title="Nockerl" subtitle="dizyx workspace">
         <nav aria-label="Primary">
           <NockerlNavItem icon={<ChatIcon />} label="Chat" status="streaming" active onSelect={goChat} />
           <NockerlNavItem icon={<TasksIcon />} label="Tasks" count={{ value: 3 }} onSelect={goTasks} />
@@ -42,7 +42,6 @@ export function Workspace({ stage }: { stage: HTMLElement | null }) {
       <NockerlDrawer
         open={inspect}
         onDismiss={() => setInspect(false)}
-        stage={stage}
         edge="right"
         mode="inline"
         title="Session details"
@@ -134,6 +133,9 @@ NavigationSplitView(columnVisibility: $columns) {
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlDrawer" />
+
+An overlay lies above the whole page, and nothing behind it can be used meanwhile. The focus goes back to where it was.
+With an element as its `stage`, it stays inside of that one, as in the example at the top of this page.
 
 </Fragment>
 <Fragment slot="kotlin">
