@@ -125,18 +125,27 @@ function measured(host: HTMLElement) {
 
 /**
  * Gives the tags less to say as long as they have no room beside each other. First the time goes, and then all words
- * but the number: "2 running" is a dot and "2". "Stop" always keeps its word. It says whether a tag has another width now.
+ * but the number: "2 running" is a dot and "2". Words without a number end with "…". "Stop" always keeps its word. It says
+ * whether a tag has another width now.
  */
 export function fit(host: HTMLElement, { open }: Wanted, { widths }: Moment): boolean {
   const room = sizeOf(host, 'width') - FROM_LEFT;
-  let tags: ReturnType<typeof measured> = [];
+  let tags = measured(host);
+  for (const { first } of tags) first.style.removeProperty('--nk-ci-most');
+  let [stay, tooWide] = [tags, 0];
   for (const tight of ['', 'no-time', 'number']) {
     host.dataset['tight'] = tight;
     tags = measured(host);
     // Only the ones that stay need room.
-    const stay = tags.filter(({ gone }) => !gone);
+    stay = tags.filter(({ gone }) => !gone);
     const wide = stay.reduce((sum, { id, width: { words, time } }) => sum + words + (id === open ? WITH_ARROW : time) + BETWEEN_TAGS, -BETWEEN_TAGS);
-    if (wide <= room - (stay.some(({ onRight }) => onRight) ? FROM_RIGHT : FROM_LEFT)) break;
+    tooWide = wide + (stay.some(({ onRight }) => onRight) ? FROM_RIGHT : FROM_LEFT) - room;
+    if (tooWide <= 0) break;
+  }
+  if (tooWide > 0 && stay.length > 0) {
+    const { first } = stay.reduce((longest, one) => (one.width.words > longest.width.words ? one : longest));
+    first.style.setProperty('--nk-ci-most', `${Math.max(0, sizeOf(first, 'width') - tooWide)}px`);
+    tags = measured(host);
   }
   return tags.some(({ id, width }) => {
     const now = widths.get(id);

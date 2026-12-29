@@ -41,8 +41,8 @@ export const LINE_TAG_STYLES = `
 .nk-ci-tag::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: inherit; pointer-events: none; }
 .nk-ci-tag:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(var(--space-0-5) + var(--space-px)); }
 .nk-ci-tag:disabled { cursor: default; color: var(--color-on-chrome-muted); }
-.nk-ci-tag__words { display: flex; align-items: center; min-width: 0; }
-.nk-ci-tag__text { overflow: hidden; text-overflow: ellipsis; }
+.nk-ci-tag__words { box-sizing: border-box; display: flex; align-items: center; min-width: 0; max-width: var(--nk-ci-most, none); }
+.nk-ci-tag__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Only the number of the words, for very little room. */
 .nk-ci-line[data-tight="number"] .nk-ci-tag__words[data-number] > .nk-ci-tag__text { display: none; }
 .nk-ci-line[data-tight="number"] .nk-ci-tag__words[data-number]::after { content: attr(data-number); }

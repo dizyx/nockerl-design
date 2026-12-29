@@ -150,6 +150,18 @@ test('with little room the time goes first, and then the words. Whoever only hea
   expect(await says()).toEqual(['2 running 3:30 PM']);
 });
 
+test('words without a number end with "…" when they have no room, and "Stop" keeps its own', async () => {
+  await page.setViewportSize({ width: 340, height: 600 });
+  await show({ ...RUNS, line: 'All tests of the app and of the website' });
+  const look = (): Promise<[string, boolean][]> => page.locator('.nk-ci-tag__text').evaluateAll((all) => all.map((one) => [one.textContent!, one.scrollWidth > one.clientWidth]));
+  expect(await look()).toEqual([['All tests of the app and of the website', true], ['Stop', false]]);
+  const [running, stop] = await tags();
+  expect([stop!.left - running!.right >= 7.99, running!.right - running!.left > 100]).toEqual([true, true]);
+  await page.setViewportSize({ width: 850, height: 600 });
+  await drawn();
+  expect((await look()).map(([, isCut]) => isCut)).toEqual([false, false]);
+});
+
 test('"Stop" becomes "Stopping", and grows to the left', async () => {
   await show(RUNS);
   await hold();
