@@ -1,0 +1,48 @@
+/**
+ * The sign of a language, for the head of a code box: a path in a box of 24. The language is the one that somebody writes behind
+ * three backticks, in any spelling. Without one, the ending of the file says it. A language that has no sign here gets none.
+ */
+import { LANGUAGE_PATHS } from './languagePaths.js';
+import { nockerlLanguageLabel } from './languageLabel.js';
+
+type Language = keyof typeof LANGUAGE_PATHS;
+
+/** What else a language is called, and how its files end. */
+const ALSO: Partial<Record<Language, string>> = {
+  typescript: 'ts mts cts',
+  javascript: 'js mjs cjs node',
+  react: 'tsx jsx typescriptreact javascriptreact',
+  python: 'py pyi python3',
+  rust: 'rs',
+  go: 'golang',
+  kotlin: 'kt kts',
+  c: 'h',
+  cpp: 'c++ cc cxx hpp hh',
+  dotnet: 'c# cs csharp vb',
+  fsharp: 'f# fs fsx',
+  haskell: 'hs',
+  elixir: 'ex exs',
+  erlang: 'erl hrl',
+  julia: 'jl',
+  bash: 'sh shell zsh shellscript console shell-session',
+  html: 'htm xhtml',
+  json: 'jsonc json5 jsonl ndjson',
+  yaml: 'yml',
+  xml: 'svg xsd plist',
+  markdown: 'md',
+  graphql: 'gql',
+  docker: 'dockerfile containerfile',
+  clojure: 'clj cljs cljc edn',
+};
+
+const BY_NAME = new Map<string, Language>(
+  (Object.keys(LANGUAGE_PATHS) as Language[]).flatMap((language) => [language, ...(ALSO[language]?.split(' ') ?? [])].map((name) => [name, language] as const)),
+);
+
+/** What stands behind the last dot of a file. "Dockerfile" has none, and says it by itself. */
+const endOf = (file: string): string => file.split(/[\\/]/).at(-1)!.split('.').at(-1)!;
+
+export function languageSign(language: string | null | undefined, file = ''): string | undefined {
+  const name = BY_NAME.get(nockerlLanguageLabel(language) ?? endOf(file).toLowerCase());
+  return name && LANGUAGE_PATHS[name];
+}

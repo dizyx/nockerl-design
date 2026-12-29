@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parse } from 'opentype.js';
+import { LANGUAGE_PATHS } from '../packages/react/src/languagePaths';
 
 const ROOT = join(import.meta.dir, '..');
 const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
@@ -59,6 +60,16 @@ test.each(PACKAGES)('$code names every sign from others, and brings its license'
     // Exactly the licenses of what is in it.
     expect(readdirSync(join(ROOT, licenses)).includes(text), `${text} in ${licenses}`).toBe(used.has(set));
     if (used.has(set)) expect(createHash('sha256').update(read(join(licenses, text))).digest('hex')).toBe(hash);
+  }
+});
+
+test('every sign of a language has its name in THIRD-PARTY.md, and two of them bring their license', () => {
+  const listed = read('THIRD-PARTY.md').match(/In `@dizyx\/nockerl-react`: ([^.]+)\./)![1]!;
+  expect([...listed.matchAll(/`(\w+)`/g)].map(([, name]) => name!)).toEqual(Object.keys(LANGUAGE_PATHS).sort());
+  for (const [file, owner] of [['MIT-JavaScript-Logo.txt', 'Christopher Williams'], ['MIT-Bash-Logo.txt', "ol' dirty bashnerds"]] as const) {
+    const text = read(`packages/react/licenses/${file}`);
+    expect(text).toContain(owner);
+    expect(text).toContain('Permission is hereby granted, free of charge');
   }
 });
 

@@ -136,6 +136,7 @@
         "AppShell",
         "KeyValue",
         "Popover",
+        "StartPage",
         "TopBar"
       ]
     },
@@ -160,6 +161,7 @@
         "KeyValue",
         "LanguageBadge",
         "NodeCell",
+        "StartPage",
         "TopBar",
         "softInk.test",
         "unseen.dom.test"
@@ -275,6 +277,7 @@
         "Sidebar",
         "Skeleton",
         "Spinner",
+        "StartPage",
         "StatusDot",
         "Stepper",
         "Table",
@@ -427,7 +430,8 @@
       ],
       "consumers": [
         "HowExample",
-        "RunningBox.dom.test"
+        "RunningBox.dom.test",
+        "StartPage"
       ]
     },
     "Checkbox": {
@@ -463,7 +467,8 @@
         "Chart",
         "Chip.dom.test",
         "Combobox",
-        "MultiSelect"
+        "MultiSelect",
+        "StartPage"
       ]
     },
     "CircularProgress": {
@@ -522,6 +527,7 @@
         "CopyButton.dom.test",
         "KeyValue",
         "Message",
+        "StartPage",
         "SubagentTool",
         "Subagents",
         "ToolCard",
@@ -859,6 +865,7 @@
         "Message",
         "Prose",
         "Sidebar",
+        "StartPage",
         "SystemLine",
         "Thinking",
         "ToolCard"
@@ -975,7 +982,8 @@
       "renders": [],
       "consumers": [
         "Chart",
-        "ContextGauge"
+        "ContextGauge",
+        "StartPage"
       ]
     },
     "Icon": {
@@ -1047,6 +1055,7 @@
         "SignChip",
         "Skeleton",
         "SplitButton",
+        "StartPage",
         "StatCard",
         "Stepper",
         "SubagentCall",
@@ -1253,6 +1262,7 @@
         "KeyValue",
         "Link.dom.test",
         "Popover",
+        "StartPage",
         "TopBar",
         "_Breadcrumbs",
         "_ReplyText"
@@ -1453,6 +1463,7 @@
         "FloatingPills",
         "Message.dom.test",
         "Prose",
+        "StartPage",
         "SystemLine",
         "Thinking",
         "ToolCard"
@@ -1868,6 +1879,7 @@
         "SegmentedControl.dom.test",
         "Sidebar",
         "Skeleton",
+        "StartPage",
         "Table",
         "TimePicker",
         "ToolCard",
@@ -1998,7 +2010,8 @@
       "consumers": [
         "ContextGauge",
         "ProgressBar",
-        "Slider.dom.test"
+        "Slider.dom.test",
+        "StartPage"
       ]
     },
     "SmallButton": {
@@ -2026,6 +2039,7 @@
       "consumers": [
         "Chart",
         "NodeCell",
+        "StartPage",
         "StatCard"
       ]
     },
@@ -2101,6 +2115,7 @@
       "consumers": [
         "DevStatusBar",
         "NodeCell",
+        "StartPage",
         "StatusDot.dom.test",
         "TopBar"
       ]
@@ -2306,7 +2321,6 @@
         "DatePicker",
         "Dialog",
         "EmptyState",
-        "FeatureCards",
         "FormLayout",
         "HowExample",
         "KeyValue",
@@ -2321,6 +2335,7 @@
         "Select",
         "Sidebar",
         "Skeleton",
+        "StartPage",
         "StatCard",
         "SubagentCall",
         "SubagentCard",
@@ -2351,6 +2366,7 @@
         "FormLayout",
         "ListItem",
         "Message",
+        "StartPage",
         "Switch.dom.test"
       ]
     },
@@ -2375,6 +2391,7 @@
       ],
       "consumers": [
         "Conversation",
+        "StartPage",
         "SystemLine.dom.test"
       ]
     },
@@ -2521,6 +2538,7 @@
         "Surface"
       ],
       "consumers": [
+        "StartPage",
         "ToastHost",
         "ToastHost.dom.test",
         "textIsText.dom.test"
@@ -2587,6 +2605,7 @@
         "Conversation",
         "Diff",
         "KeyValue",
+        "StartPage",
         "ToolCard.dom.test",
         "unseen.dom.test"
       ]

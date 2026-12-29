@@ -12,6 +12,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { nockerlLanguageLabel } from '../languageLabel.js';
+import { languageSign } from '../languageSign.js';
 import { COPY_TEXT, CopySign, NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
@@ -23,8 +24,10 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   said: string;
   /** Stands at the left in the head. */
   name?: ReactNode;
-  /** Stands at the left when there is no name, and in a small label at the right beside one. */
+  /** Stands at the left when there is no name, and in a small label at the right beside one. Its sign stands before the name. */
   language?: string | undefined;
+  /** The name as a text. Without a language, its ending says which sign it gets. */
+  file?: string | undefined;
   /** Stands between the language and the copy button. */
   facts?: ReactNode;
   slim: boolean;
@@ -64,9 +67,16 @@ export const CODE_FRAME_STYLES = `
 .nk-code__head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
   background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.nk-code__name--error { display: flex; gap: calc(var(--space-2) - var(--space-px)); color: color-mix(in srgb, var(--color-status-error) 78%, var(--color-on-card)); }
-.nk-code__name--error > :first-child { flex: 0 0 auto; display: grid; place-items: center; height: var(--font-line-height-20); }
-.nk-code__name--error > :last-child { min-width: 0; }
+/* A sign before the name: the one of the language in gray, or that something went wrong. It stays beside the first line when the name breaks. */
+.nk-code__name--signed { display: flex; gap: calc(var(--space-2) - var(--space-px)); }
+.nk-code__name--signed > :first-child { flex: 0 0 auto; display: grid; place-items: center; height: var(--font-line-height-20); }
+.nk-code__name--signed > :last-child { min-width: 0; }
+.nk-code__language { width: 15px; color: var(--color-on-card-muted); }
+.nk-code__language svg { display: block; width: 100%; fill: currentColor; }
+/* With very little room, or very large letters, the sign alone says which language it is. */
+.nk-code__head { container: nk-code-head / inline-size; }
+@container nk-code-head (width < 12rem) { .nk-code__name--signed ~ .nk-code__tools > .nk-badge { display: none; } }
+.nk-code__name--error { color: color-mix(in srgb, var(--color-status-error) 78%, var(--color-on-card)); }
 .nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
 /* The sign takes only its own room, and what a mouse or a finger hits is larger. */
 .nk-ico.nk-code__copy { flex: 0 0 auto; margin: 0 calc(-1 * var(--nk-code-hit)); }
@@ -118,7 +128,7 @@ export const CODE_FRAME_STYLES = `
 `;
 
 export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function CodeFrame(
-  { said, name, language, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, onToggle, className, children, ...rest },
+  { said, name, language, file, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, onToggle, className, children, ...rest },
   ref,
 ) {
   const frame = useRef<HTMLDivElement>(null);
@@ -129,6 +139,7 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
   const label = nockerlLanguageLabel(language);
   const title = name || label;
   const head = Boolean(title) || Boolean(facts);
+  const path = slim || !title ? undefined : languageSign(language, file);
   const look = { slim, long, error, bare: !head };
   const button = (
     <CopySign.Provider value={COPY_TEXT}>
@@ -140,8 +151,17 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
       {head ? (
         <div className="nk-code__head">
           {error && title ? (
-            <span className="nk-code__name nk-code__name--error">
+            <span className="nk-code__name nk-code__name--signed nk-code__name--error">
               <NockerlIcon className="nk-code__sign" size="sm" path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6" />
+              <span>{title}</span>
+            </span>
+          ) : path ? (
+            <span className="nk-code__name nk-code__name--signed">
+              <span className="nk-code__language" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d={path} />
+                </svg>
+              </span>
               <span>{title}</span>
             </span>
           ) : (
