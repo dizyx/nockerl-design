@@ -2529,6 +2529,7 @@
         "SegmentedControl"
       ],
       "consumers": [
+        "Menu.dom.test",
         "Tooltip.dom.test"
       ]
     },

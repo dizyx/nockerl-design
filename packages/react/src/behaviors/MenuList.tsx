@@ -46,10 +46,13 @@ const IconChevR = <NockerlIcon path="m9 6 6 6-6 6" />;
 
 const entriesOf = (list: HTMLElement | null): NodeListOf<HTMLElement> | undefined => list?.querySelectorAll<HTMLElement>('.nk-mn-item');
 
+/** With the mouse, nobody needs the ring of the browser. After a key, the browser knows by itself. */
+const ring = (byKey: boolean): FocusOptions => (byKey ? {} : { focusVisible: false });
+
 /** Puts the focus on the first entry that somebody can choose, or on the list when there is none. */
-export function enter(list: HTMLElement | null, focusVisible: boolean): void {
+export function enter(list: HTMLElement | null, byKey: boolean): void {
   const first = list?.querySelector<HTMLElement>('.nk-mn-item:not([aria-disabled="true"])');
-  (first ?? list)?.focus({ focusVisible });
+  (first ?? list)?.focus(ring(byKey));
 }
 
 export interface MenuListProps {
@@ -105,7 +108,7 @@ export function MenuList({ listRef, id, name, items, parent, shown, checks, radi
     }
     return -1;
   };
-  const focus = (i: number, focusVisible: boolean): void => entriesOf(listRef.current)?.[i]?.focus({ focusVisible });
+  const focus = (i: number, byKey: boolean): void => entriesOf(listRef.current)?.[i]?.focus(ring(byKey));
   const openBeside = (entry: number, byKey: boolean): void => (beside?.entry === entry ? enter(besideRef.current, byKey) : setBeside({ entry, byKey }));
 
   const onKeyDown = (e: KeyboardEvent): void => {
@@ -130,7 +133,7 @@ export function MenuList({ listRef, id, name, items, parent, shown, checks, radi
     if (beside?.entry === i) return; // back from its list
     if (items[i]!.disabled) {
       setActive(-1);
-      listRef.current?.focus({ focusVisible: false });
+      listRef.current?.focus(ring(false));
     } else focus(i, false);
     setBeside(items[i]!.submenu ? { entry: i, byKey: false } : null);
   };
