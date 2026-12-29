@@ -1,3 +1,6 @@
+// The old card for a reply that failed stays here until it goes with 3.0.
+@file:Suppress("DEPRECATION")
+
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement

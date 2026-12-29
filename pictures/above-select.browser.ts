@@ -95,10 +95,25 @@ test('the focus stays on its button, so the keys work after a click, also in Saf
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   expect([await heard(), await lists()]).toEqual([['As in Safari: Small'], 0]);
+  // Somebody who comes with the keyboard sees our ring, and not the one of the browser around it.
+  await page.focus('#opener');
+  await page.keyboard.press('Tab');
+  expect([await focused(), await page.evaluate(() => [document.activeElement!.matches(':focus-visible'), getComputedStyle(document.activeElement!).outlineColor])]).toEqual(['As in Safari', [true, 'rgba(0, 0, 0, 0)']]);
   // Neither a heading nor the space between two rows takes the focus away.
   await field('Model').click();
   await page.locator('.nk-sel__group').last().click();
   expect([await focused(), await lists()]).toEqual(['Model', 1]);
+});
+
+test('letters lead to an entry, and a space belongs to a name as long as somebody types', async () => {
+  await field('Model').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('model 12');
+  const at = await page.evaluate(() => document.getElementById(document.activeElement!.getAttribute('aria-activedescendant')!)!.textContent);
+  expect([at, await lists(), await heard()]).toEqual(['Model 12', 1, []]);
+  await page.waitForTimeout(650);
+  await page.keyboard.press('Space');
+  expect([await lists(), await heard()]).toEqual([0, ['Model: m12']]);
 });
 
 test('Escape closes only the list, and the page never hears it', async () => {

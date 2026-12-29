@@ -10,6 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -77,6 +78,7 @@ fun TextStyle.nockerlMono(): TextStyle {
     return copy(
         fontFamily = NockerlMono,
         fontWeight = FontWeight.Normal,
+        fontSynthesis = FontSynthesis.Style,
         lineHeightStyle =
             LineHeightStyle(
                 alignment = LineHeightStyle.Alignment.Center,
@@ -93,11 +95,15 @@ private const val MONO_LINE = 1.481f
 /**
  * Builds a Material 3 [TextStyle] for one role from a generated [NockerlTextStyle], so the ramp
  * (weight + size + line-height) is single-sourced from [NockerlType]. Nothing is hardcoded here.
+ *
+ * Our boldest weight is 500. Whoever asks for a bolder one gets that. Android would draw the letters twice,
+ * a little beside each other, and call that bold. It may only slant them, because Outfit has no italic.
  */
 private fun role(s: NockerlTextStyle): TextStyle =
     TextStyle(
         fontFamily = Outfit,
         fontWeight = FontWeight(s.fontWeight),
+        fontSynthesis = FontSynthesis.Style,
         fontSize = s.fontSize,
         lineHeight = s.lineHeight,
     )

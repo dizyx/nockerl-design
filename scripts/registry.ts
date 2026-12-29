@@ -22,10 +22,10 @@ const WEBSITE: Record<string, number> = {
   // docs infrastructure
   Example: 5, PropsTable: 5, PlatformTabs: 5, SiteTitle: 5, TypeSpecimen: 5, ComposeGraph: 5, ComponentIndex: 5,
   // tier 1: primitives
-  ProgressBar: 1, Card: 1, TextField: 1, TextArea: 1, Skeleton: 1,
+  ProgressBar: 1, Card: 1, TextField: 1, TextArea: 1,
   // tier 3: composites
   SplitButton: 3, Combobox: 3, MultiSelect: 3, DatePicker: 3, TimePicker: 3, SearchField: 3, Breadcrumbs: 3, Accordion: 3, StatCard: 3,
-  ContextGauge: 3, FileUpload: 3, EmptyState: 3, RecordingHud: 3, OtpInput: 3, FieldValidation: 3, List: 3, Fab: 3, Chart: 3, Timeline: 3,
+  ContextGauge: 3, FileUpload: 3, RecordingHud: 3, OtpInput: 3, FieldValidation: 3, List: 3, Fab: 3, Chart: 3, Timeline: 3,
   // tier 4: patterns / shells
   AppShell: 4, TopBar: 4, Sidebar: 4, Panel: 4, CommandPalette: 4, Wizard: 4, LongPressPop: 4, FormLayout: 4, Toolbar: 4,
 };

@@ -23,20 +23,9 @@
  *     systemImage:, description:)`; no-results gets its own title.
  *       UI/HistoryView.swift · UI/SettingsView.swift
  *
- * Web is the laggard (no shipped React component); this is the ORIGINAL web
- * design from the laws + the shipped Nockerl vocabulary. The CTA composes the
- * REAL NockerlButton primitive (../primitives/NockerlButton), and the empty-chat arm lays its
- * block ON the canonical NockerlFacetedBackground primitive (../primitives/NockerlFacetedBackground)
- * so the signature faceted field is the thread ground.
- *
- * Design laws honored verbatim: the icon sits in a RECESSED WELL (content sinks:
- * darker fill + inner top shadow), never a lifted glowing badge (law 1/2); the
- * mark is MUTED neutral by default, cyan only where earned (first-run + CTA), the
- * error tone is WARM status-error + icon + text, never color alone (law 8/11);
- * the CTA is the real NockerlButton primitive (static fill; brightness/transform/shadow
- * animate; outline focus ring) (law 5); the faceted ground is the NockerlFacetedBackground
- * primitive, a static field whose tone-wave drifts via a luminance phase only and
- * FREEZES under reduced-motion (law 5/6).
+ * The part itself is the REAL NockerlEmptyState, with the REAL NockerlButton in it. The
+ * empty-chat arm lays it ON the canonical NockerlFacetedBackground, so the signature
+ * faceted field is the thread ground.
  *
  * TOKEN-REACTIVE (docs/demo-token-contract.md): every color / font / radius /
  * spacing / type size is a var(--token); literals remain only for pure SVG
@@ -44,7 +33,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { NockerlButton, NockerlFacetedBackground, NockerlIcon, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlEmptyState, NockerlFacetedBackground, NockerlIcon, NockerlSurface } from '@dizyx/nockerl-react';
 
 import { SearchField } from './SearchFieldDemo';
 
@@ -67,45 +56,6 @@ const IconPlus = <NockerlIcon strokeWidth={1.6} path="M12 5v14M5 12h14" />;
 const IconRetry = (
   <NockerlIcon strokeWidth={1.6}><path d="M20 11a8 8 0 1 0-.7 4.5" /><path d="M20 5v6h-6" /></NockerlIcon>
 );
-
-// ─── The empty state itself: icon-well → title → description → action(s) ──────
-type Tone = 'neutral' | 'brand' | 'error';
-
-function EmptyState({
-  icon,
-  title,
-  description,
-  tone = 'neutral',
-  actions,
-  compact = false,
-  onField = false,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description?: string;
-  tone?: Tone;
-  actions?: React.ReactNode;
-  compact?: boolean;
-  // true when the block sits ON the faceted field; adds a scrim text-shadow to
-  // the title so the copy stays legible over the live mesh.
-  onField?: boolean;
-}) {
-  return (
-    <div
-      className={['nk-es', compact ? 'nk-es--compact' : '', onField ? 'nk-es--onfield' : ''].filter(Boolean).join(' ')}
-      role="status"
-    >
-      <div className="nk-es__body">
-        <span className={`nk-es__well nk-es__well--${tone}`} aria-hidden="true">
-          {icon}
-        </span>
-        <h3 className="nk-es__title">{title}</h3>
-        {description && <p className="nk-es__desc">{description}</p>}
-        {actions && <div className="nk-es__actions">{actions}</div>}
-      </div>
-    </div>
-  );
-}
 
 // A faux sheet header (title + window dots + the cyan signature line) so each
 // region reads as a real Nockerl screen, not a floating box. `sig` is omitted on
@@ -149,20 +99,8 @@ const STYLES = `
 .nk-es-region__dots { margin-left: auto; display: inline-flex; gap: var(--space-1); }
 .nk-es-region__dots i { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--color-on-card-muted); opacity: .5; display: block; }
 
-/* THE EMPTY STATE: centered on BOTH axes; icon over title over description over
-   action, on the token vertical-rhythm scale. */
-.nk-es { position: relative; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-6); text-align: center; }
-.nk-es__body { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: 22rem; }
-/* the icon WELL, where content SINKS: a recessed disc (darker + inner top shadow), never a lifted glowing badge. */
-.nk-es__well { display: inline-flex; align-items: center; justify-content: center; width: var(--space-16); height: var(--space-16); margin-bottom: var(--space-1); border-radius: var(--radius-pill); background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), inset 0 calc(-1 * var(--space-px)) 0 var(--color-surface-highlight); }
-.nk-es__well svg { width: var(--space-8); height: var(--space-8); display: block; }
-.nk-es__well--neutral { color: var(--color-on-card-muted); }   /* default mark = MUTED neutral (apps tint icon @ ~0.5) */
-.nk-es__well--brand { color: var(--color-accent-primary); background: var(--color-accent-primary-soft); border-color: color-mix(in srgb, var(--color-accent-primary) 24%, transparent); }  /* first-run = earned cyan */
-.nk-es__well--error { color: var(--color-status-error); background: color-mix(in srgb, var(--color-status-error) 12%, transparent); border-color: color-mix(in srgb, var(--color-status-error) 30%, transparent); }  /* WARM status + icon + text */
-.nk-es__title { margin: 0; font-family: var(--type-title-large-font-family); font-weight: var(--type-title-large-font-weight); font-size: var(--type-title-large-font-size); line-height: var(--type-title-large-line-height); color: var(--color-on-card); }
-.nk-es--onfield .nk-es__title { text-shadow: 0 var(--space-px) var(--space-2) var(--color-scrim); }
-.nk-es__desc { margin: 0; max-width: 24rem; font-family: var(--type-body-medium-font-family); font-size: var(--type-body-medium-font-size); line-height: var(--type-body-medium-line-height); color: var(--color-on-card-muted); }
-.nk-es__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
+/* On the live mesh, the title has a scrim behind it, so the copy stays legible. */
+.nk-es-chat__copy p:first-of-type { text-shadow: 0 var(--space-px) var(--space-2) var(--color-scrim); }
 
 /* EMPTY CHAT THREAD wrapper. The region ground is now the canonical NockerlFacetedBackground
    primitive (it owns the mesh + card surface + reduced-motion freeze). Here we only size
@@ -175,13 +113,6 @@ const STYLES = `
 
 /* the live filter box for the no-results region composes the SearchField primitive
    (it owns the recessed well + leading magnifier + clear button + searchbox a11y). */
-
-/* COMPACT empty: a small inline placeholder for a short list (denser rhythm) */
-.nk-es--compact { padding: var(--space-6) var(--space-4); }
-.nk-es--compact .nk-es__well { width: var(--space-12); height: var(--space-12); }
-.nk-es--compact .nk-es__well svg { width: var(--space-6); height: var(--space-6); }
-.nk-es--compact .nk-es__title { font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
-.nk-es--compact .nk-es__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 `;
 
 /**
@@ -193,14 +124,6 @@ const STYLES = `
  * both axes; the CTAs are real keyboard-operable buttons; the facet drift freezes
  * under prefers-reduced-motion.
  */
-// CONTAINER (describes the EmptyState block); composes NockerlButton in its CTA row. `icon` is a
-// glyph (not a slot); `title`/`description` are plain text. `actions` holds the CTA buttons.
-// No owns: the no-results region's live filter box composes the SearchField primitive (demo
-// chrome around the block), not a hand-rolled <input>.
-export const compose = {
-  slots: { actions: { accepts: ['NockerlButton', 'NockerlIconButton'] } },
-} satisfies ComposeContract;
-
 export default function EmptyStateDemo() {
   const [created, setCreated] = useState(0);
   const [retries, setRetries] = useState(0);
@@ -226,7 +149,7 @@ export default function EmptyStateDemo() {
             (one canonical message-bubble across empty states), balanced/centered. */}
         <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Sessions" />
-          <EmptyState
+          <NockerlEmptyState
             icon={IconChat}
             tone="brand"
             title="No sessions yet"
@@ -252,7 +175,7 @@ export default function EmptyStateDemo() {
               size="sm"
             />
           </div>
-          <EmptyState
+          <NockerlEmptyState
             icon={IconSearch}
             title={query.trim() ? 'No matches' : 'No results'}
             description={
@@ -278,11 +201,11 @@ export default function EmptyStateDemo() {
         <div className="nk-es-chat">
           <NockerlFacetedBackground reduced={reduced}>
             <RegionHeader title="nockerl-design · docs" sig={false} />
-            <EmptyState
+            <NockerlEmptyState
               icon={IconChat}
               title="Start a conversation"
               description="Send a message to kick off this session. Your thread appears here."
-              onField
+              className="nk-es-chat__copy"
             />
           </NockerlFacetedBackground>
         </div>
@@ -290,7 +213,7 @@ export default function EmptyStateDemo() {
         {/* 4 · FAILED TO LOAD: the warm error tone + a Retry (tertiary, like the apps) */}
         <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Files" />
-          <EmptyState
+          <NockerlEmptyState
             icon={IconError}
             tone="error"
             title="Couldn’t load files"
@@ -309,7 +232,7 @@ export default function EmptyStateDemo() {
         Compact: a small inline empty for a short list (denser rhythm, no region chrome)
       </p>
       <NockerlSurface level={2} className="nk-es-region" style={{ minHeight: '11rem' }}>
-        <EmptyState
+        <NockerlEmptyState
           icon={IconInbox}
           title="No unread notifications"
           description="You’re all caught up."
