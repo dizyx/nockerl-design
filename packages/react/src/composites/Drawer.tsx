@@ -108,6 +108,8 @@ export const NOCKERL_DRAWER_STYLES = `
 /* BODY: scrolls within the full panel height; padded. */
 .nk-dw-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); }
 ${betweenFields('nk-dw-body')}
+/* A checkbox is a part of the line otherwise, and two of them would stand beside each other. */
+.nk-dw-body > .nk-cb { display: flex; width: fit-content; }
 
 /* FOOTER action row: pinned, a top hairline + right-aligned. */
 .nk-dw-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2);
