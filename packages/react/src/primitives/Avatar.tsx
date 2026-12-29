@@ -44,20 +44,25 @@ export type Presence = 'active' | 'streaming' | 'attention' | 'idle' | 'offline'
  */
 export interface NockerlAvatarProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'> {
-  /** Image URL. When set (and it loads) it wins over the initials/icon fallback. */
+  /** The address of a picture. When it can't be loaded, the initials stand there. */
   src?: string | undefined;
-  /** Full name. Used for the accessible label and to derive the initials + tint. */
+  /**
+   * The name, which a screen reader says. Without a picture, its initials stand there, and each name has its color. Without a name, there is the
+   * sign of a person.
+   */
   name?: string | undefined;
-  /** Pixel diameter ramp. */
+  /** `xs` is 24 large, `sm` 32, `md` 40, `lg` 48 and `xl` 64. */
   size?: NockerlAvatarSize | undefined;
-  /** Circle (the Android default) or a 12px rounded square. */
+  /** `rounded` is a square with round corners. */
   shape?: NockerlAvatarShape | undefined;
-  /** Presence/status dot, bottom-right. Status colors only, never the brand cyan. */
+  /**
+   * A dot for how somebody is doing: `active` is green, `streaming` cyan, `attention` yellow and `idle` gray. `offline` is only a ring, and dims the
+   * picture. A screen reader hears it after the name: "Ada Lovelace, idle".
+   */
   presence?: Presence | undefined;
-  /** Inert + desaturated (never invisible) state. */
+  /** Dims the picture, and nobody can click it. */
   disabled?: boolean | undefined;
-  /** Makes the avatar a focusable button (e.g. the top-bar → settings tap target). Receives
-   *  the MouseEvent so trigger callers can anchor to `e.currentTarget`. */
+  /** Makes a button of the picture. */
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined;
 }
 
@@ -89,19 +94,23 @@ const TINTS: ReadonlyArray<{ bg: string; fg: string }> = [
   { bg: 'var(--color-core-categorical-teal400)', fg: 'var(--color-core-black)' },
   { bg: 'var(--color-core-categorical-pink400)', fg: 'var(--color-core-black)' },
 ];
-const PRESENCE_COLOR: Record<Presence, string> = {
-  active: 'var(--color-dot-active)',
-  streaming: 'var(--color-dot-streaming)',
-  attention: 'var(--color-dot-attention)',
-  idle: 'var(--color-dot-idle)',
-  offline: 'var(--color-dot-idle)',
+/** The color of the dot, and the same in words, because nobody hears a color. */
+const PRESENCE: Record<Presence, { color: string; said: string }> = {
+  active: { color: 'var(--color-dot-active)', said: 'active' },
+  streaming: { color: 'var(--color-dot-streaming)', said: 'streaming' },
+  attention: { color: 'var(--color-dot-attention)', said: 'needs attention' },
+  idle: { color: 'var(--color-dot-idle)', said: 'idle' },
+  offline: { color: 'var(--color-dot-idle)', said: 'offline' },
 };
+
+/** The first letters of a word. An emoji counts as one, also when it is made of several signs. */
+const first = (word: string, count: number): string => Array.from(new Intl.Segmenter().segment(word), ({ segment }) => segment).slice(0, count).join('');
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
+  if (parts.length === 1) return first(parts[0]!, 2).toUpperCase();
+  return (first(parts[0]!, 1) + first(parts.at(-1)!, 1)).toUpperCase();
 }
 function tintOf(name: string): { bg: string; fg: string } {
   let h = 0;
@@ -225,10 +234,11 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
   style: styleProp,
   ...rest
 }, ref) {
-  const [broken, setBroken] = useState(false);
-  const showImg = !!src && !broken;
+  // Which picture could not be loaded. Another one gets its chance.
+  const [broken, setBroken] = useState<string>();
+  const showImg = !!src && src !== broken;
   const tint = name ? tintOf(name) : null;
-  const label = name ? name : 'User';
+  const label = `${name || 'User'}${presence ? `, ${PRESENCE[presence].said}` : ''}`;
   const off = disabled || presence === 'offline';
 
   const style: Record<string, string> = {
@@ -249,13 +259,13 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
   // already settled broken (`complete` with zero `naturalWidth`), trip the fallback so
   // the initials/icon still win. onError stays for images that fail AFTER hydration.
   const imgRef = (el: HTMLImageElement | null) => {
-    if (el && el.complete && el.naturalWidth === 0) setBroken(true);
+    if (el && el.complete && el.naturalWidth === 0) setBroken(src);
   };
 
   const disc = (
     <span className="nk-av__disc">
       {showImg ? (
-        <img className="nk-av__img" ref={imgRef} src={src} alt="" onError={() => setBroken(true)} />
+        <img className="nk-av__img" ref={imgRef} src={src} alt="" onError={() => setBroken(src)} />
       ) : name ? (
         <span className="nk-av__initials">{initialsOf(name)}</span>
       ) : (
@@ -270,7 +280,7 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
         presence === 'offline' ? 'nk-av__dot--ring' : '',
         presence === 'streaming' ? 'nk-av__dot--pulse' : '',
       ].filter(Boolean).join(' ')}
-      style={{ '--nk-av-presence': PRESENCE_COLOR[presence] } as CSSProperties}
+      style={{ '--nk-av-presence': PRESENCE[presence].color } as CSSProperties}
     />
   );
   const cls = [`nk-av`, `nk-av--${shape}`, off ? 'nk-av--off' : '', className].filter(Boolean).join(' ');
@@ -295,18 +305,21 @@ export const NockerlAvatar = forwardRef<HTMLButtonElement, NockerlAvatarProps>(f
   );
 });
 
-/** Overlapping avatar stack with a "+N" overflow chip (the BadgedBox count rule). */
-export function NockerlAvatarStack({
-  people,
-  max = 4,
-  size = 'md',
-}: {
+export interface NockerlAvatarStackProps {
+  /** Who is in it, from the first to the last. `src` is the address of a picture. */
   people: { name: string; src?: string | undefined }[];
+  /** How many of them are shown. All others become a number, like "+2". */
   max?: number | undefined;
+  /** How large each of them is. */
   size?: NockerlAvatarSize | undefined;
-}) {
+}
+
+/** Several avatars that overlap, with a number for those that have no room. */
+export function NockerlAvatarStack({ people, max = 4, size = 'md' }: NockerlAvatarStackProps) {
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;
+  /** Two of them can have the same name. */
+  const keyOf = (name: string, at: number): string => `${name} ${shown.slice(0, at).filter((other) => other.name === name).length}`;
   const stackVars = {
     '--nk-av-ring': `calc(${SIZE_VAR[size]} * 0.07)`,
     '--nk-av-overlap': `calc(${SIZE_VAR[size]} * -0.32)`,
@@ -314,13 +327,9 @@ export function NockerlAvatarStack({
     '--nk-av-font': FONT_VAR[size],
   } as CSSProperties;
   return (
-    <div className="nk-av-stack" style={stackVars} role="group" aria-label={`${people.length} members`}>
-      {shown.map((p) => (
-        p.src
-          ? <NockerlAvatar key={p.name} src={p.src} name={p.name} size={size} />
-          : <NockerlAvatar key={p.name} name={p.name} size={size} />
-      ))}
-      {extra > 0 && <span className="nk-av__more" aria-label={`${extra} more`}>+{extra}</span>}
+    <div className="nk-av-stack" style={stackVars} role="group" aria-label={`${people.length} ${people.length === 1 ? 'member' : 'members'}`}>
+      {shown.map((p, at) => <NockerlAvatar key={keyOf(p.name, at)} src={p.src} name={p.name} size={size} />)}
+      {extra > 0 && <span className="nk-av__more" role="img" aria-label={`${extra} more`}>+{extra}</span>}
       <ComponentStyles name="avatar" css={NOCKERL_AVATAR_STYLES} />
     </div>
   );

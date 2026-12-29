@@ -70,7 +70,7 @@ export { NOCKERL_SUBAGENT_TOOL_STYLES, NockerlSubagentTool, type NockerlSubagent
 export { NOCKERL_THINKING_STYLES, NockerlThinking, type NockerlThinkingProps } from './composites/Thinking.js';
 export { NOCKERL_TOOL_CARD_STYLES, NockerlToolCard, type NockerlToolCardProps, type NockerlToolFamily, type NockerlToolSecondLine, type NockerlToolStatus } from './composites/ToolCard.js';
 export { NOCKERL_TREE_STYLES, NockerlTree, type NockerlTreeProps, type NockerlTreeNode, type NockerlTreeFileType, type NockerlTreeSelectable } from './composites/Tree.js';
-export { NOCKERL_AVATAR_STYLES, NockerlAvatar, NockerlAvatarStack, type NockerlAvatarProps, type NockerlAvatarShape, type NockerlAvatarSize, type Presence } from './primitives/Avatar.js';
+export { NOCKERL_AVATAR_STYLES, NockerlAvatar, NockerlAvatarStack, type NockerlAvatarProps, type NockerlAvatarShape, type NockerlAvatarSize, type NockerlAvatarStackProps, type Presence } from './primitives/Avatar.js';
 export { NOCKERL_BADGE_STYLES, NockerlBadge, type NockerlBadgeProps, type NockerlBadgeSize, type NockerlBadgeTone, type NockerlBadgeVariant } from './primitives/Badge.js';
 export { NockerlLanguageBadge, type NockerlLanguageBadgeProps } from './primitives/LanguageBadge.js';
 export { nockerlLanguageLabel } from './languageLabel.js';

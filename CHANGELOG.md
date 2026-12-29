@@ -65,6 +65,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The sign of the language stands before the name** in the head of a `NockerlCodeBlock` and a `NockerlDiff`, small and gray, for 33 languages. The `language` says which one, in any spelling, and without it the ending of the `filename` does. A slim box has none, and for an error its own sign stands there.
 - **Whoever copies a text gets only what one sees.** A sentence with a link that opens in a new tab had "(opens in a new tab)" in it, and a card its whole sentence for a screen reader.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
+- **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
+- **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
+- **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
+- **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that it gets,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
 - **The two handles of a `NockerlRangeSlider` stand at the ends of the filled part.** With 20 and 70 of 100, they stood at 29 and 63.

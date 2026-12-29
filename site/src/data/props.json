@@ -158,35 +158,28 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Image URL. When set (and it loads) it wins over the initials/icon fallback."
+          "description": "The address of a picture. When it can't be loaded, the initials stand there."
         },
         {
           "name": "name",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Full name. Used for the accessible label and to derive the initials + tint."
+          "description": "The name, which a screen reader says. Without a picture, its initials stand there, and each name has its color. Without a name, there is the sign of a person."
         },
         {
           "name": "size",
           "type": "NockerlAvatarSize",
           "optional": true,
           "default": "'md'",
-          "description": "Pixel diameter ramp.",
-          "words": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl"
-          ]
+          "description": "<code>xs</code> is 24 large, <code>sm</code> 32, <code>md</code> 40, <code>lg</code> 48 and <code>xl</code> 64."
         },
         {
           "name": "shape",
           "type": "NockerlAvatarShape",
           "optional": true,
           "default": "'circle'",
-          "description": "Circle (the Android default) or a 12px rounded square.",
+          "description": "<code>rounded</code> is a square with round corners.",
           "words": [
             "circle",
             "rounded"
@@ -197,28 +190,56 @@
           "type": "Presence",
           "optional": true,
           "default": null,
-          "description": "Presence/status dot, bottom-right. Status colors only, never the brand cyan.",
-          "words": [
-            "active",
-            "streaming",
-            "attention",
-            "idle",
-            "offline"
-          ]
+          "description": "A dot for how somebody is doing: <code>active</code> is green, <code>streaming</code> cyan, <code>attention</code> yellow and <code>idle</code> gray. <code>offline</code> is only a ring, and dims the picture. A screen reader hears it after the name: \"Ada Lovelace, idle\"."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Inert + desaturated (never invisible) state."
+          "description": "Dims the picture, and nobody can click it."
         },
         {
           "name": "onClick",
           "type": "(e: React.MouseEvent<HTMLButtonElement>) => void",
           "optional": true,
           "default": null,
-          "description": "Makes the avatar a focusable button (e.g. the top-bar → settings tap target). Receives the MouseEvent so trigger callers can anchor to <code>e.currentTarget</code>."
+          "description": "Makes a button of the picture."
+        }
+      ]
+    },
+    "NockerlAvatarStack": {
+      "file": "packages/react/src/primitives/Avatar.tsx",
+      "propsType": "NockerlAvatarStackProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "people",
+          "type": "{ name: string; src?: string | undefined }[]",
+          "optional": false,
+          "default": null,
+          "description": "Who is in it, from the first to the last. <code>src</code> is the address of a picture."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": "4",
+          "description": "How many of them are shown. All others become a number, like \"+2\"."
+        },
+        {
+          "name": "size",
+          "type": "NockerlAvatarSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "How large each of them is.",
+          "words": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
         }
       ]
     },
