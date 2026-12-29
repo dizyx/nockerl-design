@@ -17,6 +17,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
 - **Wherever something runs, the same thin ring turns:** in a `NockerlJobRow`, a `NockerlTodoWidget`, a `NockerlSearchField` and the recording HUD. They still had the one of Material, which is thicker and gets longer and shorter while it turns. It is `NockerlSpinner`, as on the web. And a screen reader says "Running" for a job that runs, or what the app gives as `stateDescription`.
+- **A `NockerlCodeBlock` colors the words of a code by itself,** with the same rules as on the web and in the same languages. It goes by the `language`, or by the ending of the `filename`. A code that is still being written gets its colors line by line, and a long file only near the screen. The rules are read beside the app, so nothing waits for them. `colors = false` turns them off, and an `AnnotatedString` with colors of its own keeps those.
 
 ## 2.7.0
 
