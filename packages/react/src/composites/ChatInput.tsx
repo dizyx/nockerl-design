@@ -33,7 +33,7 @@
  * literals remain only for pure geometry the ramp does not name. No backticks in STYLES.
  */
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
 import { MessageLine, type NockerlNotice, type NockerlRunning } from '../behaviors/MessageLine.js';
 import { endsAWord } from '../composing.js';
@@ -343,6 +343,8 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     else onMic();
   }, [action, sendMode, fireSend, onMic]);
   useEffect(() => clearPress, [clearPress]);
+  /** Whoever is writing goes on writing: a click on a button of the box leaves the cursor in the field. */
+  const keepFocus = (e: MouseEvent): void => e.preventDefault();
 
   // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
   const pill = (
@@ -355,6 +357,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
           <NockerlIconButton
             icon={attachIcon}
             label="Attach"
+            onMouseDown={keepFocus}
             onClick={onAttach}
             disabled={disabled}
             variant="plain"
@@ -378,6 +381,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         className="nk-ci__action"
         aria-label={action?.label ?? (sendMode ? 'Send' : 'Voice input')}
         disabled={disabled}
+        onMouseDown={keepFocus}
         onPointerDown={onPointerDown}
         onPointerUp={clearPress}
         onPointerLeave={clearPress}

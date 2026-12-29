@@ -1,6 +1,6 @@
 // What only a browser can tell about the field of the message box: how high it is. `bun run pictures:browser`.
 import { expect, test } from 'bun:test';
-import { boxOf, drawn, page, PHONE, show, useBox } from './box';
+import { boxOf, called, drawn, page, PHONE, show, useBox } from './box';
 
 useBox();
 const high = async (): Promise<number> => (await boxOf('.nk-ci__field')).height;
@@ -14,6 +14,22 @@ test('it grows with its lines up to five, and then it scrolls', async () => {
   }
   expect(all).toEqual([36, 56, 116, 116, 116]);
   expect(await page.evaluate(() => document.querySelector('.nk-ci__field')!.scrollHeight)).toBeGreaterThan(400);
+});
+
+test('after a click on a button of the box, whoever was writing goes on writing', async () => {
+  await show(undefined, 'Do all');
+  const field = page.locator('.nk-ci__field');
+  await field.click();
+  for (const [name, words] of [['Send', ' tests'], ['Attach', ' pass']] as const) {
+    await page.getByRole('button', { name }).click();
+    await page.keyboard.type(words);
+  }
+  expect([await field.inputValue(), await called()]).toEqual(['Do all tests pass', ['send']]);
+  // The keyboard reaches both of them, as before.
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement!.getAttribute('aria-label'))).toBe('Send');
+  await page.keyboard.press('Enter');
+  expect(await called()).toEqual(['send', 'send']);
 });
 
 test('in another width it breaks its lines anew, and is as high as they are', async () => {
