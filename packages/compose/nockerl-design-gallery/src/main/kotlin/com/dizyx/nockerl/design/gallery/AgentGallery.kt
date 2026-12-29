@@ -275,9 +275,7 @@ fun GalleryApprovalContent() {
 /**
  * Job / notification rows: the ListItem-grammar shell across states,
  * UNREAD success (full voice + count badge), READ warning (dimmed ink), READ
- * error, and QUEUED (muted clock). The RUNNING spinner is motion, so it is
- * deliberately NOT captured (the search-field precedent); the state is
- * documented instead.
+ * error, and QUEUED (muted clock). One that runs is in [GalleryWhateverRuns].
  */
 @ShowkaseComposable(name = "JobRow · States + read-unread", group = GROUP)
 @Preview
@@ -359,8 +357,7 @@ fun GalleryClusterGrid() {
  * Todo widget: the read-only plan card. It carries a mono count, the
  * cyan segments meter (filled done cells read as progress, not status), and the
  * step ladder: done (dimmed, seen ink), blocked (warm reason line), pending
- * (muted ring). The RUNNING spinner is motion, so it is deliberately NOT
- * captured (the search-field precedent); the state is documented instead.
+ * (muted ring). A step that runs is in [GalleryWhateverRuns].
  */
 @ShowkaseComposable(name = "TodoWidget · Plan progress", group = GROUP)
 @Preview

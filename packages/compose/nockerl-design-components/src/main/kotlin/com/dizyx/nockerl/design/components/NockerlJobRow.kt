@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +32,7 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
  * grammar (no new row anatomy):
  *
  * - **leading**, the job STATE: the status mark (success / warning / error,
- *   via shape + color dual-coding), a LIVE spinner while [NockerlJobState.RUNNING],
+ *   via shape + color dual-coding), a [NockerlSpinner] while [NockerlJobState.RUNNING],
  *   or a muted clock while [NockerlJobState.QUEUED] (waiting is not a status,
  *   so no warm color, no cyan).
  * - **primary/secondary**: [title] / [detail].
@@ -44,9 +43,6 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
  *   never a rail or a wash (law §6 keeps status in the leading mark).
  *
  * The catalog's "JobCard" is a VIEW of this row (hosted on a lifted card).
- *
- * NOTE (goldens): the RUNNING spinner is motion, deliberately NOT captured
- * (the search-field spinner precedent); document it, snapshot the other states.
  *
  * @param title the job / notification title.
  * @param state the job state (drives the leading mark).
@@ -93,10 +89,11 @@ fun NockerlJobRow(
         leadingMark = {
             when (state) {
                 NockerlJobState.RUNNING ->
-                    CircularProgressIndicator(
-                        color = colors.accentPrimary.copy(alpha = colors.accentPrimary.alpha * rowAlpha),
-                        strokeWidth = 2.dp,
+                    NockerlSpinner(
                         modifier = Modifier.size(16.dp),
+                        contentDescription = stateDescription(NockerlJobState.RUNNING),
+                        size = NockerlSpinnerSize.SM,
+                        color = colors.accentPrimary.copy(alpha = colors.accentPrimary.alpha * rowAlpha),
                     )
                 NockerlJobState.QUEUED ->
                     Icon(

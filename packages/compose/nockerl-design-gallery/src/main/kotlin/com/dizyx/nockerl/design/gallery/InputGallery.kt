@@ -30,8 +30,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * ([NockerlTextField]) and the search field ([NockerlSearchField]), both on the
  * shared recessed-well treatment ("fields sink", design-laws §2).
  *
- * The search field's loading spinner is motion: deliberately NOT captured
- * (goldens stay deterministic); the empty + populated states are.
+ * The search field while it looks for something is in [GalleryWhateverRuns].
  *
  * @see GalleryGroup
  */
