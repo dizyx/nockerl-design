@@ -32,9 +32,14 @@ function atRest(box: HTMLElement | null): void {
 }
 
 /** What scrolls when something in it gets lower. */
-function scrollerOf(element: Element): Element {
+export function scrollerOf(element: Element): Element {
   for (let at = element.parentElement; at; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight) return at;
   return document.scrollingElement ?? document.documentElement;
+}
+
+/** From where to where one sees what is in it. */
+export function viewOf(scroller: Element): { top: number; bottom: number } {
+  return scroller === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
 }
 
 /**

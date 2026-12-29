@@ -227,6 +227,10 @@
         "slug": "components/list"
       },
       {
+        "label": "List of tasks",
+        "slug": "components/task-list"
+      },
+      {
         "label": "Table / data grid",
         "slug": "components/table"
       },

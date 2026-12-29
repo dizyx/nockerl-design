@@ -28,7 +28,7 @@ const WEB = [
 ];
 
 /** Our app for Android needs them, and the Kotlin package does not have them. */
-const ANDROID = ['tree'];
+const ANDROID = ['task-list', 'tree'];
 
 /** They are only drawn, and in no package. */
 const NOWHERE = [
