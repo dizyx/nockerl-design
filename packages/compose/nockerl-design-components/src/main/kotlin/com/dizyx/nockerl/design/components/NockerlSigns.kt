@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
  * The small signs that stand beside a word, as thin lines, the same ones as on the web. Material's
  * own set has only some of them, and those are solid.
  *
- * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
+ * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  */
 

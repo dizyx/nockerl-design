@@ -64,6 +64,7 @@ export const RUNNING_JOB_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-job__all { transition: none; } }
 `;
 
+// Lucide: repeat.
 const REPEATS = <NockerlIcon path="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />;
 
 export function RunningJob({ line, icon, family = 'default', time, repeats = false, onStop, stopping = false, onOpen }: NockerlRunningJob) {
