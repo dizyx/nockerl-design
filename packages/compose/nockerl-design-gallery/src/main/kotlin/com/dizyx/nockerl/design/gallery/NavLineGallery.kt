@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
+import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
@@ -83,11 +85,18 @@ fun GalleryNavLineOneSession() =
 @Composable
 fun GalleryNavLineNames() = Greenhouse(TABLET, 800, defaultOut = true)
 
+/** Two peaks are two pages: a chat, and beside it what it is about. */
+@ShowkaseComposable(name = "NavLine · Two pages 1280dp", group = GROUP, widthDp = TABLET)
+@Preview(widthDp = TABLET, heightDp = 800)
+@Composable
+fun GalleryNavLineTwoPages() = Greenhouse(TABLET, 800, beside = "inbox")
+
 @Composable
 internal fun Greenhouse(
     width: Int,
     height: Int,
     defaultOut: Boolean = false,
+    beside: String? = null,
 ) = NockerlNavLine(
     open = "main",
     onOpen = {},
@@ -98,14 +107,24 @@ internal fun Greenhouse(
     places = Places,
     groups = Groups,
     onNew = {},
+    beside = beside,
     defaultOut = defaultOut,
     animateBackground = false,
     insets = WindowInsets(0),
-) {
+) { id ->
+    if (id == "inbox") return@NockerlNavLine Inbox()
     // Beside the chat there is room for its name.
-    if (width == TABLET) Title("Main", Project.name)
+    if (width == TABLET && beside == null) Title("Main", Project.name)
     Chat("Main") { Messages() }
 }
+
+@Composable
+private fun Inbox() =
+    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val colors = LocalNockerlColors.current
+        Text("Inbox", color = colors.onCard, style = MaterialTheme.typography.headlineLarge)
+        for ((title, text) in Letters) NockerlBanner(text, title = title)
+    }
 
 @Composable
 private fun Title(
@@ -196,6 +215,13 @@ private fun Messages(few: Boolean = false) {
         )
     }
 }
+
+private val Letters =
+    listOf(
+        "Builder 2 wants to push to main" to "Greenhouse, 2 minutes ago",
+        "Which city?" to "Weather, 18 minutes ago",
+        "The leak is at the lower valve" to "Pond, 1:20 PM",
+    )
 
 private const val LOG = "bun run log --day yesterday"
 

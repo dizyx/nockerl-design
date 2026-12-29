@@ -1,0 +1,135 @@
+package com.dizyx.nockerl.design.gallery
+
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import com.dizyx.nockerl.design.tokens.NockerlColors
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Two pages beside each other, as a chat and its files. Each of them has a peak of its own on the line. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w1300dp-h900dp-mdpi")
+class NavLineTwoPagesTest {
+    private val garden = Garden(1280, 800).apply { standBeside = setOf("files", "inbox") }
+    private lateinit var back: OnBackPressedDispatcher
+
+    @Before
+    fun host() = declareHostActivity()
+
+    @Test
+    fun `the second one is a card beside the first, and a tap on its sign closes it`() =
+        show {
+            sign("Files").performClick()
+            assertEquals(Rect(76f, 0f, 1280f - 592, 800f), place("main"))
+            assertEquals("a card of 560 with 16 around it", Rect(705f, 17f, 1263f, 783f), place("files"))
+            for (name in listOf("Main", "Files")) sign(name).assertIsSelected()
+            assertEquals(listOf(132f, 766f), peaks(it))
+            sign("Files").performClick()
+            assertEquals(listOf("files", "files"), garden.tapped)
+            assertEquals(Rect(76f, 0f, 1280f, 800f), place("main"))
+            assertEquals(listOf(132f), peaks(it))
+        }
+
+    @Test
+    fun `another one takes its place, and the first one stays`() =
+        show {
+            sign("Files").performClick()
+            val before = place("main")
+            sign("Inbox").performClick()
+            assertEquals(before, place("main"))
+            assertEquals(Rect(705f, 17f, 1263f, 783f), place("inbox"))
+            assertEquals(listOf(132f, 718f), peaks(it))
+        }
+
+    @Test
+    fun `the first page gets narrower with each picture, and nothing jumps`() =
+        show {
+            mainClock.autoAdvance = false
+            garden.beside = "files"
+            val ways = List(60) { frame().place("main").right }
+            assertEquals(1280f - 592, ways.last(), 1f)
+            assertTrue("$ways", ways.zipWithNext { one, next -> one - next }.all { it in 0f..90f })
+        }
+
+    @Test
+    fun `both keep enough room beside the names`() {
+        garden.defaultOut = true
+        garden.beside = "files"
+        show {
+            assertEquals(480f, place("main").width, 1f)
+            assertEquals(478f, place("files").width, 1f)
+        }
+    }
+
+    @Test
+    fun `on a narrower screen it stands there alone, and back leads to the first one`() {
+        garden.size = 852 to 883
+        show {
+            sign("Files").performClick()
+            assertEquals(Rect(76f, 0f, 852f, 883f), place("files"))
+            onNodeWithTag("main").assertDoesNotExist()
+            assertEquals("its peak", listOf(849f), peaks(it))
+            runOnIdle { back.onBackPressed() }
+            waitForIdle()
+            assertEquals(listOf("files", "main"), garden.tapped)
+            assertEquals(Rect(76f, 0f, 852f, 883f), place("main"))
+        }
+    }
+
+    @Test
+    fun `when somebody opens the screen wider, both are there`() {
+        garden.size = 852 to 883
+        garden.beside = "files"
+        show {
+            onNodeWithTag("main").assertDoesNotExist()
+            garden.size = 1280 to 800
+            waitForIdle()
+            assertEquals(76f, place("main").left)
+            assertEquals(705f, place("files").left)
+        }
+    }
+
+    private fun show(then: ComposeUiTest.(NockerlColors) -> Unit) =
+        showInChat(content = {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            garden.App { Box(Modifier.fillMaxSize().testTag(it)) }
+        }) { then(it) }
+
+    private fun ComposeUiTest.place(id: String): Rect = onNodeWithTag(id).fetchSemanticsNode().place
+
+    /** Where the peaks are, from the top. Right before its tip, the two sides of a peak are close to each other. */
+    private fun ComposeUiTest.peaks(colors: NockerlColors): List<Float> {
+        val picture = screenshot()
+        val rows = (0 until garden.size.second).filter { isLike(picture.getPixel(44 + 24, it), colors.accentPrimary) }
+        val peaks =
+            rows.fold(listOf<List<Int>>()) { all, y ->
+                if (all.isNotEmpty() &&
+                    y - all.last().last() < 12
+                ) {
+                    all.dropLast(1) + listOf(all.last() + y)
+                } else {
+                    all + listOf(listOf(y))
+                }
+            }
+        return peaks.map { Offset(0f, (it.first() + it.last() + 1) / 2f).y }.map { kotlin.math.round(it) }
+    }
+}

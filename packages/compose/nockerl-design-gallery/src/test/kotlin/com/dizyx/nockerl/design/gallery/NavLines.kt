@@ -43,6 +43,18 @@ internal class Garden(
     /** Whether it opens the page that somebody wants to see. */
     var follows = true
 
+    /** The page beside the open one, and the ones that stand there when somebody opens them. */
+    var beside by mutableStateOf<String?>(null)
+    var standBeside = emptySet<String>()
+
+    private fun open(id: String) {
+        tapped += id
+        if (!follows) return
+        val isBeside = id in standBeside && id != beside
+        beside = if (isBeside) id else null
+        if (id !in standBeside) open = id
+    }
+
     var size by mutableStateOf(wide to high)
     var open by mutableStateOf("main")
     var project by mutableStateOf(NockerlNavStop("greenhouse", "Greenhouse"))
@@ -62,10 +74,7 @@ internal class Garden(
     fun App(page: @Composable (String) -> Unit = { Box(Modifier.fillMaxSize().testTag(PAGE)) }) {
         NockerlNavLine(
             open = open,
-            onOpen = {
-                tapped += it
-                if (follows) open = it
-            },
+            onOpen = ::open,
             project = project,
             modifier = Modifier.size(size.first.dp, size.second.dp),
             sessions = sessions,
@@ -73,6 +82,7 @@ internal class Garden(
             places = places,
             groups = groups,
             onNew = { tapped += "new" },
+            beside = beside,
             defaultOut = defaultOut,
             onOutChange = { heard += it },
             animateBackground = false,

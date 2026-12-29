@@ -37,27 +37,60 @@ class NavLineShapeTest {
     }
 
     @Test
-    fun `what the peak comes out of is one piece with it`() {
+    fun `what a peak comes out of is one piece with it`() {
         fun line(
-            at: Int,
-            vararg gaps: Pair<Int, Int>,
-        ) = lineWithPeak(200.0, gaps.map { NavLinePiece(it.first.toDouble(), it.second.toDouble()) }, at.toDouble())
-            .map { piece -> piece.map { (along, away) -> along.toInt() to away.toInt() } }
+            vararg peaks: Int,
+            gaps: List<Pair<Int, Int>> = emptyList(),
+        ) = lineWithPeaks(
+            length = 200.0,
+            gaps = gaps.map { NavLinePiece(it.first.toDouble(), it.second.toDouble()) },
+            peaks = peaks.map { NavLinePeak(it.toDouble()) },
+        ).map { piece -> piece.map { (along, away) -> along.toInt() to away.toInt() } }
 
         val peak = listOf(76 to 0, 100 to 27, 124 to 0)
         assertEquals("alone", listOf(listOf(0 to 0) + peak + (200 to 0)), line(100))
         assertEquals(
             "between two signs",
-            listOf(listOf(49 to 0) + peak + (151 to 0), listOf(0 to 0, 19 to 0), listOf(181 to 0, 200 to 0)),
-            line(100, 19 to 49, 85 to 115, 151 to 181),
+            listOf(listOf(0 to 0, 19 to 0), listOf(49 to 0) + peak + (151 to 0), listOf(181 to 0, 200 to 0)),
+            line(100, gaps = listOf(19 to 49, 85 to 115, 151 to 181)),
         )
         // On its way, a foot can be where the line has its gap for another sign.
-        assertEquals(
-            "with a foot in a gap",
-            listOf(peak + (200 to 0), listOf(0 to 0, 60 to 0)),
-            line(100, 60 to 90),
-        )
+        val inGap = listOf(listOf(0 to 0, 60 to 0), peak + (200 to 0))
+        assertEquals("with a foot in a gap", inGap, line(100, gaps = listOf(60 to 90)))
         assertEquals("at the beginning", listOf(-14 to 0, 10 to 27, 34 to 0, 200 to 0), line(10).single())
+        val two = listOf(0 to 0, 26 to 0, 50 to 27, 74 to 0, 98 to 0, 122 to 27, 146 to 0, 200 to 0)
+        assertEquals("two peaks are two pages", two, line(122, 50).single())
+        assertEquals(
+            "right beside each other",
+            listOf(0 to 0, 26 to 0, 50 to 27, 74 to 0, 98 to 27, 122 to 0, 200 to 0),
+            line(50, 98).single(),
+        )
+    }
+
+    @Test
+    fun `a second peak makes room for the first one`() {
+        val second = NavLinePeak(300.0)
+
+        fun left(
+            first: Double,
+            part: Double = 1.0,
+        ) = second.secondBeside(NavLinePeak(first), part)?.deep?.short()
+        val table =
+            listOf(
+                100.0 to 27.0,
+                252.0 to 27.0,
+                264.0 to 13.5,
+                276.0 to null,
+                300.0 to null,
+                336.0 to 13.5,
+                400.0 to 27.0,
+            )
+        assertEquals(table, table.map { (first, _) -> first to left(first) })
+        assertEquals("while it comes", 13.5, left(100.0, part = 0.5))
+        assertNull(
+            "a finger pulls the first one, and its feet are far away",
+            second.secondBeside(NavLinePeak(100.0, 300.0, 900.0), 1.0),
+        )
     }
 
     @Test

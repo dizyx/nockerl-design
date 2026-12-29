@@ -234,6 +234,12 @@ fun onDelete() {}
 // == multi-select
 val labels = listOf("bug")
 
+// == nav-line
+val pond = NockerlNavStop("pond", "Pond")
+val inboxIcon = Icons.Filled.Email
+fun newSession() = "new"
+@Composable fun Page(id: String) {}
+
 // == otp-input
 var code by mutableStateOf("")
 val codeError: String? = null

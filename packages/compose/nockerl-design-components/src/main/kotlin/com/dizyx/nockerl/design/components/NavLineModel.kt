@@ -22,6 +22,7 @@ import kotlin.math.min
 internal class NavLineModel(
     all: NavSigns,
     open: String,
+    beside: String?,
     staysOut: Boolean,
     private val onOpen: (String) -> Unit,
     onStaysOut: (Boolean) -> Unit,
@@ -48,6 +49,12 @@ internal class NavLineModel(
     private val peak = Moving(0.0)
     private val pull = NavLinePull()
     private val out = NavLineOut(staysOut, onStaysOut)
+
+    /** The page beside the open one. */
+    val second = NavLineSecond()
+
+    /** The page that stands alone, or first. Where there is no room for two, that is the second one, because it came later. */
+    val shown: String get() = second.id?.takeIf { room?.isBeside == false } ?: open
 
     /** Counts how often a finger has come or gone, so that the clock hears of it. */
     private var fingers by mutableIntStateOf(0)
@@ -82,7 +89,7 @@ internal class NavLineModel(
         private set
 
     init {
-        show(all, open)
+        show(all, open, beside)
     }
 
     /**
@@ -100,10 +107,12 @@ internal class NavLineModel(
     fun show(
         all: NavSigns,
         open: String,
+        beside: String?,
     ) {
-        if (open != this.open) chosen = null
+        if (open != this.open || beside != second.id) chosen = null
         this.all = all
         this.open = open
+        second.id = beside.takeIf { it != open }
         val now = on.fromStart()
         val ids = now.mapTo(mutableSetOf()) { it.id }
         for (state in signs) state.isThere = state.sign.id in ids
@@ -126,7 +135,7 @@ internal class NavLineModel(
      */
     fun stands(now: NavLineRoom) {
         val before = room
-        val isSame = before != null && now.isSameScreenAs(before)
+        val isSame = before != null && now.screen == before.screen
         waits = now.takeIf { isSame && pull.isHeld }
         if (now == before || waits != null) return
         room = now
@@ -144,25 +153,23 @@ internal class NavLineModel(
     }
 
     /** Where the line is right now. */
-    fun now(room: NavLineRoom): NavLineNow {
-        val pulled = pull.pulled
-        val large = (pulled / SOLID_AT).coerceIn(0.0, 1.0)
-        val above = maxOf(softly(out.allNow, 0.0, 0.4), if (room.isBeside) 0.0 else softly(out.now, 0.0, 0.4))
-        return NavLineNow(
+    fun now(room: NavLineRoom): NavLineNow =
+        NavLineNow(
             base = out.base(room),
             along = pull.along(peak.at),
-            pulled = pulled,
+            pulled = pull.pulled,
             feet = pull.feet(room.shape),
-            solid = if (room.shape == NavLineShape.TOP) 1.0 else maxOf(above, large),
-            large = large,
             out = out.now,
             all = out.allNow,
+            shape = room.shape,
+            isBeside = room.isBeside,
+            second = second.at,
+            secondPart = second.now,
         )
-    }
 
     /** Somebody wants to see this page. Whatever lies above the page has done its work with that. */
     fun goTo(id: String) {
-        if (id != open) onOpen(id)
+        if (id != shown) onOpen(id)
         clear()
     }
 
@@ -170,7 +177,7 @@ internal class NavLineModel(
     fun tap(sign: NavSign) =
         when {
             sign.kind == NavSignKind.DOTS && room?.shape == NavLineShape.SIDE -> goAll(!isAll)
-            sign.leads && sign.id != open -> goTo(sign.id)
+            sign.leads && sign.id != shown -> goTo(sign.id)
             else -> goOut(!isOut)
         }
 
@@ -269,7 +276,7 @@ internal class NavLineModel(
     fun letGo(isTakenBack: Boolean) {
         val room = room
         if (room == null || !pull.isHeld) return
-        val end = if (isTakenBack) NavLineLetsGo.Back else letsGo(pull.away, touched) { it == open }
+        val end = if (isTakenBack) NavLineLetsGo.Back else letsGo(pull.away, touched) { it == shown }
         val staysOut = end == NavLineLetsGo.StaysOut
         if (staysOut) out.go(true, room)
         // Somebody can be gone while the finger is still there.
@@ -303,6 +310,7 @@ internal class NavLineModel(
                     }
                     last = now
                     out.tell()
+                    second.tell()
                     frame++
                 }
             }
@@ -315,18 +323,20 @@ internal class NavLineModel(
         fingers
         return pull.isStill() &&
             out.isStill(room) &&
+            second.isStill(room) &&
             (pull.isHeld || peak.isStill(goal(room), close = 0.05)) &&
             signs.all { it.isStill(room.at[it.sign.id], showsRing(it)) }
     }
 
     /** Where the peak belongs. All projects stand behind the dots. */
-    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) NAV_DOTS.id else open)
+    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) NAV_DOTS.id else shown)
 
     /** One thousandth of a second further. */
     private fun step() {
         val room = room ?: return
         pull.step()
         out.step(room)
+        second.step(room)
         peak.step(goal(room), NAV_RUNS_ALONG)
         for (state in signs) state.step(room.at[state.sign.id], showsRing(state))
     }
@@ -336,6 +346,7 @@ internal class NavLineModel(
         val room = room ?: return
         pull.rest()
         out.rest(room)
+        second.rest(room)
         peak.rest(goal(room))
         // When the app has not opened that page until now, the peak goes back to the open one.
         chosen = null
@@ -344,17 +355,17 @@ internal class NavLineModel(
         frame++
     }
 
+    /** Whether somebody sees this page right now. */
+    fun isOpen(id: String): Boolean = id == shown || id == second.id
+
     /** Not around the open one: there, the page says it. And the head only says whose sessions they are. */
     private fun showsRing(state: NavSignState): Boolean =
-        state.sign.run { stop.works && id != open && kind != NavSignKind.HEAD }
+        state.sign.run { stop.works && !isOpen(id) && kind != NavSignKind.HEAD }
 }
 
 /** Everything on the line, in its order. */
 private fun OnNavLine<NavSign>.fromStart(): List<NavSign> =
     listOf(NAV_LOGO, head) + sessions + others + NAV_DOTS + places
-
-/** So far the line has to be pulled that one sees nothing any more through the ground of the names. */
-private const val SOLID_AT = 130.0
 
 /** One picture is never longer than that, in thousandths of a second. */
 private const val LONGEST = 64.0

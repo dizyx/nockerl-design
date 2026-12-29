@@ -41,20 +41,6 @@ internal data class NavSign(
             }
 }
 
-/** What a sign stands for, and how much of the line is free before and behind its middle. */
-internal enum class NavSignKind(
-    val free: Double,
-) {
-    LOGO(20.0),
-
-    /** The open project, when it stands in front of its sessions. It only says whose sessions they are. */
-    HEAD(15.0),
-    SESSION(15.0),
-    PROJECT(15.0),
-    DOTS(12.0),
-    PLACE(16.0),
-}
-
 /** These two are always there. No app has such an id. */
 internal val NAV_LOGO = NavSign(NavSignKind.LOGO, NockerlNavStop("nockerl:logo", "Nockerl"))
 internal val NAV_DOTS = NavSign(NavSignKind.DOTS, NockerlNavStop("nockerl:dots", "All projects"))

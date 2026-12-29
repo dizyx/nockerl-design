@@ -29,7 +29,7 @@ internal fun DrawScope.drawNavLine(
     val room = model.room ?: return
     val now = model.now(room)
     val isSide = room.shape == NavLineShape.SIDE
-    val length = if (isSide) room.height else room.width
+    val length = if (isSide) room.screen.height else room.screen.width
     // Whole pixels, so that it is as sharp as every other line of ours.
     val thick = NockerlFloatingBorderWidth.roundToPx().toFloat()
     val base = (now.base.dp.toPx() - thick / 2).roundToInt() + thick / 2
@@ -43,11 +43,11 @@ internal fun DrawScope.drawNavLine(
         return this
     }
 
-    val whole = lineWithPeak(length, emptyList(), now.along, NAV_PEAK_DEEP + now.pulled, now.feet).single()
+    val whole = lineWithPeaks(length, emptyList(), now.peaks).single()
     val ground = Path().go(whole + listOf(whole.last(), whole.first()).map { NavLinePoint(it.along, -now.base - 1) })
     ground.close()
     // As soon as the line leaves the signs, it needs no room for them any more.
-    val open = room.grown * (1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF))
+    val open = room.screen.grown * (1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF))
     val gaps =
         if (isSide) {
             model.signs.map {
@@ -57,7 +57,7 @@ internal fun DrawScope.drawNavLine(
             emptyList()
         }
     val line = Path()
-    for (piece in lineWithPeak(length, gaps, now.along, NAV_PEAK_DEEP + now.pulled, now.feet)) line.go(piece)
+    for (piece in lineWithPeaks(length, gaps, now.peaks)) line.go(piece)
 
     inReadingDirection {
         if (now.solid > 0) {

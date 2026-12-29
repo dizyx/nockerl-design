@@ -108,7 +108,7 @@ private fun NavLineSign(
 ) {
     val isSide = model.room?.shape != NavLineShape.TOP
     val sign = if (state.sign.kind == NavSignKind.DOTS) model.dots() else state.sign
-    val isOpen = sign.id == model.open
+    val isOpen = model.isOpen(sign.id)
     val source = remember { MutableInteractionSource() }
     val tap =
         if (sign.leads) {

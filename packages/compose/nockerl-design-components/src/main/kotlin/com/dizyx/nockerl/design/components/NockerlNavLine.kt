@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
@@ -15,10 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlCardShape
 
 /**
  * The **line**, the frame of an app: a thin cyan line at the side with a sign for each page, and beside it the page. There
@@ -45,6 +50,9 @@ import androidx.compose.ui.platform.LocalDensity
  * @param groups every organization with all of its projects. They stand in the list behind the dots, with a search. Without
  * them, the dots lead to what has no room on the line.
  * @param onNew starts a new session. The plus for that stands beside the names. Without it there is none.
+ * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
+ * card at the other side. On a narrower screen it stands there alone, and "Back" leads to the first one. A tap on its sign
+ * calls [onOpen] with its id once more, so that the app can close it.
  * @param defaultOut whether the names stand beside the signs in the beginning. That is only so on a screen that is wide
  * enough for both, from 1000dp on. On all others they lie above the page, and only until somebody has chosen something.
  * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
@@ -63,6 +71,7 @@ fun NockerlNavLine(
     places: List<NockerlNavStop> = emptyList(),
     groups: List<NockerlNavGroup> = emptyList(),
     onNew: (() -> Unit)? = null,
+    beside: String? = null,
     defaultOut: Boolean = false,
     onOutChange: (Boolean) -> Unit = {},
     animateBackground: Boolean = true,
@@ -73,25 +82,42 @@ fun NockerlNavLine(
         remember(project, sessions, others, places, groups) { NavSigns(project, sessions, others, places, groups) }
     val opens by rememberUpdatedState(onOpen)
     val changes by rememberUpdatedState(onOutChange)
-    val model = remember { NavLineModel(all, open, defaultOut, onOpen = { opens(it) }, onStaysOut = { changes(it) }) }
-    SideEffect { model.show(all, open) }
+    val model =
+        remember { NavLineModel(all, open, beside, defaultOut, onOpen = { opens(it) }, onStaysOut = { changes(it) }) }
+    SideEffect { model.show(all, open, beside) }
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
+    val pages = setOfNotNull(open, beside)
     Box(modifier) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
         Layout(
             contents =
                 listOf(
-                    { NavLinePage(open, page) },
+                    { NavLinePage(model.shown, page) },
+                    { model.second.shown?.let { SecondPage(it, page) } },
                     { if (model.liesAbove) TapBeside(model::clear) },
                     { NavLineSigns(model, grown, onNew) },
                 ),
             measurePolicy =
-                remember(model, all, open, grown, insets) { NavLineFrame(model, all, open, grown, insets) },
+                remember(
+                    model,
+                    all,
+                    model.shown,
+                    grown,
+                    insets,
+                ) { NavLineFrame(model, all, model.shown, grown, insets) },
         )
     }
+    GoesBack(model.shown != open) { onOpen(open) }
     GoesBack(model.liesAbove, model::goBack)
 }
+
+/** The page beside the open one, on a card. */
+@Composable
+private fun SecondPage(
+    id: String,
+    page: @Composable (id: String) -> Unit,
+) = NockerlCard { Box(Modifier.fillMaxSize().padding(EDGE).clip(NockerlCardShape)) { NavLinePage(id, page) } }
 
 /** The names lie above the page. A tap beside them closes them, and does nothing else. */
 @Composable

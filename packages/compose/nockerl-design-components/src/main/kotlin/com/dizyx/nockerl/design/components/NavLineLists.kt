@@ -95,7 +95,7 @@ internal fun NavLineList(
 ) {
     val room = model.room ?: return
     val on = model.on
-    Column(Modifier.fillMaxSize().behindLine(model).padding(top = room.top.dp)) {
+    Column(Modifier.fillMaxSize().behindLine(model).padding(top = room.screen.top.dp)) {
         Row(Modifier.height(LIST_HEAD.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.padding(start = BESIDE_SIGN).size(NAV_SIGN), contentAlignment = Alignment.Center) {
                 NockerlLogo(size = 17.dp, contentDescription = null)
@@ -127,7 +127,7 @@ private fun NavLineRow(
 ) {
     val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
-    val isOpen = sign.id == model.open
+    val isOpen = model.isOpen(sign.id)
     val time = sign.stop.time
     val tap =
         when {
@@ -179,7 +179,7 @@ private fun PlaceInRow(
     grown: Float,
 ) {
     val source = remember { MutableInteractionSource() }
-    val isOpen = place.id == model.open
+    val isOpen = model.isOpen(place.id)
     Box(
         Modifier
             .semantics { contentDescription = place.said() }
@@ -230,7 +230,11 @@ internal fun NavLineAll(
             .behindLine(model, from = if (isSide) NAV_ALL_FROM else 0.0)
             .recalculateWindowInsets()
             .imePadding()
-            .padding(start = if (isSide) 0.dp else Space.space4, top = room.top.dp + Space.space3, end = Space.space4),
+            .padding(
+                start = if (isSide) 0.dp else Space.space4,
+                top = room.screen.top.dp + Space.space3,
+                end = Space.space4,
+            ),
     ) {
         Groups(model.groups.map { it.name }, chosen) { chosen = it }
         if (model.groups.isNotEmpty()) {
@@ -301,7 +305,7 @@ private fun FoundRow(
     val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
     val sign = found.sign
-    val isOpen = sign.id == model.open || sign.id == model.on.head.id
+    val isOpen = model.isOpen(sign.id) || sign.id == model.on.head.id
     val edge = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
     // A session says by itself whose it is.
     val said = listOfNotNull(sign.said(), found.where.takeIf { sign.project == null }).joinToString()
@@ -352,11 +356,6 @@ internal fun Modifier.behindLine(
             else -> clipRect(right = end) { this@drawWithContent.drawContent() }
         }
     }
-
-/** The head of the list on a small screen, the free room between two groups, and the row with the places. */
-internal const val LIST_HEAD = 56.0
-internal const val BETWEEN_ROWS = 12.0
-internal const val LIST_PLACES = 60.0
 
 /** So far from the side a sign begins, so that its middle is where the line would be. And so far from it its name begins. */
 private val BESIDE_SIGN = 20.dp

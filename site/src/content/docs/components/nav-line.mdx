@@ -1,0 +1,150 @@
+---
+title: Line
+description: The frame of a whole app as one thin line. Each page has a sign on it, and one pulls the line to get to another page. Only on Kotlin so far.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+import atRestDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-1280dp.png';
+import atRestLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-1280dp.png';
+import pulledDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-pulled-850dp.png';
+import pulledLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-pulled-850dp.png';
+
+For an app in which many things go on at the same time, like the sessions of several projects. There is no bar and no menu,
+so nearly the whole screen is for the page. An app with a few fixed places takes the [app shell](/components/app-shell/).
+
+<img class="light:sl-hidden" src={atRestDark.src} alt="An app on a tablet. A thin cyan line stands at its left side with a sign for each page, and at the open one it goes in a peak that points at the chat" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={atRestLight.src} alt="An app on a tablet. A thin cyan line stands at its left side with a sign for each page, and at the open one it goes in a peak that points at the chat" style="border-radius: 12px;" />
+
+<DocCallout tone="tip" title="What stands on it">
+- **A session has capitals,** like "B1" for "Builder 1", and a project a capital and a small letter, like "Gr" for "Greenhouse".
+  So nobody mixes them up. The line makes the letters by itself, and no two are the same.
+- **A ring turns around whatever works.** A yellow hand waits for an answer, a red sign has failed, and a dot is new.
+- **The peak stands at the open page** and points at it. Two peaks are two pages beside each other.
+- **Everything stands in the order of the app,** and nobody changes his place by himself. When somebody comes, the line opens
+  for him.
+- **What has no room leaves,** and whoever says least leaves first. The dots say what waits among all that.
+</DocCallout>
+
+## Pulling it
+
+The line is a string. A finger pulls it at any place, and the tip of its peak is where the finger is. The names stand beside their
+signs then, and the one at the finger is large. Where the finger lets go, that page opens, and the line snaps back. Whoever brings
+the finger back takes everything back.
+
+<img class="light:sl-hidden" src={pulledDark.src} alt="A finger has pulled the line far into the page. The names of all signs stand beside them, and the one at the finger is large and cyan, with a few words below it" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={pulledLight.src} alt="A finger has pulled the line far into the page. The names of all signs stand beside them, and the one at the finger is large and cyan, with a few words below it" style="border-radius: 12px;" />
+
+- **At the open page, the line stays out** with all names. So does a tap on the open sign, on the logo, or between two signs. From
+  1000dp on the page stands beside the names, and gets a little narrower. On a smaller screen they lie above it until somebody has
+  chosen one.
+- **Behind the dots stand all projects** of all organizations, with a search. It takes names and letters.
+- **On a screen that is narrower than 600dp,** the same line lies across the top, and one pulls it down. With a tap it goes down
+  like a blind, and all names stand above it.
+- **A swipe that begins at the edge of the screen** still means "Back". The line stands a little farther in.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNavGroup
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavMark
+import com.dizyx.nockerl.design.components.NockerlNavStop
+
+var open by rememberSaveable { mutableStateOf("main") }
+val greenhouse = NockerlNavStop("greenhouse", "Greenhouse")
+val watering = NockerlNavStop("watering", "Watering", works = true)
+
+NockerlNavLine(
+    open = open,
+    onOpen = { open = it },
+    project = greenhouse,
+    // With only one session, the sign of the project stands for it.
+    sessions = listOf(
+        NockerlNavStop("main", "Main"),
+        NockerlNavStop("b1", "Builder 1", works = true, says = "Runs all tests"),
+        NockerlNavStop("b2", "Builder 2", mark = NockerlNavMark.ASKS, says = "Wants to push to main"),
+    ),
+    // Other projects where something goes on.
+    others = listOf(watering),
+    places = listOf(NockerlNavStop("inbox", "Inbox", icon = inboxIcon, count = 3)),
+    // Everything that stands behind the dots.
+    groups = listOf(NockerlNavGroup("Garden", listOf(greenhouse, watering, pond))),
+    onNew = { open = newSession() },
+) { id ->
+    Page(id)
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlNavLine"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'open', type: 'String', required: true, description: 'The <code>id</code> of the open page.' },
+    { name: 'onOpen', type: '(String) -> Unit', required: true, description: 'Called with the <code>id</code> of a page that somebody wants to see. The app then changes <code>open</code>.' },
+    { name: 'project', type: 'NockerlNavStop', required: true, description: 'The open project, in front of its sessions. Its own sign stands for its only session, too.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The line takes all of the room.' },
+    { name: 'sessions', type: 'List<NockerlNavStop>', default: 'emptyList()', description: 'The sessions of the open project. When it has only one, they are left out.' },
+    { name: 'others', type: 'List<NockerlNavStop>', default: 'emptyList()', description: 'Other projects where something goes on.' },
+    { name: 'places', type: 'List<NockerlNavStop>', default: 'emptyList()', description: 'Pages that belong to no project, like the inbox. They stand at the lower end.' },
+    { name: 'groups', type: 'List<NockerlNavGroup>', default: 'emptyList()', description: 'Every organization with all of its projects, for the list behind the dots.' },
+    { name: 'onNew', type: '(() -> Unit)?', default: 'null', description: 'Starts a new session. The plus for that stands beside the names.' },
+    { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. On a smaller screen it stands there alone, and "Back" leads to the first one. A tap on its sign calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it.' },
+    { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
+    { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
+    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still.' },
+    { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. No sign stands there.' },
+    { name: 'page', type: '@Composable (id: String) -> Unit', required: true, description: 'The page for an <code>id</code>. What it keeps with <code>rememberSaveable</code> is still there when somebody comes back.' },
+  ]}
+/>
+
+Each sign is a `NockerlNavStop`:
+
+<PropsTable
+  of="NockerlNavStop"
+  nameLabel="Field"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app. Nothing else on the line has the same one.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is called: "Builder 2".' },
+    { name: 'letters', type: 'String?', default: 'null', description: 'Letters that the app has chosen. Without them, the line makes some from the name.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign in place of letters, for a place.' },
+    { name: 'works', type: 'Boolean', default: 'false', description: 'Something runs there right now.' },
+    { name: 'mark', type: 'NockerlNavMark?', default: 'null', description: '<code>ASKS</code> waits for an answer, <code>FAILED</code> went wrong, and <code>NEW</code> has something that nobody has seen.' },
+    { name: 'count', type: 'Int', default: '0', description: 'How many things are new there.' },
+    { name: 'says', type: 'String?', default: 'null', description: 'A few words for the moment when a finger is there: "Wants to push to main".' },
+    { name: 'time', type: 'String?', default: 'null', description: 'When something has happened there the last time, ready to read: "2m". It stands in the list on a phone.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: 'Whether somebody can go there. If not, it is pale.' },
+  ]}
+/>
+
+A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has the same `id` there.
+
+</Fragment>
+</DocTabs>
+
+## In every situation
+
+- **The page gets what is left of the insets.** So `Modifier.safeDrawingPadding()` is right in there. Across the top, the peak
+  reaches 27dp into the page.
+- **While a finger is on the line,** nobody comes and nobody goes. When somebody folds the device meanwhile, nothing has happened.
+- **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
+- **A screen reader** hears each sign with its name and why somebody should go there: "Builder 2, Greenhouse, waits for an answer".
+- **Without animations** the line still follows the finger. Everything else is there at once.
+- **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Kotlin:** ships `NockerlNavLine`.
+- **Web and Swift:** have none yet. There, a [sidebar](/components/sidebar/) shows the places of an app.
+</DocCallout>

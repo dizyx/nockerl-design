@@ -62,27 +62,51 @@ internal data class NavLinePoint(
     val away: Double,
 )
 
+/** A peak of the line: where its tip is, along the line, how far that is away, and how far its feet are away from the tip. */
+internal data class NavLinePeak(
+    val at: Double,
+    val deep: Double = NAV_PEAK_DEEP,
+    val half: Double = NAV_PEAK_HALF,
+) {
+    /** What it takes of the line. */
+    val span: NavLinePiece get() = NavLinePiece(at - half, at + half)
+}
+
 /**
- * The line from point to point, in as many pieces as it has. What it goes out of and into beside the peak is one piece with
+ * The line from point to point, in as many pieces as it has. What it goes out of and into beside a peak is one piece with
  * it, so that its feet are corners, too.
- *
- * @param at where the tip of the peak is, along the line.
  */
-internal fun lineWithPeak(
+internal fun lineWithPeaks(
     length: Double,
     gaps: List<NavLinePiece>,
-    at: Double,
-    deep: Double = NAV_PEAK_DEEP,
-    half: Double = NAV_PEAK_HALF,
+    peaks: List<NavLinePeak>,
 ): List<List<NavLinePoint>> {
-    val peak = NavLinePiece(at - half, at + half)
-    val (beside, others) = straightPieces(length, gaps + peak).partition { it.to == peak.from || it.from == peak.to }
-    val from = beside.firstOrNull { it.to == peak.from }?.from
-    val to = beside.firstOrNull { it.from == peak.to }?.to
-    val sides = listOf(NavLinePoint(peak.from, 0.0), NavLinePoint(at, deep), NavLinePoint(peak.to, 0.0))
-    val middle =
-        listOfNotNull(from?.let { NavLinePoint(it, 0.0) }) + sides + listOfNotNull(to?.let { NavLinePoint(it, 0.0) })
-    return listOf(middle) + others.map { listOf(NavLinePoint(it.from, 0.0), NavLinePoint(it.to, 0.0)) }
+    val straight =
+        straightPieces(length, gaps + peaks.map { it.span })
+            .map { listOf(NavLinePoint(it.from, 0.0), NavLinePoint(it.to, 0.0)) }
+    val pointed =
+        peaks.map {
+            listOf(NavLinePoint(it.span.from, 0.0), NavLinePoint(it.at, it.deep), NavLinePoint(it.span.to, 0.0))
+        }
+    val pieces = mutableListOf<List<NavLinePoint>>()
+    for (next in (straight + pointed).sortedBy { it.first().along }) {
+        val last = pieces.lastOrNull()
+        if (last?.last() == next.first()) pieces[pieces.lastIndex] = last + next.drop(1) else pieces += next
+    }
+    return pieces
+}
+
+/**
+ * What is left of a second peak when the first one comes by. It makes room for that, and grows again behind it.
+ *
+ * @param part how much of it is there, from 0 to 1.
+ */
+internal fun NavLinePeak.secondBeside(
+    first: NavLinePeak,
+    part: Double,
+): NavLinePeak? {
+    val left = part * softly(abs(at - first.at), first.half, first.half + NAV_PEAK_HALF)
+    return if (left > 0.01) copy(deep = deep * left, half = half * left) else null
 }
 
 /**

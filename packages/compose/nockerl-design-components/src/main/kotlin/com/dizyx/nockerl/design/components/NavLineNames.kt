@@ -90,14 +90,21 @@ internal fun DrawScope.drawNavNames(
         return drawNameInPeak(names.of(stop), sign.along.at, room, now, colors)
     }
     // All projects stand where the names do. On the way to them, nobody sees any names that were not there before.
-    val seen = if (now.out > 0 || now.pulled > 0) (1 - softly(now.all, 0.0, 0.35)).toFloat() else 0f
+    val seen = now.besideSeen.toFloat()
     if (seen == 0f) return
     for (state in model.signs) {
         if (!state.isSeen || state.sign.kind == NavSignKind.LOGO) continue
-        val part = if (state.sign.canBeChosen) largeAt((state.along.at - now.along) / room.grown) * now.large else 0.0
+        val part =
+            if (state.sign.canBeChosen) {
+                largeAt(
+                    (state.along.at - now.along) / room.screen.grown,
+                ) * now.large
+            } else {
+                0.0
+            }
         val ink =
             when {
-                state.sign.id == model.lit || now.out > 0 && state.sign.id == model.open -> colors.accentPrimary
+                state.sign.id == model.lit || now.out > 0 && model.isOpen(state.sign.id) -> colors.accentPrimary
                 state.sign.isQuiet -> colors.onChromeMuted
                 else -> colors.onChrome
             }
@@ -175,16 +182,13 @@ private fun DrawScope.drawNameInPeak(
     val alpha = (now.pulled / 90).toFloat().coerceIn(0f, 1f)
     val top = (room.base + 24).dp.toPx()
     val wide = max(name.large.size.width, name.says?.size?.width ?: 0)
-    val from = if (layoutDirection == LayoutDirection.Rtl) room.width - along else along
+    val from = if (layoutDirection == LayoutDirection.Rtl) room.screen.width - along else along
     val free = 16.dp.toPx() + wide / 2f
     val middle = from.dp.toPx().coerceIn(minOf(free, size.width / 2), maxOf(size.width - free, size.width / 2))
     drawText(name.large, colors.accentPrimary, Offset(middle - name.large.size.width / 2f, top), alpha)
     val words = name.says ?: return
     drawText(words, colors.onChrome, Offset(middle - words.size.width / 2f, top + name.large.size.height), alpha)
 }
-
-/** So far from the side of the screen the names begin. */
-internal const val NAMES = 84.0
 
 /** So much a large name goes up to make room for the words below it. */
 private val UP = 7.dp
