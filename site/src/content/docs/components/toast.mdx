@@ -19,63 +19,31 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlToast
-// ships from @dizyx/nockerl-react: ONE transient floating card.
-// The solid lifted surface, the leading filled status disc whose
-// ring drains as the countdown, hover/focus pause, and
-// Esc-to-dismiss are all in the package. NockerlToast is the
-// single toast; the app owns the corner viewport + the stack
-// (spawn / remove / cap).
-import { useCallback, useRef, useState } from 'react';
-import { NockerlToast, type NockerlToastProps } from '@dizyx/nockerl-react';
+// The host stands once, at the end of your app. nockerlToast()
+// shows a message from anywhere: from a component, or from a file
+// that only talks to a server.
+import { NockerlButton, NockerlToastHost, nockerlToast } from '@dizyx/nockerl-react';
 
-// The queued DATA (the toast fields minus the render-time
-// callbacks) plus an id.
-type ToastData = Omit<NockerlToastProps, 'onClose' | 'onAction'>;
-interface Queued extends ToastData {
-  id: number;
-}
-
-function useToasts() {
-  const [toasts, setToasts] = useState<Queued[]>([]);
-  const idRef = useRef(0);
-  const remove = useCallback((id: number) => setToasts((l) => l.filter((t) => t.id !== id)), []);
-  const show = useCallback((t: ToastData) => {
-    const id = ++idRef.current;
-    setToasts((l) => [...l, { ...t, id }].slice(-3)); // cap the visible stack at 3 (the shared max)
-  }, []);
-  return { toasts, show, remove };
-}
-
-function SessionActions() {
-  const { toasts, show, remove } = useToasts();
+export function App() {
   return (
     <>
-      <button onClick={() => show({ intent: 'info', message: 'A new session opened on api-server.', duration: 5000 })}>
-        Open
-      </button>
-      <button
-        onClick={() =>
-          show({
-            intent: 'error',
-            title: 'Message failed to send',
-            message: 'The gateway returned a 502.',
-            actionLabel: 'Undo',
-            duration: 0, // 0 → persistent: stays until dismissed
-          })
-        }
-      >
-        Send
-      </button>
-
-      {/* Mount the stack in a corner viewport (bottom-right here); NockerlToast is one card. */}
-      <div className="toast-viewport">
-        {toasts.map((t) => (
-          <NockerlToast key={t.id} {...t} onClose={() => remove(t.id)} onAction={resend} />
-        ))}
-      </div>
+      <Pages />
+      <NockerlToastHost />
     </>
   );
+}
+
+export function ArchiveButton({ id }: { id: string }) {
+  const archive = async () => {
+    try {
+      await archiveSession(id);
+      nockerlToast({ intent: 'success', message: 'Archived.', actionLabel: 'Undo', onAction: () => restoreSession(id) });
+    } catch (error) {
+      // With 0 it stays until somebody closes it.
+      nockerlToast({ intent: 'error', title: 'Failed to archive', message: String(error), duration: 0 });
+    }
+  };
+  return <NockerlButton text="Archive" onClick={archive} />;
 }
 ```
 
@@ -146,10 +114,28 @@ ZStack(alignment: .bottomTrailing) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-`NockerlToast` renders ONE toast from a `NockerlToastProps` object plus an `onClose`
-(timer / Esc / close-X) and an optional `onAction` (the action button). The corner
-viewport + the stack (spawn / remove / cap) are the app's. Mount the cards where you
-want them; the toast owns its own countdown, hover/focus pause, and Esc dismissal.
+`NockerlToastHost` stands once in the app:
+
+<PropsTable nameLabel="Prop" component="NockerlToastHost" />
+
+`nockerlToast(options)` takes all the options of `NockerlToast` below apart from `onClose`, and these. It returns a
+function that takes the message away again:
+
+<PropsTable nameLabel="Option" component="NockerlToastOptions" />
+
+- **At most three** stand on top of each other. When a fourth comes, the oldest one goes. One that waits until
+  somebody closes it goes last.
+- **They lie above everything,** also above a dialog, and can be closed there. The focus never moves to one by itself.
+- **The countdown waits** while somebody points at the message, or while the tab is in the background.
+
+`NockerlToast` is the single card, for whoever wants to place and stack them by himself, like the example at the top of
+this page:
+
+```tsx
+import { NockerlToast } from '@dizyx/nockerl-react';
+
+<NockerlToast intent="success" message="Archived." duration={5000} onClose={takeAway} />
+```
 
 <PropsTable nameLabel="Prop" component="NockerlToast" />
 
@@ -213,11 +199,10 @@ Three feedback surfaces, three jobs. Don't reach for the wrong one:
 <DocCallout tone="note" title="Where the platforms differ">
 - **Timing:** the web toast has a `duration` and closes itself. On Kotlin and Swift you take the toast
   away yourself.
-- **Placing and stacking:** up to you on every platform.
+- **Placing and stacking:** `NockerlToastHost` does it on web. On Kotlin and Swift it is up to you.
 - **Message:** web takes text or JSX, for a bold word or a link. HTML in a string is shown as text.
   Kotlin and Swift take plain text.
 - **Intents:** the serious one is `error` on web and `danger` on Kotlin and Swift.
 - **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
-- **Closing:** web always shows a ✕ and needs `onClose`. Kotlin and Swift show one when you pass
-  `onDismiss`.
+- **Closing:** web always shows a ✕. Kotlin and Swift show one when you pass `onDismiss`.
 </DocCallout>

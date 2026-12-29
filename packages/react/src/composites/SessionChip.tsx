@@ -83,7 +83,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 
 /* context line INSIDE the pill body: fills L to R by usage, spans the body width */
 .nk-cchip__line { height: 4px; border-radius: var(--radius-pill); background: var(--color-canvas-edge); overflow: hidden; }
-.nk-cchip__line-fill { height: 100%; border-radius: var(--radius-pill); }
+.nk-cchip__line-fill { display: block; height: 100%; border-radius: var(--radius-pill); }   /* a span has no size of its own */
 .nk-cchip__line--empty { opacity: .6; }
 
 /* ── STATIC chip (read-only strip) is a SOLID resting pill: distinct chrome fill + a
