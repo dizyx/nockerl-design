@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
@@ -58,7 +59,7 @@ fun NockerlFab(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val ink = pickOnAccent(fill, colors)
+    val ink = colors.inkOn(fill)
     val glyph = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     // Disabled FABs stay visible but GROUNDED: the lift disappears (fab.mdx).
     val lifted =
@@ -108,7 +109,7 @@ fun NockerlExtendedFab(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val ink = pickOnAccent(fill, colors)
+    val ink = colors.inkOn(fill)
     val glyph = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     val lifted =
         if (enabled) {

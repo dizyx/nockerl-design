@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.inkOn
 
 /**
  * The one button vocabulary for the app: a token-driven **cyan fill ladder**.
@@ -185,7 +186,7 @@ fun NockerlButton(
     val colors = LocalNockerlColors.current
     val v = variant.resolve(colors)
     val fill = if (enabled) v.fill else v.fill.copy(alpha = v.fill.alpha * DISABLED_ALPHA)
-    val ink = v.content ?: pickOnAccent(fill, colors)
+    val ink = v.content ?: colors.inkOn(fill)
     val content = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
     val border =
         v.border?.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }

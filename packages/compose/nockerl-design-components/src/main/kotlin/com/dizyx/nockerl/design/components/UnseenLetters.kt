@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /*
  * Letters that nobody sees. A text can have some that take no room, or that turn around the direction of
@@ -126,7 +127,7 @@ private fun label(
         ) {
             // A selection takes the letter below it, and not the words on the label.
             DisableSelection {
-                Text(text = labelOf(unseen), style = small, color = softInk(amber, colors), softWrap = false)
+                Text(text = labelOf(unseen), style = small, color = colors.softInk(amber), softWrap = false)
             }
         }
     }

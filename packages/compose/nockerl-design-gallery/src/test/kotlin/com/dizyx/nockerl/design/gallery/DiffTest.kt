@@ -79,6 +79,24 @@ class DiffTest {
     }
 
     @Test
+    fun `a tree that a command has drawn is straight here, too`() {
+        val tree = listOf("abc net", "├── net", "│   net", "└── net")
+        showInChat(density = 4f, content = { NockerlDiff("", tree.joinToString("\n")) }) {
+            val picture = screenshot()
+            val code = node("net").place
+            val (letter, high) = LETTER * 4 to code.height / tree.size
+            // Where the ink of the first letter after the fourth sign begins, in pixels. A letter has 29 of them.
+            val begins =
+                tree.indices.map { row ->
+                    val (left, top) = code.left + 3.8f * letter to code.top + row * high
+                    val seen = picture.letters(Rect(left, top, left + 1.2f * letter, top + high)).lines()
+                    seen.minOf { line -> line.indexOf('x').takeIf { it >= 0 } ?: line.length }
+                }
+            assertTrue("$begins", begins.max() - begins.min() <= letter / 6 && begins.min() > 0)
+        }
+    }
+
+    @Test
     fun `a thin line stands between the two numbers, through every row and no band`() {
         val patch =
             listOf(NockerlDiffLine(SAME, "a", 5, 5), NockerlDiffLine(ADDED, "b"), NockerlDiffLine(SAME, "c", 9, 10))
@@ -343,5 +361,8 @@ class DiffTest {
     private companion object {
         const val BOX = "box"
         const val WORDS = "words"
+
+        /** How wide a letter of the code is, in dp. */
+        const val LETTER = 7.34f
     }
 }

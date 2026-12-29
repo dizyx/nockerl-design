@@ -51,6 +51,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
@@ -328,7 +329,7 @@ private fun ChatActionButton(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val glyph = pickOnAccent(fill, colors)
+    val glyph = colors.inkOn(fill)
 
     Box(
         contentAlignment = Alignment.Center,
