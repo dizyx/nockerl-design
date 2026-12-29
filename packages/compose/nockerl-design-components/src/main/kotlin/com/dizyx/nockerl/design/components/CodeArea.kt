@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -160,7 +161,11 @@ internal fun CodeArea(
                 val start = if (hasNumbers) Space.space2 else side
                 val longest = remember(view.code, view.rows, letters) { view.longestRow() }
                 Parts(near.parts, view.count, letters.height, width = longest, start = start, end = end) { rows ->
-                    val text = remember(view.code, view.rows, rows, view.count) { view.textOf(rows) }
+                    val inColor = view.code.inColor
+                    val last = view.rows.line(rows.last)
+                    SideEffect { inColor?.wants(last) }
+                    val ready = inColor?.readyUpTo(last)
+                    val text = remember(view.code, view.rows, rows, view.count, ready) { view.textOf(rows) }
                     Text(
                         text = text,
                         modifier = Modifier.sayingLabels(text),

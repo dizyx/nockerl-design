@@ -50,13 +50,15 @@ enum class NockerlCodeBlockTone {
  * Nothing in it is cut off without a way to see it. A long line scrolls sideways, or breaks with [wrap].
  * After [maxLines] there is "Show all 214 lines", and never a second scroll bar.
  *
- * It brings no highlighter. Pass an [AnnotatedString] with the colors from one, or lines of
- * [NockerlCodePiece]. A long file costs little, because only what is near the screen exists.
+ * **It colors the words by itself,** in the languages that the web knows as well, and with the same rules. Whoever has
+ * colors of his own passes an [AnnotatedString] with them, or lines of [NockerlCodePiece]. A long file costs little,
+ * because only what is near the screen exists and gets its colors.
  *
- * @param code the code, as it is. In a normal text it has one color.
+ * @param code the code, as it is.
  * @param modifier outer modifier.
  * @param filename stands in the bar at the top: the name of the file, or a word like "Output" or "Command".
- * @param language a small label in the bar, in any spelling. Without it and a [filename] there is no bar.
+ * @param language a small label in the bar, in any spelling. Without it and a [filename] there is no bar. It says how the
+ * words are colored, too. Without it, the ending of the [filename] does. In a language without rules, the code stays gray.
  * @param showLineNumbers shows numbers in front of the lines. They stay there when the code scrolls sideways.
  * @param firstLine the number of the first line, for a part of a file.
  * @param highlightLines the lines to point out, by the numbers that stand in front of them.
@@ -67,6 +69,7 @@ enum class NockerlCodeBlockTone {
  * @param copyText something else to copy than the code.
  * @param size [NockerlCodeBlockSize.SLIM] inside of a card.
  * @param tone [NockerlCodeBlockTone.ERROR] when something went wrong.
+ * @param colors whether the words get their colors.
  */
 @Composable
 fun NockerlCodeBlock(
@@ -84,8 +87,14 @@ fun NockerlCodeBlock(
     copyText: String? = null,
     size: NockerlCodeBlockSize = NockerlCodeBlockSize.REGULAR,
     tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
+    colors: Boolean = true,
 ) {
-    val lines = remember(code) { codeLines(code) }
+    val hasOwn = code is AnnotatedString && code.spanStyles.isNotEmpty()
+    val rules = remember(language, filename) { codeRulesFor(language, filename) }
+    val text = remember(code) { code.toString() }
+    val inColor = rememberCodeInColor(text, rules.takeIf { colors && !hasOwn })
+    val palette = LocalNockerlColors.current.code
+    val lines = remember(code, inColor, palette) { codeLines(code, inColor, palette::styleOf) }
     CodeBox(
         head = CodeHead(filename, language, size, tone),
         code = lines,

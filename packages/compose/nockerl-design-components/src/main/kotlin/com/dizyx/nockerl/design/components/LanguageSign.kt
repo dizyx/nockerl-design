@@ -15,8 +15,17 @@ internal fun languageSign(
     language: String?,
     file: String = "",
 ): ImageVector? {
-    val name = ByName[language?.let(::nockerlLanguageLabel) ?: file.ending()] ?: return null
-    return Drawn.getOrPut(name) { drawing(name) }
+    val (_, name) = languageNames(language, file)
+    return name?.let { Drawn.getOrPut(it) { drawing(it) } }
+}
+
+/** What a language is called: as somebody has written it, and as it is called here, if it has a sign. */
+internal fun languageNames(
+    language: String?,
+    file: String,
+): Pair<String, String?> {
+    val written = language?.let(::nockerlLanguageLabel) ?: file.ending()
+    return written to ByName[written]
 }
 
 /** What stands behind the last dot of a file. "Dockerfile" has none, and says it by itself. */
