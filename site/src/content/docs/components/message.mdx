@@ -44,7 +44,7 @@ export function Conversation() {
       <NockerlMessage
         from="agent"
         onCopy={() => navigator.clipboard.writeText(reply)}
-        meta={['10:26 AM', 'Large 2.1', '4s']}   // ready to read: you format the time
+        meta={['10:26 AM', 'Large 2.1', '4s']}   // ready to read: the app formats the time
       >
         {reply}
       </NockerlMessage>
@@ -56,7 +56,7 @@ export function Conversation() {
       <NockerlMessage
         from="user"
         status="notSent"
-        statusText="Not sent: no connection"      // or our words, "Not sent"
+        statusText="Not sent: no connection"      // or without it, "Not sent"
         actions={[
           { label: 'Retry', icon: <RetryIcon />, onClick: retry },
           { label: 'Discard', icon: <DiscardIcon />, onClick: discard },
@@ -94,8 +94,8 @@ NockerlMessage(
 NockerlMessage(
     from = NockerlMessageFrom.AGENT,
     onCopy = { copy(reply) },
-    meta = listOf("10:26 AM", "Large 2.1", "4s"), // ready to read: you format the time
-    // Your menu belongs to the bubble alone, and not to the whole row.
+    meta = listOf("10:26 AM", "Large 2.1", "4s"), // ready to read, the app formats it
+    // The menu of the app belongs to the bubble alone, not to the whole row.
     bubbleModifier = Modifier.combinedClickable(onLongClick = ::openMenu, onClick = {}),
 ) {
     Text(reply)
@@ -112,7 +112,7 @@ NockerlMessage(
 NockerlMessage(
     from = NockerlMessageFrom.USER,
     status = NockerlMessageStatus.NOT_SENT,
-    statusText = "Not sent: no connection", // or our words, "Not sent"
+    statusText = "Not sent: no connection", // or without it, "Not sent"
     actions = listOf(
         NockerlMessageAction("Retry", Icons.Filled.Refresh, enabled = !replyRuns) { retry() },
         NockerlMessageAction("Discard", Icons.Filled.Close) { discard() },
@@ -155,9 +155,9 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they can say why "Now" is not possible.' },
     { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
     { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
-    { name: 'actions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about it, at the end of the line. Each one has a <code>label</code>, and if you like an <code>icon</code>. With <code>enabled = false</code> it is pale and does nothing.' },
+    { name: 'actions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about it, at the end of the line. Each one has a <code>label</code>, and can have an <code>icon</code>. With <code>enabled = false</code> it is pale and does nothing.' },
     { name: 'selected', type: 'Boolean', default: 'false', description: 'Draws a thin cyan line around the bubble.' },
-    { name: 'bubbleModifier', type: 'Modifier', default: 'Modifier', description: 'For the bubble alone, like a long press that opens your menu.' },
+    { name: 'bubbleModifier', type: 'Modifier', default: 'Modifier', description: 'For the bubble alone, like a long press that opens a menu.' },
     { name: 'media', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Photos and the like, above the text.' },
     { name: 'waits', type: 'NockerlWaits?', default: 'null', description: 'Only for the user: the message has not been read yet, because a reply is still being written, and this is when it will be. <code>NEXT_STEP</code>, <code>WHEN_DONE</code> or <code>NOW</code>. It stands in the place of <code>status</code>.' },
     { name: 'onWaitsChange', type: '((NockerlWaits) -> Unit)?', default: 'null', description: 'Shows the other two ways as buttons, and is called with the one that somebody taps on.' },
@@ -175,7 +175,7 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 
 ## How it is doing
 
-| Status | Our word | For |
+| Status | Its word | For |
 | --- | --- | --- |
 | `sending` | Sending. The bubble is a little paler until it has arrived | user |
 | `sent` | Sent | user |
