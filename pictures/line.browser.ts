@@ -1,6 +1,7 @@
 // What only a browser can tell about a line from the system: what has no room in it, where one can hit it, and how it turns into a box.
 // `bun run pictures:browser`.
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
+import { PNG } from 'pngjs';
 import type { NockerlSystemLineProps } from '../packages/react/src/index';
 import { open } from './serve';
 
@@ -90,7 +91,9 @@ test('a click on its words, its time, its arrow or its ends opens it, and one ha
   const row = (await page.locator('.nk-sys__row').first().boundingBox())!;
   const middle = row.y + row.height / 2;
   const places: [number, number][] = [
-    ...(await page.locator('.nk-sys').first().locator('.nk-sys__kind, .nk-sys__what, .nk-sys__time, .nk-sys__arrow, .nk-sys__sign, .nk-sys__end').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ x, width }) => x + width / 2))).map((x): [number, number] => [x, middle]),
+    [row.x + 5, middle],
+    [row.x + row.width - 5, middle],
+    ...(await page.locator('.nk-sys').first().locator('.nk-sys__kind, .nk-sys__what, .nk-sys__time, .nk-sys__arrow, .nk-sys__sign').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ x, width }) => x + width / 2))).map((x): [number, number] => [x, middle]),
     [200, row.y - 7],
     [200, row.y + row.height + 7],
   ];
@@ -114,10 +117,38 @@ test('the times of several lines stand in one column, whether they open or not',
   expect(new Set(await page.locator('.nk-sys__time').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().x))).size).toBe(1);
 });
 
-test('without a time and an arrow the line goes on to the end, without a gap', async () => {
+test('without a time and an arrow the line goes on to the end', async () => {
+  const until = (): Promise<number[]> => page.locator('.nk-sys__line, .nk-sys__frame').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().right));
   await show(NARROW, { text: 'Check-in', line: 'Look at it' });
-  const [line, end] = await page.locator('.nk-sys__line, .nk-sys__end--right').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, right }) => [left, right]));
-  expect(line![1]).toBeCloseTo(end![0]!, 1);
+  const [frame, line] = await until();
+  expect(line).toBe(frame!);
+  // There is always a piece of it behind the words, so they are cut off before they reach the end.
+  await show(NARROW, { text: 'Check-in', line: 'Look whether the tests on main are done' });
+  for (let width = NARROW; width > 300; width -= 7) {
+    await resize(width);
+    if ((await count('.nk-sys__arrow')) > 0) continue;
+    expect(await page.locator('.nk-sys__line').evaluate((one) => one.getBoundingClientRect().width), `${width}`).toBeGreaterThanOrEqual(35);
+  }
+  expect(await count('.nk-sys__arrow')).toBe(1);
+});
+
+test('nobody sees a lone letter of the words, and a short word that has room stays', async () => {
+  const words = page.locator('.nk-sys__what');
+  const seen = (): Promise<[number, string]> => words.evaluate((one) => [Math.round(one.getBoundingClientRect().width), getComputedStyle(one).visibility]);
+  await show(NARROW, { ...check, text: 'From another session' });
+  await resize(328);
+  const [enough, shown] = await seen();
+  expect([enough >= 24, shown]).toEqual([true, 'visible']);
+  await resize(323);
+  const [few, hidden] = await seen();
+  expect([few < 24, hidden]).toEqual([true, 'hidden']);
+  // The line has their place now. The box has the words, and so does a screen reader.
+  expect(await page.locator('.nk-sys__line').evaluate((line) => line.getBoundingClientRect().width)).toBeGreaterThan(28);
+  expect(await page.locator('.nk-sys__all').getAttribute('aria-label')).toBe(`From another session, ${ASK}, 3:30 PM`);
+  await click();
+  expect(await inside()).toEqual([ASK]);
+  await show(323, { ...check, text: 'From another session', line: 'Go' });
+  expect([(await seen())[1], await count('.nk-sys__arrow')]).toEqual(['visible', 0]);
 });
 
 test('a line that is too short would look like a dash, so nobody sees it', async () => {
@@ -209,26 +240,52 @@ test('somebody who opens it while it still closes sees it turn around where it i
   expect(await isOpen()).toBe(false);
 });
 
-test('the ends, the sides and the bottom of the box are one line at every moment', async () => {
+test('where nobody saw the words, the line behind them stays as it is when it opens', async () => {
+  const line = (): Promise<number> => page.locator('.nk-sys__line').evaluate((one) => one.getBoundingClientRect().width);
+  await hold();
+  await page.evaluate((all) => (globalThis as unknown as { show: (lines: unknown) => Promise<void> }).show(all), [{ ...LONG, text: 'From another session' }]);
+  await resize(323);
+  const before = await line();
+  expect(before).toBeGreaterThan(28);
+  await click();
+  expect(await line()).toBe(before);
+});
+
+test('its edge goes all around at every moment, and the text never runs out of it', async () => {
   await hold();
   await click();
   let seen = 0;
   for (let i = 1; i <= 40; i++) {
     await page.clock.runFor(16);
-    const [frame, left, right, edge] = await page.locator('.nk-sys__frame').evaluate((one) =>
-      [one, ...['.nk-sys__end--left', '.nk-sys__end--right', '.nk-sys__edge'].map((selector) => one.querySelector(selector)!)].map((part) => ({ ...part.getBoundingClientRect().toJSON(), opacity: Number(getComputedStyle(part).opacity) }) as DOMRect & { opacity: number }),
-    );
-    // The ends reach to both sides, the sides begin where the ends stop, and below the bottom there is nothing.
-    const pairs = [[left!.left, frame!.left], [right!.right, frame!.right]];
-    if (edge!.opacity > 0) pairs.push([edge!.left, frame!.left], [edge!.right, frame!.right], [left!.bottom, edge!.top], [right!.bottom, edge!.top]);
-    // The text ends at the bottom, also while it has no room yet.
-    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.closest('.nk-sys__in') === null, { x: frame!.left + 40, y: frame!.bottom + 3 }), `picture ${i}`).toBe(true);
+    const [frame, edge] = await page.locator('.nk-sys__frame, .nk-sys__edge').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+    const pairs = [[edge!.left, frame!.left], [edge!.right, frame!.right], [edge!.top, frame!.top + 7]];
     // In its first moments the box is not even as high as the row.
     if (frame!.height > 16) pairs.push([edge!.bottom, frame!.bottom]);
     if (frame!.height > 16) seen++;
     for (const [one, other] of pairs) expect(Math.abs(one! - other!), `picture ${i}`).toBeLessThan(0.02);
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.closest('.nk-sys__in') === null, { x: frame!.left + 40, y: frame!.bottom + 3 }), `picture ${i}`).toBe(true);
   }
   expect(seen).toBeGreaterThan(35);
+});
+
+test.each([1.25, 1.75, 2.625])('its edge has no seam at a zoom of %d', async (zoom) => {
+  const zoomed = await page.context().browser()!.newPage({ deviceScaleFactor: zoom, reducedMotion: 'reduce', viewport: { width: NARROW, height: 900 } });
+  await zoomed.goto(page.url());
+  await zoomed.evaluate((all) => (globalThis as unknown as { show: (lines: unknown) => Promise<void> }).show(all), [{ ...LONG, defaultExpanded: true }]);
+  const { x, y, width } = (await zoomed.locator('.nk-sys__frame').boundingBox())!;
+  // The left side and the right one, from the line to the middle of the box. Nothing else stands there.
+  for (const [left, side] of [[x, 0], [x + width - 13, 12]] as const) {
+    const { data, width: across, height } = PNG.sync.read(await zoomed.screenshot({ clip: { x: left, y: y + 9, width: 13, height: 50 } }));
+    const ground = data[(across * (height - 1) + Math.floor(across / 2)) * 4]!;
+    const rows = Array.from({ length: height }, (_, row) => Array.from({ length: across }, (_, at) => ({ paint: Math.abs(data[(across * row + at) * 4]! - ground), from: Math.abs(at / zoom - side) })));
+    // Where the corner has ended, nothing is beside the edge any more. At a seam, there was a faint dash.
+    const beside = rows.map((row) => row.filter(({ from }) => from > 5).reduce((sum, { paint }) => sum + paint, 0));
+    expect(beside.slice(beside.indexOf(0)).every((paint) => paint === 0), beside.join(' ')).toBe(true);
+    // And from there on, the edge has its full color. The curve itself can be a little paler.
+    const edge = rows.map((row) => Math.max(...row.map(({ paint }) => paint)));
+    expect(Math.min(...edge.slice(Math.floor(9.5 * zoom), -4)), edge.join(' ')).toBeGreaterThan(edge.at(-5)! * 0.8);
+  }
+  await zoomed.close();
 });
 
 test('whoever wants less motion gets the open box at once', async () => {

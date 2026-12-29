@@ -96,7 +96,7 @@ test('an arrow only when there is something to see', () => {
   const { button, host, render } = mount({ line: 'Look at it' });
   const has = (props: Partial<NockerlSystemLineProps>): boolean[] => {
     render({ line: 'Look at it', ...props });
-    return [host.querySelector('.nk-sys__arrow svg') !== null, button() !== null, host.querySelector('.nk-sys__end--alone') !== null];
+    return [host.querySelector('.nk-sys__arrow svg') !== null, button() !== null, host.querySelector('.nk-sys__row--flat') !== null];
   };
   const nothing = [false, false, true];
   expect(has({})).toEqual(nothing);
@@ -165,7 +165,7 @@ test.each([
 test('letters that nobody sees have their label everywhere', () => {
   const letter = '\u{202E}';
   const { heard, host } = mount({ text: `a${letter}`, line: `b${letter}\nc`, fullText: `d${letter}`, defaultExpanded: true });
-  expect([...host.querySelectorAll('.nk-unseen')].map((one) => one.parentElement!.className)).toEqual(['nk-sys__kind', 'nk-sys__what', 'nk-sys__full', 'nk-cut__text']);
+  expect([...host.querySelectorAll('.nk-unseen')].map((one) => one.parentElement!.className)).toEqual(['nk-sys__kind', 'nk-sys__what nk-sys__what--cut', 'nk-sys__full', 'nk-cut__text']);
   expect(heard()[0]).toBe('a invisible character U+202E , b invisible character U+202E  …');
 });
 
