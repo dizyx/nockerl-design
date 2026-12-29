@@ -18,7 +18,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
-import { COPY_TEXT, CopySign, NockerlCopyButton } from '../primitives/CopyButton.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { softInk } from '../softInk.js';
@@ -199,11 +199,7 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
       </div>
       {(about || onCopy || actions.length > 0) && (
         <div className="nk-msg__line">
-          {onCopy && (
-            <CopySign.Provider value={COPY_TEXT}>
-              <NockerlCopyButton className="nk-msg__copy" size={24} iconSize={13} label="Copy message" onCopy={onCopy} />
-            </CopySign.Provider>
-          )}
+          {onCopy && <NockerlCopyButton className="nk-msg__copy" size={24} iconSize={13} label="Copy message" onCopy={onCopy} />}
           {(about || actions.length > 0) && (
             <div className="nk-msg__words">
               {about && (

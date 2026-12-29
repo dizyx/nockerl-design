@@ -3592,7 +3592,7 @@
           "type": "'vertical' | 'horizontal'",
           "optional": true,
           "default": "'vertical'",
-          "description": "<code>horizontal</code> puts the options beside each other."
+          "description": "<code>horizontal</code> puts the options beside each other. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other."
         },
         {
           "name": "size",
