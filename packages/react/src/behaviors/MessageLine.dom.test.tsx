@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlChatInput, type NockerlChatInputProps, type NockerlRunning, type NockerlRunningJob } from '../index.js';
 import { lift } from '../layers.js';
-import { keepGone } from './lineMoment.js';
+import { keepGone } from '../kept.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
 let root: Root | undefined;

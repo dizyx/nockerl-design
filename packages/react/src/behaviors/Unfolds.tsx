@@ -10,12 +10,14 @@ export interface UnfoldsProps {
   open: boolean;
   /** Whether there is anything to open. When there is nothing any more, it is gone at once. */
   can?: boolean | undefined;
+  /** A name for what is in it, when that can become something else, like rows that had to load first. */
+  holds?: string | undefined;
   /** What is in it. It is only asked for while it is there. */
   children: () => ReactNode;
 }
 
-export function Unfolds({ open, can, children }: UnfoldsProps) {
-  const { there, box } = useUnfolds<HTMLDivElement>(open, { can });
+export function Unfolds({ open, can, holds, children }: UnfoldsProps) {
+  const { there, box } = useUnfolds<HTMLDivElement>(open, { can, holds });
   if (!there) return null;
   // While it goes away, nobody can click on something in it. And its own margins belong to its height.
   return (

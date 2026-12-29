@@ -4,6 +4,7 @@
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import type { Kept } from '../kept.js';
 import { hasRing } from '../opening.js';
 import { comesInto, heldAt, outOfView, wideOf, type RowEnd, type RowPiece } from '../sessionRow.js';
 import type { NockerlSession } from '../sessions.js';
@@ -20,9 +21,10 @@ export interface Waits {
   end: RowEnd;
 }
 
-/** Where each session stands when there is room for all of them, and how much is free in front of the first one and behind the last one. */
+/** Where each session stands when there is room for all of them, how long all of it is, and how much is free in front of the first one and behind the last one. */
 interface Room {
   places: RowPiece[];
+  long: number;
   start: number;
   end: number;
 }
@@ -40,25 +42,25 @@ function goTo(box: HTMLElement, to: number, atOnce = false): void {
 }
 
 /** `box` scrolls, and its only child is the row with the chips. The ones of `sessions` come first in it. */
-export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: readonly NockerlSession[], open: string | undefined, children: ReactNode) {
+export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: readonly Kept<NockerlSession>[], open: string | undefined, children: ReactNode) {
   const [waits, setWaits] = useState<Waits>();
-  const room = useRef<Room>({ places: [], start: 0, end: 0 });
+  const room = useRef<Room>({ places: [], long: 0, start: 0, end: 0 });
   const last = useRef<Element | undefined>(undefined);
 
   useLayoutEffect(() => {
     const outer = box.current!, inner = outer.firstElementChild!, around = outer.parentElement!;
     const its = Array.from(inner.children).findIndex((one) => one.classList.contains('nk-cchip--on'));
     const look = (): void => {
-      const { places } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
+      const { places, long } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
       const held = openOne && heldAt(openOne, seen);
-      const out = sessions.flatMap(({ state }, at): Waits[] => {
+      const out = sessions.flatMap(({ item: { state }, gone }, at): Waits[] => {
         // A pill that nobody sees, like in a closed drawer, has no width, and then nobody is out of view.
-        const end = state === 'asks' && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, seen, SEES_HAND);
+        const end = state === 'asks' && !gone && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, seen, SEES_HAND);
         return end ? [{ at, end }] : [];
       });
       // When somebody waits at both ends, the one further on counts, and of many the closest one.
       const next = out.find(({ end }) => end === 'end') ?? out.at(-1);
-      const goesOn = { start: seen.from >= 1, end: outer.scrollWidth - outer.clientWidth - seen.from >= 1 };
+      const goesOn = { start: seen.from >= 1, end: long - seen.to >= 1 };
       for (const end of ['start', 'end'] as const) {
         around.style.setProperty(`--nk-scb-held-${end}`, `${held === end ? room.current[end] + wideOf(openOne!) : 0}px`);
         around.style.setProperty(`--nk-scb-fades-${end}`, `${!goesOn[end] ? 0 : next?.end === end ? FADES_AT_HAND : FADES}px`);
@@ -70,11 +72,13 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
       let from = 0;
       // The browser holds the open one at an edge, so where it is says nothing about its place. The widths of all of them do.
       const places = Array.from(inner.children, (one) => {
-        const piece = { from, to: from + one.getBoundingClientRect().width };
-        from = piece.to + gap;
+        // One that comes or goes has less room than it is wide.
+        const to = from + one.getBoundingClientRect().width + numberOf(getComputedStyle(one).marginInlineEnd);
+        const piece = { from, to: Math.max(from, to) };
+        from = to + gap;
         return piece;
       });
-      room.current = { places, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd) };
+      room.current = { places, long: from - gap, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd) };
       look();
     };
     measure();
@@ -82,7 +86,8 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
     const now = inner.children[its];
     if (now && now !== last.current) {
       goTo(outer, comesInto(room.current.places[its]!, seenIn(outer, room.current), FADES), !last.current);
-      last.current = now;
+      // As long as it still grows, the row is not as long yet as it has to be for that.
+      if (!(now as HTMLElement).style.marginInlineEnd) last.current = now;
     }
     // The browser takes the keyboard to whoever is in the row, and does not know that the open one can stand in front of him.
     const onFocus = ({ target }: Event): void => {

@@ -159,6 +159,7 @@ sending empties the row.
 ```tsx
 import { NockerlAttachmentPopover } from '@dizyx/nockerl-react';
 
+// It stays here without a picture, too. So the first one comes out from behind the pill, and the last one goes back there.
 <NockerlAttachmentPopover
   attachments={pending}          // [{ src, alt }]
   onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))}

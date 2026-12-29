@@ -2,10 +2,10 @@
  * RunningJob is one row in the list of the message box: something that still runs, or that comes later. It is an inner
  * part, and it is not published.
  *
- * When its words have no room they end with "…", and a click on them shows all of them. The row itself can lead
+ * When its words have no room they end with "…", and a click on them unfolds the rest. The row itself can lead
  * somewhere, and "Stop" stands beside the words that it belongs to.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -16,6 +16,7 @@ import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
 /** Something that still runs, or that comes later. */
@@ -71,16 +72,16 @@ export const RUNNING_JOB_STYLES = `
 const REPEATS = <NockerlIcon path="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />;
 
 export function RunningJob({ line, icon, time, repeats = false, onStop, stopping = false, onOpen }: NockerlRunningJob) {
-  const words = useRef<HTMLSpanElement>(null);
   const [cut, setCut] = useState(false);
   const [all, setAll] = useState(false);
+  const { box: words } = useUnfolds<HTMLSpanElement>(all, { can: cut, closed: (text) => linesHigh(text, 1) });
   useLayoutEffect(() => {
     const look = (): void => setCut(cutOff(words.current!));
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(words.current!);
     return () => sizes.disconnect();
-  }, [line]);
+  }, [line, words]);
   const said = unseenSaid([line, time && spokenTime(time), repeats && 'repeats'].filter(Boolean).join(', '));
 
   return (

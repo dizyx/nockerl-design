@@ -2,7 +2,7 @@
  * NockerlSessionChipsBar has all sessions of a project in one pill that floats above a chat. Behind the last session stands a plus for a new one, and at
  * the end of the pill what belongs to the whole project, like its tasks and its files.
  *
- * With more sessions than have room, they scroll. The open one never leaves: the browser holds it at the edge, and the others go by behind it.
+ * A session that comes grows into the row, and one that goes makes room for the others. With more sessions than have room, they scroll. The open one never leaves: the browser holds it at the edge, and the others go by behind it.
  * useSessionRow.ts knows who waits for an answer out of view, and then a yellow hand stands at that edge.
  */
 import { useRef } from 'react';
@@ -10,6 +10,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { EdgeLabel } from '../behaviors/EdgeLabel.js';
 import { useSessionRow } from '../behaviors/useSessionRow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -128,11 +129,12 @@ export interface NockerlSessionChipsBarProps {
 
 export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title, onTitle, onAdd, addLabel = 'New session', onHold, tools = [], tool, onTool, children, ariaLabel = 'Sessions', className, style }: NockerlSessionChipsBarProps) {
   const box = useRef<HTMLDivElement>(null);
-  const { waits, bringsToMiddle } = useSessionRow(box, sessions, open, children);
+  const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
+  const { waits, bringsToMiddle } = useSessionRow(box, seen, open, children);
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const warning = runsOn && warningOf(runsOn);
   const classes = ['nk-scb', title && 'nk-scb--named', runsOn && 'nk-scb--runs', runsOn && !warning && 'nk-scb--enough', tools.length > 0 && 'nk-scb--tools', className];
-  const waiting = waits && sessions[waits.at];
+  const waiting = waits && seen[waits.at]?.item;
   return (
     <div className={classes.filter(Boolean).join(' ')} style={style} role="group" aria-label={ariaLabel}>
       {title && (
@@ -143,7 +145,7 @@ export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title,
       <div className="nk-scb__sessions">
         <div className="nk-scb__scroll" ref={box}>
           <div className="nk-scb__row">
-            {sessions.map(({ id, name, state = 'rests', context, subagents, href }) => (
+            {seen.map(({ item: { id, name, state = 'rests', context, subagents, href } }) => (
               <NockerlSessionChip
                 key={id}
                 active={id === open}

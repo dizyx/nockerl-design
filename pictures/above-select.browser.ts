@@ -1,5 +1,5 @@
 // What only a browser can tell about the list of a select: it lies above everything, it finds a place, a click beside it presses nothing else,
-// and Escape closes only the list. `bun run pictures:browser`.
+// Escape closes only the list, and it goes back to where it came from. `bun run pictures:browser`.
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { open } from './serve';
 
@@ -17,14 +17,17 @@ beforeEach(async () => {
 
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 const field = (name: string): ReturnType<typeof page.getByRole> => page.getByRole('combobox', { name });
-const lists = (): Promise<number> => page.locator('[role=listbox]').count();
+/** The open ones. A list that goes away is still there for a moment, and nobody can reach it any more. */
+const lists = (): Promise<number> => page.evaluate(() => [...document.querySelectorAll('[role=listbox]')].filter((one) => !one.closest('[inert]')).length);
 const focused = (): Promise<string | null> => page.evaluate(() => document.getElementById(document.activeElement!.getAttribute('aria-labelledby') ?? '')?.textContent ?? document.activeElement!.id);
 /** The open list, and its field with the label and the line of help. */
-const where = (): Promise<Record<'list' | 'field', { left: number; right: number; top: number; bottom: number }>> => page.evaluate(() => {
-  const of = (one: Element) => { const { left, right, top, bottom } = one.getBoundingClientRect(); return { left, right, top, bottom }; };
-  const list = document.querySelector('.nk-sel__pop')!;
-  return { list: of(list), field: of(list.closest('.nk-sel')!) };
-});
+const where = async (): Promise<Record<'list' | 'field', { left: number; right: number; top: number; bottom: number }>> => {
+  const open = await page.waitForSelector('.nk-sel__pop[data-shown=true]');
+  return open.evaluate((list) => {
+    const of = (one: Element) => { const { left, right, top, bottom } = one.getBoundingClientRect(); return { left, right, top, bottom }; };
+    return { list: of(list), field: of(list.closest('.nk-sel')!) };
+  });
+};
 /** Whether somebody can see and hit an entry, or whether something lies above it. */
 const seen = (name: string): Promise<boolean> => page.evaluate((text) => {
   const row = [...document.querySelectorAll('[role=option]')].find((one) => one.textContent === text)!;
@@ -48,10 +51,6 @@ test('without room below, it opens above its field, and without room anywhere, i
   await field('At the bottom').click();
   const { list, field: its } = await where();
   expect([its.top - list.bottom, list.left - its.left, list.right - its.right]).toEqual([4, 0, 0]);
-  // It comes out of its field, so here it comes from below.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.nk-sel__pop')!).animationName)).toBe('nk-sel-pop-up');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.keyboard.press('Escape');
   // More entries arrive while it is open, and then there is no room below any more.
   await field('Still loading').click();
@@ -163,4 +162,30 @@ test('meanwhile the page holds still, and the list goes along when its field mov
   await page.mouse.move(700, 300);
   await page.mouse.wheel(0, 200);
   await page.waitForFunction(() => window.scrollY === 200);
+});
+
+test('it comes out of its field and goes back into it, also when it stands above', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
+  /** How far the list is below its place, and how much one sees of it. */
+  const now = (): Promise<number[] | undefined> => page.evaluate(() => {
+    const list = document.querySelector('.nk-sel__pop');
+    return list ? [new DOMMatrix(getComputedStyle(list).transform).f, Number(getComputedStyle(list).opacity)] : undefined;
+  });
+  const moved = (): Promise<unknown> => page.evaluate(() => Promise.all(document.querySelector('.nk-sel__pop')!.getAnimations().map(({ finished }) => finished)).then(() => undefined));
+  for (const [name, away] of [['Size', -4], ['At the bottom', 4]] as const) {
+    await field(name).click();
+    expect(await now()).toEqual([away, 0]);
+    await page.clock.runFor(50);
+    await moved();
+    expect(await now()).toEqual([0, 1]);
+    await page.keyboard.press('Escape');
+    expect(await lists()).toBe(0);
+    await moved();
+    expect(await now()).toEqual([away, 0]);
+    await page.clock.runFor(200);
+    expect(await now()).toBeUndefined();
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 });
