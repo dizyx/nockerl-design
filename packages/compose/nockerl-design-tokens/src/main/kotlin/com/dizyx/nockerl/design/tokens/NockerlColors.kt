@@ -297,7 +297,10 @@ data class NockerlColors(
 
 /**
  * The colors of the tiles on the cards for tools. Every tool belongs to one of these families. They are the
- * same in both themes.
+ * same in both themes, because each of them is the ground of a dark sign.
+ *
+ * On a light card, none of them reaches the contrast of 3 that a sign without a tile needs. For such a sign, or for
+ * words, there is [softInk].
  *
  * @property shellFs files and commands: Read, Edit, Bash, Grep.
  * @property agent subagents, and nothing else.

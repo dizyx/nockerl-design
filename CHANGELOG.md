@@ -6,7 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Every platform
 
-- **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, and in Swift `Font.Weight.nockerlLabel`, for the small words of your own.
+- **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in Kotlin `NockerlLabelWeight`, for the small words of your own. The two styles `title.small` and `eyebrow` have it, too, on Android `titleSmall` and `NockerlEyebrow`. So what you have written with one of them gets thinner.
 
 ### React
 
@@ -14,6 +14,9 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlBottomSheet` is at most 640 wide,** and stands in the middle of a wide window. It was as wide as the window. On a phone nothing is different. The number is the new token `--size-sheet-max`.
 - **The message box shows what still runs.** `NockerlChatInput` takes `running`: a tag in its edge ("2 running", "3:30 PM"), and a list with a "Stop" for each job. A click on the tag pulls the cyan line up, and it becomes the edge of the list. It opens over the conversation and pushes nothing away, and one can go on writing. Without `running`, the box is the one of before.
 - **"Stop" stands on the line of the message box while a reply is written,** with `onStop` of a `NockerlChatInput`. So the round button stays what it is, and somebody can write or speak meanwhile. With `stopping` it says "Stopping", and nobody can press it twice.
+- **The message box opens by itself when Nockerl asks something,** with `question` of a `NockerlChatInput`: a yellow tag on the line, what it asks, what it is about, and the answers. Those are always in view, also below a long text, and do nothing in the first 0.7 seconds. So nobody allows something that he has not seen. Escape puts the question away, and the tag brings it back.
+- **A `notice` stands on the same line,** like "The recording gave no text", in red when something went wrong. And `action` gives the round button something else to do for as long as you pass it, like finishing a recording or trying again.
+- **`NockerlApprovalActions` takes more answers,** as `others`, between no and yes: "Always allow". And with `tone="neutral"`, no and yes look the same, for something that can't be undone.
 - **The `className` of a `NockerlChatInput` is on the frame around all of it,** and no longer on the pill alone. So a width or a margin of your own counts for the pill, its line and the pictures above them together. Until now, the pill went back to its own width as soon as a picture came.
 - **Whoever is writing in a `NockerlChatInput` goes on writing when a picture or a chip comes.** The field was made anew with the first one, so it lost the cursor, for example after pasting a picture. The frame around the pill is always there now. It looks the same.
 - **An app with Tailwind 4 gets its own bold text back.** Our tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as our README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component of ours uses the two names any more, so they look the same whichever wins.
@@ -24,6 +27,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A screen reader hears the words together with the button. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
 - **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
 - **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
+- **Paragraphs in a `NockerlDialog` and a `NockerlBottomSheet` stand as far apart as everything else in it.** In an app without Tailwind, the browser added its own margin to that. Whoever has taken it away by hand can leave that out now.
 - **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
 - **Escape does one thing at a time.** When a dialog closes with it, nothing behind it hears the key.
 - **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of our website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
@@ -32,6 +36,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
 - **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
 - **A `NockerlSelect` has one ring for somebody with a keyboard,** ours in cyan. The white or black one of the browser lay on top of it.
+- **Letters choose in a `NockerlSelect` that is closed, too,** as in the list of a browser: "c" takes "Coder", and nothing opens.
 - **A `NockerlMenu` and a `NockerlPopover` in one line around a button:** `<NockerlMenu items={actions} onActivate={run}>`, and `<NockerlPopover label="Cluster" content={<Cluster />}>`. They lie above the whole page, so no column cuts them off, and take care of the keys and the focus by themselves. Without room on their side they open on another one, or they get lower and scroll. The forms with a function and with a `handleRef` stay as they are, and need no `stageRef`, `triggerRefs` or `boundaryRef` any more.
 - **An entry of a menu can be off, with `disabled`, or a real link, with `href`.** And `onActivate` also gets the click, for your own router.
 - **The list that an entry of a menu opens stands right beside its menu,** wherever that is. It stood too far to the right and too low, by as much as its menu was away from the corner of the stage. At the lower right it was outside of the window.
@@ -60,6 +65,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Android
 
 - **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
+- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 400,** like all small words now. They were 300, because both took the style of our buttons.
 - **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
 - **A `NockerlBadge` takes a `color` of your own,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
 - **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that our own parts use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
@@ -73,6 +79,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlSpinner`,** with the look of the web, for something that takes a moment. It comes in four sizes, or in one of your own.
 - **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
 - **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0. An app that shows a chat has more to do than this list can: it follows a reply that is still being written, holds the line that somebody is reading, and loads what is older. Build a `LazyColumn` of your own with `NockerlMessage` and the cards in it.
+
+### Swift
+
+- **New: `softInk(tone)` and `inkOn(fill)` of a `NockerlPalette`,** the same two colors as on Android: for small words in a tone, and for words on a full color.
+- **All words in a `NockerlSelect` are Outfit now,** and so is the number on a tab. Some of them had the font of the system, and the small headings of a `grouped` list were bold and spread.
+- **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0, `NockerlTranscriptItem` with it, as on Android. An app that shows a chat has more to do than this list can, like following a reply that is still being written.
 
 ## 2.6.1
 

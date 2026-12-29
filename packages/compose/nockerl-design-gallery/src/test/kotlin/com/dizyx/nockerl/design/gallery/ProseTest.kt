@@ -242,7 +242,7 @@ class ProseTest {
                 val number = text("9.")
                 assertEquals("$density, one space", 4 + 0.2f * letters, (words.left - number.place.right) / 4, 0.3f)
                 val look = number.lines.layoutInput.style
-                assertEquals(listOf(500, "tnum"), listOf(look.fontWeight?.weight, look.fontFeatureSettings))
+                assertEquals(listOf(400, "tnum"), listOf(look.fontWeight?.weight, look.fontFeatureSettings))
                 // The dot has no words. It takes 0.32 of a letter, and two spaces are behind it.
                 val picture = screenshot()
                 val beside = Rect(point.left - 24 * 4, point.top, point.left, point.bottom)

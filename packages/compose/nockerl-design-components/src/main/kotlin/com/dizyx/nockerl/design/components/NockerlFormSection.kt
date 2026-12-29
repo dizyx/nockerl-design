@@ -67,9 +67,6 @@ fun NockerlFormSection(
             ) {
                 Text(
                     text = title.uppercase(),
-                    // The shared §11 `eyebrow` role (v1.18.0): Outfit 500 / 12sp; ONE role
-                    // across every section header (replaces labelMedium + a FontWeight.Medium
-                    // override, which already rendered at the same 500).
                     style = NockerlEyebrow,
                     color = colors.onCardMuted,
                 )

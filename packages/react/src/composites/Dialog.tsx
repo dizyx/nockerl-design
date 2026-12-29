@@ -93,6 +93,8 @@ export const NOCKERL_DIALOG_STYLES = `
 .nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-24); color: var(--color-on-card); }
 /* BODY: supporting copy + optional form field, title-aligned (left). */
 .nk-dlg-body { box-sizing: border-box; padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
+/* A paragraph has the same distance as everything else, and not the one of the browser on top of it. */
+.nk-dlg-body > p { margin: 0; }
 /* ACTIONS: right-aligned row of Cancel (ghost) + Confirm OUTLINE (tertiary cyan | destructive
    red). A lifted modal keeps OUTLINE actions (the emphasis budget), never a filled CTA. */
 .nk-dlg-actions { box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }

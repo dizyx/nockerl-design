@@ -105,7 +105,7 @@ public struct NockerlSelect: View {
                 HStack(spacing: NockerlSpace.space1) {
                     Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11))
                     Text(errorText)
-                        .font(.system(size: NockerlFontSize.size12, weight: .light))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .light))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(palette.statusError)
@@ -187,8 +187,7 @@ public struct NockerlSelect: View {
                     ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
                         if grouped, let header = groupHeader(at: index) {
                             Text(header.uppercased())
-                                .font(.system(size: NockerlFontSize.size10, weight: .semibold))
-                                .tracking(0.5)
+                                .font(.nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
                                 .foregroundStyle(palette.onCardMuted)
                                 .padding(.horizontal, NockerlSpace.space2)
                                 .padding(.top, NockerlSpace.space2)
@@ -248,7 +247,7 @@ public struct NockerlSelect: View {
             if let status = option.status { dot(status, palette, size: 9) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(option.label)
-                    .font(.system(size: NockerlFontSize.size14))
+                    .font(.nockerl(size: NockerlFontSize.size14, weight: .nockerlLabel))
                     // Reduce-fills: the SELECTED option reads via accent INK (+ the accent
                     // border + the check), not a wash.
                     .foregroundStyle(
@@ -259,7 +258,7 @@ public struct NockerlSelect: View {
                     .lineLimit(1)
                 if let secondary = option.secondary {
                     Text(secondary)
-                        .font(.system(size: NockerlFontSize.size12, weight: .light))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .light))
                         .foregroundStyle(palette.onCardMuted)
                         .lineLimit(1)
                 }

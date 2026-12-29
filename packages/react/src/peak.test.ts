@@ -46,6 +46,10 @@ test.each([
   expect(outline(after(ms), SIZE, inset, down)).toBe(expected);
 });
 
+test('a box that is lower than usual keeps its own corners', () => {
+  expect(corners(outline(peakAt(1), { ...SIZE, height: 50 }, 0))).toEqual([25, 25, 25, 25]);
+});
+
 /** The radius of each corner, from the lower left one on, all around. */
 const corners = (path: string): number[] => [...path.matchAll(/A([\d.]+)/g)].map(([, radius]) => Number(radius));
 
@@ -53,8 +57,31 @@ test('with several lines it begins as round as the closed box is, and only the u
   const tall = { ...SIZE, height: 102 };
   expect(corners(outline(peakAt(0), tall, 0))).toEqual([51, 51, 51, 51]);
   expect(corners(outline(peakAt(1), tall, 0))).toEqual([51, 31, 31, 51]);
-  // The tag begins within the curve of the corner then, and nothing goes back to it.
-  expect(outline(peakAt(0), tall, 0)).toBe('M51 102A51 51 0 0 1 0 51L0 51A51 51 0 0 1 51 0L164 0L336 0A51 51 0 0 1 387 51L387 51A51 51 0 0 1 336 102Z');
+  // The tag begins within the curve of the corner then. The peak begins where the curve ends.
+  expect(outline(peakAt(0), tall, 0)).toBe('M51 102A51 51 0 0 1 0 51L0 51A51 51 0 0 1 51 0L51 0L164 0L336 0A51 51 0 0 1 387 51L387 51A51 51 0 0 1 336 102Z');
+});
+
+test('with five lines, both upper corners get as round as with one line in the first part of the way, as on Android', () => {
+  const at = [0, 16, 33, 50, 80, 300].map((ms) => corners(outline(after(ms), { ...SIZE, height: 142 }, 0)));
+  expect(at.map((all) => [all[1], all.at(-2)].map((one) => Math.round(one! * 10) / 10))).toEqual([[71, 71], [69.8, 69.8], [59.2, 59.2], [39.7, 39.7], [31, 31], [31, 31]]);
+});
+
+test.each([82, 142, 242])('no corner jumps when the box begins to open, with a field that is %d high', (height) => {
+  const tall = { ...SIZE, height };
+  // The two upper ones: the second one, and the last but one.
+  const upper = (ms: number): [number, number] => {
+    const all = corners(outline(after(ms), tall, 0));
+    return [all[1]!, all.at(-2)!];
+  };
+  let last = upper(0);
+  expect(last).toEqual([height / 2, height / 2]);
+  for (let ms = 1; ms <= 300; ms++) {
+    const now = upper(ms);
+    // They only get less round, and a little at a time.
+    for (const i of [0, 1] as const) expect(last[i] - now[i], `${ms}`).toBeWithin(-0.2, height / 40);
+    last = now;
+  }
+  expect(last).toEqual([31, 31]);
 });
 
 test('what stands on the line rides along with it, on the summit and on both slopes', () => {
@@ -74,13 +101,14 @@ test('what stands on the line rides along with it, on the summit and on both slo
   expect(Math.max(...line.map((high, x) => Math.abs(high - (line[x - 1] ?? high))))).toBeLessThan(2);
 });
 
-test('from the left to the right it never turns back, however many lines somebody has written', () => {
-  for (const height of [62, 102, 142]) {
+// In the last one, the tag has only a number and ends within the curve of the corner.
+test.each([[62, 130], [102, 130], [142, 130], [242, 44]])('from the left to the right it never turns back, with a field that is %d high', (height, tagWidth) => {
+  for (const open of [true, false]) {
     for (let ms = 0; ms <= 600; ms += 4) {
-      const path = outline(after(ms), { ...SIZE, height }, 0.75);
+      const path = outline(after(ms, open), { ...SIZE, height, tagWidth }, 0.75);
       // The points from the lower left corner up and over the box, to the right side.
       const across = [...path.matchAll(/(?:[ML]|A[\d.]+ [\d.]+ 0 0 [01] )(-?[\d.]+) -?[\d.]+/g)].map(([, x]) => Number(x)).slice(1, -2);
-      for (const [i, x] of across.entries()) expect(x, `${height}, ${ms}: ${path}`).toBeGreaterThanOrEqual((across[i - 1] ?? 0) - 0.02);
+      for (const [i, x] of across.entries()) expect(x, `${ms}: ${path}`).toBeGreaterThanOrEqual((across[i - 1] ?? 0) - 0.02);
     }
   }
 });

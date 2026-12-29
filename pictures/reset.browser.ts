@@ -126,7 +126,7 @@ test('every part brings each value that it reads', async () => {
   }
   expect(lines).toBeGreaterThan(30_000);
   expect([...missing]).toEqual([]);
-});
+}, 60_000);
 
 /** Every style sheet of the package by its name, also of parts that are in no picture. */
 async function sheets(): Promise<Record<string, string>> {

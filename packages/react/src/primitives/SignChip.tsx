@@ -31,11 +31,18 @@ export const SIGN_CHIP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-sign__dot { animation: none; } }
 `;
 
-/** The signs, all from the same set of drawings. Lucide: clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban. */
+/** The signs, all from the same set of drawings. Lucide: circle-alert, triangle-alert, clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban. */
 export const SIGNS = {
   dot: <span className="nk-sign__dot" />,
   check: <NockerlIcon name="check" />,
   x: <NockerlIcon name="x" />,
+  alert: (
+    <NockerlIcon>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </NockerlIcon>
+  ),
+  risk: <NockerlIcon path="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />,
   clock: (
     <NockerlIcon>
       <circle cx="12" cy="12" r="10" />

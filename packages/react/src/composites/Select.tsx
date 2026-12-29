@@ -18,11 +18,12 @@
  *
  * The focus stays on the button all the time, and `aria-activedescendant` says at which entry the keys are. Enter, Space
  * and the arrows open the list. In it, the arrows, Home, End and the first letters go to an entry, Enter and Space take
- * it, and Escape and Tab close the list without taking one.
+ * it, and Escape and Tab close the list without taking one. While it is closed, the first letters take an entry at once, as
+ * in the list of a browser.
  *
  * Every color, size and font is a token. The few numbers are only geometry.
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlWell } from '../primitives/Well.js';
@@ -227,7 +228,10 @@ export function NockerlSelect({
     triggerRef.current?.focus({ focusVisible: false });
   };
   // The focus was on the button all the time.
-  const close = () => setOpen(false);
+  const close = useCallback(() => {
+    typed.forget();
+    setOpen(false);
+  }, [typed]);
   const commit = (option: NockerlSelectOption) => {
     if (option.disabled) return;
     onChange(option.value);
@@ -237,8 +241,15 @@ export function NockerlSelect({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
     const k = e.key;
+    const names = navigable.map((o) => o.label);
     if (!open) {
-      if (k === 'Enter' || k === ' ' || k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); openPop(); }
+      // A space in the middle of a name belongs to it, and does not open the list.
+      if (k === 'Enter' || (k === ' ' && !typed.goesOn) || k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); openPop(); }
+      else if (isLetter(e)) {
+        e.preventDefault();
+        const next = navigable[typed.add(k, names, navigable.findIndex((o) => o.value === value))];
+        if (next && next.value !== value) onChange(next.value);
+      }
       return;
     }
     if (k === 'ArrowDown') { e.preventDefault(); setActive((i) => clampActive(i + 1)); }
@@ -249,7 +260,7 @@ export function NockerlSelect({
     else if (k === 'Tab') close(); // Tab commits nothing, just dismisses
     else if (isLetter(e)) {
       e.preventDefault();
-      const to = typed.add(k, navigable.map((o) => o.label), active);
+      const to = typed.add(k, names, active);
       if (to >= 0) setActive(to);
     }
   };
@@ -271,7 +282,7 @@ export function NockerlSelect({
     };
     put();
     return follow(root, pop, put, close);
-  }, [open, options]);
+  }, [open, options, close]);
 
   // Keep the active row scrolled into view as the cursor moves.
   useEffect(() => {

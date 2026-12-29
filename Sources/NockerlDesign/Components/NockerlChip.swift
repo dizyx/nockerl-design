@@ -92,7 +92,7 @@ private struct ChipStyle: ButtonStyle {
             // The fill is static; only feedback props animate.
             let fill: Color = selected ? palette.accentPrimary : palette.accentPrimarySoft
             let label: Color =
-                selected ? palette.onAccent : NockerlContrast.softInk(palette.accentPrimary, in: palette)
+                selected ? palette.onAccent : palette.softInk(palette.accentPrimary)
 
             configuration.label
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))

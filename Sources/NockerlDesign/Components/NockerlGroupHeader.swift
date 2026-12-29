@@ -5,12 +5,10 @@
 // trailing slot (a count badge, a small "See all" action) pinned to the far edge.
 //
 // Laws honored:
-//   - The label is the §11 EYEBROW treatment: the shared `eyebrow` type role (Outfit 500 /
-//     12pt, since v1.18.0 unified the section overline to ONE role at the 500 bold cap; this
-//     header was the lone 300 outlier), UPPERCASE, with the EYEBROW tracking
-//     (`font-tracking-eyebrow` = 0em): small caps are neither spread nor tightened, because
-//     tightening over-condenses them. Ink is `onCanvasMuted`. A header is structure, never
-//     status, so it stays neutral-muted (no warm, no cyan).
+//   - The label has the `eyebrow` type role, the same as every other small heading in capitals,
+//     with the EYEBROW tracking (`font-tracking-eyebrow` = 0em): small caps are neither spread
+//     nor tightened, because tightening over-condenses them. Ink is `onCanvasMuted`. A header is
+//     structure, never status, so it stays neutral-muted (no warm, no cyan).
 //   - Rhythm: `space4` (16) ABOVE, `space2` (8) BELOW. The header sits closer to the group
 //     it opens than to the block above it.
 //   - TOKEN-PURE: every size / space / color is a token; the eyebrow tracking matches the

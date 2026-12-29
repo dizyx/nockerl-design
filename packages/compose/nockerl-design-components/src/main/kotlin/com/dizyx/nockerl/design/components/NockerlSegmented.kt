@@ -25,12 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlBorder
 import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 
@@ -149,7 +149,7 @@ fun <T> NockerlSegmented(
                             Text(
                                 text = label(option),
                                 style = size.textStyle(),
-                                fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
+                                fontWeight = NockerlLabelWeight,
                                 color = ink,
                             )
                         }

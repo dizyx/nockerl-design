@@ -1,8 +1,18 @@
 /**
- * scenes-box.tsx: the scenes with the message box, and what still runs in it. scenes.tsx has all others, and says what a scene is.
+ * scenes-box.tsx: the scenes with the message box and everything that can stand on its line. scenes.tsx has all others, and says what a scene is.
  */
 import type { Scene } from './scene';
-import { NockerlChatInput, NockerlChip, NockerlIcon, type NockerlAttachment, type NockerlChatInputProps, type NockerlRunningJob } from '../packages/react/src/index';
+import {
+  NockerlApprovalActions,
+  NockerlChatInput,
+  NockerlChip,
+  NockerlCodeBlock,
+  NockerlIcon,
+  type NockerlAttachment,
+  type NockerlChatInputProps,
+  type NockerlQuestion,
+  type NockerlRunningJob,
+} from '../packages/react/src/index';
 
 const nothing = (): void => {};
 const Box = (props: Partial<NockerlChatInputProps>) => <NockerlChatInput value="" onValueChange={nothing} onSend={nothing} onMic={nothing} onAttach={nothing} {...props} />;
@@ -102,4 +112,71 @@ const messageBoxStop: Scene = {
   ),
 };
 
-export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop];
+const COMMAND: NockerlQuestion = {
+  id: 'command',
+  line: '1 question',
+  title: 'Run this command?',
+  content: <NockerlCodeBlock size="slim" code={'bun run test --only storage\nbun run build'} />,
+  actions: <NockerlApprovalActions confirmLabel="Allow" others={[{ label: 'Always allow', onClick: nothing }]} onConfirm={nothing} onCancel={nothing} />,
+};
+const LOST: NockerlQuestion = {
+  id: 'lost',
+  line: '3 questions',
+  title: 'Overwrite a branch on GitHub?',
+  at: 2,
+  of: 3,
+  onMove: nothing,
+  content: <NockerlCodeBlock size="slim" code="git push --force origin new-login" />,
+  riskNote: '2 commits of 27 December get lost',
+  actions: <NockerlApprovalActions tone="neutral" confirmLabel="Allow once" onConfirm={nothing} onCancel={nothing} />,
+};
+const LONG: NockerlQuestion = { ...COMMAND, id: 'long', title: 'Run this script?', content: <NockerlCodeBlock size="slim" code={Array.from({ length: 60 }, (_, i) => `echo "Line ${i + 1}"`).join('\n')} /> };
+
+/** Nockerl asks: a command, something that gets lost, a script with much to read, and one that somebody has put away. */
+const messageBoxQuestion: Scene = {
+  name: 'message-box-question',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ gap: 24 }}>
+      <Below above={190}>
+        <Box question={COMMAND} onStop={nothing} />
+      </Below>
+      <Below above={210}>
+        <Box value="Not this one, please" question={LOST} running={RUNNING} onStop={nothing} />
+      </Below>
+      <Below above={490}>
+        <Box question={LONG} />
+      </Below>
+      <Box question={{ ...COMMAND, expanded: false }} running={RUNNING} onStop={nothing} />
+      <div style={{ width: 340 }}>
+        <Box question={{ ...COMMAND, expanded: false }} running={RUNNING} onStop={nothing} />
+      </div>
+    </div>
+  ),
+};
+
+const again = <NockerlIcon path="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />;
+const offline = <NockerlIcon path="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" />;
+const NO_TEXT = { line: 'The recording gave no text', isError: true, onDismiss: nothing };
+
+/** Something that somebody should know, and what the round button does then: finish a recording, or try again. */
+const messageBoxNotice: Scene = {
+  name: 'message-box-notice',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 16, gap: 24 }}>
+      <Box contextAccessory={<NockerlChip text="0:12" />} action={{ icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: nothing }} onStop={nothing} />
+      <Box notice={NO_TEXT} action={{ icon: again, label: 'Try again', onClick: nothing }} />
+      <Box notice={{ line: 'No connection', icon: offline }} running={RUNNING} />
+      <Box notice={{ line: 'The new version is there' }} onStop={nothing} />
+      <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />
+      <div style={{ width: 340 }}>
+        <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />
+      </div>
+    </div>
+  ),
+};
+
+export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice];

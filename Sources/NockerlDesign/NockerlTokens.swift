@@ -454,14 +454,14 @@ public enum NockerlType {
     public static let headlineSmall = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 500, fontSize: 20, lineHeight: 28)
     public static let titleLarge = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 500, fontSize: 18, lineHeight: 26)
     public static let titleMedium = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 500, fontSize: 16, lineHeight: 24)
-    public static let titleSmall = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 500, fontSize: 14, lineHeight: 20)
+    public static let titleSmall = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 400, fontSize: 14, lineHeight: 20)
     public static let bodyLarge = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 16, lineHeight: 24)
     public static let bodyMedium = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 14, lineHeight: 20)
     public static let bodySmall = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 12, lineHeight: 16)
     public static let labelLarge = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 14, lineHeight: 20)
     public static let labelMedium = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 12, lineHeight: 16)
     public static let labelSmall = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 300, fontSize: 10, lineHeight: 14)
-    public static let eyebrow = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 500, fontSize: 12, lineHeight: 16)
+    public static let eyebrow = NockerlTextStyle(fontFamily: "Outfit", fontWeight: 400, fontSize: 12, lineHeight: 16)
 }
 
 /// Motion durations (seconds).

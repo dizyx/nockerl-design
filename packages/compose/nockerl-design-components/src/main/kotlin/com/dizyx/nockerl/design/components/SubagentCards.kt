@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import com.dizyx.nockerl.design.tokens.softInk
@@ -162,7 +163,7 @@ internal fun SmallSubagentCard(
                             stop()
                         },
                     )
-                    HeadTitle(subagent.title, FontWeight.Medium)
+                    HeadTitle(subagent.title, NockerlLabelWeight)
                 }
             }
             val below = Modifier.padding(top = Space.space05)
@@ -331,7 +332,7 @@ private fun Part(
         Text(
             text = name,
             modifier = Modifier.padding(bottom = Space.space05),
-            fontWeight = FontWeight.Medium,
+            fontWeight = NockerlLabelWeight,
             color = colors.onCardMuted,
         )
         content()

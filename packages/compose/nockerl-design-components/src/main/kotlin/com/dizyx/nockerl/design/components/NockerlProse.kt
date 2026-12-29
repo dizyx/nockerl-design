@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlMono
 import com.dizyx.nockerl.design.tokens.Space
 
@@ -199,7 +200,7 @@ internal fun proseStyle(
         h6 = small.asHeading().copy(color = muted),
         quote = text.copy(color = muted),
         table = table,
-        tableHead = table.copy(fontWeight = FontWeight.Medium),
+        tableHead = table.copy(fontWeight = NockerlLabelWeight),
         listMark = text.copy(color = pick(card = colors.accentPrimary, chat = muted, page = muted)),
         code =
             SpanStyle(

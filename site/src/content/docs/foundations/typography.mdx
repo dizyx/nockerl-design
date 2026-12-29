@@ -46,8 +46,8 @@ Nockerl, means 500. The older names `semibold` and `bold` are 500 as well. On th
 ## Small words are 400
 
 500 begins at a size of 16. The name of a field, an entry of a menu, a tag, a tab, a state, the title of a toast: everything
-that is smaller and no running text is **400**. On the web it is `--font-weight-label`, and in Swift `Font.Weight.nockerlLabel`,
-so one line changes all of them.
+that is smaller and no running text is **400**. On the web it is `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in
+Kotlin `NockerlLabelWeight`, so one line changes all of them.
 
 - What is chosen has the same weight as its neighbors, so nothing moves when somebody chooses.
 - In a running text, a stressed word, a heading and a link keep their 500 at any size. There they have to be found.
@@ -70,8 +70,9 @@ closed by the 500 cap.
 Capitals mark a **small heading**: the name of a group in a menu, the title of a callout, the
 head of a table column. It is short and quiet, and the capitals set it apart from what follows.
 
-**Buttons are written in normal words**, light (300) and with normal spacing: `Create session`,
-not `CREATE SESSION`. Large headings and body text never use capitals either.
+**Buttons are written in normal words**, light (300) and with normal spacing. Only the first word begins with a
+capital, and so does a name: `Create session`, not `Create Session` and not `CREATE SESSION`. Large headings and
+body text never use capitals either.
 
 ## The brand lockup
 
@@ -109,13 +110,14 @@ Each role bundles a family, weight, size, and line-height so they move together.
 | `headline.small` (H3) | 20 / 28 | 500 | Subsection, the one heavy heading |
 | `title.large` | 18 / 26 | 500 | Card / dialog title |
 | `title.medium` | 16 / 24 | 500 | Group title |
-| `title.small` | 14 / 20 | 500 | Dense title |
+| `title.small` | 14 / 20 | 400 | Dense title |
 | `body.large` | 16 / 24 | 300 | Primary reading text |
 | `body.medium` | 14 / 20 | 300 | Default UI body |
 | `body.small` | 12 / 16 | 300 | Secondary text |
 | `label.large` | 14 / 20 | 300 | Button / control label |
 | `label.medium` | 12 / 16 | 300 | Chip / tag |
 | `label.small` | 10 / 14 | 300 | Overline / caption |
+| `eyebrow` | 12 / 16 | 400 | Small heading in capitals above a group |
 
 ## Line-height theory
 

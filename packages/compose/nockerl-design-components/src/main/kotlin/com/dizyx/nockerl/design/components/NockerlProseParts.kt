@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
@@ -133,7 +133,7 @@ fun NockerlProsePoint(
 }
 
 /** All digits are as wide as each other, so that they stand below each other. */
-private fun TextStyle.asNumber() = copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+private fun TextStyle.asNumber() = copy(fontWeight = NockerlLabelWeight, fontFeatureSettings = "tnum")
 
 /** How far the words of a list are away from the place where its marks end. */
 @Composable
