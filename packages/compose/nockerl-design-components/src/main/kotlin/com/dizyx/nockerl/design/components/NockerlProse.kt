@@ -40,7 +40,10 @@ enum class NockerlProseBlock {
     /** A paragraph, a picture, a line. */
     TEXT,
 
-    /** A heading, no matter which one. */
+    /** One of the two largest headings, `h1` and `h2`. In a chat, it has more space above it than the others. */
+    CHAPTER,
+
+    /** Every other heading. */
     HEADING,
 
     /** A list, with or without numbers. */
@@ -52,13 +55,13 @@ enum class NockerlProseBlock {
 
 /**
  * The look of **text that comes from a parser**, like Markdown: a style for each element, and the
- * space between them. We bring no parser. Hand these values to the library that you use, and take the
- * same ones for a text that is still being written. So a heading has its final size from its first
+ * space between them. There is no parser in it. These values go to the library of the app, and the
+ * same ones to a text that is still being written. So a heading has its final size from its first
  * letter.
  *
  * [nockerlProseStyle] makes one. What needs more than values has a part of its own:
- * [NockerlProseText] for code in a line, [NockerlProsePoint] and [NockerlProseTask] for lists,
- * [NockerlProseQuote] and [NockerlProseTable].
+ * [NockerlProseText] for code in a line, [NockerlProseHeading], [NockerlProsePoint] and
+ * [NockerlProseTask] for lists, [NockerlProseQuote] and [NockerlProseTable].
  */
 @Immutable
 data class NockerlProseStyle(
@@ -96,7 +99,9 @@ data class NockerlProseStyle(
     val pictureShape: Shape,
     /** Between two blocks. */
     val betweenBlocks: Dp,
-    /** Above a heading. */
+    /** Above one of the two largest headings. */
+    val aboveChapter: Dp,
+    /** Above every other heading. */
     val aboveHeading: Dp,
     /** Between a heading and what belongs to it. */
     val belowHeading: Dp,
@@ -118,8 +123,9 @@ data class NockerlProseStyle(
         after: NockerlProseBlock,
     ): Dp =
         when {
+            block == NockerlProseBlock.CHAPTER -> aboveChapter
             block == NockerlProseBlock.HEADING -> aboveHeading
-            after == NockerlProseBlock.HEADING -> belowHeading
+            after == NockerlProseBlock.CHAPTER || after == NockerlProseBlock.HEADING -> belowHeading
             else -> betweenBlocks
         }
 
@@ -189,12 +195,16 @@ internal fun proseStyle(
     val table = small.copy(lineHeight = if (inChat) 20.sp else 24.sp)
 
     fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium, letterSpacing = CLOSER)
+
+    // In a chat, the size says what is a chapter, and not the weight. So the larger a heading is, the thinner it is.
+    fun TextStyle.asThin(weight: FontWeight) = withFullLines().copy(fontWeight = weight)
+    val (thin, light) = FontWeight.ExtraLight to FontWeight.Light
     return NockerlProseStyle(
         ink = ink,
         text = text,
-        h1 = pick(type.titleSmall, type.titleMedium, type.headlineMedium).asHeading(),
-        h2 = (if (inChat) words else type.headlineSmall).asHeading(),
-        h3 = (if (inChat) words else type.titleLarge).asHeading(),
+        h1 = pick(type.titleSmall.asHeading(), type.headlineMedium.asThin(thin), type.headlineMedium.asHeading()),
+        h2 = pick(words.asHeading(), type.headlineSmall.asThin(thin), type.headlineSmall.asHeading()),
+        h3 = pick(words.asHeading(), type.bodyLarge.asThin(light), type.titleLarge.asHeading()),
         h4 = if (inChat) words.asHeading().copy(color = muted) else type.titleMedium.asHeading(),
         h5 = small.asHeading().copy(color = muted),
         h6 = small.asHeading().copy(color = muted),
@@ -218,7 +228,8 @@ internal fun proseStyle(
         line = colors.divider,
         pictureShape = NockerlControlShape,
         betweenBlocks = pick(Space.space2, Space.space3, Space.space4),
-        aboveHeading = pick(Space.space3, Space.space5, Space.space6),
+        aboveChapter = pick(Space.space3, Space.space6 + Space.space1, Space.space6),
+        aboveHeading = pick(Space.space3, Space.space4 + Space.space05, Space.space6),
         belowHeading = Space.space2,
         betweenItems = pick(Space.space0, Space.space1, Space.space2),
         insideItem = Space.space2,
@@ -243,8 +254,7 @@ private fun linkStyles(
  * In a card, a link looks like the one in its row: as the words around it, with a cyan line below it. A [Text] can only
  * draw that line in the color of its words, and [NockerlProseText] draws it in cyan.
  */
-internal fun linkInCard(colors: NockerlColors): TextLinkStyles =
-    linkStyles(SpanStyle(colors.onCard, fontWeight = FontWeight.Light), colors)
+internal fun linkInCard(colors: NockerlColors): TextLinkStyles = linkStyles(SpanStyle(colors.onCard), colors)
 
 private fun linkStyles(
     style: SpanStyle,
@@ -264,7 +274,7 @@ private fun linkStyles(
 internal val BESIDE_MARK = Space.space1
 private val LIST_INDENT = Space.space6 + BESIDE_MARK
 
-/** The letters of a heading are a little closer to each other, so that large ones don't look loose. */
+/** The letters of a bold heading are a little closer to each other, so that large ones don't look loose. Thin ones need all of their space. */
 private val CLOSER = (-0.02).em
 
 private const val CODE_WASH = 0.1f
