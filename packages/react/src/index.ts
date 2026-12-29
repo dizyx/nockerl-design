@@ -21,6 +21,7 @@ export type { ItemKind, MenuItem } from './behaviors/MenuList.js';
 export { NOCKERL_NAV_ITEM_STYLES, NockerlNavItem, type NavItemCount, type NockerlNavItemLayout, type NockerlNavItemProps, type NockerlNavItemStatus } from './behaviors/NavItem.js';
 export { NOCKERL_OVERLAY_STYLES, NockerlOverlay, type NockerlOverlayPlacement, type NockerlOverlayProps, type NockerlOverlayRenderApi } from './behaviors/Overlay.js';
 export { NOCKERL_POPOVER_STYLES, NockerlPopover, type NockerlPopoverHandle, type NockerlPopoverProps, type Side } from './behaviors/Popover.js';
+export { NOCKERL_TASK_ROW_STYLES, NockerlTaskRow, type NockerlTaskRowProps } from './behaviors/TaskRow.js';
 export { NOCKERL_TOOLTIP_STYLES, NockerlTooltip, type TooltipConfig, type NockerlTooltipProps, type NockerlTooltipRenderArgs, type NockerlTooltipTriggerProps } from './behaviors/Tooltip.js';
 export { assertComposeChildren, isContainer, tierOf, type ComposeContract, type ComposeTier, type ContainerContract, type LeafContract, type SlotAccepts, type SlotSpec } from './compose-contract.js';
 export { NOCKERL_APPROVAL_CONTENT_STYLES, NockerlApprovalActions, NockerlApprovalContent, type NockerlApprovalActionsProps, type NockerlApprovalContentProps } from './composites/ApprovalContent.js';
@@ -60,6 +61,9 @@ export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, typ
 export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './composites/SystemLine.js';
 export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type NockerlTableColumn, type NockerlTableSort, type NockerlTableAlign, type NockerlTableSortDir, type NockerlTableDensity } from './composites/Table.js';
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
+export { NOCKERL_TASK_LIST_STYLES, NockerlTaskList, type NockerlTaskListProps } from './composites/TaskList.js';
+export type { NockerlTask, NockerlTaskCounts, NockerlTaskState, NockerlTaskSteps } from './tasks.js';
+export type { NockerlHoldPlace } from './useHold.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
 export { NOCKERL_TOAST_HOST_STYLES, NockerlToastHost, type NockerlToastHostProps } from './composites/ToastHost.js';
 export { nockerlToast } from './composites/toasts.js';
@@ -107,4 +111,6 @@ export { NOCKERL_STATUS_DISC_STYLES, NockerlStatusDisc, type NockerlStatusDiscPr
 export { NOCKERL_STATUS_DOT_STYLES, NockerlStatusDot, type NockerlStatusDotProps, type StatusKind, type StatusSize } from './primitives/StatusDot.js';
 export { NockerlSurface, type NockerlSurfaceLevel, type NockerlSurfaceProps, type NockerlSurfaceVariant } from './primitives/Surface.js';
 export { NOCKERL_SWITCH_STYLES, NockerlSwitch, type NockerlSwitchProps, type NockerlSwitchSize } from './primitives/Switch.js';
+export { NOCKERL_TASK_RANGE_STYLES, NockerlTaskRange, type NockerlTaskRangeProps } from './primitives/TaskRange.js';
+export { NOCKERL_TASK_SIGN_STYLES, NockerlTaskSign, type NockerlTaskSignProps, type NockerlTaskSignSize } from './primitives/TaskSign.js';
 export { NOCKERL_WELL_STYLES, NockerlWell, type NockerlWellLayout, type NockerlWellProps } from './primitives/Well.js';

@@ -41,6 +41,7 @@ import {
   NockerlSwitch,
   NockerlSystemLine,
   NockerlTabs,
+  NockerlTaskRow,
   NockerlTextArea,
   NockerlTextField,
   NockerlThinking,
@@ -87,6 +88,7 @@ const PARTS: Record<string, ReactNode> = {
   'nav item': <NockerlNavItem label={LONG} icon={icon} count={{ value: 3 }} />,
   stepper: <NockerlStepper orientation="vertical" current={0} steps={[{ label: LONG, description: LONG }]} />,
   'approval content': <NockerlApprovalContent title={LONG} subtitle={LONG} />,
+  task: <NockerlTaskRow task={{ id: 'a', name: LONG, state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: LONG, note: LONG }} onOpen={nothing} />,
   'to-do list': <NockerlTodoWidget title={LONG} items={[{ label: LONG, state: 'running', detail: LONG }]} />,
   tabs: <NockerlTabs label="x" tabs={[{ value: 'a', label: 'One', panel: LONG }]} value="a" />,
   dialog: (
