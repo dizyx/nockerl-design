@@ -16,7 +16,8 @@ export { ALERT_INTENT, type AlertIntent, type IntentColors } from './alertIntent
 export { NOCKERL_CALENDAR_STYLES, NockerlCalendar, MONTHS, WEEKDAYS, addDays, addMonths, buildGrid, fromDay, key, monIndex, sameDay, toDay, type NockerlCalendarMode, type NockerlCalendarProps, type Day } from './behaviors/Calendar.js';
 export { NOCKERL_LISTBOX_OPTION_STYLES, NockerlListboxOption, listboxRun, type NockerlListboxOptionProps, type ListboxOptionRun, type NockerlListboxOptionStatus } from './behaviors/ListboxOption.js';
 export { NOCKERL_LIST_ITEM_STYLES, NockerlListItem, type NockerlListItemProps, type NockerlListItemStatus } from './behaviors/ListItem.js';
-export { NOCKERL_MENU_STYLES, NockerlMenu, type ItemKind, type MenuItem, type NockerlMenuProps, type MenuTriggerApi, type OpenState } from './behaviors/Menu.js';
+export { NOCKERL_MENU_STYLES, NockerlMenu, type NockerlMenuProps, type MenuTriggerApi, type OpenState } from './behaviors/Menu.js';
+export type { ItemKind, MenuItem } from './behaviors/MenuList.js';
 export { NOCKERL_NAV_ITEM_STYLES, NockerlNavItem, type NavItemCount, type NockerlNavItemLayout, type NockerlNavItemProps, type NockerlNavItemStatus } from './behaviors/NavItem.js';
 export { NOCKERL_OVERLAY_STYLES, NockerlOverlay, type NockerlOverlayPlacement, type NockerlOverlayProps, type NockerlOverlayRenderApi } from './behaviors/Overlay.js';
 export { NOCKERL_POPOVER_STYLES, NockerlPopover, type NockerlPopoverHandle, type NockerlPopoverProps, type Side } from './behaviors/Popover.js';
@@ -48,7 +49,9 @@ export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlS
 export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, type NockerlStepperOrientation, type NockerlStepperProps } from './composites/Stepper.js';
 export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type NockerlTableColumn, type NockerlTableSort, type NockerlTableAlign, type NockerlTableSortDir, type NockerlTableDensity } from './composites/Table.js';
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
-export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent } from './composites/Toast.js';
+export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
+export { NOCKERL_TOAST_HOST_STYLES, NockerlToastHost, type NockerlToastHostProps } from './composites/ToastHost.js';
+export { nockerlToast } from './composites/toasts.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
 export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
 export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';
