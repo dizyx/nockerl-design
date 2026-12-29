@@ -7,8 +7,8 @@ import { nockerlLanguageLabel } from './languageLabel.js';
 
 type Language = keyof typeof LANGUAGE_PATHS;
 
-/** What else a language is called, and how its files end. */
-const ALSO: Partial<Record<Language, string>> = {
+/** What else a language is called, and how its files end. Android has the same list. */
+export const OTHER_NAMES: Partial<Record<Language, string>> = {
   typescript: 'ts mts cts',
   javascript: 'js mjs cjs node',
   react: 'tsx jsx typescriptreact javascriptreact',
@@ -36,7 +36,7 @@ const ALSO: Partial<Record<Language, string>> = {
 };
 
 const BY_NAME = new Map<string, Language>(
-  (Object.keys(LANGUAGE_PATHS) as Language[]).flatMap((language) => [language, ...(ALSO[language]?.split(' ') ?? [])].map((name) => [name, language] as const)),
+  (Object.keys(LANGUAGE_PATHS) as Language[]).flatMap((language) => [language, ...(OTHER_NAMES[language]?.split(' ') ?? [])].map((name) => [name, language] as const)),
 );
 
 /** What stands behind the last dot of a file. "Dockerfile" has none, and says it by itself. */

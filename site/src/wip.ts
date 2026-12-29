@@ -31,8 +31,7 @@ const WEB = [
 /** Our app for Android needs them, and the Kotlin package does not have them. */
 const ANDROID = [
   'floating-pills',
-  'radio-group',
-  'slider',
+  'photos',
   'tree',
 ];
 

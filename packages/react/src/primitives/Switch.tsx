@@ -133,8 +133,7 @@ export const NOCKERL_SWITCH_STYLES = `
 .nk-sw:disabled .nk-sw__track, .nk-sw[aria-disabled="true"] .nk-sw__track { filter: none; }
 .nk-sw:disabled .nk-sw__thumb, .nk-sw[aria-disabled="true"] .nk-sw__thumb { box-shadow: none; }
 .nk-sw--off-disabled { opacity: .55; }
-.nk-sw--on-disabled .nk-sw__track::after { opacity: .5; }
-.nk-sw--on-disabled .nk-sw__thumb { background: var(--color-card-surface1); }
+.nk-sw--on-disabled { opacity: .45; }
 
 /* While loading, a spinner rides inside the thumb; rotation is interpolatable. */
 .nk-sw__spin {

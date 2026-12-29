@@ -44,6 +44,7 @@ import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlShadowTintAlpha
+import com.dizyx.nockerl.design.tokens.NockerlSize
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 
 /**
@@ -144,6 +145,8 @@ fun NockerlBottomSheet(
         // over the scrim/whole window and breaks partial-height sizing.
         modifier = modifier,
         sheetState = sheetState,
+        // In a wide window it stands in the middle, as on the web.
+        sheetMaxWidth = NockerlSize.sheetMax,
         shape = sheetShape,
         // Transparent so the gradient [Column] below is the only visible ground.
         containerColor = Color.Transparent,

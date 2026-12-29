@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 131,
-    "withContract": 131,
-    "leaf": 90,
+    "components": 133,
+    "withContract": 133,
+    "leaf": 92,
     "optional": 35,
     "required": 6,
     "violations": 0,
@@ -869,6 +869,7 @@
         "LongPressPop",
         "Message",
         "MessageWaits",
+        "Photos",
         "Prose",
         "Sidebar",
         "StartPage",
@@ -1051,6 +1052,8 @@
         "OtpInput",
         "Pagination",
         "Panel",
+        "PhotoViewer",
+        "Photos",
         "Popover",
         "ProgressBar",
         "RecordingHud",
@@ -1511,6 +1514,7 @@
         "FloatingPills",
         "Message.dom.test",
         "MessageWaits",
+        "Photos",
         "Prose",
         "StartPage",
         "SystemLine",
@@ -1737,6 +1741,41 @@
         "Surface"
       ],
       "consumers": []
+    },
+    "PhotoViewer": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "Photos",
+        "Photos.dom.test"
+      ]
+    },
+    "Photos": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "FacetedBackground",
+        "Icon",
+        "Message",
+        "PhotoViewer",
+        "Skeleton"
+      ],
+      "consumers": [
+        "Photos.dom.test"
+      ]
     },
     "Popover": {
       "hierTier": "behavior",
@@ -2060,6 +2099,7 @@
         "Surface"
       ],
       "consumers": [
+        "Photos",
         "Skeleton.dom.test"
       ]
     },
