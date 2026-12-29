@@ -15,7 +15,7 @@ import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { smallProse } from '../smallProse.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
+import { CYAN, ERROR, MUTED } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
 /** `task` is what it was asked to do, `tool` a tool it used, `thought` what it thinks, and `state` what it is doing right now. */
@@ -39,7 +39,7 @@ export interface NockerlSubagentStepProps extends Omit<HTMLAttributes<HTMLDivEle
 }
 
 const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode; word?: string | undefined; said: string }> = {
-  done: { tone: SUCCESS, sign: SIGNS.check, said: 'Done' },
+  done: { tone: MUTED, sign: SIGNS.check, said: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, said: 'Failed' },
   running: { tone: CYAN, sign: SIGNS.dot, word: 'running', said: 'Running' },
   writing: { tone: CYAN, sign: SIGNS.dot, word: 'writing', said: 'Writing' },

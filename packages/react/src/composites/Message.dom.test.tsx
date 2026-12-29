@@ -314,7 +314,8 @@ test('the buttons work, and an action that cannot be used does nothing', async (
 
 test('the words of every status can be read on the ground of a chat', () => {
   const inks = [...NOCKERL_MESSAGE_STYLES.matchAll(/--nk-msg-tone: (.+?); --nk-msg-word: (.+?);/g)];
-  expect(inks).toHaveLength(5);
+  // Each status with a tone. "Sent" has none, and is as gray as the time beside it.
+  expect(inks).toHaveLength(4);
   for (const [, tone, word] of inks) {
     expect(word).toBe(softInk(tone!, 'var(--color-on-canvas)'));
     expect(lowest({ color: word!, background: 'transparent' }, ['color-chat-bg', 'color-canvas'])).toBeGreaterThan(4.5);

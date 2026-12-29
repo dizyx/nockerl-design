@@ -28,6 +28,9 @@ function mount(props: Partial<NockerlToolCardProps>) {
     // The words of it, for an expect.
     inside: () => host.querySelector('.nk-frame__body')?.textContent,
     arrow: () => host.querySelector('.nk-head__arrow svg') !== null,
+    // The color of how it is doing, and what the card and its tile have of their own.
+    tone: () => host.querySelector<HTMLElement>('.nk-sign')?.style.getPropertyValue('--nk-sign-tone'),
+    tile: () => [host.querySelector('.nk-tool')!.getAttribute('family'), host.querySelector('.nk-head__tile')!.getAttribute('style')],
     // What a screen reader finds: the button by its name, and everything that is not hidden from it.
     heard: () => {
       const copy = host.cloneNode(true) as HTMLElement;
@@ -177,15 +180,25 @@ test('a time is said the way people say it', () => {
   expect(['6s', '1s', '0.4s', '2m 5s', '1h 1m', '640ms', 'in 10 min', 'step 5'].map(spokenTime)).toEqual(['6 seconds', '1 second', '0.4 seconds', '2 minutes 5 seconds', '1 hour 1 minute', '640 milliseconds', 'in 10 min', 'step 5']);
 });
 
-test('the word of every status can be read on its wash, and the dark sign on every tile', () => {
+test('a color says that a call runs, needs an answer or went wrong, and everything else is gray', () => {
+  const { render, tone, tile } = mount({ time: '1s' });
+  const of = (status: NockerlToolStatus): string | undefined => {
+    render({ time: '1s', status, family: 'agent' });
+    return tone();
+  };
+  expect((['waiting', 'done', 'stopped', 'denied', 'unknown'] as const).map(of)).toEqual(Array(5).fill('var(--color-on-card-muted)'));
+  expect((['running', 'needsAnswer', 'failed'] as const).map(of)).toEqual(['var(--color-accent-primary)', 'var(--color-status-warning)', 'var(--color-status-error)']);
+  // The family that an app still passes changes nothing, and stays out of the page.
+  expect(tile()).toEqual([null, null]);
+});
+
+test('the word of every status can be read on its wash, and the sign on its tile', () => {
   const [, wash, words] = /background: (.+?); color: (.+?);/.exec(SIGN_CHIP_STYLES)!;
   for (const theme of THEMES) {
-    for (const tone of ['on-card-muted', 'accent-primary', 'status-success', 'status-error', 'status-warning']) {
+    for (const tone of ['on-card-muted', 'accent-primary', 'status-error', 'status-warning']) {
       const of = (style: string): string => style.replace('var(--nk-sign-tone)', `var(--color-${tone})`);
       expect(contrast(of(words!), of(wash!), 'color-card-surface1', theme), `${tone}, ${theme}`).toBeGreaterThan(4.5);
     }
-    for (const family of ['shell-fs', 'agent', 'scheduling', 'planning', 'external', 'default']) {
-      expect(contrast('var(--color-core-black)', 'transparent', `color-family-${family}`, theme), family).toBeGreaterThan(3);
-    }
+    expect(contrast('var(--color-on-card)', 'transparent', 'color-card-surface3', theme), theme).toBeGreaterThan(4.5);
   }
 });

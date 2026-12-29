@@ -37,7 +37,8 @@ export function contextLineColor(ratio: number): string {
 }
 
 // The dot priority ladder (attention > streaming > unread > active > idle) uses status
-// tokens only; cyan = active. Only the interactive chip shows a leading dot.
+// tokens only. Two of them are cyan: streaming pulses, and unread stands still. Only the
+// interactive chip shows a leading dot.
 export type NockerlSessionChipDot = 'attention' | 'streaming' | 'unread' | 'active' | 'idle';
 const DOT_COLOR: Record<NockerlSessionChipDot, string> = {
   attention: 'var(--color-dot-attention)',
@@ -131,7 +132,7 @@ export interface NockerlSessionChipProps {
   /** Whether it is the open session. Then it has a cyan ground and lies a little higher. */
   active: boolean;
   /**
-   * What it is doing, as a dot in front of its name: `attention` is yellow, `streaming` cyan, `unread` blue, `active` green and `idle` gray. The
+   * What it is doing, as a dot in front of its name: `attention` is yellow, `streaming` and `unread` are cyan, `active` is green and `idle` gray. The
    * first two pulse.
    */
   dot: NockerlSessionChipDot;

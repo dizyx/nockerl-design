@@ -59,7 +59,7 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
     line: given.line,
     time: given.time,
     expanded: given.expanded,
-    jobs: given.jobs.map(({ stops, opens, ...job }) => ({ icon, family: 'shellFs' as const, ...job, onStop: stops ? () => void called.push(`stop ${job.id}`) : undefined, onOpen: opens ? () => void called.push(`open ${job.id}`) : undefined })),
+    jobs: given.jobs.map(({ stops, opens, ...job }) => ({ icon, ...job, onStop: stops ? () => void called.push(`stop ${job.id}`) : undefined, onOpen: opens ? () => void called.push(`open ${job.id}`) : undefined })),
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: 'calc(100vh - 16px)' }}>

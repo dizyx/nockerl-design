@@ -228,7 +228,7 @@
     },
     "dotUnread": {
       "$type": "color",
-      "$value": "{color.core.categorical.sky600}"
+      "$value": "{color.core.cyan.800}"
     },
     "dotIdle": {
       "$type": "color",

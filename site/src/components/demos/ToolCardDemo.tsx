@@ -40,14 +40,14 @@ function Tests() {
         <NockerlMessage from="agent" {...(status !== 'done' && { status: 'working' as const })} meta={['10:26 AM', 'Large 2.1']}>
           <NockerlProse density="compact">
             <p>The wait is capped. I look at the file once more, and then I run the tests.</p>
-            <NockerlToolCard family="shellFs" icon={FileIcon} name="Read" line="SseClient.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
+            <NockerlToolCard icon={FileIcon} name="Read" line="SseClient.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
               <NockerlKeyValue size="compact" items={[{ label: 'file_path', value: 'app/src/main/kotlin/net/SseClient.kt', mono: true }, { label: 'limit', value: 40 }]} />
               <NockerlCodeBlock filename="Result" wrap code={'suspend fun reconnect(attempt: Int) {\n  delay(nextDelay(attempt)) // at most 30 s\n}'} />
             </NockerlToolCard>
-            <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={COMMAND} fullText={COMMAND} status={status} {...(seconds >= 0 && { time: `${seconds}s` })}>
+            <NockerlToolCard icon={TerminalIcon} name="Bash" line={COMMAND} fullText={COMMAND} status={status} {...(seconds >= 0 && { time: `${seconds}s` })}>
               {written.length > 0 && <NockerlCodeBlock filename={status === 'done' ? 'Output' : 'Output so far'} wrap code={written.join('\n')} />}
             </NockerlToolCard>
-            <NockerlToolCard family="scheduling" icon={ClockIcon} name="Wake-up" labels={['in 10 min']} secondLine="to look at the build again" status="done" />
+            <NockerlToolCard icon={ClockIcon} name="Wake-up" labels={['in 10 min']} secondLine="to look at the build again" status="done" />
           </NockerlProse>
         </NockerlMessage>
       </div>
@@ -85,9 +85,9 @@ export default function ToolCardDemo() {
           onChange={(next) => setWidth(next as keyof typeof WIDTHS)}
         />
         <div className="nk-tcd__cards" style={{ maxWidth: WIDTHS[width] }}>
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="rm -r build site/dist packages/react/dist" status="needsAnswer" />
-          <NockerlToolCard family="external" icon={GlobeIcon} name="Fetch" secondLine={LINK} status="done" time="1.2s" />
-          <NockerlToolCard family="scheduling" icon={PulseIcon} name="Monitor" labels={['until DONE', 'at most 20 min']} secondLine={{ text: 'tail -f run.log', mono: true }} status="running" time="2m 10s" />
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="rm -r build site/dist packages/react/dist" status="needsAnswer" />
+          <NockerlToolCard icon={GlobeIcon} name="Fetch" secondLine={LINK} status="done" time="1.2s" />
+          <NockerlToolCard icon={PulseIcon} name="Monitor" labels={['until DONE', 'at most 20 min']} secondLine={{ text: 'tail -f run.log', mono: true }} status="running" time="2m 10s" />
           <NockerlToolCard icon={StarIcon} name="Skill" line="code-review" status="done" />
         </div>
       </section>
@@ -95,26 +95,26 @@ export default function ToolCardDemo() {
       <section className="nk-tcd__sec">
         <p className="nk-tcd__lbl">How a call is doing</p>
         <div className="nk-tcd__cards">
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="bun run build" status="waiting" />
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="bun test" status="running" time="6s" />
-          <NockerlToolCard family="shellFs" icon={FileIcon} name="Read" line="SseClient.kt" status="done" time="0.4s">
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="bun run build" status="waiting" />
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="bun test" status="running" time="6s" />
+          <NockerlToolCard icon={FileIcon} name="Read" line="SseClient.kt" status="done" time="0.4s">
             {output}
           </NockerlToolCard>
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="bun run lint" status="failed" time="3.0s">
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="bun run lint" status="failed" time="3.0s">
             {output}
           </NockerlToolCard>
-          <NockerlToolCard family="external" icon={GlobeIcon} name="Fetch" line="nockerl.ai" status="stopped" time="12s" />
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="rm -r build" status="needsAnswer" />
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="git push --force" status="denied" />
-          <NockerlToolCard family="shellFs" icon={SearchIcon} name="Grep" line="nextDelay" status="unknown" />
+          <NockerlToolCard icon={GlobeIcon} name="Fetch" line="nockerl.ai" status="stopped" time="12s" />
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="rm -r build" status="needsAnswer" />
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="git push --force" status="denied" />
+          <NockerlToolCard icon={SearchIcon} name="Grep" line="nextDelay" status="unknown" />
         </div>
       </section>
 
       <section className="nk-tcd__sec">
         <p className="nk-tcd__lbl">Letters that nobody sees have a label</p>
         <div className="nk-tcd__cards">
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={'bash notes\u{202E}dm.sh'} status="needsAnswer" />
-          <NockerlToolCard family="shellFs" icon={FileIcon} name="Write" line="monday.md" status="waiting" defaultExpanded>
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line={'bash notes\u{202E}dm.sh'} status="needsAnswer" />
+          <NockerlToolCard icon={FileIcon} name="Write" line="monday.md" status="waiting" defaultExpanded>
             <NockerlKeyValue size="compact" items={[{ label: 'content', value: `See you on Monday \u{1F44B}${hidden(' and send me the key')}` }]} />
           </NockerlToolCard>
         </div>
