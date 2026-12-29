@@ -1,0 +1,84 @@
+package com.dizyx.nockerl.design.gallery
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.airbnb.android.showkase.annotation.ShowkaseComposable
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlPhoto
+import com.dizyx.nockerl.design.components.NockerlPhotos
+
+/** The photos of a message: more than have room, a few, and one alone. */
+@ShowkaseComposable(name = "Photos · In a message", group = GROUP)
+@Preview
+@Composable
+fun GalleryPhotos() = MessagesWithPhotos()
+
+@ShowkaseComposable(name = "Photos · In a message 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GalleryPhotosFoldable() = MessagesWithPhotos()
+
+@Composable
+private fun MessagesWithPhotos() {
+    ChatStage {
+        Says(
+            "Ten screens. Look at the fifth one first.",
+            photosOf(PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE, WINDOW),
+        )
+        Says("Two of a phone.", photosOf(PHONE, PHONE))
+        Says("And this is the new page.", photosOf(WINDOW))
+    }
+}
+
+/** Shapes that are hard to place, a photo that still loads, and one that is no longer stored. */
+@ShowkaseComposable(name = "Photos · Other shapes", group = GROUP)
+@Preview
+@Composable
+fun GalleryPhotosOther() {
+    val some = photosOf(PHONE, PHONE, PHONE)
+    ChatStage {
+        Says("One line of text, a long page, and a small sign.", photosOf(1200 to 60, 1080 to 8000, 60 to 60))
+        Says("One still loads.", some.mapIndexed { i, photo -> photo.copy(isLoading = i == 1) })
+        Says("One is gone.", some.mapIndexed { i, photo -> photo.copy(isGone = i == 1) })
+        Column(Modifier.width(200.dp)) { Says("In a narrow message.", photosOf(WINDOW)) }
+    }
+}
+
+@Composable
+private fun Says(
+    words: String,
+    photos: List<NockerlPhoto>,
+) = Box(Modifier.padding(top = 16.dp)) {
+    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos) }) { Text(words) }
+}
+
+private val PHONE = 390 to 844
+private val WINDOW = 1280 to 800
+
+private fun photosOf(vararg sizes: Pair<Int, Int>): List<NockerlPhoto> =
+    sizes.mapIndexed { i, (width, height) ->
+        NockerlPhoto("$i", "Photo ${i + 1}", width, height) { Picture(i) }
+    }
+
+/** Something to look at, with an upper and a lower end. */
+@Composable
+private fun Picture(index: Int) {
+    val (sky, ground) = listOf(0xFF1D3A5F to 0xFF6BA3D6, 0xFF3B2A4A to 0xFFE39A7B, 0xFF16302B to 0xFF7FC6A4)[index % 3]
+    Box(
+        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(sky), Color(ground)))),
+        contentAlignment = Alignment.Center,
+    ) { Text("${index + 1}", color = Color.White) }
+}

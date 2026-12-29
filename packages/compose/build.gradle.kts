@@ -3,6 +3,7 @@
 // project, detekt on the default config. AGP 9's built-in Kotlin means no kotlin-android.
 import com.vanniktech.maven.publish.DeploymentValidation
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.plugins.signing.SigningExtension
 
 plugins {
@@ -98,6 +99,11 @@ allprojects {
         verbose = true
         outputToConsole = true
         enableExperimentalRules = false
+    }
+
+    // A test that fails says why, also in the log of a run on GitHub.
+    tasks.withType<Test>().configureEach {
+        testLogging { exceptionFormat = TestExceptionFormat.FULL }
     }
 }
 

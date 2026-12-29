@@ -40,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
@@ -158,6 +159,8 @@ class AskedBeforehandTest {
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
+            "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
             "a spinner" to { NockerlSpinner(track = true) },
             "a switch" to { NockerlSwitch(true, {}) },
             "a switch with its words" to

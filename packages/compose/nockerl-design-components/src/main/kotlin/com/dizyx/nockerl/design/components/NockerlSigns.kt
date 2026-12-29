@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
- * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off.
  */
 
 /** Done, or arrived. */
@@ -125,6 +125,24 @@ internal val UnfoldSign: ImageVector = sign("Unfold", "m7 4 5 5 5-5M7 20l5-5 5 5
 /** It comes again. */
 internal val RepeatSign: ImageVector =
     sign("Repeat", "m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3")
+
+/** Several photos. */
+internal val PhotosSign: ImageVector =
+    sign(
+        name = "Photos",
+        path =
+            "M18 22H4a2 2 0 0 1-2-2V6M8 2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" +
+                "M14 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0Zm8 5-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18",
+    )
+
+/** A photo that is no longer there. */
+internal val PhotoOffSign: ImageVector =
+    sign(
+        name = "PhotoOff",
+        path =
+            "M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5 6 21M18 12l3 3" +
+                "M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9",
+    )
 
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(
