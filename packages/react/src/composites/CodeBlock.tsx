@@ -5,39 +5,37 @@
  * Nothing in it is cut off without a way to see it. A long line scrolls sideways, or breaks with `wrap`.
  * `maxLines` puts "Show all 214 lines" below, and never a second scroll bar into the page.
  *
- * It brings no highlighter. The colored pieces come from one, as `{ text, kind }`, and the six kinds are
- * the six colors for code.
+ * It colors the words by itself, in the languages that `codeRules.ts` knows. An app can also pass colored pieces of
+ * its own, as `{ text, kind }`. The six kinds are the six colors for code.
  *
- * A long file costs little, because only what is near the screen is drawn. The rest is there as plain text,
- * so that the search of the browser and a selection still find it.
+ * A long file costs little, because only what is near the screen is drawn and gets its colors. The rest is there as
+ * plain text, so that the search of the browser and a selection still find it.
  */
 import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
+import { addPiece, rulesFor, type CodeColors, type NockerlCodePiece } from '../codeColors.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { glued } from '../glued.js';
 import { unseen } from '../unseen.js';
+import { useCodeColors } from '../useCodeColors.js';
 import { useNear } from '../useNear.js';
 import { wide } from '../wide.js';
 
-/** What a piece of code is. Each has a color of its own, `--color-code-keyword` and so on. */
-export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'type' | 'comment';
-
-/** A piece of a line. Without a `kind` it has the color of the text. */
-export interface NockerlCodePiece {
-  text: string;
-  kind?: NockerlCodeKind | undefined;
-}
+export type { NockerlCodePiece } from '../codeColors.js';
+export type { NockerlCodeKind } from '../codeRules.js';
 
 export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The code as text, or in color: a list of lines, each a list of `{ text, kind }`. */
+  /** The code as a text, or in pieces that have their colors already: a list of lines, each a list of `{ text, kind }`. */
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
   filename?: string | undefined;
   /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. Its sign stands in front, when there is one. */
   language?: string | undefined;
+  /** Whether the words of a text get their colors. The `language` says which rules count, or the ending of the `filename`. Without rules for it, the code stays gray. */
+  colors?: boolean | undefined;
   /** Numbers in front of the lines. They stay where they are when the code scrolls sideways. */
   showLineNumbers?: boolean | undefined;
   /** The number of the first line, for a part of a file. */
@@ -90,8 +88,7 @@ const CODE_LINES_STYLES = `
 export const NOCKERL_CODE_BLOCK_STYLES = CODE_FRAME_STYLES + CODE_LINES_STYLES;
 
 const textOf = (line: Line): string => (typeof line === 'string' ? line : line.map((piece) => piece.text).join(''));
-const longest = (lines: Line[]): number =>
-  lines.reduce((most, line) => Math.max(most, typeof line === 'string' ? line.length : line.reduce((sum, { text }) => sum + text.length, 0)), 0);
+const lengthOf = (line: Line): number => (typeof line === 'string' ? line.length : line.reduce((sum, { text }) => sum + text.length, 0));
 
 function linesOf(code: string | NockerlCodePiece[][]): Line[] {
   const lines: Line[] = typeof code === 'string' ? code.split(/\r?\n/) : code;
@@ -99,34 +96,53 @@ function linesOf(code: string | NockerlCodePiece[][]): Line[] {
   return lines.length > 1 && textOf(lines.at(-1)!) === '' ? lines.slice(0, -1) : lines;
 }
 
+/** A line with its colors. What has none yet stands behind them as it is. */
+function inColor(line: Line, pieces: NockerlCodePiece[] = []): Line {
+  if (typeof line !== 'string' || pieces.every(({ kind }) => !kind)) return line;
+  const rest = line.slice(lengthOf(pieces));
+  return rest ? [...pieces, { text: rest }] : pieces;
+}
+
+/** Some lines as one text. What is gray is in one piece, also over the end of a line. */
+function inOne(lines: Line[]): NockerlCodePiece[] {
+  const all: NockerlCodePiece[] = [];
+  for (const line of lines) {
+    if (typeof line === 'string') addPiece(all, line);
+    else for (const { text, kind } of line) addPiece(all, text, kind);
+    addPiece(all, '\n');
+  }
+  return all;
+}
+
 const sameLine = (a: Line, b: Line): boolean =>
   a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every(({ text, kind }, i) => text === b[i]!.text && kind === b[i]!.kind));
 
-interface PartProps {
+interface RowsProps {
   lines: Line[];
   /** The number of its first line. */
   first: number;
   numbered: boolean;
   /** The numbers of its highlighted lines, with a space between them. */
   marked: string;
-  /** It belongs to a long file. */
-  long: boolean;
   /** Its long lines break. */
   wrap: boolean;
+  near: boolean;
+  box: RefObject<HTMLSpanElement | null>;
 }
 
-/** Some lines in a row. While code is being written, only the part that grows is drawn again. */
-const Part = memo(
-  function Part({ lines, first, numbered, marked, long, wrap }: PartProps) {
-    const box = useRef<HTMLSpanElement>(null);
-    const near = useNear(box, !long);
+/** Some lines in a row. While code is being written, only the ones that change are drawn again. */
+const Rows = memo(
+  function Rows({ lines, first, numbered, marked, wrap, near, box }: RowsProps) {
     const style = { '--nk-code-part': lines.length } as CSSProperties;
-    const show = (text: string): ReactNode => (near ? unseen(text, (seen) => wide(seen, wrap ? glued : undefined)) : text);
-    // Text without colors, numbers and washes needs no rows, however near it is.
-    if (!near || (!numbered && marked === '' && lines.every((line) => typeof line === 'string'))) {
+    const show = ({ text, kind }: NockerlCodePiece, key: number): ReactNode => {
+      const words = unseen(text, (seen) => wide(seen, wrap ? glued : undefined));
+      return kind ? <span key={key} className={`nk-code__${kind}`}>{words}</span> : <Fragment key={key}>{words}</Fragment>;
+    };
+    // Only a number and a wash need a row for each line.
+    if (!near || (!numbered && marked === '')) {
       return (
         <span ref={box} className="nk-code__part nk-code__part--plain" style={style}>
-          {show(lines.map((line) => `${textOf(line)}\n`).join(''))}
+          {near ? inOne(lines).map(show) : lines.map((line) => `${textOf(line)}\n`).join('')}
         </span>
       );
     }
@@ -137,12 +153,7 @@ const Part = memo(
           const number = String(first + i);
           return (
             <span key={i} className={marks.includes(number) ? 'nk-code__row nk-code__row--marked' : 'nk-code__row'} data-line={numbered ? number : undefined}>
-              {typeof line === 'string'
-                ? show(line)
-                : line.map(({ text, kind }, k) => (
-                    <Fragment key={k}>{kind ? <span className={`nk-code__${kind}`}>{show(text)}</span> : show(text)}</Fragment>
-                  ))}
-              {'\n'}
+              {inOne([line]).map(show)}
             </span>
           );
         })}
@@ -153,23 +164,40 @@ const Part = memo(
     a.first === b.first &&
     a.numbered === b.numbered &&
     a.marked === b.marked &&
-    a.long === b.long &&
     a.wrap === b.wrap &&
+    a.near === b.near &&
     a.lines.length === b.lines.length &&
     a.lines.every((line, i) => sameLine(line, b.lines[i]!)),
 );
+
+interface PartProps extends Omit<RowsProps, 'near' | 'box'> {
+  /** How many lines stand before it. */
+  before: number;
+  colored: CodeColors | undefined;
+  /** It belongs to a long file. */
+  long: boolean;
+}
+
+/** They get their colors when they are near the screen. */
+function Part({ lines, before, colored, long, ...rest }: PartProps) {
+  const box = useRef<HTMLSpanElement>(null);
+  const near = useNear(box, !long);
+  const pieces = near && colored?.(before + lines.length);
+  return <Rows {...rest} lines={pieces ? lines.map((line, i) => inColor(line, pieces[before + i])) : lines} near={near} box={box} />;
+}
 
 /**
  * Code in a box.
  *
  * @example
  * <NockerlCodeBlock filename="Output" code={output} maxLines={12} />
- * <NockerlCodeBlock filename="backoff.ts" language="TypeScript" code={highlighted} showLineNumbers highlightLines={[4]} />
+ * <NockerlCodeBlock filename="backoff.ts" language="TypeScript" code={code} showLineNumbers highlightLines={[4]} />
  */
 export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps>(function NockerlCodeBlock({
   code,
   filename,
   language,
+  colors = true,
   showLineNumbers = false,
   firstLine = 1,
   highlightLines = [],
@@ -185,6 +213,9 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   ...rest
 }, ref) {
   const lines = useMemo(() => linesOf(code), [code]);
+  const rules = colors && typeof code === 'string' ? rulesFor(language, filename) : undefined;
+  const text = useMemo(() => (rules ? lines.join('\n') : ''), [lines, rules]);
+  const colored = useCodeColors(text, rules);
   const [ownOpen, setOwnOpen] = useState(false);
   const open = expanded ?? ownOpen;
 
@@ -205,7 +236,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const cut = (more || tall) && !open;
   const shown = more && !open ? lines.slice(0, maxLines) : lines;
   const long = shown.length > SHORT;
-  const columns = useMemo(() => (long ? longest(lines) : 0), [long, lines]);
+  const columns = useMemo(() => (long ? lines.reduce((most, line) => Math.max(most, lengthOf(line)), 0) : 0), [long, lines]);
 
   const toggle = (): void => {
     setOwnOpen(!open);
@@ -214,12 +245,15 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
 
   const look = { wrap, cut, numbered: showLineNumbers };
   const parts = Array.from({ length: Math.ceil(shown.length / PART) }, (_, i) => {
-    const first = firstLine + i * PART;
+    const before = i * PART;
+    const first = firstLine + before;
     return (
       <Part
         key={i}
-        lines={shown.slice(i * PART, (i + 1) * PART)}
+        lines={shown.slice(before, before + PART)}
+        before={before}
         first={first}
+        colored={colored}
         numbered={showLineNumbers}
         marked={highlightLines.filter((line) => line >= first && line < first + PART).join(' ')}
         long={long}

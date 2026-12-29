@@ -29,6 +29,12 @@ const goTo = async (top: number): Promise<void> => {
 
 const line = (i: number): NockerlCodePiece[] => [{ text: 'fun', kind: 'keyword' }, { text: ` line${i}() = ` }, { text: `${i}`, kind: 'number' }];
 const long = Array.from({ length: 5000 }, (_, i) => (i === 3999 ? [...line(4000), { text: `  // ${'long '.repeat(40)}` }] : line(i + 1)));
+const textOf = (lines: NockerlCodePiece[][]): string => lines.map((pieces) => pieces.map(({ text }) => text).join('')).join('\n');
+/** The same code in colored pieces, and as a text that the box colors by itself. */
+const WAYS: [name: string, props: (lines: NockerlCodePiece[][]) => NockerlCodeBlockProps][] = [
+  ['in pieces', (lines) => ({ code: lines, filename: 'Large.kt', showLineNumbers: true })],
+  ['as a text', (lines) => ({ code: textOf(lines), filename: 'Large.kt', showLineNumbers: true })],
+];
 
 /** What there is of a long file, and how large it is. */
 const file = () =>
@@ -44,12 +50,12 @@ const onScreen = () =>
       .map((row) => [Number(row.dataset['line']), row.querySelectorAll('.nk-code__keyword').length]),
   );
 
-test('of 5,000 lines only the ones near the screen are drawn, and nothing moves while they are', async () => {
-  await show({ code: long, showLineNumbers: true, highlightLines: [2500] });
+test.each(WAYS)('of 5,000 lines %s only the ones near the screen are drawn, and nothing moves while they are', async (_, props) => {
+  await show({ ...props(long), highlightLines: [2500] });
   await goTo(0);
   const first = await file();
   expect(first.rows).toBeLessThan(500);
-  expect(first.text).toBe(long.map((pieces) => `${pieces.map(({ text }) => text).join('')}\n`).join(''));
+  expect(first.text).toBe(`${textOf(long)}\n`);
 
   for (const [top, number] of [[50_000, 2500], [80_000, 4000], [99_000, 4950]] as const) {
     await goTo(top);
@@ -157,7 +163,7 @@ test('a command breaks between its words, and never after a hyphen', async () =>
   expect((await file()).text).toBe(`${code}\n`);
 });
 
-test('while code is written, the lines that are there do not move', async () => {
+test.each(WAYS)('while code is written %s, the lines that are there do not move', async (_, props) => {
   const start = () =>
     page.evaluate(() => {
       const first = document.createRange();
@@ -166,17 +172,16 @@ test('while code is written, the lines that are there do not move', async () => 
       const { x, y } = first.getBoundingClientRect();
       return [x, y, box.left, box.top, box.width];
     });
-  await show({ code: long.slice(0, 1), filename: 'Large.kt', showLineNumbers: true });
+  await show(props(long.slice(0, 1)));
   const before = await start();
   for (const count of [2, 9, 10, 40, 99]) {
-    await show({ code: long.slice(0, count), filename: 'Large.kt', showLineNumbers: true }, true);
+    await show(props(long.slice(0, count)), true);
     expect(await start()).toEqual(before);
   }
 });
 
-// The last one, because after it the page belongs to another root.
-test('code that comes from a server gets its colors, too', async () => {
-  await page.evaluate((props) => (globalThis as unknown as { showFromServer: (props: unknown) => Promise<void> }).showFromServer(props), { code: long, showLineNumbers: true });
+test.each(WAYS)('code that comes from a server %s gets its colors, too', async (_, props) => {
+  await page.evaluate((next) => (globalThis as unknown as { showFromServer: (props: unknown) => Promise<void> }).showFromServer(next), props(long));
   await goTo(0);
   const rows = await onScreen();
   expect(rows.length).toBeGreaterThan(30);

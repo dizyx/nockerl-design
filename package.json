@@ -36,6 +36,7 @@
     "check:node-esm": "bun run scripts/check-node-esm.ts",
     "check:icons": "python3 scripts/measure-icon-geometry.py",
     "check:marks": "bun run scripts/check-marks.ts && python3 scripts/check-mark-images.py",
+    "code:rules": "bun run scripts/code-rules.ts",
     "marks": "bun run scripts/sync-marks.ts && python3 scripts/make-favicons.py && python3 scripts/make-appiconset.py"
   },
   "dependencies": {},

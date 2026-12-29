@@ -3,10 +3,9 @@
  * go into the parser: the link, the code and the table.
  */
 import { NockerlCodeBlock, NockerlLink, NockerlProseTable, type ComposeContract } from '@dizyx/nockerl-react';
-import { colored } from './_colored';
 
-const CODE = colored(`k|fun| f|nextDelay|(attempt: t|Int|): t|Long| =
-  minOf(n|30_000|, n|1_000| shl attempt) + Random.nextLong(n|250|)`);
+const CODE = `fun nextDelay(attempt: Int): Long =
+  minOf(30_000, 1_000 shl attempt) + Random.nextLong(250)`;
 
 const PICTURE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 140"><rect width="640" height="140" fill="teal"/><path d="M40 110 160 60 280 85 400 40 520 70 600 30" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',

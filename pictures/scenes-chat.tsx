@@ -10,8 +10,9 @@ import {
   NockerlProseTable,
   NockerlSurface,
   NockerlSystemLine,
-  type NockerlCodePiece,
 } from '../packages/react/src/index';
+import { codeColors } from '../packages/react/src/codeColors';
+import EXAMPLES from '../packages/compose/nockerl-design-components/src/test/resources/code-examples.txt' with { type: 'text' };
 
 const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
 const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
@@ -151,24 +152,15 @@ const systemLineOpens: Scene = {
   ),
 };
 
-/** Colored code in one line for each line: words between two bars have the color of the letter in front of them. */
-const KINDS = { k: 'keyword', f: 'function', s: 'string', n: 'number', t: 'type', c: 'comment' } as const;
-const colored = (code: string): NockerlCodePiece[][] =>
-  code.split('\n').map((line) =>
-    line
-      .split(/([kfsntc]\|[^|]*\|)/)
-      .filter(Boolean)
-      .map((text) => (/^[kfsntc]\|.*\|$/.test(text) ? { text: text.slice(2, -1), kind: KINDS[text[0] as keyof typeof KINDS] } : { text })),
-  );
-const KOTLIN = colored(`k|suspend| k|fun| f|reconnect|(attempt: t|Int|) {
-  delay(nextDelay(attempt)) c|// at most 30 s|
-}`);
-const TYPESCRIPT = colored(`k|import| { nextDelay } k|from| s|'./backoff'|;
+const KOTLIN = `suspend fun reconnect(attempt: Int) {
+  delay(nextDelay(attempt)) // at most 30 s
+}`;
+const TYPESCRIPT = `import { nextDelay } from './backoff';
 
-k|export async function| f|reconnect|(attempt: t|number|) {
-  k|await| f|sleep|(f|nextDelay|(attempt)); c|// at most 30 s, and a little randomness, so that not every client comes back at once|
-  k|if| (attempt > n|12|) k|throw new| t|Error|(s|'The gateway does not answer'|);
-}`);
+export async function reconnect(attempt: number) {
+  await sleep(nextDelay(attempt)); // at most 30 s, and a little randomness, so that not every client comes back at once
+  if (attempt > 12) throw new Error('The gateway does not answer');
+}`;
 const OUTPUT = Array.from({ length: 214 }, (_, i) => (i === 0 ? '> Task :app:testDebugUnitTest' : `${i} tests completed`)).join('\n');
 const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
 const PATH = 'packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlMessage.kt';
@@ -196,7 +188,7 @@ const codeKinds: Scene = {
       <NockerlCodeBlock filename={PATH} language="TypeScript" code={TYPESCRIPT} showLineNumbers highlightLines={[4]} />
       <NockerlCodeBlock language="TypeScript" code={TYPESCRIPT} showLineNumbers firstLine={97} highlightLines={[100]} wrap />
       <NockerlCodeBlock code="bun add @dizyx/nockerl-react" />
-      <NockerlCodeBlock code={TYPESCRIPT} highlightLines={[4]} />
+      <NockerlCodeBlock code={codeColors(TYPESCRIPT, 'typescript')(Infinity)} highlightLines={[4]} />
       <NockerlCodeBlock filename="Output" code={OUTPUT.split('\n').slice(0, 4).join('\n')} maxLines={2} expanded />
       <NockerlCodeBlock filename="Result" tone="error" code={'e: Backoff.kt:14:18 unresolved reference: Random\nBUILD FAILED in 3s'} />
       <NockerlCodeBlock size="slim" filename="Input" code={'{\n  "pattern": "localStorage"\n}'} />
@@ -204,6 +196,25 @@ const codeKinds: Scene = {
       <NockerlCodeBlock size="slim" code={COMMAND} wrap />
       <NockerlCodeBlock size="slim" filename="Result" tone="error" code="No such file: src/lib/unit.ts" />
     </NockerlMessage>
+  ),
+};
+
+/** The first example of each language. The colors stand in the file below each line. */
+const LANGUAGES = new Map<string, string>();
+for (const example of EXAMPLES.split(/^== /m).slice(1)) {
+  const [title, ...lines] = example.trimEnd().split('\n');
+  const language = title!.split(':')[0]!;
+  if (!LANGUAGES.has(language)) LANGUAGES.set(language, lines.filter((_, i) => i % 2 === 0).join('\n'));
+}
+const codeLanguages: Scene = {
+  name: 'code-languages',
+  widths: [1100],
+  show: () => (
+    <div style={{ columns: 2, columnGap: 20 }}>
+      {[...LANGUAGES].map(([language, text]) => (
+        <NockerlCodeBlock key={language} language={language} code={text} style={{ breakInside: 'avoid', marginBottom: 20 }} />
+      ))}
+    </div>
   ),
 };
 
@@ -540,4 +551,4 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];

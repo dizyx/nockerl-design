@@ -1,8 +1,9 @@
 // What the code box shows, copies and says. How it looks is in the pictures, and what only a browser knows
 // (what is on the screen, how long a line is, where things are) is in pictures/code.browser.ts.
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, jest, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { contrast, THEMES } from '../../../../scripts/contrast';
 import { NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodePiece } from './CodeBlock.js';
 
@@ -16,6 +17,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(() => root?.unmount());
   document.body.replaceChildren();
+  jest.useRealTimers();
 });
 
 async function mount(props: NockerlCodeBlockProps) {
@@ -30,6 +32,7 @@ async function mount(props: NockerlCodeBlockProps) {
     all,
     box: () => all('.nk-code')[0]!,
     text: () => all('.nk-code__lines')[0]!.textContent!,
+    colors: () => all('.nk-code__part span:not(.nk-code__row)').map((piece) => [piece.className.replace('nk-code__', ''), piece.textContent]),
     numbers: () => all('.nk-code__row').map((row) => row.dataset['line']),
     more: () => all('.nk-code__more')[0],
     click: (selector: string) => act(async () => all(selector)[0]!.click()),
@@ -51,13 +54,101 @@ test('it shows the text as it is, and the line break at the end is no line', asy
 });
 
 test('each colored piece has the color of its kind', async () => {
-  const { text, all } = await mount({ code: COLORED });
+  const { text, colors, render } = await mount({ code: COLORED });
   expect(text()).toBe('const answer = 42;\n\n// done\n');
-  expect(all('.nk-code__row span').map((piece) => [piece.className, piece.textContent])).toEqual([
-    ['nk-code__keyword', 'const'],
-    ['nk-code__number', '42'],
-    ['nk-code__comment', '// done'],
-  ]);
+  const seen = [['keyword', 'const'], ['number', '42'], ['comment', '// done']];
+  expect(colors()).toEqual(seen);
+  // They also keep it when the box could color the text by itself.
+  await render({ code: [[{ text: 'const a', kind: 'string' }]], language: 'ts' });
+  expect(colors()).toEqual([['string', 'const a']]);
+});
+
+const CODE = 'const answer = 42;\n\n// done';
+
+test('a text gets its colors by its language, or by the ending of its file', async () => {
+  const { text, colors, render } = await mount({ code: CODE, language: 'TypeScript' });
+  const seen = [['keyword', 'const'], ['number', '42'], ['comment', '// done']];
+  expect([colors(), text()]).toEqual([seen, `${CODE}\n`]);
+  await render({ code: `${CODE}\r\n`, filename: 'src/net/wait.ts', size: 'slim', showLineNumbers: true });
+  expect([colors(), text()]).toEqual([seen, `${CODE}\n`]);
+  for (const props of [{}, { filename: 'Output' }, { language: 'text', filename: 'wait.ts' }, { language: 'ts', colors: false }]) {
+    await render({ code: CODE, ...props });
+    expect([colors(), text()], JSON.stringify(props)).toEqual([[], `${CODE}\n`]);
+  }
+});
+
+test('every part of a longer code has its own colors', async () => {
+  const count = 120;
+  const { text, colors } = await mount({ code: Array.from({ length: count }, (_, i) => `let a${i} = ${i};`).join('\n'), language: 'ts' });
+  expect(text()).toBe(Array.from({ length: count }, (_, i) => `let a${i} = ${i};\n`).join(''));
+  expect(colors()).toEqual(Array.from({ length: count }, (_, i) => [['keyword', 'let'], ['number', `${i}`]]).flat());
+});
+
+test('a long text without colors has its labels as soon as it is on the screen', async () => {
+  const { all } = await mount({ code: `${lines(300)}\u202E` });
+  expect(all('.nk-unseen').map((label) => label.dataset['label'])).toEqual(['U+202E']);
+});
+
+test('a server sends the colors of a short code, and a long one gets them on the screen', () => {
+  const html = (count: number): string => renderToStaticMarkup(<NockerlCodeBlock code={'let a;\n'.repeat(count)} language="ts" />);
+  expect(html(200).match(/nk-code__keyword"/g)).toHaveLength(200);
+  expect(html(201)).not.toContain('nk-code__keyword"');
+});
+
+test('a very long line is there and gray, and the others have their colors', async () => {
+  const { text, colors, render } = await mount({ code: '', language: 'ts' });
+  const long = 'b'.repeat(3000);
+  // Some browsers begin a new line behind these two signs, and the code does not.
+  for (const line of [`let b = '${long}';`, `let b;\u2028${long}`, `${long}\rlet b;`]) {
+    const code = `let a;\n${line}\nlet c;`;
+    await render({ code, language: 'ts' });
+    expect([text() === `${code}\n`, colors()[0], colors().at(-1)]).toEqual([true, ['keyword', 'let'], ['keyword', 'let']]);
+  }
+});
+
+test('while code is being written, a line gets its colors when it is finished, and keeps them', async () => {
+  jest.useFakeTimers();
+  const { render, text, colors } = await mount({ code: '', language: 'ts' });
+  /** A Markdown parser puts a line break behind what is there so far. */
+  const write = async (code: string): Promise<unknown> => {
+    await render({ code: `${code}\n`, language: 'ts' });
+    expect(text()).toBe(`${code}\n`);
+    return colors();
+  };
+  expect(await write('con')).toEqual([]);
+  expect(await write('const a = 1')).toEqual([]);
+  const first = [['keyword', 'const'], ['number', '12']];
+  expect(await write('const a = 12;\nlet')).toEqual(first);
+  expect(await write('const a = 12;\nlet b = "t')).toEqual(first);
+  // Then nothing comes for half a second.
+  await act(() => void jest.advanceTimersByTime(499));
+  expect(colors()).toEqual(first);
+  await act(() => void jest.advanceTimersByTime(1));
+  expect(colors()).toEqual([...first, ['keyword', 'let']]);
+  // It goes on.
+  expect(await write('const a = 12;\nlet b = "two";')).toEqual([...first, ['keyword', 'let']]);
+  expect(await write('const a = 12;\nlet b = "two";\n//')).toEqual([...first, ['keyword', 'let'], ['string', '"two"']]);
+  await act(() => void jest.advanceTimersByTime(300));
+  expect(await write('const a = 12;\nlet b = "two";\n// e')).toEqual([...first, ['keyword', 'let'], ['string', '"two"']]);
+  // The half second begins anew with each letter.
+  await act(() => void jest.advanceTimersByTime(300));
+  expect(colors()).toHaveLength(4);
+  await act(() => void jest.advanceTimersByTime(200));
+  expect(colors()).toHaveLength(5);
+});
+
+test('another code in the same box has its colors at once', async () => {
+  const { render, colors } = await mount({ code: 'const a = 1;', language: 'ts' });
+  await render({ code: 'let b;', language: 'ts' });
+  expect(colors()).toEqual([['keyword', 'let']]);
+  await render({ code: 'let b;', language: 'kotlin' });
+  expect(colors()).toEqual([]);
+  await render({ code: 'fun b() {}', language: 'kotlin' });
+  expect(colors()).toEqual([['keyword', 'fun'], ['function', 'b']]);
+  // It was empty until the code had arrived.
+  await render({ code: '', language: 'kotlin' });
+  await render({ code: 'fun b()', language: 'kotlin' });
+  expect(colors()).toEqual([['keyword', 'fun'], ['function', 'b']]);
 });
 
 test('numbers begin where the caller says, and a highlighted line is meant by its number', async () => {
