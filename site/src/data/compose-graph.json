@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 128,
-    "withContract": 128,
-    "leaf": 88,
+    "components": 129,
+    "withContract": 129,
+    "leaf": 89,
     "optional": 34,
     "required": 6,
     "violations": 0,
@@ -425,12 +425,12 @@
         "Icon",
         "IconButton",
         "Message",
-        "RecordingHud",
-        "RunningBox"
+        "MessageLine",
+        "RecordingHud"
       ],
       "consumers": [
         "HowExample",
-        "RunningBox.dom.test",
+        "MessageLine.dom.test",
         "StartPage"
       ]
     },
@@ -1027,6 +1027,7 @@
         "IconButton",
         "JobRow",
         "JumpToLatest",
+        "LineTag",
         "Link",
         "List",
         "ListItem",
@@ -1035,6 +1036,7 @@
         "Menu",
         "MenuList",
         "Message",
+        "MessageLine",
         "MoreButton",
         "MultiSelect",
         "NavItem",
@@ -1045,7 +1047,6 @@
         "Popover",
         "ProgressBar",
         "RecordingHud",
-        "RunningBox",
         "RunningJob",
         "SearchField",
         "SegmentedControl",
@@ -1244,6 +1245,21 @@
       "consumers": [
         "Chart",
         "LineChart.dom.test"
+      ]
+    },
+    "LineTag": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "MessageLine"
       ]
     },
     "Link": {
@@ -1467,6 +1483,26 @@
         "SystemLine",
         "Thinking",
         "ToolCard"
+      ]
+    },
+    "MessageLine": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "LineTag",
+        "RunningJob"
+      ],
+      "consumers": [
+        "ChatInput"
       ]
     },
     "MoreButton": {
@@ -1787,27 +1823,6 @@
         "ChatInput"
       ]
     },
-    "RunningBox": {
-      "hierTier": "behavior",
-      "tier": "optional",
-      "slots": {
-        "default": {
-          "accepts": "*",
-          "required": false
-        }
-      },
-      "owns": [
-        "button"
-      ],
-      "hasContract": true,
-      "renders": [
-        "Icon",
-        "RunningJob"
-      ],
-      "consumers": [
-        "ChatInput"
-      ]
-    },
     "RunningJob": {
       "hierTier": "behavior",
       "tier": "leaf",
@@ -1821,7 +1836,7 @@
         "SmallButton"
       ],
       "consumers": [
-        "RunningBox"
+        "MessageLine"
       ]
     },
     "SearchField": {
