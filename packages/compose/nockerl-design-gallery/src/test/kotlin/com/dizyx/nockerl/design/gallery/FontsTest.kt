@@ -58,6 +58,15 @@ class FontsTest {
     }
 
     @Test
+    fun `nobody gets a bold that was never drawn`() {
+        val body = NockerlTypography.bodyLarge
+        for ((style, boldest) in listOf(body to FontWeight.Medium, body.nockerlMono() to FontWeight.Normal)) {
+            val (asked, drawn) = listOf(FontWeight.Bold, boldest).map { pictureOf(style.copy(fontWeight = it)) }
+            assertTrue("$boldest", asked.sameAs(drawn))
+        }
+    }
+
+    @Test
     fun `a slanted text in Space Mono has the letters that were drawn for it`() {
         val slanted = TextStyle(fontFamily = NockerlMono, fontStyle = FontStyle.Italic)
         // Without a font for it, Compose only tilts the upright letters.

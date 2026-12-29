@@ -19,14 +19,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
-import { NockerlButton } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlEmptyState } from '@dizyx/nockerl-react';
 import { Inbox, Plus, RotateCcw } from 'lucide-react';
 
-// First-run onboarding: the brand mark + a primary
-// call-to-action.
-<EmptyState
+// Somebody is here for the first time: a cyan icon, and the
+// button that begins.
+<NockerlEmptyState
   icon={<Plus />}
   tone="brand"
   title="No sessions yet"
@@ -34,17 +32,18 @@ import { Inbox, Plus, RotateCcw } from 'lucide-react';
   actions={<NockerlButton text="Create session" variant="primary" onClick={createSession} />}
 />;
 
-// No search results: a hint + a recover action (title switches on
-// the query).
-<EmptyState
+// A search has found nothing. In a card or in a narrow column,
+// `compact` makes all of it smaller.
+<NockerlEmptyState
+  compact
   icon={<Inbox />}
-  title={query ? 'No matches' : 'No results'}
+  title="No matches"
   description="Try a different search or clear the filter."
   actions={<NockerlButton text="Clear filter" variant="secondary" onClick={clearFilter} />}
 />;
 
-// Failed to load: the warm error tone + a Retry.
-<EmptyState
+// Something could not be loaded: a red icon, and a second try.
+<NockerlEmptyState
   icon={<RotateCcw />}
   tone="error"
   title="Couldn't load files"
@@ -114,17 +113,10 @@ NockerlInsetIcon(systemName: "magnifyingglass", size: .sm)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'title', type: 'string', required: true, description: 'The headline. Bound to the <code>title.large</code> type role.' },
-    { name: 'icon', type: 'ReactNode', description: 'A stroke glyph rendered in a recessed icon well above the title (muted by default).' },
-    { name: 'description', type: 'string', description: 'Supporting line under the title (<code>body.medium</code> role). Keep it to one or two short sentences.' },
-    { name: 'tone', type: "'neutral' | 'brand' | 'error'", default: "'neutral'", description: 'Icon-well treatment: <code>neutral</code> muted, <code>brand</code> cyan (first-run), <code>error</code> warm status (failed-to-load). Never color alone, always paired with icon + text.' },
-    { name: 'actions', type: 'ReactNode', description: 'Optional call-to-action(s), typically one primary <code>Button</code> plus an optional ghost. Centered under the description.' },
-    { name: 'compact', type: 'boolean', default: 'false', description: 'Denser rhythm + smaller well for a short inline list rather than a full region.' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlEmptyState" />
+
+It takes all the room that a column or a grid has left, and stands in its middle. The title is no heading, so it does not
+change the outline of your page.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -189,8 +181,8 @@ The recessed icon is also a component of its own:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship `NockerlEmptyState`. On web it is a spec with a live demo, and
-`@dizyx/nockerl-react` does not export it yet.
-
-- **Icon:** an `ImageVector` on Kotlin, an SF Symbol on Swift. The web spec draws its own illustrations.
+- **Icon:** an svg on the web, an `ImageVector` on Kotlin, an SF Symbol on Swift.
+- **Buttons:** `actions` on the web, `action` on Kotlin and Swift.
+- **A smaller one:** `compact`, only on the web.
+- **The sunken icon alone:** `NockerlInsetIcon` on Kotlin and Swift. On the web it is only a part of this one.
 </DocCallout>

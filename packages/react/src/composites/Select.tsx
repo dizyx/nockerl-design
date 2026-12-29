@@ -31,6 +31,7 @@ import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropdown, follow } from '../place.js';
+import { isLetter, Typed } from '../typing.js';
 
 export type NockerlSelectStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 export type NockerlSelectSize = 'sm' | 'md';
@@ -85,6 +86,9 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-well.nk-sel__trigger { width: 100%; text-align: left; cursor: pointer; color: var(--color-on-card); font: inherit; }
 .nk-well.nk-sel__trigger--md { min-height: var(--size-min-touch); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
 .nk-well.nk-sel__trigger--sm { min-height: 34px; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }
+/* The well has our ring for the focus, and the one of the browser came on top of it. With the high contrast of Windows,
+   shadows are gone, and this line gets a color. */
+.nk-well.nk-sel__trigger:focus-visible { outline: var(--space-0-5) solid transparent; }
 /* disabled: NockerlWell draws the flat recessed treatment; the trigger only tints its own
    descendants and swaps the cursor. Two-class specificity so it beats NockerlWell's hover. */
 .nk-well.nk-sel__trigger.is-disabled { cursor: not-allowed; }
@@ -202,7 +206,7 @@ export function NockerlSelect({
   const layerRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const typeahead = useRef<{ buf: string; at: number }>({ buf: '', at: 0 });
+  const [typed] = useState(() => new Typed());
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false); // tracked focus → NockerlWell's is-focus ring (mirrors NockerlTextField)
   const [active, setActive] = useState(0); // index into `navigable` (the keyboard cursor)
@@ -230,21 +234,6 @@ export function NockerlSelect({
     close();
   };
 
-  // Typeahead: jump to the next option whose label starts with the typed run
-  // (the standard listbox affordance; this is select's only "typing", not a filter).
-  const onType = (key: string) => {
-    const now = Date.now();
-    const t = typeahead.current;
-    t.buf = now - t.at > 600 ? key : t.buf + key;
-    t.at = now;
-    const q = t.buf.toLowerCase();
-    const from = t.buf.length === 1 ? active + 1 : active; // repeat-key cycles
-    for (let n = 0; n < navigable.length; n += 1) {
-      const idx = (from + n) % navigable.length;
-      if (navigable[idx]!.label.toLowerCase().startsWith(q)) { setActive(idx); break; }
-    }
-  };
-
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
     const k = e.key;
@@ -256,9 +245,13 @@ export function NockerlSelect({
     else if (k === 'ArrowUp') { e.preventDefault(); setActive((i) => clampActive(i - 1)); }
     else if (k === 'Home') { e.preventDefault(); setActive(0); }
     else if (k === 'End') { e.preventDefault(); setActive(navigable.length - 1); }
-    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (navigable[active]) commit(navigable[active]!); }
+    else if (k === 'Enter' || (k === ' ' && !typed.goesOn)) { e.preventDefault(); if (navigable[active]) commit(navigable[active]!); }
     else if (k === 'Tab') close(); // Tab commits nothing, just dismisses
-    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); onType(k); }
+    else if (isLetter(e)) {
+      e.preventDefault();
+      const to = typed.add(k, navigable.map((o) => o.label), active);
+      if (to >= 0) setActive(to);
+    }
   };
 
   // As wide as the field and right below it, or right above it when there is no room, and lower when there is none
