@@ -68,6 +68,7 @@ export const NOCKERL_PHOTOS_STYLES = `
 .nk-photos__more svg { display: block; width: var(--icon-md); height: var(--icon-md); }
 `;
 
+// Lucide: image-off.
 const GONE = <NockerlIcon path="M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5 6 21M18 12l3 3M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9" />;
 
 /** What a photo has said about itself: that it is still on its way, how large it is, or that it cannot be loaded. */
