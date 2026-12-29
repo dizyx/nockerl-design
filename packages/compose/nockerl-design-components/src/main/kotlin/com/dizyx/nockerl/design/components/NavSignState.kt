@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 
 /** A sign on the line, also while it comes or goes. */
 @Stable
@@ -18,6 +19,9 @@ internal class NavSignState(
     /** Whether one sees it, and its ring. */
     var isSeen by mutableStateOf(true)
     var hasRing by mutableStateOf(false)
+
+    /** For the keyboard. */
+    val focus = FocusRequester()
 
     /** Where it stands, how much of it is there, and how much of its ring. */
     val along = Moving(0.0)

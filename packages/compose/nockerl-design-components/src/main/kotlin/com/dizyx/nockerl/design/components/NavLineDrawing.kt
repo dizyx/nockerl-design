@@ -81,4 +81,6 @@ internal fun DrawScope.drawNavLine(
             clipPath(ground) { inReadingDirection { drawNavNames(model, names, room, now, colors) } }
         }
     }
+    val isAtRest = now.out == 0.0 && now.all == 0.0 && now.pulled <= 0
+    if (isAtRest && model.hovered != null) drawNameForMouse(model, names, room, colors)
 }

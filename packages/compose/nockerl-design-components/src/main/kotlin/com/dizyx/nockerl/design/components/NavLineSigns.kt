@@ -2,12 +2,15 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -30,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import kotlinx.coroutines.delay
 
 /** The line with everything that stands on it, and with the names when somebody has pulled it out. */
 @Composable
@@ -64,6 +68,7 @@ internal fun NavLineSigns(
             Modifier
                 .semantics { isTraversalGroup = true }
                 .selectableGroup()
+                .then(model.keys.leaves())
                 .pointerInput(model, isMirrored) {
                     pullsLine(
                         model = model,
@@ -110,6 +115,8 @@ private fun NavLineSign(
     val sign = if (state.sign.kind == NavSignKind.DOTS) model.dots() else state.sign
     val isOpen = model.isOpen(sign.id)
     val source = remember { MutableInteractionSource() }
+    val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    UnderMouse(source, sign.id, model)
     val tap =
         if (sign.leads) {
             Modifier.selectable(isOpen, source, indication = null, sign.stop.enabled, Role.Tab) { model.tap(sign) }
@@ -125,6 +132,7 @@ private fun NavLineSign(
                     contentDescription = sign.said()
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
                 }.then(nothing)
+                .then(model.keys.reaches(state, isSide, isMirrored))
                 .then(tap),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -140,3 +148,24 @@ private fun NavLineSign(
         )
     }
 }
+
+/** A mouse that rests on a sign gets to see its name, as at every button that is only a sign. */
+@Composable
+private fun UnderMouse(
+    source: InteractionSource,
+    id: String,
+    model: NavLineModel,
+) {
+    val isThere by source.collectIsHoveredAsState()
+    LaunchedEffect(isThere) {
+        if (isThere) {
+            delay(RESTS)
+            model.hovered = id
+        } else if (model.hovered == id) {
+            model.hovered = null
+        }
+    }
+}
+
+/** So long a mouse has to rest there, in thousandths of a second. */
+private const val RESTS = 400L

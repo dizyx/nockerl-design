@@ -41,6 +41,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -95,6 +97,9 @@ internal fun NavLineList(
 ) {
     val room = model.room ?: return
     val on = model.on
+    val open = remember { FocusRequester() }
+    val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    LaunchedEffect(Unit) { if (byKeys) open.requestFocus() }
     Column(Modifier.fillMaxSize().behindLine(model).padding(top = room.screen.top.dp)) {
         Row(Modifier.height(LIST_HEAD.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.padding(start = BESIDE_SIGN).size(NAV_SIGN), contentAlignment = Alignment.Center) {
@@ -103,10 +108,15 @@ internal fun NavLineList(
             NavLineHead(model, onNew, Modifier.padding(start = BEFORE_NAME))
         }
         LazyColumn(Modifier.weight(1f)) {
-            items(listOf(on.head) + on.sessions, key = { it.id }) { NavLineRow(it, model, grown) }
+            val row =
+                @Composable { sign: NavSign ->
+                    val focus = if (sign.id == model.shown) Modifier.focusRequester(open) else Modifier
+                    NavLineRow(sign, model, grown, focus)
+                }
+            items(listOf(on.head) + on.sessions, key = { it.id }) { row(it) }
             if (on.others.isNotEmpty()) item { Spacer(Modifier.height(BETWEEN_ROWS.dp)) }
-            items(on.others, key = { it.id }) { NavLineRow(it, model, grown) }
-            if (model.groups.isNotEmpty()) item { NavLineRow(NAV_DOTS, model, grown) }
+            items(on.others, key = { it.id }) { row(it) }
+            if (model.groups.isNotEmpty()) item { row(NAV_DOTS) }
         }
         Row(
             modifier = Modifier.fillMaxWidth().height((LIST_PLACES * grown).dp).padding(horizontal = BESIDE_SIGN),
@@ -124,6 +134,7 @@ private fun NavLineRow(
     sign: NavSign,
     model: NavLineModel,
     grown: Float,
+    modifier: Modifier,
 ) {
     val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
@@ -149,6 +160,7 @@ private fun NavLineRow(
                 .fillMaxWidth()
                 .heightIn(min = (NAV_PITCH * grown).dp)
                 .semantics { contentDescription = listOfNotNull(sign.said(), time?.let(::spokenTime)).joinToString() }
+                .then(modifier)
                 .then(tap)
                 .padding(start = BESIDE_SIGN, end = Space.space4),
         verticalAlignment = Alignment.CenterVertically,
@@ -223,7 +235,9 @@ internal fun NavLineAll(
     var words by rememberSaveable { mutableStateOf("") }
     val found = model.find(words, chosen)
     val field = remember { FocusRequester() }
-    LaunchedEffect(model.searches) { if (model.searches) field.requestFocus() }
+    // With a real keyboard, somebody can just type.
+    val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    LaunchedEffect(model.searches) { if (model.searches || byKeys) field.requestFocus() }
     Column(
         Modifier
             .fillMaxSize()

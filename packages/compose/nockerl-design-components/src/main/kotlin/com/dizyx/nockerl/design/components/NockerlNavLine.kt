@@ -19,6 +19,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -88,7 +93,13 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val pages = setOfNotNull(open, beside)
-    Box(modifier) {
+    Box(
+        modifier.onPreviewKeyEvent {
+            val closes = model.liesAbove && it.key == Key.Escape
+            if (closes && it.type == KeyEventType.KeyDown) model.goBack().also { model.keys.comeBack() }
+            closes
+        },
+    ) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
         Layout(
             contents =
@@ -99,13 +110,7 @@ fun NockerlNavLine(
                     { NavLineSigns(model, grown, onNew) },
                 ),
             measurePolicy =
-                remember(
-                    model,
-                    all,
-                    model.shown,
-                    grown,
-                    insets,
-                ) { NavLineFrame(model, all, model.shown, grown, insets) },
+                remember(model, all, pages, grown, insets) { NavLineFrame(model, all, pages, grown, insets) },
         )
     }
     GoesBack(model.shown != open) { onOpen(open) }

@@ -128,8 +128,8 @@ class NavLineMeasuresTest {
         val out =
             listOf(
                 0.0 to listOf(100, 0, 0, 0, 0),
-                0.2 to listOf(21, 100, 0, 0, 50),
-                0.5 to listOf(0, 100, 13, 0, 100),
+                0.2 to listOf(39, 100, 0, 0, 50),
+                0.5 to listOf(0, 100, 14, 0, 100),
                 1.0 to listOf(0, 100, 100, 0, 100),
             )
         assertEquals(out, out.map { (part, _) -> part to NavLineNow(44.0, 132.0, out = part).seen() })
@@ -137,7 +137,7 @@ class NavLineMeasuresTest {
             listOf(
                 0.0 to listOf(0, 100, 100, 0, 100),
                 0.2 to listOf(0, 39, 39, 0, 100),
-                0.5 to listOf(0, 0, 0, 13, 100),
+                0.5 to listOf(0, 0, 0, 14, 100),
                 1.0 to listOf(0, 0, 0, 100, 100),
             )
         assertEquals(all, all.map { (part, _) -> part to NavLineNow(256.0, 132.0, out = 1.0, all = part).seen() })

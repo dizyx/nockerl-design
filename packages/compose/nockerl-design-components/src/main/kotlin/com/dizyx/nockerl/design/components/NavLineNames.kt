@@ -4,7 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -23,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.dizyx.nockerl.design.tokens.FontSize
 import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
+import com.dizyx.nockerl.design.tokens.Radius
 import kotlin.math.max
 
 /** The names of the signs. Each one is measured once, in both sizes. In between, its letters only get larger or smaller. */
@@ -32,6 +36,7 @@ internal class NavLineNames(
     private val density: Density,
     name: TextStyle,
     private val says: TextStyle,
+    private val tip: TextStyle,
 ) {
     private val small = name.copy(lineHeight = 1.25.em)
 
@@ -48,6 +53,11 @@ internal class NavLineNames(
         measured.getOrPut(stop) {
             NavLineName(measure(stop.name, small), measure(stop.name, large), stop.says?.let { measure(it, says) })
         }
+
+    /** The name for a mouse, as small as at every other button that is only a sign. */
+    fun tipOf(stop: NockerlNavStop): TextLayoutResult = tips.getOrPut(stop) { measure(stop.name, tip) }
+
+    private val tips = mutableMapOf<NockerlNavStop, TextLayoutResult>()
 
     private fun measure(
         words: String,
@@ -73,7 +83,8 @@ internal class NavLineName(
 internal fun rememberNavLineNames(): NavLineNames {
     val (measurer, density) = rememberTextMeasurer(cacheSize = 0) to LocalDensity.current
     val (name, says) = MaterialTheme.typography.run { bodyLarge to bodyMedium }
-    return remember(measurer, density, name, says) { NavLineNames(measurer, density, name, says) }
+    val tip = MaterialTheme.typography.labelMedium.copy(fontWeight = NockerlLabelWeight)
+    return remember(measurer, density, name, says, tip) { NavLineNames(measurer, density, name, says, tip) }
 }
 
 /** The names on the ground of the line that somebody pulls. What the finger is at stands largest. */
@@ -188,6 +199,34 @@ private fun DrawScope.drawNameInPeak(
     drawText(name.large, colors.accentPrimary, Offset(middle - name.large.size.width / 2f, top), alpha)
     val words = name.says ?: return
     drawText(words, colors.onChrome, Offset(middle - words.size.width / 2f, top + name.large.size.height), alpha)
+}
+
+/** The name of the sign that a mouse rests on. It stands beside it, and across the top below the line. */
+internal fun DrawScope.drawNameForMouse(
+    model: NavLineModel,
+    names: NavLineNames,
+    room: NavLineRoom,
+    colors: NockerlColors,
+) {
+    val state = model.signs.firstOrNull { it.isSeen && it.sign.id == model.hovered } ?: return
+    val words = names.tipOf(if (state.sign.kind == NavSignKind.DOTS) model.dots().stop else state.sign.stop)
+    val (beside, above) = 8.dp.toPx() to 4.dp.toPx()
+    val size = Size(words.size.width + 2 * beside, words.size.height + 2 * above)
+    val isMirrored = layoutDirection == LayoutDirection.Rtl
+    val along =
+        state.along.at.dp
+            .toPx()
+    val at =
+        if (room.shape == NavLineShape.SIDE) {
+            val x = (room.strip + 4).dp.toPx()
+            Offset(if (isMirrored) this.size.width - x - size.width else x, along - size.height / 2)
+        } else {
+            val middle = if (isMirrored) this.size.width - along else along
+            val left = (middle - size.width / 2).coerceIn(above, max(above, this.size.width - size.width - above))
+            Offset(left, (room.base + NAV_PEAK_DEEP + 4).dp.toPx())
+        }
+    drawRoundRect(colors.onCanvas, at, size, CornerRadius(minOf(Radius.control.toPx(), size.height / 2)))
+    drawText(words, colors.canvas, at + Offset(beside, above))
 }
 
 /** So much a large name goes up to make room for the words below it. */

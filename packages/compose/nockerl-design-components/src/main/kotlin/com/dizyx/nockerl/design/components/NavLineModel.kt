@@ -84,6 +84,11 @@ internal class NavLineModel(
     /** Meanwhile somebody has come or gone. While a finger is on the line, nobody moves. */
     private var waits: NavLineRoom? = null
 
+    val keys = NavLineKeys(this)
+
+    /** The sign that a mouse stands on. */
+    var hovered by mutableStateOf<String?>(null)
+
     /** Whether somebody has opened the list of all projects to write something. */
     var searches by mutableStateOf(false)
         private set
