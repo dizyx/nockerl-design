@@ -47,6 +47,7 @@ export const NockerlJumpToLatest = forwardRef<HTMLButtonElement, NockerlJumpToLa
       ref={ref}
       className={['nk-latest', className].filter(Boolean).join(' ')}
     >
+      {/* Lucide: arrow-down */}
       <NockerlIcon path="M12 5v14M19 12l-7 7-7-7" />
       {count > 0 && (
         <span className="nk-latest__count" aria-hidden="true">
