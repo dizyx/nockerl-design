@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 132,
-    "withContract": 132,
-    "leaf": 91,
+    "components": 133,
+    "withContract": 133,
+    "leaf": 92,
     "optional": 35,
     "required": 6,
     "violations": 0,
@@ -267,6 +267,7 @@
         "Menu",
         "Menu.dom.test",
         "Message",
+        "MessageWaits",
         "MultiSelect",
         "Overlay.dom.test",
         "Pagination",
@@ -867,6 +868,7 @@
         "HowExample",
         "LongPressPop",
         "Message",
+        "MessageWaits",
         "Photos",
         "Prose",
         "Sidebar",
@@ -1500,6 +1502,7 @@
         "CopyButton",
         "FacetedBackground",
         "Icon",
+        "MessageWaits",
         "Switch",
         "TodoWidget"
       ],
@@ -1510,6 +1513,7 @@
         "CopyButton.dom.test",
         "FloatingPills",
         "Message.dom.test",
+        "MessageWaits",
         "Photos",
         "Prose",
         "StartPage",
@@ -1537,6 +1541,23 @@
       ],
       "consumers": [
         "ChatInput"
+      ]
+    },
+    "MessageWaits": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Button",
+        "FacetedBackground",
+        "Message"
+      ],
+      "consumers": [
+        "Message"
       ]
     },
     "MoreButton": {
