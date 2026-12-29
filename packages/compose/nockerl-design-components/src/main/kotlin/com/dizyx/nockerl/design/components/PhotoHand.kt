@@ -58,7 +58,7 @@ internal class PhotoHand(
             var grip = Grip(fingers, if (look.now.scale > 1) Wants.CLOSE_ONE else Wants.NOTHING)
             var isClear = false
             var last = first.uptimeMillis
-            val speed = VelocityTracker()
+            val speed = VelocityTracker().apply { addPosition(first.uptimeMillis, first.position) }
             while (true) {
                 val event = awaitPointerEvent()
                 val now = event.changes.first().uptimeMillis
@@ -79,6 +79,7 @@ internal class PhotoHand(
                     grip = Grip(fingers, if (fingers.size > 1) Wants.CLOSER else Wants.CLOSE_ONE)
                     continue
                 }
+                speed.addPosition(now, fingers.middle())
                 if (!isClear) {
                     val way = fingers.middle() - grip.middle
                     if (way.getDistance() < viewConfiguration.touchSlop) continue
@@ -92,7 +93,6 @@ internal class PhotoHand(
                     // From here, so that it does not jump by the way that it took to be clear.
                     grip = Grip(fingers, wants)
                 }
-                speed.addPosition(now, fingers.middle())
                 follow(grip, fingers)
                 event.changes.forEach { it.consume() }
             }

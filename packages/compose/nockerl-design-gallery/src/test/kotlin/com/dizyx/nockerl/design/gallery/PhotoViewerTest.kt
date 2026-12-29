@@ -150,18 +150,18 @@ class PhotoViewerTest {
     @Test
     fun `a finger that rests before it lets go is not quick`() =
         showLarge(1) {
-            touch {
+            fun TouchInjectionScope.goes() {
                 down(Offset(300f, 400f))
-                moveTo(Offset(280f, 400f), 16)
-                moveTo(Offset(220f, 400f), 16)
+                for (x in 285 downTo 225 step 15) moveTo(Offset(x.toFloat(), 400f), 16)
+            }
+            touch {
+                goes()
                 advanceEventTime(300)
                 up()
             }
             assertEquals("it stays", setOf(1), screen().photosAt(445f).keys)
             touch {
-                down(Offset(300f, 400f))
-                moveTo(Offset(280f, 400f), 16)
-                moveTo(Offset(220f, 400f), 16)
+                goes()
                 up()
             }
             assertEquals("a quick one goes on", setOf(2), screen().photosAt(445f).keys)
