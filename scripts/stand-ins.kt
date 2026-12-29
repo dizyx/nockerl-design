@@ -239,7 +239,7 @@ val total = 2
 val guide = "https://example.com"
 
 // == radio-group
-data class Engine(val label: String)
+data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
 var selected by mutableStateOf<Engine?>(null)
 
@@ -263,6 +263,13 @@ data class Destination(val label: String)
 val destinations = listOf(Destination("a"))
 var current by mutableStateOf(destinations[0])
 var drawerOpen by mutableStateOf(false)
+
+// == slider
+var temperature by mutableFloatStateOf(1f)
+var quality by mutableFloatStateOf(3f)
+var low by mutableFloatStateOf(20f)
+var high by mutableFloatStateOf(70f)
+fun save(value: Float) {}
 
 // == stepper
 var step by mutableStateOf(0)
