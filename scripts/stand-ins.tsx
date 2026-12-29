@@ -106,6 +106,11 @@ declare function ChatIcon(): ReactNode;
 declare function TasksIcon(): ReactNode;
 declare function FilesIcon(): ReactNode;
 
+// == empty-state
+declare module 'lucide-react';
+declare function createSession(): void;
+declare function reload(): void;
+
 // == file-explorer
 declare const forest: import('@dizyx/nockerl-react').NockerlTreeNode[];
 declare const expanded: Set<string>;
@@ -124,6 +129,8 @@ declare function selectSession(slug: string): void;
 declare const chipGlyph: ReactNode;
 declare const cloudGlyph: ReactNode;
 declare const checkGlyph: ReactNode;
+declare const isAtTheEnd: boolean;
+declare function toTheEnd(): void;
 
 // == form-layout
 declare function save(event: import('react').FormEvent): void;
@@ -212,6 +219,10 @@ declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
+
+// == skeleton
+interface Session { id: string }
+declare function SessionRow(props: { session: Session }): ReactNode;
 
 // == subagents
 declare function SearchIcon(): ReactNode;

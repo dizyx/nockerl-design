@@ -1,17 +1,16 @@
 ---
 title: Skeleton loader
-description: Gray boxes in the shape of what will stand there. Not on the web yet.
+description: Gray boxes in the shape of what will stand there.
 ---
 
+import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import SkeletonDemo from '../../../components/demos/SkeletonDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, take a
-[spinner](/components/spinner/). A [table](/components/table/) has gray lines of its own, with `loading`.
-
 For waiting when it is clear what will stand there, like the rows of a list. The boxes have the size of what is coming, so nothing
-jumps when it comes.
+jumps when it comes. Without a known shape, take a [spinner](/components/spinner/). A [table](/components/table/) has gray lines of
+its own, with `loading`.
 
 <Example caption="Live · web">
   <SkeletonDemo client:visible />
@@ -20,6 +19,31 @@ jumps when it comes.
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+// The shapes stand where the rows will stand, so nothing moves
+// when the rows are there.
+import { NockerlSkeleton, NockerlSkeletonGroup } from '@dizyx/nockerl-react';
+
+export function SessionList({ sessions }: { sessions?: Session[] }) {
+  if (!sessions) {
+    return (
+      <NockerlSkeletonGroup label="Loading the sessions">
+        {[1, 2, 3, 4].map((row) => (
+          <div key={row} className="session-row">
+            <NockerlSkeleton shape="avatar" size={28} />
+            <NockerlSkeleton lines={2} />
+          </div>
+        ))}
+      </NockerlSkeletonGroup>
+    );
+  }
+  return sessions.map((one) => <SessionRow key={one.id} session={one} />);
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -58,3 +82,11 @@ SessionRow(session: placeholder)
 </DocTabs>
 
 On Swift, `.unredacted()` keeps a part of the view as it is.
+
+## Parameters
+
+<PropsTable nameLabel="Prop" component="NockerlSkeleton" of="NockerlSkeleton" />
+
+<PropsTable nameLabel="Prop" component="NockerlSkeletonGroup" of="NockerlSkeletonGroup" />
+
+For somebody who wants less motion, the shapes stand still.

@@ -14,8 +14,9 @@
  * and what takes something away is red. Only size and opacity move, and with less motion nothing does. Every color, size and
  * font is a token.
  *
- * The keys: the arrows, Home, End and Tab go through the entries, the right arrow opens the list beside one and the left
- * arrow leaves it, Enter and Space choose, and Escape closes one list after the other. The focus goes back to the button.
+ * The keys: the arrows, Home, End, Tab and the first letters of an entry go through the entries, the right arrow opens the
+ * list beside one and the left arrow leaves it, Enter and Space choose, and Escape closes one list after the other. The
+ * focus goes back to the button.
  *
  * No forwardRef: it has no element of its own while it is closed. The button keeps its own ref.
  */
@@ -63,9 +64,9 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-item--danger, .nk-mn-item--danger .nk-mn-item__ico { color: var(--color-status-error); }
 .nk-mn-item--danger:hover, .nk-mn-item--danger[data-active="true"] { background: color-mix(in srgb, var(--color-status-error) 14%, transparent); }
 .nk-mn-item--danger:hover .nk-mn-item__ico, .nk-mn-item--danger[data-active="true"] .nk-mn-item__ico { color: var(--color-status-error); }
-/* It opened with a key, under a mouse that lies there. As long as nobody moves that one, it does not count. */
-.nk-mn-menu[data-mouse="lies"] .nk-mn-item:hover:not([data-active="true"]) { background: transparent; }
-.nk-mn-menu[data-mouse="lies"] .nk-mn-item:hover:not([data-active="true"], .nk-mn-item--danger) .nk-mn-item__ico { color: var(--color-on-card-muted); }
+/* A mouse that does not count, because it lies still or is only on its way to the list beside an entry. */
+.nk-mn-menu[data-mouse] .nk-mn-item:hover:not([data-active="true"]) { background: transparent; }
+.nk-mn-menu[data-mouse] .nk-mn-item:hover:not([data-active="true"], .nk-mn-item--danger) .nk-mn-item__ico { color: var(--color-on-card-muted); }
 /* one that nobody can choose. Its sign has the color of its words, and nothing happens under the mouse. */
 .nk-mn-item[aria-disabled="true"], .nk-mn-item[aria-disabled="true"]:hover { background: transparent; color: var(--color-on-card-muted); cursor: not-allowed; }
 .nk-mn-item[aria-disabled="true"] .nk-mn-item__ico { color: inherit; }

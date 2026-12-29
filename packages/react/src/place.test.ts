@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { alongside, besideMenu, dropdown, place, type Box, type Dropdown, type Place, type Side, type Size, type Wish } from './place';
+import { alongside, besideMenu, dropdown, isOnTheWay, place, type Box, type Dropdown, type Place, type Side, type Size, type Wish } from './place';
 
 const SIDES: Side[] = ['top', 'bottom', 'left', 'right'];
 const tooltip = (side: Side, inStage = false): Wish => ({ side, gap: 8, edge: 8, corner: 10, inStage });
@@ -93,4 +93,20 @@ test('the list of an entry stands 10 beside its menu and 5 below the entry, on t
   expect([at(100, 200), at(402, 200), at(403, 200)]).toEqual([[310, 205], [612, 205], [213, 205]]);
   // In a corner it slides up. And on a phone it lies over its menu, on the side that has more room.
   expect([at(590, 560), at(20, 100, 411), at(180, 100, 411)]).toEqual([[400, 472], [223, 105], [8, 105]]);
+});
+
+test('the mouse is on its way to a list as long as it goes there, and not when it goes down, past it or back', () => {
+  const list = { left: 210, right: 400, top: 105, bottom: 245 };
+  const from = { x: 60, y: 118 };
+  const to = (x: number, y: number, before = from): boolean => isOnTheWay(from, before, { x, y }, list);
+  // Straight to its lower corner, and with a hand that trembles.
+  expect([to(135, 181), to(135, 185), to(135, 190)]).toEqual([true, true, false]);
+  expect([to(62, 122), to(62, 140), to(90, 90)]).toEqual([true, false, false]);
+  // Back again, a little and all the way.
+  expect([to(130, 160, { x: 135, y: 165 }), to(40, 118)]).toEqual([false, false]);
+  // The list stands at the left.
+  const other = { left: -200, right: -10, top: 105, bottom: 245 };
+  expect([isOnTheWay(from, from, { x: 25, y: 170 }, other), isOnTheWay(from, from, { x: 95, y: 170 }, other)]).toEqual([true, false]);
+  // On a phone it lies over its menu, and then there is no way.
+  expect(isOnTheWay({ x: 250, y: 118 }, { x: 250, y: 118 }, { x: 251, y: 122 }, list)).toBe(false);
 });

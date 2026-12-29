@@ -1,18 +1,17 @@
 ---
 title: Empty state
-description: Says that there is nothing here, why, and what one can do. Not on the web yet.
+description: Says that there is nothing here, why, and what one can do.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import EmptyStateDemo from '../../../components/demos/EmptyStateDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, a heading, a line of
-text and a [button](/components/button/) do it, as in the code below. The [table](/components/table/) and the
-[file explorer](/components/file-explorer/) have a place for it already.
-
-For an area with nothing in it: there is no session yet, a search has found nothing, or something could not be loaded.
+For an area with nothing in it: there is no session yet, a search has found nothing, or something could not be loaded. While it
+still loads, take a [skeleton](/components/skeleton/) or a [spinner](/components/spinner/). The [table](/components/table/) and
+the [file explorer](/components/file-explorer/) have a place for it already.
 
 <Example caption="Live · web">
   <EmptyStateDemo client:visible />
@@ -24,17 +23,29 @@ For an area with nothing in it: there is no session yet, a search has found noth
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlButton } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlEmptyState } from '@dizyx/nockerl-react';
+import { MessagesSquare, Search, TriangleAlert } from 'lucide-react';
 
-export function NothingFound({ onClear }: { onClear: () => void }) {
-  return (
-    <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>
-      <h3>Nothing found</h3>
-      <p>No session has that in its name.</p>
-      <NockerlButton text="Show all" variant="secondary" onClick={onClear} />
-    </div>
-  );
-}
+// For somebody who is here for the first time.
+<NockerlEmptyState
+  icon={<MessagesSquare />}
+  tone="brand"
+  title="No sessions yet"
+  description="Your first one shows up here."
+  actions={<NockerlButton text="New session" onClick={createSession} />}
+/>;
+
+// A smaller one, for a card or a narrow column.
+<NockerlEmptyState compact icon={<Search />} title="Nothing found" description="No session has that in its name." />;
+
+// Something could not be loaded.
+<NockerlEmptyState
+  icon={<TriangleAlert />}
+  tone="error"
+  title="The files could not be loaded"
+  description="There is no connection."
+  actions={<NockerlButton text="Try again" variant="tertiary" onClick={reload} />}
+/>;
 ```
 
 </Fragment>
@@ -96,6 +107,14 @@ NockerlInsetIcon(systemName: "magnifyingglass", size: .sm)
 ## Parameters
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlEmptyState" />
+
+It takes all the room that a column or a grid has left, and stands in its middle. The title is no heading for a screen reader, so
+the outline of your page stays as it is.
+
+</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -156,3 +175,10 @@ The sunk icon is also a part of its own. Nobody can tap it, because a sunk icon 
 
 </Fragment>
 </DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Buttons:** `actions` on the web, and `action` on Kotlin and Swift.
+- **The room:** on the web it takes what is left and stands in the middle. On Kotlin and Swift it is as high as its content.
+- **A smaller one:** only the web has `compact`.
+- **The sunk icon alone:** `NockerlInsetIcon` on Kotlin and Swift. The web has none yet.
+</DocCallout>

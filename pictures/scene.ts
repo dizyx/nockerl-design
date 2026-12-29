@@ -6,6 +6,8 @@ export interface Scene {
   widths: number[];
   /** What it stands on. By default the page. */
   on?: 'chat';
+  /** What comes a moment later than the rest, a selector. The picture waits for it. */
+  waitFor?: string;
   /** The mouse stands on this, a selector, for something that only comes out under it. */
   mouse?: string;
   show: () => ReactNode;
