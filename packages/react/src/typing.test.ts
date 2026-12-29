@@ -35,6 +35,8 @@ test('after a pause, it begins anew', () => {
   expect(typed.goesOn).toBe(true);
   pause(1);
   expect([typed.goesOn, typed.add('o', NAMES, 1)]).toEqual([false, 5]);
+  typed.forget();
+  expect([typed.goesOn, typed.add('c', NAMES, -1)]).toEqual([false, 1]);
 });
 
 test('a key with Ctrl, Cmd or Alt is no letter, and neither is one with a name', () => {

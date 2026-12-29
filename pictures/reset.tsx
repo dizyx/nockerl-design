@@ -6,6 +6,7 @@ import './page';
 import type { Scene } from './scene';
 import { SCENES } from './scenes';
 import {
+  NockerlBottomSheet,
   NockerlCalendar,
   NockerlCallout,
   NockerlChatInput,
@@ -55,6 +56,19 @@ const MORE: Scene[] = [
         <NockerlCheckbox checked label="Ask first" description="Before anything is deleted" />
         <NockerlSwitch checked label="Sound" description="When a task is done" />
         <NockerlRadioGroup label="Size" value="s" options={[{ value: 's', label: 'Small' }, { value: 'l', label: 'Large' }]} />
+      </div>
+    ),
+  },
+  {
+    name: 'words in a sheet',
+    widths: [411],
+    waitFor: '[role=dialog][data-shown=true]',
+    show: () => (
+      <div style={{ height: 800 }}>
+        <NockerlBottomSheet open title="Nothing is running" onDismiss={nothing}>
+          <p>Both tools are done.</p>
+          <p>What they said stands in the chat.</p>
+        </NockerlBottomSheet>
       </div>
     ),
   },

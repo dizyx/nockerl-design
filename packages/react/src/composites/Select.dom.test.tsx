@@ -94,6 +94,24 @@ test('letters go to the entry that begins with them, and the same letter a momen
   }
 });
 
+test('while it is closed, letters take an entry at once, and nothing opens', async () => {
+  const { button, press, heard, open } = await show();
+  await press(...'co');
+  expect([heard, open(), button.textContent]).toEqual([['c'], false, 'Coder']);
+  // The same letter goes to the next one, a space belongs to the name, and what is off or not there changes nothing.
+  for (const [letters, all] of [['c', 'c cs'], ['coder s', 'c cs c cs'], ['o', 'c cs c cs'], ['x', 'c cs c cs'], ['l', 'c cs c cs l'], ['l', 'c cs c cs l']] as const) {
+    setSystemTime(Date.now() + 1000);
+    await press(...letters);
+    expect([letters, heard.join(' '), open()]).toEqual([letters, all, false]);
+  }
+});
+
+test('right after somebody has typed and taken an entry, a space opens the list again', async () => {
+  const { press, heard, open } = await show();
+  await press('Enter', ...'sma', 'Enter', ' ');
+  expect([heard, open()]).toEqual([['s'], true]);
+});
+
 test('Escape closes it and takes nothing, and so does Tab', async () => {
   for (const key of ['Escape', 'Tab']) {
     const { button, press, open, heard } = await show({ value: 'l' });
@@ -128,8 +146,8 @@ test('a server sends neither the list nor its layer', () => {
 test('one that is off does nothing, and neither does an entry that is off', async () => {
   const off = await show({ disabled: true });
   await act(() => off.button.click());
-  await off.press('Enter');
-  expect([off.button.disabled, off.open()]).toEqual([true, false]);
+  await off.press('Enter', 's');
+  expect([off.button.disabled, off.open(), off.heard]).toEqual([true, false, []]);
   const { button, options, open, heard } = await show();
   await act(() => button.click());
   await act(() => options()[1]!.click());
