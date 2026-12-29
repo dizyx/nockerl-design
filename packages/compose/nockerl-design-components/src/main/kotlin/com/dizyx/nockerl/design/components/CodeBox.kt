@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -356,16 +355,14 @@ private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp
 private fun CopyCode(
     head: CodeHead,
     copyText: () -> String,
-) = CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
-    CopySign(
-        text = copyText,
-        name = "Copy code",
-        color = head.color,
-        sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
-        size = copySize(head).grownWith(LETTERS),
-        modifier = Modifier.semantics { group(COPY) },
-    )
-}
+) = CopySign(
+    text = copyText,
+    name = "Copy code",
+    color = head.color,
+    sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
+    size = copySize(head).grownWith(LETTERS),
+    modifier = Modifier.semantics { group(COPY) },
+)
 
 /** The last row of the box: a button as wide as it. */
 @Composable

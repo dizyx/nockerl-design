@@ -36,7 +36,7 @@ export function AccountForm() {
   return (
     <form onSubmit={save} style={{ display: 'grid', gap: 'var(--space-4)', maxWidth: 640 }}>
       <NockerlDivider label="Profile" sectionLabel />
-      <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-3)', padding: 'var(--space-4)' }}>
+      <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-5)', padding: 'var(--space-4)' }}>
         <NockerlTextField label="Full name" required value={name} onChange={setName} />
         <NockerlTextField label="Work email" type="email" required value={email} onChange={setEmail} />
         <NockerlSwitch label="Weekly digest" description="A summary every Monday" checked={digest} onChange={setDigest} />

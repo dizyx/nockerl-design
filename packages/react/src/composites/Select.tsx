@@ -72,10 +72,6 @@ const HIGH = 248;
 // primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
 .nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
-/* Vertical-stack rhythm between consecutive selects. :where() keeps it at ZERO specificity
-   so a horizontal-row / grid container neutralizes it with a plain class (space via gap).
-   Otherwise it leaks into a row and the first select rides higher. */
-:where(.nk-sel + .nk-sel) { margin-top: var(--space-5); }
 .nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* The TRIGGER: a recessed WELL (fields sink). It is a BUTTON, not an input (you pick,
    you don't type). The recessed-well recipe (fill / border / radius / inner sink shadow +

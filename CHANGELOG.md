@@ -6,11 +6,15 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Every platform
 
+- **There is one sign for copying,** the one that code boxes and messages have already. The button on its own and the one beside a value had another one that looked nearly the same.
 - **The ground of a chat is a little lighter in the light theme,** `#d5dae1` in place of `#c9ced5`. So the small gray and amber words below a message can be read on it everywhere, also on its darkest facets. It is the token `color.chatBg`, and `color.surfaceFacetBase` for the faceted background.
 - **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in Kotlin `NockerlLabelWeight`, for the small words of your own. The two styles `title.small` and `eyebrow` have it, too, on Android `titleSmall` and `NockerlEyebrow`. So what you have written with one of them gets thinner.
 
 ### React
 
+- **All fields of a form have the same distance, and begin at the same line.** A `NockerlTextField`, a `NockerlSelect` and a `NockerlTextArea` brought a space above them, but only below another one of the same kind, and a text area had an empty line below it. Nothing of that is there any more: the form gives the space, `gap: var(--space-5)`. Right inside of a `NockerlDialog`, a `NockerlBottomSheet` or a `NockerlDrawer`, two fields have it by themselves. A `NockerlCheckbox` and the circles of a `NockerlRadioGroup` stood 4 pixels too far to the left, and the words in a text area 2 too far to the right.
+- **The cards of a `NockerlRadioGroup` stand below each other when there is no room for them,** also with `orientation="horizontal"`. On a phone, three of them had room for one word in each line.
+- **A `NockerlSwitch` that is on and can't be changed is paler,** as it was meant to be. It looked like one that works.
 - **A `NockerlSystemLine` can say more, and opens.** With a `line`, a `time`, a `fullText` or `children` its words stand at the left, and a click turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. Of a long `fullText` it shows 12 lines and a button for the rest. With only a `text` and an `icon` it looks as before.
 - **A `NockerlBottomSheet` is at most 640 wide,** and stands in the middle of a wide window. It was as wide as the window. On a phone nothing is different. The number is the new token `--size-sheet-max`.
 - **The message box shows what still runs.** `NockerlChatInput` takes `running`: a tag in its edge ("2 running", "3:30 PM"), and a list with a "Stop" for each job. A click on the tag pulls the cyan line up, and it becomes the edge of the list. It opens over the conversation and pushes nothing away, and one can go on writing. Without `running`, the box is the one of before.
