@@ -18,7 +18,7 @@ export interface MoreButtonProps {
 export const MORE_BUTTON_STYLES = `
 /* What a mouse or a finger hits reaches further than the words, and takes no room. */
 .nk-more { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1));
-  border-radius: var(--space-2); color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); transition: background-color var(--motion-duration-fast); }
+  border-radius: var(--radius-small); color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); transition: background-color var(--motion-duration-fast); }
 .nk-more:hover { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
 .nk-more:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); }
 .nk-more svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-on-card-muted); transition: transform var(--motion-duration-fast); }

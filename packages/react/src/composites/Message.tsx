@@ -146,7 +146,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 /* An action takes only the room of its sign and its word. What a mouse or a finger hits is 24px high, and
    the part of it that is larger lies over the free space around. */
 .nk-msg__action { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: var(--space-6);
-  margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-2)); padding: 0 var(--space-2); border-radius: var(--space-2);
+  margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-2)); padding: 0 var(--space-2); border-radius: var(--radius-small);
   color: var(--color-on-canvas); font-weight: var(--font-weight-regular); transition: background-color var(--motion-duration-fast); }
 .nk-msg__action:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-canvas) 8%, transparent); }
 .nk-msg__action:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); }

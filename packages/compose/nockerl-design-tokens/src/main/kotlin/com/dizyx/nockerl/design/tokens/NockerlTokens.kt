@@ -335,6 +335,7 @@ object NockerlLightColors {
 object Radius {
     val none = 0.dp
     val track = 2.dp
+    val small = 8.dp
     val control = 12.dp
     val panel = 12.dp
     val card = 16.dp
