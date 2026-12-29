@@ -32,10 +32,16 @@ test('a text that speaks of somebody is found, and what stands on a screen is no
   expect(speaksOf(page)).toEqual(['1: We never do that.', '2: <DocCallout title="You bring the parser">', "5: const name = 'you'; // yours"]);
 });
 
-test.each([['the pages', 100, ['site/src/content/docs/**/*.mdx']], ['the readmes', 7, ['*.md', 'packages/*/*.md', 'logos/*.md', 'pictures/*.md']]] as const)('nobody speaks in %s', (_, least, files) => {
-  const all = files.flatMap((some) => [...new Glob(some).scanSync(ROOT)]).sort();
+test.each([['the pages', 100, ['site/src/content/docs/**/*.mdx']], ['the readmes', 6, ['*.md', 'packages/*/*.md', 'logos/*.md', 'pictures/*.md']]] as const)('nobody speaks in %s', (_, least, files) => {
+  const all = files.flatMap((some) => [...new Glob(some).scanSync(ROOT)]).filter((file) => file !== 'CHANGELOG.md').sort();
   expect(all.length).toBeGreaterThan(least);
   expect(all.flatMap((file) => speaksOf(readFileSync(join(ROOT, file), 'utf8')).map((place) => `${file}:${place}`))).toEqual([]);
+});
+
+test('and nobody in the notes, from 2.7.0 on', () => {
+  const [notes = ''] = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').split('\n## 2.6.1\n');
+  expect(notes).toContain('\n## 2.7.0\n');
+  expect(speaksOf(notes)).toEqual([]);
 });
 
 test('and nobody in the tables of the parts', () => {

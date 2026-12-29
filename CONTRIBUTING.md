@@ -16,7 +16,7 @@ git config core.hooksPath .githooks   # optional, catches dash problems before a
 
 Bun is the runtime. There is no Node fallback.
 
-## One writing rule
+## Two writing rules
 
 Em dashes, en dashes, and their lookalikes are not allowed anywhere in this repository:
 not in prose, not in code comments, not in string literals. `bun run check:dashes`
@@ -29,6 +29,11 @@ welded thoughts, and deleting the clause is often the honest answer. A hyphen is
 only for a genuinely hyphenated compound.
 
 The sole exemption is verbatim third-party legal text, which keeps its original wording.
+
+The docs speak like a theory: they say what something is, and what happens then. So nobody in
+them says "we" or "our", and they talk to nobody: "the app passes it", and not "you pass it".
+That goes for every page, every README, the notes in `CHANGELOG.md`, and the comments that
+become the tables of the parameters. `scripts/theory.test.ts` finds what speaks of somebody.
 
 ## Where values live
 
