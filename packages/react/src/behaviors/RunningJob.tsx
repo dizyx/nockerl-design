@@ -12,9 +12,9 @@ import type { ComposeContract } from '../compose-contract.js';
 import { TOOL_FAMILY, type NockerlToolFamily } from '../toolFamily.js';
 import { cutOff } from '../oneLine.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
-import { SmallButton } from '../primitives/SmallButton.js';
 import { spokenTime } from '../spokenTime.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
@@ -58,9 +58,9 @@ export const RUNNING_JOB_STYLES = `
 .nk-job__more { all: unset; position: absolute; inset: calc(-1 * var(--space-3)) 0; width: 100%; border-radius: var(--space-1); cursor: pointer; pointer-events: auto; }
 .nk-job__time { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-px)); color: var(--color-on-chrome-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); white-space: nowrap; }
 .nk-job__time svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
-.nk-job .nk-small { height: calc(var(--space-6) + var(--space-1)); gap: calc(var(--space-1) + var(--space-0-5)); padding: 0 calc(var(--space-2) + var(--space-0-5)); border-radius: calc(var(--space-2) + var(--space-0-5)); color: var(--color-on-chrome); }
-.nk-job .nk-small::after { inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
-.nk-job .nk-small:disabled { color: var(--color-on-chrome-muted); }
+.nk-job .nk-btn--xs { height: calc(var(--space-6) + var(--space-1)); gap: calc(var(--space-1) + var(--space-0-5)); padding: 0 calc(var(--space-2) + var(--space-0-5)); border-radius: calc(var(--space-2) + var(--space-0-5)); color: var(--color-on-chrome); }
+.nk-job .nk-btn--xs::after { inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
+.nk-job .nk-btn--xs:disabled { color: var(--color-on-chrome-muted); }
 @media (prefers-reduced-motion: reduce) { .nk-job__all { transition: none; } }
 `;
 
@@ -98,7 +98,7 @@ export function RunningJob({ line, icon, family = 'default', time, repeats = fal
           {time}
         </span>
       )}
-      {onStop && <SmallButton word={stopping ? 'Stopping' : 'Stop'} sign={SIGNS.square} label={unseenSaid(`${stopping ? 'Stopping' : 'Stop'}: ${line}`)} disabled={stopping} onClick={onStop} />}
+      {onStop && <NockerlButton size="xs" text={stopping ? 'Stopping' : 'Stop'} leadingIcon={SIGNS.square} ariaLabel={unseenSaid(`${stopping ? 'Stopping' : 'Stop'}: ${line}`)} disabled={stopping} onClick={onStop} />}
       <ComponentStyles name="running-job" css={RUNNING_JOB_STYLES} />
     </div>
   );

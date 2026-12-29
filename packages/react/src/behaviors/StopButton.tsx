@@ -9,8 +9,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { NockerlButton } from '../primitives/Button.js';
 import { SIGNS } from '../primitives/SignChip.js';
-import { SmallButton } from '../primitives/SmallButton.js';
 
 export interface StopButtonProps {
   /** What it stops, for a screen reader. */
@@ -59,19 +59,20 @@ export function StopButton({ about, onStop, stopping }: StopButtonProps) {
     content = (
       <span className="nk-stop" role="group" aria-label={`Stop ${about}?`} onKeyDown={onKeyDown}>
         <span aria-hidden="true">Stop?</span>
-        <SmallButton
-          word="Yes"
+        <NockerlButton
+          size="xs"
+          text="Yes"
           onClick={() => {
             if (performance.now() - asked.current < TOO_SOON) return;
             change(false);
             onStop();
           }}
         />
-        <SmallButton ref={here} word="No" onClick={() => change(false)} />
+        <NockerlButton size="xs" ref={here} text="No" onClick={() => change(false)} />
       </span>
     );
   } else {
-    content = <SmallButton ref={here} word="Stop" sign={SIGNS.square} label={`Stop ${about}`} onClick={() => change(true)} />;
+    content = <NockerlButton size="xs" ref={here} text="Stop" leadingIcon={SIGNS.square} ariaLabel={`Stop ${about}`} onClick={() => change(true)} />;
   }
   return (
     <>

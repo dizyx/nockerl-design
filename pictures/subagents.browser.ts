@@ -101,11 +101,11 @@ test('the task is one line, also in the opened steps, and a click shows all of i
 
 test('the buttons of a row are only there while it is open, and stand at the right below everything', async () => {
   await show(WIDE, [{ ...CARD, steps: [{ kind: 'thought', text: LONG }], actions: ['Load more', 'Refresh'] }]);
-  expect(await count('.nk-small')).toBe(0);
+  expect(await count('.nk-btn--xs')).toBe(0);
   await page.locator('.nk-opens__all').click();
-  const [last, card, step] = await page.evaluate(() => ['.nk-small:last-of-type', '.nk-opens__in', '.nk-opens__in .nk-step'].map((one) => document.querySelector(one)!.getBoundingClientRect()).map(({ right, top, bottom }) => ({ right, top, bottom })));
+  const [last, card, step] = await page.evaluate(() => ['.nk-btn--xs:last-of-type', '.nk-opens__in', '.nk-opens__in .nk-step'].map((one) => document.querySelector(one)!.getBoundingClientRect()).map(({ right, top, bottom }) => ({ right, top, bottom })));
   expect([Math.round(last!.right), last!.top >= step!.bottom]).toEqual([Math.round(card!.right), true]);
-  await page.locator('.nk-small').last().click();
+  await page.locator('.nk-btn--xs').last().click();
   expect(await page.evaluate(() => (globalThis as unknown as OnPage).clicked)).toEqual(['Refresh']);
 });
 
@@ -179,16 +179,16 @@ test('alone and without room, tokens and status go below the title, and the tile
 test('two clicks on Stop never stop anything, wherever they are', async () => {
   for (const place of [0.05, 0.25, 0.5, 0.95]) {
     await show(WIDE, [{ ...CARD, status: 'running', stops: true }]);
-    const { x, y, width, height } = (await page.locator('.nk-small').boundingBox())!;
+    const { x, y, width, height } = (await page.locator('.nk-btn--xs').boundingBox())!;
     await page.mouse.dblclick(x + width * place, y + height / 2);
     await page.evaluate(() => (globalThis as unknown as OnPage).drawn());
     expect(await page.evaluate(() => (globalThis as unknown as OnPage).stopped()), `at ${place}`).toBe(0);
   }
   // Every one of the buttons can be hit within 24 by 24.
   await show(WIDE, [{ ...CARD, status: 'running', stops: true }]);
-  await page.locator('.nk-small').click();
+  await page.locator('.nk-btn--xs').click();
   const hit = await page.evaluate(() =>
-    [...document.querySelectorAll('.nk-small')].map((button) => {
+    [...document.querySelectorAll('.nk-btn--xs')].map((button) => {
       const box = button.getBoundingClientRect();
       const [middle, top] = [box.left + box.width / 2, box.top + box.height / 2 - 11.5];
       return document.elementFromPoint(middle, top) === button && document.elementFromPoint(middle, top + 23) === button && box.width >= 24;

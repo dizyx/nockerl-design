@@ -159,7 +159,7 @@ test('one can hit the tag like something of 48, a whole row, and Stop beside its
   const places = [[row.x - 4, 22], [row.x + 12, 22], [row.x + 45, 22], [row.x + 150, 22], [time.x + 10, 22], [row.x + 45, 2]] as const;
   for (const [x, y] of places) await page.mouse.click(x, row.y + y);
   expect(await called()).toEqual(places.map(() => 'open a'));
-  await page.locator('.nk-job .nk-small').first().click();
+  await page.locator('.nk-job .nk-btn--xs').first().click();
   expect((await called()).slice(places.length)).toEqual(['stop a']);
   // A timer without a place that it leads to does nothing.
   const second = (await page.locator('.nk-ci-line__item').nth(1).boundingBox())!;
@@ -170,11 +170,11 @@ test('one can hit the tag like something of 48, a whole row, and Stop beside its
 
 test('whoever stops a job with the mouse does not find the ring of the keyboard at the tag when its row goes', async () => {
   await show({ ...TWO, expanded: true });
-  await page.locator('.nk-job .nk-small').first().click();
+  await page.locator('.nk-job .nk-btn--xs').first().click();
   await change({ ...TWO, line: '1 running', expanded: true, jobs: [job('b')] });
   expect(await page.evaluate(() => document.activeElement!.className)).not.toContain('nk-ci-tag');
   // With the keyboard, he is there.
-  await page.locator('.nk-job .nk-small').first().focus();
+  await page.locator('.nk-job .nk-btn--xs').first().focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await change({ ...TWO, line: '1 running', expanded: true, jobs: [job('c')] });

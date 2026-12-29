@@ -554,7 +554,7 @@
           "type": "NockerlButtonSize",
           "optional": true,
           "default": "'md'",
-          "description": "<code>sm</code> is 32 high, <code>md</code> 40 and <code>lg</code> 48."
+          "description": "<code>sm</code> is 32 high, <code>md</code> 40 and <code>lg</code> 48. <code>xs</code> is 22 high, for a row of small words in a card, like \"Stop\" or \"Refresh\". It always has the same quiet look, with a thin gray edge, so the <code>variant</code> does not count there."
         },
         {
           "name": "loading",

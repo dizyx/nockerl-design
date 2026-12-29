@@ -26,6 +26,9 @@ room, there is the [icon button](/components/icon-button/).
 | **Ghost** | The quietest, like "Cancel" |
 | **Destructive** | What nobody can undo, like "Delete". It is an outline, too, so it isn't the loudest thing on the screen |
 
+Among the small words of a card there is no room for any of these. The smallest size, `xs`, has a look of its own for that, a thin gray
+outline: "Stop" in the card of a [subagent](/components/subagents/), for example.
+
 ## Code
 
 <DocTabs surface={false}>
@@ -154,7 +157,8 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 - **While it loads, and one that stays on:** only the web has `loading` and `pressed`.
 - **To turn it off:** `disabled` on the web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
 - **A sixth variant:** Swift has a gray outline, `.neutralOutline`, for something that is empty or not in use yet.
+- **The smallest size,** `xs`: only on the web.
 - **Where one can tap it:** Kotlin and Swift make the area around a small button larger, to 48 and 44. On the web it is the button
-  itself.
+  itself, and 24 for the smallest one.
 - **A link:** `href`, only on the web.
 </DocCallout>

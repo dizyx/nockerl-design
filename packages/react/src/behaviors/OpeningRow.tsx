@@ -8,8 +8,8 @@ import { createContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
-import { SmallButton } from '../primitives/SmallButton.js';
 import { smallProse } from '../smallProse.js';
 
 /** Whether something stands in a row that was opened. There is room for all of it then. */
@@ -76,7 +76,7 @@ export function OpeningRow({ sign, word, fact, actions = [], children }: Opening
           {actions.length > 0 && (
             <div className="nk-opens__actions">
               {actions.map(({ label, icon, onClick, disabled = false }) => (
-                <SmallButton key={label} word={label} sign={icon} disabled={disabled} onClick={onClick} />
+                <NockerlButton size="xs" key={label} text={label} leadingIcon={icon} disabled={disabled} onClick={onClick} />
               ))}
             </div>
           )}

@@ -43,6 +43,11 @@ const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }
 
 const search = <NockerlIcon path="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.3-4.3" size="sm" />;
 const next = <NockerlIcon name="chevronRight" size="sm" />;
+const square = (
+  <NockerlIcon>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+  </NockerlIcon>
+);
 
 const button: Scene = {
   name: 'button',
@@ -66,6 +71,15 @@ const button: Scene = {
         <NockerlIconButton icon={search} label="Search" pressed />
         <NockerlIconButton icon={search} label="Search" disabled />
         <NockerlIconButton icon={search} label="Search" variant="filled-circle" />
+      </Row>
+      <Row>
+        <NockerlButton size="xs" text="Refresh" />
+        <NockerlButton size="xs" text="Stop" leadingIcon={square} />
+        <NockerlButton size="xs" text="Stopping" leadingIcon={square} disabled />
+        <NockerlButton size="xs" text="Next" trailingIcon={next} />
+        <NockerlButton size="xs" text="Save" loading loadingText="Saving" />
+        <NockerlButton size="xs" text="Wrap lines" pressed />
+        <NockerlButton size="xs" text="Open the chat" href="#chat" />
       </Row>
       <NockerlButton text="As wide as its place" fullWidth />
     </Column>
