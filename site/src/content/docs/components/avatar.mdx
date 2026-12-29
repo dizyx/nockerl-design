@@ -90,7 +90,9 @@ NockerlAvatar(name: "")                          // no name, "?"
 
 <PropsTable nameLabel="Prop" component="NockerlAvatar" />
 
-`AvatarStack` takes `people: { name; src? }[]`, `max` (default `4`), and `size`. It overlaps the first `max` avatars and appends a `+N` overflow chip.
+Several of them, in a stack:
+
+<PropsTable nameLabel="Prop" component="NockerlAvatarStack" of="NockerlAvatarStack" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -133,8 +135,13 @@ NockerlAvatar(name: "")                          // no name, "?"
 - **No name:** web falls back to a person icon. Kotlin and Swift show a "?".
 - **Default size:** `md` on web, `SM` on Kotlin and Swift.
 - **Shape:** web takes `circle` or `rounded`, Kotlin takes any `Shape`, and Swift is always a circle.
-- **Presence:** web takes a state such as `active` or `idle`. Kotlin and Swift take a palette
-  color, so the state only reaches a screen reader when it is in the accessible name.
+- **Presence:** web takes a state such as `active` or `idle`, and a screen reader hears it after the
+  name. Kotlin and Swift take a palette color, so the state only reaches a screen reader when it is in
+  the accessible name.
+- **The ring around the dot:** it has the color of what lies behind the avatar, so that the dot looks
+  cut out. Kotlin and Swift take it as `presenceRing`. On the web it is the style `--nk-av-ground`, on
+  the avatar or on any element around it, like `var(--color-card-surface1)` on a card. Without it
+  there is no ring, and none between the avatars of a stack either.
 - **Clicking:** the web avatar becomes a button with `onClick`. On Kotlin and Swift, wrap it
   in a button.
 - **Stacks:** only web has `NockerlAvatarStack`.

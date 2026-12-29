@@ -1,8 +1,10 @@
 /**
- * scenes-signs.tsx: how far something is, how it is doing, and what keeps two things apart.
+ * scenes-signs.tsx: how far something is, how it is doing, who it is, and what keeps two things apart.
  */
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
+  NockerlAvatar,
+  NockerlAvatarStack,
   NockerlCircularProgress,
   NockerlDivider,
   NockerlIcon,
@@ -108,6 +110,45 @@ const status: Scene = {
   ),
 };
 
+/** A face, drawn. */
+const FACE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60"><rect width="80" height="60" fill="#34d399"/><circle cx="40" cy="24" r="12" fill="#101215"/><path d="M14 60a26 22 0 0 1 52 0Z" fill="#101215"/></svg>')}`;
+const TEAM = ['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Edsger Dijkstra', 'Barbara Liskov', 'Ken Thompson'].map((name) => ({ name }));
+/** What lies behind an avatar, for the ring around its dot and between two of them. */
+const on = (ground: string) => ({ '--nk-av-ground': ground }) as CSSProperties;
+const avatar: Scene = {
+  name: 'avatar',
+  widths: [560],
+  show: () => (
+    <div className="column" style={on('var(--color-canvas)')}>
+      <Row>
+        {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size, at) => (
+          <NockerlAvatar key={size} size={size} name={TEAM[at]!.name} />
+        ))}
+        <NockerlAvatar size="lg" shape="rounded" name="Ada Lovelace" />
+        <NockerlAvatar size="lg" src={FACE} name="Ada Lovelace" />
+        <NockerlAvatar size="lg" />
+      </Row>
+      <Row>
+        {(['active', 'streaming', 'attention', 'idle', 'offline'] as const).map((presence, at) => (
+          <NockerlAvatar key={presence} size="lg" name={TEAM[at]!.name} presence={presence} />
+        ))}
+        <NockerlAvatar size="lg" name="Ada Lovelace" onClick={nothing} disabled />
+        <NockerlAvatar size="xs" src={FACE} name="Ada Lovelace" presence="active" />
+      </Row>
+      <Row>
+        <NockerlAvatarStack people={TEAM} />
+        <NockerlAvatarStack people={TEAM.slice(0, 3)} size="lg" />
+        <NockerlAvatarStack people={[{ name: 'Ada Lovelace', src: FACE }, ...TEAM]} max={5} size="sm" />
+      </Row>
+      <Card>
+        <div style={on('var(--color-card-surface2)')}>
+          <NockerlAvatarStack people={TEAM} max={3} size="xl" />
+        </div>
+      </Card>
+    </div>
+  ),
+};
+
 const divider: Scene = {
   name: 'divider',
   widths: [560],
@@ -156,4 +197,4 @@ const slider: Scene = {
   ),
 };
 
-export const SIGNS: Scene[] = [progress, status, divider, slider];
+export const SIGNS: Scene[] = [progress, status, avatar, divider, slider];

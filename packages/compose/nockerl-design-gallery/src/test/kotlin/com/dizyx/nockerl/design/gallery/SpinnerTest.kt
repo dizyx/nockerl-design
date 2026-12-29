@@ -12,6 +12,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlJobRow
+import com.dizyx.nockerl.design.components.NockerlJobState
 import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlSpinnerSize
 import org.junit.Assert.assertEquals
@@ -89,6 +91,14 @@ class SpinnerTest {
             assertEquals(listOf("Loading the file"), readingOrder())
             assertEquals("ProgressBar, In progress", heardAbout("one"))
             assertEquals("ProgressBar, In progress", heardAbout("other"))
+        }
+    }
+
+    @Test
+    fun `a job says that it runs`() {
+        turnScreenReaderOn()
+        showInChat(content = { NockerlJobRow(title = "All tests", state = NockerlJobState.RUNNING) }) {
+            assertEquals(listOf("Running", "All tests"), readingOrder())
         }
     }
 

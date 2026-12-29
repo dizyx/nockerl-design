@@ -100,6 +100,7 @@ const MORE: Scene[] = [
         <NockerlStepper steps={STEPS} current={1} orientation="horizontal" onStepClick={nothing} />
         <div className="row">
           <NockerlPagination page={2} pageCount={9} onChange={nothing} />
+          <NockerlPagination page={2} pageCount={9} onChange={nothing} variant="compact" />
           <NockerlDivider orientation="vertical" />
           <NockerlStatusDot status="success" label="Online" />
           <NockerlStatusDot status="error" outline ariaLabel="Busy" />

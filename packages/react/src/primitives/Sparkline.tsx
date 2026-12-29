@@ -109,6 +109,7 @@ export const NockerlSparkline = forwardRef<SVGSVGElement, NockerlSparklineProps>
 ) {
   const { d, last } = sparkPath(data, width, height, pad);
   const cls = ['nk-spark', className].filter(Boolean).join(' ');
+  const label = ariaLabel ?? rest['aria-label'];
   return (
     <>
       <svg
@@ -118,8 +119,7 @@ export const NockerlSparkline = forwardRef<SVGSVGElement, NockerlSparklineProps>
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label={ariaLabel}
+        {...(label || rest['aria-labelledby'] ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       >
         <path
           className={`nk-spark__line${draw ? ' nk-spark__line--draw' : ''}`}

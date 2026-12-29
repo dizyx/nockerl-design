@@ -175,7 +175,7 @@ export const NOCKERL_TABLE_STYLES = `
 /* BODY ROWS: flat (card carries depth, hairlines carry structure); the primary cell is a
    <th scope="row"> so style td + th together. */
 .nk-tbl-table tbody td, .nk-tbl-table tbody th { box-sizing: border-box; padding: var(--space-3) var(--space-4); text-align: left;
-  font-size: inherit; font-weight: var(--font-weight-regular); color: var(--color-on-card);
+  font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-regular); color: var(--color-on-card);
   vertical-align: middle; white-space: nowrap; border-bottom: var(--space-px) solid var(--color-divider); } /* hairline separator */
 .nk-tbl-table tbody tr:last-child td, .nk-tbl-table tbody tr:last-child th { border-bottom: 0; } /* footer owns the final rule */
 /* Body alignment is scoped under .nk-tbl-table (specificity 0,2,0) so it BEATS the base cell rule

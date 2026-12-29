@@ -62,6 +62,20 @@ test('a trend takes the place of the bar', async () => {
   expect([cell.querySelectorAll('.nk-nc__spark').length, cell.querySelectorAll('.nk-pb-fill').length]).toEqual([1, 0]);
 });
 
+test('a screen reader hears each thing about a computer once, in words', async () => {
+  const cell = await draw(<NockerlNodeCell name="node-1" status="warning" statusLabel="slow" metrics={[{ label: 'Load', value: '12', series: [1, 5, 3] }, { label: 'Memory', value: '50 %', ratio: 0.5 }]} />);
+  // The dot, the small chart and the bar show what the words beside them say.
+  for (const drawn of ['.nk-sd', '.nk-nc__spark', '.nk-pb-track']) expect([drawn, cell.querySelector(drawn)?.getAttribute('aria-hidden')]).toEqual([drawn, 'true']);
+  expect(cell.querySelectorAll('[role], [aria-label]').length).toBe(0);
+});
+
+test('a piece of the line below says other words when it has some, and the line says what it is', async () => {
+  const bar = await draw(<NockerlDevStatusBar start={<NockerlDevStatusSegment label="2" ariaLabel="2 problems" />} />);
+  expect([bar.getAttribute('role'), bar.getAttribute('aria-label')]).toEqual(['group', 'Status bar']);
+  const piece = bar.querySelector('.nk-dsb__seg')!;
+  expect([piece.getAttribute('role'), piece.getAttribute('aria-label')]).toEqual(['img', '2 problems']);
+});
+
 test('a piece of the line below is a button only when it does something', async () => {
   let clicks = 0;
   const bar = await draw(
