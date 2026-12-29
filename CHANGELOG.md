@@ -8,6 +8,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
 - **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
+- **The buttons beside `NockerlPhotos` never say "0".** They did when the last photo at that side was cut off, and more than half of it could be seen. Now it counts until all of it is there.
 - **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
 - **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
 - **A `NockerlButton` can be smaller than 32,** with `size="xs"`: 22 high, for a row of small words in a card, like "Refresh". It is the button that the card of a subagent has for "Stop", and has the same quiet look with a thin gray edge, whatever its `variant` says.

@@ -68,12 +68,16 @@ export function stopAt(widths: number[], room: number, i: number): number {
   return stop > most - 24 && stop > 0 ? most : stop;
 }
 
-/** How many photos one doesn't see at each side, or less than half of them. That is the number on the two buttons. */
+/**
+ * How many photos one doesn't see at each side, or less than half of them. That is the number on the two buttons. As long as the strip can move on, the last
+ * photo there is not whole, so the number is at least 1.
+ */
 export function hiddenAt(widths: number[], room: number, by: number): { before: number; after: number } {
   const seen = places(widths, room, by).map(({ from, to }, i) => (to - from) / widths[i]!);
   // In very little room it may be less than half of every one. Then one sees the one of which there is the most.
   const isSeen = seen.map((part) => part >= Math.min(0.5, Math.max(...seen)));
-  return { before: isSeen.indexOf(true), after: widths.length - 1 - isSeen.lastIndexOf(true) };
+  const least = (way: number): number => (way > 1 ? 1 : 0);
+  return { before: Math.max(least(by), isSeen.indexOf(true)), after: Math.max(least(mostOf(widths, room) - by), widths.length - 1 - isSeen.lastIndexOf(true)) };
 }
 
 /** Where the strip goes from here, on by what one sees now: 1 to the right, and -1 to the left. There is always a whole photo at its left end. */

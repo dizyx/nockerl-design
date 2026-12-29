@@ -87,8 +87,21 @@ test('the last steps to the end are one', () => {
   expect([0, 1, 2].map((i) => round(stopAt(TEN, 470, i)))).toEqual([0, 57, 264.2]);
 });
 
-test('the numbers on both buttons say how many are hidden there, also when not even one has room', () => {
-  expect([0, 321.2, 644.57].map((by) => hiddenAt(TEN, 470, by))).toEqual([{ before: 0, after: 6 }, { before: 3, after: 3 }, { before: 6, after: 0 }]);
+// How many photos there are, how wide the strip is, how far it has moved, and the numbers on the two buttons.
+test.each([
+  [10, 470, 0, 0, 6],
+  [10, 470, 321.2, 3, 3],
+  [10, 470, 644.57, 6, 0],
+  // A photo of which one sees more than half is still to come as long as it is not whole.
+  [10, 470, 20, 1, 6],
+  [10, 470, 624.57, 6, 1],
+  [2, 260, 0, 0, 1],
+  [2, 260, 17.9, 1, 0],
+  // And nobody notices less than a pixel.
+  [10, 470, 0.9, 0, 6],
+  [10, 470, 643.67, 6, 0],
   // At most 90 of the 211 of a window are seen here.
-  expect(hiddenAt(TEN, 180, stopAt(TEN, 180, 1))).toEqual({ before: 1, after: 8 });
+  [10, 180, 57, 1, 8],
+])('the buttons of the first %d in %d, moved by %d, say %d and %d', (howMany, room, by, before, after) => {
+  expect(hiddenAt(TEN.slice(0, howMany), room, by)).toEqual({ before, after });
 });
