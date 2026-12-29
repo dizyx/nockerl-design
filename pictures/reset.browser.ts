@@ -126,7 +126,7 @@ test('every part brings each value that it reads', async () => {
   }
   expect(lines).toBeGreaterThan(30_000);
   expect([...missing]).toEqual([]);
-}, 120_000);
+});
 
 /** Every style sheet of the package by its name, also of parts that are in no picture. */
 async function sheets(): Promise<Record<string, string>> {
@@ -148,4 +148,4 @@ test('every element with a padding or an edge is measured with both', async () =
   const { rules, left } = await alone.evaluate((texts) => (globalThis as unknown as OnPage).measure(texts), all);
   expect(rules).toBeGreaterThan(200);
   expect(left).toEqual([]);
-}, 120_000);
+});
