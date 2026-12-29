@@ -325,6 +325,10 @@
         "slug": "components/message"
       },
       {
+        "label": "Photos",
+        "slug": "components/photos"
+      },
+      {
         "label": "System line",
         "slug": "components/system-line"
       },

@@ -193,6 +193,10 @@ declare function refresh(): void;
 declare function reset(): void;
 declare function save(): void;
 
+// == photos
+type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
+interface Picture { id: string; address: string; words: string; width: number; height: number }
+
 // == prose
 declare const cleanHtml: string;
 
