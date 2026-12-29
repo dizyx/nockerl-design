@@ -1,18 +1,35 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 121,
-    "withContract": 121,
-    "leaf": 85,
-    "optional": 30,
+    "components": 124,
+    "withContract": 124,
+    "leaf": 87,
+    "optional": 31,
     "required": 6,
     "violations": 0,
     "byType": {}
   },
   "coverage": {
-    "opaqueSlotFills": 1
+    "opaqueSlotFills": 2
   },
   "components": {
+    "Above": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "ToastHost",
+        "Tooltip"
+      ]
+    },
     "Accordion": {
       "hierTier": "composite",
       "tier": "optional",
@@ -136,6 +153,7 @@
       ],
       "consumers": [
         "Accordion",
+        "Badge.dom.test",
         "ClusterGrid",
         "Diff",
         "JobRow",
@@ -171,7 +189,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "Chart"
+        "Chart",
+        "LineChart.dom.test"
       ]
     },
     "BottomSheet": {
@@ -200,7 +219,8 @@
         "Switch"
       ],
       "consumers": [
-        "ApprovalContent"
+        "ApprovalContent",
+        "Overlay.dom.test"
       ]
     },
     "Breadcrumbs": {
@@ -239,11 +259,14 @@
         "FileUpload",
         "FormLayout",
         "Menu",
+        "Menu.dom.test",
         "Message",
         "MultiSelect",
+        "Overlay.dom.test",
         "Pagination",
         "Panel",
         "Popover",
+        "Popover.dom.test",
         "ProgressBar",
         "RecordingHud",
         "Sidebar",
@@ -259,6 +282,7 @@
         "ToolCard",
         "Toolbar",
         "Tooltip",
+        "Tooltip.dom.test",
         "TopBar",
         "Wizard"
       ]
@@ -409,6 +433,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "Checkbox.dom.test",
         "Divider",
         "FormLayout",
         "ListboxOption",
@@ -429,6 +454,7 @@
       "consumers": [
         "Accordion",
         "Chart",
+        "Chip.dom.test",
         "Combobox",
         "MultiSelect"
       ]
@@ -443,7 +469,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "ProgressBar"
+        "ProgressBar",
+        "ProgressTrack.dom.test"
       ]
     },
     "ClusterGrid": {
@@ -464,7 +491,9 @@
         "NodeCell",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "CodeBlock": {
       "hierTier": "composite",
@@ -655,7 +684,9 @@
         "Kbd",
         "StatusDot"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "Dialog": {
       "hierTier": "composite",
@@ -678,7 +709,9 @@
         "Surface",
         "TextField"
       ],
-      "consumers": []
+      "consumers": [
+        "Overlay.dom.test"
+      ]
     },
     "Diff": {
       "hierTier": "composite",
@@ -715,6 +748,7 @@
       ],
       "consumers": [
         "Badge",
+        "Divider.dom.test",
         "List",
         "Toolbar"
       ]
@@ -744,7 +778,10 @@
         "Overlay",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "Overlay.dom.test",
+        "Tooltip.dom.test"
+      ]
     },
     "EmptyState": {
       "hierTier": "composite",
@@ -826,7 +863,9 @@
       "renders": [
         "Well"
       ],
-      "consumers": []
+      "consumers": [
+        "Field.dom.test"
+      ]
     },
     "FieldValidation": {
       "hierTier": "composite",
@@ -863,7 +902,9 @@
         "Tree",
         "Well"
       ],
-      "consumers": []
+      "consumers": [
+        "Tree.dom.test"
+      ]
     },
     "FileUpload": {
       "hierTier": "composite",
@@ -969,6 +1010,7 @@
         "ListboxOption",
         "LongPressPop",
         "Menu",
+        "MenuList",
         "Message",
         "MoreButton",
         "MultiSelect",
@@ -1033,6 +1075,7 @@
         "FileExplorer",
         "FileUpload",
         "FormLayout",
+        "IconButton.dom.test",
         "LongPressPop",
         "Menu",
         "Pagination",
@@ -1045,6 +1088,7 @@
         "Toast",
         "Toolbar",
         "Tooltip",
+        "Tooltip.dom.test",
         "TopBar",
         "_Breadcrumbs"
       ]
@@ -1066,7 +1110,9 @@
         "ListItem",
         "Spinner"
       ],
-      "consumers": []
+      "consumers": [
+        "JobRow.dom.test"
+      ]
     },
     "Kbd": {
       "hierTier": "primitive",
@@ -1142,7 +1188,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "Chart"
+        "Chart",
+        "LineChart.dom.test"
       ]
     },
     "Link": {
@@ -1227,6 +1274,7 @@
         "CommandPalette",
         "List",
         "MultiSelect",
+        "NavItem.dom.test",
         "SearchField",
         "Select"
       ]
@@ -1288,9 +1336,7 @@
       "tier": "leaf",
       "slots": {},
       "owns": [
-        "button",
-        "role=menu",
-        "role=menuitem"
+        "button"
       ],
       "hasContract": true,
       "renders": [
@@ -1298,12 +1344,33 @@
         "Icon",
         "IconButton",
         "Kbd",
-        "Surface"
+        "MenuList"
       ],
       "consumers": [
         "LongPressPop",
+        "Menu.dom.test",
         "SplitButton",
-        "Toolbar"
+        "Toolbar",
+        "Tooltip.dom.test"
+      ]
+    },
+    "MenuList": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button",
+        "a",
+        "role=menu",
+        "role=menuitem"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "Surface"
+      ],
+      "consumers": [
+        "Menu"
       ]
     },
     "Message": {
@@ -1393,6 +1460,7 @@
       ],
       "consumers": [
         "AppShell",
+        "NavItem.dom.test",
         "Sidebar"
       ]
     },
@@ -1414,7 +1482,8 @@
         "StatusDot"
       ],
       "consumers": [
-        "ClusterGrid"
+        "ClusterGrid",
+        "JobRow.dom.test"
       ]
     },
     "OpeningRow": {
@@ -1483,6 +1552,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "PageDots.dom.test",
         "Stepper"
       ]
     },
@@ -1547,7 +1617,9 @@
       "consumers": [
         "DatePicker",
         "MultiSelect",
-        "TimePicker"
+        "Popover.dom.test",
+        "TimePicker",
+        "Tooltip.dom.test"
       ]
     },
     "ProductMark": {
@@ -1593,7 +1665,8 @@
       "consumers": [
         "FileUpload",
         "NodeCell",
-        "ProgressBar"
+        "ProgressBar",
+        "ProgressTrack.dom.test"
       ]
     },
     "Prose": {
@@ -1633,6 +1706,7 @@
       "renders": [],
       "consumers": [
         "ApprovalContent",
+        "RadioGroup.dom.test",
         "Wizard"
       ]
     },
@@ -1707,6 +1781,7 @@
         "Popover",
         "Prose",
         "RecordingHud",
+        "SegmentedControl.dom.test",
         "Sidebar",
         "Skeleton",
         "Table",
@@ -1730,6 +1805,8 @@
       "consumers": [
         "FormLayout",
         "Pagination",
+        "Select.dom.test",
+        "Tooltip.dom.test",
         "Wizard"
       ]
     },
@@ -1743,7 +1820,8 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
-        "FloatingPills"
+        "FloatingPills",
+        "SessionChip.dom.test"
       ]
     },
     "SessionChipsBar": {
@@ -1764,7 +1842,8 @@
         "IconButton"
       ],
       "consumers": [
-        "FloatingPills"
+        "FloatingPills",
+        "SessionChip.dom.test"
       ]
     },
     "Sidebar": {
@@ -1827,7 +1906,8 @@
       "renders": [],
       "consumers": [
         "ContextGauge",
-        "ProgressBar"
+        "ProgressBar",
+        "Slider.dom.test"
       ]
     },
     "SmallButton": {
@@ -1869,6 +1949,7 @@
       "consumers": [
         "JobRow",
         "RecordingHud",
+        "StatusDot.dom.test",
         "TodoWidget"
       ]
     },
@@ -1912,6 +1993,7 @@
         "Banner",
         "Callout",
         "Dialog",
+        "StatusDot.dom.test",
         "Toast"
       ]
     },
@@ -1927,6 +2009,7 @@
       "consumers": [
         "DevStatusBar",
         "NodeCell",
+        "StatusDot.dom.test",
         "TopBar"
       ]
     },
@@ -2135,7 +2218,7 @@
         "KeyValue",
         "List",
         "ListItem",
-        "Menu",
+        "MenuList",
         "Panel",
         "Popover",
         "Prose",
@@ -2216,7 +2299,9 @@
         "SegmentedControl",
         "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Table.dom.test"
+      ]
     },
     "Tabs": {
       "hierTier": "composite",
@@ -2266,6 +2351,7 @@
         "FieldValidation",
         "FormLayout",
         "Popover",
+        "Popover.dom.test",
         "Wizard",
         "compose-contract.test"
       ]
@@ -2332,7 +2418,23 @@
         "Surface"
       ],
       "consumers": [
+        "ToastHost",
+        "ToastHost.dom.test",
         "textIsText.dom.test"
+      ]
+    },
+    "ToastHost": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Above",
+        "Toast"
+      ],
+      "consumers": [
+        "ToastHost.dom.test"
       ]
     },
     "TodoWidget": {
@@ -2352,7 +2454,8 @@
       ],
       "consumers": [
         "Conversation",
-        "Message"
+        "Message",
+        "TodoWidget.dom.test"
       ]
     },
     "ToolCard": {
@@ -2419,6 +2522,7 @@
       "owns": [],
       "hasContract": true,
       "renders": [
+        "Above",
         "Button",
         "DefinitionTrigger",
         "Icon",
@@ -2426,7 +2530,10 @@
         "Kbd",
         "SegmentedControl"
       ],
-      "consumers": []
+      "consumers": [
+        "Menu.dom.test",
+        "Tooltip.dom.test"
+      ]
     },
     "TopBar": {
       "hierTier": "pattern",
@@ -2461,7 +2568,8 @@
         "Surface"
       ],
       "consumers": [
-        "FileExplorer"
+        "FileExplorer",
+        "Tree.dom.test"
       ]
     },
     "Well": {

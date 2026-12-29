@@ -19,10 +19,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens.
-// NockerlSelect ships from @dizyx/nockerl-react: the recessed
-// WELL trigger + the lifted popover listbox + the selected-row
-// check + the full keyboard model are all in the package.
+// The list lies above the whole page, also when the field stands
+// in a column that scrolls, or in a dialog.
 import { useState } from 'react';
 import { NockerlSelect } from '@dizyx/nockerl-react';
 
@@ -106,6 +104,16 @@ NockerlSelect(
 
 <PropsTable nameLabel="Prop" component="NockerlSelect" />
 
+Each entry is a `NockerlSelectOption`:
+
+<PropsTable nameLabel="Field" component="NockerlSelectOption" />
+
+- **The list stands below its field,** or above it when there is no room. It is as wide as the field, and scrolls when it
+  gets too long.
+- **The page holds still while it is open,** and a click beside it only closes it.
+- **The keyboard:** Enter, Space and the arrow keys open the list. In it, the arrow keys, Home, End and the first letters
+  of an entry go there, Enter takes it, and Escape closes the list.
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -162,13 +170,12 @@ typing a name to jump to it. On an iPhone the list opens as a sheet, like every 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Pick the right picker">
-Select is the **plainest** picker: one value from a fixed list, no typing. Reach for a
-neighbour when you need more: [Combobox](/components/combobox/) when the user should
-**type to filter** a long list (autocomplete); [Multi-select](/components/multi-select/)
-when they pick **several** values (token chips, per-row checkboxes, select-all);
-[Menu](/components/menu/) when the rows are **actions**, not a value (icons, shortcuts,
-submenus).
+<DocCallout tone="note" title="When to take another one">
+- For two to five short things, a [segmented control](/components/segmented-control/). Everybody sees at once what there is.
+- For a few things that need an explanation, a [radio group](/components/radio-group/).
+- For a list that nobody wants to read, a [combobox](/components/combobox/), which gets shorter while somebody types.
+- For several things at once, a [multi-select](/components/multi-select/).
+- When the entries do something, a [menu](/components/menu/).
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">

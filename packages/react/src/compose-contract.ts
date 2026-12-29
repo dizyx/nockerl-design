@@ -139,6 +139,15 @@ function warnOnceCompose(key: string, message: string): void {
   console.warn(message);
 }
 
+const AROUND_A_BUTTON = ['NockerlTooltip', 'NockerlMenu', 'NockerlPopover'];
+
+/** A button with a tooltip, a menu or a popover around it is still that button. */
+function theButtonIn(child: ReactNode): ReactNode {
+  if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+  const isAround = typeof child.type === 'function' && AROUND_A_BUTTON.includes(child.type.name);
+  return isAround && isValidElement(child.props.children) ? theButtonIn(child.props.children) : child;
+}
+
 /**
  * Dev-only composition guard. Call it in a container's render:
  *   assertComposeChildren('Toolbar', ['NockerlButton', 'NockerlIconButton', 'NockerlDivider'], children);
@@ -156,7 +165,8 @@ export function assertComposeChildren(
   raw: readonly string[] = [],
 ): void {
   if (process.env.NODE_ENV === 'production') return;
-  Children.forEach(children, (child) => {
+  Children.forEach(children, (each) => {
+    const child = theButtonIn(each);
     if (!isValidElement(child)) return;
     const type = child.type as string | { displayName?: string | undefined; name?: string | undefined };
     if (typeof type === 'string') {

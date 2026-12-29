@@ -19,15 +19,15 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// The focus begins on the confirm button, or in the first field. Escape
-// cancels, and the focus stays inside while it is open.
+// It lies above the whole page, and nothing behind it can be used
+// meanwhile. The focus begins on the confirm button, or in the first
+// field, and goes back to where it was. Escape cancels.
 import { NockerlDialog } from '@dizyx/nockerl-react';
 
-export function DeleteSessionDialog({ open, name, stage, onCancel, onDelete }: Props) {
+export function DeleteSessionDialog({ open, name, onCancel, onDelete }: Props) {
   return (
     <NockerlDialog
       open={open}
-      stage={stage}
       title="Delete session?"
       tone="destructive"
       icon="warning"
@@ -105,6 +105,12 @@ NockerlButton("Rename", variant: .secondary) { asksForName = true }
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlDialog" />
+
+A dialog with a lot in it is never higher than the window: its middle scrolls, and the title and the buttons stay.
+
+**In a stage.** For a preview, like the example at the top of this page, give the dialog an element with
+`position: relative` as its `stage`, and render it inside of that element. Then it covers only this one, and the rest of
+the page stays awake.
 
 </Fragment>
 <Fragment slot="kotlin">

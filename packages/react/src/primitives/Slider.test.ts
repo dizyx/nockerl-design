@@ -27,6 +27,17 @@ test('finer steps (<0.01) fix to three decimals', () => {
   expect(fmt(1, 0.005)).toBe('1.000');
 });
 
+test('a step in between keeps all of its digits', () => {
+  expect(fmt(0.25, 0.25)).toBe('0.25');
+  expect(fmt(2.5, 2.5)).toBe('2.5');
+  expect(fmt(0.125, 0.125)).toBe('0.125');
+  expect(fmt(0.0000001, 1e-7)).toBe('0.0000001');
+});
+
+test('without steps it has three digits', () => {
+  expect(fmt(1.23456, 0)).toBe('1.235');
+});
+
 test('formats negative values with the step-derived precision', () => {
   expect(fmt(-0.5, 0.1)).toBe('-0.5');
   expect(fmt(-2, 1)).toBe('-2');

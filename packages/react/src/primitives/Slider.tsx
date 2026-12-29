@@ -56,23 +56,25 @@ function assignRoot(
 // ── Pure value helpers (snap to step, clamp, format), mirroring SamplingHelpers.kt ──
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
+/** How many digits a number has behind its point: 2 for 0.25. */
+function digitsOf(n: number): number {
+  const [digits, exponent = 0] = String(n).split('e');
+  return Math.max(0, (digits!.split('.')[1]?.length ?? 0) - Number(exponent));
+}
+
 /** Snap a raw value to the nearest step inside [min,max] and round off float drift. */
 function snap(raw: number, min: number, max: number, step: number): number {
   const c = clamp(raw, min, max);
   if (step <= 0) return c;
   const steps = Math.round((c - min) / step);
-  const snapped = min + steps * step;
-  const decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
-  const f = 10 ** decimals;
-  return clamp(Math.round(snapped * f) / f, min, max);
+  // Three steps of 0.1 are 0.30000000000000004. So it keeps as many digits as its step and its beginning have.
+  return clamp(Number((min + steps * step).toFixed(Math.max(digitsOf(step), digitsOf(min)))), min, max);
 }
 
-/** Format like Android `formatValue`: integer steps drop decimals; else step precision. */
+/** The value with as many digits as its step has: "0.25" for a step of 0.25, and "3" for a step of 1. Without steps it has three. */
 export function fmt(v: number, step: number): string {
-  if (step >= 1) return String(Math.round(v));
-  if (step >= 0.1) return v.toFixed(1);
-  if (step >= 0.01) return v.toFixed(2);
-  return v.toFixed(3);
+  const digits = step > 0 ? digitsOf(step) : 3;
+  return digits === 0 ? String(Math.round(v)) : v.toFixed(digits);
 }
 
 const ratioOf = (v: number, min: number, max: number) => (max > min ? (v - min) / (max - min) : 0);
@@ -173,7 +175,11 @@ function keyToValue(e: React.KeyboardEvent, value: number, min: number, max: num
 }
 
 interface ThumbProps {
-  value: number; min: number; max: number; step: number; unit: string; label: string;
+  value: number; step: number; unit: string; label: string;
+  /** Where it stands on the whole lane, from 0 to 1. */
+  at: number;
+  /** How far it can go. In a range, that is up to the other thumb. */
+  min: number; max: number;
   disabled: boolean; dragging: boolean;
   onKeyDown: (e: React.KeyboardEvent) => void;
   /** Range thumbs need a per-thumb drag; the single slider lets the lane handle it. */
@@ -181,12 +187,12 @@ interface ThumbProps {
 }
 
 /** One draggable thumb with its own role="slider"; the bubble rides above it. */
-function Thumb({ value, min, max, step, unit, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
+function Thumb({ value, at, min, max, step, unit, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
   return (
     <button
       type="button"
       className={`nk-sl__thumb${dragging ? ' nk-sl__thumb--dragging' : ''}`}
-      style={{ left: `${ratioOf(value, min, max) * 100}%` }}
+      style={{ left: `${at * 100}%` }}
       role="slider"
       aria-label={label}
       aria-valuemin={min}
@@ -319,6 +325,7 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
       )}
       <Thumb
         value={value}
+        at={ratioOf(value, min, max)}
         min={min}
         max={max}
         step={step}
@@ -420,6 +427,7 @@ export const NockerlRangeSlider = forwardRef<HTMLDivElement, NockerlRangeSliderP
         <Thumb
           key={t.which}
           value={t.value}
+          at={ratioOf(t.value, min, max)}
           min={t.lo}
           max={t.hi}
           step={step}
