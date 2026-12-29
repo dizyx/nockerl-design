@@ -89,7 +89,11 @@ fun MessageWithPhotos(pictures: List<Picture>) {
 - **`content` is the picture itself,** usually an `<img>`. It fills its place, also when that is as large as the window. Its own `alt` stays
   empty, because the words of the photo say it.
 - **Without `width` and `height`,** the place is square until the photo is there.
-- **While it loads,** a gray shape stands in its place. One that can't be loaded says "No longer stored", and so does one with `isGone`.
+- **While it loads,** a gray shape stands in its place.
+- **One that has not loaded says so,** with an arrow and "Try again". A click creates its `content` once more, and nothing around it moves.
+- **An app that loads its photos itself** says it with `hasFailed`, and hears about the click with `onRetry`. It leaves `hasFailed` out
+  again while the photo is on its way.
+- **One with `isGone` is no longer stored,** and a click does nothing.
 
 ## As large as the window
 
@@ -228,7 +232,8 @@ Each photo:
 
 - **The strip is one stop.** The arrow keys lead from one photo to the next and bring it into view, <kbd>Home</kbd> and <kbd>End</kbd> to the first
   and the last one, and <kbd>Enter</kbd> makes it large.
-- **Each photo is a button** that says what it shows and which one it is: "The new page, 3 of 10".
+- **Each photo is a button** that says what it shows and which one it is: "The new page, 3 of 10". One that has not loaded adds "not loaded, try
+  again", and when another try fails, that is read out.
 - **As large as the window,** the focus is on the cross and stays among the buttons. Each photo is read out when it comes. At the end the focus
   is on the photo that was shown last.
 - **With less motion,** everything is at its place at once.
@@ -236,6 +241,7 @@ Each photo:
 <DocCallout tone="note" title="Where the platforms differ">
 - **Moving the strip:** on the web two round buttons, a trackpad and the arrow keys. On Kotlin a swipe, and a number says how many photos there are.
 - **While a photo loads,** the web sees that by itself. On Kotlin, the app says it with `isLoading`.
+- **One that has not loaded** can be tried again only on the web so far. On Kotlin, `isGone` stands for it as well.
 - **The place that a photo grows out of:** `placeOf` on the web, `nockerlPhotoPlace` on Kotlin.
 - **With the keyboard,** the strip is one stop on the web. On Kotlin, each photo is one.
 - **Swift** has neither of the two yet.

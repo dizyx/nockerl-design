@@ -55,6 +55,25 @@ test('one that is no longer stored says so, and opens nothing', () => {
   expect([names(), host.querySelector('button')!.disabled]).toEqual([['Photo a, no longer stored'], true]);
 });
 
+test('one that has failed says so, and a click tries it again and opens nothing', () => {
+  const heard: string[] = [];
+  const tell = { onOpen: (id: string) => void heard.push(`open ${id}`), onRetry: (id: string) => void heard.push(`again ${id}`) };
+  const { click, host, names, render } = mount(<NockerlPhotos photos={[photo('a', { hasFailed: true }), photo('b')]} {...tell} />);
+  expect([names(), host.querySelector('.nk-photos__one')!.textContent]).toEqual([['Photo a, not loaded, try again, 1 of 2', 'Photo b, 2 of 2'], 'Not loadedTry again']);
+  click('Photo a, not loaded, try again, 1 of 2');
+  expect([heard, large()]).toEqual([['again a'], undefined]);
+  // The app has loaded it.
+  render(<NockerlPhotos photos={[photo('a'), photo('b')]} {...tell} />);
+  click('Photo a, 1 of 2');
+  expect(heard).toEqual(['again a', 'open a']);
+  render(<NockerlPhotos photos={[photo('a', { hasFailed: true })]} {...tell} />);
+  click('Photo a, not loaded, try again');
+  expect(heard.at(-1)).toBe('again a');
+  // One that is no longer stored cannot come back.
+  render(<NockerlPhotos photos={[photo('a', { hasFailed: true, isGone: true })]} {...tell} />);
+  expect(names()).toEqual(['Photo a, no longer stored']);
+});
+
 test('from a server, all of them have their names, and none is seen at the wrong place', () => {
   const page = renderToStaticMarkup(<NockerlPhotos photos={THREE} />);
   expect([page.match(/data-photo=/g)?.length, page.includes('data-placed=""')]).toEqual([3, false]);
@@ -75,9 +94,9 @@ test('a click makes one as large as the window, and the arrows lead on', () => {
   expect([large(), document.activeElement!.getAttribute('data-photo')]).toEqual([undefined, 'b']);
 });
 
-test('the ones that are gone are not among the large ones', () => {
-  const { click } = mount(<NockerlPhotos photos={[photo('a'), photo('b', { isGone: true }), photo('c')]} />);
-  click('Photo a, 1 of 3');
+test('the ones that are gone or have failed are not among the large ones', () => {
+  const { click } = mount(<NockerlPhotos photos={[photo('a'), photo('b', { isGone: true }), photo('c'), photo('d', { hasFailed: true })]} />);
+  click('Photo a, 1 of 4');
   press('ArrowRight');
   expect([large(), document.querySelector('.nk-view__place')!.textContent]).toEqual(['Photo c', '2 of 2']);
 });

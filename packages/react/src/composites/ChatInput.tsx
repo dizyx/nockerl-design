@@ -34,8 +34,9 @@
  */
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { NockerlNotice } from '../behaviors/LineNotice.js';
 import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
-import { MessageLine, type NockerlNotice, type NockerlRunning } from '../behaviors/MessageLine.js';
+import { MessageLine, type NockerlRunning } from '../behaviors/MessageLine.js';
 import { endsAWord } from '../composing.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
