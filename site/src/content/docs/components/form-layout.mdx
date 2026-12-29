@@ -60,6 +60,7 @@ import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlFormSection
 import com.dizyx.nockerl.design.components.NockerlInfoTip
 import com.dizyx.nockerl.design.components.NockerlSettingsRow
+import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlTextField
 
 Column(
@@ -76,12 +77,13 @@ Column(
         modifier = Modifier.fillMaxWidth(),
         headerAccessory = { NockerlInfoTip(text = "These apply to every project.") },
     ) {
-        NockerlSettingsRow(
+        NockerlSwitch(
+            checked = digest,
+            onCheckedChange = { digest = it },
             label = "Weekly digest",
-            value = "A Monday summary of every session",
-            onClick = { digest = !digest },
-            trailingContent = { Switch(checked = digest, onCheckedChange = null) },   // a tap on the row counts
+            description = "A Monday summary of every session",
         )
+        NockerlSettingsRow(label = "Time zone", value = "Vienna", onClick = ::chooseTimeZone)
     }
 
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) {

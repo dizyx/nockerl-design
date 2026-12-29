@@ -163,6 +163,7 @@ var name by mutableStateOf("")
 var email by mutableStateOf("")
 var digest by mutableStateOf(false)
 val canSave = true
+fun chooseTimeZone() {}
 fun cancel() {}
 fun save() {}
 
@@ -277,6 +278,7 @@ fun loadMore() {}
 
 // == switch
 var pushEnabled by mutableStateOf(false)
+var haptics by mutableStateOf(false)
 
 // == table
 data class Session(val id: String, val name: String, val tokens: String)
