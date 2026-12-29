@@ -41,7 +41,7 @@ const STYLES = `
 .nk-cmb-demo { font-family: var(--font-family-sans); max-width: 460px; }
 .nk-cmb { display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
 .nk-cmb + .nk-cmb { margin-top: var(--space-5); }
-.nk-cmb__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-cmb__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* the recessed WELL: the sink recipe (fill, hairline, control radius, INNER shadow +
    top catch-light, hover, cyan focus OUTLINE, disabled, the field flex-row layout) now
    comes from the shared NockerlWell primitive (nk-well nk-well--field). This demo keeps only the
@@ -74,7 +74,7 @@ const STYLES = `
 @keyframes nk-cmb-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-cmb__list { list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options */
-.nk-cmb__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-cmb__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-cmb__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the shared NockerlListboxOption primitive (.nk-opt*); it self-injects its own CSS, including the typed-match mark highlight. */
 /* empty / no-results: quiet, centered, never an error color */
@@ -87,7 +87,7 @@ const STYLES = `
   .nk-cmb__chev { transition: none; }
   .nk-cmb__pop { animation: none; }
 }
-.nk-cmb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-cmb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cmb-demo__group + .nk-cmb-demo__group { margin-top: var(--space-8); }
 .nk-cmb-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-8); }
 .nk-cmb-demo__count b { color: var(--color-accent-primary); }

@@ -69,7 +69,7 @@ const STYLES = `
 /* content: a settings form (label + control rows) */
 .nk-bs-field { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 0; }
 .nk-bs-flabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-label); }
 .nk-bs-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
 .nk-bs-row__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-bs-row__p { font-size: var(--font-size-14); color: var(--color-on-card-alt); }
@@ -80,7 +80,7 @@ const STYLES = `
 
 /* demo chrome (on the canvas, not the sheet) */
 .nk-bs-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-bs-demo__ctl { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); }
 .nk-bs-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-bs-demo__count b { color: var(--color-accent-primary); }

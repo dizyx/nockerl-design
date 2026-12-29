@@ -61,7 +61,7 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
   font-family: var(--font-family-sans);
 }
 .nk-tw__head { display: flex; align-items: center; gap: var(--space-2); }
-.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
+.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-tw__count { flex-shrink: 0; margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tw__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }

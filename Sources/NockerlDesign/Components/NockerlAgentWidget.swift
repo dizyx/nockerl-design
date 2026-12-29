@@ -45,7 +45,7 @@ public struct NockerlAgentWidget: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: NockerlSpace.space2) {
                     Text(name)
-                        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                         .foregroundColor(palette.onCard)
                     if let model {
                         NockerlBadge(model, tone: .accent, mono: true)

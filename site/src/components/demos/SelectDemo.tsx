@@ -37,7 +37,7 @@ import { NockerlSelect, type NockerlSelectOption } from '@dizyx/nockerl-react';
 // rows, and their motion are the shipped NockerlSelect). Every value is a token.
 const STYLES = `
 .nk-sel-demo { font-family: var(--font-family-sans); max-width: 460px; }
-.nk-sel-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-sel-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sel-demo__group + .nk-sel-demo__group { margin-top: var(--space-8); }
 .nk-sel-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: flex-start; }
 .nk-sel-demo__row > .nk-sel { flex: 1 1 200px; margin-top: 0; }

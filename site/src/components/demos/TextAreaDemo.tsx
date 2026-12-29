@@ -23,7 +23,7 @@ import { NockerlTextArea, type ComposeContract } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-area-demo { font-family: var(--font-family-sans); max-width: 460px; }
 .nk-area-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-area-demo__group + .nk-area-demo__group { margin-top: var(--space-8); }
 `;
 

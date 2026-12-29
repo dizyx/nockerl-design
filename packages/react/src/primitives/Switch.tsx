@@ -148,7 +148,7 @@ export const NOCKERL_SWITCH_STYLES = `
 /* With a label it is a row: the words at the start, the switch at the end. */
 .nk-sw-row { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-sw-row__text { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); cursor: pointer; }
+.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); cursor: pointer; }
 .nk-sw-row__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-sw-row:has(> .nk-sw:disabled) .nk-sw-row__label { cursor: not-allowed; }
 .nk-sw-row--disabled .nk-sw-row__label { color: var(--color-on-card-muted); }

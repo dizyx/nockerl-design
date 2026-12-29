@@ -66,7 +66,7 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 /* The task has an edge of its own and an arrow. Closed, it is one line, whatever stands in it. */
 .nk-task { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control);
   color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); --nk-task-line: calc(var(--font-line-height-16) + var(--space-0-5)); }
-.nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-task__text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-task__text > * { white-space: normal; }
 /* The box behind code reaches 2 above and below the line. There is no other line that it could touch. */

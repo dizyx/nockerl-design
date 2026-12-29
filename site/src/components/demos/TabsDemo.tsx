@@ -46,7 +46,7 @@ const ICONS = {
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); }
 .nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-tb-demo__group + .nk-tb-demo__group { margin-top: var(--space-8); }
 .nk-tb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-8); }
 .nk-tb-demo__count b { color: var(--color-accent-primary); }

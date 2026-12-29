@@ -22,7 +22,7 @@ export interface SignChipProps {
 export const SIGN_CHIP_STYLES = `
 .nk-sign { box-sizing: border-box; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--nk-sign-tone) 14%, transparent); color: ${softInk('var(--nk-sign-tone)')};
-  font: var(--font-weight-medium) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+  font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-sign svg { flex: 0 0 auto; display: block; width: 13px; aspect-ratio: 1; }
 .nk-sign__time { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); white-space: nowrap; }
 .nk-sign__dot { flex: 0 0 auto; width: 7px; aspect-ratio: 1; border-radius: var(--radius-pill); background: var(--nk-sign-tone);

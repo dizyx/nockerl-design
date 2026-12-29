@@ -120,7 +120,7 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
 
                 VStack(alignment: .leading, spacing: NockerlSpace.space1) {
                     Text(title)
-                        .font(.nockerl(size: NockerlFontSize.size14, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size14, weight: .nockerlLabel))
                         .foregroundColor(danger)
                     if let detail {
                         Text(detail)

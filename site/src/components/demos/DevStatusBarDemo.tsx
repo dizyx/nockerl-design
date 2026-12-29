@@ -24,7 +24,7 @@ const STYLES = `
 .nk-dsb-demo__wide { display: contents; }
 @container (max-width: 30rem) { .nk-dsb-demo__wide { display: none; } }
 .nk-dsb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-dsb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-dsb-demo__count b { color: var(--color-accent-primary); }
 `;

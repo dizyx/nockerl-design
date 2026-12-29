@@ -259,7 +259,7 @@ public struct NockerlRecordingHUD: View {
                     } label: {
                         HStack(spacing: NockerlSpace.space1) {
                             Text(restingStyle.label)
-                                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                                 .foregroundColor(palette.onChromeMuted)
                                 .lineLimit(1)
                             Image(systemName: "chevron.down")
@@ -275,7 +275,7 @@ public struct NockerlRecordingHUD: View {
                 } else {
                     // DRIVEN: a passive label only (no chevron, no click; host-driven).
                     Text(restingStyle.label)
-                        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                         .foregroundColor(palette.onChromeMuted)
                         .lineLimit(1)
                 }
@@ -404,7 +404,7 @@ public struct NockerlRecordingHUD: View {
     /// The status word (Paused / Transcribing…): sans, medium, on-chrome ink.
     private func statusWord(_ text: String, palette: NockerlPalette) -> some View {
         Text(text)
-            .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+            .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
             .foregroundColor(palette.onChrome)
             .lineLimit(1)
     }

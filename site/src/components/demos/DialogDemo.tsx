@@ -54,7 +54,7 @@ const STYLES = `
 .nk-dlg-text--muted { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-dlg-text b { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
 /* demo chrome (on the canvas, not the dialog) */
-.nk-dlg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-dlg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 /* Scrolls when the row is wider than a phone. The padding keeps the focus ring from being cut off. */
 .nk-dlg-demo__ctl { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; overflow-x: auto;
   padding: var(--space-1); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-3); }

@@ -63,7 +63,7 @@ export const NOCKERL_CHIP_STYLES = `
 .nk-chip {
   box-sizing: border-box;
   font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
   font-size: var(--font-size-12);
   line-height: 1;
   cursor: pointer;

@@ -182,7 +182,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb--invalid .nk-cb__box { border-color: var(--color-status-error); }
 .nk-cb--invalid .nk-cb__bang { color: var(--color-status-error); opacity: 1; }
 .nk-cb__bang { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0;
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: 1; pointer-events: none; }
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: 1; pointer-events: none; }
 .nk-cb__input:checked ~ .nk-cb__box .nk-cb__bang { opacity: 0; }
 
 /* The disabled state stays inert but clearly legible (never faded to invisible). */
@@ -192,7 +192,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 
 /* The text block beside the box. */
 .nk-cb__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; overflow-wrap: break-word; }
-.nk-cb__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+.nk-cb__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-cb__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-cb--disabled .nk-cb__label { color: var(--color-on-card-muted); }

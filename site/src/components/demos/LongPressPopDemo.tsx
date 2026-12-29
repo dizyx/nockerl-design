@@ -48,7 +48,7 @@ const LIFT_SCALE = 1.03;
 
 const STYLES = `
 .nk-lp-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-lp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-lp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-lp-demo__hint { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-1) 0 var(--space-3); }
 /* key hints compose the real NockerlKbd raised keycap; no hand-rolled <kbd> style here. */
 .nk-lp-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
@@ -59,7 +59,7 @@ const STYLES = `
 /* Children layer above the bare facet ground */
 .nk-lp-stage > :not(.nk-fb-surface) { position: relative; }
 .nk-lp-board { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-4); min-height: var(--size-container-lg); }
-.nk-lp-board__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+.nk-lp-board__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 /* a TARGET (a content element you press-and-hold) keeps its OWN surface always; scale dips while held, lifts when popped. */
 .nk-lp-target { position: relative; align-self: flex-start; max-width: min(82%, 360px); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; font: inherit; text-align: left; cursor: context-menu; color: var(--color-on-card-alt); background: var(--color-card-alt); border: var(--space-px) solid var(--color-alt-hairline); border-radius: var(--radius-bubble-tail) var(--radius-bubble) var(--radius-bubble) var(--radius-bubble); padding: var(--space-3); font-size: var(--font-size-14); line-height: var(--font-line-height-20); box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); transform: scale(var(--nk-lp-scale, 1)); transform-origin: left center; transition: transform .12s cubic-bezier(.2,0,0,1), box-shadow .14s, filter .12s; }
 .nk-lp-target p { margin: 0; }
@@ -95,10 +95,10 @@ const STYLES = `
 .nk-lp-tile svg { display: block; width: 18px; height: 18px; }
 .nk-lp-row__txt { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; flex: 1 1 auto; }
 .nk-lp-row__pri, .nk-lp-row__sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-lp-row__pri { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
+.nk-lp-row__pri { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-lp-row__sec { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 /* the transient "did X" confirmation toast: pinned inside the stage, status tone (success / danger) */
-.nk-lp-toast { position: absolute; z-index: 40; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-card-surface3); color: var(--color-on-card); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight); animation: nk-lp-toast .22s cubic-bezier(.2,0,0,1) both; }
+.nk-lp-toast { position: absolute; z-index: 40; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-card-surface3); color: var(--color-on-card); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-size: var(--font-size-12); font-weight: var(--font-weight-label); box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight); animation: nk-lp-toast .22s cubic-bezier(.2,0,0,1) both; }
 .nk-lp-toast svg { display: block; width: 15px; height: 15px; flex: 0 0 auto; color: var(--color-status-success); }
 .nk-lp-toast--danger svg { color: var(--color-status-error); }
 .nk-lp-toast b { font-weight: var(--font-weight-semibold); }

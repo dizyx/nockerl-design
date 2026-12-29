@@ -25,7 +25,7 @@ import { NockerlButton, NockerlIcon, NockerlPageDots, NockerlStepper, type Step 
 const STYLES = `
 .nk-stp-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-stp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-stp-demo__group + .nk-stp-demo__group { margin-top: var(--space-8); }
 .nk-stp-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-stp-demo__count b { color: var(--color-accent-primary); }

@@ -80,7 +80,7 @@ const STYLES = `
 .nk-pnl__tile svg { display: block; width: 16px; height: 16px; }
 .nk-pnl__titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-pnl__title {
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
 }
@@ -145,7 +145,7 @@ const STYLES = `
 
 /* status pill (warm, never cyan) for the inspector */
 .nk-pnl__pill { display: inline-flex; align-items: center; gap: var(--space-1);
-  font-family: var(--font-family-sans); font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-sans); font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); }
 .nk-pnl__pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--color-status-success); }
 .nk-pnl__pill--ok { color: color-mix(in srgb, var(--color-status-success) 50%, var(--color-on-card)); background: color-mix(in srgb, var(--color-status-success) 14%, transparent); }
@@ -157,7 +157,7 @@ const STYLES = `
 .nk-pnl__nested-head { display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-2) var(--space-3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-pnl__nested-title { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-semibold); color: var(--color-on-card-muted); margin: 0; }
+  font-weight: var(--font-weight-label); color: var(--color-on-card-muted); margin: 0; }
 .nk-pnl__nested-body { padding: var(--space-3); font-size: var(--font-size-12);
   line-height: var(--font-line-height-20); color: var(--color-on-card-muted); }
 .nk-pnl__nested-body p { margin: 0; }
@@ -193,7 +193,7 @@ const STYLES = `
 /* ── Demo scaffolding ──────────────────────────────────────────────────── */
 .nk-pnl-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); align-items: start; }
 .nk-pnl-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-pnl-demo__sec + .nk-pnl-demo__sec { margin-top: var(--space-8); }
 .nk-pnl-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
 .nk-pnl-demo__count b { color: var(--color-accent-primary); }

@@ -18,6 +18,7 @@
       "extralight": { "$type": "fontWeight", "$value": 200, "$description": "H1 / H2 / the lockup 'Nockerl' word." },
       "light": { "$type": "fontWeight", "$value": 300, "$description": "Body, chat, labels, buttons (the everyday weight)." },
       "regular": { "$type": "fontWeight", "$value": 400, "$description": "Lockup product word; slightly stronger body where needed." },
+      "label": { "$type": "fontWeight", "$value": "{font.weight.regular}", "$description": "Names, tags, states and entries: every small word that is no running text. 500 begins at a size of 16." },
       "medium": { "$type": "fontWeight", "$value": 500, "$description": "Our BOLD cap + the bold pole of emphasis. Nockerl never exceeds 500." },
       "semibold": { "$type": "fontWeight", "$value": 500, "$description": "Capped at 500, never heavier (legacy alias -> medium)." },
       "bold": { "$type": "fontWeight", "$value": 500, "$description": "Capped at 500: emphasis is by CONTRAST, never additive heaviness (legacy alias -> medium)." }

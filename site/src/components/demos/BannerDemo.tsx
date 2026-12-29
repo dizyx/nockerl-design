@@ -17,7 +17,7 @@ const STYLES = `
 .nk-bn-demo { font-family: var(--font-family-sans); display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--size-chat-banner-max); }
 .nk-bn-demo__group { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-bn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 
 /* dismiss animation: interpolatable only (height collapse + fade + slight lift).
    The disc/surface never tween. */

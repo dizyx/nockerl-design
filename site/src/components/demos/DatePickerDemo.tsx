@@ -50,13 +50,13 @@ const STYLES = `
    always-open inline + range calendars, so the popover has room to open below the field. */
 .nk-dp-demo { position: relative; font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-dp-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, max-content)); gap: var(--space-8) var(--space-10); align-items: start; }
-.nk-dp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-dp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-dp-demo__out { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-3); }
 .nk-dp-demo__out b { color: var(--color-accent-primary); }
 
 /* The recessed trigger FIELD (it sinks, mirroring NockerlTextField). Persistent label above. */
 .nk-dp-field { display: flex; flex-direction: column; gap: var(--space-1); max-width: 280px; }
-.nk-dp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-dp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-dp-trigger {
   display: flex; align-items: center; gap: var(--space-2);
   width: 100%; text-align: left; cursor: pointer; font: inherit;
@@ -104,7 +104,7 @@ const STYLES = `
 }
 /* header: month/year title + prev/next (the NockerlIconButton plain idiom) */
 .nk-dp-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-.nk-dp-cal__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-dp-cal__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-dp-nav {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; padding: 0; cursor: pointer;

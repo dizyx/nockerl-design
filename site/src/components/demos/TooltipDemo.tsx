@@ -45,7 +45,7 @@ import { NockerlButton, NockerlDefinitionTrigger, NockerlIcon, NockerlIconButton
 
 const STYLES = `
 .nk-tt-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-tt-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-tt-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-tt-demo__lbl + .nk-tt-demo__lbl, .nk-tt-demo__group + .nk-tt-demo__group { margin-top: var(--space-5); }
 .nk-tt-demo__hint { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-1) 0 var(--space-3); max-width: 56ch; }
 /* key hints in the caption are now the shared NockerlKbd primitive (self-styled raised keycap). */
@@ -67,7 +67,7 @@ const STYLES = `
 .nk-tt-spot--bl { bottom: var(--space-4); left: var(--space-4); }
 .nk-tt-spot--br { bottom: var(--space-4); right: var(--space-4); }
 .nk-tt-spot--mid { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.nk-tt-spot__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
+.nk-tt-spot__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin-bottom: var(--space-2); }
 .nk-tt-spot--tr .nk-tt-spot__cap, .nk-tt-spot--br .nk-tt-spot__cap { text-align: right; }
 .nk-tt-spot--mid .nk-tt-spot__cap { text-align: center; }
 

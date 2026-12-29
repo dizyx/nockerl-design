@@ -80,7 +80,7 @@ const ALIGN_ICON = {
 
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-tb-demo__group + .nk-tb-demo__group { margin-top: var(--space-6); }
 .nk-tb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
 .nk-tb-demo__count b { color: var(--color-accent-primary); }
@@ -115,7 +115,7 @@ const STYLES = `
 /* the contextual / SELECTION action bar: the same chrome surface, tinted by a
    leading count badge + a leading cyan accent rail (a shape, not a halo). */
 .nk-tb-demo .nk-tb--selection { gap: var(--space-2); padding-inline: var(--space-2); }
-.nk-tb__count { box-sizing: border-box; height: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); line-height: 1; color: var(--color-on-chrome); }
+.nk-tb__count { box-sizing: border-box; height: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: 1; color: var(--color-on-chrome); }
 .nk-tb__count b { color: var(--color-accent-primary); font-variant-numeric: tabular-nums; }
 .nk-tb__count-dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-primary); flex: 0 0 auto; }
 

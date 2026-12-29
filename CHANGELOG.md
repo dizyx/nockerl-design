@@ -4,6 +4,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.7.0
 
+### Every platform
+
+- **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, and in Swift `Font.Weight.nockerlLabel`, for the small words of your own.
+
 ### React
 
 - **A `NockerlSystemLine` can say more, and opens.** With a `line`, a `time`, a `fullText` or `children` its words stand at the left, and a click turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. Of a long `fullText` it shows 12 lines and a button for the rest. With only a `text` and an `icon` it looks as before.

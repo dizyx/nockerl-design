@@ -69,7 +69,7 @@ export type HudPhase = 'recording' | 'paused' | 'transcribing' | 'result' | 'err
 export const STYLES = `
 .nk-hud-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 .nk-hud-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── the HUD surface, a floating chrome pill (lit from above), exactly the native
    shape: chrome surface + accent edge + a NEUTRAL L3 shadow + a top catch-light.
@@ -106,12 +106,12 @@ export const STYLES = `
 /* elapsed timer: the MONO token, tabular so the colon never jitters. NORMAL theme
    text (light on dark, dark on light), so only the record DOT carries the warm hue. */
 .nk-hud__time { flex: 0 0 auto; font-family: var(--font-family-mono); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium); line-height: 1; font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-label); line-height: 1; font-variant-numeric: tabular-nums;
   color: var(--color-on-canvas); }
 .nk-hud__time--paused { color: var(--color-on-chrome-muted); }
 
 /* status word: sits next to the meter, body-small on chrome */
-.nk-hud__status { flex: 0 0 auto; font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+.nk-hud__status { flex: 0 0 auto; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-chrome); white-space: nowrap; }
 
 /* the live equalizer: bars are a flat accent fill (NOT a glow); only HEIGHT moves */
@@ -136,7 +136,7 @@ export const STYLES = `
    neutral on-chrome, because status lives in the MARK, not the text. The §2 accent edge stays. */
 .nk-hud__result { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .nk-hud__result svg { color: var(--color-accent-primary); }
-.nk-hud__resulttext { font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+.nk-hud__resulttext { font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-16); color: var(--color-on-chrome); white-space: nowrap; }
 /* the result DISMISS: after the ~1.8s success beat the pill shoots straight DOWN and fades
    (constant height, width already shrunk to check+word). This

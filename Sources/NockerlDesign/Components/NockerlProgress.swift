@@ -237,7 +237,7 @@ public struct NockerlProgressRing: View {
 
                 if showsReadout {
                     Text("\(Int((fraction * 100).rounded()))%")
-                        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                         .foregroundColor(palette.onCard)
                 }
             }

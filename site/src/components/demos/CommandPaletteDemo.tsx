@@ -52,7 +52,7 @@ export interface Command {
 const STYLES = `
 .nk-cmd-demo { font-family: var(--font-family-sans); }
 .nk-cmd-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cmd-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-cmd-demo__count b { color: var(--color-accent-primary); }
 .nk-cmd-demo__ran { color: var(--color-on-card); }
@@ -125,7 +125,7 @@ const STYLES = `
 .nk-cmd__list { list-style: none; margin: 0; padding: var(--space-2); max-height: 268px; overflow-y: auto; }
 /* group header: a quiet caption above its section */
 .nk-cmd__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label);
   padding: var(--space-3) var(--space-2) var(--space-1); display: flex; align-items: center; gap: var(--space-2); }
 .nk-cmd__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 .nk-cmd__group-glyph { display: inline-flex; opacity: .8; } .nk-cmd__group-glyph svg { display: block; width: 13px; height: 13px; }
@@ -138,7 +138,7 @@ const STYLES = `
 .nk-cmd__empty { padding: var(--space-8) var(--space-4); text-align: center; }
 .nk-cmd__empty-glyph { color: var(--color-on-card-muted); display: inline-flex; opacity: .6; margin-bottom: var(--space-2); }
 .nk-cmd__empty-glyph svg { display: block; width: 26px; height: 26px; }
-.nk-cmd__empty-title { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-cmd__empty-title { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-cmd__empty-title b { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
 .nk-cmd__empty-sub { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-1); }
 

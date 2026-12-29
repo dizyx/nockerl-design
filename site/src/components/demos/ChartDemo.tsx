@@ -84,7 +84,7 @@ const TOKENS_BY_MODEL: ChartBar[] = [
 const STYLES = `
 .nk-chart-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-chart-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-chart-demo__grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .nk-chart-demo__grid--2 { grid-template-columns: 3fr 2fr; } }
 @media (min-width: 720px) { .nk-chart-demo__grid--even { grid-template-columns: 1fr 1fr; } }
@@ -97,7 +97,7 @@ const STYLES = `
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
-.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0; }
+.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); margin: 0; }
 .nk-card__sub { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-card__sub b { color: var(--color-accent-primary); font-family: var(--font-family-mono); }
 /* The SVG plot (.nk-plot / .nk-pt / .nk-tip / .nk-plot-wrap) is self-injected by the

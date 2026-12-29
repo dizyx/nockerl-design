@@ -34,15 +34,15 @@ import { NockerlRangeSlider, NockerlSlider, fmt } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-sl-demo { font-family: var(--font-family-sans); color: var(--color-on-card); max-width: 560px; }
 .nk-sl-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sl-block + .nk-sl-block { margin-top: var(--space-8); }
 
 /* The readout line: label LEFT, value RIGHT (mono), on the SAME baseline. */
 .nk-sl-read { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.nk-sl-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
-.nk-sl-read__val { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-sl-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); }
+.nk-sl-read__val { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   color: var(--color-on-card); font-variant-numeric: tabular-nums; }
-.nk-sl-read__val em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-sl-read__val em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sl-read__val--accent { color: var(--color-accent-primary); }
 
 /* The min/max scale row under a plain slider: mono / size-10 / muted, justified ends. */
