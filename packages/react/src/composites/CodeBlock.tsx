@@ -36,7 +36,7 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
   filename?: string | undefined;
-  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. */
+  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. Its sign stands in front, as far as we have one. */
   language?: string | undefined;
   /** Numbers in front of the lines. They stay where they are when the code scrolls sideways. */
   showLineNumbers?: boolean | undefined;
@@ -235,6 +235,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
       style={{ '--nk-code-digits': Math.max(2, String(firstLine + lines.length - 1).length), '--nk-code-max': maxLines, ...style } as CSSProperties}
       said={filename || 'Code'}
       name={filename && breakable(filename, AFTER_SLASHES)}
+      file={filename}
       language={language}
       slim={size === 'slim'}
       error={tone === 'error'}

@@ -28,6 +28,24 @@ are the logos. The website has more signs from Lucide and Feather in its example
 A new sign from one of these sets gets its name beside the drawing in the code, such as `Lucide: hand`, and in this table.
 A test compares the two.
 
+## The signs of languages
+
+In the head of a code box, a small gray sign says which language it is. We took them from [Simple Icons](https://simpleicons.org)
+16.42.0, which is in the public domain (CC0 1.0), and made their numbers rounder. **The signs themselves belong to the projects
+behind them,** and most of them are trademarks. They only say which language stands in a box, and nobody of those projects
+stands behind us.
+
+In `@dizyx/nockerl-react`: `astro`, `bash`, `c`, `clojure`, `cpp`, `css`, `dart`, `docker`, `dotnet`, `elixir`, `erlang`, `fsharp`, `go`, `gradle`, `graphql`, `haskell`, `html`, `javascript`, `json`, `julia`, `kotlin`, `markdown`, `mdx`, `python`, `react`, `rust`, `scala`, `svelte`, `swift`, `toml`, `typescript`, `xml`, `yaml`.
+
+Three of them ask for more:
+
+- **Rust:** the logo is from the Rust Foundation, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ours has one
+  color and rounder numbers.
+- **JavaScript:** [MIT](packages/react/licenses/MIT-JavaScript-Logo.txt), Copyright 2011 Christopher Williams.
+- **Bash:** [MIT](packages/react/licenses/MIT-Bash-Logo.txt), Copyright 2016 ol' dirty bashnerds.
+
+PHP, Ruby, R and Zig have none. Their logos may only be passed on under a license that our packages don't have.
+
 ## Where the licenses are
 
 - **npm:** `@dizyx/nockerl-react` has them in `licenses`. There is no font in our packages on npm.
