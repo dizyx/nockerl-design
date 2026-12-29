@@ -118,7 +118,7 @@ const COMMAND: NockerlQuestion = {
   id: 'command',
   line: '1 question',
   title: 'Run this command?',
-  content: <NockerlCodeBlock size="slim" code={'bun run test --only storage\nbun run build'} />,
+  content: <NockerlCodeBlock size="slim" language="command" code={'bun run test --only storage\nbun run build'} />,
   actions: <NockerlApprovalActions confirmLabel="Allow" others={[{ label: 'Always allow', onClick: nothing }]} onConfirm={nothing} onCancel={nothing} />,
 };
 const LOST: NockerlQuestion = {
@@ -128,11 +128,11 @@ const LOST: NockerlQuestion = {
   at: 2,
   of: 3,
   onMove: nothing,
-  content: <NockerlCodeBlock size="slim" code="git push --force origin new-login" />,
+  content: <NockerlCodeBlock size="slim" language="command" code="git push --force origin new-login" />,
   riskNote: '2 commits of 27 December get lost',
   actions: <NockerlApprovalActions tone="neutral" confirmLabel="Allow once" onConfirm={nothing} onCancel={nothing} />,
 };
-const LONG: NockerlQuestion = { ...COMMAND, id: 'long', title: 'Run this script?', content: <NockerlCodeBlock size="slim" code={Array.from({ length: 60 }, (_, i) => `echo "Line ${i + 1}"`).join('\n')} /> };
+const LONG: NockerlQuestion = { ...COMMAND, id: 'long', title: 'Run this script?', content: <NockerlCodeBlock size="slim" language="command" code={Array.from({ length: 60 }, (_, i) => `echo "Line ${i + 1}"`).join('\n')} /> };
 
 /** Nockerl asks: a command, something that gets lost, a script with much to read, and one that somebody has put away. */
 const messageBoxQuestion: Scene = {

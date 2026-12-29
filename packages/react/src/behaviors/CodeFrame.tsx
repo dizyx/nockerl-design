@@ -136,10 +136,12 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
   const comesBack = useBackIntoView(frame, open);
   const scrolls = useScrollsSideways(scroller);
 
-  const label = nockerlLanguageLabel(language);
+  const known = nockerlLanguageLabel(language);
+  // A command is no language. Only its colors go by it, and the head does not name it.
+  const label = known === 'command' ? null : known;
   const title = name || label;
   const head = Boolean(title) || Boolean(facts);
-  const path = slim || !title ? undefined : languageSign(language, file);
+  const path = slim || !title ? undefined : languageSign(label, file);
   const look = { slim, long, error, bare: !head };
   const button = <NockerlCopyButton className="nk-code__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label="Copy code" onCopy={() => navigator.clipboard.writeText(copy())} />;
   return (

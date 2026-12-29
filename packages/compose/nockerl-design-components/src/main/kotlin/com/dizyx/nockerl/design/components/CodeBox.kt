@@ -78,7 +78,8 @@ internal class CodeHead(
     /** For a slim box that stands close to another one: a little more room between its lines. */
     private val isAiry: Boolean = false,
 ) {
-    private val language: String? = language?.let(::nockerlLanguageLabel)
+    /** A command is no language. Only its colors go by it, and nothing here says it. */
+    private val language: String? = language?.let(::nockerlLanguageLabel)?.takeIf { it != "command" }
 
     /** At the start of the head: the name of the code, or its language when it has none. */
     val title: String? = filename?.takeIf { it.isNotEmpty() } ?: this.language

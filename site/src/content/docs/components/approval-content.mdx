@@ -80,7 +80,7 @@ import {
   footer={<NockerlApprovalActions tone="destructive" confirmLabel="Run anyway" onConfirm={approve} onCancel={deny} />}
 >
   <NockerlApprovalContent
-    preview={<NockerlCodeBlock size="slim" code="rm -rf build/" wrap />}
+    preview={<NockerlCodeBlock size="slim" language="command" code="rm -rf build/" wrap />}
     riskNote={<RiskBanner />}
   />
 </NockerlBottomSheet>

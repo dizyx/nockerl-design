@@ -11,6 +11,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
 import { CardFrame } from '../behaviors/CardFrame.js';
 import { SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
+import { rulesFor } from '../codeColors.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { SignChip } from '../primitives/SignChip.js';
@@ -128,12 +129,13 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
     >
       {(cut) => {
         const full = fullText || (cut.line ? line : undefined);
-        // The box of a line that was cut off has the name of the tool.
+        // The box of a line that was cut off has the name of the tool. What a shell was given is a command there as well.
         const boxName = fullTextLabel ?? (fullText ? 'Command' : name);
+        const language = boxName === name && rulesFor(undefined, name) === 'bash' ? 'command' : undefined;
         return (
           <>
             {cut.name && !(full && boxName === name) && <p className="nk-tool__full nk-tool__full--name">{unseen(name)}</p>}
-            {full && <NockerlCodeBlock filename={boxName} code={full} wrap />}
+            {full && <NockerlCodeBlock filename={boxName} language={language} code={full} wrap />}
             {cut.labels.map((label, i) => (
               <p key={i} className="nk-tool__full">
                 {unseen(label)}

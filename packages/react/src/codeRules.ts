@@ -209,16 +209,19 @@ const COMMAND = re`(?=[${L}./~])(?<![${N}./~+:-])(?:${INDENT}(?<!\\\n[ \t]{0,60}
 const quoted = (brackets: string): string => re`(?<!\\)"[^"\\$]*(?:(?:\\[\s\S]|\$(?!\()|\$${brackets})[^"\\$]*)*"`;
 const brackets = (inner: string): string => re`\([^()"'\\]*(?:(?:\\[\s\S]|'[^']*'|${quoted(inner)}|${inner})[^()"'\\]*)*\)`;
 const QUOTED = quoted(brackets(brackets(brackets(re`\([^()]*\)`))));
+/** A text of several lines, from `<<EOF` to `EOF`. */
+const LONG_TEXT = re`(?<!<)<<-?[ ]?(["']?)([A-Za-z_][A-Za-z0-9_]*)\1${REST}\n(?:(?:[\s\S]*?\n)?[ \t]*\2${STOP}|[\s\S]*)`;
 const BASH: CodeRule[] = [
   HASH,
-  // A text of several lines, from `<<EOF` to `EOF`.
-  ['string', re`(?<!<)<<-?[ ]?(["']?)([A-Za-z_][A-Za-z0-9_]*)\1${REST}\n(?:(?:[\s\S]*?\n)?[ \t]*\2${STOP}|[\s\S]*)`],
+  ['string', LONG_TEXT],
   ['string', re`${QUOTED}|\$'[^'\\]*(?:\\[\s\S][^'\\]*)*'|'[^']*(?:'|${END})|(?<!\\)"[\s\S]*`],
   ['type', re`\$(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|[A-Za-z_][A-Za-z0-9_]*|[0-9?#@*$!-])`],
   ['keyword', re`${COMMAND}${any('if then else elif fi for while until do done case esac function select return exit export local readonly declare set unset shift trap break continue')}(?![${N}=./-]|[ ]*\))|(?<=(?<![${N}-])(?:for|case|select)[ ][^ \n;]{1,80}[ ])in(?=[ \n]|${END})`],
   ['function', re`${COMMAND}[${L}./~][${N}./~+:-]*(?![${N}=]|[ ]*\)|\+=|\[)`],
   ['number', re`(?<=[ \t\n=])-?[0-9]+(?=[ \t\n;)]|${END})`],
 ];
+/** A command that somebody looks over before it runs, or after it. Only the programs have a color, the texts in quotes and the numbers. So one sees at once what runs. */
+const COMMANDS: CodeRule[] = BASH.map(([kind, find]) => [kind === 'keyword' || kind === 'type' || find === LONG_TEXT ? 'plain' : kind, find]);
 
 // ─── JSON, YAML, CSS and HTML ────────────────────────────────────────────────
 
@@ -276,6 +279,7 @@ export const CODE_RULES: Readonly<Record<string, readonly CodeRule[]>> = {
   go: GO,
   sql: SQL,
   bash: BASH,
+  command: COMMANDS,
   json: JSON_RULES,
   yaml: YAML,
   css: CSS,

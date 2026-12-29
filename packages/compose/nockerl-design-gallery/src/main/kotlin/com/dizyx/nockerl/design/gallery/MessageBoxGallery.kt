@@ -197,7 +197,7 @@ private fun Box(
 }
 
 @Composable
-private fun Code(code: String) = NockerlCodeBlock(code, size = NockerlCodeBlockSize.SLIM)
+private fun Code(code: String) = NockerlCodeBlock(code, language = "command", size = NockerlCodeBlockSize.SLIM)
 
 private val Jobs =
     listOf(

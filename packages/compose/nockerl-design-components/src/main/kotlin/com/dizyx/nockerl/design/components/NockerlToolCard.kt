@@ -212,10 +212,11 @@ fun NockerlToolCard(
     ) {
         val cut = noRoom.value.of(words)
         val full = all ?: line.takeIf { cut.line }
-        // The box of a line that was cut off has the name of the tool.
+        // The box of a line that was cut off has the name of the tool. What a shell was given is a command there as well.
         val boxName = fullTextLabel ?: if (all != null) COMMAND else name
+        val language = "command".takeIf { boxName == name && codeRulesFor(null, name) == "bash" }
         if (cut.name && (full == null || boxName != name)) InFull(name, isCode = true)
-        if (full != null) NockerlCodeBlock(full, filename = boxName, wrap = true)
+        if (full != null) NockerlCodeBlock(full, filename = boxName, language = language, wrap = true)
         for ((place, label) in labels.withIndex()) if (place in cut.labels) InFull(label)
         if (secondLine != null && cut.second) {
             if (secondLine.mono && secondLine.url == null) {

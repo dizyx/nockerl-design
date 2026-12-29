@@ -94,6 +94,7 @@ test.each([
   ['text', 'wait.ts', undefined],
   ['diff', '', undefined],
   ['constructor', '', undefined],
+  [undefined, 'Command', 'command'],
   [undefined, 'Output', undefined],
   [undefined, '', undefined],
 ])('%p in %p has the rules of %p', (language, file, rules) => {

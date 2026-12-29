@@ -120,7 +120,7 @@ function RiskNote({ text }: { text: React.ReactNode }) {
 /** The whole command, and where it runs. Nobody should approve something that he only sees a part of. */
 const Command = ({ code, where }: { code: string; where: string }) => (
   <div>
-    <NockerlCodeBlock size="slim" code={code} wrap />
+    <NockerlCodeBlock size="slim" language="command" code={code} wrap />
     <p className="nk-acd-cmd__meta">{where}</p>
   </div>
 );

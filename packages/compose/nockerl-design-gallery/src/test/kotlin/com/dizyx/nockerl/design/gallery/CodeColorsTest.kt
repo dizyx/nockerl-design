@@ -13,9 +13,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -64,6 +66,26 @@ class CodeColorsTest {
                 { NockerlCodeBlock("val a = 1") },
             )
         for (one in gray) showInChat(content = { one() }) { assertEquals(emptyList<Any>(), words()) }
+    }
+
+    @Test
+    fun `a command has the same colors in every box, and no box says that it is one`() {
+        val command = "cd \"\$APP\"\nrm -r \$OUT"
+        val boxes =
+            listOf<@Composable () -> Unit>(
+                { NockerlCodeBlock(command, filename = "Command") },
+                { NockerlCodeBlock(command, language = "command") },
+                { NockerlToolCard("Bash", TerminalIcon, line = command, expanded = true) },
+            )
+        for (box in boxes) {
+            showInChat(content = { box() }) { colors ->
+                val code = colors.code
+                val kinds = listOf(code.keyword, code.function, code.string, code.number, code.type)
+                val seen = listOf("cd" to code.function, "\"\$APP\"" to code.string, "rm" to code.function)
+                assertEquals(seen, words().filter { it.second in kinds })
+                assertEquals(0, onAllNodes(hasText("command"), useUnmergedTree = true).fetchSemanticsNodes().size)
+            }
+        }
     }
 
     @Test
