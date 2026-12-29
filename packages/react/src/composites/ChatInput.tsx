@@ -32,10 +32,11 @@
  * TOKEN-REACTIVE: every color / radius / spacing / motion value is a var(--token);
  * literals remain only for pure geometry the ramp does not name. No backticks in STYLES.
  */
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
 import { MessageLine, type NockerlNotice, type NockerlRunning } from '../behaviors/MessageLine.js';
+import { endsAWord } from '../composing.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
@@ -270,12 +271,29 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   );
 
   // Auto-grow: 1 line at rest, up to the CSS max-height (5 lines), then scrolls.
-  useEffect(() => {
+  const grow = useCallback(() => {
     const el = fieldRef.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = String(el.scrollHeight) + 'px';
-  }, [value]);
+  }, []);
+  useEffect(grow, [grow, value]);
+  // In another width the lines break anew, and a field that nobody has seen yet has no width at all.
+  useEffect(() => {
+    const el = fieldRef.current!;
+    let [wide, frame] = [el.clientWidth, 0];
+    const sizes = new ResizeObserver(() => {
+      if (el.clientWidth === wide) return;
+      wide = el.clientWidth;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(grow);
+    });
+    sizes.observe(el);
+    return () => {
+      sizes.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [grow]);
 
   const fireSend = useCallback(() => {
     setOverride(null);
@@ -285,7 +303,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
       // Web platform behavior: Enter sends, Shift+Enter breaks the line.
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !endsAWord(e.nativeEvent)) {
         e.preventDefault();
         if (!disabled && value.trim().length > 0) fireSend();
       }
@@ -378,12 +396,23 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   );
 
   const hasAttachments = attachments != null && attachments.length > 0;
+  // Whoever takes the last picture away with the keyboard is in the field then.
+  const wasAtPicture = useRef(false);
+  const removeAttachment = (index: number): void => {
+    wasAtPicture.current = document.activeElement?.closest('.nk-ap') != null;
+    onRemoveAttachment?.(index);
+  };
+  useLayoutEffect(() => {
+    if (!wasAtPicture.current) return;
+    wasAtPicture.current = false;
+    if (!document.activeElement || document.activeElement === document.body) fieldRef.current?.focus();
+  }, [hasAttachments]);
   return (
     <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
       {hasAttachments && (
         <NockerlAttachmentPopover
           attachments={attachments}
-          onRemove={onRemoveAttachment ?? (() => {})}
+          onRemove={removeAttachment}
           disabled={disabled}
         />
       )}

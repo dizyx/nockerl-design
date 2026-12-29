@@ -43,6 +43,7 @@ import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { endsAWord } from '../composing.js';
 import { betweenFields } from '../fields.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { awake } from '../layers.js';
@@ -155,7 +156,7 @@ export function NockerlDialog({
   // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || e.nativeEvent.isComposing || confirmDisabled) return;
+      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || endsAWord(e.nativeEvent) || confirmDisabled) return;
       const at = e.target as HTMLElement;
       if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
       e.preventDefault();

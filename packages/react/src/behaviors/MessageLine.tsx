@@ -12,6 +12,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { endsAWord } from '../composing.js';
 import { hasLayers, spend } from '../layers.js';
 import { hasRing } from '../opening.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -210,7 +211,7 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
 
   // Escape closes the box, and nobody else hears that key then: from inside, and when the focus is nowhere.
   const onKeyDown = (event: ReactKeyboardEvent): void => {
-    if (!open || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (!open || event.key !== 'Escape' || event.defaultPrevented || endsAWord(event.nativeEvent)) return;
     spend(event);
     change(open, false);
   };

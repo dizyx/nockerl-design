@@ -8,6 +8,7 @@
  *   - The toasts lie above all of them.
  */
 import { ANNOUNCEMENTS } from './announce.js';
+import { endsAWord } from './composing.js';
 
 export interface Layer {
   element: HTMLElement;
@@ -147,7 +148,7 @@ function hearEscape(): void {
 
 /** The first place that a key reaches, before the page and every other library. */
 function onEscape(e: KeyboardEvent): void {
-  if (e.key !== 'Escape' || e.isComposing) return;
+  if (e.key !== 'Escape' || endsAWord(e)) return;
   if (!e.repeat) held = false;
   else if (held) return spend(e);
   const top = layers.at(-1);
