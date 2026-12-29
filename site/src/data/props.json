@@ -5478,6 +5478,161 @@
         }
       ]
     },
+    "NockerlTaskList": {
+      "file": "packages/react/src/composites/TaskList.tsx",
+      "propsType": "NockerlTaskListProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls the list, like \"Tasks of the mountain hut\"."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "The tasks, in the order in which they stand."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are that the list does not show, like <code>{ done: 240 }</code>. The line of the project counts them, too."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the task that is open beside the list. Its name is cyan."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a task on a tap."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a task on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        }
+      ]
+    },
+    "NockerlTaskRange": {
+      "file": "packages/react/src/primitives/TaskRange.tsx",
+      "propsType": "NockerlTaskRangeProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "The tasks. Cancelled ones are not on the line."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": "{}",
+          "description": "How many more there are that <code>tasks</code> does not have, like <code>{ done: 240 }</code>."
+        }
+      ]
+    },
+    "NockerlTaskRow": {
+      "file": "packages/react/src/behaviors/TaskRow.tsx",
+      "propsType": "NockerlTaskRowProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick' | 'onContextMenu'>",
+      "props": [
+        {
+          "name": "task",
+          "type": "NockerlTask",
+          "optional": false,
+          "default": null,
+          "description": "What it shows."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "It is open beside the list. Its name is cyan."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the task on a tap. With an <code>href</code>, only a plain click does that, and any other one is for the browser. Without both, the row is only there to read."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>."
+        }
+      ]
+    },
+    "NockerlTaskSign": {
+      "file": "packages/react/src/primitives/TaskSign.tsx",
+      "propsType": "NockerlTaskSignProps",
+      "extendsClause": "Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'>",
+      "props": [
+        {
+          "name": "state",
+          "type": "NockerlTaskState",
+          "optional": false,
+          "default": null,
+          "description": "Where the task stands.",
+          "words": [
+            "backlog",
+            "todo",
+            "inProgress",
+            "inReview",
+            "done",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "steps",
+          "type": "NockerlTaskSteps",
+          "optional": true,
+          "default": null,
+          "description": "How much of it is done, like <code>{ done: 3, of: 5 }</code>. The more it is, the higher the peak stands. Only a task in progress shows it."
+        },
+        {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody."
+        },
+        {
+          "name": "size",
+          "type": "NockerlTaskSignSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 36, as in the list, and <code>lg</code> 72."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader says. By default the state, such as \"In progress, 3 of 5 done\". <code>null</code> hides the sign, for one that stands beside these words."
+        }
+      ]
+    },
     "NockerlTextArea": {
       "file": "packages/react/src/primitives/Field.tsx",
       "propsType": "NockerlTextAreaProps",
@@ -6439,6 +6594,41 @@
         }
       ]
     },
+    "NockerlHoldPlace": {
+      "file": "packages/react/src/useHold.ts",
+      "propsType": "NockerlHoldPlace",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "optional": false,
+          "default": null,
+          "description": "What somebody has held. It gets the focus back when the menu closes."
+        },
+        {
+          "name": "byKey",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": "It came from the keyboard, so the menu begins with its first entry."
+        }
+      ]
+    },
     "NockerlKeyValueItem": {
       "file": "packages/react/src/composites/KeyValue.tsx",
       "propsType": "NockerlKeyValueItem",
@@ -7116,6 +7306,105 @@
           "optional": false,
           "default": null,
           "description": "<code>asc</code> begins with the smallest, and <code>desc</code> with the largest."
+        }
+      ]
+    },
+    "NockerlTask": {
+      "file": "packages/react/src/tasks.ts",
+      "propsType": "NockerlTask",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code> and <code>onHold</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What there is to do. It has two lines at most in the list."
+        },
+        {
+          "name": "state",
+          "type": "NockerlTaskState",
+          "optional": false,
+          "default": null,
+          "description": "Where it stands. The sign before the name shows it.",
+          "words": [
+            "backlog",
+            "todo",
+            "inProgress",
+            "inReview",
+            "done",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "steps",
+          "type": "NockerlTaskSteps",
+          "optional": true,
+          "default": null,
+          "description": "How many of its steps are done, and how many there are. The more are done, the higher its peak is."
+        },
+        {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row. One that is done or cancelled waits for nobody."
+        },
+        {
+          "name": "flag",
+          "type": "'high' | 'urgent'",
+          "optional": true,
+          "default": null,
+          "description": "A task that matters more than others. <code>urgent</code> is red, <code>high</code> is orange."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its number, as the app writes it, like \"#12\"."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "One more short text at the end, like a day, or who works on it."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        }
+      ]
+    },
+    "NockerlTaskSteps": {
+      "file": "packages/react/src/tasks.ts",
+      "propsType": "NockerlTaskSteps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "done",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "of",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
         }
       ]
     },

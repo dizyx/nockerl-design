@@ -255,6 +255,9 @@ declare function ActivityIcon(): ReactNode;
 declare function FilesIcon(): ReactNode;
 declare function SettingsIcon(): ReactNode;
 
+// == task-list
+declare function showMenu(id: string, x: number, y: number): void;
+
 // == text-field
 declare const emailError: string;
 
