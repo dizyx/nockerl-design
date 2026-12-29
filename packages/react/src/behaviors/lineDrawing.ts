@@ -79,7 +79,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
   }
 
   // What stands above the box makes room for the upper half of the tags, and goes up with the highest place of the line, so it never lies on it.
-  host.style.marginTop = rests || above.length === 0 ? '' : `${room}px`;
+  host.parentElement!.style.setProperty('--nk-ci-room', rests ? '' : `${room}px`);
   for (const other of above) other.style.transform = lift && peak.tag.at ? `translateY(${-lift * peak.tag.at}px)` : '';
 
   host.toggleAttribute('data-moves', !rests);

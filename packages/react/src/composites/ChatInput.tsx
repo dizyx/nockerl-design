@@ -43,6 +43,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { focusIsLost } from '../opening.js';
 
 /** What the round button does instead of sending or recording. */
 export interface NockerlChatAction {
@@ -219,6 +220,7 @@ const IconMic = (
 );
 
 const LONG_PRESS_MS = 500;
+const NO_PICTURES: NockerlAttachment[] = [];
 
 /**
  * A single Nockerl chat input, the floating pill: [attach] [field] [send/mic]. The
@@ -412,17 +414,11 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   useLayoutEffect(() => {
     if (!wasAtPicture.current) return;
     wasAtPicture.current = false;
-    if (!document.activeElement || document.activeElement === document.body) fieldRef.current?.focus();
+    if (focusIsLost()) fieldRef.current?.focus();
   }, [hasAttachments]);
   return (
     <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
-      {hasAttachments && (
-        <NockerlAttachmentPopover
-          attachments={attachments}
-          onRemove={removeAttachment}
-          disabled={disabled}
-        />
-      )}
+      <NockerlAttachmentPopover attachments={attachments ?? NO_PICTURES} onRemove={removeAttachment} disabled={disabled} />
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
       <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping}>
         {pill}

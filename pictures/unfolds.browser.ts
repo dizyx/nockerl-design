@@ -20,6 +20,7 @@ const PARTS: Record<string, [button: string, box: string]> = {
   'the steps of a subagent': ['.nk-opens__all', '.nk-opens > div:has(> .nk-opens__in)'],
   'one long step': ['.nk-step__all', '.nk-step__words'],
   'the task of a subagent': ['.nk-task__all', '.nk-task__text'],
+  'a folder': ['.nk-tree__chev', '.nk-tree [role=none] > div:has(> [role=group])'],
   'a call of a model': ['.nk-call__all', '.nk-call > div:has(> .nk-call__in)'],
   'a long text': ['.nk-more', '.nk-cut__text'],
   'long code': ['.nk-code__more', '.nk-code__scroll'],

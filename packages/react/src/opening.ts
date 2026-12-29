@@ -15,6 +15,12 @@ export function hasRing(element: Element | null): boolean {
   }
 }
 
+/** Whether the keyboard is nowhere: what had it is gone, or is on its way out. */
+export function focusIsLost(): boolean {
+  const at = document.activeElement;
+  return !at || at === document.body || at.closest('[inert]') !== null;
+}
+
 export interface Opening<T> {
   /** What is open, also while it goes away. */
   open: T | null;

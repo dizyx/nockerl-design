@@ -386,7 +386,7 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Called on a click on the X. Taking the banner away is up to the app."
+          "description": "Called when somebody has closed it with the X, as soon as it has folded up. Taking it away is up to the app. Until then it stays closed, or until it says something else."
         }
       ]
     },
