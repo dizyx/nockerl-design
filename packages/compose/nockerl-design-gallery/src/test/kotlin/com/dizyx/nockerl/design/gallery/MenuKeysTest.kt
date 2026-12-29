@@ -118,7 +118,8 @@ class MenuKeysTest {
             openMenuWithKey()
             assertEquals(443 - 16, menuPlace().right)
             val words = onNode(hasText("Rename"), useUnmergedTree = true).fetchSemanticsNode().letters
-            assertEquals("the words begin at the right", menuPlace().width - 4f - 12f, words.right, 2f)
+            // 4 around all entries, 12 in each, and 32 for the checks in front of the words.
+            assertEquals("the words begin at the right", menuPlace().width - 4f - 12f - 32f, words.right, 2f)
             press(Key.E, Key.DirectionLeft)
             assertEquals("Markdown", reachedInMenu())
             press(Key.DirectionRight)
