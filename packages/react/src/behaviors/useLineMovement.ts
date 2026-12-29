@@ -60,50 +60,54 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
   // question, and a tag whose font arrives.
   const pieces = [wanted.tags, wanted.contents, wanted.rows].map((all) => idsOf(all).join()).join(' ');
   const hasTags = wanted.tags.length > 0;
+  /** Looks what has changed since the last time, and moves it there or draws it. `isNews` is for something that the app has said, like other words. */
+  const look = useRef<(isNews: boolean) => void>(() => {});
   useLayoutEffect(() => {
     const box = host.current!;
     if (!stop.current) draw(box, moment.current, true);
     if (!hasTags) return;
     const heights = new Map<string, number>();
     let wide = box.offsetWidth;
-    const look = (): void => {
+    look.current = (isNews) => {
       const sameWidth = wide === box.offsetWidth;
       wide = box.offsetWidth;
+      let moves = false;
       if (!stop.current) {
         fitQuestion(box);
-        fitTags(box, now.current.wanted, moment.current);
+        moves = fitTags(box, now.current.wanted, moment.current) && isNews;
       }
-      let grows = false;
       box.querySelectorAll<HTMLElement>('.nk-ci-line__row').forEach((row) => {
         const id = row.dataset['row']!;
         const [was, high] = [heights.get(id), (row.firstElementChild as HTMLElement).offsetHeight];
         heights.set(id, high);
         if (stop.current || !sameWidth || !was || was === high) return;
         moment.current.rows.set(id, { at: was / high, speed: 0, fades: false });
-        grows = true;
+        moves = true;
       });
-      if (grows) go();
+      if (moves) go();
       else if (!stop.current) draw(box, moment.current, true);
     };
-    look();
-    const sizes = new ResizeObserver(look);
+    const again = (): void => look.current(false);
+    again();
+    const sizes = new ResizeObserver(again);
     for (const part of [box, ...box.querySelectorAll('.nk-ci-tag, .nk-ci-line__row > :first-child, .nk-ci-ask__content > *')]) sizes.observe(part);
     const windows = [window, window.visualViewport].filter((one) => !!one);
-    for (const one of windows) one.addEventListener('resize', look);
+    for (const one of windows) one.addEventListener('resize', again);
     return () => {
+      look.current = () => {};
       sizes.disconnect();
-      for (const one of windows) one.removeEventListener('resize', look);
+      for (const one of windows) one.removeEventListener('resize', again);
     };
   }, [go, hasTags, host, pieces, rested]);
 
-  // A tag that says something else gets as wide as its words. And what comes above the box while it is open, like a picture, stands on the line, too.
+  // A tag that says something else gets as wide as its words, and another question makes the box higher or lower. And what comes above the box while it is
+  // open, like a picture, stands on the line, too.
   const words = JSON.stringify(wanted.tags.map(({ item }) => [item.words, item.time]));
   const said = useRef(words);
   const isThere = wanted.contents.length > 0;
   useLayoutEffect(() => {
     if (stop.current || !hasTags || (said.current === words && !isThere)) return;
     said.current = words;
-    if (fitTags(host.current!, now.current.wanted, moment.current)) go();
-    else draw(host.current!, moment.current, true);
+    look.current(true);
   });
 }

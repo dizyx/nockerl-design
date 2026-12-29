@@ -295,7 +295,12 @@ test('the next question is longer, and the box gets higher without a jump', asyn
   await hold();
   await page.clock.runFor(16);
   const before = (await lift()).high;
-  await page.getByRole('button', { name: 'The next question' }).click();
+  // Right after the click, before the browser has drawn anything: the box begins where it was.
+  const first = await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[aria-label="The next question"]')!.click();
+    return new Promise<number>((done) => queueMicrotask(() => done(Math.ceil(-document.querySelector<SVGGraphicsElement>('.nk-ci-line__edge')!.getBBox().y))));
+  });
+  expect(Math.abs(first - before)).toBeLessThan(2);
   const grows = (await each(50, lift)).map(({ high }) => high);
   expect(grows.at(-1)! - before).toBeGreaterThan(100);
   for (const [i, high] of grows.entries()) expect(high - (grows[i - 1] ?? before)).toBeLessThan(25);
