@@ -6,6 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Every platform
 
+- **The ground of a chat is a little lighter in the light theme,** `#d5dae1` in place of `#c9ced5`. So the small gray and amber words below a message can be read on it everywhere, also on its darkest facets. It is the token `color.chatBg`, and `color.surfaceFacetBase` for the faceted background.
 - **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in Kotlin `NockerlLabelWeight`, for the small words of your own. The two styles `title.small` and `eyebrow` have it, too, on Android `titleSmall` and `NockerlEyebrow`. So what you have written with one of them gets thinner.
 
 ### React

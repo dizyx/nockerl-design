@@ -11,8 +11,8 @@
     },
     "chatBg": {
       "$type": "color",
-      "$value": "#c9ced5",
-      "$description": "Faceted chat field (light). Candidate to lighten toward #e6e9ee (see notes)."
+      "$value": "#d5dae1",
+      "$description": "The ground of a chat. Light enough for the small gray and amber words below a message, also on its darkest facets."
     },
     "canvasEdge": {
       "$type": "color",
@@ -273,7 +273,7 @@
     },
     "surfaceFacetBase": {
       "$type": "color",
-      "$value": "#c9ced5",
+      "$value": "#d5dae1",
       "$description": "The FacetedBackground's GROUND tone: the named intent the facet primitive reads (was implicitly bound to chatBg; same value, now its own token so native clients adopt it directly)."
     },
     "code": {
