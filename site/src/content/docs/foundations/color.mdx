@@ -120,6 +120,22 @@ introduced above for emphasis.
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0cc0df"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">info</div><div class="nk-swatch__val">#0CC0DF · cyan</div></div></div>
 </div>
 
+## Words in a color
+
+A pure color is made for a fill, a dot or a line. In small words it is often too pale: red on its own soft ground
+has a contrast of 2.9, and words need 4.5. So small words that have a color, like the ones on a soft
+[badge](/components/badge/), are half that color and half the color of the other words there.
+
+| | Small words in a color | Words on a full color |
+| --- | --- | --- |
+| Web | `color-mix(in srgb, var(--color-status-error) 50%, var(--color-on-card))` | `var(--color-on-accent)` on the cyan |
+| Kotlin | `LocalNockerlColors.current.softInk(tone)` | `LocalNockerlColors.current.inkOn(fill)` |
+| Swift | `NockerlPalette.resolve(colorScheme).softInk(tone)` | `NockerlPalette.resolve(colorScheme).inkOn(fill)` |
+
+The colors of the tools (`--color-family-shell-fs`, `--color-family-agent` and so on) are the same in both themes, because each
+of them is the ground of a round tile with a dark sign on it. A sign without a tile, or a word, is too pale in them on a
+light card, where none of them reaches 3. Mixed as above, all of them have more than 5.
+
 ## Colors for code
 
 Code stands in a dark, sunken box (`--color-canvas-alt`), which is a light gray in the light theme.

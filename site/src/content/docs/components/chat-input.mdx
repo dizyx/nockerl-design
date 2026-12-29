@@ -269,13 +269,114 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
 </Fragment>
 </DocTabs>
 
+## When Nockerl asks something
+
+Some commands need somebody's yes. With a `question`, the box opens by itself: what Nockerl asks, what it is about, and the answers.
+Whoever is writing goes on writing meanwhile.
+
+- **It is yellow,** so nobody takes it for something that only runs. The line that it lies on stays cyan.
+- **Each question has an `id` of its own.** Most of them have the same title, so only the `id` says that it is another one.
+- **The answers do nothing in the first 0.7 seconds,** and so with each further question. A click or a key that was meant for something
+  else never says "Allow".
+- **The answers are always in view.** When there is much to read, only the `content` scrolls. Show the command as it was typed, in a
+  [code block](/components/code-block/) with `wrap`.
+- **What gets lost stands right above the answers:** pass it as `riskNote`. And give the answers `tone="neutral"` then, so that both of them
+  look the same, and nobody says yes out of habit.
+- **Escape or a click on the tag puts it away.** That is no answer. The tag stays, and a click on it brings the question back. When one more
+  comes, the box opens again.
+- **When several of them wait,** pass `at` and `of`, and `onMove` for two small arrows.
+- **A message is an answer, too.** When somebody writes and sends while a question waits, don't run the command, and give the message to the
+  agent. Otherwise it waits for a next step that never comes.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import {
+  NockerlApprovalActions,
+  NockerlChatInput,
+  NockerlCodeBlock,
+} from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  question={
+    asked && {
+      id: asked.id,
+      line: '1 question',
+      title: 'Run this command?',
+      content: <NockerlCodeBlock size="slim" code={asked.command} wrap />,
+      actions: (
+        <NockerlApprovalActions
+          confirmLabel="Allow"
+          others={[{ label: 'Always allow', onClick: () => allow(asked, 'always') }]}
+          onConfirm={() => allow(asked, 'once')}
+          onCancel={() => deny(asked)}
+        />
+      ),
+    }
+  }
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no question on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+What a `question` takes:
+
+<PropsTable nameLabel="Field" component="NockerlQuestion" of="NockerlQuestion" />
+
+A screen reader hears "Question: Run this command?" once, and the focus stays where it is. The answers come right before the field.
+
+## A notice, and another action
+
+What somebody should know before he goes on stands on the line, too, as a `notice`: a recording that gave no text, or that there is no
+connection. It takes the place of what still runs until it is gone. A screen reader hears it once.
+
+It is no button. What somebody can do about it belongs on the round button: `action` gives that something else to do, for as long as you
+pass it. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  notice={{ line: 'The recording gave no text', isError: true, onDismiss: forget }}
+  action={{ icon: <AgainIcon />, label: 'Try again', onClick: record }}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no notice on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+<PropsTable nameLabel="Field" component="NockerlNotice" of="NockerlNotice" />
+
+<PropsTable nameLabel="Field" component="NockerlChatAction" of="NockerlChatAction" />
+
 ## How it all floats together
 
 The example shows all of it at once. It lies over the messages, from the bottom to the top:
 
 1. **The pill.** It is always there.
-2. **The tags on its line:** what still runs, and "Stop". When the list opens, it stands right above the pill, and everything else
-   goes up with it.
+2. **The tags on its line:** a question, what still runs, and "Stop". What a tag opens stands right above the pill, and everything else goes
+   up with it. Only one of them is open at a time.
 3. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
 4. **The pictures,** only while some of them wait to be sent.

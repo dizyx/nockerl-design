@@ -34,13 +34,24 @@
  */
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { MessageLine, type NockerlRunning } from '../behaviors/MessageLine.js';
+import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
+import { MessageLine, type NockerlNotice, type NockerlRunning } from '../behaviors/MessageLine.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+
+/** What the round button does instead of sending or recording. */
+export interface NockerlChatAction {
+  /** Its sign, an svg. */
+  icon: ReactNode;
+  /** What a screen reader calls it: "Finish the recording". */
+  label: string;
+  /** Called when somebody clicks on the round button. */
+  onClick: () => void;
+}
 
 export interface NockerlChatInputProps {
   /** The text in the field. */
@@ -51,6 +62,8 @@ export interface NockerlChatInputProps {
   onSend: () => void;
   /** Called when somebody clicks on the round button while it shows the microphone. */
   onMic: () => void;
+  /** Something else that the round button does right now, like finishing a recording, or trying again. Without it, the button sends or records. */
+  action?: NockerlChatAction | undefined;
   /** Shown while the field is empty. */
   placeholder?: string | undefined;
   /** What a screen reader calls the field. */
@@ -69,8 +82,12 @@ export interface NockerlChatInputProps {
   onRemoveAttachment?: ((index: number) => void) | undefined;
   /** Something between the pictures and the pill, like a chip or the recording HUD. */
   contextAccessory?: ReactNode;
-  /** What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different. */
+  /** What still runs, also after the reply: a tag on the line of the pill, which opens a list. Without it, nothing is different. */
   running?: NockerlRunning | undefined;
+  /** Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers. */
+  question?: NockerlQuestion | undefined;
+  /** Something that somebody should know, like a recording that gave no text. Its tag stands in the place of `running`. */
+  notice?: NockerlNotice | undefined;
   /** Shows "Stop" on the line of the pill, and is called when somebody clicks on it. Pass it while a reply is written, and leave it out when the reply is done. */
   onStop?: (() => void) | undefined;
   /** Somebody has stopped the reply, and it has not answered yet. The button is off then, and says "Stopping". */
@@ -214,6 +231,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onValueChange,
     onSend,
     onMic,
+    action,
     placeholder = 'Message Nockerl…',
     ariaLabel = 'Message',
     disabled = false,
@@ -224,6 +242,8 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onRemoveAttachment,
     contextAccessory,
     running,
+    question,
+    notice,
     onStop,
     stopping,
     maxLines = 5,
@@ -235,6 +255,9 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   // override (true = send, false = mic); it clears the moment a send fires.
   const [override, setOverride] = useState<boolean | null>(null);
   const sendMode = override ?? value.trim().length > 0;
+  // Its sign fades out when it is over, so it stays until then.
+  const [lastAction, setLastAction] = useState(action);
+  if (action && action !== lastAction) setLastAction(action);
 
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
   const setFieldRef = useCallback(
@@ -282,7 +305,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   }, []);
   const onPointerDown = useCallback(
     (_e: ReactPointerEvent) => {
-      if (disabled) return;
+      if (disabled || action) return;
       longPressed.current = false;
       clearPress();
       pressTimer.current = setTimeout(() => {
@@ -290,16 +313,17 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         setOverride(!sendMode);
       }, LONG_PRESS_MS);
     },
-    [disabled, sendMode, clearPress],
+    [disabled, action, sendMode, clearPress],
   );
   const onActionClick = useCallback(() => {
     if (longPressed.current) {
       longPressed.current = false; // the long-press already flipped the mode
       return;
     }
-    if (sendMode) fireSend();
+    if (action) action.onClick();
+    else if (sendMode) fireSend();
     else onMic();
-  }, [sendMode, fireSend, onMic]);
+  }, [action, sendMode, fireSend, onMic]);
   useEffect(() => clearPress, [clearPress]);
 
   // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
@@ -334,7 +358,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
       <button
         type="button"
         className="nk-ci__action"
-        aria-label={sendMode ? 'Send' : 'Voice input'}
+        aria-label={action?.label ?? (sendMode ? 'Send' : 'Voice input')}
         disabled={disabled}
         onPointerDown={onPointerDown}
         onPointerUp={clearPress}
@@ -344,8 +368,9 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         onContextMenu={(e) => e.preventDefault()}
       >
         <span className="nk-ci__glyphs" aria-hidden="true">
-          <span className={'nk-ci__glyph' + (sendMode ? ' nk-ci__glyph--on' : '')}>{IconSend}</span>
-          <span className={'nk-ci__glyph' + (sendMode ? '' : ' nk-ci__glyph--on')}>{IconMic}</span>
+          <span className={'nk-ci__glyph' + (!action && sendMode ? ' nk-ci__glyph--on' : '')}>{IconSend}</span>
+          <span className={'nk-ci__glyph' + (action || sendMode ? '' : ' nk-ci__glyph--on')}>{IconMic}</span>
+          {lastAction && <span className={'nk-ci__glyph' + (action ? ' nk-ci__glyph--on' : '')}>{lastAction.icon}</span>}
         </span>
       </button>
       <ComponentStyles name="chat-input" css={NOCKERL_CHAT_INPUT_STYLES} />
@@ -363,7 +388,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         />
       )}
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      <MessageLine running={running} onStop={onStop} stopping={stopping}>
+      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping}>
         {pill}
       </MessageLine>
     </div>

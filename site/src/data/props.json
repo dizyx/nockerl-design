@@ -22,10 +22,10 @@
         },
         {
           "name": "tone",
-          "type": "'primary' | 'destructive'",
+          "type": "'primary' | 'destructive' | 'neutral'",
           "optional": true,
           "default": "'primary'",
-          "description": "<code>primary</code> gives the button that says yes a cyan edge, and <code>destructive</code> a red one, for something that cannot be taken back."
+          "description": "<code>primary</code> gives the button that says yes a cyan edge, and <code>destructive</code> a red one, for something that cannot be taken back. With <code>neutral</code>, both of them look the same, so that nobody clicks on yes out of habit."
         },
         {
           "name": "onConfirm",
@@ -47,6 +47,13 @@
           "optional": true,
           "default": "false",
           "description": "Blocks the button that says yes, for example until somebody has chosen something."
+        },
+        {
+          "name": "others",
+          "type": "{ label: string; onClick: () => void }[]",
+          "optional": true,
+          "default": "[]",
+          "description": "More answers, between the two: \"Always allow\"."
         }
       ]
     },
@@ -799,6 +806,13 @@
           "description": "Called when somebody clicks on the round button while it shows the microphone."
         },
         {
+          "name": "action",
+          "type": "NockerlChatAction",
+          "optional": true,
+          "default": null,
+          "description": "Something else that the round button does right now, like finishing a recording, or trying again. Without it, the button sends or records."
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "optional": true,
@@ -866,7 +880,21 @@
           "type": "NockerlRunning",
           "optional": true,
           "default": null,
-          "description": "What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different."
+          "description": "What still runs, also after the reply: a tag on the line of the pill, which opens a list. Without it, nothing is different."
+        },
+        {
+          "name": "question",
+          "type": "NockerlQuestion",
+          "optional": true,
+          "default": null,
+          "description": "Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers."
+        },
+        {
+          "name": "notice",
+          "type": "NockerlNotice",
+          "optional": true,
+          "default": null,
+          "description": "Something that somebody should know, like a recording that gave no text. Its tag stands in the place of <code>running</code>."
         },
         {
           "name": "onStop",
@@ -5939,6 +5967,34 @@
         }
       ]
     },
+    "NockerlChatAction": {
+      "file": "packages/react/src/composites/ChatInput.tsx",
+      "propsType": "NockerlChatAction",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its sign, an svg."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls it: \"Finish the recording\"."
+        },
+        {
+          "name": "onClick",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody clicks on the round button."
+        }
+      ]
+    },
     "NockerlCodePiece": {
       "file": "packages/react/src/composites/CodeBlock.tsx",
       "propsType": "NockerlCodePiece",
@@ -6108,6 +6164,41 @@
         }
       ]
     },
+    "NockerlNotice": {
+      "file": "packages/react/src/behaviors/MessageLine.tsx",
+      "propsType": "NockerlNotice",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "line",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "In a few words: \"The recording gave no text\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Its sign, an svg. An error has one of its own."
+        },
+        {
+          "name": "isError",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something went wrong. Its tag is red then."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows a small cross, and is called when somebody clicks on it."
+        }
+      ]
+    },
     "NockerlOverlayRenderApi": {
       "file": "packages/react/src/behaviors/Overlay.tsx",
       "propsType": "NockerlOverlayRenderApi",
@@ -6161,6 +6252,90 @@
           "optional": false,
           "default": null,
           "description": "Which one is open, for the <code>aria-expanded</code> of its button."
+        }
+      ]
+    },
+    "NockerlQuestion": {
+      "file": "packages/react/src/behaviors/LineQuestion.tsx",
+      "propsType": "NockerlQuestion",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Another one is another question. Most of them have the same title, so only this says it."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The words of the tag: \"1 question\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it asks: \"Run this command?\""
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "Which of several questions this is, counted from 1."
+        },
+        {
+          "name": "of",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many of them wait. With more than one, \"1 of 3\" stands beside the title."
+        },
+        {
+          "name": "onMove",
+          "type": "(at: number) => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows two small arrows beside that, and is called with the place that somebody wants to see."
+        },
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What it is about, as it would happen: a code box, a few facts, something to choose from. It scrolls when it has no room."
+        },
+        {
+          "name": "riskNote",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What gets lost, in a few words. It stands above the answers, in orange, and is always in view."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The answers: <code>NockerlApprovalActions</code>. They are always in view, and do nothing in the first 0.7 seconds."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the box is open for it, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the box opens or closes for it, also by itself: when it comes, and when it is answered."
         }
       ]
     },

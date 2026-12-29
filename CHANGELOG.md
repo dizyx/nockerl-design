@@ -14,6 +14,9 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlBottomSheet` is at most 640 wide,** and stands in the middle of a wide window. It was as wide as the window. On a phone nothing is different. The number is the new token `--size-sheet-max`.
 - **The message box shows what still runs.** `NockerlChatInput` takes `running`: a tag in its edge ("2 running", "3:30 PM"), and a list with a "Stop" for each job. A click on the tag pulls the cyan line up, and it becomes the edge of the list. It opens over the conversation and pushes nothing away, and one can go on writing. Without `running`, the box is the one of before.
 - **"Stop" stands on the line of the message box while a reply is written,** with `onStop` of a `NockerlChatInput`. So the round button stays what it is, and somebody can write or speak meanwhile. With `stopping` it says "Stopping", and nobody can press it twice.
+- **The message box opens by itself when Nockerl asks something,** with `question` of a `NockerlChatInput`: a yellow tag on the line, what it asks, what it is about, and the answers. Those are always in view, also below a long text, and do nothing in the first 0.7 seconds. So nobody allows something that he has not seen. Escape puts the question away, and the tag brings it back.
+- **A `notice` stands on the same line,** like "The recording gave no text", in red when something went wrong. And `action` gives the round button something else to do for as long as you pass it, like finishing a recording or trying again.
+- **`NockerlApprovalActions` takes more answers,** as `others`, between no and yes: "Always allow". And with `tone="neutral"`, no and yes look the same, for something that can't be undone.
 - **The `className` of a `NockerlChatInput` is on the frame around all of it,** and no longer on the pill alone. So a width or a margin of your own counts for the pill, its line and the pictures above them together. Until now, the pill went back to its own width as soon as a picture came.
 - **Whoever is writing in a `NockerlChatInput` goes on writing when a picture or a chip comes.** The field was made anew with the first one, so it lost the cursor, for example after pasting a picture. The frame around the pill is always there now. It looks the same.
 - **An app with Tailwind 4 gets its own bold text back.** Our tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as our README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component of ours uses the two names any more, so they look the same whichever wins.
@@ -73,6 +76,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Swift
 
+- **New: `softInk(tone)` and `inkOn(fill)` of a `NockerlPalette`,** the same two colors as on Android: for small words in a tone, and for words on a full color.
+- **All words in a `NockerlSelect` are Outfit now,** and so is the number on a tab. Some of them had the font of the system, and the small headings of a `grouped` list were bold and spread.
 - **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0, `NockerlTranscriptItem` with it, as on Android. An app that shows a chat has more to do than this list can, like following a reply that is still being written.
 
 ## 2.6.1

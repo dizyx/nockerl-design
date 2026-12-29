@@ -31,14 +31,16 @@ export interface NockerlApprovalActionsProps {
   confirmLabel?: string | undefined;
   /** The words on the other button. `null` leaves it out. */
   cancelLabel?: string | null | undefined;
-  /** `primary` gives the button that says yes a cyan edge, and `destructive` a red one, for something that cannot be taken back. */
-  tone?: 'primary' | 'destructive' | undefined;
+  /** `primary` gives the button that says yes a cyan edge, and `destructive` a red one, for something that cannot be taken back. With `neutral`, both of them look the same, so that nobody clicks on yes out of habit. */
+  tone?: 'primary' | 'destructive' | 'neutral' | undefined;
   /** Called when somebody says yes. */
   onConfirm: () => void;
   /** Called when somebody says no. Without it there is no such button. */
   onCancel?: (() => void) | undefined;
   /** Blocks the button that says yes, for example until somebody has chosen something. */
   confirmDisabled?: boolean | undefined;
+  /** More answers, between the two: "Always allow". */
+  others?: { label: string; onClick: () => void }[] | undefined;
 }
 
 export interface NockerlApprovalContentProps {
@@ -69,10 +71,14 @@ export const NOCKERL_APPROVAL_CONTENT_STYLES = `
 .nk-ac__actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
 `;
 
+/** Two answers that look the same: a gray edge, and the same width. */
+const APPROVAL_ACTIONS_STYLES = `
+.nk-btn.nk-ac__even { flex: 1 1 0; max-width: calc(3 * var(--space-16)); border-color: var(--color-divider); white-space: nowrap; }
+`;
+
 /**
- * The ratified approval CTA row (Dialog canon): outline confirm (tertiary cyan |
- * destructive outline-red) + ghost cancel. Pin it in a sheet's footer slot, or hand it
- * to NockerlApprovalContent's `actions` for inline hosts.
+ * The answers to a question: no, yes, and more between them if there are any. They stand in the foot of a sheet, in
+ * `actions` of NockerlApprovalContent, or below the question in the message box.
  */
 export function NockerlApprovalActions({
   confirmLabel = 'Approve',
@@ -81,16 +87,24 @@ export function NockerlApprovalActions({
   onConfirm,
   onCancel,
   confirmDisabled = false,
+  others = [],
 }: NockerlApprovalActionsProps) {
+  const isEven = tone === 'neutral';
+  const even = isEven ? 'nk-ac__even' : undefined;
   return (
     <>
-      {cancelLabel !== null && onCancel && <NockerlButton text={cancelLabel} variant="ghost" onClick={onCancel} />}
+      {cancelLabel !== null && onCancel && <NockerlButton text={cancelLabel} variant="ghost" className={even} onClick={onCancel} />}
+      {others.map(({ label, onClick }) => (
+        <NockerlButton key={label} text={label} variant="ghost" className={even} onClick={onClick} />
+      ))}
       <NockerlButton
         text={confirmLabel}
-        variant={tone === 'destructive' ? 'destructive' : 'tertiary'}
+        variant={isEven ? 'ghost' : tone === 'destructive' ? 'destructive' : 'tertiary'}
+        className={even}
         onClick={onConfirm}
         disabled={confirmDisabled}
       />
+      {isEven && <ComponentStyles name="approval-actions" css={APPROVAL_ACTIONS_STYLES} />}
     </>
   );
 }
