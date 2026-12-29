@@ -215,7 +215,7 @@ internal fun Parts(
     end: Dp = 0.dp,
     part: @Composable (IntRange) -> Unit,
 ) = Layout(
-    modifier = modifier,
+    modifier = modifier.saysItsLines { EvenLines(count, height) },
     content = {
         for (index in near) key(index) { part(index * PART..<minOf(count, (index + 1) * PART)) }
     },
