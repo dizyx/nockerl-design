@@ -25,7 +25,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -77,7 +76,7 @@ internal class MenuPlacing(
     val edge = with(density) { EDGE.roundToPx() }
 
     /** The shadow below the menu is a part of its window, so that nothing cuts it off. */
-    val shadow = with(density) { MENU_SHADOW.roundToPx() }
+    val shadow = with(density) { WINDOW_SHADOW.roundToPx() }
     private val reach = with(density) { REACH.roundToPx() }
     private val gaps = with(density) { MenuGaps(GAP.roundToPx(), edge, LEAST.roundToPx()) }
 
@@ -206,14 +205,7 @@ private fun MenuPanel(
         modifier =
             Modifier
                 .inItsRoom(placing)
-                .graphicsLayer {
-                    val part = shown()
-                    val size = 1f - (1f - part) * SMALLER
-                    scaleX = size
-                    scaleY = size
-                    alpha = part
-                    transformOrigin = placing.corner
-                }.padding(bottom = MENU_SHADOW)
+                .growsFrom(shown) { placing.corner }
                 .widthIn(NockerlSize.containerXs, NockerlSize.containerMd.grownWith(FontSize.size14))
                 .width(IntrinsicSize.Max)
                 .focusRequester(use.state.focus)
@@ -246,9 +238,3 @@ private fun Modifier.inItsRoom(placing: MenuPlacing): Modifier =
         val later = menu.maxIntrinsicHeight(panel.width).coerceIn(panel.height, maxOf(panel.height, high))
         layout(panel.width, later) { panel.place(0, if (placing.isAbove == true) later - panel.height else 0) }
     }
-
-/** So much stays free for the shadow of a menu. */
-private val MENU_SHADOW = 4.dp
-
-/** How much smaller a menu is in the moment when it comes. */
-private const val SMALLER = 0.06f
