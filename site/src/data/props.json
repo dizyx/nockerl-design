@@ -386,7 +386,7 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Called on a click on the X. Taking the banner away is up to the app."
+          "description": "Called when somebody has closed it with the X, as soon as it has folded up. Taking it away is up to the app. Until then it stays closed, or until it says something else."
         }
       ]
     },
@@ -4055,14 +4055,14 @@
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> and <code>unread</code> are cyan, <code>active</code> and <code>idle</code> gray. The first two pulse."
+          "description": "What it does, as a sign in front of its name: <code>attention</code> is a yellow hand, <code>failed</code> a red sign, <code>streaming</code> a thin ring that turns, <code>unread</code> a cyan dot, and <code>active</code> and <code>idle</code> are a gray one."
         },
         {
           "name": "engineGlyph",
           "type": "ReactNode",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "A sign in front of its name, like for where it runs."
+          "description": "Another sign in front of its name, like for where it runs."
         },
         {
           "name": "name",
@@ -4070,6 +4070,13 @@
           "optional": false,
           "default": null,
           "description": "Its name. What has no room is cut off."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run for it."
         },
         {
           "name": "mark",
@@ -4088,9 +4095,23 @@
         {
           "name": "onSelect",
           "type": "() => void",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "Called when somebody clicks it."
+          "description": "Called when somebody clicks it. For a link, only for a plain click, and then the app opens the page. A new tab stays with the browser."
+        },
+        {
+          "name": "onHold",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called for a long press, the right button of the mouse or the menu key: for what can be done with it."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the chip is a link, so the middle button of the mouse opens it in a new tab."
         },
         {
           "name": "className",
@@ -4111,7 +4132,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What a screen reader says instead of the name."
+          "description": "What a screen reader says. By default the name, what it does, its subagents and how full its context is."
         }
       ]
     },
@@ -4121,18 +4142,46 @@
       "extendsClause": null,
       "props": [
         {
-          "name": "children",
-          "type": "ReactNode",
-          "optional": false,
+          "name": "sessions",
+          "type": "readonly NockerlSession[]",
+          "optional": true,
+          "default": "NOBODY",
+          "description": "All sessions of the project, in the order in which they stand there."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": true,
           "default": null,
-          "description": "The sessions, each a <code>NockerlSessionChip</code>. When there are more than have room, the row scrolls, and they fade out at its ends."
+          "description": "The <code>id</code> of the open one. It always stays in view, also when the others scroll."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to a session, with its <code>id</code>. Also to the open one. A click that opens a new tab stays with the browser."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The name of the project. It stands in the upper edge of the pill."
+        },
+        {
+          "name": "onTitle",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that name. Without it, it only says something."
         },
         {
           "name": "onAdd",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Shows a round button with a plus at the end of the row. Called when somebody clicks it."
+          "description": "The plus behind the last session, for a new one. Without it, there is none."
         },
         {
           "name": "addLabel",
@@ -4140,6 +4189,41 @@
           "optional": true,
           "default": "'New session'",
           "description": "What that button does, for a screen reader."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, the menu key, or a click on what the open one runs on."
+        },
+        {
+          "name": "tools",
+          "type": "readonly NockerlTool[]",
+          "optional": true,
+          "default": "[]",
+          "description": "What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don't scroll. In a window below 600 only their signs are there."
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the one of them that is open."
+        },
+        {
+          "name": "onTool",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on one of them, also on the open one."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More chips behind the ones of <code>sessions</code>, each a <code>NockerlSessionChip</code> of its own. For them, no hand can say that one waits out of view."
         },
         {
           "name": "ariaLabel",
@@ -4153,7 +4237,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A class for the row."
+          "description": "A class for the pill."
         },
         {
           "name": "style",
@@ -6994,6 +7078,48 @@
         }
       ]
     },
+    "NockerlRunsOn": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlRunsOn",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "model",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What answers."
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Whose budget it uses. A model on a machine of one's own has none."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign for where it runs, like a cloud."
+        },
+        {
+          "name": "left",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How much of that budget is left, from 0 to 1. From 0.15 down the label is yellow and says it, and at 0 it is red. Without it, nobody knows."
+        },
+        {
+          "name": "until",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When the budget begins anew, ready to read, like \"7 AM\"."
+        }
+      ]
+    },
     "NockerlSelectOption": {
       "file": "packages/react/src/composites/Select.tsx",
       "propsType": "NockerlSelectOption",
@@ -7047,6 +7173,62 @@
           "optional": true,
           "default": null,
           "description": "Shows the entry, but nobody can choose it."
+        }
+      ]
+    },
+    "NockerlSession": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlSession",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. No other session of the project has the same one."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called."
+        },
+        {
+          "name": "state",
+          "type": "NockerlSessionState",
+          "optional": true,
+          "default": null,
+          "description": "<code>asks</code> is a yellow hand, <code>failed</code> a red sign, <code>works</code> a thin ring that turns, <code>new</code> a cyan dot for something that nobody has read yet, and <code>rests</code> a gray dot, as without it."
+        },
+        {
+          "name": "context",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How full its context is, from 0 to 1. The line below the name is cyan, yellow from 0.6 on and red from 0.85 on. Without it, the line stays empty."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run for it."
+        },
+        {
+          "name": "runsOn",
+          "type": "NockerlRunsOn",
+          "optional": true,
+          "default": null,
+          "description": "Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill, in a window below 600 only when the budget runs low."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab."
         }
       ]
     },
@@ -7292,6 +7474,41 @@
           "optional": true,
           "default": null,
           "description": "A line below it: why it is blocked, or what it does right now."
+        }
+      ]
+    },
+    "NockerlTool": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlTool",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called. In a window below 600 only a screen reader says it."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its sign."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number behind its name, like how many tasks are open."
         }
       ]
     },

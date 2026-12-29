@@ -86,6 +86,8 @@ internal fun Greenhouse(
     modifier = Modifier.size(width.dp, height.dp),
     places = Places,
     groups = Groups,
+    onAdd = {},
+    onClose = {},
     beside = beside,
     defaultOut = defaultOut,
     animateBackground = false,

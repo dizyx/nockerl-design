@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +31,11 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -77,6 +82,40 @@ internal fun NavSignPicture(
     if (mark != null) Mark(sign.stop, isOpen, isMarkAtStart, mark)
     Spacer(Modifier.size(FOR_KEYS).ringForKeys(source, corner = FOR_KEYS / 2))
 }
+
+/** A sign in the list of all projects: as on the line, only smaller, and nothing goes on around it. */
+@Composable
+internal fun NavSmallSign(
+    sign: NavSign,
+    isOnLine: Boolean,
+) = Box(Modifier.width(SMALL_ROOM).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+    val ink = LocalNockerlColors.current.onChromeMuted
+    val (icon, picture) = sign.stop.icon to sign.stop.picture
+    when {
+        picture != null -> Box(Modifier.size(SMALL).alpha(if (isOnLine) ASLEEP else 1f), Alignment.Center) { picture() }
+        icon != null -> Icon(icon, contentDescription = null, Modifier.size(20.dp), tint = ink)
+        else ->
+            Text(
+                text = sign.letters,
+                color = ink,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                softWrap = false,
+            )
+    }
+}
+
+/** What a screen reader hears of a sign, and what it can do there without a gesture. */
+internal fun Modifier.saysNavSign(
+    sign: NavSign,
+    model: NavLineModel,
+): Modifier =
+    semantics {
+        contentDescription = sign.said()
+        if (model.canClose(sign)) {
+            customActions = listOf(CustomAccessibilityAction("Close") { true.also { model.close(sign) } })
+        }
+    }
 
 /** The letters of a sign, its icon, or what the line has by itself. */
 @Composable
@@ -227,6 +266,10 @@ private val FOR_KEYS = 40.dp
 private val RING = 38.dp
 private val PICTURE = 30.dp
 private val LETTERS = 19.sp
+
+/** The same in a list, and how much room each one has there, so that all names begin at the same place. */
+private val SMALL = 24.dp
+private val SMALL_ROOM = 32.dp
 
 /** How high a capital is, at that size. */
 private val CAPITALS = 13.3.dp

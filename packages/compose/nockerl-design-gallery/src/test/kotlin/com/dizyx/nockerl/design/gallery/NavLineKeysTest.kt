@@ -18,6 +18,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -126,7 +128,17 @@ class NavLineKeysTest {
             press(listOf(Key.Enter))
             onNode(isFocused()).performTextInput("pat")
             press(listOf(Key.Enter))
-            assertEquals(listOf("path"), garden.tapped)
+            assertEquals(listOf("path"), garden.added)
+        }
+
+    @Test
+    fun `behind the signs comes the x, and after that the keyboard is at whoever is open`() =
+        show {
+            press(listOf(Key.Tab, Key.DirectionDown, Key.DirectionUp, Key.DirectionRight, Key.Tab))
+            assertEquals("Close Greenhouse", focused())
+            press(listOf(Key.Enter))
+            assertEquals(listOf("greenhouse"), garden.closed)
+            assertEquals("Watering, Garden", focused())
         }
 
     @Test
@@ -185,7 +197,8 @@ class NavLineKeysTest {
 
     private fun ComposeUiTest.press(keys: List<Key>) {
         for (key in keys) {
-            onRoot().performKeyInput { pressKey(key) }
+            // The name of a button that is only a sign is a root of its own.
+            onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(key) }
             waitForIdle()
         }
     }

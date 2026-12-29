@@ -2,13 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
 
 /** It is there after a quarter of a second, about as fast as the arrow turns, and never goes too far. */
-const UNFOLDS: Spring = { stiffness: 600, damping: 1 };
+export const UNFOLDS: Spring = { stiffness: 600, damping: 1 };
 
 interface Folds<T> {
   /** Whether there is anything to open at all. When there is not, it is gone at once: a window got wider, and nobody has clicked. */
   can?: boolean | undefined;
   /** How high it is while it is closed, for a text of which one sees the first lines. Without it, there is nothing then. */
   closed?: ((box: T) => number) | undefined;
+  /** A name for what is in it, when that can become something else, like rows that had to load first. It goes on from how high it was. */
+  holds?: string | undefined;
   /**
    * The button at the end of it. When it closes and its beginning is out of view, the page scrolls along. So the button stays below the mouse, or
    * goes down just as far as the beginning needs, and nobody ends up somewhere far below it.
@@ -46,20 +48,25 @@ export function viewOf(scroller: Element): { top: number; bottom: number } {
  * For a button that opens something below itself. It unfolds from there and folds up again, and whoever changes his mind in between sees it turn
  * around. Open from the beginning, it is simply there.
  */
-export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, closed = () => 0, button }: Folds<T> = {}): Unfolding<T> {
+export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, closed = () => 0, holds, button }: Folds<T> = {}): Unfolding<T> {
   const [there, setThere] = useState(open);
   if (open && !there) setThere(true);
   const box = useRef<T>(null);
   const moving = useRef<Moving>({ at: open ? 1 : 0, speed: 0 });
   const stop = useRef<(() => void) | undefined>(undefined);
-  const was = useRef({ open, can });
+  const was = useRef({ open, can, holds });
+  /** How high all of it was the last time that somebody looked. */
+  const high = useRef(0);
 
   useLayoutEffect(() => {
     const before = was.current;
-    was.current = { open, can };
-    if (before.open === open) return;
-    stop.current?.();
     const one = box.current;
+    was.current = { open, can, holds };
+    if (before.open === open && (!open || before.holds === holds)) {
+      if (one && holds !== undefined) high.current = one.offsetHeight;
+      return;
+    }
+    stop.current?.();
     const to = open ? 1 : 0;
     const end = (): void => {
       moving.current = { at: to, speed: 0 };
@@ -75,10 +82,17 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
     const last = topOf(one) < view ? (button?.(one) ?? null) : null;
     const place = last ? topOf(last) : 0;
     let way = 0;
+    if (before.open && open) {
+      // Something else is in it now, so what one sees is another part of the whole way.
+      one.style.removeProperty('height');
+      const part = (high.current - closed(one)) / (one.offsetHeight - closed(one)) || 0;
+      moving.current = { at: moving.current.at * part, speed: moving.current.speed * part };
+    }
     const draw = (): void => {
       one.style.removeProperty('height');
       const [least, at] = [closed(one), moving.current.at];
-      way = one.offsetHeight - least;
+      high.current = one.offsetHeight;
+      way = high.current - least;
       one.style.height = `${least + way * at}px`;
       one.style.overflow = 'clip';
       if (!last || !scroller) return;
@@ -93,7 +107,7 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
     };
     stop.current = play(step, draw, end);
     // Only when it opens or closes. Everything else it reads from the page.
-  }, [open, can]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, can, holds]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!there) atRest(box.current);
   }, [there]);

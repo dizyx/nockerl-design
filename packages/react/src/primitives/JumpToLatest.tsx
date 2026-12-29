@@ -21,14 +21,17 @@ export interface NockerlJumpToLatestProps extends Omit<ButtonHTMLAttributes<HTML
 export const NOCKERL_JUMP_TO_LATEST_STYLES = `
 /* An app often puts it into a layer above the chat that lets every click through. */
 .nk-latest { pointer-events: auto; position: relative; box-sizing: border-box; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--space-12); height: var(--space-12); padding: 0; border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill);
-  background: var(--color-chrome-surface); color: var(--color-accent-primary); cursor: pointer; box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); transition: transform .16s var(--motion-easing-standard), filter .16s; }
-.nk-latest[hidden] { display: none; }
+  background: var(--color-chrome-surface); color: var(--color-accent-primary); cursor: pointer; box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  transition: transform .16s var(--motion-easing-standard), filter .16s, opacity .16s var(--motion-easing-standard), display .16s; transition-behavior: allow-discrete; }
 .nk-latest svg { display: block; width: calc(var(--space-5) + var(--space-0-5)); height: calc(var(--space-5) + var(--space-0-5)); }
 .nk-latest:hover { filter: brightness(1.08); transform: translateY(calc(-1 * var(--space-px))); }
 .nk-latest:active { transform: scale(.94); }
 .nk-latest:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-latest__count { position: absolute; top: calc(-1 * var(--space-0-5)); right: calc(-1 * var(--space-0-5)); box-sizing: border-box; min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border: var(--space-px) solid var(--color-chrome-surface); border-radius: var(--radius-pill);
   background: var(--color-dot-unread); color: var(--color-on-accent); font: var(--font-weight-medium) var(--font-size-10)/var(--space-4) var(--font-family-sans); text-align: center; }
+/* It comes up from the chat and goes back down there. A browser that does not know this shows it at once. */
+.nk-latest[hidden] { display: none; opacity: 0; transform: translateY(var(--space-2)) scale(.8); pointer-events: none; }
+@starting-style { .nk-latest:not([hidden]) { opacity: 0; transform: translateY(var(--space-2)) scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .nk-latest { transition: none; } }
 `;
 

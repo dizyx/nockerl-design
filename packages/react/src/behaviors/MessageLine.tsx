@@ -13,13 +13,13 @@ import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { endsAWord } from '../composing.js';
+import { keepGone } from '../kept.js';
 import { hasLayers, spend } from '../layers.js';
 import { hasRing } from '../opening.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { unseenSaid } from '../unseen.js';
-import { keepGone } from './lineMoment.js';
 import { LineQuestion, type NockerlQuestion } from './LineQuestion.js';
 import { LineTag, type LineTagProps } from './LineTag.js';
 import { RunningJob, type NockerlRunningJob } from './RunningJob.js';
@@ -66,8 +66,9 @@ export interface MessageLineProps {
 export const MESSAGE_LINE_STYLES = `
 /* Without a tag, it is as if it were not there. */
 .nk-ci-line--tagged { position: relative; isolation: isolate; }
-/* What stands above the box stays as far away from the tags as it was from the box. */
-.nk-ci-host > .nk-ci-line--tagged:not(:first-child) { margin-top: calc(var(--space-3) - var(--space-px)); }
+/* What stands above the box stays as far away from the tags as it was from the box. That space belongs to it, and goes with it. While a tag comes or goes, the drawing says how large it is. */
+.nk-ci-host > .nk-ci-host__ctx:has(+ .nk-ci-line--tagged) { margin-bottom: var(--nk-ci-room, calc(var(--space-3) - var(--space-px))); }
+.nk-ci-host > .nk-ap:has(+ .nk-ci-line--tagged) { margin-bottom: calc(var(--space-2) - var(--space-5) + var(--nk-ci-room, calc(var(--space-3) - var(--space-px)))); }
 
 /* While the box is open, one drawing has the ground, the edge, the light and the shadow of all of it. The edge of the row below it keeps its room. Its color would fade, so an empty picture hides it. */
 .nk-ci-line.nk-ci-line--open > .nk-ci.nk-ci { position: relative; background: none; box-shadow: none; border-image: linear-gradient(transparent, transparent) 1; }

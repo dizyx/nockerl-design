@@ -38,7 +38,8 @@ async function show(props: Partial<NockerlSelectProps> = {}) {
   return {
     host, button, heard, press,
     options: () => [...host.querySelectorAll<HTMLElement>('[role=option]')],
-    open: () => host.querySelectorAll('[role=listbox]').length === 1,
+    /** While it goes away one still sees it, but nobody can reach it. */
+    open: () => host.querySelectorAll('.nk-above:not([inert]) [role=listbox]').length === 1,
     /** The entry that Enter would take. */
     at: () => document.getElementById(button.getAttribute('aria-activedescendant') ?? '')?.textContent,
   };
@@ -135,7 +136,7 @@ test('an app may put the focus somewhere when something is chosen, and it stays 
   await act(() => root!.render(<NockerlSelect label="Model" options={MODELS} value={null} onChange={() => next.focus()} />));
   await act(() => host.querySelector('button')!.click());
   await act(() => host.querySelector<HTMLElement>('[role=option]')!.click());
-  expect([host.querySelectorAll('[role=listbox]').length, document.activeElement === next]).toEqual([0, true]);
+  expect([host.querySelectorAll('.nk-above:not([inert]) [role=listbox]').length, document.activeElement === next]).toEqual([0, true]);
 });
 
 test('a server sends neither the list nor its layer', () => {

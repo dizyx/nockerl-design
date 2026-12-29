@@ -15,9 +15,9 @@ import { FIELDS } from './scenes-fields';
 import { LISTS } from './scenes-lists';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
+import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
-import { TASKS } from './scenes-tasks';
 import { TOOLS } from './scenes-tools';
 import { UNSEEN } from './scenes-unseen';
 import {
@@ -222,4 +222,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

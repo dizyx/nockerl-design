@@ -38,9 +38,11 @@ export interface LineTagProps {
 }
 
 const RED = 'var(--color-status-error)';
+/** How a small label looks that lies on a cyan line, here and in the edge of a pill. The edge around it is drawn over it. */
+export const TAG_LOOK = `box-sizing: border-box; position: relative; display: flex; align-items: center; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 calc(var(--space-3) - var(--space-px)); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
+  font: var(--font-weight-label) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); white-space: nowrap;`;
 export const LINE_TAG_STYLES = `
-.nk-ci-tag { all: unset; box-sizing: border-box; position: relative; flex: 0 0 auto; display: flex; align-items: center; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 calc(var(--space-3) - var(--space-px)); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
-  font: var(--font-weight-label) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); white-space: nowrap; cursor: pointer; }
+.nk-ci-tag { all: unset; flex: 0 0 auto; ${TAG_LOOK} cursor: pointer; }
 /* A finger needs 48. When the box is open, something else begins right below the tag, so it reaches further up. */
 .nk-ci-tag:not(.nk-ci-tag--notice)::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - var(--space-0-5)); }
 .nk-ci-line--open .nk-ci-tag:not(.nk-ci-tag--notice)::before { top: calc(-1 * var(--space-6) - var(--space-0-5)); bottom: 0; }

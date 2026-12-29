@@ -11,13 +11,25 @@ internal class NavFound(
     val sign: NavSign,
     /** Its organization, when that is not clear by itself. */
     val where: String?,
-    /** It stands above all others, because it has no room on the line. */
-    val isHidden: Boolean = false,
+    val kind: NavFoundKind,
 )
+
+/** In which order they stand there. */
+internal enum class NavFoundKind {
+    /** It is on the line, but has no room there on this screen. */
+    HIDDEN,
+
+    /** One tap puts it on the line. */
+    NEW,
+
+    /** One sees it on the line already. */
+    ON,
+}
 
 /**
  * What stands in the list of all projects. Without [words], these are the projects of the [chosen] organization, and above
- * them whatever has no room on the line. With words it is everything that they mean, in all organizations.
+ * them whatever has no room on the line. With words it is everything that they mean, in all organizations. Whoever is on the
+ * line already comes last.
  */
 internal fun findAll(
     words: String,
@@ -26,19 +38,21 @@ internal fun findAll(
     groups: List<NavGroup>,
     hidden: List<NavSign>,
 ): List<NavFound> {
+    val onLine = (on.projects + on.places).mapTo(mutableSetOf()) { it.id }
+
+    fun NavSign.found(where: String?) = NavFound(this, where, if (id in onLine) NavFoundKind.ON else NavFoundKind.NEW)
     if (words.isBlank()) {
         val projects = groups.firstOrNull { it.name == chosen }?.projects.orEmpty()
-        val above = hidden.mapTo(mutableSetOf()) { it.id }
-        return hidden.map { NavFound(it, it.group, isHidden = true) } +
-            projects.filter { it.id !in above }.map { NavFound(it, null) }
+        val above = hidden.map { NavFound(it, it.group, NavFoundKind.HIDDEN) }
+        return (above + projects.map { it.found(where = null) }).distinctBy { it.sign.id }.sortedBy { it.kind }
     }
-    val all =
-        groups.flatMap { group -> group.projects.map { NavFound(it, group.name) } } +
-            (on.projects + on.places).map { NavFound(it, it.group) }
+    val all = groups.flatMap { it.projects } + on.projects + on.places
     return all
-        .filter { it.sign.isMeantBy(words) }
-        .sortedByDescending { it.sign.howWell(words) }
-        .distinctBy { it.sign.id }
+        .distinctBy { it.id }
+        .filter { it.isMeantBy(words) }
+        .sortedByDescending { it.howWell(words) }
+        .map { it.found(it.group) }
+        .sortedBy { it.kind }
 }
 
 /** Each word is somewhere in the name, or all of it together are its letters. */

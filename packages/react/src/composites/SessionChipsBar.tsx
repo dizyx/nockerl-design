@@ -1,158 +1,198 @@
 /**
- * NockerlSessionChipsBar: the floating SESSION CHIPS BAR container, promoted from the
- * site-side FloatingPills canon (design signed-off-grade, move
- * mechanical). Sourced faithfully from Android's `chat/ui/SessionChipsBar.kt`: a flat
- * horizontal scroller of session keycaps + a trailing cyan "+" CTA, floating over the
- * chat feed.
+ * NockerlSessionChipsBar has all sessions of a project in one pill that floats above a chat. Behind the last session stands a plus for a new one, and at
+ * the end of the pill what belongs to the whole project, like its tasks and its files.
  *
- * The bar owns exactly the FLOAT-CHROME grammar:
- *   • a lifted opaque chrome pill-track: neutral drop shadow + top catch-light;
- *   • design-laws §2: the floating CONTAINER carries the signature thick accent
- *     border (`--border-width-floating`, the web echo of native ChatInputBar's
- *     BorderStroke). The border rides the container ONLY; child keycaps keep their
- *     own treatment;
- *   • a SCROLL-AWARE edge fade: the ends fade (scrim mask) only while that side has
- *     hidden content, never hard-clip;
- *   • the optional trailing "+" CTA: the real NockerlIconButton (filled-circle) on the
- *     session-chip fill, rendered only when `onAdd` is given.
- *
- * POSITIONING IS HOST-OWNED: the bar is the pill-track itself. The host places it
- * (absolutely, over a feed, top or bottom) exactly like native. Children are
- * NockerlSessionChip keycaps (or any pill-shaped control).
- *
- * TOKEN-REACTIVE; literals are pure geometry / transition curves / the mask alpha
- * channel. No backticks in STYLES.
+ * A session that comes grows into the row, and one that goes makes room for the others. With more sessions than have room, they scroll. The open one never leaves: the browser holds it at the edge, and the others go by behind it.
+ * useSessionRow.ts knows who waits for an answer out of view, and then a yellow hand stands at that edge.
  */
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { NockerlIconButton } from '../primitives/IconButton.js';
-import { NockerlIcon } from '../primitives/Icon.js';
+import { EdgeLabel } from '../behaviors/EdgeLabel.js';
+import { useSessionRow } from '../behaviors/useSessionRow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { NockerlIcon } from '../primitives/Icon.js';
+import { NockerlIconButton } from '../primitives/IconButton.js';
+import { SIGNS } from '../primitives/SignChip.js';
+import { warningOf, type NockerlSession, type NockerlSessionState, type NockerlTool } from '../sessions.js';
+import { NockerlSessionChip, type NockerlSessionChipDot } from './SessionChip.js';
 
-const IconPlus = <NockerlIcon path="M12 5v14M5 12h14" />;
+const DOT: Record<NockerlSessionState, NockerlSessionChipDot> = { asks: 'attention', failed: 'failed', works: 'streaming', new: 'unread', rests: 'idle' };
+const TONE = { low: 'var(--color-status-warning)', empty: 'var(--color-status-error)' };
+const NOBODY: readonly NockerlSession[] = [];
 
-// The horizontal scroller's edge fade is SCROLL-AWARE: a side only fades when it has
-// hidden content. We set --fade-l / --fade-r on the scroller (consumed by the mask)
-// to 0px at the true start/end, else the fade width (--space-5). Recompute on scroll
-// and resize (ResizeObserver).
-const FADE_WIDTH = 'var(--space-5)';
+/** How far a label reaches out of the pill, and how much of it is free inside where one hangs into it. */
+const LABEL_OUT = 'calc(var(--space-3) - var(--space-px))';
+const LABEL_IN = 'calc(var(--space-3) + var(--space-0-5))';
+/** A hand makes the row fade further. The first part of that is all gone, because the hand stands there. */
+const behindHand = (end: string): string => `max(0px, var(--nk-scb-fades-${end}, 0px) - var(--space-10))`;
+/** What the ground of the open one covers beside it, out to the edge where it is held. */
+const outTo = (end: string): string => `calc(-1 * min(var(--nk-scb-held-${end}, 0px), var(--space-2)))`;
 
-// Everything floating is the reserved PILL. Depth is a neutral drop shadow + a top
-// catch-light; feedback animates brightness/transform/shadow only. All values are
-// tokens; literals are pure geometry / transition curves.
 export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
-/* The hovering container is a lifted opaque pill-track: catch-light on top, a
-   neutral drop shadow below, so it reads as floating off the darker feed. */
 .nk-scb {
-  box-sizing: border-box;
-  pointer-events: auto; position: relative; max-width: 100%; padding: var(--space-2);
-  display: flex; align-items: center; border-radius: var(--radius-pill);
-  background: var(--color-chrome-surface);
-  /* Per design-laws §2, the floating pill CONTAINER carries the signature THICK cyan border:
-     the ratified --border-width-floating token (1.5px, the web echo of native ChatInputBar's
-     BorderStroke(NockerlFloatingBorderWidth, accent)). The border rides the CONTAINER only;
-     the child keycaps inside keep their own treatment. Do NOT border every child. */
-  border: var(--border-width-floating) solid var(--color-accent-primary);
-  box-shadow: ${dropShadow('level3')},
-              inset 0 var(--space-px) 0 var(--color-surface-highlight);
+  box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, 680px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
+  --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
+  border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill);
+  background: var(--color-chrome-surface); color: var(--color-on-chrome);
+  box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
-
-/* The horizontal scroller inside the bar: pills overflow and the ends FADE
-   (a scrim mask), never hard-clip. A consistent gap between pills. The fade is
-   SCROLL-AWARE: a JS handler sets --fade-l / --fade-r to 0px at the true start/end
-   so pills fully in view at an edge are NOT faded, and to the fade width otherwise.
-   (The #000 here is the mask ALPHA channel, not a brand color, so the literal is sanctioned.) */
+/* A label lies on the edge, so half of it stands out of the pill, and the other half needs room in it. */
+.nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
+.nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
+/* The sessions reach to the edge of the pill and have its round end, so that nothing in them ever covers the edge. */
+.nk-scb__sessions { position: relative; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
+.nk-scb--tools > .nk-scb__sessions { margin-inline-end: calc(-1 * var(--space-1)); }
+/* What goes on fades. */
 .nk-scb__scroll {
-  box-sizing: border-box;
-  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-1);
-  margin: calc(-1 * var(--space-5)) 0; scrollbar-width: none; scroll-behavior: smooth;
-  overflow-x: auto;
-  /* overflow-x:auto forces the block axis to a clip too (CSS spec), so the caps'
-     drop shadow + 1px hover-lift would be cut top/bottom. Give the scroller a
-     vertical safe-area (--space-5, clears the active cap's ~level3 shadow + lift)
-     and pull it back with a negative margin so the bar's own height is unchanged. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
+  --nk-scb-from: var(--nk-scb-held-start, 0px); --nk-scb-to: calc(100% - var(--nk-scb-held-end, 0px)); --nk-scb-way: 90deg;
+  box-sizing: border-box; flex: 1 1 auto; min-width: 0; margin: calc(-1 * var(--nk-scb-above)) 0 calc(-1 * var(--nk-scb-below)); padding: var(--nk-scb-above) 0 var(--nk-scb-below); border-radius: var(--radius-pill); overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth; scrollbar-width: none;
+  scroll-padding-inline: calc(var(--nk-scb-held-start, 0px) + var(--space-8)) calc(var(--nk-scb-held-end, 0px) + var(--space-8));
+  mask-image: linear-gradient(var(--nk-scb-way), #000 var(--nk-scb-from), transparent var(--nk-scb-from), transparent calc(var(--nk-scb-from) + ${behindHand('start')}), #000 calc(var(--nk-scb-from) + var(--nk-scb-fades-start, 0px)),
+    #000 calc(var(--nk-scb-to) - var(--nk-scb-fades-end, 0px)), transparent calc(var(--nk-scb-to) - ${behindHand('end')}), transparent var(--nk-scb-to), #000 var(--nk-scb-to));
 }
+.nk-scb__scroll:dir(rtl) { --nk-scb-way: -90deg; }
+.nk-scb--tools .nk-scb__scroll { border-start-end-radius: 0; border-end-end-radius: 0; }
 .nk-scb__scroll::-webkit-scrollbar { display: none; }
+.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); width: max-content; padding: 0 var(--space-2); }
+.nk-scb--tools .nk-scb__row { padding-inline-end: var(--space-1); }
+/* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. */
+.nk-scb__row > .nk-cchip--on { position: sticky; z-index: 1; inset-inline: var(--space-2); }
+.nk-scb--tools .nk-scb__row > .nk-cchip--on { inset-inline-end: var(--space-1); }
+.nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; background: var(--color-chrome-surface); }
+/* Somebody waits further on. */
+.nk-scb__waits { all: unset; position: absolute; z-index: 1; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; width: var(--space-10); padding: 0 calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-pill); color: var(--color-status-warning); cursor: pointer; }
+.nk-scb__waits--start { inset-inline-start: var(--nk-scb-held-start, 0px); }
+.nk-scb__waits--end { inset-inline-end: var(--nk-scb-held-end, 0px); justify-content: flex-end; }
+.nk-scb__waits svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
+.nk-scb__waits:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+.nk-scb__rule { flex: 0 0 auto; width: var(--space-px); height: var(--space-6); margin-inline: var(--space-2) var(--space-0-5); background: var(--color-divider); }
+.nk-scb__tool { all: unset; box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--space-10); padding: 0 calc(var(--space-3) - var(--space-px));
+  border: var(--border-width-selection) solid transparent; border-radius: var(--radius-pill); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: nowrap; cursor: pointer; }
+.nk-scb__tool:hover { background: color-mix(in srgb, var(--color-on-chrome) 6%, transparent); }
+.nk-scb__tool:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+.nk-scb__tool svg { display: block; width: var(--icon-xl); height: var(--icon-xl); }
+.nk-scb__count { color: var(--color-on-chrome-muted); }
+/* The open one has an outline, as whatever is chosen. */
+.nk-scb__tool[aria-pressed="true"] { border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
+.nk-scb__tool[aria-pressed="true"], .nk-scb__tool[aria-pressed="true"] .nk-scb__count { color: var(--color-accent-primary); }
 @media (prefers-reduced-motion: reduce) { .nk-scb__scroll { scroll-behavior: auto; } }
+/* A phone: the pill is as wide as it can be, tools are only signs, and nothing stands in the lower edge as long as there is enough of the budget. */
+@media (width < 600px) {
+  .nk-scb { width: 100%; }
+  .nk-scb__sessions { flex: 1 1 0; }
+  .nk-scb__row { gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb__rule { margin-inline: calc(var(--space-1) + var(--space-0-5)) var(--space-px); }
+  .nk-scb__tool { justify-content: center; width: var(--space-10); padding: 0; }
+  .nk-scb__tool > :is(.nk-scb__word, .nk-scb__count) { display: none; }
+  .nk-scb--enough { margin-bottom: 0; --nk-scb-below: var(--space-2); }
+  .nk-scb--enough > .nk-edge--lower { display: none; }
+}
 `;
 
 export interface NockerlSessionChipsBarProps {
-  /** The sessions, each a `NockerlSessionChip`. When there are more than have room, the row scrolls, and they fade out at its ends. */
-  children: ReactNode;
-  /** Shows a round button with a plus at the end of the row. Called when somebody clicks it. */
+  /** All sessions of the project, in the order in which they stand there. */
+  sessions?: readonly NockerlSession[] | undefined;
+  /** The `id` of the open one. It always stays in view, also when the others scroll. */
+  open?: string | undefined;
+  /** Somebody goes to a session, with its `id`. Also to the open one. A click that opens a new tab stays with the browser. */
+  onOpen?: ((id: string) => void) | undefined;
+  /** The name of the project. It stands in the upper edge of the pill. */
+  title?: string | undefined;
+  /** A click on that name. Without it, it only says something. */
+  onTitle?: (() => void) | undefined;
+  /** The plus behind the last session, for a new one. Without it, there is none. */
   onAdd?: (() => void) | undefined;
   /** What that button does, for a screen reader. */
   addLabel?: string | undefined;
+  /** What can be done with a session, with its `id`: a long press on it, the right button of the mouse, the menu key, or a click on what the open one runs on. */
+  onHold?: ((id: string) => void) | undefined;
+  /** What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don't scroll. In a window below 600 only their signs are there. */
+  tools?: readonly NockerlTool[] | undefined;
+  /** The `id` of the one of them that is open. */
+  tool?: string | undefined;
+  /** A click on one of them, also on the open one. */
+  onTool?: ((id: string) => void) | undefined;
+  /** More chips behind the ones of `sessions`, each a `NockerlSessionChip` of its own. For them, no hand can say that one waits out of view. */
+  children?: ReactNode;
   /** What the row is, for a screen reader. */
   ariaLabel?: string | undefined;
-  /** A class for the row. */
+  /** A class for the pill. */
   className?: string | undefined;
   /** Its style, like where it stands above the chat. */
   style?: CSSProperties | undefined;
 }
 
-/**
- * The floating session-chips bar: a lifted chrome pill-track (§2 floating accent
- * border) holding a scroll-fading row of session keycaps + an optional trailing "+"
- * CTA. Place it (absolutely, over the feed) from the host. Positioning is host-owned.
- */
-export function NockerlSessionChipsBar({ children, onAdd, addLabel = 'New session', ariaLabel = 'Sessions', className, style }: NockerlSessionChipsBarProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const sync = () => {
-      const atStart = el.scrollLeft <= 1;
-      const atEnd = el.scrollWidth - el.scrollLeft - el.clientWidth <= 1;
-      el.style.setProperty('--fade-l', atStart ? '0px' : FADE_WIDTH);
-      el.style.setProperty('--fade-r', atEnd ? '0px' : FADE_WIDTH);
-    };
-    sync();
-    el.addEventListener('scroll', sync, { passive: true });
-    const ro = new ResizeObserver(sync);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener('scroll', sync);
-      ro.disconnect();
-    };
-  }, []);
-
+export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title, onTitle, onAdd, addLabel = 'New session', onHold, tools = [], tool, onTool, children, ariaLabel = 'Sessions', className, style }: NockerlSessionChipsBarProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
+  const { waits, bringsToMiddle } = useSessionRow(box, seen, open, children);
+  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
+  const warning = runsOn && warningOf(runsOn);
+  const classes = ['nk-scb', title && 'nk-scb--named', runsOn && 'nk-scb--runs', runsOn && !warning && 'nk-scb--enough', tools.length > 0 && 'nk-scb--tools', className];
+  const waiting = waits && seen[waits.at]?.item;
   return (
-    <div className={['nk-scb', className].filter(Boolean).join(' ')} style={style} role="group" aria-label={ariaLabel}>
-      <div className="nk-scb__scroll" ref={scrollRef}>
-        {children}
+    <div className={classes.filter(Boolean).join(' ')} style={style} role="group" aria-label={ariaLabel}>
+      {title && (
+        <EdgeLabel edge="upper" onClick={onTitle}>
+          {title}
+        </EdgeLabel>
+      )}
+      <div className="nk-scb__sessions">
+        <div className="nk-scb__scroll" ref={box}>
+          <div className="nk-scb__row">
+            {seen.map(({ item: { id, name, state = 'rests', context, subagents, href } }) => (
+              <NockerlSessionChip
+                key={id}
+                active={id === open}
+                dot={DOT[state]}
+                name={name}
+                subagents={subagents}
+                ratio={context ?? null}
+                href={href}
+                onSelect={onOpen && (() => onOpen(id))}
+                onHold={onHold && (() => onHold(id))}
+              />
+            ))}
+            {children}
+            {onAdd && <NockerlIconButton variant="filled-circle" accent="var(--color-session-chip-active)" icon={<NockerlIcon name="plus" />} label={addLabel} size={40} onClick={() => onAdd()} />}
+          </div>
+        </div>
+        {waiting && (
+          <button type="button" className={`nk-scb__waits nk-scb__waits--${waits.end}`} aria-label={`${waiting.name} waits for an answer`} onClick={() => bringsToMiddle(waits.at)}>
+            {SIGNS.hand}
+          </button>
+        )}
       </div>
-      {onAdd && (
-        /* the "+" CTA is the real NockerlIconButton (filled-circle): a solid session-chip
-           circle, tinted via the accent prop; it owns its own press/focus recipe.
-           flex-shrink:0 is required. The bar is a tight flex row; without it the 40px circle
-           compresses horizontally into an oval (). Keep it square. */
-        <NockerlIconButton
-          variant="filled-circle"
-          accent="var(--color-session-chip-active)"
-          icon={IconPlus}
-          label={addLabel}
-          size={40}
-          style={{ marginLeft: 'var(--space-1)', flexShrink: 0 }}
-          onClick={onAdd}
-        />
+      {tools.length > 0 && <span className="nk-scb__rule" />}
+      {tools.map(({ id, label, icon, count = 0 }) => (
+        <button key={id} type="button" className="nk-scb__tool" aria-pressed={id === tool} aria-label={count > 0 ? `${label}, ${count}` : label} onClick={() => onTool?.(id)}>
+          {icon}
+          <span className="nk-scb__word">{label}</span>
+          {count > 0 && <span className="nk-scb__count">{count}</span>}
+        </button>
+      ))}
+      {runsOn && (
+        <EdgeLabel edge="lower" quiet sign={runsOn.icon} tone={warning && TONE[warning.tone]} onClick={onHold && open !== undefined ? () => onHold(open) : undefined}>
+          {[runsOn.model, runsOn.account].filter(Boolean).join(' · ')}
+          {warning && (
+            <>
+              {' · '}
+              <b>{warning.words}</b>
+            </>
+          )}
+        </EdgeLabel>
       )}
       <ComponentStyles name="session-chips-bar" css={NOCKERL_SESSION_CHIPS_BAR_STYLES} />
     </div>
   );
 }
 
-// CONTAINER: the default slot holds the session keycaps. The trailing "+" CTA is a
-// composed real NockerlIconButton (never a hand-rolled circle).
-export const compose = {
-  slots: {
-    default: { accepts: ['NockerlSessionChip'], required: true },
-  },
-} satisfies ComposeContract;
+/** CONTAINER of the chips. OWNS button: the hand at the edge, and a tool, which has the shape of the pill that it stands in. */
+export const compose = { slots: { default: { accepts: ['NockerlSessionChip'] } }, owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlSessionChipsBar;

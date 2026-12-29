@@ -1,6 +1,6 @@
 ---
 title: Floating pills
-description: The sessions of an app as a row of small pills, and the round way back to the newest message. Both float above the page.
+description: All sessions of a project in one pill, and the round way back to the newest message. Both float above the page.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -19,30 +19,57 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
+import { useState } from 'react';
+import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSession } from '@dizyx/nockerl-react';
 
-// A row of sessions above the page, which scrolls sideways. The
-// app says where it stands, at the top or at the lower end.
-<NockerlSessionChipsBar ariaLabel="Sessions" onAdd={createSession}>
-  {sessions.map((s) => (
-    <NockerlSessionChip
-      key={s.slug}
-      name={s.name}
-      engineGlyph={s.engine === 'nockerl' ? chipGlyph : cloudGlyph} // where it runs
-      dot={s.dot}            // attention, streaming, unread, active or idle
-      ratio={s.ratio}        // how full its context is, from 0 to 1
-      active={s.slug === active}
-      mark={checkGlyph}      // stands there as long as it is the open one
-      onSelect={() => selectSession(s.slug)}
-    />
-  ))}
-</NockerlSessionChipsBar>
+const sessions: NockerlSession[] = [
+  {
+    id: 'main',
+    name: 'Main',
+    state: 'works',
+    context: 0.34,
+    subagents: 2,
+    runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: cloudIcon, left: 0.12 },
+  },
+  { id: 'pm', name: 'PM', state: 'new', context: 0.72 },
+  { id: 'b1', name: 'Builder 1', state: 'asks' },
+];
 
-// The same pill only to look at, without a click:
-<NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
+function Greenhouse() {
+  const [open, setOpen] = useState('main');
+  const [page, setPage] = useState<string>();
+
+  // The pill lies above the chat, and the chat goes by below it.
+  return (
+    <div style={{ position: 'relative' }}>
+      <Chat of={open} />
+      <NockerlSessionChipsBar
+        style={{ position: 'absolute', top: 12, left: 12 }}
+        sessions={sessions}
+        open={open}
+        onOpen={setOpen}
+        title="Greenhouse"
+        onAdd={createSession}
+        onHold={showActions}
+        tools={[
+          { id: 'tasks', label: 'Tasks', icon: tasksIcon, count: 5 },
+          { id: 'files', label: 'Files', icon: filesIcon },
+        ]}
+        tool={page}
+        onTool={(id) => setPage(id === page ? undefined : id)}
+      />
+    </div>
+  );
+}
+
+// One session alone, for a list or a card.
+<NockerlSessionChip name="PM" dot="unread" ratio={0.72} active={false} onSelect={openPm} />
+
+// The same pill only to look at, without a click.
+<NockerlContextChip engineGlyph={cloudIcon} name="Notes" ratio={0.42} />
 
 // The way back to the newest message. It stands above the end
-// of the feed, wherever the app puts it.
+// of the chat, wherever the app puts it.
 <NockerlJumpToLatest hidden={isAtTheEnd} count={3} onClick={toTheEnd} />
 ```
 
@@ -115,6 +142,14 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlSessionChipsBar" of="NockerlSessionChipsBar" />
+
+<PropsTable nameLabel="Field" component="NockerlSession" of="NockerlSession" />
+
+<PropsTable nameLabel="Field" component="NockerlRunsOn" of="NockerlRunsOn" />
+
+<PropsTable nameLabel="Field" component="NockerlTool" of="NockerlTool" />
+
+One session alone, for a list or a card:
 
 <PropsTable nameLabel="Prop" component="NockerlSessionChip" of="NockerlSessionChip" />
 
@@ -203,12 +238,10 @@ There is no row of floating pills on Swift. The parameters of the pill above are
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** the sessions stand in `NockerlSessionChipsBar` as chips, one element for each. A dot says how a
-  session is doing, and the app passes a sign for what it runs on.
-- **Kotlin:** `NockerlSessionChipsBar` takes a list. So it knows who waits for an answer out of view, and
-  shows a yellow hand at that edge. It also has the name of the project in its upper edge, what the open
-  session runs on in the lower one, tools at its end, and the number of subagents. The open session never
-  scrolls out of view.
+- **Web:** a session with an `href` is a link, so the middle button of the mouse opens it in a new tab. The
+  right button and the menu key do the same as a long press. Behind the sessions of the list there can be
+  chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props.
+- **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web. On Kotlin and Swift, the
   [transcript panel](/components/transcript-panel/) has the button by itself.

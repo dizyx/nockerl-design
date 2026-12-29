@@ -4,8 +4,9 @@
 import { fonts } from './look';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { NockerlCodeBlock, NockerlDiff, NockerlIcon, NockerlMessage, NockerlSubagentCall, NockerlSubagentCard, NockerlSubagentStep, NockerlThinking, NockerlToolCard } from '../packages/react/src/index';
+import { NockerlCodeBlock, NockerlDiff, NockerlIcon, NockerlMessage, NockerlSubagentCall, NockerlSubagentCard, NockerlSubagentStep, NockerlThinking, NockerlToolCard, NockerlTree } from '../packages/react/src/index';
 
 const LONG = Array.from({ length: 12 }, (_, i) => `Sentence ${i + 1} of a text that needs a few lines on a phone.`).join(' ');
 const CODE = Array.from({ length: 60 }, (_, i) => `test ${i + 1} passed`).join('\n');
@@ -13,6 +14,12 @@ const icon = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
 
 /** 90 lines, and four of them are different. So lines are folded between them. */
 const changed = Array.from({ length: 90 }, (_, i) => (i % 25 === 8 ? `line ${i + 1} is new` : `line ${i + 1}`)).join('\n');
+
+function Files() {
+  const [open, setOpen] = useState(new Set<string>());
+  const files = (name: string) => Array.from({ length: 5 }, (_, i) => ({ id: `${name} ${i}`, name: `${name}-${i}.md`, kind: 'file' as const }));
+  return <NockerlTree ariaLabel="Files" expandedIds={open} onToggleExpand={setOpen} nodes={[{ id: 'notes', name: 'notes', kind: 'folder', children: files('note') }, ...files('last')]} />;
+}
 
 const PARTS: Record<string, ReactNode> = {
   'the card of a tool': <NockerlToolCard key="x" name="Bash" line="bun test" icon={icon} status="done">{LONG}</NockerlToolCard>,
@@ -23,6 +30,7 @@ const PARTS: Record<string, ReactNode> = {
   ),
   'one long step': <NockerlSubagentCard key="x" title="Read the notes" status="running" latest={<NockerlSubagentStep kind="thought" text={LONG} />} />,
   'the task of a subagent': <NockerlSubagentCard key="x" title="Read the notes" status="running" latest={<NockerlSubagentStep kind="task" text={LONG} />} />,
+  'a folder': <Files key="x" />,
   'a call of a model': <NockerlSubagentCall key="x" name="coder-small" status="done">{LONG}</NockerlSubagentCall>,
   'a long text': <NockerlSubagentCard key="x" title="Read the notes" status="done" result={LONG} />,
   'long code': <NockerlCodeBlock key="x" filename="Output" code={CODE} maxLines={12} />,

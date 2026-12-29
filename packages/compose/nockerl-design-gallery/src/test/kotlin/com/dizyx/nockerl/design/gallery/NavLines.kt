@@ -55,6 +55,25 @@ internal class Garden(
         if (id !in standBeside) open = id
     }
 
+    /** Whether somebody can put a project on the line and take one off, and the ids of whoever has come or gone. */
+    var changes = true
+    val added = mutableListOf<String>()
+    val closed = mutableListOf<String>()
+
+    private fun add(id: String) {
+        added += id
+        projects = projects + groups.flatMap { it.projects }.first { it.id == id }
+        open = id
+    }
+
+    /** Whoever stands at its place then opens. */
+    private fun close(id: String) {
+        closed += id
+        val place = projects.indexOfFirst { it.id == id }
+        projects = projects.filter { it.id != id }
+        if (open == id) open = projects[minOf(place, projects.lastIndex)].id
+    }
+
     var size by mutableStateOf(wide to high)
     var open by mutableStateOf("greenhouse")
     var projects by mutableStateOf(stops("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost"))
@@ -77,6 +96,8 @@ internal class Garden(
             modifier = Modifier.size(size.first.dp, size.second.dp),
             places = places,
             groups = groups,
+            onAdd = ::add.takeIf { changes },
+            onClose = ::close.takeIf { changes },
             beside = beside,
             defaultOut = defaultOut,
             onOutChange = { heard += it },
@@ -118,7 +139,7 @@ internal fun ComposeUiTest.signs(): Map<String, Offset> =
         .filter { it.layoutInfo.isPlaced }
         .associate { it.said to it.boundsInRoot.center }
 
-private val SemanticsNode.said: String
+internal val SemanticsNode.said: String
     get() = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
 
 /** How wide a sign is right now. It gets larger when something comes close to it. */

@@ -10,6 +10,8 @@ import atRestDark from '../../../../../packages/compose/nockerl-design-gallery/s
 import atRestLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-1280dp.png';
 import pulledDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-pulled-850dp.png';
 import pulledLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-pulled-850dp.png';
+import projectsDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-projects-850dp.png';
+import projectsLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-projects-850dp.png';
 import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-two-pages-1280dp.png';
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
@@ -51,8 +53,6 @@ line snaps back. Whoever brings the finger back takes everything back.
   is to read, and the hand or the red sign.
 - **From 1000dp on, the page stands beside the names,** and gets narrower. On a smaller screen they lie above it until somebody has
   chosen one.
-- **Behind the plus stand all projects** of all organizations, with a search. It takes names and letters. What has no room on the line
-  stands above all others there, and the dots lead to the same list.
 - **On a screen that is narrower than 600dp,** the same line lies across the top, and one pulls it down. The name of the sign at the
   finger stands in the peak, as large as it has room there. A pull that is too short to read it changes nothing. With a tap the line
   goes down like a blind, and all names stand above it.
@@ -78,7 +78,7 @@ NockerlNavLine(
     open = open,
     onOpen = { open = it },
     places = listOf(NockerlNavStop("inbox", "Inbox", icon = inboxIcon, count = 3)),
-    // Everything that stands behind the plus.
+    // The name of the organization stands below each project.
     groups = listOf(NockerlNavGroup("Garden", listOf(greenhouse, watering, pond))),
 ) { id ->
     Page(id)
@@ -88,6 +88,56 @@ NockerlNavLine(
 </Fragment>
 </DocTabs>
 
+## One more project, or one less
+
+The plus shows all projects of all organizations. **One tap puts a project at the end of the line and opens it.** Whoever is there
+already stands below the others, in gray and with a check, and a tap only opens it.
+
+<img class="light:sl-hidden" src={projectsDark.src} alt="The line stands farther out, and its peak is at the plus. Behind it are the organizations in one row, a search, and the projects of the first one. The ones on the line are gray and have a check" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={projectsLight.src} alt="The line stands farther out, and its peak is at the plus. Behind it are the organizations in one row, a search, and the projects of the first one. The ones on the line are gray and have a check" style="border-radius: 12px;" />
+
+- **The search looks in all organizations,** and takes names and letters. Enter takes the first one.
+- **What has no room on the line** stands above all others there, and the dots lead to the same list.
+- **While the names are out, the open project has an x** at the end of its row. When it goes, the others close up. The last one
+  stays, so it has none.
+
+The app keeps its projects, so it decides what happens then. Without `onAdd` there is no plus, and without `onClose` no x. A
+[toast](/components/toast/) with "Undo" can bring one back to its old place.
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNavGroup
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
+
+val garden = listOf("Greenhouse", "Watering", "Pond").map { NockerlNavStop(id = it.lowercase(), name = it) }
+var onLine by remember { mutableStateOf(garden.take(2)) }
+var open by rememberSaveable { mutableStateOf("greenhouse") }
+
+NockerlNavLine(
+    projects = onLine,
+    open = open,
+    onOpen = { open = it },
+    groups = listOf(NockerlNavGroup("Garden", garden)),
+    onAdd = { id ->
+        onLine = onLine + garden.first { it.id == id }
+        open = id
+    },
+    onClose = { id ->
+        val place = onLine.indexOfFirst { it.id == id }
+        onLine = onLine.filter { it.id != id }
+        // Whoever stands at its place now opens.
+        if (open == id) open = onLine[minOf(place, onLine.lastIndex)].id
+    },
+) { id ->
+    Page(id)
+}
+```
+
+</Fragment>
+</DocTabs>
 ## Two pages beside each other
 
 With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
@@ -147,7 +197,9 @@ NockerlNavLine(
     { name: 'onOpen', type: '(String) -> Unit', required: true, description: 'Called with the <code>id</code> of a page that somebody wants to see. The app then changes <code>open</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The line takes all of the room.' },
     { name: 'places', type: 'List<NockerlNavStop>', default: 'emptyList()', description: 'Pages that belong to no project, like the inbox. They stand at the lower end.' },
-    { name: 'groups', type: 'List<NockerlNavGroup>', default: 'emptyList()', description: 'Every organization with all of its projects. Its name stands below each project, and a plus opens the list of all of them. Without them, there is no plus.' },
+    { name: 'groups', type: 'List<NockerlNavGroup>', default: 'emptyList()', description: 'Every organization with all of its projects. Its name stands below each project, and the list behind the plus shows all of them.' },
+    { name: 'onAdd', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody wants to have on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus.' },
+    { name: 'onClose', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody takes off the line, with the x behind its name. The app then opens another one. Without this, nobody can. The last one has no x.' },
     { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. A tap on its sign or "Back" calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it. On a smaller screen it stands there alone, and "Back" calls <code>onOpen</code> with the <code>id</code> of the first one.' },
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
@@ -190,10 +242,11 @@ A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has
 - **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
 - **With a keyboard,** Tab comes to the line once, to the open sign, and the next one leads into the page. Up and down go along the
   line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
-  and down brings the names.
+  and down brings the names. With them, the next Tab comes to the x first.
 - **Under a mouse,** a sign gets larger, and its name stands beside it.
 - **"Back" takes one step at a time:** the list of all projects, the names, whatever is open in a page, and the second page.
-- **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer".
+- **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer". It can
+  close each project, also without the names.
 - **Without animations** the line still follows the finger. Everything else is there at once.
 - **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.
 
