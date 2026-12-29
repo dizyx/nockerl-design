@@ -24,34 +24,23 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { useRef, useState } from 'react';
-import { NockerlAvatar, NockerlButton, NockerlPopover, type NockerlPopoverHandle } from '@dizyx/nockerl-react';
+// It lies above the whole page, and takes care of the keys and
+// the focus by itself.
+import { NockerlAvatar, NockerlButton, NockerlPopover } from '@dizyx/nockerl-react';
 
 export function ProfileButton() {
-  const boundaryRef = useRef<HTMLDivElement>(null);   // the panel never leaves this element
-  const popover = useRef<NockerlPopoverHandle>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-
   return (
-    <div ref={boundaryRef} style={{ position: 'relative' }}>
-      <NockerlAvatar
-        name="Ada Lovelace"
-        aria-haspopup="dialog"
-        aria-expanded={openId === 'profile'}
-        onClick={(e) => popover.current?.open('profile', 'bottom', e.currentTarget, false)}
-      />
-      <NockerlPopover
-        boundaryRef={boundaryRef}
-        handleRef={popover}
-        onOpenChange={setOpenId}
-        renderContent={(id, titleId) => (
-          <>
-            <h3 id={titleId}>Ada Lovelace</h3>
-            <NockerlButton text="View full profile" size="sm" onClick={() => popover.current?.close()} />
-          </>
-        )}
-      />
-    </div>
+    <NockerlPopover
+      label="Ada Lovelace"
+      content={(close) => (
+        <>
+          <h3>Ada Lovelace</h3>
+          <NockerlButton text="View full profile" size="sm" onClick={close} />
+        </>
+      )}
+    >
+      <NockerlAvatar name="Ada Lovelace" />
+    </NockerlPopover>
   );
 }
 ```
@@ -116,8 +105,31 @@ NockerlIconButton(systemName: "person.crop.circle", label: "Profile") { open.tog
 
 <PropsTable nameLabel="Prop" component="NockerlPopover" />
 
-Open it through `handleRef`: `open(id, side, element, viaKeyboard)`, and `close()`. The `id` lets one
-popover serve several buttons, because `renderContent` gets it back.
+- **It opens below its button,** or on another side that has room, and scrolls when there is none anywhere. The page holds
+  still meanwhile, and a click beside the popover only closes it.
+- **The focus** begins in the first field when somebody opens it with a key. Tab goes round in it, Escape closes it, and the
+  focus goes back to the button.
+- **A tooltip for the same button goes inside:** the popover around the tooltip, and the tooltip around the button.
+
+One popover can also serve several buttons. Then you open it through its `handleRef`, and `renderContent` gets the `id` of the
+one that is open:
+
+```tsx
+import { useRef } from 'react';
+import { NockerlButton, NockerlPopover, type NockerlPopoverHandle } from '@dizyx/nockerl-react';
+
+export function ClusterButtons() {
+  const popover = useRef<NockerlPopoverHandle>(null);
+  return (
+    <>
+      {['Node 1', 'Node 2'].map((node) => (
+        <NockerlButton key={node} text={node} onClick={(e) => popover.current?.open(node, 'bottom', e.currentTarget, false)} />
+      ))}
+      <NockerlPopover handleRef={popover} renderContent={(id, titleId) => <h3 id={titleId}>{id}</h3>} />
+    </>
+  );
+}
+```
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -135,12 +147,10 @@ outside or Escape closes it. On an iPhone it opens as a sheet. For a short expla
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Popover vs. menu vs. tooltip vs. dialog">
-Four anchored/floating siblings. Pick by content and modality:
-- **Popover** (this page) is a **non-modal anchored panel of free-form content**: a profile card, a small form, a filter panel. Opens on click/focus, points a beak at its trigger, never dims the ground.
-- **[Menu](/components/menu/)** is the same anchor + beak machinery but holds a **list of action items** (icons, shortcuts, checks), not arbitrary content.
-- **[Tooltip](/components/tooltip/)** is a **tiny, non-interactive hover hint** (one line, no controls, no focus). When you need a field or a button inside, it's a popover.
-- **[Dialog](/components/dialog/)** is **modal and centered**: it dims the ground and traps focus until resolved, and is *not* anchored to a trigger.
+<DocCallout tone="note" title="When to take another one">
+- For a list of things to do, a [menu](/components/menu/).
+- For a few words about a button, a [tooltip](/components/tooltip/). Nobody can click into that one.
+- For a question that has to be answered before anything else, a [dialog](/components/dialog/).
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">

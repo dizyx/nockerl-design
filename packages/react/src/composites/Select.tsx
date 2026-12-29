@@ -277,7 +277,7 @@ export function NockerlSelect({
       list.style.maxHeight = `${Math.min(HIGH, high - edges)}px`;
     };
     put();
-    return follow(root, put, close);
+    return follow(root, pop, put, close);
   }, [open, options]);
 
   // Keep the active row scrolled into view as the cursor moves.

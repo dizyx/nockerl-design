@@ -19,7 +19,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
-import { passOn } from '../passOn.js';
+import { hasRing } from '../opening.js';
+import { beside, passOn } from '../passOn.js';
 import { follow, place as findPlace, type Side } from '../place.js';
 import { Above } from './Above.js';
 
@@ -108,15 +109,6 @@ export const NOCKERL_TOOLTIP_STYLES = `
 /** How long it takes to go away. */
 const GOES = 130;
 
-/** Whether somebody came with the keyboard. A click gives a button the focus too, and nobody needs the words then. */
-function cameByKey(button: Element): boolean {
-  try {
-    return button.matches(':focus-visible');
-  } catch {
-    return true; // a test without a real browser
-  }
-}
-
 /**
  * A few words about a button, for the mouse and the keyboard:
  *
@@ -127,7 +119,7 @@ function cameByKey(button: Element): boolean {
  * It opens after a moment, on the side that has room, and goes when somebody leaves the button, presses it, scrolls,
  * or presses Escape. There is none for a finger. A button that is off can have one, and that is the place to say why.
  */
-export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }: NockerlTooltipProps) {
+export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children, ...fromAround }: NockerlTooltipProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLElement>(null);
@@ -196,7 +188,7 @@ export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }
     if (!open.above) return; // a stage takes its tooltip along
     const gone = (e: Event): void => { if ((e.target as Node).contains(open.button)) hide(); };
     document.addEventListener('scroll', gone, true);
-    const end = follow(open.button, put, hide);
+    const end = follow(open.button, tip, put, hide);
     return () => {
       document.removeEventListener('scroll', gone, true);
       end();
@@ -232,33 +224,27 @@ export function NockerlTooltip({ text, place = 'auto', delayMs = 600, children }
     return <>{children({ stageRef, triggerProps, tip, shows })}</>;
   }
 
-  const cfg = { key: 'button', text: text ?? '', side: 'bottom', multiline: true } as const;
-  const its = children.props as { text?: unknown; label?: unknown; 'aria-label'?: unknown; 'aria-describedby'?: unknown };
+  // A menu or a popover around it gives us what is for the button.
+  const child = passOn(children, fromAround);
+  if (!text) return beside(child, null, false);
+  const isOpener = (fromAround as { 'aria-expanded'?: unknown })['aria-expanded'] === true;
+  const cfg = { key: 'button', text, side: 'bottom', multiline: true } as const;
+  const its = child.props as { text?: unknown; label?: unknown; 'aria-label'?: unknown; 'aria-describedby'?: unknown };
   // A screen reader reads a button as soon as the focus comes to it, and by then the words are not in the page yet. So the
   // button carries them itself. When it points at a description of its own, only that one counts, and ours goes behind it.
   const described = its['aria-describedby'] ? { 'aria-describedby': open ? tipId : undefined } : { 'aria-description': text };
   // Nobody has to hear the name of a button twice.
   const saysMore = ![its.text, its.label, its['aria-label']].includes(text);
-  const button = text
-    ? passOn(children, {
-        ...(saysMore && described),
-        onPointerEnter: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') show(cfg, e.currentTarget); },
-        onPointerLeave: hide,
-        onPointerDown: hide,
-        onClick: hide,
-        onFocus: (e: FocusEvent<HTMLElement>) => { if (cameByKey(e.currentTarget)) show(cfg, e.currentTarget); },
-        onBlur: hide,
-      })
-    : children;
-  // A row often gives each of its children a margin, except the last one. So nothing may come behind the last one.
-  // The button is always the second of three, or it would be a new one whenever the words come or go.
-  return (
-    <>
-      {open && text && open.last && tip}
-      {button}
-      {open && text && !open.last && tip}
-    </>
-  );
+  const button = passOn(child, {
+    ...(saysMore && described),
+    onPointerEnter: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch' && !isOpener) show(cfg, e.currentTarget); },
+    onPointerLeave: hide,
+    onPointerDown: hide,
+    onClick: hide,
+    onFocus: (e: FocusEvent<HTMLElement>) => { if (hasRing(e.currentTarget) && !isOpener) show(cfg, e.currentTarget); },
+    onBlur: hide,
+  });
+  return beside(button, open && tip, !!open?.last);
 }
 
 // Around one button, or headless. It draws no button of its own, only the words → a bare leaf.

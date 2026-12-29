@@ -16,7 +16,8 @@ export { ALERT_INTENT, type AlertIntent, type IntentColors } from './alertIntent
 export { NOCKERL_CALENDAR_STYLES, NockerlCalendar, MONTHS, WEEKDAYS, addDays, addMonths, buildGrid, fromDay, key, monIndex, sameDay, toDay, type NockerlCalendarMode, type NockerlCalendarProps, type Day } from './behaviors/Calendar.js';
 export { NOCKERL_LISTBOX_OPTION_STYLES, NockerlListboxOption, listboxRun, type NockerlListboxOptionProps, type ListboxOptionRun, type NockerlListboxOptionStatus } from './behaviors/ListboxOption.js';
 export { NOCKERL_LIST_ITEM_STYLES, NockerlListItem, type NockerlListItemProps, type NockerlListItemStatus } from './behaviors/ListItem.js';
-export { NOCKERL_MENU_STYLES, NockerlMenu, type ItemKind, type MenuItem, type NockerlMenuProps, type MenuTriggerApi, type OpenState } from './behaviors/Menu.js';
+export { NOCKERL_MENU_STYLES, NockerlMenu, type NockerlMenuProps, type MenuTriggerApi, type OpenState } from './behaviors/Menu.js';
+export type { ItemKind, MenuItem } from './behaviors/MenuList.js';
 export { NOCKERL_NAV_ITEM_STYLES, NockerlNavItem, type NavItemCount, type NockerlNavItemLayout, type NockerlNavItemProps, type NockerlNavItemStatus } from './behaviors/NavItem.js';
 export { NOCKERL_OVERLAY_STYLES, NockerlOverlay, type NockerlOverlayPlacement, type NockerlOverlayProps, type NockerlOverlayRenderApi } from './behaviors/Overlay.js';
 export { NOCKERL_POPOVER_STYLES, NockerlPopover, type NockerlPopoverHandle, type NockerlPopoverProps, type Side } from './behaviors/Popover.js';
