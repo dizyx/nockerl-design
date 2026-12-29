@@ -17,7 +17,7 @@ import { scrollerOf, useUnfolds, viewOf } from '../unfolds.js';
 export const NOCKERL_TASK_LIST_STYLES = `
 .nk-tl__rows { margin: 0; padding: 0; list-style: none; }
 /* A browser draws only what one sees, and there can be hundreds. That cuts off whatever stands out, so a row has room for what lights up beside it. */
-.nk-tl__row { margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); content-visibility: auto; contain-intrinsic-block-size: auto 58px; }
+.nk-tl__row { box-sizing: border-box; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); content-visibility: auto; contain-intrinsic-block-size: auto 58px; }
 /* One that comes later unfolds from nothing, and a browser that has not seen it yet would keep the room for all of it free. */
 .nk-tl__row--late { content-visibility: visible; }
 .nk-tl__row > div { display: flow-root; }

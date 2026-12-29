@@ -1,7 +1,7 @@
 /** drawn.tsx: the page for drawn.browser.ts, with the parts that draw a value. */
 import './page';
 import { createRoot } from 'react-dom/client';
-import { NockerlBarChart, NockerlContextChip, NockerlIcon, NockerlNavItem, NockerlRangeSlider, NockerlSessionChip } from '../packages/react/src/index';
+import { NockerlBarChart, NockerlContextChip, NockerlIcon, NockerlNavItem, NockerlRangeSlider, NockerlSessionChip, NockerlTaskRange, NockerlTaskSign } from '../packages/react/src/index';
 
 const nothing = (): void => undefined;
 const sign = <NockerlIcon path="M4 11l8-7 8 7v9h-5v-6H9v6H4Z" />;
@@ -23,5 +23,9 @@ createRoot(document.getElementById('picture')!).render(
     <NockerlContextChip name="Large" ratio={0.93} engineGlyph={sign} />
     <NockerlNavItem label="Inbox" icon={sign} layout="stack" count={{ value: 3 }} />
     <NockerlNavItem label="Inbox" icon={sign} layout="stack" count={{ value: 1204, tone: 'attention' }} />
+    {([[0, 'sm'], [4, 'sm'], [8, 'md'], [2, 'lg']] as const).map(([done, size]) => (
+      <NockerlTaskSign key={done} size={size} state="inProgress" steps={{ done, of: 8 }} data-share={done / 8} />
+    ))}
+    <NockerlTaskRange tasks={[0, 4, 8].map((done) => ({ id: `${done}`, name: 'A task', state: 'inProgress', steps: { done, of: 8 } }))} more={{ done: 5, todo: 4 }} />
   </div>,
 );
