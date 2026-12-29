@@ -80,7 +80,13 @@ object viewModel {
     fun stop(job: Job) {}
     fun showInChat(job: Job) {}
     fun stopReply() {}
+    fun allow(asked: Asked) {}
+    fun alwaysAllow(asked: Asked) {}
+    fun deny(asked: Asked) {}
+    fun forget() {}
 }
+data class Asked(val id: String, val command: String)
+val asked: Asked? = null
 val pendingPainters = listOf<Painter>()
 data class Job(val id: String, val what: String, val duration: String, val isStopping: Boolean)
 val jobs = listOf<Job>()
