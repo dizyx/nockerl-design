@@ -12,6 +12,7 @@
  */
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { asLink, LINK_AS_BUTTON, type LinkAttributes } from '../asLink.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -27,7 +28,7 @@ export type NockerlIconButtonStyle = 'plain' | 'filled-circle';
  * `disabled` still gates onClick; `label` remains the required accessible name.
  */
 export interface NockerlIconButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'> {
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes {
   /** The glyph to render (inline SVG node - e.g. <NockerlIcon .../>). */
   icon: ReactNode;
   /** Accessible name (REQUIRED - the only thing that names an icon-only control). */
@@ -38,6 +39,11 @@ export interface NockerlIconButtonProps
   accent?: string | undefined;
   /** Touch-target dimension in px. Defaults to 40 (Compose default). */
   size?: number | undefined;
+  /**
+   * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
+   * leads nowhere.
+   */
+  href?: string | undefined;
   /**
    * TOGGLE mode: when set, the icon button HOLDS state: renders `aria-pressed` and, when
    * true, the pressed VISUAL is the selection outline (a selection-weight cyan ring plus a
@@ -62,6 +68,7 @@ export const NOCKERL_ICON_BUTTON_STYLES = `
   background: transparent;
   transition: transform .12s var(--motion-easing-standard), background-color .12s, box-shadow .12s, filter .12s;
 }
+:where(a).nk-ico { ${LINK_AS_BUTTON} }
 .nk-ico svg { display: block; width: 20px; height: 20px; }
 /* The glyph CELL (the primitive's own span). Without this it is a blockified flex item whose
    INLINE content forms a line box at the page line-height; any host glyph WRAPPER (an
@@ -110,7 +117,7 @@ export const NOCKERL_ICON_BUTTON_STYLES = `
 `;
 
 /** A single Nockerl icon button - the unit the spec documents. Forwards a ref to the
- * underlying <button> so triggers/positioners can focus/measure it. */
+ * underlying <button> so triggers/positioners can focus/measure it, or to the link when it has an `href`. */
 export const NockerlIconButton = forwardRef<HTMLButtonElement, NockerlIconButtonProps>(function NockerlIconButton({
   icon,
   label,
@@ -122,30 +129,42 @@ export const NockerlIconButton = forwardRef<HTMLButtonElement, NockerlIconButton
   pressed,
   className,
   style: styleProp,
+  href,
+  target,
+  rel,
+  download,
   ...rest
 }, ref) {
+  const isLink = href !== undefined && !disabled;
   const style: CSSProperties = { width: size, height: size, ...styleProp };
   if (variant === 'filled-circle') style.background = accent;
+  const cls = ['nk-ico', `nk-ico--${variant}`, pressed && !isLink ? 'is-pressed' : '', className].filter(Boolean).join(' ');
+  const inside = (
+    <>
+      <span aria-hidden="true">{icon}</span>
+      <ComponentStyles name="icon-button" css={NOCKERL_ICON_BUTTON_STYLES} />
+    </>
+  );
+  if (isLink) return <a {...asLink({ ...rest, ref, onClick })} href={href} target={target} rel={rel} download={download} className={cls} style={style} aria-label={label}>{inside}</a>;
   return (
     <button
       {...rest}
       ref={ref}
       type="button"
-      className={['nk-ico', `nk-ico--${variant}`, pressed ? 'is-pressed' : '', className].filter(Boolean).join(' ')}
+      className={cls}
       style={style}
       disabled={disabled}
       aria-pressed={pressed}
       aria-label={label}
       onClick={disabled ? undefined : onClick}
     >
-      <span aria-hidden="true">{icon}</span>
-      <ComponentStyles name="icon-button" css={NOCKERL_ICON_BUTTON_STYLES} />
+      {inside}
     </button>
   );
 });
 
-/** LEAF: the icon-button primitive; renders (and owns) its raw <button>. `icon` is a
+/** LEAF: the icon-button primitive; renders (and owns) its raw <button>, and the link that takes its place. `icon` is a
  *  glyph prop (leaf ornamentation), not a modeled slot. */
-export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
+export const compose = { tier: 'leaf', owns: ['button', 'a'] } satisfies ComposeContract;
 
 export default NockerlIconButton;

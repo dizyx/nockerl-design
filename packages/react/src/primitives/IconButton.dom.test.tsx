@@ -46,3 +46,16 @@ test('a part that opens something with it gets its ref, and can say so', async (
   expect([ref.current === button, button.getAttribute('aria-haspopup'), button.getAttribute('aria-expanded'), button.classList.contains('mine')]).toEqual([true, 'menu', 'true', true]);
   expect([parseInt(button.style.width), parseInt(button.style.height), button.style.opacity]).toEqual([32, 32, '0.5']);
 });
+
+test('with an address it is a real link with the same name, and one that is off leads nowhere', async () => {
+  const heard: string[] = [];
+  await show({ href: '#search', download: 'list.txt', size: 32, onClick: (event) => { event.preventDefault(); heard.push(event.type); } });
+  const link = document.querySelector('a')!;
+  expect(['href', 'download', 'aria-label', 'type'].map((name) => link.getAttribute(name))).toEqual(['#search', 'list.txt', 'Search', null]);
+  expect([link.className, parseInt(link.style.width), document.querySelectorAll('button').length]).toEqual(['nk-ico nk-ico--plain', 32, 0]);
+  await act(() => link.click());
+  expect(heard).toEqual(['click']);
+  const off = await show({ href: '#search', disabled: true, onClick: () => heard.push('off') });
+  await act(() => off.click());
+  expect([off.disabled, document.querySelectorAll('a').length, heard]).toEqual([true, 0, ['click']]);
+});

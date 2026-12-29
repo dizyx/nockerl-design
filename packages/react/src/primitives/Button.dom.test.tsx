@@ -96,3 +96,30 @@ test('icons live on the resting face only; both compositions stay reserved with 
   expect(f[1]!.querySelectorAll('.nk-btn__icon').length).toBe(1);   // the spinner box
   m.unmount();
 });
+
+test('with an address it is a real link, and somebody\'s own router can take the click', () => {
+  const heard: boolean[] = [];
+  const ref = React.createRef<HTMLButtonElement>();
+  const m = mount(<NockerlButton ref={ref} text="Docs" href="#docs" target="_blank" rel="nofollow" ariaLabel="All docs" id="mine" className="wide" onClick={(e) => { e.preventDefault(); heard.push(e.defaultPrevented); }} />);
+  const link = m.host.querySelector('a')!;
+  expect(['href', 'target', 'rel', 'aria-label', 'id', 'type', 'aria-pressed', 'disabled'].map((name) => link.getAttribute(name))).toEqual(['#docs', '_blank', 'nofollow', 'All docs', 'mine', null, null, null]);
+  expect([link.className, ref.current === (link as unknown), m.host.querySelectorAll('button').length]).toEqual(['nk-btn nk-btn--primary nk-btn--md wide', true, 0]);
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+  act(() => void link.dispatchEvent(event));
+  expect([heard, event.defaultPrevented]).toEqual([[true], true]);
+  m.unmount();
+});
+
+test('a link that is off or still loading leads nowhere, and one never says that it is pressed', () => {
+  let clicks = 0;
+  for (const props of [{ disabled: true }, { loading: true }]) {
+    const m = mount(<NockerlButton text="Docs" href="#docs" onClick={() => { clicks += 1; }} {...props} />);
+    const button = m.host.querySelector('button')!;
+    act(() => { button.click(); });
+    expect([m.host.querySelectorAll('a').length, button.disabled, button.hasAttribute('href'), clicks]).toEqual([0, true, false, 0]);
+    m.unmount();
+  }
+  const m = mount(<NockerlButton text="Docs" href="#docs" pressed />);
+  expect([m.host.querySelector('a')!.hasAttribute('aria-pressed'), m.host.querySelector('a')!.classList.contains('is-pressed')]).toEqual([false, false]);
+  m.unmount();
+});
