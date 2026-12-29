@@ -67,6 +67,13 @@ class NavLineLettersTest {
     }
 
     @Test
+    fun `letters that the app has chosen belong to that one alone`() {
+        val names = listOf("Map", "Main", "Mail")
+        assertEquals(listOf("MA", "M", "MI"), lettersOf(names, SESSIONS, own = listOf(null, "M", null)))
+        assertEquals(listOf("M", "✓", "MA"), lettersOf(names, SESSIONS, own = listOf(null, "✓", null)))
+    }
+
+    @Test
     fun `a name without a letter is its first sign, and none at all is a question mark`() {
         assertEquals(listOf("🌱", "?", "…"), lettersOf(listOf("🌱🌱", " ", "…"), PROJECTS))
         assertEquals(listOf("42", "?"), lettersOf(listOf("42", ""), SESSIONS))

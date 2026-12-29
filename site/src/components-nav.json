@@ -296,6 +296,10 @@
         "slug": "components/sidebar"
       },
       {
+        "label": "Line",
+        "slug": "components/nav-line"
+      },
+      {
         "label": "Menu / context menu",
         "slug": "components/menu"
       },
