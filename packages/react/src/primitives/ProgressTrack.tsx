@@ -42,17 +42,17 @@ import type { ComposeContract } from '../compose-contract.js';
 export type ProgressSize = 'thin' | 'thick';
 export type ProgressTone = 'accent' | 'success' | 'warning' | 'error';
 
-/** Fill base color per tone: the flat cyan accent + the warm status hues. */
+/** Fill base color per tone: the flat cyan accent + the warm status hues. A bar that is full stays as cyan as it was. */
 export const TONE_FILL: Record<ProgressTone, string> = {
   accent: 'var(--color-accent-primary)',
-  success: 'var(--color-status-success)',
+  success: 'var(--color-accent-primary)',
   warning: 'var(--color-status-warning)', // the gauge band ladder's amber step
   error: 'var(--color-status-error)',
 };
 export const TONE_HI: Record<ProgressTone, string> = {
   // The top catch-light tint per tone (a sheen, never a glow).
   accent: 'var(--color-accent-primary-hi)',
-  success: 'color-mix(in srgb, var(--color-status-success), #fff 16%)',
+  success: 'var(--color-accent-primary-hi)',
   warning: 'color-mix(in srgb, var(--color-status-warning), var(--color-core-white) 16%)',
   error: 'color-mix(in srgb, var(--color-status-error), #fff 16%)',
 };
@@ -80,7 +80,7 @@ export interface NockerlProgressTrackProps extends HTMLAttributes<HTMLDivElement
   value?: number | undefined;
   /** `thin` is 4 high, and `thick` 8. */
   size?: ProgressSize | undefined;
-  /** Its color: `accent` is cyan, `success` green, `warning` yellow and `error` red. Say in words what it means, too. */
+  /** Its color: `accent` and `success` are cyan, `warning` is yellow and `error` red. Say in words what it means, too. */
   tone?: ProgressTone | undefined;
   /** A second, lighter bar behind the first one, from 0 to 100, for what is loaded already. */
   buffer?: number | undefined;

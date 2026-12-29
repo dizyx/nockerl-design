@@ -25,8 +25,8 @@
  *   • determinate ALWAYS: role="progressbar" + aria-valuenow/min/max + a human
  *     aria-valuetext, so a screen reader announces the real percentage.
  *
- * TOKEN-REACTIVE: every color is a var(--token) (reusing NockerlProgressTrack's TONE_FILL so a
- * tone-color change is ONE edit). The only literals are pure SVG geometry (viewBox,
+ * TOKEN-REACTIVE: every color is a var(--token) (NockerlProgressTrack's TONE_FILL, but a ring
+ * that is full is green). The only literals are pure SVG geometry (viewBox,
  * radius, stroke width, the dash math) and the transition curve, exactly what design
  * tokens do not cover.
  */
@@ -37,6 +37,8 @@ import type { ComposeContract } from '../compose-contract.js';
 import { TONE_FILL, type ProgressTone } from './ProgressTrack.js';
 
 export type { ProgressTone };
+
+const RING: Record<ProgressTone, string> = { ...TONE_FILL, success: 'var(--color-status-success)' };
 
 export interface NockerlCircularProgressProps extends HTMLAttributes<HTMLSpanElement> {
   /** How far it is, from 0 to 100. */
@@ -124,7 +126,7 @@ export const NockerlCircularProgress = forwardRef<HTMLSpanElement, NockerlCircul
           cy={c}
           r={r}
           strokeWidth={sw}
-          stroke={TONE_FILL[tone]}
+          stroke={RING[tone]}
           strokeDasharray={circ}
           strokeDashoffset={offset}
         />

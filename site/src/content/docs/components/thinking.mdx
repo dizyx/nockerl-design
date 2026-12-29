@@ -1,6 +1,6 @@
 ---
 title: Thinking
-description: What an agent thinks before it answers. A quiet purple card in a reply, which somebody can open.
+description: What an agent thinks before it answers. A quiet card in a reply, which somebody can open.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -16,7 +16,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="The answer comes first">
 - **It is closed at first.** Whoever wants to know why an agent answered like that can open it.
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
-- **No other card is purple.** So nobody takes it for the answer, or for something that waits for an answer (amber).
+- **It is as gray as the card of a tool.** A brain and the title say what it is, so nobody takes it for the answer.
 - **Without a text there is nothing to open,** and then there is no arrow.
 - **`label` changes the title,** for example when the model calls it reasoning.
 </DocCallout>
@@ -97,5 +97,6 @@ NockerlMessage(
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and an app can keep track of it with
   `expanded` and `onExpandedChange`.
+- **Kotlin:** the card is still purple.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

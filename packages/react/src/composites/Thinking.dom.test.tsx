@@ -60,11 +60,8 @@ test('the caller can keep track of whether it is open', () => {
   expect(text()).toBe('So');
 });
 
-test('its gray words can be read on the purple wash, and the dark sign on the tile', () => {
-  const wash = /background: (.+); \}/.exec(NOCKERL_THINKING_STYLES)![1]!;
-  for (const theme of THEMES) {
-    // In the dark theme it has a little less than 4.5. That gray is the one of every card, and it stays.
-    expect(contrast('var(--color-on-card-muted)', wash, 'color-card-alt', theme), theme).toBeGreaterThan(4.4);
-    expect(contrast('var(--color-core-black)', 'transparent', 'color-thinking', theme), theme).toBeGreaterThan(3);
-  }
+test('its gray words can be read on its ground', () => {
+  const ground = /background: (.+); \}/.exec(NOCKERL_THINKING_STYLES)![1]!;
+  // In the dark theme it has a little less than 4.5. That gray is the one of every card, and it stays.
+  for (const theme of THEMES) expect(contrast('var(--color-on-card-muted)', ground, 'color-card-surface1', theme), theme).toBeGreaterThan(4.4);
 });

@@ -50,7 +50,7 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   label?: string | undefined;
   /** Only a dot, for something new that has no number. */
   dot?: boolean | undefined;
-  /** Its color: `accent` and `info` are cyan, `success` is green, `warning` yellow, `danger` red and `neutral` gray. */
+  /** Its color: `accent` and `info` are cyan, `success` is green and with `soft` gray, `warning` yellow, `danger` red and `neutral` gray. */
   tone?: NockerlBadgeTone | undefined;
   /** `solid` has a full fill, and `soft` a light one. */
   variant?: NockerlBadgeVariant | undefined;
@@ -87,11 +87,11 @@ const SOLID: Record<NockerlBadgeTone, { bg: string; fg: string }> = {
   neutral: { bg: 'var(--color-dot-idle)', fg: 'var(--color-canvas)' },
 };
 
-// SOFT per tone: the hue itself, for the wash and the edge.
+// SOFT per tone: the hue itself, for the wash and the edge. What went well is gray.
 const SOFT: Record<NockerlBadgeTone, string> = {
   accent: 'var(--color-accent-primary)',
   info: 'var(--color-status-info)',
-  success: 'var(--color-status-success)',
+  success: 'var(--color-on-card-muted)',
   warning: 'var(--color-status-warning)',
   danger: 'var(--color-status-error)',
   neutral: 'var(--color-on-card-muted)',

@@ -47,7 +47,7 @@ export interface CardCut {
 export const NOTHING_CUT: CardCut = { name: false, line: false, labels: [], secondLine: false };
 
 export interface CardHeadProps {
-  /** The sign in the tile. The tile is gray, and only the card of what an agent thinks gives it a color. */
+  /** The sign in the tile. */
   icon: ReactNode;
   name: string;
   /** Behind the name, in gray. */

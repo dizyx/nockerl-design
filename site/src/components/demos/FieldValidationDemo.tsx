@@ -11,7 +11,7 @@
  *
  * Implements the design laws verbatim:
  *   • status is WARM, never the brand cyan: error = --color-status-error, warning =
- *     --color-status-warning, success = --color-status-success, helper = the muted
+ *     --color-status-warning; success and the helper line = the muted
  *     on-card token. Cyan stays the focus/selection signal only.
  *   • NEVER color alone: every state carries a glyph + text + (for invalid/valid) a
  *     field border, so the meaning survives without color (design-law 11).
@@ -101,7 +101,6 @@ const STYLES = `
 .nk-fv__msg-ico svg { display: block; width: 14px; height: 14px; }
 .nk-fv__msg--error { color: var(--color-status-error); }
 .nk-fv__msg--warning { color: var(--color-status-warning); }
-.nk-fv__msg--success { color: var(--color-status-success); }
 /* APPEAR by interpolatable props only: opacity + a tiny rise. No fill tween. */
 .nk-fv__msg { animation: nk-fv-in .16s cubic-bezier(.2,0,0,1); }
 @keyframes nk-fv-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
@@ -110,7 +109,7 @@ const STYLES = `
 .nk-fv__list { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-fv__list li { display: flex; align-items: flex-start; gap: var(--space-1);
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error); }
-.nk-fv__list li.is-ok { color: var(--color-status-success); }
+.nk-fv__list li.is-ok { color: var(--color-on-card-muted); }
 .nk-fv__list-ico { flex: 0 0 auto; display: inline-flex; height: var(--font-line-height-16); align-items: center; }
 .nk-fv__list-ico svg { display: block; width: 14px; height: 14px; }
 

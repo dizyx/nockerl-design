@@ -54,7 +54,7 @@ export interface NockerlTextFieldProps
   helperText?: string | undefined;
   /** What is wrong. The edge of the field turns red, and these words stand below it. */
   errorText?: string | undefined;
-  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
+  /** Says how it is, with a sign: `error` is red, `warning` yellow, and `success` has a gray check and no color. `errorText` counts more. */
   status?: FieldStatus | undefined;
   /** The words below the field for its `status`. */
   statusText?: string | undefined;
@@ -94,7 +94,7 @@ export interface NockerlTextAreaProps
   helperText?: string | undefined;
   /** What is wrong. The edge of the field turns red, and these words stand below it. */
   errorText?: string | undefined;
-  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
+  /** Says how it is, with a sign: `error` is red, `warning` yellow, and `success` has a gray check and no color. `errorText` counts more. */
   status?: FieldStatus | undefined;
   /** The words below the field for its `status`. */
   statusText?: string | undefined;
@@ -133,14 +133,13 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 .nk-field__icon { color: var(--color-on-card-muted); font-size: var(--font-size-14); display: inline-flex; flex: 0 0 auto; }
 .nk-field__well.is-error .nk-field__icon--err { color: var(--color-status-error); }
-/* the trailing in-well status glyph tints to the active status (warning / success). */
+/* the sign of a warning is yellow, and the check of a field that is right as gray as any other icon. */
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
-.nk-field__well.is-success .nk-field__icon--status { color: var(--color-status-success); }
 .nk-field__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
 .nk-field__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
-.nk-field__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
+.nk-field__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
 /* the NockerlTextField footer row (added ONLY when maxLength is set): help left, counter right. */
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
@@ -171,7 +170,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
-.nk-area__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
+.nk-area__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
 `;
