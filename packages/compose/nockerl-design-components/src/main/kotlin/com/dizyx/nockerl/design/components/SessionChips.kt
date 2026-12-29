@@ -161,8 +161,9 @@ internal fun SessionChips(
 
 private fun Modifier.coversWith(ground: Color): Modifier =
     drawBehind {
-        val beside = AROUND_CHIPS.toPx()
-        drawRect(ground, Offset(-beside, 0f), Size(size.width + 2 * beside, size.height))
+        // Also their shadow, below it.
+        val around = AROUND_CHIPS.toPx()
+        drawRect(ground, Offset(-around, -around), Size(size.width + 2 * around, size.height + 2 * around))
     }
 
 @Composable
