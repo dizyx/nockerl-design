@@ -57,11 +57,11 @@ function Page() {
       <div style={at(560, 320)}>{actions('Many', MANY)}</div>
       {/* A row that gives a margin to all of its children but the last one. */}
       <style>{'#both > :not(:last-child) { margin-right: 20px; }'}</style>
-      <div id="both" style={{ ...at(700, 60), display: 'flex' }}>
+      <div id="both" style={{ ...at(700, 60), display: 'flex', justifyContent: 'flex-end', width: 268 }}>
         <NockerlMenu items={ITEMS.slice(0, 1)} onActivate={run}>
           <NockerlTooltip text="Everything about this session" delayMs={0}><NockerlIconButton icon={more} label="With a tooltip" /></NockerlTooltip>
         </NockerlMenu>
-        <NockerlPopover content="Only words"><NockerlIconButton icon={more} label="The last one" /></NockerlPopover>
+        <NockerlPopover content="Only words" place="right"><NockerlIconButton icon={more} label="The last one" /></NockerlPopover>
       </div>
       <div style={at(300, 200)}>
         <NockerlPopover label="Rename the session" content={(close) => (
@@ -74,6 +74,7 @@ function Page() {
           <NockerlButton id="popover" text="Popover" />
         </NockerlPopover>
       </div>
+      <div style={at(16, 580)}><NockerlPopover content="Only words" place="top"><NockerlIconButton icon={more} label="At the edge" /></NockerlPopover></div>
       <div style={at(300, 580)}>
         <NockerlPopover content={<div style={{ height: 900, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><b>The first line</b><b>The last line</b></div>}><NockerlButton text="A long one" /></NockerlPopover>
       </div>

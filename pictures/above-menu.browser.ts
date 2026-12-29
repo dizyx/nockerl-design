@@ -108,14 +108,25 @@ test('Escape closes one after the other, and the page never hears it', async () 
 });
 
 test('Enter, Space and the arrow down open it once, and Space turns a switch once', async () => {
+  // The mouse lies where the last entry comes up. As long as nobody moves it, it does not count.
+  const its = await rect('[aria-label=Actions]');
+  await page.mouse.move(its.left + 60, its.bottom + 250);
   for (const key of ['Enter', 'Space', 'ArrowDown']) {
     await button('Actions').focus();
     await page.keyboard.press(key);
+    await page.waitForTimeout(100);
     expect([key, await opened(), await focused()]).toEqual([key, 1, 'Rename']);
     await page.keyboard.press('Escape');
     await gone();
   }
   await page.keyboard.press('Space');
+  await page.waitForSelector('.nk-mn-item--danger:hover'); // so the mouse really lies there
+  const ground = (): Promise<string> => page.evaluate(() => getComputedStyle(document.querySelector('.nk-mn-item--danger')!).backgroundColor);
+  const before = await ground();
+  await page.mouse.move(its.left + 61, its.bottom + 250);
+  await page.waitForFunction(() => document.activeElement?.matches('.nk-mn-item--danger'));
+  expect([before, (await ground()) === before]).toEqual(['rgba(0, 0, 0, 0)', false]);
+  await page.keyboard.press('Home');
   for (let n = 0; n < 2; n++) await page.keyboard.press('ArrowDown'); // the one that is off is left out
   await page.keyboard.press('Space');
   expect([await focused(), await heard(), await opened(), await entry('Wrap lines').getAttribute('aria-checked')]).toEqual(['Wrap lines', ['wrap'], 1, 'false']);
@@ -188,6 +199,17 @@ test('a popover stands in the middle of its button with its beak, and what is in
   await gone();
   await page.keyboard.press('Enter');
   expect(await focused()).toBe('first');
+});
+
+test('a popover takes the side that somebody wants, and its beak points at the button, also when it had to slide', async () => {
+  await button('The last one').click(); // at the right there is no room
+  const [panel, its] = [await rect('.nk-pp-pop'), await rect('[aria-label="The last one"]')];
+  expect(its.left - panel.right).toBe(12);
+  await page.keyboard.press('Escape');
+  await gone();
+  await button('At the edge').click();
+  const [second, edge, beak] = [await rect('.nk-pp-pop'), await rect('[aria-label="At the edge"]'), await rect('.nk-pp-arrow')];
+  expect([second.left, edge.top - second.bottom, Math.abs((beak.left + beak.right) / 2 - (edge.left + edge.right) / 2) < 1.01]).toEqual([10, 12, true]);
 });
 
 test('a popover that is higher than the window scrolls, and its beak stays outside', async () => {

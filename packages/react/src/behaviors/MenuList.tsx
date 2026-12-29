@@ -63,6 +63,8 @@ export interface MenuListProps {
   items: MenuItem[];
   /** The entry that opened it. The menu itself has none. */
   parent?: MenuItem | undefined;
+  /** Somebody opened it with a key. */
+  byKey: boolean;
   shown: boolean;
   checks: Record<string, boolean> | undefined;
   radio: string | undefined;
@@ -75,8 +77,10 @@ export interface MenuListProps {
   children?: ReactNode;
 }
 
-export function MenuList({ listRef, id, name, items, parent, shown, checks, radio, current, roomOf, onActivate, onBack, children }: MenuListProps) {
+export function MenuList({ listRef, id, name, items, parent, byKey, shown, checks, radio, current, roomOf, onActivate, onBack, children }: MenuListProps) {
   const [active, setActive] = useState(-1);
+  /** It may have come up right under a mouse that lies there. As long as nobody moves that one, it does not count. */
+  const [lies, setLies] = useState(byKey);
   /** Which entry has its list open, and whether somebody did that with a key. */
   const [beside, setBeside] = useState<{ entry: number; byKey: boolean } | null>(null);
   const besideRef = useRef<HTMLDivElement>(null);
@@ -156,7 +160,6 @@ export function MenuList({ listRef, id, name, items, parent, shown, checks, radi
       'aria-controls': isOpen ? `${id}-${i}` : undefined,
       className: `nk-mn-item${it.danger ? ' nk-mn-item--danger' : ''}`,
       onFocus: () => setActive(i),
-      // Only when the mouse really moves. A menu that opens with a key may come up right under one that lies there.
       onPointerMove: (e: PointerEvent<HTMLElement>) => {
         if (beside || e.currentTarget !== document.activeElement) point(i);
       },
@@ -189,14 +192,14 @@ export function MenuList({ listRef, id, name, items, parent, shown, checks, radi
     <>
       <NockerlSurface
         ref={listRef} id={id} variant="panel" level={3} className={`nk-mn-menu${parent ? ' nk-mn-menu--sub' : ''}`} data-shown={shown}
-        role="menu" {...name} tabIndex={-1} onKeyDown={onKeyDown}
+        data-mouse={lies ? 'lies' : undefined} role="menu" {...name} tabIndex={-1} onKeyDown={onKeyDown} onPointerMove={() => setLies(false)}
       >
         {children}
         {items.map(entry)}
       </NockerlSurface>
       {opener?.submenu && (
         <MenuList
-          key={beside!.entry} listRef={besideRef} id={`${id}-${beside!.entry}`} name={{ 'aria-label': opener.label }} items={opener.submenu} parent={opener}
+          key={beside!.entry} listRef={besideRef} id={`${id}-${beside!.entry}`} name={{ 'aria-label': opener.label }} items={opener.submenu} parent={opener} byKey={beside!.byKey}
           shown={shown} checks={checks} radio={radio} current={current} roomOf={roomOf} onActivate={onActivate}
           onBack={() => { focus(beside!.entry, true); setBeside(null); }}
         />

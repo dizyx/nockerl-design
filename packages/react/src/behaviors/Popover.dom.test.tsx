@@ -145,6 +145,18 @@ test('it opens again while it is still on its way out, and stays', async () => {
   expect([!!panel(), button().getAttribute('aria-expanded')]).toEqual([true, 'true']);
 });
 
+test('an app may close it to be on the safe side, and the focus does not jump to its button', async () => {
+  const handle: { current: NockerlPopoverHandle | null } = { current: null };
+  await draw(<Bounded hear={() => {}} handle={handle} />);
+  await click(button());
+  for (let n = 0; n < 2; n++) {
+    await act(() => handle.current!.close());
+    expect(focused()).toBe(n ? 'BODY' : 'more');
+    await wait(200);
+    button().blur();
+  }
+});
+
 test('a server sends only the button, and React takes it over without a word', async () => {
   const page = <React.StrictMode><NockerlPopover content="Only words"><NockerlButton text="More" /></NockerlPopover></React.StrictMode>;
   const html = renderToString(page);

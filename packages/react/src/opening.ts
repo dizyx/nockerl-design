@@ -39,21 +39,24 @@ export function useOpening<T>(): Opening<T> {
   const [leaves, setLeaves] = useState(false);
   const button = useRef<HTMLElement | null>(null);
   const goes = useRef<number | undefined>(undefined);
+  const isThere = useRef(false);
 
   const show = useCallback((what: T, at: HTMLElement | null) => {
     window.clearTimeout(goes.current);
+    isThere.current = true;
     button.current = at;
     setLeaves(false);
     setOpen(what);
   }, []);
 
   const hide = useCallback((inside: Iterable<Element> | null) => {
+    if (!isThere.current) return; // an app may close it to be on the safe side
+    isThere.current = false;
     const focused = document.activeElement;
     const isLost = !focused || focused === document.body || [...(inside ?? [])].some((one) => one.contains(focused));
     if (inside && isLost) button.current?.focus({ focusVisible: hasRing(focused) });
     setShown(false);
     setLeaves(true);
-    window.clearTimeout(goes.current);
     goes.current = window.setTimeout(() => setOpen(null), GOES);
   }, []);
 

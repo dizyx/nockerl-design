@@ -63,6 +63,9 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-item--danger, .nk-mn-item--danger .nk-mn-item__ico { color: var(--color-status-error); }
 .nk-mn-item--danger:hover, .nk-mn-item--danger[data-active="true"] { background: color-mix(in srgb, var(--color-status-error) 14%, transparent); }
 .nk-mn-item--danger:hover .nk-mn-item__ico, .nk-mn-item--danger[data-active="true"] .nk-mn-item__ico { color: var(--color-status-error); }
+/* It opened with a key, under a mouse that lies there. As long as nobody moves that one, it does not count. */
+.nk-mn-menu[data-mouse="lies"] .nk-mn-item:hover:not([data-active="true"]) { background: transparent; }
+.nk-mn-menu[data-mouse="lies"] .nk-mn-item:hover:not([data-active="true"], .nk-mn-item--danger) .nk-mn-item__ico { color: var(--color-on-card-muted); }
 /* one that nobody can choose. Its sign has the color of its words, and nothing happens under the mouse. */
 .nk-mn-item[aria-disabled="true"], .nk-mn-item[aria-disabled="true"]:hover { background: transparent; color: var(--color-on-card-muted); cursor: not-allowed; }
 .nk-mn-item[aria-disabled="true"] .nk-mn-item__ico { color: inherit; }
@@ -238,7 +241,7 @@ export function NockerlMenu({
   const list = open && (
     <MenuList
       key={open.key} listRef={listRef} id={listId} name={{ 'aria-labelledby': isAround ? open.buttonId : titleId }} items={data ?? []}
-      shown={shown} checks={checks} radio={radio} current={current} roomOf={roomOf} onActivate={activate} onBack={close}
+      byKey={open.viaKeyboard} shown={shown} checks={checks} radio={radio} current={current} roomOf={roomOf} onActivate={activate} onBack={close}
     >
       {!isAround && <span id={titleId} hidden>{open.trigger} menu</span>}
     </MenuList>
