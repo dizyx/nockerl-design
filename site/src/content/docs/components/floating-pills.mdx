@@ -1,6 +1,6 @@
 ---
 title: Floating pills
-description: A floating cluster of tappable pills that hovers over a scrolling surface.
+description: The sessions of an app as a row of small pills, and the round way back to the newest message. Both float above the page.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -19,30 +19,26 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: SHIPPED in @dizyx/nockerl-react, promoted from this
-// page's canon. NockerlSessionChipsBar floats a scroll-fading
-// cluster of keycaps OVER content, distinct from the inline
-// NockerlChip. Positioning is HOST-owned (place it absolutely
-// over the feed, top or bottom, exactly like native).
 import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
 
+// A row of sessions above the page, which scrolls sideways. The
+// app says where it stands, at the top or at the lower end.
 <NockerlSessionChipsBar ariaLabel="Sessions" onAdd={createSession}>
   {sessions.map((s) => (
     <NockerlSessionChip
       key={s.slug}
       name={s.name}
-      engineGlyph={s.engine === 'nockerl' ? chipGlyph : cloudGlyph} // engine identity, shape-coded
-      dot={s.dot}            // status-dot priority: attention > streaming > unread > active > idle
-      ratio={s.ratio}        // 0..1 fills the inner context line; null = a faint empty track
+      engineGlyph={s.engine === 'nockerl' ? chipGlyph : cloudGlyph} // where it runs
+      dot={s.dot}            // attention, streaming, unread, active or idle
+      ratio={s.ratio}        // how full its context is, from 0 to 1
       active={s.slug === active}
-      mark={checkGlyph}      // the cyan selection check, shown only while active
+      mark={checkGlyph}      // stands there as long as it is the open one
       onSelect={() => selectSession(s.slug)}
     />
   ))}
 </NockerlSessionChipsBar>
 
-// The same pill, read-only, for an inline strip (the Context
-// gauge right rail):
+// The same pill only to look at, without a click:
 <NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
 
 // The way back to the newest message. It stands above the end
@@ -108,15 +104,15 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 <PropsTable
   nameLabel="Parameter"
   rows={[
-    { name: 'sessions', type: 'List<SubSession>', required: true, description: 'The sub-sessions rendered as keycaps. Blank / duplicate slugs are filtered; an empty list hides the bar.' },
-    { name: 'activeSessionSlug', type: 'String', required: true, description: 'The selected sub-session slug → the brighter <code>chromeActive</code> keycap at the higher lift.' },
-    { name: 'onSessionSelect', type: '(String) -> Unit', required: true, description: 'Invoked with a slug when a keycap is tapped.' },
-    { name: 'onCreateSession', type: '() -> Unit', required: true, description: 'Invoked when the trailing cyan “+” keycap is tapped.' },
-    { name: 'onRenameSession / onEditSession / onClearContextSession / onDeleteSession / onForkSession', type: '(SubSession) -> Unit', required: true, description: 'Long-press context-menu actions (rename / delete hidden on the primary; fork gated to the Cloud Agent harness).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier; the row fills max width.' },
-    { name: 'streamStates', type: 'Map<String, StreamState>', default: 'emptyMap()', description: 'Per-slug stream state driving each keycap’s status dot.' },
-    { name: 'contextRatios', type: 'Map<String, Float>', default: 'emptyMap()', description: 'Per-slug context-usage ratio (0..1) → the under-cap context line. A slug ABSENT from the map renders an empty track.' },
-    { name: 'engineAccent', type: 'Color?', default: 'null', description: 'Accent for the LOW (healthy) context band, the active harness accent. Falls back to <code>accentPrimary</code>.' },
+    { name: 'sessions', type: 'List<SubSession>', required: true, description: 'The sessions, one pill for each. Without any, there is no row.' },
+    { name: 'activeSessionSlug', type: 'String', required: true, description: 'Which one is open. Its pill is brighter, and lies higher.' },
+    { name: 'onSessionSelect', type: '(String) -> Unit', required: true, description: 'Called when somebody taps a pill.' },
+    { name: 'onCreateSession', type: '() -> Unit', required: true, description: 'Called when somebody taps the cyan plus at the end.' },
+    { name: 'onRenameSession / onEditSession / onClearContextSession / onDeleteSession / onForkSession', type: '(SubSession) -> Unit', required: true, description: 'What the menu of a pill can do, after a long press on it.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The row is as wide as what is around it.' },
+    { name: 'streamStates', type: 'Map<String, StreamState>', default: 'emptyMap()', description: 'How each session is doing. It gives the color of the dot.' },
+    { name: 'contextRatios', type: 'Map<String, Float>', default: 'emptyMap()', description: 'How full the context of each session is, from 0 to 1. A session that is not in it has an empty line.' },
+    { name: 'engineAccent', type: 'Color?', default: 'null', description: 'The color of that line as long as there is room. <code>null</code> uses <code>accentPrimary</code>.' },
   ]}
 />
 

@@ -177,7 +177,7 @@ export default function DialogDemo() {
     <div className="nk-dlg-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-dlg-demo__lbl">Variant: pick one, then open the dialog</p>
+      <p className="nk-dlg-demo__lbl">Choose a kind, then open it</p>
       <div className="nk-dlg-demo__ctl">
         <NockerlSegmentedControl
           label="Dialog variant"
@@ -218,8 +218,7 @@ export default function DialogDemo() {
       </div>
 
       <p className="nk-dlg-demo__count">
-        Last outcome: <b>{last}</b>. Esc, Cancel, the scrim, or the close button dismisses;
-        Enter / the default action resolves. The island is live.
+        Last answer: <b>{last}</b>. Esc, Cancel, the X or a click beside it closes it, and Enter presses the main button.
       </p>
     </div>
   );

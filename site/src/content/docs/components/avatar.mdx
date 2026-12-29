@@ -1,6 +1,6 @@
 ---
 title: Avatar
-description: A person or session's identity, with image, initials fallback, presence, and stacks.
+description: The picture of a person or a session, or the first letters of the name. A dot says how somebody is doing.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -107,7 +107,7 @@ Several of them, in a stack:
     { name: 'size', type: 'NockerlAvatarSize', default: 'SM', description: 'Diameter: <code>XS · SM · MD · LG · XL</code> (24, 32, 40, 48 and 64 dp).' },
     { name: 'shape', type: 'Shape', default: 'CircleShape', description: 'The outline. Any Compose <code>Shape</code> works.' },
     { name: 'presence', type: 'Color?', default: 'null', description: 'Color of the presence dot, bottom right, from the <code>dot*</code> palette tokens. <code>null</code> draws no dot. The dot is decoration, so put the state into <code>contentDescription</code> as well.' },
-    { name: 'presenceRing', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'Color of the ring around the dot. Match the surface the avatar sits on, so the dot reads as cut out of it.' },
+    { name: 'presenceRing', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'The color of the ring around the dot. It should be the one of the ground behind the picture, so that the dot looks cut out of it.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'The accessible name. <code>null</code> uses <code>name</code>.' },
   ]}
 />
@@ -123,7 +123,7 @@ Several of them, in a stack:
     { name: 'image', type: 'Image?', default: 'nil', description: 'The image, cropped to a circle. <code>nil</code> shows the initials.' },
     { name: 'size', type: 'NockerlAvatarSize', default: '.sm', description: 'Diameter: <code>.xs · .sm · .md · .lg · .xl</code> (24, 32, 40, 48 and 64 pt).' },
     { name: 'presence', type: 'Color?', default: 'nil', description: 'Color of the presence dot, bottom right, from the <code>dot*</code> palette tokens. <code>nil</code> draws no dot. The dot is decoration, so put the state into <code>accessibilityName</code> as well.' },
-    { name: 'presenceRing', type: 'Color?', default: 'nil', description: 'Color of the ring around the dot. Match the surface the avatar sits on. <code>nil</code> uses <code>cardSurface1</code>.' },
+    { name: 'presenceRing', type: 'Color?', default: 'nil', description: 'The color of the ring around the dot. It should be the one of the ground behind the picture. <code>nil</code> uses <code>cardSurface1</code>.' },
     { name: 'accessibilityName', type: 'String?', default: 'nil', description: 'The accessible name. <code>nil</code> uses <code>name</code>.' },
   ]}
 />

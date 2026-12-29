@@ -50,27 +50,21 @@ import { spend } from '../layers.js';
 
 export type NockerlToastIntent = 'info' | 'success' | 'warning' | 'error' | 'notice';
 export interface NockerlToastProps {
-  /**
-   * The message, which is also the toast's accessible text. A string is shown exactly as it
-   * is. For a bold word or a link, pass JSX.
-   */
+  /** What it says, also to a screen reader. A text is shown exactly as it is. For a bold word or a link, pass JSX. */
   message: ReactNode;
-  /** Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked. */
+  /** Called when its time is over, and when somebody closes it with the X or with Escape. */
   onClose: () => void;
-  /** Drives the status color, the default icon, and the live role. */
+  /** What kind of message it is. It gives the color and the sign, and says how soon a screen reader reads it. */
   intent?: NockerlToastIntent | undefined;
-  /** Optional bold heading above the message (one short line). */
+  /** A few words above the message, on one line. */
   title?: string | undefined;
-  /** Show the leading status disc (defaults to on). */
+  /** Whether its sign stands in front. It does by default. */
   icon?: boolean | undefined;
-  /** Optional quiet text button in the status color (right-aligned; e.g. Undo). */
+  /** The words of a small button for the one thing that somebody may want to do now, like "Undo". */
   actionLabel?: string | undefined;
-  /** Action handler (ignored when no actionLabel). */
+  /** Called when somebody presses that button. */
   onAction?: (() => void) | undefined;
-  /**
-   * Auto-dismiss after this many ms. 0, undefined or Infinity → PERSISTENT (no timeout); the
-   * toast then shows a "pinned" marker instead of the ring and waits for close.
-   */
+  /** How long it stays, in milliseconds. Without it, and with `0`, it stays until somebody closes it, and has a pin in place of the ring. */
   duration?: number | undefined;
 }
 

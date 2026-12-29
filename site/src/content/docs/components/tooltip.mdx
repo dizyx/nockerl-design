@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: A brief, non-interactive text hint shown on hover or focus of a control.
+description: A few words that stand beside a button as long as somebody points at it.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -144,11 +144,11 @@ Each trigger says what it wants with `triggerProps(cfg: TooltipConfig)`:
 <PropsTable
   nameLabel="triggerProps(cfg)"
   rows={[
-    { name: 'key', type: 'string', required: true, description: 'Identity of the trigger that owns the open tip (so exactly one tip shows at a time).' },
-    { name: 'text', type: 'string', required: true, description: 'The hint. <strong>Plain text only</strong>, because a tooltip is non-interactive.' },
-    { name: 'side', type: "'top' | 'bottom' | 'left' | 'right'", required: true, description: 'Preferred side for this trigger (used when <code>Tooltip place=&quot;auto&quot;</code>). Flips / clamps to fit.' },
-    { name: 'multiline', type: 'boolean', required: true, description: 'Allow wrapping for a longer tip (otherwise a single line).' },
-    { name: 'width', type: 'number', required: true, description: 'Max width hint (px) for the bubble, so it stays compact.' },
+    { name: 'key', type: 'string', required: true, description: 'Which of the triggers it is. Only one tip is open at a time.' },
+    { name: 'text', type: 'string', required: true, description: 'The words. <strong>Only plain text</strong>, because nobody can click into a tooltip.' },
+    { name: 'side', type: "'top' | 'bottom' | 'left' | 'right'", required: true, description: 'Where it opens, as long as the <code>place</code> of the tooltip is <code>auto</code>. Without room there, it takes another side.' },
+    { name: 'multiline', type: 'boolean', required: true, description: 'Whether the words may go on in a second line.' },
+    { name: 'width', type: 'number', required: true, description: 'How wide it gets at most, in pixels.' },
   ]}
 />
 
