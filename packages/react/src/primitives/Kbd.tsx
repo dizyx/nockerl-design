@@ -23,7 +23,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlKbdProps extends HTMLAttributes<HTMLElement> {
-  /** The key legend: a glyph or short label (e.g. the cmd glyph, K, Esc, a chevron). */
+  /** What stands on the key, like "K", "Esc" or "⌘". */
   children?: ReactNode;
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Drawer / side panel
-description: The edge-anchored side panel, either a navigation drawer (left) or an inspector / detail drawer (right) that slides in over a scrim or pushes content aside.
+description: A panel at the side, with the places of an app at the left or the details of something at the right. It lies above the page, or stands beside its content.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -167,7 +167,7 @@ from macOS 13 and iOS 16, and the `.inspector` modifier for the right, from macO
   nameLabel="Style"
   rows={[
     { name: 'NavigationSplitView', type: 'View', description: 'The panel on the left, with the content beside it. In a narrow window the panel lies over the content.' },
-    { name: 'columnVisibility', type: 'Binding<NavigationSplitViewVisibility>', description: 'Drives the sidebar: <code>.all</code> (open) / <code>.detailOnly</code> (collapsed) / <code>.automatic</code>.' },
+    { name: 'columnVisibility', type: 'Binding<NavigationSplitViewVisibility>', description: 'Whether the panel at the left is open: <code>.all</code>, <code>.detailOnly</code> (closed) or <code>.automatic</code>.' },
     { name: '.inspector(isPresented:)', type: 'ViewModifier', description: 'The panel on the right. <code>isPresented</code> is a <code>Binding&lt;Bool&gt;</code> that slides it in.' },
     { name: '.inspectorColumnWidth', type: 'ViewModifier', description: 'Sets the inspector’s <code>min</code> / <code>ideal</code> / <code>max</code> width.' },
     { name: '.navigationTitle', type: 'ViewModifier', description: 'The name of the panel, shown at its top.' },

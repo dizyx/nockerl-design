@@ -1,24 +1,18 @@
 ---
 title: Color
-description: The cyan brand system, semantic surface and text roles, status hues, and the AA-contrast rules every state must meet.
+description: Gray, a little cyan and rarely orange. What each color is for, and how well words can be read on it.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
 
-Nockerl color is **monochrome surfaces plus one cyan anchor**. The brand is carried by a
-single hue (cyan `#0CC0DF`) over a dark-first neutral ramp. Warm tones are reserved for
-status. Every color is a token; nothing downstream is hardcoded.
+Everything is gray, with a little **cyan**. `#0CC0DF` is the color of Nockerl, and it stands out because there is so little of it. Orange is
+rarer still, and red, yellow and green only say how something is. Each color is a token, so an app never writes one by hand.
 
-## The cyan system
+## Cyan
 
-One brand anchor, expressed as a small ladder of tints and shades so fills, hovers, and
-borders all derive from the same hue.
+Six steps of the same color, from light to dark.
 
-{/* Swatches are static HTML (dozens of them, with no React island cost) but styled with the
-    REAL Card surface recipe: .nk-swatch composes the same tokens as the Surface/Card
-    primitive (--color-card-surface1 fill, --color-card-hairline border, --radius-card,
-    neutral shadow-tint drop shadow + top surface-highlight catch-light, no glow). Static
-    HTML for perf, system tokens for fidelity. Recipe lives in styles/theme.css (.nk-swatch). */}
+{/* Plain HTML, because there are dozens of them. The class nk-swatch in theme.css gives them the look of a card. */}
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#5ed4e8"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-300</div><div class="nk-swatch__val">#5ED4E8 · light</div></div></div>
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#22d3ee"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-400</div><div class="nk-swatch__val">#22D3EE</div></div></div>
@@ -28,16 +22,13 @@ borders all derive from the same hue.
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0e7490"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">cyan-800</div><div class="nk-swatch__val">#0E7490 · light accent</div></div></div>
 </div>
 
-`cyan-500` (`#0CC0DF`) is **the** brand accent, `--color-accent-primary` in dark theme.
-The light theme steps the accent down to `cyan-800` (`#0E7490`). White text on it, and text in it on a
-white card, have a contrast of 5.4, so both are easy to read.
+`cyan-500` is the color of Nockerl, and `--color-accent-primary` in the dark theme. The light theme takes the darker
+`cyan-800` for it. White words on that one, and words in it on a white card, have a contrast of 5.4, so both are easy to read.
 
-## The secondary accent: warm, and rare
+## Orange, and rarely
 
-A second brand hue: a **warm orange** that pairs with the cool cyan. Used *rarely* (even
-more sparingly than cyan) for **outlines, special notices, and the occasional second
-action**. Never a decorative wash, never on every screen. Sourced from the Android app's
-agent orange.
+The second color, warm beside the cool cyan. It is for an outline, for a notice that is special, and now and then for a second thing to do.
+It is never there for decoration, and never on every screen.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#fb923c"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">orange-400 · brand</div><div class="nk-swatch__val">#FB923C · accent.warm (dark)</div></div></div>
@@ -45,26 +36,19 @@ agent orange.
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#fb923c29"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">warm-soft</div><div class="nk-swatch__val">16% · outline / notice fill</div></div></div>
 </div>
 
-`--color-accent-warm` is **orange-400** (`#FB923C`) on dark, stepping to **orange-600**
-(`#EA580C`) on light, where the brighter one would be too pale, just as cyan steps `#0CC0DF` → `#0E7490`. The
-per-theme value lives in **one** token (`accentWarm` in `color.{dark,light}.json`); making
-the two themes identical later is a one-line change. (Named `accent.warm`, not
-`accent.secondary`, because that token name is already taken by a cool categorical accent.)
+`--color-accent-warm` is `orange-400` in the dark theme. The light theme takes `orange-600`, because the brighter one would be too pale
+there, as with cyan.
 
-<DocCallout tone="warning" title="Not the warning amber">
-The warm accent is **not** a status color. Warning amber (`#FFC107`) stays a *functional*
-signal; the orange is a *brand* accent for emphasis. They are deliberately different colors
-and must not be conflated.
+**At most one orange thing is in view,** and it is a line before it is anything else. When a screen looks orange, it is wrong.
+
+- **Good:** a thin line around a special notice or a row, one small round sign, now and then a second button as an outline.
+- **Not good:** a filled orange button, an orange chip, orange words or icons here and there, or orange beside cyan where both ask for
+  attention.
+
+<DocCallout tone="warning" title="Orange is not the yellow of a warning">
+Yellow (`#FFC107`) says that something needs attention. Orange says nothing like that, it is only a color of Nockerl. So neither
+takes the place of the other.
 </DocCallout>
-
-**Restraint is the whole point. Cyan stays forward.** The orange is a *seasoning, not an
-ingredient*: aim for **at most one** orange element in view, and reach for it as a **line or
-border** before anything else. If a screen reads as "an orange UI," it is wrong.
-
-- **Do**: a hairline **border / outline** (a special-notice frame, a featured row's edge), a
-  single small status-**disc** on a special notice, the occasional **outlined** second action.
-- **Don't**: filled orange buttons, orange icons or text as general accents, orange chips,
-  or orange anywhere it competes with cyan for attention.
 
 ## The color for thinking
 
@@ -79,25 +63,22 @@ for the answer, for a subagent (orange), or for something that waits for them (a
 On a light card the pure color is too pale for a small sign: it has a contrast of 2.6, and a sign needs 3.
 Mixed with 40 % of the text color it has 4.9.
 
-## Semantic surface roles (dark theme)
+## From the ground to a card, in the dark theme
 
-Surfaces follow one law: **ground is the darkest layer; cards lift off it.** The canvas is
-darkest, cards are a clear step above (lighter + shadow + catch-light), and chrome
-(nav / sidebar) sits between.
+**The ground is the darkest,** and what lies on it is lighter. The navigation at the side is in between.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#0a0b0d;border-bottom:1px solid rgba(255,255,255,.08)"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">canvas</div><div class="nk-swatch__val">#0A0B0D · ground</div></div></div>
-  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#15171a"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">chrome-surface</div><div class="nk-swatch__val">#15171A · nav / sidebar</div></div></div>
-  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#181b20"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">chat-bg / field</div><div class="nk-swatch__val">#181B20 · recessed</div></div></div>
-  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#2c313a"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">card-surface1</div><div class="nk-swatch__val">#2C313A · lifted</div></div></div>
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#15171a"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">chrome-surface</div><div class="nk-swatch__val">#15171A · navigation</div></div></div>
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#181b20"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">chat-bg</div><div class="nk-swatch__val">#181B20 · ground of a chat</div></div></div>
+  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#2c313a"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">card-surface1</div><div class="nk-swatch__val">#2C313A · a card</div></div></div>
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#333942"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">card-surface2</div><div class="nk-swatch__val">#333942</div></div></div>
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#3a414a"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">card-surface3</div><div class="nk-swatch__val">#3A414A</div></div></div>
 </div>
 
-## Text-on-surface roles
+## Words on a ground
 
-Text binds to an `on-*` role rather than a raw grey, so contrast is guaranteed against its
-intended surface.
+Each ground has a color for its words, `on-…`, and one for the quieter ones. So they can always be read there.
 
 | Token | Value (dark) | On | Contrast |
 | --- | --- | --- | --- |
@@ -106,12 +87,10 @@ intended surface.
 | `--color-on-card` | `#E8E8E8` | card `#2C313A` | 10.7:1, AAA |
 | `--color-on-card-muted` | `#A0A0A0` | card `#2C313A` | 5.0:1, AA |
 
-## Status hues as functional signals
+## How something is
 
-Status colors are **functional** (success, warning, error, info), paired with an icon and
-text (**never color alone**) so they stay legible to color-blind users. The **warning amber**
-here is a *status* signal, deliberately distinct from the warm brand accent (orange)
-introduced above for emphasis.
+Green, yellow and red are only for how something is, never for decoration, and never on a large area. A sign or a word always stands with
+them, because not everybody sees the difference between two colors.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#4caf50"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">success</div><div class="nk-swatch__val">#4CAF50</div></div></div>
@@ -155,27 +134,22 @@ On Kotlin they are `LocalNockerlColors.current.code.keyword` and so on, on Swift
 `NockerlPalette.resolve(colorScheme).codeKeyword`. The [code block](/components/code-block/) and the
 [code panel](/components/code-panel/) use them.
 
-## The AA contrast rule
+## How much contrast
 
-Contrast is checked on **every state (including disabled and loading) in both dark and
-light themes**:
+In both themes, and in every state of a part:
 
-- **Text** ≥ 4.5:1 (≥ 3:1 for large text).
-- **Non-text** (borders, icons, focus indicators) ≥ 3:1.
-- **Disabled is still visible.** Fading a control below 3:1 until it vanishes is a defect:
-  disabled must read as *clearly inert*, not invisible.
-- **Never color alone.** Errors are color + icon + text; status dots pair with a label.
+- **Words** have a contrast of 4.5, and large ones 3.
+- **Signs and the ring around the focus** have 3.
+- **What is off is paler,** but everybody still sees that it is there.
+- **Nothing is said by a color alone.** An error has a sign and words, and a dot has a word beside it.
 
-<DocCallout tone="warning">
-A colored glow or neon emission is **not** how Nockerl signals state or depth. Status is
-hue + icon + text on a static surface; depth is a neutral shadow + catch-light. See
+<DocCallout tone="warning" title="No glow">
+A color never shines out of something, neither to say how it is nor to make it look raised. See
 [How it's designed](/getting-started/how-its-designed/) and [Elevation &amp; depth](/foundations/elevation-and-depth/).
 </DocCallout>
 
 ## Tokens
 
-The full color token set is published in `@dizyx/nockerl-tokens` as CSS custom properties
-(`--color-*`) under `:root` (light) and `.dark` (dark). Core primitives (the cyan ramp,
-neutral ramp, status hues) live in the core layer; the surface, text, accent, and status
-*roles* live in the semantic layer and reference the primitives. See the
-[Token hierarchy](/getting-started/installation/) for how the layers compose.
+All colors are in `@dizyx/nockerl-tokens` as `--color-*`, the light ones under `:root` and the dark ones under `.dark`. An app takes the
+ones that say what they are for, like `--color-on-card`, and not `--color-core-cyan-500`. [Installation](/getting-started/installation/)
+says how to load them.
