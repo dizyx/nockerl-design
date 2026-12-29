@@ -22,6 +22,9 @@ Every gallery entry has one in dark and one in light, and some docs pages show t
 ./gradlew :nockerl-design-gallery:recordRoborazziDebug   # re-record after a DELIBERATE visual change, then commit the PNGs
 ```
 
+Without an Android build of your own: push the branch. When the pictures are the reason why `Compose` fails there, it draws
+them again and hands them out as the artifact `android-pictures`, with the same folders as `gallery/`.
+
 Diff artifacts from a failed verify land under `build/outputs/roborazzi/compare/`, never the
 tracked tree. The gallery module is dev tooling only: it may use `material-icons-extended`;
 the published modules must not.
