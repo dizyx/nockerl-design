@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -95,12 +96,16 @@ internal fun rememberQuiet(): Quiet {
     return quiet
 }
 
-/** Hears each touch, also one that a button or the photo takes. */
+/**
+ * Hears each touch, also one that a button or the photo takes. A touch that begins while the buttons are gone is only for
+ * the photo. Nobody has seen what he would press there.
+ */
 internal fun Modifier.wakes(quiet: Quiet): Modifier =
     pointerInput(quiet) {
         awaitPointerEventScope {
             while (true) {
-                awaitPointerEvent(PointerEventPass.Initial)
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (quiet.isQuiet && event.type == PointerEventType.Press) event.changes.forEach { it.consume() }
                 quiet.wake()
             }
         }

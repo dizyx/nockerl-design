@@ -146,6 +146,12 @@ internal fun PhotoStrip(
     val strip = rememberSaveable(saver = StripState.Saver) { StripState(0.0) }
     val rooms = photos.map { it.room(isAlone = false) }
     val scope = rememberCoroutineScope()
+
+    // Whoever comes with the keyboard sees all of the photo that he has reached.
+    fun show(index: Int) {
+        val stop = strip.stopFor(index) ?: return
+        scope.launch { strip.scroll.animateScrollBy(strip.wayTo(stop), Moves) }
+    }
     // Behind the large photo nobody sees the strip, so it goes along at once. Then all of its place is there, when the
     // photo goes back.
     SideEffect {
@@ -164,15 +170,7 @@ internal fun PhotoStrip(
                         said = photo.said("${i + 1} of ${photos.size}"),
                         places = places,
                         onOpen = onOpen,
-                        modifier =
-                            Modifier.onFocusChanged {
-                                val stop = if (it.isFocused) strip.stopFor(i) else null
-                                if (stop !=
-                                    null
-                                ) {
-                                    scope.launch { strip.scroll.animateScrollBy(strip.wayTo(stop), Moves) }
-                                }
-                            },
+                        modifier = Modifier.onFocusChanged { if (it.isFocused) show(i) },
                         piece = { strip.place(i).seen(this) },
                     )
                 }
@@ -327,12 +325,20 @@ private fun HowMany(count: Int) {
     }
 }
 
-/** A gray shape in the place of something that is still loading. Only how strong it is moves. */
+/**
+ * A gray shape in the place of something that is still loading. Only how strong it is moves. With the animations of the
+ * system off, it stands still.
+ */
 @Composable
 internal fun Modifier.pulsing(): Modifier {
     val colors = LocalNockerlColors.current
-    val strong by rememberInfiniteTransition("loads").animateFloat(1f, 0.55f, Pulse, "strong")
-    return graphicsLayer { alpha = strong }
+    val strong =
+        if (animationsAreOff()) {
+            null
+        } else {
+            rememberInfiniteTransition("loads").animateFloat(1f, 0.55f, Pulse, "strong")
+        }
+    return graphicsLayer { alpha = strong?.value ?: 1f }
         .background(colors.cardSurface1.copy(alpha = 0.62f).compositeOver(colors.canvas))
         .sunkenShade(RectangleShape, strength = 0.4f)
 }

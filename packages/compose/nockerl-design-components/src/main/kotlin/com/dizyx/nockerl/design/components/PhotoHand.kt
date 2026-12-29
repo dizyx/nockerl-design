@@ -163,11 +163,7 @@ private fun Zoom.moved(
 private fun List<PointerInputChange>.middle(): Offset =
     fold(Offset.Zero) { sum, one -> sum + one.position } / size.toFloat()
 
-private fun List<PointerInputChange>.apart(): Float =
-    if (size <
-        2
-    ) {
-        0f
-    } else {
-        (this[0].position - this[1].position).getDistance()
-    }
+private fun List<PointerInputChange>.apart(): Float {
+    if (size < 2) return 0f
+    return (this[0].position - this[1].position).getDistance()
+}

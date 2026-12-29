@@ -27,19 +27,10 @@ internal object Photos {
     /** The same ten as in the table of the places: seven of a phone, and three of a window. */
     val TEN = listOf(PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE)
 
-    fun color(index: Int): Color =
-        Color(
-            red = 40 + 20 * index,
-            green = 255 - 24 * index,
-            blue =
-                if (index % 2 ==
-                    0
-                ) {
-                    20
-                } else {
-                    230
-                },
-        )
+    fun color(index: Int): Color {
+        val isEven = index % 2 == 0
+        return Color(red = 40 + 20 * index, green = 255 - 24 * index, blue = if (isEven) 20 else 230)
+    }
 
     fun of(
         sizes: List<Pair<Int, Int>>,
@@ -81,12 +72,12 @@ internal fun Bitmap.photosDown(x: Float): Map<Int, ClosedFloatingPointRange<Floa
         .mapValues { (_, at) -> at.first().toFloat()..at.last() + 1f }
 }
 
-/** A picture of one window: 0 is the app, and 1 is what lies above it. Where one sees the app, that is transparent. */
+/** A picture of all that one sees: the app, and what lies above it in a window of its own. */
 @OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
-internal fun ComposeUiTest.window(index: Int): Bitmap {
-    val file = File.createTempFile("window", ".png")
+internal fun ComposeUiTest.screen(): Bitmap {
+    val file = File.createTempFile("screen", ".png")
     val options = RoborazziOptions(taskType = RoborazziTaskType.Record)
-    onAllNodes(isRoot())[index].captureRoboImage(file.path, roborazziOptions = options)
+    onAllNodes(isRoot())[windows() - 1].captureRoboImage(file.path, roborazziOptions = options)
     return BitmapFactory.decodeFile(file.path).also { file.delete() }
 }
 

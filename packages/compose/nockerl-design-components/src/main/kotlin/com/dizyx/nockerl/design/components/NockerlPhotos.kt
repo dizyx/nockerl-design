@@ -142,14 +142,11 @@ private class KeepsItsShape(
     }
 
     private fun Density.high(wide: Int): Int =
-        (
-            minOf(
-                wide.toDouble(),
-                room.width.dp
-                    .toPx()
-                    .toDouble(),
-            ) * room.height / room.width
-        ).roundToInt()
+        if (wide < room.width.dp.roundToPx()) {
+            (wide * room.height / room.width).roundToInt()
+        } else {
+            room.height.dp.roundToPx()
+        }
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,

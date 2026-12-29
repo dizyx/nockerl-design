@@ -16,10 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.TouchInjectionScope
@@ -47,6 +44,7 @@ import com.dizyx.nockerl.design.components.rememberNockerlPhotoPlaces
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -55,6 +53,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowInstrumentation
 
 /** One photo as large as the screen: how it gets there and back, and what somebody can do meanwhile. One dp is one pixel. */
 @OptIn(ExperimentalTestApi::class)
@@ -70,18 +69,17 @@ class PhotoViewerTest {
     @Test
     fun `it grows out of its place without a jump, and goes back into it`() =
         show {
-            val place = app().photosAt(MIDDLE).getValue(1)
+            val place = screen().photosAt(MIDDLE).getValue(1)
             mainClock.autoAdvance = false
             photo(1).performClick()
             val grows = List(50) { frame().run { large(1) } }.filterNotNull()
             assertNear("it begins in its place", place, grows.first(), 25f)
             assertNear("and ends as large as the screen", 0f..411f, grows.last(), 1f)
-            assertEquals("its place is empty", null, app().photosAt(MIDDLE)[1])
             onNodeWithContentDescription("Close").performTouchInput { click() }
             val shrinks = List(50) { frame().run { if (windows() == 2) large(1) else null } }.filterNotNull()
             assertNear("back in its place", place, shrinks.last(), 2f)
             assertEquals("the app is there again", 1, windows())
-            assertNear("with the photo", place, app().photosAt(MIDDLE).getValue(1), 1f)
+            assertNear("with the photo", place, screen().photosAt(MIDDLE).getValue(1), 1f)
             for (way in listOf(grows, shrinks)) {
                 val steps = way.map { it.endInclusive - it.start }.zipWithNext { one, other -> other - one }
                 assertTrue("no step is larger than 60: $steps", steps.all { it in -60f..60f })
@@ -92,11 +90,11 @@ class PhotoViewerTest {
     fun `a finger leads to the next one and to the one before, and at the end it follows only a little`() =
         showLarge(0) {
             sideways(-150f)
-            assertEquals(setOf(1), above().photosAt(445f).keys)
+            assertEquals(setOf(1), screen().photosAt(445f).keys)
             sideways(60f)
-            assertEquals("not far enough", setOf(1), above().photosAt(445f).keys)
+            assertEquals("not far enough", setOf(1), screen().photosAt(445f).keys)
             sideways(150f)
-            assertEquals(setOf(0), above().photosAt(445f).keys)
+            assertEquals(setOf(0), screen().photosAt(445f).keys)
             // There is none before the first one.
             mainClock.autoAdvance = false
             touch {
@@ -117,7 +115,7 @@ class PhotoViewerTest {
         showLarge(1) {
             mainClock.autoAdvance = false
             onNodeWithContentDescription("The next photo").performTouchInput { click() }
-            val both = List(12) { frame().above().photosAt(MIDDLE) }.first { it.size == 2 }
+            val both = List(12) { frame().screen().photosAt(MIDDLE) }.first { it.size == 2 }
             val (goes, comes) = both.getValue(1) to both.getValue(2)
             assertEquals("20 between them: $both", 20f, comes.start - goes.endInclusive, 1.5f)
         }
@@ -134,15 +132,17 @@ class PhotoViewerTest {
         }
 
     @Test
-    fun `while it is pulled down, one sees the app again`() =
+    fun `while it is pulled down, one sees the app again, and an empty place for the photo`() =
         showLarge(2) {
-            fun ground() = above().let { android.graphics.Color.alpha(it.getPixel(3, 20)) }
             touch {
                 down(Offset(200f, 200f))
                 moveTo(Offset(200f, 220f), 16)
                 moveTo(Offset(200f, 600f), 100)
             }
-            assertTrue("${ground()}", ground() in 100..180)
+            // Beside the strip, and in the middle of two photos of it.
+            val (ground, place, other) = screen().run { listOf(10, 184, 117).map { getPixel(it, MIDDLE.toInt()) } }
+            assertEquals("nothing stands there", ground, place)
+            assertNotEquals("the others do", ground, other)
             touch { up() }
         }
 
@@ -150,14 +150,14 @@ class PhotoViewerTest {
     fun `a double tap goes closer to what lies below the finger, and back`() {
         photos = Photos.of(listOf(1280 to 800))
         showLarge(0) {
-            val all = above().photosDown(200f).getValue(0)
+            val all = screen().photosDown(200f).getValue(0)
             assertEquals("all of it is 257 high", 257f, all.endInclusive - all.start, 2f)
             touch { doubleClick(Offset(100f, 445f)) }
             // As close as it has pixels: 1280 of them on 411.
-            val near = above().photosDown(200f).getValue(0)
+            val near = screen().photosDown(200f).getValue(0)
             assertEquals(800f, near.endInclusive - near.start, 3f)
             touch { doubleClick(Offset(300f, 445f)) }
-            assertEquals(all, above().photosDown(200f).getValue(0))
+            assertEquals(all, screen().photosDown(200f).getValue(0))
         }
     }
 
@@ -166,25 +166,22 @@ class PhotoViewerTest {
         photos = Photos.of(listOf(1280 to 800))
         showLarge(0) {
             touch { pinch(Offset(180f, 445f), Offset(120f, 445f), Offset(230f, 445f), Offset(290f, 445f), 300) }
-            val high = above().photosDown(200f).getValue(0).run { endInclusive - start }
-            assertTrue("about three times as large: $high", high in 650f..790f)
+            val high = screen().photosDown(200f).getValue(0).run { endInclusive - start }
+            assertEquals("the fingers were 50 apart, and then 170", 257f * 170 / 50, high, 5f)
             repeat(3) { touch { swipe(Offset(100f, 445f), Offset(400f, 445f), 100) } }
             assertNear("its left edge", 0f..411f, large(0)!!, 0.5f)
             repeat(3) { touch { swipe(Offset(200f, 300f), Offset(200f, 700f), 100) } }
             assertEquals("it does not close when somebody is closer", 2, windows())
             touch { pinch(Offset(60f, 445f), Offset(180f, 445f), Offset(350f, 445f), Offset(230f, 445f), 300) }
-            assertEquals("and back", 257f, above().photosDown(200f).getValue(0).run { endInclusive - start }, 2f)
+            assertEquals("and back", 257f, screen().photosDown(200f).getValue(0).run { endInclusive - start }, 2f)
         }
     }
 
     @Test
     fun `Back, Escape and the cross close it, and the arrow keys go on`() {
-        lateinit var input: InputModeManager
-        showInChat(content = {
-            input = LocalInputModeManager.current
-            Strip()
-        }) {
-            runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+        // Nobody touches the screen. Every window that opens after this knows it.
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        show {
             photo(0).requestFocus()
             photo(0).performKeyInput { pressKey(Key.Enter) }
             waitForIdle()
@@ -192,7 +189,7 @@ class PhotoViewerTest {
             cross.assertIsFocused()
             cross.performKeyInput { pressKey(Key.DirectionRight) }
             waitForIdle()
-            assertEquals(setOf(1), above().photosAt(445f).keys)
+            assertEquals(setOf(1), screen().photosAt(445f).keys)
             cross.performKeyInput { pressKey(Key.Escape) }
             waitForIdle()
             assertEquals("Escape", 1, windows())
@@ -215,16 +212,16 @@ class PhotoViewerTest {
         showLarge(0) {
             val cross = onNodeWithContentDescription("Close")
             cross.assertIsEnabled()
-            val strong = above().contrastIn(CROSS)
+            val strong = screen().contrastIn(CROSS)
             assertTrue("one sees it: $strong", strong > 4)
             mainClock.advanceTimeBy(3500)
             cross.assertIsNotEnabled()
-            assertEquals("nothing is there", 1f, above().contrastIn(CROSS), 0.05f)
+            assertEquals("nothing is there", 1f, screen().contrastIn(CROSS), 0.05f)
             // Where the cross was, the first touch only brings it back.
             touch { click(Offset(385f, 26f)) }
             assertEquals(2, windows())
             cross.assertIsEnabled()
-            assertEquals(strong, above().contrastIn(CROSS), 0.1f)
+            assertEquals(strong, screen().contrastIn(CROSS), 0.1f)
         }
 
     @Test
@@ -256,13 +253,12 @@ class PhotoViewerTest {
         showLarge(0) {
             repeat(6) { onNodeWithContentDescription("The next photo").performClick() }
             waitForIdle()
-            val place = app().photosAt(MIDDLE)
-            assertEquals("its place is empty", null, place[6])
-            assertTrue("the ones before it are edges: $place", place.getValue(5).run { endInclusive - start } < 8)
-            onNodeWithContentDescription("Close").performClick()
-            waitForIdle()
-            val seen = app().photosAt(MIDDLE).getValue(6).run { endInclusive - start }
-            assertEquals("all of it is there", 61f, seen, 2f)
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Close").performTouchInput { click() }
+            val shrinks = List(50) { frame().run { if (windows() == 2) large(6) else null } }.filterNotNull()
+            val place = screen().photosAt(MIDDLE).getValue(6)
+            assertEquals("all of it is seen there", 61f, place.endInclusive - place.start, 2f)
+            assertNear("and that is where it has gone", place, shrinks.last(), 2f)
         }
     }
 
@@ -351,14 +347,10 @@ class PhotoViewerTest {
 
     private fun ComposeUiTest.photo(index: Int) = onNode(hasContentDescription("Photo $index", substring = true))
 
-    private fun ComposeUiTest.app() = window(0)
-
-    private fun ComposeUiTest.above() = window(1)
-
     /** Where a photo begins and ends in the viewer, in the row in the middle of the strip, or in the one of the screen. */
     private fun ComposeUiTest.large(index: Int): ClosedFloatingPointRange<Float>? {
         if (windows() < 2) return null
-        val picture = above()
+        val picture = screen()
         return picture.photosAt(MIDDLE)[index] ?: picture.photosAt(445f)[index]
     }
 
