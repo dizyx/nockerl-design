@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.8.0
+
+### Android
+
+- **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
+
 ## 2.7.0
 
 Released 2026-12-29. A chat gets everything around it, on the web and on Android: a message box that shows what still runs, stops a reply and opens by itself when Nockerl asks something, the photos of a message in one strip, a moment before the first word that is no empty box any more, and a message that says when it will be read. All small words are a step thinner, and the headings in a chat are large and thin. What to look at in an app that updates:
