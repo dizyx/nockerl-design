@@ -26,7 +26,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
+import { CYAN, ERROR, MUTED } from './toolStatus.js';
 import { unseen } from '../unseen.js';
 import type { NockerlMessageAction } from './Message.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
@@ -98,7 +98,7 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
 const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
   queued: { tone: MUTED, sign: SIGNS.clock, word: 'Queued' },
   running: { tone: CYAN, sign: SIGNS.dot, word: 'Running' },
-  done: { tone: SUCCESS, sign: SIGNS.check, word: 'Done' },
+  done: { tone: MUTED, sign: SIGNS.check, word: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, word: 'Failed' },
   rateLimited: { tone: ERROR, sign: SIGNS.x, word: 'Rate-limited' },
   timedOut: { tone: ERROR, sign: SIGNS.x, word: 'Timed out' },
@@ -265,7 +265,6 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   return (
     <NockerlSurface {...rest} ref={ref} variant="panel" level={1} className={['nk-frame', 'nk-sub', className].filter(Boolean).join(' ')}>
       <CardHead
-        color="var(--color-family-agent)"
         icon={SIGNS.robot}
         letters="words"
         name={title}

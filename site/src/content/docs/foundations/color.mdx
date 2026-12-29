@@ -53,7 +53,7 @@ takes the place of the other.
 ## The color for thinking
 
 The card with what an agent thinks before it answers is **purple**, and no other card is. So nobody takes its thoughts
-for the answer, for a subagent (orange), or for something that waits for them (amber).
+for the answer, or for something that waits for them (amber).
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#c084fc"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">purple-400</div><div class="nk-swatch__val">#C084FC · thinking</div></div></div>
@@ -111,9 +111,9 @@ has a contrast of 2.9, and words need 4.5. So small words that have a color, lik
 | Kotlin | `LocalNockerlColors.current.softInk(tone)` | `LocalNockerlColors.current.inkOn(fill)` |
 | Swift | `NockerlPalette.resolve(colorScheme).softInk(tone)` | `NockerlPalette.resolve(colorScheme).inkOn(fill)` |
 
-The colors of the tools (`--color-family-shell-fs`, `--color-family-agent` and so on) are the same in both themes, because each
-of them is the ground of a round tile with a dark sign on it. A sign without a tile, or a word, is too pale in them on a
-light card, where none of them reaches 3. Mixed as above, all of them have more than 5.
+The colors `--color-family-shell-fs`, `--color-family-agent` and so on are for the round tiles of an app, because the one of a
+[tool](/components/tool-card/) is gray. They are the same in both themes, for a dark sign on them. A sign without a tile, or a
+word, is too pale in them on a light card, where none of them reaches 3. Mixed as above, all of them have more than 5.
 
 ## Colors for code
 

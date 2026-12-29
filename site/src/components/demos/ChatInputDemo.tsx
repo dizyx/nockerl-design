@@ -62,8 +62,8 @@ const clock = (
   </NockerlIcon>
 );
 const JOBS: NockerlRunningJob[] = [
-  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s' },
-  { id: 'storage', line: 'Find all uses of the storage', icon: bot, family: 'agent', time: '1m 5s' },
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s' },
+  { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s' },
   { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
 ];
 const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
@@ -197,7 +197,7 @@ export default function ChatInputDemo() {
     turn(place, 'goes on');
     after(WRITES, place, 'goes on', () => {
       turn(place, 'done');
-      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${about(latest.current[place]!)}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
+      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${about(latest.current[place]!)}`, icon: terminal, time: '1s' }, ...all]);
     });
   };
   const asked = sent.findIndex(({ reply }) => reply === 'asks');

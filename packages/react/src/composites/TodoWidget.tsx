@@ -9,7 +9,7 @@
  *   • header: the title + the "3 / 7" count (mono, tabular) + a
  *     NockerlProgressSegments meter (one cell per step, done cells filled);
  *   • steps: one row per item, a small STATE glyph (shape + color dual-coded:
- *     success check = done · live NockerlSpinner = running · warning triangle =
+ *     muted check = done · live NockerlSpinner = running · warning triangle =
  *     blocked · empty muted ring = pending) + the label. Done rows DIM (the same
  *     seen-vs-unseen ink rule as NockerlJobRow); the running row keeps full ink;
  *     a blocked row voices its reason in a warm detail line.
@@ -72,13 +72,13 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw__glyph { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   width: var(--space-4); height: var(--font-line-height-20); }
 .nk-tw__glyph svg { display: block; width: calc(var(--space-3) + var(--space-0-5)); height: calc(var(--space-3) + var(--space-0-5)); }
-.nk-tw__glyph--done { color: var(--color-status-success); }
+.nk-tw__glyph--done { color: var(--color-on-card-muted); }
 .nk-tw__glyph--blocked { color: var(--color-status-warning); }
 .nk-tw__glyph--pending { color: var(--color-on-card-muted); opacity: .6; }
 .nk-tw__txt { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .nk-tw__label { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); overflow-wrap: anywhere; }
 .nk-tw__detail { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
-/* DONE rows dim (the seen-ink rule); the check glyph keeps its success color. */
+/* DONE rows dim (the seen-ink rule), the check and the label alike. */
 .nk-tw__item--done .nk-tw__label { color: var(--color-on-card-muted); }
 /* BLOCKED voices the reason warm; the label stays neutral ink (color never alone). */
 .nk-tw__item--blocked .nk-tw__detail { color: var(--color-status-warning); }

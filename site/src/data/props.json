@@ -4055,7 +4055,7 @@
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> cyan, <code>unread</code> blue, <code>active</code> green and <code>idle</code> gray. The first two pulse."
+          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> and <code>unread</code> are cyan, <code>active</code> is green and <code>idle</code> gray. The first two pulse."
         },
         {
           "name": "engineGlyph",
@@ -5806,8 +5806,8 @@
           "name": "family",
           "type": "NockerlToolFamily",
           "optional": true,
-          "default": "'default'",
-          "description": "What the tool is for. It decides the color of the tile.",
+          "default": null,
+          "description": "Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.",
           "words": [
             "shellFs",
             "agent",
@@ -6757,7 +6757,7 @@
           "type": "NockerlToolFamily",
           "optional": true,
           "default": null,
-          "description": "What it is for, as on a tool card. It decides the color of the sign. Without it, that is gray.",
+          "description": "Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.",
           "words": [
             "shellFs",
             "agent",

@@ -35,7 +35,6 @@ export function Calls() {
       {/* `line` is cut off when it has no room. `fullText` is the
           whole command, also with many lines. The app formats the time. */}
       <NockerlToolCard
-        family="shellFs"
         icon={<TerminalIcon />}
         name="Bash"
         line={command}
@@ -48,7 +47,6 @@ export function Calls() {
 
       {/* Labels stand beside the name, a second line below it. */}
       <NockerlToolCard
-        family="scheduling"
         icon={<ClockIcon />}
         name="Wake-up"
         labels={['in 10 min']}
@@ -56,7 +54,6 @@ export function Calls() {
         status="done"
       />
       <NockerlToolCard
-        family="external"
         icon={<GlobeIcon />}
         name="Fetch"
         secondLine={{
@@ -176,9 +173,9 @@ On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWE
 | Status | What it says | |
 | --- | --- | --- |
 | `waiting` | Waiting | It is not its turn yet |
-| `running` | Running | |
-| `done` | A check without a word | A screen reader says "Done" |
-| `failed` | Failed | |
+| `running` | Running | The only one in cyan |
+| `done` | A check without a word | Gray, because nobody has to look at it. A screen reader says "Done" |
+| `failed` | Failed | The only one in red |
 | `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
 | `needsAnswer` | Needs your answer | The only one in amber |
 | `denied` | Denied | Somebody said no |
@@ -190,14 +187,8 @@ a new tab, so that the conversation stays where it is.
 
 ## What a tool is for
 
-| Family | Color | Tools |
-| --- | --- | --- |
-| `shellFs` | Cyan | Files and commands |
-| `agent` | Orange | Only [subagents](/components/subagents/). No other card is orange |
-| `scheduling` | Indigo | Timers and everything that waits for something |
-| `planning` | Light blue | Plans and to-do lists |
-| `external` | Pink | The web and other services |
-| `default` | Gray | Everything else: a skill, a worktree, a team |
+The sign in the tile says it. The tile is gray for every tool, and for a [subagent](/components/subagents/), so that the only
+color in a row is the one that says how the call is doing.
 
 ## What stands inside
 
@@ -227,5 +218,7 @@ effect any more, and the text around it stands in its normal order.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlToolCard`. Its row is 40 high on the web, and 48 on Kotlin, for a finger.
+- **Kotlin:** a tile still has the color of its `family`: cyan for files and commands, orange for subagents, indigo for timers,
+  light blue for plans, pink for the web, and gray for everything else. And what is done is green.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

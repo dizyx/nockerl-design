@@ -32,14 +32,14 @@ const tools: Scene = {
     <NockerlMessage from="agent" status="working" meta={['1m 12s']}>
       <NockerlProse density="compact">
         <p>I look at the reconnect loop first, and then I run the tests.</p>
-        <NockerlToolCard family="shellFs" icon={file} name="Read" line="src/net/reconnect.ts" labels={['lines 1 to 40']} status="done" time="0.4s">
+        <NockerlToolCard icon={file} name="Read" line="src/net/reconnect.ts" labels={['lines 1 to 40']} status="done" time="0.4s">
           {output}
         </NockerlToolCard>
-        <NockerlToolCard family="external" icon={globe} name="Fetch" secondLine={LINK} status="done" time="1.2s" />
-        <NockerlToolCard family="scheduling" icon={clock} name="Wake-up" labels={['in 10 min', 'once', 'on this server']} secondLine="to look at the build again" status="done" />
+        <NockerlToolCard icon={globe} name="Fetch" secondLine={LINK} status="done" time="1.2s" />
+        <NockerlToolCard icon={clock} name="Wake-up" labels={['in 10 min', 'once', 'on this server']} secondLine="to look at the build again" status="done" />
         <p>The tests need some time.</p>
-        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line={COMMAND} fullText={COMMAND} status="running" time="48s" />
-        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="rm -r build site/dist packages/react/dist" status="needsAnswer" defaultExpanded />
+        <NockerlToolCard icon={terminal} name="Bash" line={COMMAND} fullText={COMMAND} status="running" time="48s" />
+        <NockerlToolCard icon={terminal} name="Bash" line="rm -r build site/dist packages/react/dist" status="needsAnswer" defaultExpanded />
       </NockerlProse>
     </NockerlMessage>
   ),
@@ -55,21 +55,18 @@ const toolKinds: Scene = {
     <div className="grid">
       <div className="column">
         {STATUSES.map((status, i) => (
-          <NockerlToolCard key={status} family="shellFs" icon={terminal} name="Bash" line="bun test" status={status} {...(i > 0 && i < 5 && { time: `${i}.0s` })}>
+          <NockerlToolCard key={status} icon={terminal} name="Bash" line="bun test" status={status} {...(i > 0 && i < 5 && { time: `${i}.0s` })}>
             {i % 2 === 1 && output}
           </NockerlToolCard>
         ))}
-        {(['shellFs', 'agent', 'scheduling', 'planning', 'external', 'default'] as const).map((family) => (
-          <NockerlToolCard key={family} family={family} icon={star} name={family} status="done" />
-        ))}
       </div>
       <div className="column">
-        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="cd packages/react && bun run build && bun test" fullText={SCRIPT} status="failed" time="3.0s" defaultExpanded>
+        <NockerlToolCard icon={terminal} name="Bash" line="cd packages/react && bun run build && bun test" fullText={SCRIPT} status="failed" time="3.0s" defaultExpanded>
           {output}
         </NockerlToolCard>
-        <NockerlToolCard family="external" icon={globe} name="Fetch" secondLine={LINK} status="done" defaultExpanded />
+        <NockerlToolCard icon={globe} name="Fetch" secondLine={LINK} status="done" defaultExpanded />
         <NockerlToolCard icon={star} name="mcp__nockerl__nockerl_list_all_models_of_a_provider" labels={['every provider that this server knows']} status="done" time="0.8s" defaultExpanded />
-        <NockerlToolCard family="external" icon={globe} name="Web research" labels={['3 rounds']} secondLine="Which Node does Astro 7 need?" status="done" time="41s" defaultExpanded>
+        <NockerlToolCard icon={globe} name="Web research" labels={['3 rounds']} secondLine="Which Node does Astro 7 need?" status="done" time="41s" defaultExpanded>
           <NockerlProse density="compact">
             <p>
               Astro 7 needs Node 22.23.4 or newer. <strong>Older ones</strong> stop the build with a clear message.
@@ -88,7 +85,7 @@ const toolKinds: Scene = {
             </ul>
           </NockerlProse>
         </NockerlToolCard>
-        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="bun run deploy" status="stopped" statusText="Stopped by the server, because it needed too long" />
+        <NockerlToolCard icon={terminal} name="Bash" line="bun run deploy" status="stopped" statusText="Stopped by the server, because it needed too long" />
       </div>
     </div>
   ),
@@ -101,10 +98,10 @@ const toolLarge: Scene = {
   show: () => (
     <div style={{ zoom: 2 }}>
       <NockerlMessage from="agent">
-        <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line="rm -r build" status="needsAnswer" defaultExpanded>
+        <NockerlToolCard icon={terminal} name="Bash" line="rm -r build" status="needsAnswer" defaultExpanded>
           {output}
         </NockerlToolCard>
-        <NockerlToolCard family="shellFs" icon={file} name="Read" line="a.ts" status="done" />
+        <NockerlToolCard icon={file} name="Read" line="a.ts" status="done" />
       </NockerlMessage>
     </div>
   ),
@@ -120,7 +117,7 @@ const values: Scene = {
   on: 'chat',
   show: () => (
     <NockerlMessage from="agent">
-      <NockerlToolCard family="shellFs" icon={file} name="Edit" line="src/net/reconnect.ts" status="done" time="0.1s" defaultExpanded>
+      <NockerlToolCard icon={file} name="Edit" line="src/net/reconnect.ts" status="done" time="0.1s" defaultExpanded>
         <NockerlKeyValue
           size="compact"
           items={[
@@ -131,7 +128,7 @@ const values: Scene = {
           ]}
         />
       </NockerlToolCard>
-      <NockerlToolCard family="agent" icon={star} name="Agent" status="running" time="12s" defaultExpanded>
+      <NockerlToolCard icon={star} name="Agent" status="running" time="12s" defaultExpanded>
         <NockerlKeyValue
           size="compact"
           items={[
@@ -194,7 +191,7 @@ const thinking: Scene = {
       <NockerlProse density="compact">
         <p>The reconnect loop never gives up. I look at its test first.</p>
       </NockerlProse>
-      <NockerlToolCard family="shellFs" icon={file} name="Read" line="src/net/backoff.test.ts" status="done" time="0.4s">
+      <NockerlToolCard icon={file} name="Read" line="src/net/backoff.test.ts" status="done" time="0.4s">
         {output}
       </NockerlToolCard>
       <NockerlThinking label="Reasoning" detail="61 words" text={THOUGHTS} defaultExpanded />

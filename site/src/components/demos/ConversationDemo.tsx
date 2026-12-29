@@ -69,13 +69,13 @@ export default function ConversationDemo() {
               }
             />
           </NockerlSubagentGroup>
-          <NockerlToolCard family="shellFs" icon={FileIcon} name="Read" line="Backoff.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
+          <NockerlToolCard icon={FileIcon} name="Read" line="Backoff.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
             <NockerlKeyValue size="compact" items={[{ label: 'file_path', value: 'app/src/main/kotlin/net/Backoff.kt', mono: true }, { label: 'limit', value: 40 }]} />
           </NockerlToolCard>
-          <NockerlToolCard family="shellFs" icon={PencilIcon} name="Edit" line="Backoff.kt" status="done" time="0.1s" defaultExpanded>
+          <NockerlToolCard icon={PencilIcon} name="Edit" line="Backoff.kt" status="done" time="0.1s" defaultExpanded>
             <NockerlDiff path="Backoff.kt" before={BEFORE} after={AFTER} showLineNumbers={false} wrap />
           </NockerlToolCard>
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={TEST} fullText={TEST} status="done" time="18s">
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line={TEST} fullText={TEST} status="done" time="18s">
             <NockerlCodeBlock filename="Output" code={OUTPUT} wrap />
           </NockerlToolCard>
           <p>
@@ -99,7 +99,7 @@ export default function ConversationDemo() {
               { id: 'watch', label: 'Watch the checks', state: 'pending' },
             ]}
           />
-          <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line="git push origin main" status="needsAnswer" />
+          <NockerlToolCard icon={TerminalIcon} name="Bash" line="git push origin main" status="needsAnswer" />
         </NockerlProse>
       </NockerlMessage>
     </div>

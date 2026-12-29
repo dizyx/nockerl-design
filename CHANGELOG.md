@@ -4,13 +4,21 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.9.0
 
+### Every platform
+
+- **`dotUnread` is the cyan of the accent,** in both themes. It was a blue of its own.
+
 ### React
 
+- **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong. A `NockerlToast`, a `NockerlBadge`, a field that is right and a `NockerlDiff` keep their green.
+- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out. What an agent thinks stays purple.
 - **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
 
 ### Android
 
+- **New: `NockerlMenu`,** what opens at a button that has more to do, with the look of the one on the web. An entry can have a sign, a check, a heading or a line above it, and a list of its own that opens below it. The menu stands below its button or above it, never leaves the part of the screen that one sees, and goes along when its button moves. For a long press on something large, `atFinger` opens it beside the finger. "Back" closes one list after the other, and a keyboard can do everything that a finger can.
 - **New: `NockerlSessionChipsBar`,** all sessions of a project in one floating pill above the chat, and `NockerlSessionChip` for one of them alone. Each says how it is doing, how many subagents run for it, and how full its context is. With more sessions than have room they scroll, but the open one always stays in view, and a yellow hand at the edge says that somebody waits further on. In the upper edge stands the name of the project, and in the lower one what the open session runs on, yellow when its budget runs low.
+- **The words in a `NockerlBadge` end with dots when there is too little room for them.** They were cut off in the middle of a letter.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
 
 ## 2.8.0

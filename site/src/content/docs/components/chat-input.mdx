@@ -236,7 +236,6 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
       id: job.id,
       line: job.what,
       icon: <TerminalIcon />,
-      family: 'shellFs',                   // its color, as on a tool card
       time: job.duration,                  // the app counts it
       onStop: () => stop(job),
       stopping: job.isStopping,
