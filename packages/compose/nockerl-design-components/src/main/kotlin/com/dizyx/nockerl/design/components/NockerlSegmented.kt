@@ -1,30 +1,43 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlBorder
@@ -33,6 +46,10 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
  * The standardized **segmented control**, the same on every platform: equal segments
@@ -48,6 +65,8 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
  * The chosen label is `accentPrimary` at medium weight, the others are muted canvas
  * ink, and they cross-fade. The outline's radius nests one step inside the track
  * (control 12 − inset 2 = 10).
+ *
+ * A screen reader says which one is chosen and how many there are, and the keyboard reaches each of them.
  *
  * @param T the option type (typically an enum).
  * @param options the segments, in order.
@@ -79,84 +98,132 @@ fun <T> NockerlSegmented(
     val alpha = if (enabled) 1f else DISABLED_ALPHA
     val trackColor = colors.divider.copy(alpha = colors.divider.alpha * alpha)
     val edgeColor = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection * alpha)
-    val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
-    val innerShape = nockerlRoundedShape(SEGMENT_INNER_RADIUS)
-
-    Box(
+    // The ONE outline: its position animates (interpolatable transform);
+    // its color never tweens (law §7). Only what draws it reads this.
+    val at =
+        animateFloatAsState(
+            targetValue = options.indexOf(selected).coerceAtLeast(0).toFloat(),
+            animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
+            label = "nockerlSegmentedSlide",
+        )
+    Layout(
+        contents =
+            listOf {
+                for (option in options) {
+                    val isLive = enabled && segmentEnabled(option)
+                    Segment(
+                        words = label(option),
+                        icon = segmentIcon?.invoke(option),
+                        isChosen = option == selected,
+                        isLive = isLive,
+                        // A disabled SEGMENT dims below the control's own alpha.
+                        alpha = if (isLive) alpha else alpha * DISABLED_ALPHA,
+                        size = size,
+                        onClick = { onSelect(option) },
+                    )
+                }
+            },
         modifier =
             modifier
                 .border(TRACK_LINE, trackColor, NockerlControlShape)
-                .padding(SEGMENT_TRACK_INSET),
-    ) {
-        BoxWithConstraints {
-            // The sliding outline needs a BOUNDED width to compute equal segments:
-            // callers pass `fillMaxWidth()` (or a set width); in a degenerate
-            // unbounded host the indicator is skipped rather than crashing.
-            val bounded = constraints.hasBoundedWidth
-            val segmentWidth = if (bounded) maxWidth / options.size else 0.dp
-            // The ONE outline: its position animates (interpolatable transform);
-            // its color never tweens (law §7).
-            val indicatorOffset by animateDpAsState(
-                targetValue = segmentWidth * selectedIndex,
-                animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
-                label = "nockerlSegmentedSlide",
-            )
+                .padding(SEGMENT_TRACK_INSET)
+                .selectableGroup()
+                .edgeAt(at, options.size, edgeColor),
+        measurePolicy = EquallyWide,
+    )
+}
 
-            Box(modifier = Modifier.height(IntrinsicSize.Min)) {
-                if (bounded) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .offset(x = indicatorOffset)
-                                .width(segmentWidth)
-                                .fillMaxHeight()
-                                .border(NockerlBorder.widthSelection, edgeColor, innerShape),
-                    )
-                }
-                Row {
-                    options.forEach { option ->
-                        val active = option == selected
-                        val segmentLive = enabled && segmentEnabled(option)
-                        // A disabled SEGMENT dims below the control's own alpha.
-                        val segmentAlpha = if (segmentLive) alpha else alpha * DISABLED_ALPHA
-                        // Labels CROSS-FADE color as the outline slides to them.
-                        val labelColor by animateColorAsState(
-                            targetValue = if (active) colors.accentPrimary else colors.onCanvasMuted,
-                            animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
-                            label = "nockerlSegmentedLabel",
-                        )
-                        val ink = labelColor.copy(alpha = labelColor.alpha * segmentAlpha)
-                        Row(
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .clip(innerShape)
-                                    .clickable(enabled = segmentLive) { onSelect(option) }
-                                    .padding(vertical = size.verticalPadding),
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            val icon = segmentIcon?.invoke(option)
-                            if (icon != null) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null, // the label carries the name
-                                    tint = ink,
-                                    modifier = Modifier.size(size.iconSize),
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                            }
-                            Text(
-                                text = label(option),
-                                style = size.textStyle(),
-                                fontWeight = NockerlLabelWeight,
-                                color = ink,
-                            )
-                        }
-                    }
-                }
-            }
+@Composable
+private fun Segment(
+    words: String,
+    icon: ImageVector?,
+    isChosen: Boolean,
+    isLive: Boolean,
+    alpha: Float,
+    size: NockerlSegmentedSize,
+    onClick: () -> Unit,
+) {
+    val colors = LocalNockerlColors.current
+    val source = remember { MutableInteractionSource() }
+    // Labels CROSS-FADE color as the outline slides to them.
+    val labelColor by animateColorAsState(
+        targetValue = if (isChosen) colors.accentPrimary else colors.onCanvasMuted,
+        animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
+        label = "nockerlSegmentedLabel",
+    )
+    val ink = labelColor.copy(alpha = labelColor.alpha * alpha)
+    Row(
+        modifier =
+            Modifier
+                .ringForKeys(source, corner = SEGMENT_INNER_RADIUS)
+                .clip(nockerlRoundedShape(SEGMENT_INNER_RADIUS))
+                .selectable(
+                    selected = isChosen,
+                    interactionSource = source,
+                    indication = LocalIndication.current,
+                    enabled = isLive,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                ).padding(vertical = size.verticalPadding),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null, // the label carries the name
+                tint = ink,
+                modifier = Modifier.size(size.iconSize),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
         }
+        Text(text = words, style = size.textStyle(), fontWeight = NockerlLabelWeight, color = ink)
+    }
+}
+
+/** The outline of the chosen segment, [at] so many segments from the start. It is as thick as a border of Compose. */
+private fun Modifier.edgeAt(
+    at: State<Float>,
+    segments: Int,
+    color: Color,
+): Modifier =
+    drawBehind {
+        if (segments == 0) return@drawBehind
+        val wide = size.width / segments
+        val thick = ceil(NockerlBorder.widthSelection.toPx())
+        val from = (if (layoutDirection == LayoutDirection.Ltr) at.value else segments - 1 - at.value) * wide
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(from.roundToInt() + thick / 2, thick / 2),
+            size = Size(wide.roundToInt() - thick, size.height - thick),
+            cornerRadius = CornerRadius(SEGMENT_INNER_RADIUS.toPx() - thick / 2),
+            style = Stroke(thick),
+        )
+    }
+
+/**
+ * All segments are as wide and as high as each other. They fill the room, and when there is no end to it, each is as wide
+ * as the widest one wants to be. This knows beforehand how high it will be, so a row can be as high as what is in it.
+ */
+private object EquallyWide : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val segments = parts.single()
+        if (segments.isEmpty()) return IntSize.Zero
+        val all = if (width == Constraints.Infinity) segments.maxOf { it.wanted } * segments.size else width
+        // What cannot be divided goes to the first ones, a pixel for each.
+        val each = (all / segments.size.toFloat()).roundToInt()
+        val left = all - each * segments.size
+        val widths = segments.indices.map { each + if (it < abs(left)) left.sign else 0 }
+        val high = segments.zip(widths).maxOf { (segment, wide) -> segment.heightIn(wide) }
+        var x = 0
+        for ((segment, wide) in segments.zip(widths)) {
+            segment.fill(IntSize(wide, high)).at(x, 0)
+            x += wide
+        }
+        return IntSize(all, high)
     }
 }
 
@@ -171,8 +238,8 @@ private val SEGMENT_INNER_RADIUS = 10.dp
 
 /** The segmented density tiers: default vs dense settings rows. */
 enum class NockerlSegmentedSize(
-    internal val verticalPadding: androidx.compose.ui.unit.Dp,
-    internal val iconSize: androidx.compose.ui.unit.Dp,
+    internal val verticalPadding: Dp,
+    internal val iconSize: Dp,
 ) {
     /** Dense: tight settings rows (labelSmall, 4dp vertical rhythm). */
     SM(verticalPadding = 4.dp, iconSize = 14.dp),
