@@ -49,16 +49,31 @@ internal val NAV_LOGO = NavSign(NavSignKind.LOGO, NockerlNavStop("nockerl:logo",
 internal val NAV_DOTS = NavSign(NavSignKind.DOTS, NockerlNavStop("nockerl:dots", "More projects"))
 internal val NAV_PLUS = NavSign(NavSignKind.PLUS, NockerlNavStop("nockerl:plus", "Add a project"))
 
-/** Everything that the app has given, with letters for whoever has none. */
+/**
+ * Everything that the app has given, with letters for whoever has none.
+ *
+ * @param canAdd whether somebody can put a project on the line.
+ * @param canClose whether somebody can take one off.
+ */
 @Immutable
 internal class NavSigns(
     projects: List<NockerlNavStop>,
     places: List<NockerlNavStop> = emptyList(),
     groups: List<NockerlNavGroup> = emptyList(),
+    canAdd: Boolean = false,
+    canClose: Boolean = false,
 ) {
     /** What stands on the line. */
     val on: OnNavLine<NavSign>
+
+    /** What the list of all projects shows. When nobody can put one on the line, only the ones that are there already. */
     val groups: List<NavGroup>
+
+    /** Whether there is a plus. */
+    val hasPlus: Boolean = canAdd && groups.isNotEmpty()
+
+    /** Whether each project can be taken off. The last one stays, or there would be no page. */
+    val hasCrosses: Boolean = canClose && projects.size > 1
 
     init {
         // The letters come from all projects together, so that a sign stays the same whoever stands beside it.
@@ -68,7 +83,12 @@ internal class NavSigns(
 
         // What the app says about it on the line counts there.
         fun NockerlNavStop.asProject() = signs.getValue(id).copy(stop = this)
-        this.groups = groups.map { group -> NavGroup(group.name, group.projects.map { it.asProject() }) }
+        val onLine = projects.associateBy { it.id }
+        this.groups =
+            groups
+                .map { group -> group.copy(projects = group.projects.filter { canAdd || it.id in onLine }) }
+                .filter { it.projects.isNotEmpty() }
+                .map { group -> NavGroup(group.name, group.projects.map { (onLine[it.id] ?: it).asProject() }) }
         on = OnNavLine(projects.map { it.asProject() }, places.asSigns(NavSignKind.PLACE, emptyMap()))
     }
 

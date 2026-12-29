@@ -243,7 +243,7 @@ private fun MenuArrow(isOpen: Boolean) {
 
 /** Below the finger, below the mouse, or reached with the keyboard. */
 @Composable
-private fun InteractionSource.isMarked(): Boolean {
+internal fun InteractionSource.isMarked(): Boolean {
     val isPressed by collectIsPressedAsState()
     val isHovered by collectIsHoveredAsState()
     val isFocused by collectIsFocusedAsState()
@@ -252,10 +252,10 @@ private fun InteractionSource.isMarked(): Boolean {
 
 /** A soft ground for the marked entry. The keyboard also gets a ring, because the ground alone is too quiet for that. */
 @Composable
-private fun Modifier.menuGround(
+internal fun Modifier.menuGround(
     touches: InteractionSource,
     isMarked: Boolean,
-    isDanger: Boolean,
+    isDanger: Boolean = false,
 ): Modifier {
     val colors = LocalNockerlColors.current
     val isFocused by touches.collectIsFocusedAsState()

@@ -11,7 +11,8 @@ class NavLineMeasuresTest {
     private fun stops(vararg names: String) = names.map { NockerlNavStop(it.lowercase(), it) }
 
     private val groups = listOf(NockerlNavGroup("Garden", stops("Pond")))
-    private val garden = NavSigns(stops("Greenhouse", "Watering", "Weather"), stops("Inbox", "Files"), groups)
+    private val garden =
+        NavSigns(stops("Greenhouse", "Watering", "Weather"), stops("Inbox", "Files"), groups, canAdd = true)
 
     private fun roomOn(
         width: Int,
@@ -68,7 +69,8 @@ class NavLineMeasuresTest {
     fun `the dots only stand there when there is something behind them`() {
         val screen = NavLineScreen(1280.0, 800.0)
         assertEquals(setOf("pond", NAV_LOGO.id), NavSigns(stops("Pond")).roomOn(screen, setOf("pond")).at.keys)
-        val many = NavSigns(stops(*Array(40) { "Bed $it" }), groups = groups).roomOn(screen, setOf("bed 0"))
+        val beds = NavSigns(stops(*Array(40) { "Bed $it" }), groups = groups, canAdd = true)
+        val many = beds.roomOn(screen, setOf("bed 0"))
         assertEquals("the list of all projects is behind the plus", NAV_PLUS.id, many.leadsToAll)
         assertEquals("a project without a sign is behind the dots", many.at[NAV_DOTS.id], many.placeOf("bed 39"))
         val few = garden.roomOn(screen, setOf("pond"))

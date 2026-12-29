@@ -139,7 +139,7 @@ class NavLineNamesTest {
             assertEquals(listOf("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost"), names().dropLast(2))
             for (way in listOf("More projects", "Add a project")) {
                 button(way).performClick()
-                val found = listOf("Bees", "Tools", "Shop", "Path, Garden")
+                val found = listOf("Bees", "Tools", "Shop", "Path, Garden", "Greenhouse, Garden, on the line")
                 assertEquals("$way: first whoever has no room", found, found.sortedBy { row(it).place().top })
                 button(way).performClick()
                 onNode(hasSetTextAction()).assertDoesNotExist()
@@ -148,7 +148,7 @@ class NavLineNamesTest {
             button("Add a project").performClick()
             button("House").performClick()
             button("Kitchen, House").performClick()
-            assertEquals(listOf("kitchen"), garden.tapped)
+            assertEquals(listOf("kitchen"), garden.added)
             onNode(hasSetTextAction()).assertDoesNotExist()
         }
     }
@@ -162,7 +162,7 @@ class NavLineNamesTest {
             val field = onNode(hasSetTextAction())
             field.performTextInput("kit")
             field.performImeAction()
-            assertEquals(listOf("kitchen"), garden.tapped)
+            assertEquals(listOf("kitchen"), garden.added)
             waitForIdle()
             field.assertDoesNotExist()
         }
