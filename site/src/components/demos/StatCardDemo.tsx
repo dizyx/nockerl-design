@@ -105,7 +105,7 @@ function deltaColor(d: StatDelta): string {
 const STYLES = `
 .nk-sc-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 .nk-sc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sc-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: stretch; }
 /* The TILE, a lifted card: neutral drop shadow + ~1px top catch-light. Card radius 16.
    A FIXED vertical stack: [head] [value] [footer]. The footer row is the flex-grower
@@ -162,7 +162,7 @@ const STYLES = `
 .nk-sc__chip svg { display: block; width: 18px; height: 18px; }
 .nk-sc--compact .nk-sc__chip svg { width: 15px; height: 15px; }
 .nk-sc__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16);
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* BODY: the headline figure + an inline delta, baseline-aligned. */
@@ -175,7 +175,7 @@ const STYLES = `
    inline-flex + align-items:center + line-height:1 sits the glyph ON the number's
    centerline so the triangle and figure share one optical baseline (no translate hack). */
 .nk-sc__delta { display: inline-flex; align-items: center; gap: var(--space-0-5);
-  font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   line-height: 1; font-variant-numeric: tabular-nums; }
 .nk-sc__delta-glyph { display: inline-flex; align-items: center; line-height: 1; font-size: var(--font-size-10); }
 .nk-sc__delta-since { color: var(--color-on-card-muted); font-family: var(--font-family-sans);
@@ -201,7 +201,7 @@ button.nk-sc:active { transform: translateY(0) scale(.992); filter: brightness(.
   box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 button.nk-sc:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-px); }
 .nk-sc__cta { font-size: var(--font-size-10);
-  color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+  color: var(--color-accent-primary); font-weight: var(--font-weight-label); }
 /* LOADING: a recessed shimmer bar (a well, not a lift). Holds the tile height. */
 .nk-sc__sk { border-radius: var(--radius-track); background:
   linear-gradient(90deg, color-mix(in srgb, var(--color-on-card) 6%, transparent) 25%,

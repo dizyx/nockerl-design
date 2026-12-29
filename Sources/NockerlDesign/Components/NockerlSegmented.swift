@@ -10,7 +10,7 @@
 //     SLIDES between segments via `matchedGeometryEffect`, a position-only transform
 //     (design-laws §7); nothing tweens its color.
 //   - Labels: selected = `accentPrimary` (cyan-on-plain, because the prior on-accent pick
-//     is moot with no fill to sit on) at medium weight; unselected = muted canvas ink.
+//     is moot with no fill to sit on) in the same weight as the others; unselected = muted canvas ink.
 //
 // Capability union (matching Compose `NockerlSegmented`): per-segment leading icons,
 // per-segment disable, and the SM density tier for tight settings rows. Tokens-pure;
@@ -150,7 +150,7 @@ public struct NockerlSegmented<T: Hashable>: View {
                         .font(.system(size: size.iconSize, weight: .medium))
                 }
                 Text(label(option))
-                    .font(.nockerl(size: size.fontSize, weight: active ? .medium : .regular))
+                    .font(.nockerl(size: size.fontSize, weight: .nockerlLabel))
             }
             .foregroundColor(ink)
             .padding(.vertical, size.verticalPadding)

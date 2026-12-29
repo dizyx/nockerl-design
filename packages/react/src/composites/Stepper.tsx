@@ -67,7 +67,7 @@ export const NOCKERL_STEPPER_STYLES = `
   width: var(--space-8); height: var(--space-8);          /* 32: clears the 24px web target */
   border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums; line-height: 1;
   border: var(--space-px) solid transparent;
   transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--motion-easing-standard), box-shadow .2s;
@@ -122,7 +122,7 @@ export const NOCKERL_STEPPER_STYLES = `
 /* ── label block (shared) ── */
 .nk-stp__lab { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .nk-stp--h .nk-stp__lab { align-items: center; text-align: center; }
-.nk-stp__title { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16);
+.nk-stp__title { font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; }
 .nk-stp__title--muted { color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); }
 .nk-stp__title--error { color: var(--color-status-error); }

@@ -194,6 +194,11 @@ public enum NockerlFonts {
 
 // MARK: - Public API
 
+public extension Font.Weight {
+    /// Names, tags, states and entries: every small word that is no running text. From a size of 16 on, it is `.medium`.
+    static let nockerlLabel = Font.Weight.regular
+}
+
 public extension Font {
     /// The Nockerl type factory: a `Font` resolved to the bundled Outfit /
     /// Space Mono face for [role] (family + size + weight from the tokens). Registers

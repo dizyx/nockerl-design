@@ -65,7 +65,7 @@ const STYLES = `
 /* ── one validated code entry: label → cell row → message ───────────────────── */
 .nk-otp { display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-otp + .nk-otp { margin-top: var(--space-6); }
-.nk-otp__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-otp__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* the row of cells: evenly spaced, with optional group separator. */
 .nk-otp__row { display: flex; align-items: center; gap: var(--space-2); }
 .nk-otp__sep { width: var(--space-3); height: var(--space-px); background: var(--color-divider); flex: 0 0 auto; border-radius: var(--radius-pill); }
@@ -151,7 +151,7 @@ const STYLES = `
   .nk-otp__spin { animation-duration: 1.4s; }
 }
 /* ── showcase scaffolding (matches ButtonDemo / TextFieldDemo) ───────────────── */
-.nk-otp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-otp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-otp-demo__group + .nk-otp-demo__group { margin-top: var(--space-8); }
 .nk-otp-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-6); }
 .nk-otp-demo__count b { color: var(--color-accent-primary); }

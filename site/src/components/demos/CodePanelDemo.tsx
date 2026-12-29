@@ -19,7 +19,7 @@ import { NockerlLanguageBadge } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-cp-demo { font-family: var(--font-family-sans); }
 .nk-cp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 /* the frame and the head of NockerlCodeBlock */
 .nk-cp { border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel); overflow: hidden; background: var(--color-canvas-alt); }
 .nk-cp__bar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-3);

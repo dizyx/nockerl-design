@@ -19,7 +19,7 @@ import {
 const STYLES = `
 .nk-fx-demo { font-family: var(--font-family-sans); }
 .nk-fx-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-fx-demo__row { display: flex; gap: var(--space-4); align-items: flex-start; flex-wrap: wrap; }
 .nk-fx-demo__shell { flex: 0 1 auto; width: min(100%, calc(var(--size-container-lg) - var(--space-8))); }
 .nk-fx-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }

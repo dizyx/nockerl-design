@@ -11,6 +11,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { Opened } from '../behaviors/OpeningRow.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { smallProse } from '../smallProse.js';
@@ -60,13 +61,13 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
 .nk-step__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-step__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-px)); }
-.nk-step__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-step__said { ${ONLY_SAID} }
 @media (prefers-reduced-motion: reduce) { .nk-step__all { transition: none; } }
 
 /* The task has an edge of its own and an arrow. Closed, it is one line, whatever stands in it. */
 .nk-task { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: calc(var(--space-1) + var(--space-0-5)) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control);
   color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); --nk-task-line: calc(var(--font-line-height-16) + var(--space-0-5)); }
-.nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-task__word { flex: 0 0 auto; color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-task__text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-task__text > * { white-space: normal; }
 /* The box behind code reaches 2 above and below the line. There is no other line that it could touch. */

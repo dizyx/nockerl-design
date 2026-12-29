@@ -75,7 +75,7 @@ export const NOCKERL_SELECT_STYLES = `
    so a horizontal-row / grid container neutralizes it with a plain class (space via gap).
    Otherwise it leaks into a row and the first select rides higher. */
 :where(.nk-sel + .nk-sel) { margin-top: var(--space-5); }
-.nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* The TRIGGER: a recessed WELL (fields sink). It is a BUTTON, not an input (you pick,
    you don't type). The recessed-well recipe (fill / border / radius / inner sink shadow +
    top catch-light / hover / cyan focus OUTLINE ring / error red border + ring / disabled)
@@ -123,7 +123,7 @@ export const NOCKERL_SELECT_STYLES = `
 @keyframes nk-sel-pop-up { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: ${HIGH}px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
-.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */

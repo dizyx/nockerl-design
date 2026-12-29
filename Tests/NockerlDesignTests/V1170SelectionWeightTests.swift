@@ -55,19 +55,19 @@ final class V1170SelectionWeightTests: XCTestCase {
         let stance = NockerlHudStyleDrawer.CursorStance.inkOnly
         XCTAssertEqual(stance.weight(isSelected: false, isHighlighted: false), .light)
         XCTAssertEqual(stance.weight(isSelected: false, isHighlighted: true), .light)
-        XCTAssertEqual(stance.weight(isSelected: true, isHighlighted: false), .medium)
+        XCTAssertEqual(stance.weight(isSelected: true, isHighlighted: false), .nockerlLabel)
     }
 
     /// INK + WEIGHT: the cursor takes ONE step so it is locatable while arrowing.
     func testInkAndWeightStanceStepsTheCursor() {
         let stance = NockerlHudStyleDrawer.CursorStance.inkAndWeight
         XCTAssertEqual(stance.weight(isSelected: false, isHighlighted: false), .light)
-        XCTAssertEqual(stance.weight(isSelected: false, isHighlighted: true), .medium)
-        XCTAssertEqual(stance.weight(isSelected: true, isHighlighted: false), .medium)
+        XCTAssertEqual(stance.weight(isSelected: false, isHighlighted: true), .nockerlLabel)
+        XCTAssertEqual(stance.weight(isSelected: true, isHighlighted: false), .nockerlLabel)
     }
 
-    /// §11 caps type at 500 (`.medium`). NEITHER stance may ever reach for semibold/bold:
-    /// the cursor is allowed at most ONE step, and that step tops out at medium.
+    /// Small words are 400 at most, and 500 begins at a size of 16. So the cursor is allowed ONE step, from light
+    /// to the weight of every small word.
     func testNoStanceExceedsTheWeightCap() {
         let cases: [NockerlHudStyleDrawer.CursorStance] = [.inkOnly, .inkAndWeight]
         for stance in cases {
@@ -75,8 +75,8 @@ final class V1170SelectionWeightTests: XCTestCase {
                 for isHighlighted in [true, false] {
                     let weight = stance.weight(isSelected: isSelected, isHighlighted: isHighlighted)
                     XCTAssertTrue(
-                        weight == .light || weight == .medium,
-                        "cursor stance produced a weight outside the light/medium pair (§11 caps at 500)"
+                        weight == .light || weight == .nockerlLabel,
+                        "cursor stance produced a weight outside the light/label pair"
                     )
                 }
             }

@@ -58,7 +58,7 @@ const STYLES = `
 /* NAV LIST (left drawer content): a section label + rows; selected = cyan edge + wash. */
 .nk-dw-nav { display: flex; flex-direction: column; gap: var(--space-px); }
 .nk-dw-nav__label { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-semibold); padding: var(--space-3) var(--space-2) var(--space-1); }
+  color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-label); padding: var(--space-3) var(--space-2) var(--space-1); }
 /* The nav ROWS are the NockerlNavItem primitive (.nk-nav*): it owns the row grammar, the
    lit-icon-stays active treatment (a cyan border + cyan ink + aria-current, with no fill and
    no left rail per design-laws section 6), the status dot, the trailing count pill, and the focus
@@ -74,17 +74,17 @@ const STYLES = `
   background: var(--color-accent-primary-soft); border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 30%, transparent); }
 .nk-dw-det__avatar svg { width: 22px; height: 22px; display: block; }
 .nk-dw-det__htxt { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
-.nk-dw-det__name { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card-alt); }
+.nk-dw-det__name { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card-alt); }
 .nk-dw-det__meta { font-size: var(--font-size-12); color: var(--color-on-card-alt-muted); }
 .nk-dw-kv { display: flex; flex-direction: column; gap: var(--space-px); }
 .nk-dw-kv__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; }
 .nk-dw-kv__row + .nk-dw-kv__row { border-top: var(--space-px) solid var(--color-alt-hairline); }
 .nk-dw-kv__k { font-size: var(--font-size-12); color: var(--color-on-card-alt-muted); }
-.nk-dw-kv__v { font-size: var(--font-size-14); color: var(--color-on-card-alt); font-weight: var(--font-weight-medium); text-align: right; }
+.nk-dw-kv__v { font-size: var(--font-size-14); color: var(--color-on-card-alt); font-weight: var(--font-weight-label); text-align: right; }
 .nk-dw-kv__v--accent { color: var(--color-accent-primary); }
 .nk-dw-kv__v--ok { color: var(--color-status-success); }
 .nk-dw-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.nk-dw-tag { font-size: var(--font-size-10); font-weight: var(--font-weight-medium); padding: var(--space-0-5) var(--space-2);
+.nk-dw-tag { font-size: var(--font-size-10); font-weight: var(--font-weight-label); padding: var(--space-0-5) var(--space-2);
   color: var(--color-on-card-alt-muted); background: color-mix(in srgb, var(--color-on-card-alt) 8%, transparent);
   border: var(--space-px) solid var(--color-alt-hairline); border-radius: var(--radius-pill); }
 
@@ -94,7 +94,7 @@ const STYLES = `
 
 /* demo chrome (on the canvas, not the drawer) */
 .nk-dw-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-dw-demo__ctl { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); }
 .nk-dw-demo__sep { width: var(--space-2); }
 .nk-dw-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }

@@ -146,7 +146,7 @@ public struct NockerlCallout: View {
                 }
                 VStack(alignment: .leading, spacing: NockerlSpace.space1) {
                     Text((title ?? tone.eyebrow).uppercased())
-                        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                         .foregroundColor(tone.intent == nil ? palette.onCardMuted : hue)
                     // `Text.italic(Bool)` is macOS 13+, and the package floor is 12, so
                     // the conditional is applied by branching on the Text itself.

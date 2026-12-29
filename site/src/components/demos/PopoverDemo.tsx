@@ -49,7 +49,7 @@ type PopId = 'profile' | 'rename' | 'filter' | 'invite';
 
 const STYLES = `
 .nk-pp-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-pp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-pp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-pp-demo__hint { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-1) 0 var(--space-3); }
 /* key hints in the caption are now the shared NockerlKbd primitive (self-styled raised keycap). */
 .nk-pp-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
@@ -68,7 +68,7 @@ const STYLES = `
 .nk-pp-spot--tr { top: var(--space-4); right: var(--space-4); }
 .nk-pp-spot--bl { bottom: var(--space-4); left: var(--space-4); }
 .nk-pp-spot--br { bottom: var(--space-4); right: var(--space-4); }
-.nk-pp-spot__cap { display: block; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
+.nk-pp-spot__cap { display: block; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin-bottom: var(--space-2); }
 .nk-pp-spot--tr .nk-pp-spot__cap, .nk-pp-spot--br .nk-pp-spot__cap { text-align: right; }
 
 /* the TRIGGERS are all real primitives now: the labelled (Rename / Filter) + icon (Invite)

@@ -34,7 +34,7 @@ const STYLES = `
 .nk-tree-demo { font-family: var(--font-family-sans); display: grid; gap: var(--space-6); max-width: 480px; }
 .nk-tree-demo__group { display: grid; gap: var(--space-2); }
 .nk-tree-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 .nk-tree-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: 0; }
 .nk-tree-demo__count b { color: var(--color-accent-primary); }
 `;

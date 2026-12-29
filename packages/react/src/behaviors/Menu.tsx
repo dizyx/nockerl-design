@@ -40,11 +40,11 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-menu[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-mn-menu--sub { z-index: 31; }
 /* a SECTION LABEL: small, muted, uppercase; the menu's wayfinding (Voice's caption row). */
-.nk-mn-section { box-sizing: border-box; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-mn-section { box-sizing: border-box; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 /* a SEPARATOR: a full-width hairline (Compose HorizontalDivider / Swift NockerlDivider). */
 .nk-mn-sep { height: var(--space-px); margin: var(--space-1) var(--space-2); background: var(--color-card-hairline); }
 /* an ITEM ROW: [check col] · [icon col] · label · [shortcut / chevron]. One row = one name. */
-.nk-mn-item { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: var(--space-2); font: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); text-align: left; text-decoration: none; cursor: pointer; color: var(--color-on-card); background: transparent; border: 0; border-radius: var(--radius-control); padding: var(--space-2) var(--space-2); min-height: calc(var(--space-8) + var(--space-1)); transition: background-color .1s, color .1s; }
+.nk-mn-item { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: var(--space-2); font: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-label); text-align: left; text-decoration: none; cursor: pointer; color: var(--color-on-card); background: transparent; border: 0; border-radius: var(--radius-control); padding: var(--space-2) var(--space-2); min-height: calc(var(--space-8) + var(--space-1)); transition: background-color .1s, color .1s; }
 /* the leading CHECK column, fixed width so labels align whether or not a row is checkable. */
 .nk-mn-item__check { flex: 0 0 auto; width: var(--space-5); display: inline-flex; align-items: center; justify-content: center; color: var(--color-accent-primary); }
 .nk-mn-item__check svg { display: block; width: 16px; height: 16px; }

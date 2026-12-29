@@ -21,7 +21,7 @@ import { NockerlJobRow, type NockerlJobState } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-jrd { font-family: var(--font-family-sans); }
 .nk-jrd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-jrd__lbl + .nk-jrd__lbl { margin-top: var(--space-5); }
 
 /* The INBOX card: one lifted surface, rows divided by hairlines (cards lift). */

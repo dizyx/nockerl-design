@@ -36,7 +36,7 @@ const STYLES = `
 
 /* ── Demo scaffolding (not part of the component) ───────────────────────── */
 .nk-lnk-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-lnk-demo__lbl + * { margin-top: 0; }
 .nk-lnk-demo__group + .nk-lnk-demo__group { margin-top: var(--space-6); }
 

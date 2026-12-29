@@ -125,7 +125,7 @@ export const NOCKERL_SLIDER_STYLES = `
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-bubble-tail);
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium); white-space: nowrap; pointer-events: none; opacity: 0;
+  font-weight: var(--font-weight-label); white-space: nowrap; pointer-events: none; opacity: 0;
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: opacity .12s, transform .12s var(--motion-easing-standard); }

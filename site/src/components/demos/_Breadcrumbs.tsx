@@ -115,7 +115,7 @@ export const BREADCRUMBS_STYLES = `
 .nk-bc__current {
   display: inline-flex; align-items: center; gap: var(--space-1);
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-16);
   color: var(--color-on-chrome);
   padding: var(--space-1) var(--space-2);
@@ -155,7 +155,7 @@ export const BREADCRUMBS_STYLES = `
 @keyframes nk-bc-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 .nk-bc__menu-item {
   display: flex; align-items: center; gap: var(--space-2); width: 100%;
-  font-family: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+  font-family: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-card);
   text-decoration: none; text-align: left;
   background: transparent; border: 0; border-radius: var(--radius-control);

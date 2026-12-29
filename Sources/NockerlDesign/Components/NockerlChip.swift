@@ -95,7 +95,7 @@ private struct ChipStyle: ButtonStyle {
                 selected ? palette.onAccent : NockerlContrast.softInk(palette.accentPrimary, in: palette)
 
             configuration.label
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .foregroundColor(label)
                 .padding(.horizontal, NockerlSpace.space3)
                 .padding(.vertical, NockerlSpace.space2)

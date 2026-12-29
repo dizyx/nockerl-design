@@ -32,7 +32,7 @@ const STYLES = `
 
 /* demo chrome */
 .nk-av-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-av-demo__sec + .nk-av-demo__sec { margin-top: var(--space-6); }
 .nk-av-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-av-demo__card {

@@ -84,9 +84,9 @@ button.nk-card:focus-visible { outline: var(--space-0-5) solid var(--color-accen
 }
 .nk-card__eyebrow {
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);
+  color: var(--color-accent-primary); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2);
 }
-.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); color: var(--color-on-card); }
+.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); margin: 0 0 var(--space-1); color: var(--color-on-card); }
 .nk-card__body { font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--color-on-card-muted); margin: 0; }
 .nk-card-demo__ladder {
   display: grid;
@@ -95,13 +95,13 @@ button.nk-card:focus-visible { outline: var(--space-0-5) solid var(--color-accen
 }
 .nk-card-demo__lbl {
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3);
 }
 .nk-card-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-card-demo__count b { color: var(--color-accent-primary); }
 .nk-card__rung { font-size: var(--font-size-28); font-weight: var(--font-weight-semibold); color: var(--color-on-card); line-height: 1; }
-.nk-card__rung span { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); margin-left: var(--space-1); }
-.nk-card__hint { font-size: var(--font-size-12); color: var(--color-accent-primary); margin: var(--space-2) 0 0; font-weight: var(--font-weight-medium); }
+.nk-card__rung span { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin-left: var(--space-1); }
+.nk-card__hint { font-size: var(--font-size-12); color: var(--color-accent-primary); margin: var(--space-2) 0 0; font-weight: var(--font-weight-label); }
 `;
 
 /** A single Nockerl card: the lifted surface the spec documents. */

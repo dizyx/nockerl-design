@@ -109,7 +109,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__about { gap: 0 6px; }
 .nk-msg--user :is(.nk-msg__words, .nk-msg__about) { justify-content: flex-end; }
 .nk-msg__status, .nk-msg__meta { box-sizing: border-box; padding: var(--space-0-5) 0; min-width: 0; }
-.nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-medium); }
+.nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-label); }
 /* As high as the first line, so that the sign stays beside it when the words break. */
 .nk-msg__sign { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--type-body-small-line-height); }
 :is(.nk-msg__sign, .nk-msg__action) svg { flex: 0 0 auto; display: block; width: 13px; height: 13px; }

@@ -95,7 +95,7 @@ const STYLES = `
   border-radius: var(--radius-control);
   background: var(--color-card-surface2);
   color: var(--color-on-card);
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 
@@ -115,7 +115,7 @@ const STYLES = `
 
 /* ── layout scaffolding ── */
 .nk-spin-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-spin-demo__sec + .nk-spin-demo__sec { margin-top: var(--space-6); }
 .nk-spin-demo__row { display: flex; gap: var(--space-5); flex-wrap: wrap; align-items: center; }
 .nk-spin-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); }
