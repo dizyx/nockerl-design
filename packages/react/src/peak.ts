@@ -50,11 +50,19 @@ export interface BoxSize {
   tagWidth: number;
 }
 
-/** Where the summit ends. It is as wide as the tag at first, and becomes the whole upper edge while the right shoulder arrives. */
-const summitOf = ({ right }: Peak, { width, tagLeft, tagWidth }: BoxSize, inset = 0): number => {
-  const beside = tagLeft + tagWidth;
-  return beside + (width - inset - ROUND - beside) * rises(right.at);
-};
+/** How round both upper corners are. Closed, their ends are half circles, however many lines somebody has written. Open, they are the ones of one line. */
+const cornerOf = ({ tag }: Peak, { height }: BoxSize): number => height / 2 + (Math.min(height / 2, ROUND) - height / 2) * rises(tag.at, 0, 0.3);
+
+/**
+ * Where the summit begins and ends. It begins at the tag, but not before the edge is straight, so no corner jumps when it begins to rise. It is as wide as
+ * the tag at first, and becomes the whole upper edge while the right shoulder arrives.
+ */
+function summitOf(peak: Peak, size: BoxSize, inset = 0): [from: number, to: number] {
+  const corner = cornerOf(peak, size);
+  const from = Math.max(size.tagLeft, corner);
+  const beside = Math.max(from, size.tagLeft + size.tagWidth);
+  return [from, beside + (size.width - inset - corner - beside) * rises(peak.right.at)];
+}
 
 /**
  * How high the line is at one place, `x` from the left end of the box. What stands on the line rides along with it: level on
@@ -62,10 +70,10 @@ const summitOf = ({ right }: Peak, { width, tagLeft, tagWidth }: BoxSize, inset 
  */
 export function heightAt(x: number, peak: Peak, size: BoxSize): number {
   const { tag, left, right } = peak;
-  const summit = summitOf(peak, size);
-  const slope = (from: number, to: number, part: number): number => size.lift * (from + (to - from) * Math.min(1, Math.max(0, part)));
-  if (x < size.tagLeft) return slope(left.at, tag.at, x / size.tagLeft);
-  return x <= summit ? size.lift * tag.at : slope(tag.at, right.at, (x - summit) / (size.width - summit));
+  const [from, to] = summitOf(peak, size);
+  const slope = (one: number, other: number, part: number): number => size.lift * (one + (other - one) * Math.min(1, Math.max(0, part)));
+  if (x < from) return slope(left.at, tag.at, x / from);
+  return x <= to ? size.lift * tag.at : slope(tag.at, right.at, (x - to) / (size.width - to));
 }
 
 /**
@@ -74,20 +82,19 @@ export function heightAt(x: number, peak: Peak, size: BoxSize): number {
  */
 export function outline(peak: Peak, size: BoxSize, inset: number, down = 0): string {
   const { tag, left, right } = peak;
-  const { width, height, lift, tagLeft } = size;
+  const { width, height, lift } = size;
   const above = (at: number): number => -lift * at + inset + down;
   const [from, to, bottom] = [inset, width - inset, height - inset + down];
-  // Closed, its ends are half circles, however many lines somebody has written. Only the upper corners change, and only while it opens.
-  const end = height / 2;
-  const corner = (at: number): number => end + (ROUND - end) * rises(at) - inset;
+  // Only the upper corners change, and only while it opens.
+  const [below, corner] = [height / 2 - inset, cornerOf(peak, size) - inset];
   const summit = summitOf(peak, size, inset);
   return polygon([
-    { x: from, y: bottom, round: end - inset },
-    { x: from, y: above(left.at), round: corner(left.at) },
-    { x: tagLeft, y: above(tag.at), round: 7 },
-    { x: summit, y: above(tag.at), round: 14 },
-    { x: to, y: above(right.at), round: corner(right.at) },
-    { x: to, y: bottom, round: end - inset },
+    { x: from, y: bottom, round: below },
+    { x: from, y: above(left.at), round: corner },
+    { x: summit[0], y: above(tag.at), round: 7 },
+    { x: summit[1], y: above(tag.at), round: 14 },
+    { x: to, y: above(right.at), round: corner },
+    { x: to, y: bottom, round: below },
   ]);
 }
 

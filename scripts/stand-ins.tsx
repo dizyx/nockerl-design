@@ -66,6 +66,12 @@ declare function showInChat(job: BackgroundJob): void;
 declare const isWorking: boolean;
 declare const isStopping: boolean;
 declare function stopReply(): void;
+declare const asked: { id: string; command: string } | undefined;
+declare function allow(question: { id: string }, howLong: 'once' | 'always'): void;
+declare function deny(question: { id: string }): void;
+declare function forget(): void;
+declare function record(): void;
+declare function AgainIcon(): ReactNode;
 declare function TerminalIcon(): ReactNode;
 
 // == chip

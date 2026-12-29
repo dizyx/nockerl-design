@@ -242,13 +242,31 @@ test('when the last job goes the box closes first, and then the tag goes with it
   pass(48);
   expect([host.querySelector<HTMLElement>('.nk-ci-tag')!.style.height, host.querySelector<HTMLElement>('.nk-ci-tag__words')!.style.opacity]).toEqual(['22px', '1']);
   // Nobody can reach anything of it any more.
-  expect([host.querySelector('.nk-ci-tag')!.hasAttribute('inert'), host.querySelector('.nk-ci-line__slot')!.hasAttribute('inert')]).toEqual([true, true]);
+  expect([host.querySelector('.nk-ci-tag')!.hasAttribute('inert'), host.querySelector('.nk-ci-line__content')!.hasAttribute('inert')]).toEqual([true, true]);
   pass(1200);
   expect([says(), list(), host.querySelectorAll('.nk-ci-line__draw').length, waiting.length]).toEqual([undefined, null, 0, 0]);
   // The next one does not open the list again.
   render({ ...running, line: '1 running', jobs: [job('b')] });
   pass(1000);
   expect([says(), list(), asked]).toEqual(['1 running', null, [true, false]]);
+});
+
+test('an app that takes the list away together with the last job hears that it has closed', () => {
+  const asked: boolean[] = [];
+  const running: NockerlRunning = { line: '1 running', jobs: [job('a')], onExpandedChange: (open) => void asked.push(open) };
+  const { host, render } = mountBox({ running });
+  act(() => host.querySelector<HTMLButtonElement>('.nk-ci-tag')!.click());
+  render({});
+  expect(asked).toEqual([true, false]);
+  // And the next one does not open it.
+  render({ running });
+  expect([asked, host.querySelectorAll('.nk-ci-line__list').length]).toEqual([[true, false], 0]);
+  // So does an app that keeps track of it by itself.
+  asked.length = 0;
+  render({ running: { ...running, expanded: true } });
+  render({});
+  render({});
+  expect(asked).toEqual([false]);
 });
 
 test('an app hears once that the list has closed, also when it does nothing about it', () => {

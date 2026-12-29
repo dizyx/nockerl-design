@@ -60,3 +60,28 @@ export const pictures = async (howMany: number): Promise<{ above: number; chip: 
   }
   return all;
 };
+
+/** All tags in this moment, from the left end of the box: where they begin and end, how high their middle stands above its upper edge, and whether the line goes through it. One that comes begins as a piece of the line. */
+export type Tag = { id: string; left: number; right: number; high: number; onLine: boolean; isPiece: boolean };
+export const tags = (): Promise<Tag[]> =>
+  page.evaluate(() => {
+    const box = document.querySelector('.nk-ci-line')!.getBoundingClientRect();
+    const edge = document.querySelector<SVGPathElement>('.nk-ci-line__edge');
+    return [...document.querySelectorAll('.nk-ci-tag')].map((tag) => {
+      const at = tag.getBoundingClientRect();
+      const [left, right, high] = [at.left - box.left, at.right - box.left, box.top - (at.top + at.bottom) / 2];
+      // The middle of the line lies three quarters of a pixel below its upper edge. A tag that comes begins there, and at the end its own middle lies on that edge.
+      const onLine = edge ? [0, 0.4, 0.75].some((below) => edge.isPointInStroke(new DOMPoint((left + right) / 2, below - high))) : Math.abs(high) < 1;
+      return { id: tag.getAttribute('data-tag')!, left, right, high, onLine, isPiece: at.height < 6 };
+    });
+  });
+/** What `look` finds in so many pictures of the screen, one after the other. */
+export async function each<T>(howMany: number, look: () => Promise<T>): Promise<T[]> {
+  const all: T[] = [];
+  for (let i = 0; i < howMany; i++) {
+    await page.clock.runFor(16);
+    all.push(await look());
+  }
+  return all;
+}
+export const of = (id: string) => (all: Tag[]) => all.find((tag) => tag.id === id)!;

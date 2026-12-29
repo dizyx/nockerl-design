@@ -1,24 +1,28 @@
 /**
- * MessageLine is the cyan line at the upper edge of the message box, with the tags on it: what still runs, and "Stop"
- * while a reply is written. It is an inner part of NockerlChatInput, and it is not published.
+ * MessageLine is the cyan line at the upper edge of the message box, with the tags on it: a question, what still runs, a notice, and
+ * "Stop" while a reply is written. It is an inner part of NockerlChatInput, and it is not published.
  *
- * A tag can open. Then it pulls the line up, and the line becomes the edge of a box with whatever belongs to the tag. The
- * box opens over the page and pushes nothing away. So it stays as high as the row where somebody writes, and he can go
- * on writing. Closed and at rest, nothing is drawn here: the message box is the one that it always was, with tags on it.
- * For everything else lineMoment.ts has the movement, and this part renders the pieces.
+ * A tag can open. Then it pulls the line up, and the line becomes the edge of a box with whatever belongs to the tag. The box opens over
+ * the page and pushes nothing away. So it stays as high as the row where somebody writes, and he can go on writing. Closed and at rest,
+ * nothing is drawn here: the message box is the one that it always was, with tags on it. For everything else useLineMovement has the
+ * movement, and this part renders the pieces.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { hasLayers, spend } from '../layers.js';
 import { hasRing } from '../opening.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
-import { play, wantsLessMotion } from '../spring.js';
-import { draw, fit, keepGone, momentAt, moveOn, type Drawn, type Wanted } from './lineMoment.js';
+import { unseenSaid } from '../unseen.js';
+import { keepGone } from './lineMoment.js';
+import { LineQuestion, type NockerlQuestion } from './LineQuestion.js';
 import { LineTag, type LineTagProps } from './LineTag.js';
 import { RunningJob, type NockerlRunningJob } from './RunningJob.js';
+import { useLineMovement } from './useLineMovement.js';
 
 /** What still runs, also after the reply, and what comes later. */
 export interface NockerlRunning {
@@ -34,8 +38,22 @@ export interface NockerlRunning {
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
 }
 
+/** Something that somebody should know before he goes on, like a recording that gave no text. */
+export interface NockerlNotice {
+  /** In a few words: "The recording gave no text". */
+  line: string;
+  /** Its sign, an svg. An error has one of its own. */
+  icon?: ReactNode;
+  /** Something went wrong. Its tag is red then. */
+  isError?: boolean | undefined;
+  /** Shows a small cross, and is called when somebody clicks on it. */
+  onDismiss?: (() => void) | undefined;
+}
+
 export interface MessageLineProps {
   running?: NockerlRunning | undefined;
+  question?: NockerlQuestion | undefined;
+  notice?: NockerlNotice | undefined;
   /** Shows "Stop" on the line. */
   onStop?: (() => void) | undefined;
   /** Somebody has stopped it, and it has not answered yet. */
@@ -60,13 +78,13 @@ export const MESSAGE_LINE_STYLES = `
 .nk-ci-line__edge { fill: none; stroke: var(--color-accent-primary); stroke-linejoin: round; transition: stroke .12s var(--motion-easing-standard); }
 .nk-ci-line:has(.nk-ci__field:focus) .nk-ci-line__edge { stroke: var(--color-accent-primary-hi); }
 
-/* The list comes out behind the row where somebody writes. Nothing of it is seen below the upper edge of that row. */
+/* What stands in the box comes out behind the row where somebody writes. Nothing of it is seen below the upper edge of that row. */
 .nk-ci-line__slot { position: absolute; left: 0; right: 0; bottom: 100%; overflow: clip; pointer-events: none; }
-.nk-ci-line__list { box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
-.nk-ci-line__item { position: relative; margin: 0; padding: 0; }
-.nk-ci-line__item::before, .nk-ci-line__above { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-px); background: var(--color-card-hairline); }
-.nk-ci-line__item::before { opacity: var(--nk-ci-hair, 1); }
-.nk-ci-line__item:first-child::before { opacity: var(--nk-ci-hair, 0); }
+.nk-ci-line__content { box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
+.nk-ci-line__row { position: relative; margin: 0; padding: 0; }
+.nk-ci-line__row::before, .nk-ci-line__above { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-px); background: var(--color-card-hairline); }
+.nk-ci-line__row::before { opacity: var(--nk-ci-hair, 1); }
+.nk-ci-line__row:first-child::before { opacity: var(--nk-ci-hair, 0); }
 .nk-ci-line__above { left: calc(var(--space-4) + var(--space-0-5)); right: calc(var(--space-4) + var(--space-0-5)); }
 
 /* What says something stands at the left, and "Stop" at the right, beside the round button. */
@@ -85,201 +103,169 @@ const STOP = (
   </NockerlIcon>
 );
 
-const idsOf = (all: { item: { id: string } }[]): string[] => all.map(({ item }) => item.id);
-/** What a change is worth a movement for: which one is open, and what stays. That the time of a job goes on is no reason. */
-const keyOf = ({ open, tags, rows }: Wanted): string => JSON.stringify([open, ...[tags, rows].map((all) => idsOf(all.filter(({ gone }) => !gone)))]);
+/** The tags that open something. */
+type Opener = 'question' | 'running';
+type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener | undefined; onRight?: boolean | undefined };
 
-/**
- * Moves the line to what is wanted, from where it is and with the speed that it has. When all of it has come to rest it
- * calls `onRest`, and that takes away what is gone.
- */
-function useMovement(host: RefObject<HTMLDivElement | null>, wanted: Wanted, there: boolean, onRest: () => void): void {
-  const moment = useRef(momentAt(wanted));
-  const stop = useRef<(() => void) | undefined>(undefined);
-  const now = useRef({ wanted, onRest });
-  const [rested, setRested] = useState(0);
-
-  const go = useRef((): void => {
-    const rest = (): void => {
-      stop.current = undefined;
-      moment.current = momentAt(now.current.wanted);
-      now.current.onRest();
-      // What is drawn stays until React has taken away what is gone.
-      setRested((times) => times + 1);
-    };
-    stop.current?.();
-    if (wantsLessMotion()) return rest();
-    const picture = (): Drawn => draw(host.current!, now.current.wanted, moment.current, false);
-    let drawn = picture();
-    stop.current = play(
-      () => moveOn(moment.current, now.current.wanted, drawn),
-      () => void (drawn = picture()),
-      rest,
-    );
-  }).current;
-
-  const key = keyOf(wanted);
-  const before = useRef({ key, there, tags: idsOf(wanted.tags), rows: idsOf(wanted.rows) });
-  useLayoutEffect(() => {
-    const was = before.current;
-    before.current = { key, there, tags: idsOf(wanted.tags), rows: idsOf(wanted.rows) };
-    now.current = { wanted, onRest };
-    if (was.key === key) return;
-    fit(host.current!, wanted, moment.current);
-    const { tags, rows } = moment.current;
-    if (wanted.open) moment.current.puller = wanted.open;
-    // What comes grows out of nothing. When the list only opens, all of its rows are there.
-    for (const id of idsOf(wanted.tags)) if (!tags.has(id)) tags.set(id, { at: was.tags.includes(id) ? 1 : 0, speed: 0 });
-    if (was.there) for (const id of idsOf(wanted.rows)) if (!rows.has(id)) rows.set(id, { at: was.rows.includes(id) ? 1 : 0, speed: 0, fades: true });
-    go();
-  });
-  useEffect(() => () => stop.current?.(), []);
-
-  // At rest, the drawing follows whatever gets larger or smaller: the window, the field while somebody writes, a row that shows all of its words, and a
-  // tag whose font arrives.
-  const pieces = `${idsOf(wanted.tags).join()} ${idsOf(wanted.rows).join()}`;
-  const hasTags = wanted.tags.length > 0;
-  useLayoutEffect(() => {
-    const box = host.current!;
-    if (!stop.current) draw(box, now.current.wanted, moment.current, true);
-    if (!hasTags) return;
-    const heights = new Map<Element, number>();
-    let wide = box.offsetWidth;
-    const look = (): void => {
-      const { rows } = now.current.wanted;
-      const sameWidth = wide === box.offsetWidth;
-      wide = box.offsetWidth;
-      if (!stop.current) fit(box, now.current.wanted, moment.current);
-      let grows = false;
-      box.querySelectorAll('.nk-job').forEach((job, i) => {
-        const [was, high] = [heights.get(job), (job as HTMLElement).offsetHeight];
-        heights.set(job, high);
-        if (stop.current || !sameWidth || !was || was === high || !rows[i]) return;
-        moment.current.rows.set(rows[i].item.id, { at: was / high, speed: 0, fades: false });
-        grows = true;
-      });
-      if (grows) go();
-      else if (!stop.current) draw(box, now.current.wanted, moment.current, true);
-    };
-    look();
-    const sizes = new ResizeObserver(look);
-    for (const part of [box, ...box.querySelectorAll('.nk-ci-tag, .nk-job')]) sizes.observe(part);
-    const windows = [window, window.visualViewport].filter((one) => !!one);
-    for (const one of windows) one.addEventListener('resize', look);
-    return () => {
-      sizes.disconnect();
-      for (const one of windows) one.removeEventListener('resize', look);
-    };
-  }, [go, hasTags, host, pieces, rested, there]);
-
-  // A tag that says something else gets as wide as its words. And what comes above the box while it is open, like a picture, stands on the line, too.
-  const words = JSON.stringify(wanted.tags.map(({ item }) => [item.words, item.time]));
-  const said = useRef(words);
-  useLayoutEffect(() => {
-    if (stop.current || !hasTags || (said.current === words && !there)) return;
-    said.current = words;
-    if (fit(host.current!, now.current.wanted, moment.current)) go();
-    else draw(host.current!, now.current.wanted, moment.current, true);
-  });
+/** All tags in their order. What went wrong counts more than what still runs, so a notice takes its place. */
+function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children'>, toggle: (id: Opener) => void): Tag[] {
+  const tags: Tag[] = [];
+  if (question) tags.push({ id: 'question', opens: 'question', tone: 'question', sign: SIGNS.hand, words: question.line, said: `${question.line}: ${question.title}`, onClick: () => toggle('question') });
+  if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, onDismiss: notice.onDismiss });
+  else if (running && running.jobs.length > 0) {
+    const { line, time, jobs } = running;
+    const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
+    tags.push({ id: 'running', opens: 'running', sign: 'dot', words: line || (time ? undefined : said), time, said, onClick: () => toggle('running') });
+  }
+  if (onStop) tags.push({ id: 'stop', onRight: true, sign: STOP, words: stopping ? 'Stopping' : 'Stop', said: stopping ? 'Stopping the reply' : 'Stop the reply', off: stopping, onClick: onStop });
+  return tags;
 }
 
-const NOTHING: NockerlRunning = { jobs: [] };
-type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens: boolean; onRight: boolean };
+/** Whether another question has come. When somebody answers one of three somewhere else, the next one is no reason to open the box again. */
+const hasCome = (before: NockerlQuestion | undefined, now: NockerlQuestion | undefined): boolean => {
+  if (!now || !before) return !!now;
+  const [was, is] = [before.of ?? 1, now.of ?? 1];
+  return is > was || (is === was && now.id !== before.id);
+};
 
-export function MessageLine({ running = NOTHING, onStop, stopping = false, children }: MessageLineProps) {
-  const { line, time, jobs, expanded, onExpandedChange } = running;
-  const some = jobs.length > 0;
-  const [ownOpen, setOwnOpen] = useState(false);
-  const isOpen = some && (expanded ?? ownOpen);
-  const change = (next: boolean): void => {
-    setOwnOpen(next);
-    onExpandedChange?.(next);
+export function MessageLine({ children, ...props }: MessageLineProps) {
+  const { running, question, notice, onStop, stopping } = props;
+  const isListed = !notice && !!running && running.jobs.length > 0;
+
+  // It opens by itself for a question. Otherwise somebody opens it, and only one tag at a time has it.
+  const [own, setOwn] = useState<Opener | undefined>(question && 'question');
+  const [asked, setAsked] = useState(question);
+  if (asked !== question) {
+    setAsked(question);
+    if (hasCome(asked, question)) setOwn('question');
+  }
+  const isOpen = { question: !!question && (question.expanded ?? own === 'question'), running: isListed && (running.expanded ?? own === 'running') };
+  const open: Opener | undefined = isOpen.question ? 'question' : isOpen.running ? 'running' : undefined;
+  // An app often takes a question or the list away together with its function. It hears all the same that the box has closed.
+  const given = useRef({ question, running });
+  const say = (id: Opener, next: boolean): void => (props[id] ?? given.current[id])?.onExpandedChange?.(next);
+  const change = (id: Opener, next: boolean): void => {
+    setOwn((now) => (next ? id : now === id ? undefined : now));
+    say(id, next);
+    if (next && open && open !== id) say(open, false);
   };
 
-  const wantedTags: Tag[] = [];
-  if (some) {
-    const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
-    wantedTags.push({ id: 'running', sign: 'dot', words: line || (time ? undefined : said), time, said, opens: true, onRight: false, onClick: () => change(!isOpen) });
-  }
-  if (onStop) wantedTags.push({ id: 'stop', sign: STOP, words: stopping ? 'Stopping' : 'Stop', said: stopping ? 'Stopping the reply' : 'Stop the reply', off: stopping, opens: false, onRight: true, onClick: onStop });
-
-  // The list is there until the box has closed. A tag and a row that are gone are seen until they have gone, with what they had.
-  const [there, setThere] = useState(isOpen);
-  if (isOpen && !there) setThere(true);
-  const [seen, setSeen] = useState({ running, onStop, stopping, isOpen, tags: keepGone([], wantedTags), rows: keepGone([], jobs) });
-  if (seen.running !== running || seen.onStop !== onStop || seen.stopping !== stopping || seen.isOpen !== isOpen)
-    setSeen({ running, onStop, stopping, isOpen, tags: keepGone(seen.tags, wantedTags), rows: some ? keepGone(there ? seen.rows : [], jobs) : seen.rows });
-  const { tags, rows } = seen;
+  const wantedTags = tagsOf(props, (id) => change(id, open !== id));
+  const [wantedContents, jobs] = [open ? [{ id: open }] : [], isListed ? running.jobs : []];
+  const next = { running, question, notice, onStop, stopping, open };
+  // What is gone is seen until it has gone, with what it had. The rows of a list that closes stay as they are.
+  const [seen, setSeen] = useState({ ...next, last: question, tags: keepGone([], wantedTags), contents: keepGone([], wantedContents), rows: keepGone([], jobs) });
+  if ((Object.keys(next) as (keyof typeof next)[]).some((one) => seen[one] !== next[one]))
+    setSeen({
+      ...next,
+      last: question ?? seen.last,
+      tags: keepGone(seen.tags, wantedTags),
+      contents: keepGone(seen.contents, wantedContents),
+      rows: isListed ? keepGone(seen.contents.some(({ item }) => item.id === 'running') ? seen.rows : [], jobs) : seen.rows,
+    });
+  const { tags, contents, rows, last } = seen;
+  const isThere = contents.length > 0;
 
   const host = useRef<HTMLDivElement>(null);
-  useMovement(host, { open: isOpen ? 'running' : undefined, tags, rows }, there, () => {
-    if ([...tags, ...rows].some(({ gone }) => gone)) setSeen((was) => ({ ...was, tags: was.tags.filter(({ gone }) => !gone), rows: was.rows.filter(({ gone }) => !gone) }));
-    if (!isOpen) setThere(false);
+  const isShown = (id: Opener): boolean => contents.some(({ item }) => item.id === id);
+  const allRows = [...(isShown('question') ? [{ item: { id: 'question', of: 'question' }, gone: false }] : []), ...(isShown('running') ? rows.map(({ item, gone }) => ({ item: { id: `job ${item.id}`, of: 'running' }, gone })) : [])];
+  useLineMovement(host, { open, tags, contents, rows: allRows }, () => {
+    if ([...tags, ...contents, ...rows].some(({ gone }) => gone))
+      setSeen((was) => ({ ...was, tags: was.tags.filter(({ gone }) => !gone), contents: was.contents.filter(({ gone }) => !gone), rows: was.rows.filter(({ gone }) => !gone) }));
   });
 
-  // When the last job is gone, the list closes. And it stays closed when the next one comes.
-  const had = useRef(some);
-  useEffect(() => {
-    const went = had.current && !some;
-    had.current = some;
-    if (went && (expanded ?? ownOpen)) change(false);
+  // When a question comes, the caller hears that the box opens for it, and closes for the list. When the question is answered, or the last job is gone, the
+  // box closes. And the list stays closed when the next job comes.
+  const was = useRef<{ question: NockerlQuestion | undefined; open: Opener | undefined; isListed: boolean }>({ question: undefined, open: undefined, isListed });
+  useLayoutEffect(() => {
+    const before = was.current;
+    was.current = { question, open, isListed };
+    if (hasCome(before.question, question) && before.open !== 'question') {
+      say('question', true);
+      if (before.open === 'running') say('running', false);
+    } else if (before.question && !question && before.open === 'question') change('question', false);
+    if (before.isListed && !isListed && ((running ?? given.current.running)?.expanded ?? own === 'running')) change('running', false);
+    given.current = { question, running };
   });
+
+  const announce = useAnnounce();
+  const asks = question && `Question: ${question.title}`;
+  useEffect(() => {
+    if (asks) announce(unseenSaid(asks));
+  }, [announce, asks, question?.id]);
+  const says = notice?.line;
+  useEffect(() => {
+    if (says) announce(unseenSaid(says));
+  }, [announce, says]);
 
   // Whoever is with the keyboard in something that closes or goes, is at its tag then, and in the field when the tag goes, too.
   useLayoutEffect(() => {
     const at = document.activeElement;
     const box = host.current!;
     if (!at || !box.contains(at) || !hasRing(at) || !at.closest('.nk-ci-line [inert]')) return;
-    const tag = at.closest('.nk-ci-line__slot') && box.querySelector<HTMLElement>('.nk-ci-tag:not([inert])[aria-controls]');
+    const content = at.closest<HTMLElement>('.nk-ci-line__content')?.dataset['content'];
+    const tag = content && box.querySelector<HTMLElement>(`.nk-ci-tag[data-tag=${content}]:not([inert])`);
     (tag || box.querySelector<HTMLElement>('.nk-ci__field'))?.focus({ preventScroll: true });
   });
 
   // Escape closes the box, and nobody else hears that key then: from inside, and when the focus is nowhere.
   const onKeyDown = (event: ReactKeyboardEvent): void => {
-    if (!isOpen || event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+    if (!open || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
     spend(event);
-    change(false);
+    change(open, false);
   };
-  const close = useRef(change);
-  useEffect(() => void (close.current = change));
+  const close = useRef(() => {});
+  useEffect(() => void (close.current = () => open && change(open, false)));
   useEffect(() => {
-    if (!isOpen) return;
+    if (!open) return;
     const hear = (event: KeyboardEvent): void => {
       const isNowhere = event.target === document.body || event.target === document.documentElement;
       if (event.key !== 'Escape' || event.defaultPrevented || !isNowhere || hasLayers()) return;
       spend(event);
-      close.current(false);
+      close.current();
     };
     window.addEventListener('keydown', hear, true);
     return () => window.removeEventListener('keydown', hear, true);
-  }, [isOpen]);
+  }, [open]);
 
   const id = useId();
   const show = (right: boolean) =>
-    tags.filter(({ item }) => item.onRight === right).map(({ item: { opens, onRight: _, ...tag }, gone }) => <LineTag key={tag.id} {...tag} open={opens ? isOpen : undefined} controls={opens && there ? id : undefined} gone={gone} />);
+    tags
+      .filter(({ item }) => !!item.onRight === right)
+      .map(({ item: { opens, onRight: _, ...tag }, gone }) => <LineTag key={tag.id} {...tag} open={opens && open === opens} controls={opens && isShown(opens) ? `${id}${opens}` : undefined} gone={gone} />);
   return (
-    <div ref={host} className={['nk-ci-line', there ? 'nk-ci-line--open' : '', tags.length > 0 ? 'nk-ci-line--tagged' : ''].filter(Boolean).join(' ')} onKeyDown={onKeyDown}>
+    <div ref={host} className={['nk-ci-line', isThere ? 'nk-ci-line--open' : '', tags.length > 0 ? 'nk-ci-line--tagged' : ''].filter(Boolean).join(' ')} onKeyDown={onKeyDown}>
       {tags.length > 0 && <div className="nk-ci-line__left">{show(false)}</div>}
-      {there && (
+      {isThere && (
         <>
           <svg className="nk-ci-line__draw" aria-hidden="true">
             <path className="nk-ci-line__shadow" />
             <path className="nk-ci-line__ground" />
             <path className="nk-ci-line__light" />
           </svg>
-          <div className="nk-ci-line__slot" inert={!isOpen}>
-            <ul id={id} className="nk-ci-line__list" role="list" aria-label="What still runs">
-              {rows.map(({ item, gone }) => (
-                <li key={item.id} className="nk-ci-line__item" inert={gone}>
-                  <RunningJob {...item} />
-                </li>
-              ))}
-            </ul>
+          <div className="nk-ci-line__slot">
+            {contents.map(({ item, gone }) =>
+              item.id === 'running' ? (
+                <ul key="running" id={`${id}running`} className="nk-ci-line__content nk-ci-line__list" data-content="running" role="list" aria-label="What still runs" inert={gone}>
+                  {rows.map(({ item: job, gone: goes }) => (
+                    <li key={job.id} className="nk-ci-line__row nk-ci-line__item" data-row={`job ${job.id}`} inert={goes}>
+                      <RunningJob {...job} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div key="question" id={`${id}question`} className="nk-ci-line__content" data-content="question" inert={gone}>
+                  <div className="nk-ci-line__row" data-row="question">
+                    {last && <LineQuestion {...last} isOpen={open === 'question'} />}
+                  </div>
+                </div>
+              ),
+            )}
           </div>
         </>
       )}
       {children}
-      {there && (
+      {isThere && (
         <>
           <div className="nk-ci-line__above" />
           <svg className="nk-ci-line__draw nk-ci-line__draw--edge" aria-hidden="true">

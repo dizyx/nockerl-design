@@ -20,6 +20,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { COPY_TEXT, CopySign, NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { SIGNS } from '../primitives/SignChip.js';
 import { softInk } from '../softInk.js';
 
 /** Who wrote a message. It decides the side, the color, and where the small corners are. */
@@ -139,33 +140,16 @@ export const NOCKERL_MESSAGE_STYLES = `
 }
 `;
 
-// Lucide: circle-alert, triangle-alert, square.
-const alert = (
-  <NockerlIcon>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 8v4M12 16h.01" />
-  </NockerlIcon>
-);
 const dot = <span className="nk-msg__dot" />;
 
 const STATUS: Record<NockerlMessageStatus, { word: string; sign: ReactNode }> = {
   sending: { word: 'Sending', sign: dot },
   sent: { word: 'Sent', sign: <NockerlIcon name="check" /> },
-  unsure: {
-    word: 'May not have sent',
-    sign: <NockerlIcon path="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />,
-  },
-  notSent: { word: 'Not sent', sign: alert },
+  unsure: { word: 'May not have sent', sign: SIGNS.risk },
+  notSent: { word: 'Not sent', sign: SIGNS.alert },
   working: { word: 'Working', sign: dot },
-  stopped: {
-    word: 'Stopped',
-    sign: (
-      <NockerlIcon>
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-      </NockerlIcon>
-    ),
-  },
-  failed: { word: 'Reply failed', sign: alert },
+  stopped: { word: 'Stopped', sign: SIGNS.square },
+  failed: { word: 'Reply failed', sign: SIGNS.alert },
 };
 
 /** A change to one of these is read out. Somebody who can't see it would wait for nothing otherwise. */

@@ -1,36 +1,12 @@
 // What only a browser can tell about "Stop" on the line of the message box: that it rides on the line, that no tag ever lies on another one, that nothing
 // jumps when it says something else, and that what stands above the box goes up with the line. `bun run pictures:browser`.
 import { expect, test } from 'bun:test';
-import { boxOf, called, change, click, count, drawn, hold, job, page, show, TWO, useBox } from './box';
+import { boxOf, called, change, click, count, drawn, each, hold, job, of, page, show, tags, TWO, useBox } from './box';
 import type { Given } from './running';
 
 useBox();
 const RUNS: Given = { ...TWO, reply: 'runs' };
 const STOPPING: Given = { ...TWO, reply: 'stopping' };
-
-/** All tags in this moment, from the left end of the box: where they begin and end, how high their middle stands above its upper edge, and whether the line goes through it. One that comes begins as a piece of the line. */
-type Tag = { id: string; left: number; right: number; high: number; onLine: boolean; isPiece: boolean };
-const tags = (): Promise<Tag[]> =>
-  page.evaluate(() => {
-    const box = document.querySelector('.nk-ci-line')!.getBoundingClientRect();
-    const edge = document.querySelector<SVGPathElement>('.nk-ci-line__edge');
-    return [...document.querySelectorAll('.nk-ci-tag')].map((tag) => {
-      const at = tag.getBoundingClientRect();
-      const [left, right, high] = [at.left - box.left, at.right - box.left, box.top - (at.top + at.bottom) / 2];
-      // The middle of the line lies three quarters of a pixel below its upper edge.
-      return { id: tag.getAttribute('data-tag')!, left, right, high, onLine: edge ? edge.isPointInStroke(new DOMPoint((left + right) / 2, 0.75 - high)) : Math.abs(high) < 1, isPiece: at.height < 3 };
-    });
-  });
-/** What `look` finds in so many pictures of the screen, one after the other. */
-async function each<T>(howMany: number, look: () => Promise<T>): Promise<T[]> {
-  const all: T[] = [];
-  for (let i = 0; i < howMany; i++) {
-    await page.clock.runFor(16);
-    all.push(await look());
-  }
-  return all;
-}
-const of = (id: string) => (all: Tag[]) => all.find((tag) => tag.id === id)!;
 
 test('it stands on the line, left of the round button, with or without another tag', async () => {
   for (const given of [{ jobs: [], reply: 'runs' }, RUNS] satisfies Given[]) {
