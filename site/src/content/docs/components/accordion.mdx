@@ -132,7 +132,7 @@ The page about the [list item](/components/list-item/) has its table.
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
     { name: 'mode', type: 'NockerlAccordionMode', default: 'SINGLE', description: 'With <code>SINGLE</code>, a section closes when another one opens. With <code>MULTIPLE</code>, several can stay open.' },
     { name: 'initiallyExpanded', type: 'Set<String>', default: 'emptySet()', description: 'The sections that are open in the beginning, while the accordion keeps track by itself.' },
-    { name: 'expanded', type: 'Set<String>?', default: 'null', description: 'The sections that are open, when you keep track. It needs <code>onExpandedChange</code>.' },
+    { name: 'expanded', type: 'Set<String>?', default: 'null', description: 'The sections that are open, when the app keeps track. It needs <code>onExpandedChange</code>.' },
     { name: 'onExpandedChange', type: '((Set<String>) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes a section, with all that are open then.' },
     { name: 'zebra', type: 'Boolean', default: 'false', description: 'An experiment: every second section has a slightly gray ground.' },
   ]}
@@ -161,7 +161,7 @@ Each section is a `NockerlAccordionItem`:
     { name: 'items', type: '[NockerlAccordionItem]', required: true, description: 'The sections, from the first to the last.' },
     { name: 'mode', type: 'NockerlAccordionMode', default: '.single', description: 'With <code>.single</code>, a section closes when another one opens. With <code>.multiple</code>, several can stay open.' },
     { name: 'initiallyExpanded', type: 'Set<String>', default: '[]', description: 'The sections that are open in the beginning, while the accordion keeps track by itself.' },
-    { name: 'expanded', type: 'Binding<Set<String>>?', default: 'nil', description: 'The sections that are open, when you keep track.' },
+    { name: 'expanded', type: 'Binding<Set<String>>?', default: 'nil', description: 'The sections that are open, when the app keeps track.' },
     { name: 'zebra', type: 'Bool', default: 'false', description: 'An experiment: every second section has a slightly gray ground.' },
   ]}
 />
@@ -183,7 +183,7 @@ Each section is a `NockerlAccordionItem`. `headerAccessory` can be left out:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The part:** Kotlin and Swift have `NockerlAccordion`, which can keep track by itself of what is open. On the web, you do that.
+- **The part:** Kotlin and Swift have `NockerlAccordion`, which can keep track by itself of what is open. On the web, the app does that.
 - **Beside the heading:** on Kotlin and Swift there can be a button, in `headerAccessory`. On the web there is only room for something
   that nobody clicks, like a [badge](/components/badge/), because the whole row is one button.
 - **An icon, a second line, a section that nobody can open:** only on the web.

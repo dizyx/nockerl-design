@@ -1,13 +1,13 @@
 ---
 title: Breadcrumbs
-description: The way to this page, where every step is a link back. Not in our packages yet.
+description: The way to this page, where every step is a link back. Not in the packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
 import BreadcrumbsDemo from '../../../components/demos/BreadcrumbsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, it is a row of our
+The web package does not have this part yet. The example shows how it is drawn. Today, it is a row of
 [links](/components/link/), as in the code below.
 
 For a page deep down in something, like a file in a folder in a project. It is for a large screen. On a phone, a way back and the name
@@ -29,7 +29,7 @@ import { NockerlIcon, NockerlLink } from '@dizyx/nockerl-react';
 export function Trail({ way, here }: { way: { name: string; href: string }[]; here: string }) {
   return (
     <nav
-      aria-label="Where you are"
+      aria-label="Path to this page"
       style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}
     >
       {way.map(({ name, href }) => (

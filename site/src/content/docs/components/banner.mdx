@@ -36,7 +36,7 @@ export function SessionBanners() {
         onAction={retry}
       />
 
-      {/* With an X. Taking the banner away is up to you. */}
+      {/* With an X. Taking the banner away is up to the app. */}
       <NockerlBanner
         intent="success"
         message={<><b>nockerl-design</b> is live.</>}
@@ -135,7 +135,7 @@ The round icon is also a part of its own. A screen reader doesn't hear it, so sa
     { name: 'showIcon', type: 'Boolean', default: 'true', description: 'The round icon at the start. <code>false</code> leaves it out.' },
     { name: 'actionLabel', type: 'String?', default: 'null', description: 'The words on a button at the end. It needs <code>onAction</code>.' },
     { name: 'onAction', type: '(() -> Unit)?', default: 'null', description: 'Called on a tap on that button.' },
-    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to you.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to the app.' },
   ]}
 />
 
@@ -165,7 +165,7 @@ The round icon is also a part of its own. A screen reader doesn't hear it, so sa
     { name: 'showIcon', type: 'Bool', default: 'true', description: 'The round icon at the start. <code>false</code> leaves it out.' },
     { name: 'actionLabel', type: 'String?', default: 'nil', description: 'The words on a button at the end. It needs <code>onAction</code>.' },
     { name: 'onAction', type: '(() -> Void)?', default: 'nil', description: 'Called on a tap on that button.' },
-    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to you.' },
+    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'Shows an X at the end, and is called on a tap on it. Taking the banner away is up to the app.' },
   ]}
 />
 
@@ -188,6 +188,6 @@ The round icon is also a part of its own. A screen reader doesn't hear it, so sa
 - **Kinds:** only the web has `neutral`, which has no color.
 - **The round icon:** sunk on the web, and a full circle on Kotlin and Swift.
 - **A screen reader** says a new banner on the web and on Kotlin, a warning and a danger at once. Swift doesn't say it, so post an
-  announcement yourself when it can't wait.
+  announcement when it can't wait.
 - **On a wide screen:** on Kotlin it stops growing at some point, and stands in the middle.
 </DocCallout>

@@ -107,9 +107,9 @@ NockerlBadge.language("Swift")
 The language of a piece of code has a badge of its own. It is gray and in small letters for code, and it is the same in a
 [code block](/components/code-block/) and in a [diff](/components/diff/). "TypeScript" becomes `typescript` by itself.
 
-<DocCallout tone="tip" title="A color of your own, if you need one">
-We have no colors for languages. On the web you can pass your own with `color`, for example one for TypeScript and another for
-Kotlin. Kotlin and Swift have no such setting.
+<DocCallout tone="tip" title="Any other color">
+There are no colors for languages. On the web and on Kotlin, `color` takes any color, for example one for TypeScript and another
+for Kotlin. Swift has no such setting.
 </DocCallout>
 
 <PropsTable nameLabel="Prop" component="NockerlLanguageBadge" of="NockerlLanguageBadge" />
@@ -173,7 +173,7 @@ A badge with a count:
   nameLabel="Parameter"
   rows={[
     { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: '.danger', description: 'Its color: <code>.accent</code> and <code>.info</code> are cyan, <code>.success</code> is green, <code>.warning</code> yellow, <code>.danger</code> red and <code>.agent</code> orange. <code>.custom</code> takes one of your own.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: '.danger', description: 'Its color: <code>.accent</code> and <code>.info</code> are cyan, <code>.success</code> is green, <code>.warning</code> yellow, <code>.danger</code> red and <code>.agent</code> orange. <code>.custom</code> takes any other color.' },
     { name: 'label', type: 'String?', default: 'nil', description: 'What a screen reader says, like "3 unread". With <code>nil</code> it is only the number.' },
   ]}
 />

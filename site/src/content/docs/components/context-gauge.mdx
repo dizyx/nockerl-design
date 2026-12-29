@@ -53,7 +53,7 @@ export function Context({ used, all }: { used: number; all: number }) {
 
 ```kotlin
 // There is no gauge on Kotlin yet. This is the bar of
-// Material, with our colors and the same limits.
+// Material, with the same colors and the same limits.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -85,5 +85,5 @@ There is no gauge on Swift yet.
 
 <PropsTable nameLabel="Prop" component="NockerlGauge" />
 
-For a part of your own with the same limits, `gaugeBand(ratio)` says which of the three it is: `safe`, `warning` or `critical`. Their
+For another part with the same limits, `gaugeBand(ratio)` says which of the three it is: `safe`, `warning` or `critical`. Their
 colors are in `GAUGE_BAND_FILL`.
