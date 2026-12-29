@@ -2,6 +2,36 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.7.0
+
+### React
+
+- **A `NockerlTooltip` in one line:** `<NockerlTooltip text="Copy link">` around a button. The words stand above the whole page, so no column that scrolls cuts them off, and they turn to a side that has room. A button that is off can have one too, to say why. A screen reader hears the words together with the button. A finger gets none. The form with a function stays as it is, and without a `stageRef` its tips stand above the page, too.
+- **Going quickly from one button to the next, with `delayMs={0}`,** no longer takes the second tooltip away after a moment. And a long word breaks in a tooltip.
+- **A `NockerlDialog`, a `NockerlDrawer` and a `NockerlBottomSheet` need no `stage` any more.** Without one they lie above the whole page, wherever they are written in it, so no column cuts them off. The page behind them can't be used meanwhile, holds still, and a screen reader does not find it. A dialog is never higher than the window: its middle scrolls, and the title and the buttons stay. The same goes for `NockerlOverlay`. With a `stage`, everything is as before.
+- **The focus goes back to where it was when one of them closes,** also in a `stage`. Until now, every app had to do that by itself. Whoever still does it in `onDismiss` can leave it like that.
+- **Escape does one thing at a time.** When a dialog closes with it, nothing behind it hears the key.
+- **New: `NockerlToastHost` and `nockerlToast()`.** The host stands once at the end of an app, and the function shows a message from anywhere, also outside of React. At most three stand in the corner, with the look and the movement of our website. They lie above everything, also above a dialog, and can be closed there. `NockerlToast` stays as the single card.
+- **A `NockerlToast` waits while the tab is in the background,** as it does while somebody points at it. And `duration={Infinity}` stays, as `0` does. It closed at once.
+- **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
+- **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
+- **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
+- **A `NockerlMenu` and a `NockerlPopover` in one line around a button:** `<NockerlMenu items={actions} onActivate={run}>`, and `<NockerlPopover label="Cluster" content={<Cluster />}>`. They lie above the whole page, so no column cuts them off, and take care of the keys and the focus by themselves. Without room on their side they open on another one, or they get lower and scroll. The forms with a function and with a `handleRef` stay as they are, and need no `stageRef`, `triggerRefs` or `boundaryRef` any more.
+- **An entry of a menu can be off, with `disabled`, or a real link, with `href`.** And `onActivate` also gets the click, for your own router.
+- **The list that an entry of a menu opens stands right beside its menu,** wherever that is. It stood too far to the right and too low, by as much as its menu was away from the corner of the stage. At the lower right it was outside of the window.
+- **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog that an entry opens gives it back to the button.
+- **The `place` of a `NockerlPopover` counts.** It did nothing until now.
+- **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
+- **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
+- **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
+- **The two handles of a `NockerlRangeSlider` stand at the ends of the filled part.** With 20 and 70 of 100, they stood at 29 and 63.
+- **A slider keeps all digits of its `step`.** With a `step` of 0.25 it said 0.3, 0.5 and 0.8, and with one of 2.5 it said 3 and 5. Your app got these values, too.
+- **The line in a `NockerlSessionChip` and a `NockerlContextChip` shows how full the context is.** It was always empty.
+- **A `NockerlFileExplorer` without files looks the same in every app.** The box with "No files" was 90 or 58 pixels high, depending on which of our style sheets came last.
+- **A folder that is off in a `NockerlTree` stays as it is,** also with the arrow keys. A click did nothing already.
+- **A `NockerlChip` with nothing but an X is no longer "not pressed" for a screen reader.** Only one that somebody can choose says that, so pass `selected={false}` there.
+- **The number on a `NockerlNavItem` with `layout="stack"` stands beside the icon.** It lay on top of it, and nobody could read it.
+
 ## 2.6.1
 
 Released 2026-12-28. Fixes for the web, first of all for Enter in a `NockerlDialog`. There is nothing to change in your code. Android and Swift are the same as in 2.6.0.

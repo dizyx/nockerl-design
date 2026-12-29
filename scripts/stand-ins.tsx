@@ -7,7 +7,6 @@
 
 // == approval-content
 declare const open: boolean;
-declare const stage: HTMLElement | null;
 declare const choices: { value: string; label: string }[];
 declare const choice: string;
 declare function setChoice(next: string): void;
@@ -31,7 +30,7 @@ declare function retry(): void;
 declare function openLogs(): void;
 
 // == bottom-sheet
-interface SheetProps { open: boolean; stage: HTMLElement | null; onDismiss: () => void }
+interface SheetProps { open: boolean; onDismiss: () => void }
 declare function share(): void;
 declare function rename(): void;
 declare function remove(): void;
@@ -83,7 +82,7 @@ declare function setActivePath(path: string): void;
 declare function closeFile(path: string): void;
 
 // == dialog
-interface Props { open: boolean; name: string; stage: HTMLElement | null; onCancel: () => void; onDelete: () => void }
+interface Props { open: boolean; name: string; onCancel: () => void; onDelete: () => void }
 
 // == diff
 declare const before: string;
@@ -205,6 +204,7 @@ declare function TrashIcon(): ReactNode;
 // == menu
 declare function run(id: string): void;
 declare function MoreIcon(): ReactNode;
+declare const entries: import('@dizyx/nockerl-react').MenuItem[];
 
 // == message
 declare const reply: string;
@@ -282,7 +282,10 @@ declare const thoughts: string;
 declare const answer: ReactNode;
 
 // == toast
-declare function resend(): void;
+declare function Pages(): ReactNode;
+declare function archiveSession(id: string): Promise<void>;
+declare function restoreSession(id: string): void;
+declare function takeAway(): void;
 
 // == tool-card
 declare const command: string;

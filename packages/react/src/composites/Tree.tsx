@@ -425,11 +425,11 @@ export function NockerlTree({
     if (e.key === 'ArrowDown' && idx < flat.length - 1) focusRow(flat[idx + 1]!);
     else if (e.key === 'ArrowUp' && idx > 0) focusRow(flat[idx - 1]!);
     else if (e.key === 'ArrowRight' && node?.kind === 'folder') {
-      // expand, then enter: if already open, move into the first child; else open it.
+      // expand, then enter: if already open, move into the first child; else open it. One that is off stays as it is.
       if (open) { if (node.children?.[0]) focusRow(node.children[0].id); }
-      else toggle(node.id);
+      else if (!node.disabled) toggle(node.id);
     } else if (e.key === 'ArrowLeft') {
-      if (open) toggle(node!.id);                                                     // collapse, then climb
+      if (open && !node.disabled) toggle(node.id);                                    // collapse, then climb
       else if (path && path.length > 1) focusRow(path[path.length - 2]!.id);
     } else if (e.key === 'Home' && flat[0]) focusRow(flat[0]);
     else if (e.key === 'End' && flat.length) focusRow(flat[flat.length - 1]!);

@@ -2,7 +2,7 @@
  * serve.ts: puts a page of this folder together and serves it to the browser.
  */
 import { join } from 'node:path';
-import { chromium, type BrowserContextOptions } from 'playwright-core';
+import { chromium, firefox, webkit, type BrowserContextOptions } from 'playwright-core';
 
 export async function serve(page: string) {
   const built = await Bun.build({
@@ -23,10 +23,18 @@ export async function serve(page: string) {
   });
 }
 
-/** Opens a page of this folder, for a test that needs a real browser. `args` are for the browser itself, and `device` says what somebody holds in the hand. */
+/** The browser of the tests. It is Chromium on GitHub, and `BROWSER=firefox` or `webkit` tries the same in another one. */
+function launch(args: string[]) {
+  const name = process.env['BROWSER'] ?? 'chromium';
+  if (name === 'firefox') return firefox.launch();
+  if (name === 'webkit') return webkit.launch();
+  return chromium.launch({ args });
+}
+
+/** Opens a page of this folder, for a test that needs a real browser. `args` are for Chromium itself, and `device` says what somebody holds in the hand. */
 export async function open(file: string, args: string[] = [], device: BrowserContextOptions = {}) {
   const server = await serve(file);
-  const browser = await chromium.launch({ args });
+  const browser = await launch(args);
   const page = await browser.newPage(device);
   await page.goto(server.url.href);
   const close = async (): Promise<void> => {
