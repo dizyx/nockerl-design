@@ -9,7 +9,7 @@
     "build:astro": "astro build --outDir dist-next",
     "build": "bun run build:astro && bun run scripts/swap-dist.mjs",
     "preview": "astro preview --host localhost --port 4321",
-    "check": "astro check",
+    "check": "astro check --minimumFailingSeverity hint",
     "lint": "eslint ."
   },
   "dependencies": {

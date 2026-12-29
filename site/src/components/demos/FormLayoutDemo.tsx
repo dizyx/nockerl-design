@@ -267,7 +267,7 @@ export default function FormLayoutDemo() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     if (saving) return;
     setSaved(false);
