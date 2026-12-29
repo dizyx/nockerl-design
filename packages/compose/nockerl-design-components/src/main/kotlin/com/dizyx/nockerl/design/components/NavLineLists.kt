@@ -117,7 +117,7 @@ private fun SignAndNumber(
     if (count == 0) return@Row
     sign()
     Text(
-        text = "$count",
+        text = nockerlBadgeCountText(count),
         color = LocalNockerlColors.current.accentPrimary,
         style = MaterialTheme.typography.bodyMedium,
         maxLines = 1,

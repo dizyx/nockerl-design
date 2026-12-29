@@ -12,7 +12,6 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 
 /** Gallery entries for what an agent **thinks**. The content is the same as in the pictures of the web. */
@@ -43,7 +42,6 @@ private fun ThinkingInAMessage() {
                 name = "Read",
                 icon = FileIcon,
                 line = "src/net/backoff.test.ts",
-                family = SHELL_FS,
                 status = DONE,
                 time = "0.4s",
             ) { Text("Output") }

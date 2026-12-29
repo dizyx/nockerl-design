@@ -61,7 +61,7 @@ export default function ChipDemo() {
     <div className="nk-chip-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-chip-demo__lbl">Filter chips: toggle (cyan = selected)</p>
+      <p className="nk-chip-demo__lbl">To filter a list. What is on is cyan</p>
       <div className="nk-chip-demo__row">
         {FILTERS.map((name) => (
           <NockerlChip key={name} text={name} selected={selected.has(name)} onClick={() => toggle(name)} />
@@ -69,7 +69,7 @@ export default function ChipDemo() {
       </div>
 
       <p className="nk-chip-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Filter chip with a leading status dot
+        With a dot that says how it is doing
       </p>
       <div className="nk-chip-demo__row">
         <NockerlChip text="Online" selected leadingIcon="dot" onClick={() => toggle('Online')} />
@@ -77,24 +77,24 @@ export default function ChipDemo() {
       </div>
 
       <p className="nk-chip-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Removable input chips: press the ✕ (or focus it and hit Enter)
+        With an X that takes them away
       </p>
       <div className="nk-chip-demo__row">
         {tokens.length === 0 ? (
-          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--color-on-canvas-muted)' }}>All tokens removed.</span>
+          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--color-on-canvas-muted)' }}>All of them are gone.</span>
         ) : (
           tokens.map((name) => <NockerlChip key={name} text={name} selected onRemove={() => remove(name)} />)
         )}
       </div>
 
-      <p className="nk-chip-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>Disabled: inert, still visible</p>
+      <p className="nk-chip-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>Turned off</p>
       <div className="nk-chip-demo__row">
         <NockerlChip text="Locked" selected disabled />
         <NockerlChip text="Unavailable" disabled />
       </div>
 
       <p className="nk-chip-demo__count">
-        Removed <b>{removed}</b> {removed === 1 ? 'chip' : 'chips'}. The island is live.
+        Taken away: <b>{removed}</b>
       </p>
     </div>
   );

@@ -26,7 +26,6 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 import com.dizyx.nockerl.design.components.nockerlProseStyle
 import com.dizyx.nockerl.design.tokens.NockerlCard
@@ -57,7 +56,6 @@ private fun ValuesInCards() {
                 name = "Edit",
                 icon = FileIcon,
                 line = "src/net/reconnect.ts",
-                family = NockerlToolFamily.SHELL_FS,
                 status = NockerlToolStatus.DONE,
                 time = "0.1s",
                 defaultExpanded = true,
@@ -76,7 +74,6 @@ private fun ValuesInCards() {
             NockerlToolCard(
                 name = "Agent",
                 icon = StarIcon,
-                family = NockerlToolFamily.AGENT,
                 status = NockerlToolStatus.RUNNING,
                 time = "12s",
                 defaultExpanded = true,

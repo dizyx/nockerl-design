@@ -146,10 +146,10 @@ export default function BottomSheetDemo() {
     <div className="nk-bs-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-bs-demo__lbl">Detent · grip · content: set them, then open the sheet</p>
+      <p className="nk-bs-demo__lbl">Choose how high it is and what is in it, then open it</p>
       <div className="nk-bs-demo__ctl">
         <NockerlSegmentedControl
-          label="Detent"
+          label="How high"
           size="sm"
           segments={[
             { value: 'half', label: 'Half' },
@@ -159,27 +159,27 @@ export default function BottomSheetDemo() {
           onChange={(n) => setDetent(n as SheetDetent)}
         />
         <NockerlSegmentedControl
-          label="Grip"
+          label="Handle"
           size="sm"
           segments={[
-            { value: 'on', label: 'Grip on' },
-            { value: 'off', label: 'Grip off' },
+            { value: 'on', label: 'Handle' },
+            { value: 'off', label: 'No handle' },
           ]}
           value={grip ? 'on' : 'off'}
           onChange={(n) => setGrip(n === 'on')}
         />
         <NockerlSegmentedControl
-          label="Close (X)"
+          label="Close button"
           size="sm"
           segments={[
             { value: 'off', label: 'No X' },
-            { value: 'on', label: 'Show X' },
+            { value: 'on', label: 'X' },
           ]}
           value={showClose ? 'on' : 'off'}
           onChange={(n) => setShowClose(n === 'on')}
         />
         <NockerlSegmentedControl
-          label="Content"
+          label="What is in it"
           size="sm"
           segments={[
             { value: 'actions', label: 'Actions' },
@@ -307,8 +307,7 @@ export default function BottomSheetDemo() {
       </div>
 
       <p className="nk-bs-demo__count">
-        Sheet opened <b>{opens}</b> {opens === 1 ? 'time' : 'times'}. The drag handle, a scrim tap, or Esc dismisses it
-        (no X by default; flip Close on to add the opt-in X). The island is live.
+        Opened <b>{opens}</b> {opens === 1 ? 'time' : 'times'}. The handle, a click beside the sheet or Esc closes it.
       </p>
     </div>
   );

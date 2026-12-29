@@ -142,11 +142,10 @@ export default function MenuDemo() {
   return (
     <div className="nk-mn-demo">
       <style>{STYLES}</style>
-      <p className="nk-mn-demo__lbl">Click a trigger to drop its menu, anchored and clamped to the stage</p>
+      <p className="nk-mn-demo__lbl">Each of the buttons has a menu of its own</p>
       <p className="nk-mn-demo__hint">
-        Open with a click or <NockerlKbd>Enter</NockerlKbd> / <NockerlKbd>Space</NockerlKbd> / <NockerlKbd>↓</NockerlKbd>. In the menu:{' '}
-        <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd> move, <NockerlKbd>→</NockerlKbd> opens a submenu, <NockerlKbd>←</NockerlKbd> /{' '}
-        <NockerlKbd>Esc</NockerlKbd> back, <NockerlKbd>Enter</NockerlKbd> runs.
+        With the keyboard: <NockerlKbd>Enter</NockerlKbd> or <NockerlKbd>↓</NockerlKbd> opens it, <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd> move,{' '}
+        <NockerlKbd>→</NockerlKbd> opens the menu beside it, <NockerlKbd>←</NockerlKbd> or <NockerlKbd>Esc</NockerlKbd> goes back, and <NockerlKbd>Enter</NockerlKbd> chooses.
       </p>
 
       <div className="nk-mn-stage nk-demo-overlay-stage" ref={stageRef}>
@@ -210,7 +209,7 @@ export default function MenuDemo() {
       </div>
 
       <p className="nk-mn-demo__count">
-        Last action: <b>{last}</b> · wrap {checks.wrap ? 'on' : 'off'} · sort {radio.replace('sort-', '')}. Pointer + keyboard both work; the island is live.
+        Last action: <b>{last}</b> · wrap {checks.wrap ? 'on' : 'off'} · sort {radio.replace('sort-', '')}
       </p>
     </div>
   );

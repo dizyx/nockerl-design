@@ -194,27 +194,27 @@ export default function DrawerDemo() {
     <div className="nk-dw-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-dw-demo__lbl">Edge · mode: set them, then open a drawer from the matching edge</p>
+      <p className="nk-dw-demo__lbl">Choose the side and the way, then open it</p>
       <div className="nk-dw-demo__ctl">
         <NockerlSegmentedControl
           segments={[
-            { value: 'left', label: 'Left · nav' },
-            { value: 'right', label: 'Right · inspector' },
+            { value: 'left', label: 'Left, a menu' },
+            { value: 'right', label: 'Right, details' },
           ]}
           value={edge}
           onChange={(n) => setEdge(n as DrawerEdge)}
-          label="Drawer edge"
+          label="The side"
           size="sm"
         />
         <span className="nk-dw-demo__sep" />
         <NockerlSegmentedControl
           segments={[
-            { value: 'overlay', label: 'Overlay · scrim' },
-            { value: 'inline', label: 'Inline · push' },
+            { value: 'overlay', label: 'Above the page' },
+            { value: 'inline', label: 'Beside the page' },
           ]}
           value={mode}
           onChange={(n) => setMode(n as DrawerMode)}
-          label="Drawer mode"
+          label="The way"
           size="sm"
         />
       </div>
@@ -310,7 +310,7 @@ export default function DrawerDemo() {
       </div>
 
       <p className="nk-dw-demo__count">
-        Drawer opened <b>{opens}</b> {opens === 1 ? 'time' : 'times'} · section <b>{section}</b>. Esc, the scrim, or Close dismisses it. The island is live.
+        Opened <b>{opens}</b> {opens === 1 ? 'time' : 'times'} · chosen: <b>{section}</b>. Esc, the X or a click beside it closes it.
       </p>
     </div>
   );

@@ -208,7 +208,7 @@ private fun BoxScope.Mark(
         stop.mark == NockerlNavMark.FAILED -> Icon(AlertSign, null, at.size(14.dp), tint = colors.statusError)
         stop.count > 0 && !isOpen ->
             Text(
-                text = "${stop.count}",
+                text = nockerlBadgeCountText(stop.count),
                 modifier = Modifier.align(Alignment.CenterStart).offset(NAV_SIGN / 2 + 19.dp, (-15).dp).then(there),
                 color = colors.accentPrimary,
                 style = MaterialTheme.typography.labelMedium,

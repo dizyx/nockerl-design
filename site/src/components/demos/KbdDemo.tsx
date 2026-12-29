@@ -55,7 +55,7 @@ export default function KbdDemo() {
     <div className="nk-kbd-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-kbd-demo__lbl">Single keys: press one to feel it depress</p>
+      <p className="nk-kbd-demo__lbl">Single keys. One can press them</p>
       <div className="nk-kbd-demo__row">
         <NockerlKbd>⌘</NockerlKbd>
         <NockerlKbd>K</NockerlKbd>
@@ -69,7 +69,7 @@ export default function KbdDemo() {
         <NockerlKbd>⇧</NockerlKbd>
       </div>
 
-      <p className="nk-kbd-demo__lbl">Chords: several caps in a tight row read as one shortcut</p>
+      <p className="nk-kbd-demo__lbl">Several of them are one shortcut</p>
       <div className="nk-kbd-demo__row">
         <Chord keys={['⌘', 'K']} />
         <Chord keys={['⌘', '⇧', 'L']} />
@@ -81,13 +81,13 @@ export default function KbdDemo() {
         </span>
       </div>
 
-      <p className="nk-kbd-demo__lbl">Inline: a cap sits on the prose baseline</p>
+      <p className="nk-kbd-demo__lbl">In a sentence</p>
       <p className="nk-kbd-demo__prose">
         Open the command palette with <Chord keys={['⌘', 'K']} />, walk the results with{' '}
-        <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd>, run one with <NockerlKbd>Enter</NockerlKbd>, and dismiss it with <NockerlKbd>Esc</NockerlKbd>.
+        <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd>, run one with <NockerlKbd>Enter</NockerlKbd>, and close it with <NockerlKbd>Esc</NockerlKbd>.
       </p>
 
-      <p className="nk-kbd-demo__lbl">Multi-line: a long sequence wraps cleanly in a narrow column (no overlap)</p>
+      <p className="nk-kbd-demo__lbl">Many of them go on in the next line</p>
       <p className="nk-kbd-demo__seq">
         <NockerlKbd>Ctrl</NockerlKbd> <NockerlKbd>⇧</NockerlKbd> <NockerlKbd>P</NockerlKbd> then{' '}
         <NockerlKbd>G</NockerlKbd> <NockerlKbd>I</NockerlKbd> then <NockerlKbd>Enter</NockerlKbd>, or{' '}
@@ -96,9 +96,8 @@ export default function KbdDemo() {
       </p>
 
       <p className="nk-kbd-demo__note">
-        Every cap is a real <code>&lt;kbd&gt;</code>, semantically keyboard input in the a11y tree; the host
-        still owns the accessible shortcut description. The look, the depress, and the theme flip come from the
-        primitive, so the caps here carry no local styling.
+        Each of them is a <code>&lt;kbd&gt;</code>, so a screen reader can tell that it is a key. What a shortcut does has to stand
+        beside it in words.
       </p>
     </div>
   );
