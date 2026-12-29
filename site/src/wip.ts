@@ -29,7 +29,6 @@ const WEB = [
 
 /** Our app for Android needs them, and the Kotlin package does not have them. */
 const ANDROID = [
-  'floating-pills',
   'tree',
 ];
 
@@ -49,7 +48,6 @@ const NOWHERE = [
 const EARLY = ['nav-line'];
 
 /** The page is about several parts, and this is the one that is missing. */
-const NAMES: Record<string, string> = { 'floating-pills': 'NockerlSessionChip' };
 
 export interface Unfinished {
   /** The name that the package does not have yet, or only early. */
