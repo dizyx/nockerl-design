@@ -73,6 +73,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Swift
 
+- **New: `softInk(tone)` and `inkOn(fill)` of a `NockerlPalette`,** the same two colors as on Android: for small words in a tone, and for words on a full color.
+- **All words in a `NockerlSelect` are Outfit now,** and so is the number on a tab. Some of them had the font of the system, and the small headings of a `grouped` list were bold and spread.
 - **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0, `NockerlTranscriptItem` with it, as on Android. An app that shows a chat has more to do than this list can, like following a reply that is still being written.
 
 ## 2.6.1

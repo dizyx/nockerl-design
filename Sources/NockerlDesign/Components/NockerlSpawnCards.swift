@@ -217,7 +217,7 @@ struct NockerlSpawnStatusChip: View {
             )
             Text(label ?? status.label)
                 .font(.nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
-                .foregroundColor(NockerlContrast.softInk(status.color(in: palette), in: palette))
+                .foregroundColor(palette.softInk(status.color(in: palette)))
             if let elapsed {
                 Text(elapsed)
                     .font(.nockerl(size: NockerlFontSize.size10))
