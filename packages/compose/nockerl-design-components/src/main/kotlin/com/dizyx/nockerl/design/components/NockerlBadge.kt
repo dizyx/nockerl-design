@@ -140,6 +140,7 @@ fun NockerlBadge(
             fontWeight = if (mono) null else NockerlLabelWeight,
             color = if (solid) colors.inkOn(color) else colors.softInk(color),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )

@@ -59,32 +59,33 @@ export function Reply({ text }: { text: string }) {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlMenu
+import com.dizyx.nockerl.design.components.NockerlMenuItem
 import com.dizyx.nockerl.design.components.longPressPop
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
-var menuOpen by remember { mutableStateOf(false) }
+val actions = listOf(
+    NockerlMenuItem("copy", "Copy"),
+    NockerlMenuItem("delete", "Delete", danger = true, dividerAbove = true),
+)
 
-Box {
+var isOpen by remember { mutableStateOf(false) }
+
+NockerlMenu(
+    expanded = isOpen,
+    onDismissRequest = { isOpen = false },
+    items = actions,
+    onActivate = { viewModel.run(it.id, message) },
+    atFinger = true,
+) {
     NockerlCard(
         modifier = Modifier.longPressPop(
-            onLongPress = { menuOpen = true },   // the card gets a little smaller first, and the phone vibrates
+            // The card gets a little smaller first, and the phone
+            // vibrates.
+            onLongPress = { isOpen = true },
             onTap = { open(message) },
         ),
     ) { Text(message.text, Modifier.padding(16.dp)) }
-
-    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-        DropdownMenuItem(
-            text = { Text("Copy") },
-            leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
-            onClick = { copy(message); menuOpen = false },
-        )
-        HorizontalDivider()
-        DropdownMenuItem(
-            text = { Text("Delete", color = LocalNockerlColors.current.statusError) },
-            onClick = { delete(message); menuOpen = false },
-        )
-    }
 }
 ```
 
@@ -111,8 +112,8 @@ TranscriptionRow(record: record)
 <DocTabs surface={false}>
 <Fragment slot="kotlin">
 
-`Modifier.longPressPop` is what somebody feels and sees while pressing. The menu itself is the `DropdownMenu` of Material, in the same
-`Box`.
+`Modifier.longPressPop` is what somebody feels and sees while pressing. What opens is a [`NockerlMenu`](/components/menu/) around it.
+With `atFinger`, it opens beside the finger.
 
 <PropsTable
   of="longPressPop"

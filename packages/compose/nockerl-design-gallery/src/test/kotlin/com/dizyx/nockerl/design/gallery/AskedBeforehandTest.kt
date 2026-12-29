@@ -43,6 +43,7 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
+import com.dizyx.nockerl.design.components.NockerlMenu
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
@@ -189,6 +190,7 @@ class AskedBeforehandTest {
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
             "answers" to {

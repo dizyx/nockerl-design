@@ -1,0 +1,174 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import kotlinx.coroutines.flow.first
+
+/** What an entry of a [NockerlMenu] is. */
+enum class NockerlMenuItemKind {
+    /** It does something, and the menu closes. */
+    ACTION,
+
+    /** It can be on or off. The menu stays open, so that somebody can change several of them. */
+    CHECKBOX,
+
+    /** Only one of them is on. The menu closes. */
+    RADIO,
+}
+
+/**
+ * An entry of a [NockerlMenu].
+ *
+ * @property id names the entry.
+ * @property label the words of the entry.
+ * @property icon a sign before them.
+ * @property shortcut the keys that do the same, at the end of the entry. They are only words: the app listens for them by
+ *   itself.
+ * @property kind [CHECKBOX][NockerlMenuItemKind.CHECKBOX] and [RADIO][NockerlMenuItemKind.RADIO] have a check in front of them.
+ * @property danger red, for something that takes something away.
+ * @property enabled with `false` one sees the entry, but nobody can choose it.
+ * @property submenu more entries, in a list that this one opens below itself.
+ * @property sectionAbove a heading above it.
+ * @property dividerAbove a line above it.
+ */
+@Immutable
+data class NockerlMenuItem(
+    val id: String,
+    val label: String,
+    val icon: ImageVector? = null,
+    val shortcut: String? = null,
+    val kind: NockerlMenuItemKind = NockerlMenuItemKind.ACTION,
+    val danger: Boolean = false,
+    val enabled: Boolean = true,
+    val submenu: List<NockerlMenuItem> = emptyList(),
+    val sectionAbove: String? = null,
+    val dividerAbove: Boolean = false,
+)
+
+/**
+ * What opens at a button that has more to do: its entries, with signs, checks, headings, and lists that open below an entry.
+ *
+ * ```
+ * var isOpen by remember { mutableStateOf(false) }
+ *
+ * NockerlMenu(
+ *     expanded = isOpen,
+ *     onDismissRequest = { isOpen = false },
+ *     items = actions,
+ *     onActivate = { run(it.id) },
+ * ) {
+ *     NockerlIconButton(Icons.Filled.MoreVert, "Session actions", onClick = { isOpen = true })
+ * }
+ * ```
+ *
+ * - **It stands below its button,** or above it when it has more room there. It never leaves the part of the screen that one
+ *   sees, and scrolls when it has too little room. When the button moves, the menu goes along.
+ * - **For something large that somebody presses for a moment,** like a message, take [atFinger].
+ * - **"Back" closes one thing after the other:** first the list of an entry, then the menu. A touch beside it closes all of it,
+ *   and does nothing else.
+ * - **With a keyboard,** the arrows, Home, End, Tab and the first letters of an entry go through the entries. The arrow to the
+ *   right opens the list of one, and the arrow to the left closes it. When the text runs from right to left, it is the other
+ *   way around.
+ *
+ * It is raised, with a hard shadow and a light edge at the top. The marked entry has a soft cyan ground, a check is cyan, and
+ * what takes something away is red. It grows from the corner at its button. With the animations of the system off, it is there
+ * at once.
+ *
+ * For choosing a value there is [NockerlSelect].
+ *
+ * @param expanded whether it is open.
+ * @param onDismissRequest somebody wants to close it, or has chosen an entry. Set [expanded] to `false` here.
+ * @param items the entries.
+ * @param onActivate somebody has chosen an entry. The menu is on its way out by then, so the app can open a window or go
+ *   to a field. Only after a [checkbox][NockerlMenuItemKind.CHECKBOX] it stays.
+ * @param modifier for the button and its menu together.
+ * @param checks the `id` of each checkbox that is on.
+ * @param radio the `id` of the chosen radio entry.
+ * @param current the `id` of an entry that gets a check in front of it, because it is the current one.
+ * @param atFinger opens it where the finger is, and not below all of the [content].
+ * @param content the button that it belongs to.
+ */
+@Composable
+fun NockerlMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    items: List<NockerlMenuItem>,
+    onActivate: (NockerlMenuItem) -> Unit,
+    modifier: Modifier = Modifier,
+    checks: Set<String> = emptySet(),
+    radio: String? = null,
+    current: String? = null,
+    atFinger: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    val placing = remember(view, density) { MenuPlacing(view, density) }
+    SideEffect { placing.isAtFinger = atFinger }
+    val shown = remember { Animatable(0f) }
+    val isSeen by remember { derivedStateOf { shown.value > 0f } }
+    LaunchedEffect(expanded) {
+        // It only comes when it knows where it belongs. Otherwise one would miss the beginning.
+        if (expanded) snapshotFlow { placing.high }.first { it > 0 }
+        shown.animateTo(if (expanded) 1f else 0f, tween(MENU_MS, easing = NockerlMotionEasing.standard))
+        if (!expanded) placing.forget()
+    }
+    Box(modifier = modifier.menuArea(placing), propagateMinConstraints = true) {
+        CompositionLocalProvider(LocalHasOpened provides expanded, content)
+        if (expanded || isSeen) {
+            val state = remember { MenuListState() }
+            val use =
+                MenuUse(
+                    state = state,
+                    checks = MenuChecks(checks, radio, current),
+                    choose = { item ->
+                        if (item.kind != NockerlMenuItemKind.CHECKBOX) onDismissRequest()
+                        onActivate(item)
+                    },
+                    isThere = expanded,
+                )
+            MenuWindow(items, use, placing, { shown.value }, onLeave = { if (expanded) onDismissRequest() })
+        }
+    }
+}
+
+/** Remembers where the button is, and what has touched it last. It takes nothing away from the button. */
+private fun Modifier.menuArea(placing: MenuPlacing): Modifier =
+    onGloballyPositioned { placing.area = it }
+        .onPreviewKeyEvent {
+            placing.finger = null
+            placing.isByKey = true
+            false
+        }.pointerInput(placing) {
+            awaitPointerEventScope {
+                while (true) {
+                    val touch = awaitPointerEvent(PointerEventPass.Initial).changes.first()
+                    if (touch.pressed) {
+                        placing.finger = touch.position
+                        placing.isByKey = false
+                    }
+                }
+            }
+        }
+
+/** How long a menu takes to come, in milliseconds. */
+private const val MENU_MS = 160

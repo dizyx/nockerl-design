@@ -15,6 +15,8 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -167,6 +169,9 @@ private fun NameOnLongPress(
     button: @Composable () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
+    val state = rememberTooltipState()
+    val hasOpened = LocalHasOpened.current
+    LaunchedEffect(hasOpened) { if (hasOpened) state.dismiss() }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
@@ -182,9 +187,12 @@ private fun NameOnLongPress(
                 )
             }
         },
-        state = rememberTooltipState(),
+        state = state,
         modifier = Modifier.fillMaxSize(),
         enableUserInput = !name.isNullOrBlank(),
         content = button,
     )
 }
+
+/** Something has opened at the buttons in here, like a menu. Then the name of a button would only be in the way. */
+internal val LocalHasOpened = compositionLocalOf { false }
