@@ -34,7 +34,7 @@ import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * How an agent is doing on a [NockerlAgentWidget]. The two old cards for subagents know only these three states, too.
- * They are deprecated, and [NockerlSubagentCard] has states of its own.
+ * All of it goes with 3.0, and [NockerlSubagentCard] has states of its own.
  */
 enum class NockerlSpawnStatus(
     /** The chip label. */

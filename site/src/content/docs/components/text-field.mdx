@@ -6,6 +6,7 @@ description: A field for a short text on one line, like a name, an address or a 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import TextFieldDemo from '../../../components/demos/TextFieldDemo.tsx';
+import FieldWordsDemo from '../../../components/demos/FieldWordsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -20,7 +21,7 @@ choose from a list is a [select](/components/select/).
 <DocCallout tone="tip" title="What the words around it are for">
 - **The label says what goes into the field,** and it stays there. A placeholder goes away with the first letter, so it is only
   an example.
-- **An error says what is wrong.** The red edge alone tells nobody what to do.
+- **An error says [what is wrong](#when-something-is-wrong).** The red edge alone tells nobody what to do.
 </DocCallout>
 
 ## Code
@@ -99,6 +100,155 @@ SecureField("API key", text: $key)
 </Fragment>
 </DocTabs>
 
+## When something is wrong
+
+A color and a sign only make somebody look. The words say what is wrong, right below the field, and there they take the place of the
+line that explains it. The web can also say that something needs a look, or that all is well.
+
+<Example caption="Live · web">
+  <FieldWordsDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
+
+export function NotifyForm() {
+  const [email, setEmail] = useState('');
+  const [title, setTitle] = useState('');
+  const wrong = email !== '' && !email.includes('@');
+  return (
+    <>
+      <NockerlTextField
+        label="Email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        helperText="A summary of each run goes here."
+        errorText={wrong ? 'Enter an address with an @.' : undefined}
+      />
+
+      {/* That all is well, or that something needs a look. */}
+      <NockerlTextField label="Workspace" value="nockerl" status="success" statusText="This name is free." />
+
+      {/* It counts the letters, and too many are an error by themselves. */}
+      <NockerlTextField label="Title" value={title} onChange={setTitle} maxLength={32} />
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTextField
+
+NockerlTextField(
+    value = email,
+    onValueChange = { email = it },
+    label = "Notify email",
+    helperText = "A summary of each run goes here.",
+    errorText = emailError,          // anything but null turns the field red, and takes the place of the line below it
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+@Environment(\.colorScheme) private var colorScheme
+
+VStack(alignment: .leading, spacing: NockerlSpace.space1) {
+    Text("Notify email").nockerlType(.labelMedium)
+
+    TextField("name@example.com", text: $email)
+        .textFieldStyle(.plain)
+        .nockerlFieldWell()
+
+    // The words are a view of the app. With an icon, nobody
+    // needs the color.
+    if let emailError {
+        Label(emailError, systemImage: "exclamationmark.triangle.fill")
+            .nockerlType(.bodySmall)
+            .foregroundStyle(NockerlPalette.resolve(colorScheme).statusError)
+    } else {
+        NockerlHint("A summary of each run goes here.")
+    }
+}
+```
+
+</Fragment>
+</DocTabs>
+
+The [text area](/components/text-area/) does it in the same way. A [select](/components/select/) has `errorText`, and on the web a
+[checkbox](/components/checkbox/) and a [radio group](/components/radio-group/) have `invalid`.
+
+## A code from a message
+
+One field for the whole code is enough, and there one can paste it, too. A phone shows digits, and some systems offer the code as soon
+as the message is there.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
+
+export function CodeField({ error }: { error?: string }) {
+  const [code, setCode] = useState('');
+  return (
+    <NockerlTextField
+      label="Code"
+      value={code}
+      onChange={(typed) => setCode(typed.replace(/\D/g, '').slice(0, 6))}
+      inputMode="numeric"              // a phone shows digits
+      autoComplete="one-time-code"     // some browsers offer the code from the message
+      helperText="Six digits are on their way."
+      errorText={error}
+    />
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTextField
+
+NockerlTextField(
+    value = code,
+    onValueChange = { code = it.filter(Char::isDigit).take(6) },
+    label = "Code",
+    helperText = "Six digits are on their way.",
+    errorText = codeError,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+)
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+TextField("Code", text: $code)
+    .textFieldStyle(.plain)
+    .textContentType(.oneTimeCode)     // the system offers the code from the message
+    .nockerlFieldWell()
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -135,7 +285,18 @@ SecureField("API key", text: $key)
 <Fragment slot="swift">
 
 There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` gives any `TextField` or `SecureField` the look of Nockerl, and takes
-no parameters. The label and an error are texts of the app, and `NockerlHint` is the quiet line below the field.
+no parameters. The label and an error are texts of the app. For an error, for something that needs a look and for something that is
+fine, take a `Label` in `statusError`, `statusWarning` or `statusSuccess` of the palette.
+
+`NockerlHint` is the quiet line below the field:
+
+<PropsTable
+  of="NockerlHint"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'String', required: true, description: 'The words. Passed without a label.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
@@ -146,5 +307,6 @@ Everywhere the field is sunken into the page.
 - **Web and Kotlin:** `NockerlTextField` brings the label, the line below it and the error, and has a cyan edge while somebody
   writes in it.
 - **Swift:** has only the look of the field, without the cyan edge. The words around it are up to the app.
-- **Only on the web:** a star for a field that can't stay empty, counting the letters, and a field that one can only read.
+- **Only on the web:** a warning, or that all is well, with `status` and `statusText`. A star for a field that can't stay empty, counting
+  the letters, and a field that one can only read.
 </DocCallout>

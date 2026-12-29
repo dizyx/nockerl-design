@@ -1,6 +1,6 @@
 /**
  * NockerlSessionChip is a session as a small pill: what it does, its name, how many subagents run for it, and below that a line that says how full its
- * context is. NockerlContextChip is the same pill only to look at, for a row of what is in use.
+ * context is.
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { LINK_AS_BUTTON } from '../asLink.js';
@@ -194,7 +194,11 @@ export function NockerlSessionChip({ active, dot, engineGlyph, name, subagents, 
   );
 }
 
-/** The same pill only to look at: a sign, a name, and how full its context is. */
+/**
+ * The same pill only to look at: a sign, a name, and how full its context is.
+ *
+ * @deprecated Take `NockerlSessionChip`. This one goes with 3.0.
+ */
 export function NockerlContextChip({ engineGlyph, name, ratio, tooltip, ariaLabel }: NockerlContextChipProps) {
   return (
     <span className="nk-cchip nk-cchip--static" title={tooltip} aria-label={ariaLabel}>

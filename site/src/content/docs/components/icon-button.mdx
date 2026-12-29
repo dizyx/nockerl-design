@@ -1,11 +1,12 @@
 ---
 title: Icon button
-description: A button that is only an icon, for a toolbar, a row or a card.
+description: A button that is only an icon, alone, in a row or in a card.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import IconButtonDemo from '../../../components/demos/IconButtonDemo.tsx';
+import IconButtonsInARowDemo from '../../../components/demos/IconButtonsInARowDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -99,6 +100,88 @@ NockerlIconButton(systemName: "paperplane.fill", label: "Send message", style: .
 
 // Any image works, not only an SF Symbol.
 NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession() }
+```
+
+</Fragment>
+</DocTabs>
+
+## Several in a row
+
+For what somebody can do with the thing on the screen: a text, a picture, the chosen rows. The buttons lie on a strip of their own, with a
+thin line between two groups. One that stays on is `pressed`, and only one of them is filled. On Swift, the `.toolbar` of the system does
+it.
+
+<Example caption="Live · web">
+  <IconButtonsInARowDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import {
+  NockerlButton, NockerlDivider, NockerlIconButton, NockerlSegmentedControl, NockerlSurface,
+} from '@dizyx/nockerl-react';
+import { Bold, Italic, Plus } from 'lucide-react';
+
+export function NotesToolbar() {
+  const [bold, setBold] = useState(false);
+  const [italic, setItalic] = useState(false);
+  const [view, setView] = useState('split');
+  return (
+    <NockerlSurface
+      role="group"
+      aria-label="Notes"
+      variant="panel"
+      level={2}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)',
+        padding: 'var(--space-1)', background: 'var(--color-chrome-surface)',
+      }}
+    >
+      {/* `pressed` is for a button that stays on. */}
+      <NockerlIconButton icon={<Bold />} label="Bold" size={32} pressed={bold} onClick={() => setBold(!bold)} />
+      <NockerlIconButton icon={<Italic />} label="Italic" size={32} pressed={italic} onClick={() => setItalic(!italic)} />
+      <NockerlDivider orientation="vertical" />
+      <NockerlSegmentedControl
+        label="View"
+        size="sm"
+        value={view}
+        onChange={setView}
+        segments={[{ value: 'split', icon: 'split', title: 'Split' }, { value: 'list', icon: 'list', title: 'List' }]}
+      />
+      <NockerlDivider orientation="vertical" />
+      <NockerlButton text="New note" size="sm" leadingIcon={<Plus />} onClick={createNote} />
+    </NockerlSurface>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
+
+val colors = LocalNockerlColors.current
+
+Row(
+    modifier = Modifier.background(colors.chromeSurface, NockerlControlShape).padding(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(2.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    NockerlIconButton(
+        icon = Icons.Filled.FormatBold,
+        contentDescription = "Bold",
+        onClick = { bold = !bold },
+        tint = if (bold) colors.accentPrimary else colors.onChrome,   // cyan while it is on
+    )
+    VerticalDivider(Modifier.height(20.dp), color = colors.divider)
+    NockerlIconButton(Icons.Filled.MoreVert, contentDescription = "More actions", onClick = ::openMenu)
+}
 ```
 
 </Fragment>

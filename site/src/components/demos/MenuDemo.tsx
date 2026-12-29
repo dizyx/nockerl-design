@@ -1,39 +1,8 @@
 /**
- * MenuDemo: the live, interactive Nockerl DROPDOWN MENU island for web.
+ * MenuDemo: what opens at a button that has more to do, with everything that a menu can hold: signs, keys, headings, checks, a list of its
+ * own, and an entry that deletes something. `MenuAtPointDemo` is the one for a message or a row.
  *
- * The everyday CLICK-triggered popover: press a trigger button (a kebab/overflow
- * ⋯, an actions button) and a menu opens ANCHORED under/near it, holding menu items
- * (icon + label + optional ⌘-shortcut), separators, section labels, checkable /
- * radio items (checkmark), a nested submenu, and a destructive item. DISTINCT
- * from long-press-pop (press-and-hold ON content), command-palette (modal ⌘K
- * search), and combobox (type-to-filter select): this is a normal click/Enter on
- * a trigger, positioned by ANCHOR, no text filtering.
- *
- * Sourced from the REAL apps (read-only). Android `chat/ui/SessionChipsBar.kt` is
- * the canonical session-overflow `DropdownMenu`: DropdownMenuItem rows with a
- * leadingIcon + label (Rename · Edit provider/model · Fork · Clear context ·
- * Delete) where Delete is the destructive tail. `SessionCreationDropdowns.kt` has
- * the `ExposedDropdownMenuBox` anchored to a trigger with an ArrowDropDown. Voice
- * `UI/AppSettingsView.swift` has `NockerlMenu { NockerlButton { Label(name, systemImage:
- * "checkmark") } }` (the CHECKED-item idiom = a leading checkmark), and
- * `MenuBarContent.swift` has `NockerlDivider()` separators, a section caption, and
- * `.keyboardShortcut("d", modifiers: .command)` (the trailing ⌘-hint).
- * NockerlMenu-item row + destructive vocabulary reused from LongPressPopDemo (which used
- * a DropdownMenu); the kebab trigger mirrors IconButtonDemo's PLAIN icon button.
- *
- * The dropdown-menu ENGINE (the anchored surface, flip/clamp positioning,
- * focus-trap / roving keyboard, nested submenu, outside-click scrim, item-row
- * recipe) now lives in the `NockerlMenu` primitive; this island supplies the contained
- * stage, the showcase TRIGGERS, and the four sourced menus, and dogfoods `NockerlMenu`.
- *
- * Laws: DEPTH = neutral tinted shadow + top catch-light, NEVER a glow. The menu
- * is an elevated surface (card gradient + the neutral shadow token). flash-free:
- * fills static, only scale/opacity/transform animate the open; reduced-motion
- * FREEZES the open (appears in place). active/hover item = an accent-soft wash;
- * a CHECKED item's check + the SELECTED radio use the cyan accent; the
- * destructive item uses the danger token, divider-separated; ⌘-shortcut hints are
- * mono + muted. TOKEN-REACTIVE: every color/font/radius/spacing/type is a
- * `var(--token)`; literals remain only for pure geometry (icon px, blur, curves).
+ * The menus open inside of the stage and never over the rest of the page.
  */
 import { useRef, useState } from 'react';
 import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlKbd, NockerlMenu, type MenuItem } from '@dizyx/nockerl-react';

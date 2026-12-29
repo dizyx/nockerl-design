@@ -1,4 +1,4 @@
-// The old cards for subagents stay here until they go with 3.0.
+// The old cards for subagents and the one for an agent stay here until they go with 3.0.
 @file:Suppress("DEPRECATION")
 
 package com.dizyx.nockerl.design.gallery

@@ -160,6 +160,8 @@ fun NockerlBadge(
  * @param modifier outer modifier.
  * @param tone the semantic hue (defaults to the ratified danger-red unread hue).
  */
+@Deprecated("Use NockerlStatusDot. This one goes with 3.0.")
+@Suppress("DEPRECATION") // both of them go together
 @Composable
 fun NockerlBadgeDot(
     contentDescription: String,
@@ -168,6 +170,7 @@ fun NockerlBadgeDot(
 ) = NockerlBadgeDot(contentDescription, tone.color(LocalNockerlColors.current), modifier)
 
 /** The same with a [color] of your own. */
+@Deprecated("Use NockerlStatusDot. This one goes with 3.0.")
 @Composable
 fun NockerlBadgeDot(
     contentDescription: String,

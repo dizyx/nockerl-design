@@ -41,6 +41,7 @@ import com.dizyx.nockerl.design.tokens.softInk
  * @param statusLabel overrides the chip's state text (default = the English
  *   [NockerlSpawnStatus.label]; 1.0 strings stance).
  */
+@Deprecated("Use NockerlSubagentCard. This one goes with 3.0.")
 @Composable
 fun NockerlAgentWidget(
     name: String,

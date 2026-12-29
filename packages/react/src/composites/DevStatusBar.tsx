@@ -89,6 +89,8 @@ button.nk-dsb__seg:focus-visible { outline: var(--space-0-5) solid var(--color-a
 /**
  * One status segment. Renders a real <button> when `onSelect` is given, else a plain
  * informational span (nothing looks pressable unless it is).
+ *
+ * @deprecated What goes on stands in `NockerlSessionChipsBar` and in `running` of `NockerlChatInput`. This one goes with 3.0.
  */
 export function NockerlDevStatusSegment({ label, icon, dot, kbd, onSelect, ariaLabel }: NockerlDevStatusSegmentProps) {
   const body = (
@@ -122,6 +124,8 @@ export function NockerlDevStatusSegment({ label, icon, dot, kbd, onSelect, ariaL
 /**
  * The dev-console status bar: [start] ...... [end]. Fill both sides with
  * NockerlDevStatusSegment (or any other quiet chrome).
+ *
+ * @deprecated What goes on stands in `NockerlSessionChipsBar` and in `running` of `NockerlChatInput`. This one goes with 3.0.
  */
 export function NockerlDevStatusBar({ start, end, ariaLabel = 'Status bar', className }: NockerlDevStatusBarProps) {
   return (

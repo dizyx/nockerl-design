@@ -13,6 +13,26 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The `onDismiss` of a `NockerlBanner` comes when it has folded up,** a quarter of a second after the click. Until the app takes it away it stays closed, also without an `onDismiss`, and it is there again as soon as it says something else.
 - **The same thing has the same sign in every part.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x, also below a message, in a row, in a field and in a stepper. What stops something is a full square, and what somebody has stopped an empty one. The words below a field that is wrong have no sign in front of them any more, because the x stands in the field.
 - **New: something that waits for an answer.** A `NockerlMessage` has the status `needsAnswer`, and a `NockerlJobRow` the state `needsAnswer`. Both show a yellow hand, as a tool does. An app that wrote "Waits for you" beside `working` or `warning` takes these now.
+- **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
+
+### Android
+
+- **Four parts are outdated and go with 3.0,** with a warning until then:
+  - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
+  - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
+  - `NockerlApprovalSheet`: a `NockerlChatInput` takes the question. `NockerlApprovalContent` stays, for a sheet of the app's own.
+  - `NockerlBadgeDot`: take a `NockerlStatusDot`.
+
+### Swift
+
+- **`NockerlAgentWidget` and `NockerlFailedTurn` are outdated and go with 3.0,** `NockerlSpawnStatus` with them. The web and Android have a card for subagents instead, and a message that says by itself that it has failed.
+
+### Android
+
+- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
+- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
+- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
+- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
 
 ## 2.9.0
 
@@ -42,9 +62,8 @@ Released 2026-12-29. What is done is gray now, on the web and on Android. So a c
 
 - **New: `NockerlMenu`,** what opens at a button that has more to do, with the look of the one on the web. An entry can have a sign, a check, a heading or a line above it, and a list of its own that opens below it. The menu stands below its button or above it, never leaves the part of the screen that one sees, and goes along when its button moves. For a long press on something large, `atFinger` opens it beside the finger. "Back" closes one list after the other, and a keyboard can do everything that a finger can.
 - **New: `NockerlSessionChipsBar`,** all sessions of a project in one floating pill above the chat, and `NockerlSessionChip` for one of them alone. Each says how it is doing, how many subagents run for it, and how full its context is. With more sessions than have room they scroll, but the open one always stays in view, and a yellow hand at the edge says that somebody waits further on. In the upper edge stands the name of the project, and in the lower one what the open session runs on, yellow when its budget runs low.
-- **What stands on a `NockerlNavLine` are projects now,** because the sessions of a project have a pill of their own. So `projects` takes the place of `project`, `sessions` and `others`, and `onNew` is gone. A project in which nothing goes on is gray, and one can have a `picture` in place of its letters. With the names, its organization stands below each one, and at the end of its row how many `subagents` run there and how much there is to read. `NockerlNavMark.NEW`, `says` and `time` are gone. The line is still an early version.
+- **What stands on a `NockerlNavLine` are projects now,** because the sessions of a project have a pill of their own. So `projects` takes the place of `project`, `sessions` and `others`, and `onNew` is gone. A project in which nothing goes on is gray, and one can have a `picture` in place of its letters. With the names, its organization stands below each one, and at the end of its row how many `subagents` run there and how much there is to read. A plus below the last project opens the list of all of them. `NockerlNavMark.NEW`, `says` and `time` are gone. The line is still an early version.
 - **A finger can go along a `NockerlNavLine`,** and the tip of its peak comes out by itself. So a thumb stays at the edge, and does not have to pull. The sign at the finger gets larger, and its neighbors a little, also under a mouse. Across the top, the name stands in the peak and is as large as it has room there, so a long one no longer sticks out.
-- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
 - **What is done is gray,** as on the web: "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan.
 - **The tile of a tool and of a subagent is gray,** also in the list above the message box. So `NockerlToolFamily` changes nothing any more. It is marked as outdated and goes with 3.0, and an app can leave it out. What an agent thinks stays purple.
 - **The number at a sign of a `NockerlNavLine` is only a number,** in cyan. It had a yellow ground.

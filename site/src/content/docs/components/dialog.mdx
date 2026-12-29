@@ -1,5 +1,5 @@
 ---
-title: Dialog / modal
+title: Dialog
 description: A question in the middle of the page, with its answers at the lower right. Nothing else can be used until somebody has answered.
 ---
 
@@ -12,6 +12,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Example caption="Live · web">
   <DialogDemo client:visible />
 </Example>
+
+Elsewhere it is called a modal.
 
 ## Code
 
@@ -112,7 +114,7 @@ A dialog with a lot in it is never higher than the window: its middle scrolls, a
 `position: relative` as its `stage`, and render it inside of that element. Then it covers only this one, and the rest of
 the page stays awake.
 
-**A panel of another kind.** A dialog, a [drawer](/components/drawer/) and a [bottom sheet](/components/bottom-sheet/) are made of
+**A panel of another kind.** A dialog and a [sheet](/components/bottom-sheet/) are made of
 `NockerlOverlay`. It brings the darker page, the focus, Escape, and the click beside the panel. The panel itself comes from the app:
 
 ```tsx
@@ -175,7 +177,7 @@ choice that cannot be undone, and `.alert` for a message or a short question. Gi
 
 <DocCallout tone="note" title="Dialog vs. bottom sheet">
 A **dialog** is for one short question that has to be answered now: yes or no, or one field to fill in. It stands in the middle.
-A [bottom sheet](/components/bottom-sheet/) is for a longer list of things to do or to set, above all on a phone, where a thumb
+A [sheet](/components/bottom-sheet/) is for a longer list of things to do or to set, above all on a phone, where a thumb
 reaches it. It comes from below, and it scrolls.
 </DocCallout>
 
