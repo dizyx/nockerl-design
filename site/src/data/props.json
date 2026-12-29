@@ -1118,7 +1118,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A small label in the head, in any spelling."
+          "description": "The name of the language, in any spelling. It stands in the head like a <code>filename</code>, and beside one in a small label."
         },
         {
           "name": "showLineNumbers",
@@ -1188,7 +1188,7 @@
           "type": "'neutral' | 'error'",
           "optional": true,
           "default": "'neutral'",
-          "description": "<code>error</code> draws the edge in a thin red."
+          "description": "<code>error</code> is for something that went wrong. The edge is a thin red, and the name in the head is red with a sign before it."
         }
       ]
     },

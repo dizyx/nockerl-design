@@ -36,7 +36,7 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
   filename?: string | undefined;
-  /** A small label in the head, in any spelling. */
+  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. */
   language?: string | undefined;
   /** Numbers in front of the lines. They stay where they are when the code scrolls sideways. */
   showLineNumbers?: boolean | undefined;
@@ -56,7 +56,7 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   copyText?: string | undefined;
   /** `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. */
   size?: 'regular' | 'slim' | undefined;
-  /** `error` draws the edge in a thin red. */
+  /** `error` is for something that went wrong. The edge is a thin red, and the name in the head is red with a sign before it. */
   tone?: 'neutral' | 'error' | undefined;
 }
 
