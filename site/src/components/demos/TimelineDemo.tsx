@@ -316,7 +316,7 @@ const SESSION: TimelineEvent[] = [
 const STATUSES: TimelineEvent[] = [
   { id: 's1', status: 'accent', time: 'now', datetime: '2026-06-27T14:40:00', title: 'Deploy succeeded', description: 'Zero-downtime swap · design-system', live: true },
   { id: 's2', status: 'success', time: '4m', datetime: '2026-06-27T14:36:00', title: 'CI passed', description: 'typecheck · lint · build · test' },
-  { id: 's3', status: 'warning', time: '11m', datetime: '2026-06-27T14:29:00', title: 'Approval required', description: 'credential-store · allowlist scope change' },
+  { id: 's3', status: 'warning', time: '11m', datetime: '2026-06-27T14:29:00', title: 'Approval required', description: 'Somebody has to say yes' },
   { id: 's4', status: 'error', time: '38m', datetime: '2026-06-27T14:02:00', title: 'Build failed', description: 'dueydo · exited 1' },
   { id: 's5', status: 'neutral', time: '1h', datetime: '2026-06-27T13:40:00', title: 'Branch pushed', description: 'main · 3 commits', icon: IconGit, hollow: true },
 ];
@@ -325,8 +325,8 @@ const DAY_TODAY: TimelineEvent[] = [
   { id: 'd2', status: 'success', time: '09:38', datetime: '2026-06-27T09:38:00', title: 'Memory written', description: '“No em dashes in emails” → decisions', icon: IconCheck },
 ];
 const DAY_YESTERDAY: TimelineEvent[] = [
-  { id: 'y1', status: 'success', time: '18:02', datetime: '2026-06-26T18:02:00', title: 'PR merged', description: ' · timeline component', icon: IconGit },
-  { id: 'y2', status: 'error', time: '17:50', datetime: '2026-06-26T17:50:00', title: 'Error: 403 from the credential store', description: 'URL not in allowlist' },
+  { id: 'y1', status: 'success', time: '18:02', datetime: '2026-06-26T18:02:00', title: 'PR merged', description: 'The page about the timeline', icon: IconGit },
+  { id: 'y2', status: 'error', time: '17:50', datetime: '2026-06-26T17:50:00', title: 'Error: 403 from the credential store', description: 'The address is not on the list' },
 ];
 const EARLIER: TimelineEvent = { id: 'old1', status: 'success', time: '11:20', datetime: '2026-06-24T11:20:00', title: 'Project created', description: 'nockerl-design · dizyx', icon: IconCheck };
 const SPLIT: { ev: TimelineEvent; side: 'l' | 'r' }[] = [
@@ -393,24 +393,24 @@ export default function TimelineDemo() {
       <style>{STYLES}</style>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Session run: events on a rail · status nodes · tab/click the top event</p>
+        <p className="nk-tl-demo__lbl">What a session has done. The newest one is a button</p>
         <div className="nk-tl-card">
           <Timeline events={sessionEvents} surface={surface} />
         </div>
         <p className="nk-tl-demo__count">
-          {opened ? <>Opened <b>“Session completed”</b> detail.</> : 'Top event is a button. Tab to it and press Enter.'}
+          {opened ? <>Last click: <b>Session completed</b></> : 'Nothing clicked yet'}
         </p>
       </section>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Status nodes: success · warning · error · neutral, and a live “now” node</p>
+        <p className="nk-tl-demo__lbl">How it went, and one that happens right now</p>
         <div className="nk-tl-card">
           <Timeline events={statusEvents} surface={surface} />
           <div style={{ marginTop: 'var(--space-4)' }}>
             <NockerlButton
               variant="secondary"
               size="sm"
-              text={`${live ? 'Pause' : 'Resume'} live node`}
+              text={live ? 'Hold it still' : 'Let it move'}
               onClick={() => setLive((v) => !v)}
             />
           </div>
@@ -419,7 +419,7 @@ export default function TimelineDemo() {
 
       <div className="nk-tl-demo__row">
         <section className="nk-tl-demo__sec nk-tl-demo__col" style={{ marginTop: 0 }}>
-          <p className="nk-tl-demo__lbl">Grouped by day: audit log with “load earlier”</p>
+          <p className="nk-tl-demo__lbl">Day by day</p>
           <div className="nk-tl-card">
             {!earlierShown && (
               <div style={{ marginBottom: 'var(--space-3)' }}>
@@ -455,7 +455,7 @@ export default function TimelineDemo() {
         </section>
 
         <section className="nk-tl-demo__sec nk-tl-demo__col" style={{ marginTop: 0 }}>
-          <p className="nk-tl-demo__lbl">Compact, dense activity stream</p>
+          <p className="nk-tl-demo__lbl">Closer together</p>
           <div className="nk-tl-card">
             <Timeline
               dense
@@ -473,7 +473,7 @@ export default function TimelineDemo() {
       </div>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Two-sided: events alternate either side of a center rail (roadmap / release)</p>
+        <p className="nk-tl-demo__lbl">At both sides, for a plan</p>
         <div className="nk-tl-card">
           <ol className="nk-tl nk-tl--split" style={{ '--nk-tl-surface': surface } as CSSProperties}>
             {SPLIT.map(({ ev, side }) => {
@@ -490,9 +490,6 @@ export default function TimelineDemo() {
             })}
           </ol>
         </div>
-        <p className="nk-tl-demo__count">
-          Live animation is <b>{live ? 'running' : 'paused'}</b>. The “now” node fades opacity; it freezes under reduced-motion.
-        </p>
       </section>
     </div>
   );

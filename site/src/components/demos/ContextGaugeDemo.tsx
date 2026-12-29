@@ -207,9 +207,9 @@ function ContextRing({ used, total }: { used: number; total: number }) {
 function BandLegend() {
   return (
     <div className="nk-bands" aria-hidden="true">
-      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.safe }} /> healthy <b>&lt; 60%</b></span>
-      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.warning }} /> elevated <b>60 to 85%</b></span>
-      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.critical }} /> critical <b>&ge; 85%</b></span>
+      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.safe }} /> below <b>60%</b></span>
+      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.warning }} /> from <b>60%</b></span>
+      <span className="nk-bands__item"><span className="nk-bands__dot" style={{ background: GAUGE_BAND_FILL.critical }} /> from <b>85%</b></span>
     </div>
   );
 }
@@ -278,13 +278,13 @@ export default function ContextGaugeDemo() {
       {/* the shared session-chip canon (pill w/ inner context line), the same block used by Floating pills () */}
       <style>{STYLES}</style>
 
-      <p className="nk-ctx-demo__lbl">Context gauge: drag usage past 60% then 85% and watch both forms recolor</p>
+      <p className="nk-ctx-demo__lbl">Move the slider: yellow from 60 percent, red from 85</p>
       <div className="nk-ctx-grid nk-ctx-grid--2">
         {/* Linear bar form */}
         <NockerlSurface level={2} className="nk-ctx-card">
           <div className="nk-ctx-card__head">
             <p className="nk-ctx-card__title">Context window</p>
-            <span className="nk-ctx-card__engine">{ChipGlyph} Local Engine · managed</span>
+            <span className="nk-ctx-card__engine">{ChipGlyph} Local Engine</span>
           </div>
           <ContextBar used={used} total={TOTAL} />
           <BandLegend />
@@ -303,7 +303,7 @@ export default function ContextGaugeDemo() {
       {/* The shared driver: one source of truth feeding both forms above */}
       <div className="nk-driver">
         <div className="nk-driver__row">
-          <span className="nk-driver__cap">Usage</span>
+          <span className="nk-driver__cap">Used</span>
           <span className="nk-driver__val" style={{ color: GAUGE_BAND_FILL[band] }}>{readout(used, TOTAL)}</span>
         </div>
         <div className="nk-driver__row">
@@ -314,26 +314,22 @@ export default function ContextGaugeDemo() {
               min={0}
               max={100}
               unit="%"
-              label="Drag context-window usage from 0 to 100 percent"
+              label="How much is used"
             />
           </span>
           <span className="nk-step">
-            <NockerlButton text="−10%" variant="secondary" size="sm" ariaLabel="Decrease usage 10 percent" onClick={() => setPct((p) => clamp(p - 10))} />
-            <NockerlButton text="+10%" variant="secondary" size="sm" ariaLabel="Increase usage 10 percent" onClick={() => setPct((p) => clamp(p + 10))} />
+            <NockerlButton text="−10%" variant="secondary" size="sm" ariaLabel="10 percent less" onClick={() => setPct((p) => clamp(p - 10))} />
+            <NockerlButton text="+10%" variant="secondary" size="sm" ariaLabel="10 percent more" onClick={() => setPct((p) => clamp(p + 10))} />
           </span>
         </div>
       </div>
 
       <p className="nk-ctx-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Inline chip strip: the per-session underline (cyan → amber → red); an unmanaged Cloud Agent session shows a faint empty track, never a faked line
+        In the chips of sessions. The last one doesn’t say how full it is
       </p>
       <NockerlSurface level={2} className="nk-ctx-card">
         <ContextChips live={pct / 100} />
       </NockerlSurface>
-
-      <p className="nk-ctx-demo__foot">
-        Thresholds <b>0.60</b> / <b>0.85</b> + the band fills are all <b>var(--token)</b>. Cyan is healthy, warm is status; the fill grows, the color hard-cuts (never tweens). The island is live.
-      </p>
     </div>
   );
 }

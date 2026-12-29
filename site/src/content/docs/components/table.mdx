@@ -1,29 +1,27 @@
 ---
 title: Table / data grid
-description: The multi-column data grid, with sortable headers, typed cell alignment, row selection, a sticky header, hairline rows, a footer summary, and loading / empty states.
+description: Many things of the same kind in columns, to sort them, compare them and choose some. Only on the web.
 ---
 
-import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
 import TableDemo from '../../../components/demos/TableDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For many things that somebody sorts, compares in columns, or chooses several of. When one column is enough, take a
+[list](/components/list/), and for the facts about one thing [key-value](/components/key-value/).
 
 <Example caption="Live · web">
   <TableDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="Data-alignment canon (per column)">
-Alignment carries meaning, so it is typed per column, not guessed:
+<DocCallout tone="tip" title="What stands where in a column">
+- **Words** stand at the left.
+- **Numbers** stand at the right, in letters that are all equally wide. So one can compare them. `mono` does both.
+- **A badge** stands in the middle, with `align: 'center'`.
 
-- **Text → left** (`align` omitted) for names, labels, the reading edge.
-- **Numbers → right** (`align: 'end'`) so tokens, cost, counts line up digit-to-digit for comparison;
-  a `mono` column right-aligns by **default** (and renders tabular figures).
-- **Status chips / badges → center** (`align: 'center'`) because a pill is a self-contained token that
-  sits centered in its column rather than hugging an edge.
-
-Headers inherit their column's alignment (the sort arrow leads on the data edge for numbers) and a
-footer total sits under, and aligned to, its own column (the label left, the numeric totals right).
+The heading of a column goes along with it.
 </DocCallout>
 
 ## Code
@@ -32,51 +30,33 @@ footer total sits under, and aligned to, its own column (the label left, the num
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlTable
-// ships from @dizyx/nockerl-react: the typed columns, sortable
-// headers, checkbox selection (select-all + per-row), sticky
-// header, footer summary, and loading / empty states are all in
-// the package. v1 ships columns · sort · sticky · selection ·
-// empty · loading · density · footer; row virtualization + inline
-// cell editing are a later slice. (For a single-column sectioned
-// list use NockerlListItem; for one record's fields use
-// Key-value.) NockerlTable is CONTROLLED. The caller sorts `rows`
-// (and paginates with NockerlPagination); each column's
-// render(row) supplies the cell content.
-import { NockerlTable } from '@dizyx/nockerl-react';
+import { useState } from 'react';
+import { NockerlBadge, NockerlTable, type NockerlTableSort } from '@dizyx/nockerl-react';
 
-export function SessionsTable({ rows, sort, selected, onSort, onSelect }: SessionsTableProps) {
+export function SessionsTable({ sessions }: { sessions: Session[] }) {
+  const [sort, setSort] = useState<NockerlTableSort>({ key: 'cost', dir: 'desc' });
+  const [chosen, setChosen] = useState(new Set<string>());
+
   return (
     <NockerlTable
-      rows={rows}                          // rendered verbatim, so sort/paginate before passing in
-      getRowId={(r) => r.id}
-      columns={[
-        { key: 'name', header: 'Session', sortable: true,
-          render: (r) => <NameCell status={r.status} label={r.name} /> },
-        { key: 'status', header: 'Status', align: 'center', sortable: true,   // chips/badges → center
-          render: (r) => <StatusPill status={r.status} /> },
-        // The alignment CANON: text left (default), numbers right
-        // (align: 'end'), chips center (align: 'center'); a mono
-        // column right-aligns by default. mono renders tabular
-        // figures.
-        { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true,
-          render: (r) => r.tokens.toLocaleString() },
-        { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true,
-          render: (r) => `$${r.cost.toFixed(2)}` },
-        { key: 'updated', header: 'Updated', align: 'end', mono: true, sortable: true,
-          render: (r) => r.updatedLabel },
-      ]}
-      sort={sort}                          // { key, dir: 'asc' | 'desc' } drives header arrow + aria-sort
-      onSortChange={onSort}
-      selectable                            // checkbox column + header select-all (indeterminate when partial)
-      selectedIds={selected}
-      onSelectionChange={onSelect}
-      density="comfortable"                // 'comfortable' | 'compact' (padding only)
-      stickyHeader                          // header stays flush while the body scrolls
-      footer={(all) => <SummaryRow rows={all} />}   // totals row pinned to the bottom
-      loading={false}                       // true → skeleton rows that hold the grid
-      empty={<EmptyState />}                // shown when there are no rows
       ariaLabel="Sessions"
+      // You sort the rows, and the table only shows them.
+      rows={inOrder(sessions, sort)}
+      getRowId={(session) => session.id}
+      columns={[
+        { key: 'name', header: 'Session', sortable: true, render: (session) => session.name },
+        { key: 'state', header: 'State', align: 'center', render: (session) => <NockerlBadge label={session.state} /> },
+        { key: 'cost', header: 'Cost', mono: true, sortable: true, render: (session) => `$${session.cost.toFixed(2)}` },
+      ]}
+      sort={sort}
+      onSortChange={setSort}
+      selectable
+      selectedIds={chosen}
+      onSelectionChange={setChosen}
+      // The headings stay while the rows scroll.
+      stickyHeader
+      maxHeight="400px"
+      empty="No sessions yet"
     />
   );
 }
@@ -86,8 +66,8 @@ export function SessionsTable({ rows, sort, selected, onSort, onSelect }: Sessio
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no table on Kotlin. It is rows with columns of a
-// fixed share, and numbers on the right.
+// There is no table on Kotlin. These are rows, and each column
+// has a part of the width.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.nockerlMono
 
@@ -111,8 +91,8 @@ LazyColumn {
 <Fragment slot="swift">
 
 ```swift
-// There is no table of ours on Swift. This is SwiftUI's
-// own. A click on a header changes sortOrder.
+// There is no table of ours on Swift. This is the one of
+// SwiftUI. A click on a heading changes `sortOrder`.
 struct SessionsTable: View {
     let rows: [Session]
     @State private var selection = Set<Session.ID>()
@@ -121,12 +101,12 @@ struct SessionsTable: View {
     var body: some View {
         Table(sortedRows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("Session", value: \.name) { row in
-                Label(row.name, systemImage: "circle.fill")     // leading status dot + name
+                Label(row.name, systemImage: "circle.fill")
             }
             TableColumn("Status", value: \.status.rank) { row in StatusPill(row.status) }
             TableColumn("Tokens", value: \.tokens) { row in
                 Text(row.tokens, format: .number)
-                    .monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing) // numeric → right
+                    .monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing) // numbers stand at the right
             }
             TableColumn("Cost", value: \.cost) { row in
                 Text(row.cost, format: .currency(code: "USD"))
@@ -139,8 +119,7 @@ struct SessionsTable: View {
         }
     }
 
-    // `Table` re-sorts when a header is clicked; apply the
-    // comparator to the data.
+    // You sort the rows, and the table only shows them.
     private var sortedRows: [Session] { rows.sorted(using: sortOrder) }
 }
 ```
@@ -148,54 +127,19 @@ struct SessionsTable: View {
 </Fragment>
 </DocTabs>
 
+`Table` of SwiftUI needs macOS 12 or iOS 16. On an iPhone, it shows only the first column.
+
 ## Parameters
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
+<PropsTable nameLabel="Prop" component="NockerlTable" of="NockerlTable" />
 
-`NockerlTable` takes a `rows` array, a typed `columns` definition, and the cross-cutting
-concerns (sort, selection, density, sticky, footer, loading, empty) as props. Each `NockerlTableColumn`
-declares its own `key` / `header`, a `render(row)` cell, and per-column `align` / `mono` /
-`sortable` / `width`. **v1 ships columns · sort · sticky · selection · empty · loading · density ·
-footer**; row **virtualization** and inline **cell editing** are a deliberate later slice.
-NockerlTable is **controlled**: it renders `rows` verbatim (sort + paginate before passing them in)
-and reports sort intent via `onSortChange`.
+One column:
 
-<PropsTable nameLabel="Prop" component="NockerlTable" />
+<PropsTable nameLabel="Field" component="NockerlTableColumn" of="NockerlTableColumn" />
 
-</Fragment>
-<Fragment slot="kotlin">
+`sort`:
 
-There is no table on Kotlin, and a phone rarely has room for one. Give each column a share with
-`Modifier.weight`, and set numbers in a monospaced font on the right.
+<PropsTable nameLabel="Field" component="NockerlTableSort" of="NockerlTableSort" />
 
-</Fragment>
-<Fragment slot="swift">
-
-There is no table of ours on Swift. SwiftUI's `Table`, from macOS 12 and iOS 16, has columns, sorting and
-selection. On an iPhone it hides the headers and every column but the first.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'Table(_, selection:, sortOrder:)', type: 'View', description: 'The grid. <code>selection</code> binds to a <code>Set&lt;ID&gt;</code> (multi-select); <code>sortOrder</code> binds to the comparator array that drives header sorting.' },
-    { name: 'TableColumn(_, value:)', type: 'TableColumn', description: 'One column. <code>value:</code> is a <code>KeyPathComparator</code> key path; supplying it makes the header sortable (the click + arrow are built in).' },
-    { name: '.monospacedDigit()', type: 'Modifier', description: 'Digits of equal width, so numbers line up.' },
-    { name: '.frame(maxWidth: .infinity, alignment: .trailing)', type: 'Modifier', description: 'Right-aligns a numeric cell within its column.' },
-    { name: 'sorted(using: sortOrder)', type: 'Method', description: 'Apply the bound comparator to the data so the body reflects the header sort.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-This is the grid with several columns. For one column use a [list](/components/list/), and for the fields of
-one record use [key-value](/components/key-value/).
-
-- **Web:** ships `NockerlTable`, with sorting, selection, a header that stays in view and a footer.
-- **Kotlin:** has none. The tab gives each column a share of the row.
-- **Swift:** uses SwiftUI's `Table`. On an iPhone it shows only the first column.
-- **A selected row:** gets a cyan edge and its checkbox on web, never a colored fill. SwiftUI's table uses
-  the system's own highlight.
-</DocCallout>
+For more rows than somebody can scroll through, put a [pagination](/components/pagination/) below it. A chosen row has a thin cyan line
+around it, and its ground stays as it is.

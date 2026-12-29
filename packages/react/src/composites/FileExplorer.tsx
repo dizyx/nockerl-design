@@ -1,21 +1,8 @@
 /**
- * NockerlFileExplorer, the dev-console FILE EXPLORER SHELL. Per the
- * de-phantom verdict this is deliberately a THIN SHELL over the shipped pieces. It
- * invents no tree, no rows, no wells:
+ * NockerlFileExplorer is the files of a project with a title and buttons above them, and a sunken box with a few words
+ * when there are none. The files themselves are a NockerlTree, and everything about them is in there.
  *
- *   • the forest is the real `NockerlTree` (file-type tints, WAI-ARIA keyboard
- *     semantics, controlled expand/select), passed through UNCHANGED;
- *   • the header is an eyebrow title + an open `actions` slot (drop NockerlIconButtons
- *     or a NockerlMenu trigger in, since the shell owns no controls of its own);
- *   • the empty state is the packaged `NockerlWell` (recessed, muted message +
- *     optional action node).
- *
- * Web-first by scope: the TREE core is already cross-platform (Compose + Swift ship
- * NockerlTree); only this chrome is console-specific. Per-NODE context menus stay with
- * the host (wire NockerlMenu to your rows once the tree exposes per-node anchors; that
- * work is tracked as a Tree extension, not shell scope).
- *
- * TOKEN-REACTIVE throughout; literals are pure geometry. No backticks in STYLES.
+ * It exists for the web only. Swift has the tree alone, and Kotlin has neither.
  */
 import type { ReactNode } from 'react';
 import { NockerlTree, type NockerlTreeNode } from './Tree.js';
@@ -24,31 +11,31 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFileExplorerProps {
-  /** Eyebrow title in the header strip. */
+  /** The words at the top. */
   title?: string | undefined;
-  /** Open header slot (IconButtons, a Menu trigger); the shell owns no controls. */
+  /** Buttons at the top, at the end of the row. */
   actions?: ReactNode;
-  /** The forest (pass-through to NockerlTree). Empty → the built-in empty state. */
+  /** The files and folders, as in a `NockerlTree`. */
   nodes: NockerlTreeNode[];
-  /** Accessible name for the tree (defaults to the title). */
+  /** What the tree is, for a screen reader. Without it, that is the `title`. */
   ariaLabel?: string | undefined;
-  /** Controlled expanded folder ids (pass-through). */
+  /** The ids of the open folders. */
   expandedIds: Set<string>;
-  /** Expansion changes (pass-through). */
+  /** Called with the ids of all open folders when somebody opens or closes one. */
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
-  /** Selected node id (single-select explorer mode; pass-through). */
+  /** The id of the chosen file. */
   selectedId?: string | null | undefined;
-  /** Leaf activation (pass-through). */
+  /** Called with the id of a file that somebody clicks. */
   onSelect?: ((id: string) => void) | undefined;
-  /** Empty-state title (nodes empty). */
+  /** What stands there without any files. */
   emptyTitle?: string | undefined;
-  /** Empty-state supporting message. */
+  /** A line below it. */
   emptyMessage?: string | undefined;
-  /** Optional empty-state action node (e.g. a NockerlButton). */
+  /** A button below that. */
   emptyAction?: ReactNode;
-  /** Cap the tree body height; overflow scrolls (the panel, not the page). */
+  /** How high the tree gets, as a length in CSS. Then it scrolls. */
   maxBodyHeight?: string | undefined;
-  /** Extra class on the shell. */
+  /** A class for the element around all of it. */
   className?: string | undefined;
 }
 

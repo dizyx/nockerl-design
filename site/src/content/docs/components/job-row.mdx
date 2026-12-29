@@ -1,6 +1,6 @@
 ---
 title: Job notification row
-description: One background job or inbox notification as a list row, with a state mark, title, relative time, and unread ink.
+description: A job or a message as one row, with how it went and when. On the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,31 +9,19 @@ import JobRowDemo from '../../../components/demos/JobRowDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+For jobs that run in the background, and for the messages in an inbox. Any other row in a list is a
+[list item](/components/list-item/).
+
 <Example caption="Live · web">
   <JobRowDemo client:visible />
 </Example>
 
-**One background job or inbox notification as a row**, a
-thin shell over the [`ListItem`](/components/list-item/) grammar that invents no new
-row anatomy:
-
-- **Leading = the job state.** `success` / `warning` / `error` ride the ListItem's
-  canonical status mark (shape + color dual-coding); `running` is a live
-  [`Spinner`](/components/spinner/); `queued` is a **muted clock**: waiting is not a
-  status, so it takes no warm color and no cyan.
-- **Trailing = the time.** The relative label uses the
-  [`Timeline`](/components/timeline/) time idiom (display label + machine `dateTime`
-  surfaced on the row). An unread group count rides an accent
-  [`Badge`](/components/badge/).
-- **Read vs unread lives in the INK.** Unread rows keep the ListItem's full voice;
-  read rows dim to muted ink at regular weight. Never a left rail, never a wash:
-  law §6 keeps status in the leading mark, and a cyan edge is reserved for a
-  selected row.
-
-<DocCallout tone="note" title="JobCard is a view">
-The catalog's "JobCard" is this same row hosted alone on a lifted card surface (the
-second example above), a **view**, not a second component. Same rule as the approval
-views: presentation contexts are configs.
+<DocCallout tone="tip" title="What a row shows">
+- **At the start, how it is going:** a gray clock while it waits, a sign that turns while it runs, and then a green check, a yellow
+  warning or a red cross.
+- **At the end, when it was,** and how many messages it stands for.
+- **The words of a row that nobody has read are stronger.** One that was read is gray.
+- **For a single job on a page,** the same row stands on a [card](/components/card/).
 </DocCallout>
 
 ## Code
@@ -44,16 +32,14 @@ views: presentation contexts are configs.
 ```tsx
 import { NockerlJobRow } from '@dizyx/nockerl-react';
 
-// an inbox list: rows stacked on one card surface
 <NockerlJobRow
-  title="CI failed on nockerl-dashboard"
-  detail="typecheck · 2 errors in inbox-panel.tsx"
-  state="error"          // queued | running | success | warning | error
-  time="2m ago"          // the Timeline relative-time idiom
-  dateTime="2026-07-05T02:08:00Z"
-  unread                 // full ink; omit → dimmed read row
-  count={2}              // grouped notifications → trailing accent badge
-  onSelect={openNotification}
+  title="The tests failed"
+  detail="Two of them, in the package for Android"
+  state="error"
+  time="2m ago"
+  unread
+  count={2}
+  onSelect={openMessage}
 />
 ```
 
@@ -65,12 +51,12 @@ import com.dizyx.nockerl.design.components.NockerlJobRow
 import com.dizyx.nockerl.design.components.NockerlJobState
 
 NockerlJobRow(
-    title = "CI failed on nockerl-dashboard",
-    detail = "typecheck · 2 errors in inbox-panel.tsx",
+    title = "The tests failed",
+    detail = "Two of them, in the package for Android",
     state = NockerlJobState.ERROR,
     time = "2m ago",
-    unread = true,                 // a row that was read is dimmed
-    count = 2,                     // only shown while unread
+    unread = true,                 // its words are stronger
+    count = 2,                     // only a row that is unread shows it
     onSelect = ::openNotification,
     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
 )
@@ -78,6 +64,8 @@ NockerlJobRow(
 
 </Fragment>
 </DocTabs>
+
+There is no such row on Swift.
 
 ## Parameters
 
@@ -93,17 +81,17 @@ NockerlJobRow(
   of="NockerlJobRow"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'The name of the job or the notification.' },
-    { name: 'state', type: 'NockerlJobState', required: true, description: '<code>QUEUED · RUNNING · SUCCESS · WARNING · ERROR</code>. It decides the mark at the start.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Padding goes here.' },
-    { name: 'detail', type: 'String?', default: 'null', description: 'A line under the title.' },
-    { name: 'time', type: 'String?', default: 'null', description: 'When it happened, already turned into text.' },
-    { name: 'unread', type: 'Boolean', default: 'false', description: '<code>true</code> for full contrast and the count. <code>false</code> dims the row.' },
-    { name: 'count', type: 'Int?', default: 'null', description: 'How many notifications the row stands for. Only shown while <code>unread</code>.' },
-    { name: 'trailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end of the row.' },
-    { name: 'onSelect', type: '(() -> Unit)?', default: 'null', description: 'Called when the row is tapped.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the row and stops it from responding.' },
-    { name: 'stateDescription', type: '(NockerlJobState) -> String', default: '::nockerlJobStateDescription', description: 'What a screen reader says for each state.' },
+    { name: 'title', type: 'String', required: true, description: 'What it is about.' },
+    { name: 'state', type: 'NockerlJobState', required: true, description: 'How it is going: <code>QUEUED</code>, <code>RUNNING</code>, <code>SUCCESS</code>, <code>WARNING</code> or <code>ERROR</code>. Each has a sign of its own at the start of the row.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The room around the row goes here.' },
+    { name: 'detail', type: 'String?', default: 'null', description: 'One line more, in gray.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'When it was, ready to read.' },
+    { name: 'unread', type: 'Boolean', default: 'false', description: 'Nobody has read it yet, so its words are stronger.' },
+    { name: 'count', type: 'Int?', default: 'null', description: 'How many messages it stands for. Only a row that is <code>unread</code> shows it.' },
+    { name: 'trailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands at the end, like a button.' },
+    { name: 'onSelect', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the row.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the row, and nobody can tap it.' },
+    { name: 'stateDescription', type: '(NockerlJobState) -> String', default: '::nockerlJobStateDescription', description: 'How a screen reader says each state.' },
   ]}
 />
 
@@ -111,10 +99,6 @@ NockerlJobRow(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The row ships on web and Kotlin. There is no Swift version yet.
-
-- **Padding:** the web row brings its own. On Kotlin it goes on the `modifier`.
-- **Exact time:** web takes a machine-readable `dateTime` beside the visible `time`. Kotlin has only
-  the visible text.
-- **State names for a screen reader:** Kotlin lets you change them with `stateDescription`.
+- **The room around the words:** the row on the web brings its own. On Kotlin it goes into the `modifier`.
+- **The exact time:** only on the web, with `dateTime`.
 </DocCallout>

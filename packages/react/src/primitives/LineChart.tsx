@@ -37,23 +37,23 @@ import { dropShadow } from '../dropShadow.js';
 export type ChartSeries = { key: string; label: string; color: string; data: number[] };
 
 export interface NockerlLineChartProps extends HTMLAttributes<HTMLDivElement> {
-  /** The series to RENDER (the consumer filters on/off + passes the active set). */
+  /** The lines. Each has a `key`, a `label`, a `color`, like `var(--color-accent-primary)`, and its numbers as `data`. */
   series: ChartSeries[];
-  /** Category labels along the x-axis (left to right). */
+  /** The words below the numbers, from left to right. */
   xLabels: string[];
-  /** Also fill under the line (the AREA variant). Default false (line only). */
+  /** Fills the area below each line with a light tone of its color. */
   area?: boolean | undefined;
-  /** Explicit y-max; else auto nice-rounded from the data. */
+  /** The number at the top. Without it, that is a round one above the largest value. */
   yMax?: number | undefined;
-  /** Explicit y-tick values; else [0, max/2, max]. */
+  /** The numbers at the left. Without them, there are three: 0, the middle and the top. */
   yTicks?: number[] | undefined;
-  /** Shown on ticks + tooltip, e.g. "$". Ignored when valueFormat is set. */
+  /** What stands in front of every number, like "$". */
   valuePrefix?: string | undefined;
-  /** Overrides valuePrefix for tick / tooltip formatting. */
+  /** Makes the words out of a number, when a `valuePrefix` is not enough. */
   valueFormat?: ((v: number) => string) | undefined;
-  /** viewBox height (an SVG coordinate, not design px). Default 200. */
+  /** How high the drawing is, at a width of 520. It gets larger and smaller together with its width. */
   height?: number | undefined;
-  /** Overrides the auto-generated data summary (role="img" name). */
+  /** What a screen reader says. Without it, that is every number of every line. */
   ariaLabel?: string | undefined;
 }
 

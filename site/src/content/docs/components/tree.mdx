@@ -1,6 +1,6 @@
 ---
 title: Tree / file tree
-description: A recursive, expandable hierarchy (file tree or task subtree) with indentation, guide lines, disclosure chevrons, and selection.
+description: Folders in folders, which somebody opens one by one. On the web and on Swift.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -9,9 +9,20 @@ import TreeDemo from '../../../components/demos/TreeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+For things in things, like files in folders, or the steps of a task. For a few sections that somebody opens, take an
+[accordion](/components/accordion/), and for rows without anything below them a [list](/components/list/). With a heading and buttons
+above it, it is a [file explorer](/components/file-explorer/).
+
 <Example caption="Live · web">
   <TreeDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="What a click and the keys do">
+- **A click on a folder opens it,** and one on a file chooses it. With checkboxes, a click on a folder chooses every file in it, and
+  the arrow in front of it opens it.
+- **The arrows** go up and down. The right one opens a folder and goes into it, and the left one closes it and goes back out.
+- **Enter or the space bar** does the same as a click.
+</DocCallout>
 
 ## Code
 
@@ -19,66 +30,36 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. NockerlTree
-// ships from @dizyx/nockerl-react: the recursive rows, depth
-// indent + guide-line rails, disclosure chevrons, single-select
-// as an accent border + cyan ink (law §6: state by outline, no
-// wash) OR multi-select tri-state checkboxes (parent↔child
-// propagation), and the full WAI-ARIA tree keyboard pattern are
-// all in the package.
 import { useState } from 'react';
 import { NockerlTree, type NockerlTreeNode } from '@dizyx/nockerl-react';
 
-const files: NockerlTreeNode[] = [
+const FILES: NockerlTreeNode[] = [
   {
-    id: 'src', name: 'src', kind: 'folder', children: [
-      { id: 'src/components', name: 'components', kind: 'folder', children: [
-        { id: 'src/components/Tree.tsx', name: 'Tree.tsx', kind: 'file', fileType: 'typescript' },
-      ] },
-      { id: 'src/styles', name: 'styles', kind: 'folder', count: 3, children: [/* … */] },
+    id: 'src',
+    name: 'src',
+    kind: 'folder',
+    children: [
+      { id: 'src/Tree.tsx', name: 'Tree.tsx', kind: 'file', fileType: 'typescript' },
+      { id: 'src/page.css', name: 'page.css', kind: 'file', fileType: 'css' },
     ],
   },
   { id: 'package.json', name: 'package.json', kind: 'file', fileType: 'json' },
 ];
 
-export function FileTree() {
-  const [expanded, setExpanded] = useState(new Set(['src', 'src/components']));
-  const [selected, setSelected] = useState<string | null>(null);
+export function ProjectFiles() {
+  // This folder is open in the beginning.
+  const [open, setOpen] = useState(new Set(['src']));
+  const [file, setFile] = useState<string | null>(null);
   return (
     <NockerlTree
-      nodes={files}
-      selectable="single"            // or "multi" for tri-state checkboxes
       ariaLabel="Project files"
-      expandedIds={expanded}
-      onToggleExpand={setExpanded}
-      selectedId={selected}
-      onSelect={setSelected}
+      nodes={FILES}
+      expandedIds={open}
+      onToggleExpand={setOpen}
+      selectedId={file}
+      onSelect={setFile}
     />
   );
-}
-```
-
-</Fragment>
-<Fragment slot="kotlin">
-
-```kotlin
-// A proposal, taken from our own Android app. There is no
-// tree on Kotlin yet. The nested folders become one flat list of
-// rows. FileTreeRow draws the indent, the arrow and the icon.
-@Composable
-fun FileTree(
-    nodes: List<FlatFileNode>,           // only the rows that are open right now
-    onToggleFolder: (String) -> Unit,
-    onOpenFile: (String) -> Unit,
-) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(nodes, key = { it.id }) { node ->
-            FileTreeRow(
-                node = node,             // its depth, whether it is a folder, whether it is open
-                onClick = { if (node.isFolder) onToggleFolder(node.id) else onOpenFile(node.id) },
-            )
-        }
-    }
 }
 ```
 
@@ -94,7 +75,7 @@ let roots = [
     NockerlTreeNode(id: "src", name: "src", children: [
         NockerlTreeNode(id: "src/Tree.swift", name: "Tree.swift"),
     ]),
-    NockerlTreeNode(id: "Package.swift", name: "Package.swift"),   // no children, so it is a file
+    NockerlTreeNode(id: "Package.swift", name: "Package.swift"),   // without children it is a file
 ]
 
 NockerlTree(nodes: roots, selected: selected, label: "Project files") { node in
@@ -105,56 +86,43 @@ NockerlTree(nodes: roots, selected: selected, label: "Project files") { node in
 </Fragment>
 </DocTabs>
 
+There is no tree on Kotlin yet.
+
 ## Parameters
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-`NockerlTree` takes the recursive `nodes` forest + controlled expand/select state. Auto-expand
-root folders on first load to match the canonical behaviour. A `NockerlTreeNode` is
-`{ id, name, kind: 'folder' | 'file', fileType?, children?, count?, loading?, disabled? }`.
+<PropsTable nameLabel="Prop" component="NockerlTree" of="NockerlTree" />
 
-<PropsTable nameLabel="Prop" component="NockerlTree" />
+One row:
 
-</Fragment>
-<Fragment slot="kotlin">
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'node', type: 'FlatFileNode', required: true, description: 'One flattened row: <code>id</code>, <code>name</code>, <code>isFolder</code>, <code>depth</code> (indent = <code>depth * 20</code>), <code>isExpanded</code>, <code>hasChildren</code>, <code>gitStatus</code>, <code>modifiedChildCount</code>.' },
-    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps the row. Open or close the folder, or open the file.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier applied to the row.' },
-    { name: 'horizontalScrollState', type: 'ScrollState?', default: 'null', description: 'Give every row the same one, and the whole tree scrolls sideways instead of cutting off long names.' },
-    { name: 'minRowWidth', type: 'Dp', default: '0.dp', description: 'Minimum content width in scrollable mode, sized to the viewport so short rows stay fully tappable.' },
-  ]}
-/>
+<PropsTable nameLabel="Field" component="NockerlTreeNode" of="NockerlTreeNode" />
 
 </Fragment>
 <Fragment slot="swift">
-
-The tree is SwiftUI's own hierarchical list with our rows, so folding, indenting and the keyboard work
-as they do everywhere on the platform.
 
 <PropsTable
   of="NockerlTree"
   nameLabel="Parameter"
   rows={[
-    { name: 'nodes', type: '[NockerlTreeNode]', required: true, description: 'The top level.' },
-    { name: 'selected', type: 'String?', default: 'nil', description: 'The <code>id</code> of the selected row. It gets a thin cyan edge and cyan text.' },
-    { name: 'label', type: 'String', required: true, description: 'The accessible name of the whole tree. It is required.' },
-    { name: 'onSelect', type: '(NockerlTreeNode) -> Void', required: true, description: 'Called with the row that was clicked, for folders as well as files.' },
+    { name: 'nodes', type: '[NockerlTreeNode]', required: true, description: 'The first rows, with everything in them.' },
+    { name: 'selected', type: 'String?', default: 'nil', description: 'The <code>id</code> of the chosen row. It has a thin cyan line around it and cyan letters.' },
+    { name: 'label', type: 'String', required: true, description: 'What the tree is, for a screen reader.' },
+    { name: 'onSelect', type: '(NockerlTreeNode) -> Void', required: true, description: 'Called with the row that somebody clicks, a folder or a file.' },
   ]}
 />
+
+One row:
 
 <PropsTable
   of="NockerlTreeNode"
   nameLabel="Parameter"
   rows={[
-    { name: 'id', type: 'String', required: true, description: 'Identifies the row.' },
-    { name: 'name', type: 'String', required: true, description: 'The text of the row.' },
-    { name: 'kind', type: 'Kind?', default: 'nil', description: '<code>.folder</code> or <code>.file</code>. By default a row with <code>children</code> is a folder.' },
-    { name: 'children', type: '[NockerlTreeNode]?', default: 'nil', description: 'The rows inside it. <code>nil</code> for a file, <code>[]</code> for an empty folder.' },
+    { name: 'id', type: 'String', required: true, description: 'Names the row.' },
+    { name: 'name', type: 'String', required: true, description: 'Its words.' },
+    { name: 'kind', type: 'Kind?', default: 'nil', description: '<code>.folder</code> or <code>.file</code>. Without it, a row with <code>children</code> is a folder.' },
+    { name: 'children', type: '[NockerlTreeNode]?', default: 'nil', description: 'What is in it. <code>nil</code> for a file, and <code>[]</code> for an empty folder.' },
   ]}
 />
 
@@ -162,10 +130,7 @@ as they do everywhere on the platform.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Use a tree when things are nested to any depth. For a few sections that open and close, use an
-[accordion](/components/accordion/). For flat rows, use a [list](/components/list/).
-
-- **Web:** ships `NockerlTree`, with single selection or checkboxes. You keep the set of open folders.
-- **Swift:** ships `NockerlTree`, with single selection. The system keeps track of open folders.
-- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
+- **The open folders:** on the web you keep them, in `expandedIds`. On Swift the system does.
+- **Several at once:** only the web has checkboxes, with `selectable="multi"`.
+- **The color of a type of file:** only on the web, with `fileType`.
 </DocCallout>

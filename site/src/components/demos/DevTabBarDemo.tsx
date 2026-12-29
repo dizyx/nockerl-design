@@ -53,7 +53,6 @@ const FILES: FileTab[] = [
 export default function DevTabBarDemo() {
   const [open, setOpen] = useState<FileTab[]>(FILES);
   const [active, setActive] = useState('chat-input');
-  const [closed, setClosed] = useState(0);
 
   const close = (value: string) => {
     setOpen((prev) => {
@@ -65,7 +64,6 @@ export default function DevTabBarDemo() {
       }
       return next;
     });
-    setClosed((c) => c + 1);
   };
 
   const tabs: TabItemDef[] = open.map((f) => ({
@@ -80,18 +78,17 @@ export default function DevTabBarDemo() {
     <div className="nk-dtb-demo">
       <style>{STYLES}</style>
       <p className="nk-dtb-demo__lbl">
-        Editor tabs: dirty dots yield to the close X on hover · Delete closes the focused tab · overflow fades
+        A dot: not saved yet. Under the mouse it becomes an X
       </p>
       <div className="nk-dtb-demo__bar">
         {open.length > 0 ? (
           <NockerlTabs label="Open files" size="sm" tabs={tabs} value={active} onChange={setActive} onClose={close} />
         ) : (
-          <NockerlButton text="Reopen all files" variant="secondary" size="sm" onClick={() => { setOpen(FILES); setActive(FILES[0]!.value); }} />
+          <NockerlButton text="Open them again" variant="secondary" size="sm" onClick={() => { setOpen(FILES); setActive(FILES[0]!.value); }} />
         )}
       </div>
       <p className="nk-dtb-demo__count">
-        Closed <b>{closed}</b> {closed === 1 ? 'tab' : 'tabs'} · <b>{open.length}</b> open. The X is pointer-only;
-        keyboard users press <b>Delete</b> on a focused tab (the ARIA deletable-tabs pattern). The island is live.
+        Open: <b>{open.length}</b>
       </p>
     </div>
   );

@@ -62,14 +62,13 @@ export default function FileExplorerDemo() {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(ALL_FOLDERS));
   const [selected, setSelected] = useState<string | null>('chat-input');
   const [mode, setMode] = useState<'files' | 'empty'>('files');
-  const [opens, setOpens] = useState(0);
 
   const nodes = useMemo(() => (mode === 'files' ? FOREST : []), [mode]);
 
   return (
     <div className="nk-fx-demo">
       <style>{STYLES}</style>
-      <p className="nk-fx-demo__lbl">The shell: eyebrow + actions over the real Tree; empty forests get the Well</p>
+      <p className="nk-fx-demo__lbl">With files, and without any</p>
       <div className="nk-fx-demo__row">
         <div className="nk-fx-demo__shell">
           <NockerlFileExplorer
@@ -78,24 +77,21 @@ export default function FileExplorerDemo() {
             expandedIds={expanded}
             onToggleExpand={setExpanded}
             selectedId={selected}
-            onSelect={(id) => {
-              setSelected(id);
-              setOpens((c) => c + 1);
-            }}
+            onSelect={setSelected}
             maxBodyHeight="264px"
             emptyTitle="No files open"
             emptyMessage="This workspace has nothing checked out yet."
             emptyAction={<NockerlButton text="Load the repo" variant="secondary" size="sm" onClick={() => setMode('files')} />}
             actions={
               <>
-                <NockerlIconButton icon={IconCollapse} label="Collapse all" variant="plain" size={24} onClick={() => setExpanded(new Set())} />
-                <NockerlIconButton icon={IconExpand} label="Expand all" variant="plain" size={24} onClick={() => setExpanded(new Set(ALL_FOLDERS))} />
+                <NockerlIconButton icon={IconCollapse} label="Close all folders" variant="plain" size={24} onClick={() => setExpanded(new Set())} />
+                <NockerlIconButton icon={IconExpand} label="Open all folders" variant="plain" size={24} onClick={() => setExpanded(new Set(ALL_FOLDERS))} />
               </>
             }
           />
         </div>
         <NockerlSegmentedControl
-          label="Forest"
+          label="What is in it"
           size="sm"
           segments={[{ value: 'files', label: 'Files' }, { value: 'empty', label: 'Empty' }]}
           value={mode}
@@ -103,8 +99,7 @@ export default function FileExplorerDemo() {
         />
       </div>
       <p className="nk-fx-demo__count">
-        Opened <b>{opens}</b> {opens === 1 ? 'file' : 'files'} · selected <b>{selected ?? 'none'}</b> · arrow-key the
-        rows (the Tree's full WAI-ARIA semantics), collapse/expand from the header slot. The island is live.
+        Chosen: <b>{selected ?? 'nothing'}</b>
       </p>
     </div>
   );

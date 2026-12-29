@@ -25,10 +25,11 @@ export const NOCKERL_CLUSTER_GRID_STYLES = `
 `;
 
 export interface NockerlClusterGridProps {
-  /** The node tiles (NockerlNodeCell children). */
+  /** The computers, each a `NockerlNodeCell`. */
   children: ReactNode;
-  /** Accessible name for the mosaic (role="group"). */
+  /** What it is, for a screen reader. */
   ariaLabel?: string | undefined;
+  /** A class for the element around them. */
   className?: string | undefined;
 }
 

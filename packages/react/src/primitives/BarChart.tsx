@@ -31,15 +31,15 @@ import type { ComposeContract } from '../compose-contract.js';
 export type ChartBar = { label: string; value: number; color: string };
 
 export interface NockerlBarChartProps extends HTMLAttributes<HTMLDivElement> {
-  /** The bars to render, left to right. */
+  /** The bars, from left to right. Each has a `label`, a `value` and a `color`, like `var(--color-accent-primary)`. */
   bars: ChartBar[];
-  /** Value formatter for the figure. Default String(value). */
+  /** Makes the words above a bar out of its number. */
   valueFormat?: ((v: number) => string) | undefined;
-  /** Explicit full-scale max; else the max of the values. */
+  /** The number that a bar of the full height has. Without it, that is the largest one. */
   max?: number | undefined;
-  /** Strip height in px. Default 148. */
+  /** How high all of it is, in pixels. */
   height?: number | undefined;
-  /** Overrides the auto-generated data summary (role="img" name). */
+  /** What a screen reader says. Without it, that is the label and the number of every bar. */
   ariaLabel?: string | undefined;
 }
 

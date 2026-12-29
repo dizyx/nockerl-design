@@ -372,35 +372,35 @@
           "type": "ChartBar[]",
           "optional": false,
           "default": null,
-          "description": "The bars to render, left to right."
+          "description": "The bars, from left to right. Each has a <code>label</code>, a <code>value</code> and a <code>color</code>, like <code>var(--color-accent-primary)</code>."
         },
         {
           "name": "valueFormat",
           "type": "(v: number) => string",
           "optional": true,
           "default": null,
-          "description": "Value formatter for the figure. Default String(value)."
+          "description": "Makes the words above a bar out of its number."
         },
         {
           "name": "max",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Explicit full-scale max; else the max of the values."
+          "description": "The number that a bar of the full height has. Without it, that is the largest one."
         },
         {
           "name": "height",
           "type": "number",
           "optional": true,
           "default": "148",
-          "description": "Strip height in px. Default 148."
+          "description": "How high all of it is, in pixels."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Overrides the auto-generated data summary (role=\"img\" name)."
+          "description": "What a screen reader says. Without it, that is the label and the number of every bar."
         }
       ]
     },
@@ -1076,21 +1076,21 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The node tiles (NockerlNodeCell children)."
+          "description": "The computers, each a <code>NockerlNodeCell</code>."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": "'Cluster status'",
-          "description": "Accessible name for the mosaic (role=\"group\")."
+          "description": "What it is, for a screen reader."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the element around them."
         }
       ]
     },
@@ -1307,28 +1307,28 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Leading segments (left-aligned)."
+          "description": "What stands at the left."
         },
         {
           "name": "end",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Trailing segments (right-aligned)."
+          "description": "What stands at the right."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": "'Status bar'",
-          "description": "Accessible name of the bar region. Default \"Status bar\"."
+          "description": "What it is, for a screen reader."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class on the bar."
+          "description": "A class for the bar."
         }
       ]
     },
@@ -1342,21 +1342,21 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The segment text (chrome-muted at rest; full chrome ink on hover when interactive)."
+          "description": "The words."
         },
         {
           "name": "icon",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional leading glyph (12px box; currentColor)."
+          "description": "An icon in front of them."
         },
         {
           "name": "dot",
           "type": "StatusKind",
           "optional": true,
           "default": null,
-          "description": "Optional leading status dot, on the shared NockerlStatusDot semantic ladder.",
+          "description": "A dot in front of them, for how something is doing.",
           "words": [
             "success",
             "warning",
@@ -1370,21 +1370,21 @@
           "type": "string[]",
           "optional": true,
           "default": null,
-          "description": "Optional trailing keyboard hint(s), rendered as real NockerlKbd keycaps."
+          "description": "The keys that do the same, each on a key of its own: <code>['⌘', 'K']</code>."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Makes the segment a real button. Omitted = a plain informational span."
+          "description": "Called when somebody clicks it. Without it, these are only words."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name override (defaults to the label + kbd hint)."
+          "description": "What a screen reader says instead of the words."
         }
       ]
     },
@@ -1787,91 +1787,91 @@
           "type": "string",
           "optional": true,
           "default": "'Files'",
-          "description": "Eyebrow title in the header strip."
+          "description": "The words at the top."
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Open header slot (IconButtons, a Menu trigger); the shell owns no controls."
+          "description": "Buttons at the top, at the end of the row."
         },
         {
           "name": "nodes",
           "type": "NockerlTreeNode[]",
           "optional": false,
           "default": null,
-          "description": "The forest (pass-through to NockerlTree). Empty → the built-in empty state."
+          "description": "The files and folders, as in a <code>NockerlTree</code>."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name for the tree (defaults to the title)."
+          "description": "What the tree is, for a screen reader. Without it, that is the <code>title</code>."
         },
         {
           "name": "expandedIds",
           "type": "Set<string>",
           "optional": false,
           "default": null,
-          "description": "Controlled expanded folder ids (pass-through)."
+          "description": "The ids of the open folders."
         },
         {
           "name": "onToggleExpand",
           "type": "(next: Set<string>) => void",
           "optional": true,
           "default": null,
-          "description": "Expansion changes (pass-through)."
+          "description": "Called with the ids of all open folders when somebody opens or closes one."
         },
         {
           "name": "selectedId",
           "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "Selected node id (single-select explorer mode; pass-through)."
+          "description": "The id of the chosen file."
         },
         {
           "name": "onSelect",
           "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Leaf activation (pass-through)."
+          "description": "Called with the id of a file that somebody clicks."
         },
         {
           "name": "emptyTitle",
           "type": "string",
           "optional": true,
           "default": "'No files'",
-          "description": "Empty-state title (nodes empty)."
+          "description": "What stands there without any files."
         },
         {
           "name": "emptyMessage",
           "type": "string",
           "optional": true,
           "default": "'Nothing to show here yet.'",
-          "description": "Empty-state supporting message."
+          "description": "A line below it."
         },
         {
           "name": "emptyAction",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Optional empty-state action node (e.g. a NockerlButton)."
+          "description": "A button below that."
         },
         {
           "name": "maxBodyHeight",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Cap the tree body height; overflow scrolls (the panel, not the page)."
+          "description": "How high the tree gets, as a length in CSS. Then it scrolls."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class on the shell."
+          "description": "A class for the element around all of it."
         }
       ]
     },
@@ -1885,95 +1885,91 @@
           "type": "NockerlGaugeShape",
           "optional": false,
           "default": null,
-          "description": "Which meter form to render.",
-          "words": [
-            "ring",
-            "bar"
-          ]
+          "description": "A <code>ring</code>, or a <code>bar</code>."
         },
         {
           "name": "value",
           "type": "number",
           "optional": false,
           "default": null,
-          "description": "Current value (0..max)."
+          "description": "How much is used."
         },
         {
           "name": "max",
           "type": "number",
           "optional": true,
           "default": "100",
-          "description": "Full-scale value. Default 100."
+          "description": "How much there is."
         },
         {
           "name": "label",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Accessible name (role=\"meter\"). REQUIRED."
+          "description": "What it is about, for a screen reader."
         },
         {
           "name": "valueText",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Human value description for screen readers (e.g. \"82K / 200K · 41%, elevated\")."
+          "description": "How a screen reader says the value, like \"82 of 200 thousand tokens\". Without it, it says a percentage."
         },
         {
           "name": "low",
           "type": "number",
           "optional": true,
           "default": "GAUGE_LOW",
-          "description": "Lower / upper band thresholds as RATIOS of max (default .60 / .85)."
+          "description": "From which part on it is yellow, between 0 and 1. Without it, that is 0.6. Before that, it is cyan."
         },
         {
           "name": "high",
           "type": "number",
           "optional": true,
           "default": "GAUGE_HIGH",
-          "description": ""
+          "description": "From which part on it is red. Without it, that is 0.85."
         },
         {
           "name": "centerPrimary",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Ring only: the big center figure (e.g. \"41%\")."
+          "description": "In a ring: the words in its middle, like \"41%\"."
         },
         {
           "name": "centerSecondary",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Ring only, the small center caption under the figure (e.g. \"CTX\")."
+          "description": "In a ring: smaller words below them."
         },
         {
           "name": "showTicks",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Render the .60 / .85 threshold ticks on the track (bar only)."
+          "description": "In a bar: two thin lines, where it turns yellow and where it turns red."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class names appended to the root."
+          "description": "A class for the ring or the bar."
         },
         {
           "name": "style",
           "type": "CSSProperties",
           "optional": true,
           "default": null,
-          "description": "Inline style applied to the rendered root (positioning / sizing hooks)."
+          "description": "Its style."
         },
         {
           "name": "id",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional id on the root meter element."
+          "description": "Its id."
         }
       ]
     },
@@ -2085,84 +2081,77 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The job / notification title (the row's accessible name)."
+          "description": "What it is about."
         },
         {
           "name": "detail",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Supporting detail line (\"finished in 4m 12s · 3,412 documents\")."
+          "description": "One line more, in gray."
         },
         {
           "name": "state",
           "type": "NockerlJobState",
           "optional": false,
           "default": null,
-          "description": "Job state → the leading mark: the status icon, a live spinner, or a muted clock.",
-          "words": [
-            "queued",
-            "running",
-            "success",
-            "warning",
-            "error"
-          ]
+          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a sign that turns, <code>success</code> a green check, and <code>warning</code> and <code>error</code> have their signs in yellow and red."
         },
         {
           "name": "time",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Relative timestamp display label (\"2m ago\"), the Timeline time idiom."
+          "description": "When it was, ready to read: \"2m ago\"."
         },
         {
           "name": "dateTime",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Machine-readable instant for the timestamp (ISO). Surfaces as the row's title attr."
+          "description": "The exact time. The browser shows it under the mouse."
         },
         {
           "name": "unread",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Unread: full-strength ink. Read rows dim. Defaults to read."
+          "description": "Nobody has read it yet, so its words are stronger."
         },
         {
           "name": "count",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Grouped-notification count → a trailing accent NockerlBadge (unread only)."
+          "description": "How many messages it stands for. Only a row that is <code>unread</code> shows it."
         },
         {
           "name": "trailing",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Extra trailing node (a NockerlChip, an action) rendered after the badge."
+          "description": "What stands at the end, like a button."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Called when somebody clicks the row."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": ""
+          "description": "Dims the row, and nobody can click it."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the row."
         }
       ]
     },
@@ -2274,63 +2263,63 @@
           "type": "ChartSeries[]",
           "optional": false,
           "default": null,
-          "description": "The series to RENDER (the consumer filters on/off + passes the active set)."
+          "description": "The lines. Each has a <code>key</code>, a <code>label</code>, a <code>color</code>, like <code>var(--color-accent-primary)</code>, and its numbers as <code>data</code>."
         },
         {
           "name": "xLabels",
           "type": "string[]",
           "optional": false,
           "default": null,
-          "description": "Category labels along the x-axis (left to right)."
+          "description": "The words below the numbers, from left to right."
         },
         {
           "name": "area",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Also fill under the line (the AREA variant). Default false (line only)."
+          "description": "Fills the area below each line with a light tone of its color."
         },
         {
           "name": "yMax",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Explicit y-max; else auto nice-rounded from the data."
+          "description": "The number at the top. Without it, that is a round one above the largest value."
         },
         {
           "name": "yTicks",
           "type": "number[]",
           "optional": true,
           "default": null,
-          "description": "Explicit y-tick values; else [0, max/2, max]."
+          "description": "The numbers at the left. Without them, there are three: 0, the middle and the top."
         },
         {
           "name": "valuePrefix",
           "type": "string",
           "optional": true,
           "default": "''",
-          "description": "Shown on ticks + tooltip, e.g. \"$\". Ignored when valueFormat is set."
+          "description": "What stands in front of every number, like \"$\"."
         },
         {
           "name": "valueFormat",
           "type": "(v: number) => string",
           "optional": true,
           "default": null,
-          "description": "Overrides valuePrefix for tick / tooltip formatting."
+          "description": "Makes the words out of a number, when a <code>valuePrefix</code> is not enough."
         },
         {
           "name": "height",
           "type": "number",
           "optional": true,
           "default": "DEFAULT_H",
-          "description": "viewBox height (an SVG coordinate, not design px). Default 200."
+          "description": "How high the drawing is, at a width of 520. It gets larger and smaller together with its width."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Overrides the auto-generated data summary (role=\"img\" name)."
+          "description": "What a screen reader says. Without it, that is every number of every line."
         }
       ]
     },
@@ -3047,14 +3036,14 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The node name (\"node-1 · GB10\")."
+          "description": "The name of the computer."
         },
         {
           "name": "status",
           "type": "StatusKind",
           "optional": false,
           "default": null,
-          "description": "Node health on the shared status ladder, lives in the DOT, never the card.",
+          "description": "How it is doing. That is the color of the dot, and nothing else in the card gets it.",
           "words": [
             "success",
             "warning",
@@ -3068,35 +3057,35 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible health label (\"online\", \"degraded\"). Also shown beside the dot."
+          "description": "The same in words, beside the name: \"online\"."
         },
         {
           "name": "badge",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional soft role badge (\"GPU · prod\")."
+          "description": "What it is for, in a small badge."
         },
         {
           "name": "metrics",
           "type": "NockerlNodeMetric[]",
           "optional": true,
           "default": null,
-          "description": "Metric rows, rendered in order."
+          "description": "What is measured on it, one below the other."
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Open footer slot (chips, counts, an action)."
+          "description": "What stands at the bottom, like badges or a button."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "A class for the card."
         }
       ]
     },
@@ -4090,56 +4079,56 @@
           "type": "number[]",
           "optional": false,
           "default": null,
-          "description": "The series, left-to-right. Normalized to its OWN min/max (the Android algorithm)."
+          "description": "The numbers, from the oldest to the newest. The smallest one is always at the bottom, and the largest at the top."
         },
         {
           "name": "width",
           "type": "number",
           "optional": true,
           "default": "64",
-          "description": "SVG coordinate-space width in px."
+          "description": "How wide it is, in pixels."
         },
         {
           "name": "height",
           "type": "number",
           "optional": true,
           "default": "22",
-          "description": "SVG coordinate-space height in px."
+          "description": "How high it is, in pixels."
         },
         {
           "name": "pad",
           "type": "number",
           "optional": true,
           "default": "1",
-          "description": "Inset (px) so the stroke + the \"now\" dot never clip at the box edge. StatCard uses 1, the chart stat tiles use 3."
+          "description": "Room around the line, in pixels, so that a thick one is not cut off."
         },
         {
           "name": "stroke",
           "type": "string",
           "optional": true,
           "default": "'var(--color-accent-primary)'",
-          "description": "Line + dot color: a var(--token) the caller supplies (cyan / on-accent / categorical)."
+          "description": "The color of the line and of its dot, like <code>var(--color-accent-primary)</code>."
         },
         {
           "name": "showLast",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Render the trailing dot on the latest point (the \"now\" marker)."
+          "description": "A dot at the newest number."
         },
         {
           "name": "draw",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Draw-on: the line strokes in once on mount (frozen under reduced-motion)."
+          "description": "Draws the line from left to right when it appears."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible description (role=\"img\"); e.g. \"Tokens trend, 10 points, latest 13\"."
+          "description": "What a screen reader says. Without it, it hears nothing, so the number has to stand beside it."
         }
       ]
     },
@@ -4920,98 +4909,98 @@
           "type": "NockerlTableColumn<Row>[]",
           "optional": false,
           "default": null,
-          "description": "The typed column definitions (order = column order)."
+          "description": "The columns, from left to right."
         },
         {
           "name": "rows",
           "type": "Row[]",
           "optional": false,
           "default": null,
-          "description": "The rows to render, verbatim. The caller sorts + paginates before passing them in."
+          "description": "The rows, in the order in which they are shown. You sort them, and of a long list you give it one page."
         },
         {
           "name": "getRowId",
           "type": "(row: Row, index: number) => string",
           "optional": true,
           "default": null,
-          "description": "Stable id per row. It keys React and drives the selection set. Defaults to String(index)."
+          "description": "The id of a row. Without it, that is its place in the list. A table with <code>selectable</code> needs it, or another row is chosen after somebody has sorted."
         },
         {
           "name": "sort",
           "type": "NockerlTableSort | null",
           "optional": true,
           "default": null,
-          "description": "Controlled sort state (the active column + direction), or null when unsorted."
+          "description": "By which column the rows are sorted, and in which direction."
         },
         {
           "name": "onSortChange",
           "type": "(next: NockerlTableSort) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next sort when a sortable header is clicked (toggles asc/desc on the same key)."
+          "description": "Called when somebody clicks a heading. A second click on the same one turns the direction around."
         },
         {
           "name": "selectable",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Add a checkbox column + a header select-all (indeterminate on a partial page)."
+          "description": "Puts a checkbox in front of every row, and one above them for all."
         },
         {
           "name": "selectedIds",
           "type": "Set<string>",
           "optional": true,
           "default": null,
-          "description": "Controlled set of selected row ids (selectable)."
+          "description": "The ids of the chosen rows."
         },
         {
           "name": "onSelectionChange",
           "type": "(next: Set<string>) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next selected-id set when a box (row or select-all) toggles."
+          "description": "Called with the ids of all chosen rows."
         },
         {
           "name": "stickyHeader",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Pin the header (and footer) so they stay flush while the body scrolls."
+          "description": "The headings and the <code>footer</code> stay in view while the rows scroll. For that, the table needs a <code>maxHeight</code>."
         },
         {
           "name": "loading",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Renders skeleton rows that hold the column grid; sets aria-busy."
+          "description": "Gray lines in place of the rows."
         },
         {
           "name": "loadingRows",
           "type": "number",
           "optional": true,
           "default": "3",
-          "description": "How many skeleton rows to show while loading."
+          "description": "How many of them."
         },
         {
           "name": "empty",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Shown in place of the body when <code>rows</code> is empty (and not loading)."
+          "description": "What stands there when there are no rows, below a small icon."
         },
         {
           "name": "footer",
           "type": "(rows: Row[]) => ReactNode",
           "optional": true,
           "default": null,
-          "description": "A summary row pinned under the body (column totals, for example). Receives the rendered rows."
+          "description": "One more row at the end, for sums. It gets the <code>rows</code>, and gives back a <code>&lt;tr&gt;</code>."
         },
         {
           "name": "density",
           "type": "NockerlTableDensity",
           "optional": true,
           "default": "'comfortable'",
-          "description": "Row density. It adjusts vertical padding only, never the fill.",
+          "description": "<code>compact</code> has less room above and below the words.",
           "words": [
             "comfortable",
             "compact"
@@ -5022,21 +5011,21 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Max height of the scroll region (proves the sticky header). A CSS length; omit for no cap."
+          "description": "How high the table gets, as a length in CSS. Then its rows scroll."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Accessible name for the &lt;table&gt;."
+          "description": "What it is, for a screen reader."
         },
         {
           "name": "caption",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A visually-hidden &lt;caption&gt; describing the table for assistive tech."
+          "description": "A sentence about it that only a screen reader says."
         }
       ]
     },
@@ -5660,63 +5649,63 @@
           "type": "NockerlTreeNode[]",
           "optional": false,
           "default": null,
-          "description": "The recursive forest. Auto-expand root folders on first load to match the canonical behaviour."
+          "description": "The first rows, with everything in them."
         },
         {
           "name": "selectable",
           "type": "NockerlTreeSelectable",
           "optional": true,
           "default": "'single'",
-          "description": "<code>single</code>: one selected node (a cyan ring + cyan ink, no fill). <code>multi</code>: tri-state checkboxes that propagate parent↔child."
+          "description": "<code>single</code> chooses one file. <code>multi</code> puts a checkbox into every row, and the one of a folder counts for every file in it."
         },
         {
           "name": "ariaLabel",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "REQUIRED accessible name for the <code>role=\"tree\"</code> container."
+          "description": "What it is, for a screen reader."
         },
         {
           "name": "expandedIds",
           "type": "Set<string>",
           "optional": false,
           "default": null,
-          "description": "Controlled set of expanded folder ids."
+          "description": "The ids of the open folders. You keep them, so you also say which ones are open in the beginning."
         },
         {
           "name": "onToggleExpand",
           "type": "(next: Set<string>) => void",
           "optional": true,
           "default": null,
-          "description": "Fired with the next expanded set when a chevron (or a folder row) toggles."
+          "description": "Called with the ids of all open folders when somebody opens or closes one."
         },
         {
           "name": "selectedId",
           "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "Selected node id (single-select)."
+          "description": "With <code>single</code>: the id of the chosen file. It has a thin cyan line around it and cyan letters."
         },
         {
           "name": "onSelect",
           "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Fired when a leaf is activated (single-select)."
+          "description": "With <code>single</code>: called with the id of a file that somebody clicks. A click on a folder opens it."
         },
         {
           "name": "checkedIds",
           "type": "Set<string>",
           "optional": true,
           "default": null,
-          "description": "Checked leaf ids (multi-select). A folder reads on / off / mixed from its descendants."
+          "description": "With <code>multi</code>: the ids of all chosen files. A folder finds out by itself whether all, some or none of its files are chosen."
         },
         {
           "name": "onCheckedChange",
           "type": "(next: Set<string>) => void",
           "optional": true,
           "default": null,
-          "description": "Fired when a node toggles its whole leaf-subtree (multi-select)."
+          "description": "With <code>multi</code>: called with the ids of all chosen files."
         }
       ]
     },
@@ -6024,28 +6013,28 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Metric label (\"MEM\", \"GPU\", \"TEMP\"). Rendered as a quiet eyebrow."
+          "description": "What is measured, like \"Memory\"."
         },
         {
           "name": "value",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Display value (\"87 / 119 GB\"). Mono, tabular numerals."
+          "description": "The value, ready to read: \"87 / 119 GB\"."
         },
         {
           "name": "series",
           "type": "number[]",
           "optional": true,
           "default": null,
-          "description": "Trend series → a NockerlSparkline under the row (left-to-right)."
+          "description": "The last values, from the oldest to the newest. They become a small line below."
         },
         {
           "name": "ratio",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Pressure 0..1 → a NockerlProgressTrack under the row, toned by the gauge band ladder (cyan &lt; .60, amber &lt; .85, red ≥ .85). Ignored when <code>series</code> is given."
+          "description": "How full it is, between 0 and 1. It becomes a bar, which is cyan at first, yellow from 0.6 and red from 0.85. With a <code>series</code> there is no bar."
         }
       ]
     },
@@ -6171,49 +6160,49 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Stable key that identifies the column and the sort target."
+          "description": "Names the column, also in <code>sort</code>."
         },
         {
           "name": "header",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Header label (the sort button's text when sortable)."
+          "description": "The words above it."
         },
         {
           "name": "align",
           "type": "NockerlTableAlign",
           "optional": true,
           "default": null,
-          "description": "Cell + header alignment: <code>start</code> (text, the default) · <code>end</code> (numbers/ids, so the header arrow leads on the data edge) · <code>center</code> (status chips / badges). Defaults smartly: a <code>mono</code> column with no explicit align right-aligns (<code>end</code>) so figures compare digit-to-digit."
+          "description": "<code>start</code> is for words, <code>end</code> for numbers, so that one can compare them, and <code>center</code> for a badge. The heading goes along. Without it, a <code>mono</code> column has <code>end</code>, and any other one <code>start</code>."
         },
         {
           "name": "mono",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Render the cell in mono with tabular figures so the column lines up to the digit."
+          "description": "The letters for code, where every digit is equally wide. For numbers."
         },
         {
           "name": "sortable",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Make the header a sort button (aria-sort + a flipping arrow); clicking toggles asc/desc."
+          "description": "Its heading becomes a button, with an arrow for the direction."
         },
         {
           "name": "width",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Fixed column width for the shared &lt;colgroup&gt; (a CSS width, e.g. '20%' or '120px')."
+          "description": "How wide it is, like <code>\"20%\"</code> or <code>\"120px\"</code>. The other columns share what is left."
         },
         {
           "name": "render",
           "type": "(row: Row) => ReactNode",
           "optional": true,
           "default": null,
-          "description": "The cell content for a row. Omit to render nothing (a spacer column)."
+          "description": "What stands in a cell. Without it, the cells stay empty."
         }
       ]
     },
@@ -6227,18 +6216,14 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": ""
+          "description": "The <code>key</code> of the column."
         },
         {
           "name": "dir",
           "type": "NockerlTableSortDir",
           "optional": false,
           "default": null,
-          "description": "",
-          "words": [
-            "asc",
-            "desc"
-          ]
+          "description": "<code>asc</code> begins with the smallest, and <code>desc</code> with the largest."
         }
       ]
     },
@@ -6356,28 +6341,28 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "Stable identity: keys React, the expanded/selected/checked sets, and nav order."
+          "description": "Names the row in all of the sets."
         },
         {
           "name": "name",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The row's visible label + accessible name."
+          "description": "Its words."
         },
         {
           "name": "kind",
           "type": "'folder' | 'file'",
           "optional": false,
           "default": null,
-          "description": "A <code>folder</code> discloses children; a <code>file</code> is a leaf."
+          "description": "A <code>folder</code> opens, and a <code>file</code> doesn't."
         },
         {
           "name": "fileType",
           "type": "NockerlTreeFileType",
           "optional": true,
           "default": null,
-          "description": "File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan.",
+          "description": "The type of a file. It decides its icon and the color of that.",
           "words": [
             "folder",
             "typescript",
@@ -6393,28 +6378,28 @@
           "type": "NockerlTreeNode[]",
           "optional": true,
           "default": null,
-          "description": "Child nodes (folders). Absent/empty on a leaf; <code>[]</code> is an empty, expandable folder."
+          "description": "What is in a folder. With <code>[]</code>, an open folder says that it is empty."
         },
         {
           "name": "count",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Trailing count badge (modified-child / done-total)."
+          "description": "A small number at the end of the row, like how many files in it have changed."
         },
         {
           "name": "loading",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Children resolve lazily: the first expand shows a spinner row."
+          "description": "While its content is loading, an open folder shows a sign that turns."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Inert + clearly-seen (never invisible)."
+          "description": "Dims the row. Nobody can choose it, open it or close it."
         }
       ]
     },

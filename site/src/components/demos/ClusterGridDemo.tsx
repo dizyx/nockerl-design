@@ -49,15 +49,15 @@ export default function ClusterGridDemo() {
     <div className="nk-cgd">
       <style>{STYLES}</style>
 
-      <p className="nk-cgd__lbl">Load preset: node-3 walks the gauge band ladder</p>
+      <p className="nk-cgd__lbl">Give node-3 more to do</p>
       <div className="nk-cgd__ctl">
         <NockerlSegmentedControl
           label="Load"
           size="sm"
           segments={[
-            { value: 'idle', label: 'Idle' },
-            { value: 'busy', label: 'Busy' },
-            { value: 'critical', label: 'Critical' },
+            { value: 'idle', label: 'Nothing' },
+            { value: 'busy', label: 'Some' },
+            { value: 'critical', label: 'Too much' },
           ]}
           value={load}
           onChange={(n) => setLoad(n as Load)}
@@ -114,8 +114,7 @@ export default function ClusterGridDemo() {
       </NockerlClusterGrid>
 
       <p className="nk-cgd__count">
-        Node-3 memory <b>{mem3.value}</b>. The pressure bar re-tones by the shared thresholds (&lt;.60 cyan · &lt;.85 amber ·
-        ≥.85 red). The island is live.
+        The memory of node-3: <b>{mem3.value}</b>
       </p>
     </div>
   );

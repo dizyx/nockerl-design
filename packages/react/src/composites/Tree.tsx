@@ -59,21 +59,21 @@ export type NockerlTreeSelectable = 'single' | 'multi';
  * a disabled node.
  */
 export interface NockerlTreeNode {
-  /** Stable identity: keys React, the expanded/selected/checked sets, and nav order. */
+  /** Names the row in all of the sets. */
   id: string;
-  /** The row's visible label + accessible name. */
+  /** Its words. */
   name: string;
-  /** A `folder` discloses children; a `file` is a leaf. */
+  /** A `folder` opens, and a `file` doesn't. */
   kind: 'folder' | 'file';
-  /** File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan. */
+  /** The type of a file. It decides its icon and the color of that. */
   fileType?: NockerlTreeFileType | undefined;
-  /** Child nodes (folders). Absent/empty on a leaf; `[]` is an empty, expandable folder. */
+  /** What is in a folder. With `[]`, an open folder says that it is empty. */
   children?: NockerlTreeNode[] | undefined;
-  /** Trailing count badge (modified-child / done-total). */
+  /** A small number at the end of the row, like how many files in it have changed. */
   count?: number | undefined;
-  /** Children resolve lazily: the first expand shows a spinner row. */
+  /** While its content is loading, an open folder shows a sign that turns. */
   loading?: boolean | undefined;
-  /** Inert + clearly-seen (never invisible). */
+  /** Dims the row. Nobody can choose it, open it or close it. */
   disabled?: boolean | undefined;
 }
 
@@ -322,23 +322,23 @@ function PlaceholderRow({ depth, label, spinner }: { depth: number; label: strin
 }
 
 export interface NockerlTreeProps {
-  /** The recursive forest. Auto-expand root folders on first load to match the canonical behaviour. */
+  /** The first rows, with everything in them. */
   nodes: NockerlTreeNode[];
-  /** `single`: one selected node (a cyan ring + cyan ink, no fill). `multi`: tri-state checkboxes that propagate parent↔child. */
+  /** `single` chooses one file. `multi` puts a checkbox into every row, and the one of a folder counts for every file in it. */
   selectable?: NockerlTreeSelectable | undefined;
-  /** REQUIRED accessible name for the `role="tree"` container. */
+  /** What it is, for a screen reader. */
   ariaLabel: string;
-  /** Controlled set of expanded folder ids. */
+  /** The ids of the open folders. You keep them, so you also say which ones are open in the beginning. */
   expandedIds: Set<string>;
-  /** Fired with the next expanded set when a chevron (or a folder row) toggles. */
+  /** Called with the ids of all open folders when somebody opens or closes one. */
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
-  /** Selected node id (single-select). */
+  /** With `single`: the id of the chosen file. It has a thin cyan line around it and cyan letters. */
   selectedId?: string | null | undefined;
-  /** Fired when a leaf is activated (single-select). */
+  /** With `single`: called with the id of a file that somebody clicks. A click on a folder opens it. */
   onSelect?: ((id: string) => void) | undefined;
-  /** Checked leaf ids (multi-select). A folder reads on / off / mixed from its descendants. */
+  /** With `multi`: the ids of all chosen files. A folder finds out by itself whether all, some or none of its files are chosen. */
   checkedIds?: Set<string> | undefined;
-  /** Fired when a node toggles its whole leaf-subtree (multi-select). */
+  /** With `multi`: called with the ids of all chosen files. */
   onCheckedChange?: ((next: Set<string>) => void) | undefined;
 }
 
