@@ -1350,7 +1350,8 @@
         "LongPressPop",
         "Menu.dom.test",
         "SplitButton",
-        "Toolbar"
+        "Toolbar",
+        "Tooltip.dom.test"
       ]
     },
     "MenuList": {
@@ -1617,7 +1618,8 @@
         "DatePicker",
         "MultiSelect",
         "Popover.dom.test",
-        "TimePicker"
+        "TimePicker",
+        "Tooltip.dom.test"
       ]
     },
     "ProductMark": {
