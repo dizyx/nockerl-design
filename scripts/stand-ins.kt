@@ -77,8 +77,16 @@ object viewModel {
     fun send(s: String) {}
     fun startRecording() {}
     fun removeAttachment(i: Int) {}
+    fun stop(job: Job) {}
+    fun showInChat(job: Job) {}
+    fun stopReply() {}
 }
 val pendingPainters = listOf<Painter>()
+data class Job(val id: String, val what: String, val duration: String, val isStopping: Boolean)
+val jobs = listOf<Job>()
+var isOpen by mutableStateOf(false)
+val isWorking = true
+val isStopping = false
 
 // == checkbox
 var accepted by mutableStateOf(false)

@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * own set has only some of them, and those are solid.
  *
  * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
- * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat.
  */
 
 /** Done, or arrived. */
@@ -32,6 +32,16 @@ internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 
 /** Stopped by somebody. */
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
+
+/** Stops the reply that runs. It is full, so that it can be seen in a small tag. */
+internal val FullSquareSign: ImageVector =
+    sign(
+        name = "FullSquare",
+        path =
+            "M6.5 4h11a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11" +
+                "A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4Z",
+        isFull = true,
+    )
 
 /** It is not its turn yet. */
 internal val ClockSign: ImageVector = sign("Clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM12 6v6l4 2")
@@ -112,15 +122,21 @@ internal val CopyTextSign: ImageVector =
 /** Something between two others is folded up. */
 internal val UnfoldSign: ImageVector = sign("Unfold", "m7 4 5 5 5-5M7 20l5-5 5 5")
 
+/** It comes again. */
+internal val RepeatSign: ImageVector =
+    sign("Repeat", "m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3")
+
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(
     name: String,
     path: String,
+    isFull: Boolean = false,
 ): ImageVector =
     ImageVector
         .Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
         .addPath(
             pathData = PathParser().parsePathString(path).toNodes(),
+            fill = if (isFull) SolidColor(Color.Black) else null,
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f,
             strokeLineCap = StrokeCap.Round,
