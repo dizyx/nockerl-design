@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 For a few steps that follow each other and have a name, like setting something up. It only shows where somebody is: the content
-of a step and the buttons are yours, as on the page [wizard](/components/wizard/). For something without such steps, take a
+of a step and the buttons are up to the app, as on the page [wizard](/components/wizard/). For something without such steps, take a
 [progress bar](/components/progress-bar/).
 
 <Example caption="Live · web">
@@ -146,7 +146,7 @@ For pages without a name, like the ones that somebody swipes through, there are 
   of="NockerlStepper"
   nameLabel="Parameter"
   rows={[
-    { name: 'steps', type: 'List<NockerlStep>', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a <code>label</code> and, if you want, a <code>description</code>. Only a vertical stepper shows that one.' },
+    { name: 'steps', type: 'List<NockerlStep>', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a <code>label</code> and maybe a <code>description</code>. Only a vertical stepper shows that one.' },
     { name: 'current', type: 'Int', required: true, description: 'Which step it is now, counted from 0. All steps before it are done.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
     { name: 'orientation', type: 'NockerlStepperOrientation', default: 'HORIZONTAL', description: '<code>HORIZONTAL</code> puts the steps beside each other, and <code>VERTICAL</code> below each other.' },
@@ -162,7 +162,7 @@ For pages without a name, like the ones that somebody swipes through, there are 
   of="NockerlStepper"
   nameLabel="Parameter"
   rows={[
-    { name: 'steps', type: '[NockerlStep]', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a label and, if you want, a <code>description</code>. Only a vertical stepper shows that one.' },
+    { name: 'steps', type: '[NockerlStep]', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a label and maybe a <code>description</code>. Only a vertical stepper shows that one.' },
     { name: 'current', type: 'Int', required: true, description: 'Which step it is now, counted from 0. All steps before it are done.' },
     { name: 'orientation', type: 'NockerlStepperOrientation', default: '.horizontal', description: '<code>.horizontal</code> puts the steps beside each other, and <code>.vertical</code> below each other.' },
     { name: 'errorAt', type: 'Int?', default: 'nil', description: 'Which step has failed. It only shows when that is the current one. Say in its <code>description</code> what went wrong.' },

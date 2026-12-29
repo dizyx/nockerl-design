@@ -22,7 +22,7 @@ export interface MenuItem {
   label: string;
   /** A sign before them. */
   icon?: ReactNode;
-  /** The keys that do the same, at the end of the entry. They are only words: your app listens for them by itself. */
+  /** The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself. */
   shortcut?: string | undefined;
   /** `checkbox` and `radio` have a check in front of them. After a click on a `checkbox`, the menu stays open. */
   kind?: ItemKind | undefined;
@@ -32,7 +32,7 @@ export interface MenuItem {
   danger?: boolean | undefined;
   /** Shows the entry, but nobody can choose it. */
   disabled?: boolean | undefined;
-  /** Makes it a real link, which one can also open in a new tab. For your own router, call `event.preventDefault()` in `onActivate`. */
+  /** Makes it a real link, which one can also open in a new tab. For a router, call `event.preventDefault()` in `onActivate`. */
   href?: string | undefined;
   /** More entries, in a list beside this one. */
   submenu?: MenuItem[] | undefined;

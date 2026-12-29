@@ -36,7 +36,7 @@ export interface NockerlSkeletonGroupProps extends HTMLAttributes<HTMLDivElement
   label: string;
   /** How everything in it moves. */
   motion?: NockerlSkeletonMotion | undefined;
-  /** The shapes. How they stand to each other is up to you, with `className` or `style`. */
+  /** The shapes. How they stand to each other is up to the app, with `className` or `style`. */
   children: ReactNode;
 }
 

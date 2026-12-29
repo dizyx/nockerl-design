@@ -289,7 +289,7 @@ export default function BadgeDemo() {
       {/* ── app-configured tag colors: the APP supplies its own
              language→color mapping via the color prop; the framework ships no map.
              Status hues are permitted for this one case (identity metadata, not state). */}
-      <p className="nk-badge-demo__lbl">The same with colors of your own</p>
+      <p className="nk-badge-demo__lbl">The same with other colors</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {LANGS.map((l, i) => (
           <NockerlLanguageBadge key={l} language={l} color={APP_LANG_COLORS[i % APP_LANG_COLORS.length]} />

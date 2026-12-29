@@ -22,7 +22,7 @@ Every gallery entry has one in dark and one in light, and some docs pages show t
 ./gradlew :nockerl-design-gallery:recordRoborazziDebug   # re-record after a DELIBERATE visual change, then commit the PNGs
 ```
 
-Without an Android build of your own: push the branch. When the pictures are the reason why `Compose` fails there, it draws
+Without an Android build on the own computer: push the branch. When the pictures are the reason why `Compose` fails there, it draws
 them again and hands them out as the artifact `android-pictures`, with the same folders as `gallery/`.
 
 Diff artifacts from a failed verify land under `build/outputs/roborazzi/compare/`, never the
@@ -32,7 +32,7 @@ the published modules must not.
 ## Consuming it
 
 Both artifacts are on **Maven Central**, so there is nothing to authenticate and no
-repository to add beyond the one your project almost certainly already declares. No account,
+repository to add beyond the one that almost every project already declares. No account,
 no token.
 
 ### 1. Make sure Maven Central is in the repository list
@@ -57,7 +57,7 @@ dependencies {
 }
 ```
 
-Your app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
+The app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
 
 ### 3. Theme the app
 
@@ -67,7 +67,7 @@ import com.dizyx.nockerl.design.tokens.ThemeMode
 
 setContent {
     NockerlTheme(mode = ThemeMode.DEFAULT) {
-        // your composables: MaterialTheme is themed; LocalNockerlColors is provided;
+        // The screens of the app: MaterialTheme is themed; LocalNockerlColors is provided;
         // Outfit is the type ramp; cards use the 16dp radius; text and icons without
         // a color of their own use onCanvas.
     }

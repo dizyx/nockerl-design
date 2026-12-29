@@ -11,8 +11,8 @@
  *   • trailing: the relative TIMESTAMP (the Timeline time idiom: display label +
  *     machine `dateTime` on the row title) and an optional count NockerlBadge for
  *     grouped notifications;
- *   • READ vs UNREAD: an inbox is a list of things you've seen and things you
- *     haven't: unread rows keep the ListItem's full voice (+ the badge); read rows
+ *   • READ vs UNREAD: an inbox is a list of things that were seen and things
+ *     that were not: unread rows keep the ListItem's full voice (+ the badge); read rows
  *     DIM their content (muted ink, regular weight). Emphasis lives in the INK,
  *     never a left-rail or a wash (law §6 keeps status in the leading mark).
  *

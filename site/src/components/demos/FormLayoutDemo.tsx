@@ -347,7 +347,7 @@ export default function FormLayoutDemo() {
         <FormSection
           title="Preferences"
           optional
-          description="Defaults for new sessions and how we reach you."
+          description="Defaults for new sessions, and where messages go."
           headerAccessory={
             /* the InfoTip SEAT: a quiet ghost (i). Here it live-toggles the
                section-footer hint (a real behavior, the icon-interactivity canon). */

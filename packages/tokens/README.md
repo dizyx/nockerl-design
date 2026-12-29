@@ -15,7 +15,7 @@ npm install @dizyx/nockerl-tokens
 
 ## Quickstart
 
-Import the tokens once at your app root. Light values are on `:root`, dark on `.dark`:
+Import the tokens once at the root of the app. Light values are on `:root`, dark on `.dark`:
 
 ```css
 /* import the tokens (light = :root, dark = .dark) */
@@ -23,7 +23,7 @@ Import the tokens once at your app root. Light values are on `:root`, dark on `.
 ```
 
 That defines the `--color-*` / `--font-*` / `--space-*` / `--radius-*` custom properties. Read
-them anywhere. If you use `@dizyx/nockerl-react`, its components read these same
+them anywhere. The components of `@dizyx/nockerl-react` read these same
 properties automatically:
 
 ```css
@@ -41,9 +41,9 @@ properties automatically:
 @import "tailwindcss";
 ```
 
-Both have `--font-weight-semibold` and `--font-weight-bold`: 500 here, 600 and 700 in Tailwind. In the layer, your
-own bold text is as bold as Tailwind says, as long as `dark` is on `<html>`. The two go from our tokens with 3.0, so
-take `--font-weight-medium` for 500.
+Both have `--font-weight-semibold` and `--font-weight-bold`: 500 here, 600 and 700 in Tailwind. In the layer, the
+bold text of the app is as bold as Tailwind says, as long as `dark` is on `<html>`. The two go from the tokens with 3.0,
+so take `--font-weight-medium` for 500.
 
 What each token is for is at [design.nockerl.ai](https://design.nockerl.ai/foundations/color/).
 

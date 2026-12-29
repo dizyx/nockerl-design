@@ -28,9 +28,10 @@ export default defineConfig({
     '/components/tool-call-card/': '/components/tool-card/',
     '/components/diff-viewer/': '/components/diff/',
     '/components/spawn-cards/': '/components/subagents/',
-    '/foundations/conformance/': '/getting-started/how-we-design/',
-    '/foundations/design-laws/': '/getting-started/how-we-design/',
-    '/getting-started/principles/': '/getting-started/how-we-design/',
+    '/foundations/conformance/': '/getting-started/how-its-designed/',
+    '/foundations/design-laws/': '/getting-started/how-its-designed/',
+    '/getting-started/principles/': '/getting-started/how-its-designed/',
+    '/getting-started/how-we-design/': '/getting-started/how-its-designed/',
     '/review-queue/': '/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures

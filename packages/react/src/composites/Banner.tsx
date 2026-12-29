@@ -52,7 +52,7 @@ export interface NockerlBannerProps {
   onAction?: (() => void) | undefined;
   /** Shows an X at the end. */
   dismissible?: boolean | undefined;
-  /** Called on a click on the X. Taking the banner away is up to you. */
+  /** Called on a click on the X. Taking the banner away is up to the app. */
   onDismiss?: (() => void) | undefined;
 }
 

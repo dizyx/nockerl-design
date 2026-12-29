@@ -57,7 +57,7 @@ var selected by remember { mutableIntStateOf(0) }
 
 Column {
     NockerlTabs(tabs = sections, selectedIndex = selected, onSelect = { selected = it })
-    SectionBody(sections[selected])   // the content below the tabs is yours
+    SectionBody(sections[selected])   // the content below the tabs
 }
 
 // The same tabs in a sunken bar.
@@ -132,7 +132,7 @@ Each tab is a `TabItemDef`:
     { name: 'variant', type: 'NockerlTabsVariant', default: '.underline', description: '<code>.underline</code> puts the tabs on the page. <code>.enclosed</code> puts them into a sunken bar.' },
     { name: 'size', type: 'NockerlTabsSize', default: '.md', description: '<code>.md</code> is 40 high, and <code>.sm</code> 32 with smaller letters.' },
     { name: 'panelStyle', type: 'NockerlTabsPanelStyle', default: '.well', description: '<code>.well</code> puts the content into a sunken area, on which cards stand out. <code>.card</code> puts it into a lifted card, for content without cards.' },
-    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'Gives every tab an X, and the Delete key closes the open one. You take the tab out of <code>tabs</code>, and say which one is open then.' },
+    { name: 'onClose', type: '((String) -> Void)?', default: 'nil', description: 'Gives every tab an X, and the Delete key closes the open one. The app takes the tab out of <code>tabs</code>, and says which one is open then.' },
     { name: 'panel', type: '(String) -> Panel', required: true, description: 'Makes the content of the open tab, from its <code>value</code>.' },
   ]}
 />
@@ -160,7 +160,7 @@ Each tab is a `NockerlTabItem`:
 Everywhere, one cyan line slides to the open tab, and a tab never gets a colored ground.
 
 - **The content:** on the web it always stands in a card below the tabs, and on Swift in a sunken area or in a card. On Kotlin the
-  tabs are only the row, and the content below is yours.
+  tabs are only the row, and the app draws the content below.
 - **When there are too many:** on the web and on Swift the row scrolls sideways, but not in the sunken bar. On Kotlin the tabs
   share the width, so take only a few.
 - **Icons, numbers, dots, tabs that are off, and closing:** web and Swift. On Kotlin a tab is only its text.

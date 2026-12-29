@@ -67,7 +67,7 @@ NockerlTextField(
     value = email,
     onValueChange = { email = it },
     label = "Email",
-    placeholder = "you@example.com",
+    placeholder = "name@example.com",
     errorText = emailError,          // anything but null turns the field red and shows the text
     leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
     enabled = !isLoading,
@@ -80,12 +80,12 @@ NockerlTextField(
 
 ```swift
 // There is no NockerlTextField on Swift. The field is
-// SwiftUI's own, in the look of ours.
+// SwiftUI's own, in the look of Nockerl.
 import NockerlDesign
 
 VStack(alignment: .leading, spacing: NockerlSpace.space1) {
     Text("Server").nockerlType(.labelMedium)
-    TextField("https://your-server:port", text: $server)
+    TextField("https://server.example:3500", text: $server)
         .textFieldStyle(.plain)
         .nockerlFieldWell()
     NockerlHint("Leave it empty to use the hosted one.")
@@ -134,8 +134,8 @@ SecureField("API key", text: $key)
 </Fragment>
 <Fragment slot="swift">
 
-There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` gives any `TextField` or `SecureField` the look of ours, and takes
-no parameters. The label and an error are texts of your own, and `NockerlHint` is the quiet line below the field.
+There is no `NockerlTextField` on Swift. `.nockerlFieldWell()` gives any `TextField` or `SecureField` the look of Nockerl, and takes
+no parameters. The label and an error are texts of the app, and `NockerlHint` is the quiet line below the field.
 
 </Fragment>
 </DocTabs>
@@ -145,6 +145,6 @@ Everywhere the field is sunken into the page.
 
 - **Web and Kotlin:** `NockerlTextField` brings the label, the line below it and the error, and has a cyan edge while somebody
   writes in it.
-- **Swift:** has only the look of the field, without the cyan edge. The words around it are yours.
+- **Swift:** has only the look of the field, without the cyan edge. The words around it are up to the app.
 - **Only on the web:** a star for a field that can't stay empty, counting the letters, and a field that one can only read.
 </DocCallout>

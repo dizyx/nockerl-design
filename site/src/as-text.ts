@@ -85,7 +85,7 @@ export function pageAsText(page: Page, site: Site): string {
 
   const parameters = (attributes: string): string => {
     const component = attribute('component', attributes);
-    // The rows are a list on a page of ours, and this only runs while the website is built.
+    // The rows are a list on a page of this website, and this only runs while the website is built.
     const rows = component ? rowsOf(component) : (new Function(`return ${/\brows=\{(\[[\s\S]*\])\}/.exec(attributes)![1]}`)() as PropRow[]);
     const name = component ?? attribute('of', attributes);
     const native = component && nativeTagOf(component);
@@ -176,6 +176,6 @@ export const listOfPages = (site: Site): string =>
     '# Nockerl Design',
     `> The tokens, components and rules of every Nockerl app: React on the web, Jetpack Compose on Android, SwiftUI on macOS. This is version ${site.version}.`,
     `Each link leads to one page as plain text. All of them in one file, ${Math.round(allPages(site).length / 1000)} kB: ${site.address}/llms-full.txt`,
-    'The page of a component has an example and the parameters for each platform. When a package does not have the component, the example for it says so in its first line. "WIP" behind a name means that the part is not finished: no package has it, or it is missing on a platform where one of our apps needs it.',
+    'The page of a component has an example and the parameters for each platform. When a package does not have the component, the example for it says so in its first line. "WIP" behind a name means that the part is not finished: no package has it, or it is missing on a platform where an app of Nockerl needs it.',
     ...groups(site).map((group) => `## ${group.label}\n\n${group.ids.map((id) => listed(id, site)).join('\n')}`),
   ].join('\n\n') + '\n';

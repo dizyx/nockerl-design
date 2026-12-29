@@ -14,7 +14,7 @@ import { NockerlLockup } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-ts { font-family: var(--font-family-sans); color: var(--color-on-card);
-  display: flex; flex-direction: column; gap: var(--space-8); }   /* var(--space-9) is UNDEFINED (the scale skips 7 and 9): it collapses the gap to 0 and leaves section eyebrows flush against the content above */
+  display: flex; flex-direction: column; gap: var(--space-8); }
 .nk-ts__group { display: flex; flex-direction: column; gap: var(--space-4); }
 .nk-ts__eyebrow { font-family: var(--font-family-mono); font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-accent-primary);
@@ -63,7 +63,7 @@ const STYLES = `
 .nk-ts__prose em { font-style: italic; }                             /* faux-oblique (Outfit has no true italic) */
 .nk-ts__prose a { color: var(--color-accent-primary); text-decoration: underline; text-underline-offset: 0.16em; }
 .nk-ts__prose code { font-family: var(--font-family-mono); font-size: 0.86em;
-  background: color-mix(in srgb, var(--color-on-card) 8%, transparent); border-radius: var(--radius-sm); padding: 0.1em 0.4em; }
+  background: color-mix(in srgb, var(--color-on-card) 8%, transparent); border-radius: var(--radius-track); padding: 0.1em 0.4em; }
 .nk-ts__prose ul { margin: 0 0 var(--space-3); padding-left: 1.4em; }
 .nk-ts__prose li { margin: var(--space-1) 0; }
 
@@ -125,7 +125,7 @@ export default function TypeSpecimen() {
         <div className="nk-ts__scale">
           <div className="nk-ts__line"><span className="nk-ts__tag">Display · 100</span><span className="nk-ts__d">Beyond the default</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H1 · headline-lg · 200</span><span className="nk-ts__h1">Design that breathes</span></div>
-          <div className="nk-ts__line"><span className="nk-ts__tag">H2 · headline-md · 200</span><span className="nk-ts__h2">Your agents, at a glance</span></div>
+          <div className="nk-ts__line"><span className="nk-ts__tag">H2 · headline-md · 200</span><span className="nk-ts__h2">All agents, at a glance</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H3 · headline-sm · 500</span><span className="nk-ts__h3">Recent activity</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">Title · 500</span><span className="nk-ts__ti">Card &amp; dialog title</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">Body · 300</span><span className="nk-ts__bo">The default reading size for paragraphs and chat.</span></div>
@@ -194,8 +194,8 @@ export default function TypeSpecimen() {
           ))}
         </div>
         <p className="nk-ts__note">
-          <b>semibold</b> and <b>bold</b> are aliases that resolve to 500, so legacy references auto-cap. We never set
-          type heavier than medium; emphasis comes from contrast, not added weight.
+          <b>semibold</b> and <b>bold</b> are aliases that resolve to 500, so old references are capped by themselves. Type
+          is never heavier than medium; emphasis comes from contrast, not added weight.
         </p>
       </section>
     </div>

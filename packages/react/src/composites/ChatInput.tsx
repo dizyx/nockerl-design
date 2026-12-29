@@ -74,7 +74,7 @@ export interface NockerlChatInputProps {
   onAttach?: (() => void) | undefined;
   /** The sign of that button. Without it, a plus. */
   attachIcon?: ReactNode;
-  /** Your own control in place of the attach button. */
+  /** Another control in place of the attach button. */
   leadingAccessory?: ReactNode;
   /** Pictures that wait to be sent. They stand above the pill, as a `NockerlAttachmentPopover`. */
   attachments?: NockerlAttachment[] | undefined;

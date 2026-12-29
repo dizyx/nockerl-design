@@ -70,7 +70,7 @@ export const NOCKERL_FILE_EXPLORER_STYLES = `
 
 /**
  * The explorer shell: [eyebrow title · actions] over the scrolling NockerlTree; an
- * empty forest renders the packaged Well with your message + optional action.
+ * empty forest renders the packaged Well with a message of the app + optional action.
  */
 export function NockerlFileExplorer({
   title = 'Files',

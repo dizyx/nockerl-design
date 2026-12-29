@@ -72,8 +72,8 @@ ZStack {
   of="NockerlFacetedBackground"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.matchParentSize()</code> so the field fills the space behind your content.' },
-    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch of your own or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.matchParentSize()</code> so the field fills the space behind the content.' },
+    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch in the app or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
     { name: 'paused', type: 'Boolean', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
   ]}
 />
@@ -94,8 +94,8 @@ ZStack {
 
 ## Reduced motion
 
-The tone-wave is motion, so it answers to `prefers-reduced-motion`. **On web you get
-that for free.** The React component reads the media query itself and follows it
+The tone-wave is motion, so it answers to `prefers-reduced-motion`. **On web that
+comes for free.** The React component reads the media query itself and follows it
 live, so a viewer who asks their system for reduced motion sees the frozen
 signature frame, and a viewer who changes the setting while the page is open sees
 the field stop or start without a reload. Nothing is required at the call site:
@@ -132,7 +132,7 @@ commit freezes the field for anyone who did ask.
 <DocCallout tone="note" title="The other platforms do the same">
 **Swift** reads `@Environment(\.accessibilityReduceMotion)`, and **Compose** reads the animation
 setting of Android, which "Remove animations" turns off. Both follow a change of the setting while
-the field is on screen, so you do not have to pass anything.
+the field is on screen, so there is nothing to pass.
 
 `animate = false` on Compose is what `reduced` is here: it can stop the motion, and never starts it
 against the setting of the system.

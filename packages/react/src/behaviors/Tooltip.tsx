@@ -8,7 +8,7 @@
  *   - with a function, for several triggers and a stage of their own that no tooltip leaves. A stage that is not used
  *     is no stage, and then these stand above the page, too.
  *
- * The bubble is the one surface of ours that is turned around: the color of the text is the ground, and the ground is
+ * The bubble is the one surface of Nockerl that is turned around: the color of the text is the ground, and the ground is
  * the color of the text. Its beak has the same color, so it reads as one shape. Only size and opacity move, and with
  * less motion nothing does. Every color, size and font is a token.
  *

@@ -76,7 +76,7 @@ export interface NockerlTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   size?: NockerlTabsSize | undefined;
   /** Makes the content of the open tab, from its `value`. Without it, the `panel` of the tab stands there. */
   renderPanel?: ((value: string) => ReactNode) | undefined;
-  /** Gives every tab an X, and Delete or Backspace closes the one with the focus. You take the tab out of `tabs`, and say which one is open then. */
+  /** Gives every tab an X, and Delete or Backspace closes the one with the focus. The app takes the tab out of `tabs`, and says which one is open then. */
   onClose?: ((value: string) => void) | undefined;
 }
 

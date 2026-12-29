@@ -65,8 +65,8 @@ NockerlSpinner(size = NockerlSpinnerSize.SM, color = LocalContentColor.current)
 <Fragment slot="swift">
 
 ```swift
-// There is no spinner of ours on Swift. This is the one of the
-// system, in our cyan.
+// There is no NockerlSpinner on Swift. This is the one of the
+// system, in the cyan of Nockerl.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -98,7 +98,7 @@ For somebody who wants less motion, it doesn't turn. It only fades a little, out
   of="NockerlSpinner"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. With a size of your own in it, everything grows or shrinks along.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. With another size in it, everything grows or shrinks along.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'What takes a moment, like "Loading the file". A screen reader says "In progress" after it, in the language of the phone.' },
     { name: 'size', type: 'NockerlSpinnerSize', default: 'MD', description: '<code>XS</code> is 14, <code>SM</code> 18, <code>MD</code> 24, and <code>LG</code> 36.' },
     { name: 'color', type: 'Color', default: 'LocalNockerlColors.current.accentPrimary', description: 'The color of the line. In a button, take <code>LocalContentColor.current</code>.' },
@@ -118,5 +118,5 @@ When somebody has turned animations off in the system, it stands still.
 
 <DocCallout tone="note" title="Where the platforms differ">
 Web and Kotlin have `NockerlSpinner`, and it looks the same on both. On Kotlin it takes any `color` instead of a `tone`. On Swift it
-is the one of the system, in our cyan.
+is the one of the system, in the cyan of Nockerl.
 </DocCallout>

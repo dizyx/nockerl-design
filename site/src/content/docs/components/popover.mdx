@@ -45,7 +45,7 @@ export function ProfileButton() {
 
 ```kotlin
 // There is no popover on Kotlin. Material's dropdown menu
-// holds any content, and our surface colors it.
+// holds any content, and the tokens color it.
 import com.dizyx.nockerl.design.components.NockerlAvatar
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
@@ -74,8 +74,8 @@ Box {
 <Fragment slot="swift">
 
 ```swift
-// There is no popover of ours on Swift. This is the
-// system's, with our type and spacing inside.
+// There is no NockerlPopover on Swift. This is the system's,
+// with the type and the spacing of Nockerl inside.
 import NockerlDesign
 
 @State private var open = false
@@ -106,7 +106,7 @@ NockerlIconButton(systemName: "person.crop.circle", label: "Profile") { open.tog
   focus goes back to the button.
 - **A tooltip for the same button goes inside:** the popover around the tooltip, and the tooltip around the button.
 
-One popover can also serve several buttons. Then you open it through its `handleRef`, and `renderContent` gets the `id` of the
+One popover can also serve several buttons. Then the app opens it through its `handleRef`, and `renderContent` gets the `id` of the
 one that is open:
 
 ```tsx
@@ -135,7 +135,7 @@ There is no popover on Kotlin yet. For a short explanation behind a small "i",
 </Fragment>
 <Fragment slot="swift">
 
-There is no popover of ours on Swift. `.popover(isPresented:arrowEdge:content:)` is the system's: a click
+There is no `NockerlPopover` on Swift. `.popover(isPresented:arrowEdge:content:)` is the system's: a click
 outside or Escape closes it. On an iPhone it opens as a sheet. For a short explanation behind a small "i",
 [`NockerlInfoTip`](/components/tooltip/) is ready to use.
 

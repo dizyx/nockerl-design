@@ -79,11 +79,11 @@ export type NockerlToastPlace = 'bottom' | 'top';
 
 /** What `nockerlToast` takes: the options of the card, and these. */
 export interface NockerlToastOptions extends Omit<NockerlToastProps, 'onClose'> {
-  /** How long it stays, in milliseconds. 5000 if you say nothing. With `0` it stays until somebody closes it. */
+  /** How long it stays, in milliseconds. 5000 by default. With `0` it stays until somebody closes it. */
   duration?: number | undefined;
   /** Another message with the same id takes the place of this one. */
   id?: string | undefined;
-  /** `bottom` is the lower right corner, `top` the middle at the top. If you say nothing, it is where the host says. */
+  /** `bottom` is the lower right corner, `top` the middle at the top. By default, it is where the host says. */
   place?: NockerlToastPlace | undefined;
 }
 

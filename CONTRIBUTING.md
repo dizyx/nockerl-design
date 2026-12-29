@@ -11,24 +11,29 @@ bun install
 bun run build      # generate tokens for web, Compose, and Swift
 bun run check      # typecheck + build + verify + the dash gate
 
-git config core.hooksPath .githooks   # optional, catches dash problems before you commit
+git config core.hooksPath .githooks   # optional, catches dash problems before a commit
 ```
 
 Bun is the runtime. There is no Node fallback.
 
-## One writing rule
+## Two writing rules
 
 Em dashes, en dashes, and their lookalikes are not allowed anywhere in this repository:
 not in prose, not in code comments, not in string literals. `bun run check:dashes`
 enforces it, and the same check runs in CI, so a pull request carrying one will not pass.
 
-There is no ignore pragma, deliberately. When the gate stops you, rewrite the sentence
+There is no ignore pragma, deliberately. When the gate stops a text, rewrite the sentence
 rather than swapping in a hyphen: a colon introduces a definition or a list, a comma
 carries a mild aside, parentheses subordinate a real interruption, a full stop splits two
 welded thoughts, and deleting the clause is often the honest answer. A hyphen is right
 only for a genuinely hyphenated compound.
 
 The sole exemption is verbatim third-party legal text, which keeps its original wording.
+
+The docs speak like a theory: they say what something is, and what happens then. So nobody in
+them says "we" or "our", and they talk to nobody: "the app passes it", and not "you pass it".
+That goes for every page, every README, the notes in `CHANGELOG.md`, and the comments that
+become the tables of the parameters. `scripts/theory.test.ts` finds what speaks of somebody.
 
 ## Where values live
 
@@ -41,7 +46,7 @@ Tokens are layered, and each layer may only reference the one below it:
 | platform output | generated, never edited by hand | `--color-accent-primary` |
 
 **Components consume semantic tokens.** A component that hardcodes a hex, a pixel value,
-or a font name will fail `bun run lint:tokens`. If you need a value that doesn't exist,
+or a font name will fail `bun run lint:tokens`. For a value that doesn't exist,
 add the semantic token rather than inlining it.
 
 Anything under `build/` is generated. Edit `tokens/`, run `bun run build`, and commit the
@@ -58,17 +63,17 @@ only semantic tokens, and come with a docs page under `site/src/content/docs/com
 showing live examples and a props table. Props tables are extracted from the source, so
 run `bun run props:extract` rather than writing them by hand.
 
-**Writing an example in the docs.** Every example that imports our package is compiled in CI,
+**Writing an example in the docs.** Every example that imports a package from here is compiled in CI,
 also one in a README. Write it for a reader: call `openSession()` without explaining it, and
 leave out the imports of React's hooks, Compose and SwiftUI. Then give each made-up name a
 stand-in, under the name of the page, in `stand-ins.tsx`, `stand-ins.kt` or `stand-ins.swift`
 in `scripts/`. If one is missing, the check says which, and where it goes. A Swift example has
-to work on the oldest Mac and iPhone we support. If it needs more, it says so in a comment,
+to work on the oldest supported Mac and iPhone. If it needs more, it says so in a comment,
 such as "needs macOS 13 or iOS 16", or "only on macOS".
 
 **Changing something visual.** Say so explicitly in the PR description. Visual changes
 are the ones that ripple out to every consuming app. A check compares pictures of the web
-components with approved ones and is red until you have looked at the new ones and approved them.
+components with approved ones and is red until somebody has looked at the new ones and approved them.
 `pictures/README.md` says how.
 
 ## What CI checks
@@ -92,8 +97,8 @@ Swift and Compose build and test in their own workflows.
 ## Pull requests
 
 Keep them focused: one concern per PR. Describe what changed and why, and call out
-anything visual. If you're planning something large, open an issue first so we can talk
-about the shape before you build it.
+anything visual. For something large, open an issue first, so that its shape is
+clear before anybody builds it.
 
 ## Versioning
 

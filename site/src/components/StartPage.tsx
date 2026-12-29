@@ -1,5 +1,5 @@
 /**
- * StartPage: what the first page shows. A chat on our ground, and below it a wall of parts. All of them are the real ones, and one can use them.
+ * StartPage: what the first page shows. A chat on the ground of Nockerl, and below it a wall of parts. All of them are the real ones, and one can use them.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -45,7 +45,7 @@ const STYLES = `
 
 /**
  * A chat on the facets. The message box works, and what somebody sends shows up. A moment after the page is there, the box opens once by itself
- * and closes again, so that everybody sees how our parts move. Not for somebody who wants less motion, and not any more as soon as somebody does
+ * and closes again, so that everybody sees how the parts move. Not for somebody who wants less motion, and not any more as soon as somebody does
  * something in it.
  */
 export function StartStage(): ReactNode {

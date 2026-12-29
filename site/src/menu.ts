@@ -20,7 +20,7 @@ export const menu = [
     label: 'Getting started',
     items: [
       { label: 'Installation', slug: 'getting-started/installation' },
-      { label: 'How we design', slug: 'getting-started/how-we-design' },
+      { label: "How it's designed", slug: 'getting-started/how-its-designed' },
       { label: 'Something new', slug: 'getting-started/something-new' },
     ],
   },

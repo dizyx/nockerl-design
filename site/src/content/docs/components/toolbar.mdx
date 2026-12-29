@@ -1,6 +1,6 @@
 ---
 title: Toolbar
-description: A row of buttons for what is on the screen, like a text or the chosen rows. You make it from our parts.
+description: A row of buttons for what is on the screen, like a text or the chosen rows. It is made of other parts.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -11,7 +11,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 For what somebody can do with the thing on the screen: a text, a picture, the chosen rows. The title of a page and the way to
 other pages belong in the [top bar](/components/top-bar/).
 
-There is no component for it on any platform. It is a row of our parts, as in the code below.
+There is no component for it on any platform. It is a row of other parts, as in the code below.
 
 <Example caption="Live · web">
   <ToolbarDemo client:visible />
@@ -66,7 +66,7 @@ export function NotesToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no toolbar on Kotlin. It is a row of our icon
+// There is no toolbar on Kotlin. It is a row of icon
 // buttons.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -94,7 +94,7 @@ Row(
 <Fragment slot="swift">
 
 ```swift
-// There is no toolbar of ours on Swift. This is the one of the
+// There is no NockerlToolbar on Swift. This is the one of the
 // system, with a menu for what has no room.
 .toolbar {
     ToolbarItemGroup(placement: .principal) {

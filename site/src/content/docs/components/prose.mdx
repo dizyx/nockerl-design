@@ -13,13 +13,13 @@ import DocCallout from '../../../components/DocCallout.astro';
   <ProseDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="You bring the parser">
+<DocCallout tone="tip" title="The app brings the parser">
 - **On the web, `NockerlProse` is a frame around plain HTML.** It styles what a parser makes: headings, paragraphs, lists,
   tasks, quotes, code, links, tables, lines and pictures.
-- **On Android, `nockerlProseStyle` has a style for each of them,** and the space between them. You give both to your
+- **On Android, `nockerlProseStyle` has a style for each of them,** and the space between them. The app gives both to its
   library.
 - **Some parts go into the parser,** because they need more than a look, like a table that scrolls sideways.
-- **The look ends where another part of ours begins.** A card inside a text keeps its own headings.
+- **The look ends where another part of Nockerl begins.** A card inside a text keeps its own headings.
 </DocCallout>
 
 ## Code
@@ -68,7 +68,7 @@ export function Reply({ text }: { text: string }) {
   );
 }
 
-// Your parser gives you a string of HTML? Clean it first.
+// When the parser makes a string of HTML, clean it first.
 <NockerlProse dangerouslySetInnerHTML={{ __html: cleanHtml }} />;
 ```
 
@@ -93,7 +93,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT) {
     // `COMPACT` is for a chat. A page needs no density.
     val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
 
-    // What your parser makes of a paragraph, with our styles.
+    // What a parser makes of a paragraph, with these styles.
     val words = buildAnnotatedString {
         append("The wait has a ")
         withStyle(prose.strong) { append("cap") }
@@ -226,7 +226,7 @@ letter.
     { name: 'mark', type: 'String', required: true, description: 'A dot, "•", or a number, "1.". A screen reader says the number together with the words, and leaves out the dot.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
-    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The point. Its parts stand 8dp below each other. Without it, you get only the mark, for a library that lays out the list by itself.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The point. Its parts stand 8dp below each other. Without it, there is only the mark, for a library that lays out the list by itself.' },
   ]}
 />
 
@@ -238,7 +238,7 @@ letter.
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
     { name: 'label', type: 'String', default: 'if (done) "Done" else "Not done"', description: 'What a screen reader says for the box, before the words.' },
-    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The words. A <code>NockerlProseText</code> is struck out in any style, and a <code>Text</code> only without a style of its own. Without content, you get only the box.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The words. A <code>NockerlProseText</code> is struck out in any style, and a <code>Text</code> only without a style of its own. Without content, there is only the box.' },
   ]}
 />
 

@@ -121,7 +121,7 @@ export function NockerlDevStatusSegment({ label, icon, dot, kbd, onSelect, ariaL
 
 /**
  * The dev-console status bar: [start] ...... [end]. Fill both sides with
- * NockerlDevStatusSegment (or any quiet chrome of your own).
+ * NockerlDevStatusSegment (or any other quiet chrome).
  */
 export function NockerlDevStatusBar({ start, end, ariaLabel = 'Status bar', className }: NockerlDevStatusBarProps) {
   return (

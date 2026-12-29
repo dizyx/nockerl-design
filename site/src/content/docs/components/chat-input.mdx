@@ -21,7 +21,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **The field grows with the text,** up to five lines. Then it scrolls.
 - **One round button does two things.** It sends when there is a text, and it records when there is none. A long press changes
   over by hand.
-- **It only knows how it looks.** The microphone, the upload and the sending belong to your app.
+- **It only knows how it looks.** The microphone, the upload and the sending belong to the app.
 </DocCallout>
 
 All other parts of a chat are on the page [Conversation](/components/conversation/).
@@ -96,12 +96,12 @@ NockerlChatInput(
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the pill and stops it from responding.' },
     { name: 'onAttach', type: '(() -> Unit)?', default: 'null', description: 'Shows an attach button and is called when it is tapped.' },
     { name: 'attachIcon', type: 'ImageVector', default: 'Icons.Filled.Add', description: 'The icon of that button.' },
-    { name: 'leadingAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Your own control instead of the attach button.' },
+    { name: 'leadingAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Another control instead of the attach button.' },
     { name: 'attachments', type: 'List<Painter>', default: 'emptyList()', description: 'Pictures waiting to be sent. They appear above the pill.' },
     { name: 'onRemoveAttachment', type: '((Int) -> Unit)?', default: 'null', description: 'Called with the index of an attachment to remove.' },
     { name: 'contextAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something between the attachments and the pill.' },
     { name: 'maxLines', type: 'Int', default: '5', description: 'How many lines the field grows to before it scrolls.' },
-    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when somebody sends, records or changes over with a long press, so that you can add a vibration. A long press already has one.' },
+    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when somebody sends, records or changes over with a long press, so that the app can add a vibration. A long press already has one.' },
     { name: 'attachContentDescription', type: 'String', default: '"Attach"', description: 'The accessible name of the attach button.' },
     { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
     { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
@@ -119,13 +119,13 @@ NockerlChatInput(
 
 ## Attachment popover
 
-As soon as something is attached, a row of small pictures stands right above the pill. The chat input shows it by itself when
-you pass `attachments`. Try it in the example: the plus attaches a picture, the small red button takes it away again, and
+As soon as something is attached, a row of small pictures stands right above the pill. The chat input shows it by itself for
+its `attachments`. In the example, the plus attaches a picture, the small red button takes it away again, and
 sending empties the row.
 
 - **Its edge is orange,** and as thick as the cyan one of the pill.
 - **When there are too many pictures,** the row scrolls sideways.
-- **You bring the pictures.** To choose them, to make them smaller and to upload them belongs to your app.
+- **The app brings the pictures.** To choose them, to make them smaller and to upload them belongs to it.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -145,8 +145,8 @@ import { NockerlAttachmentPopover } from '@dizyx/nockerl-react';
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlAttachmentPopover
 
-// NockerlChatInput shows this by itself when you pass it
-// attachments. This is for using it alone.
+// NockerlChatInput shows this by itself for its attachments.
+// This is for using it alone.
 NockerlAttachmentPopover(
     attachments = pendingPainters,
     onRemove = { viewModel.removeAttachment(it) },
@@ -190,7 +190,7 @@ shows that as a tag in the edge of the pill. A click on the tag opens a list, an
 - **What stands above the pill goes up with the line,** like a picture that waits to be sent.
 - **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
   the line.
-- **Stop asks nothing.** Set `stopping` until your app knows that the job has ended. The button is off as long as that.
+- **Stop asks nothing.** Set `stopping` until the app knows that the job has ended. The button is off as long as that.
 - **With nothing but timers,** leave out `line`. Then the tag says just the time.
 - **Words that have no room** end with "…", and a click on them shows all of them.
 - **The list is never higher than half of the window.** With more than five jobs, or above the keyboard of a phone, it scrolls.
@@ -211,7 +211,7 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
       line: job.what,
       icon: <TerminalIcon />,
       family: 'shellFs',                   // its color, as on a tool card
-      time: job.duration,                  // you count it
+      time: job.duration,                  // the app counts it
       onStop: () => stop(job),
       stopping: job.isStopping,
       onOpen: () => showInChat(job),       // where it began
@@ -241,7 +241,7 @@ NockerlChatInput(
                 line = job.what,
                 icon = Icons.Filled.Terminal,
                 family = NockerlToolFamily.SHELL_FS,     // its color, as on a tool card
-                time = job.duration,                     // you count it
+                time = job.duration,                     // the app counts it
                 onStop = { viewModel.stop(job) },
                 stopping = job.isStopping,
                 onOpen = { viewModel.showInChat(job) },  // where it began
@@ -307,7 +307,7 @@ While a reply is written, `onStop` puts "Stop" on the line, left of the round bu
 somebody can write or speak meanwhile. Send something in the example to see it.
 
 - **Pass `onStop` only while a reply is written.** Without it, "Stop" goes back into the line.
-- **Set `stopping` when somebody has pressed it,** until your app knows that the reply has ended. It says "Stopping" then, and nobody
+- **Set `stopping` when somebody has pressed it,** until the app knows that the reply has ended. It says "Stopping" then, and nobody
   can press it twice.
 - **It is only for the reply.** What still runs has a "Stop" of its own in each row of the list.
 - **Send works meanwhile.** What somebody sends waits below the reply, and says [when it will be read](/components/message/#while-a-reply-is-written).
@@ -477,8 +477,8 @@ A screen reader hears "Question: Run this command?" once, and the focus stays wh
 What somebody should know before he goes on stands on the line, too, as a `notice`: a recording that gave no text, or that there is no
 connection. It takes the place of what still runs until it is gone. A screen reader hears it once.
 
-It is no button. What somebody can do about it belongs on the round button: `action` gives that something else to do, for as long as you
-pass it. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
+It is no button. What somebody can do about it belongs on the round button: `action` gives that something else to do, for as long as it
+is there. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -563,7 +563,7 @@ The example shows all of it at once. It lies over the messages, from the bottom 
 1. **The pill.** It is always there.
 2. **The tags on its line:** a question, what still runs, and "Stop". What a tag opens stands right above the pill, and everything else goes
    up with it. Only one of them is open at a time.
-3. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
+3. **The [recording HUD](/components/recording-hud/),** only while somebody records: the logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
 4. **The pictures,** only while some of them wait to be sent.
 

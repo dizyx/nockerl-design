@@ -330,7 +330,7 @@ export default function ChatInputDemo() {
       <p className="nk-cid__count">
         <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
         {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
-        The plus attaches a picture, the microphone records until you click on it again or on Cancel, and Enter sends. A long
+        The plus attaches a picture, the microphone records until the next click on it or on Cancel, and Enter sends. A long
         press on the round button changes over between the two. The tag on the line shows what still runs, and while a reply is written,
         "Stop" stands beside it. In the middle of it, the agent asks whether it may run a command.
       </p>

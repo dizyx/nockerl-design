@@ -9,8 +9,8 @@ import AppShellDemo from '../../../components/demos/AppShellDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, on the web and on Swift, you put the
-[faceted background](/components/faceted-background/) behind a [sidebar](/components/sidebar/) and your page, as in the code below.
+The web package does not have this part yet. The example shows how it is drawn. Today, on the web and on Swift, the
+[faceted background](/components/faceted-background/) goes behind a [sidebar](/components/sidebar/) and the page, as in the code below.
 
 For a whole app: its places at the side, sometimes a [top bar](/components/top-bar/), and the page.
 
@@ -80,7 +80,7 @@ NockerlAppShell(
         }
     },
     topBarTitle = "Sessions",      // without one there is no top bar
-    product = "Voice",             // stands above your rows, after "Nockerl"
+    product = "Voice",             // stands above the rows, after "Nockerl"
 ) {
     SessionList()
 }
@@ -121,14 +121,14 @@ ZStack {
     { name: 'layout', type: 'NockerlAppShellLayout', default: 'EXPANDED', description: '<code>EXPANDED</code> has room for the names, and <code>RAIL</code> is a narrow column.' },
     { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. Without one there is no top bar.' },
     { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What stands at the end of the top bar.' },
-    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl", in cyan. Our products bring their own sign.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl", in cyan. The products of Nockerl bring their own sign.' },
     { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still. When the animations of the system are off, it stands still by itself.' },
     { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background through behind the places. <code>SOLID</code> doesn\'t.' },
     { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page. It stands on the faceted background.' },
   ]}
 />
 
-It is made from `NockerlNavSurface`, `NockerlTopBar` and `NockerlFacetedBackground`. You can also take each of them alone.
+It is made from `NockerlNavSurface`, `NockerlTopBar` and `NockerlFacetedBackground`. Each of them also works alone.
 
 </Fragment>
 </DocTabs>

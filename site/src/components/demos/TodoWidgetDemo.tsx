@@ -55,7 +55,7 @@ export default function TodoWidgetDemo() {
     <div className="nk-twd">
       <style>{STYLES}</style>
 
-      <p className="nk-twd__lbl">Go through the plan yourself</p>
+      <p className="nk-twd__lbl">Go through the plan by hand</p>
       <div className="nk-twd__ctl">
         <NockerlButton
           text="Step forward"

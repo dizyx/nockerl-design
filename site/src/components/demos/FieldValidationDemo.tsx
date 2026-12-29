@@ -294,9 +294,9 @@ export default function FieldValidationDemo() {
   const emailStatus: FieldStatus = email.length === 0 ? 'neutral' : emailValid ? 'success' : 'error';
   const emailMsg =
     email.length === 0
-      ? 'We send run summaries here.'
+      ? 'Run summaries go here.'
       : emailValid
-        ? 'Looks good, we can reach you here.'
+        ? 'Looks good.'
         : 'Enter a valid email address.';
 
   const rules = PWD_RULES(pwd);
@@ -354,7 +354,7 @@ export default function FieldValidationDemo() {
             setEmail(v);
             bump();
           }}
-          placeholder="you@example.com"
+          placeholder="name@example.com"
           status={emailStatus}
           message={emailMsg}
         />

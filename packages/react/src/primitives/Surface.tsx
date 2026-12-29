@@ -60,9 +60,9 @@ export interface NockerlSurfaceProps
   flat?: boolean | undefined;
   /** Another element, like `section`, or `button` for a card that somebody can press. */
   as?: ElementType | undefined;
-  /** A class of your own. */
+  /** A class for the surface. */
   className?: string | undefined;
-  /** Styles of your own, like `padding`. By itself, it has no space around its content. */
+  /** Styles for the surface, like `padding`. By itself, it has no space around its content. */
   style?: CSSProperties | undefined;
   /** What stands on it. */
   children?: ReactNode;

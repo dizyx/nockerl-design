@@ -134,8 +134,8 @@ NockerlAvatar(name: "")                          // no name, "?"
 - **Default size:** `md` on web, `SM` on Kotlin and Swift.
 - **Shape:** web takes `circle` or `rounded`, Kotlin takes any `Shape`, and Swift is always a circle.
 - **Presence:** web takes a state such as `active` or `idle`. Kotlin and Swift take a palette
-  color, so the state only reaches a screen reader if you put it into the accessible name.
-- **Clicking:** the web avatar becomes a button when you pass `onClick`. On Kotlin and Swift, wrap it
-  in a button of your own.
+  color, so the state only reaches a screen reader when it is in the accessible name.
+- **Clicking:** the web avatar becomes a button with `onClick`. On Kotlin and Swift, wrap it
+  in a button.
 - **Stacks:** only web has `NockerlAvatarStack`.
 </DocCallout>

@@ -67,13 +67,13 @@ export interface NockerlPopoverProps {
   autoFocus?: boolean | undefined;
   /** Only the panel, without a space inside, a beak or a role. For a list or a calendar that brings all of that. */
   bare?: boolean | undefined;
-  /** How wide it is, as a length in CSS. The `id` is the one that you opened, or the `label`. */
+  /** How wide it is, as a length in CSS. The `id` is the one that was opened, or the `label`. */
   getWidth?: ((id: string) => string | undefined) | undefined;
   /** Called with the `id` when it opens, and with `null` when it is gone. */
   onOpenChange?: ((id: string | null) => void) | undefined;
   /** Opens and closes it by hand, from several buttons. */
   handleRef?: RefObject<NockerlPopoverHandle | null> | undefined;
-  /** What is in it when you open it with `handleRef`. Give the `titleId` to its heading, and a screen reader reads that as its name. */
+  /** What is in it when it is opened with `handleRef`. Give the `titleId` to its heading, and a screen reader reads that as its name. */
   renderContent?: ((id: string, titleId: string) => ReactNode) | undefined;
   /** An element that it never leaves. Without it, the popover lies above the whole page. */
   boundaryRef?: RefObject<HTMLElement | null> | undefined;

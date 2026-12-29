@@ -134,7 +134,7 @@ Each segment is a `Segment`:
     { name: 'icon', type: '((T) -> String?)?', default: 'nil', description: 'The name of an SF Symbol, for an icon before the words of a segment.' },
     { name: 'segmentEnabled', type: '(T) -> Bool', default: '{ _ in true }', description: 'Turns single segments off.' },
     { name: 'size', type: 'NockerlSegmentedSize', default: '.md', description: '<code>.md</code>, or <code>.sm</code> for a narrow row of settings.' },
-    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Called with the one that somebody chooses. You keep it in <code>selected</code>.' },
+    { name: 'onSelect', type: '(T) -> Void', required: true, description: 'Called with the one that somebody chooses. The app keeps it in <code>selected</code>.' },
   ]}
 />
 

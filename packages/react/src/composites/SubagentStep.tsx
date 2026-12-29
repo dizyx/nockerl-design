@@ -32,7 +32,7 @@ export interface NockerlSubagentStepProps extends Omit<HTMLAttributes<HTMLDivEle
   name?: string | undefined;
   /** Behind the name of a tool: its command, or its file. */
   line?: string | undefined;
-  /** What it was asked to do, what it thinks, or a sentence beside the state. As text, or as your own content with code in it. */
+  /** What it was asked to do, what it thinks, or a sentence beside the state. As text, or as any other content, with code in it. */
   text?: ReactNode;
   /** Another sign, in gray, for a line that only tells something: that the output was cut off, for example. */
   icon?: ReactNode;
@@ -177,7 +177,7 @@ export const NockerlSubagentStep = forwardRef<HTMLDivElement, NockerlSubagentSte
   return <Task {...task} ref={ref} />;
 });
 
-/** CONTAINER: a task can have your own words in it. OWNS button: the line itself is the button, and looks like every other line. */
+/** CONTAINER: a task can have any words in it. OWNS button: the line itself is the button, and looks like every other line. */
 export const compose = { slots: { text: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlSubagentStep;

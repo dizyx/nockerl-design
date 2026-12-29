@@ -109,7 +109,7 @@ export interface NockerlListboxOptionProps
   onActivate?: (() => void) | undefined;
   /** Called on a click on the row. */
   onSelect?: (() => void) | undefined;
-  /** A class of your own. */
+  /** A class for the option. */
   className?: string | undefined;
 }
 

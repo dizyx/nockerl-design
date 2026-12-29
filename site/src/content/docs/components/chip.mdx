@@ -51,7 +51,7 @@ import com.dizyx.nockerl.design.components.NockerlStatusDotStatus
 NockerlChip(text = "Sessions", onClick = { active = "sessions" }, selected = active == "sessions")
 NockerlChip(text = "Agents", onClick = { active = "agents" }, selected = active == "agents")
 
-// Something you can take away again. The ✕ is its own button.
+// Something that can go again. The ✕ is its own button.
 NockerlChip(text = "design-system", onClick = ::openTag, onRemove = ::removeTag)
 
 // With a status dot before the text.
@@ -73,7 +73,7 @@ import NockerlDesign
 NockerlChip("Sessions", selected: active == .sessions) { active = .sessions }
 NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
-// Something you can take away again. The ✕ is its own button.
+// Something that can go again. The ✕ is its own button.
 NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
 ```
 

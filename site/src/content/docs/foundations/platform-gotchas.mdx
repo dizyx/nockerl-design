@@ -5,8 +5,8 @@ description: What works differently on the Mac, on Android and on the web, and w
 
 import DocCallout from '../../../components/DocCallout.astro';
 
-Some things work differently on the Mac, on Android and on the web. When you bring a screen from
-one platform to another, read the part about the new one first.
+Some things work differently on the Mac, on Android and on the web. Before a screen goes from
+one platform to another, read the part about the new one.
 
 ## macOS
 
@@ -15,10 +15,10 @@ one platform to another, read the part about the new one first.
 Apple uses the same names on both, with different sizes: `title2` has 22pt on an iPhone and 17pt on
 a Mac. So code or a drawing for the iPhone brings the wrong size along.
 
-Our own styles have one size everywhere, for example `.nockerlType(.bodyMedium)`. Where you replace
-one of Apple's, these fit:
+The styles of Nockerl have one size everywhere, for example `.nockerlType(.bodyMedium)`. In the place
+of one of Apple's, these fit:
 
-| Apple's style | iPhone | Mac | Ours |
+| Apple's style | iPhone | Mac | Nockerl |
 |---|---|---|---|
 | `title2` | 22pt | 17pt | `titleLarge`, 18 |
 | `headline` | 17pt semibold | 13pt bold | `titleSmall`, 14 in weight 400 |
@@ -27,8 +27,8 @@ one of Apple's, these fit:
 | `caption2` | 11pt | 10pt | `labelSmall`, 10 |
 
 <DocCallout tone="warning" title="There is no step for 11pt and 13pt">
-Our small sizes are 10, 12, 14 and 16. Use **10** for 11pt and **14** for 13pt, and please don't add
-sizes of your own in between.
+The small sizes are 10, 12, 14 and 16. Use **10** for 11pt and **14** for 13pt, and nothing in
+between.
 </DocCallout>
 
 ### Rows in a sidebar have no focus ring
@@ -60,7 +60,7 @@ What can be clicked or tapped has to be easy to hit, also where it looks small:
 | Platform | At least | Where it looks smaller |
 |---|---|---|
 | Android | **48dp** | Compose widens the target by itself, as far as nothing else that can be tapped is in the way |
-| macOS | **44pt** | our buttons do it: one that looks 32pt high still has a target of 44 |
+| macOS | **44pt** | the buttons do it: one that looks 32pt high still has a target of 44 |
 | Web | **24px** | nothing does it, so make it 24px |
 
 Two small buttons side by side need some room, so that their targets don't lie on each other: 16dp
@@ -69,8 +69,8 @@ about dense rows.
 
 ### Switched off has two names
 
-React and SwiftUI ask what is off, and Compose asks what is on. So turn the value around when you
-bring a screen from one platform to another:
+React and SwiftUI ask what is off, and Compose asks what is on. So the value turns around when a screen
+goes from one platform to another:
 
 | Platform | A control that is switched off |
 |---|---|
@@ -83,4 +83,4 @@ In Swift, `NockerlCheckbox` and `NockerlRadio` have a parameter of their own for
 ## See also
 
 [Typography](/foundations/typography/) · [Density](/foundations/density/) ·
-[How we design](/getting-started/how-we-design/)
+[How it's designed](/getting-started/how-its-designed/)

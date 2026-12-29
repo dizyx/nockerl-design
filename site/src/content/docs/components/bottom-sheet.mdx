@@ -29,8 +29,8 @@ On a phone, it is as wide as the screen. In a wide window, it is at most 640 wid
 <Fragment slot="typescript">
 
 ```tsx
-// It lies above the whole page. There is no close button unless
-// you pass showClose: the grip, a tap outside and Escape all
+// It lies above the whole page. Only with showClose is there a
+// close button: the grip, a tap outside and Escape all
 // close it, and the focus goes back to where it was.
 import { NockerlBottomSheet, NockerlListItem } from '@dizyx/nockerl-react';
 
@@ -145,7 +145,7 @@ And the footer, which holds the buttons:
   ]}
 />
 
-`NockerlSheetGrip` is the grip on its own, for a sheet you build yourself.
+`NockerlSheetGrip` is the grip on its own, for a sheet built by hand.
 
 </Fragment>
 </DocTabs>
@@ -154,7 +154,7 @@ And the footer, which holds the buttons:
 - **Swift:** has none. On an iPhone SwiftUI's own `.sheet` is one, and `.presentationDetents` sets its height,
   from iOS 16. macOS has no such idea: use a window or a popover.
 - **Height:** web has `detent`. Kotlin takes the Material `sheetState`.
-- **Header and footer:** web has `title`, `subtitle` and `footer` props. On Kotlin they are parts you put
-  in the content.
+- **Header and footer:** web has `title`, `subtitle` and `footer` props. On Kotlin they are parts in
+  the content.
 - **A close button:** only web can show one, with `showClose`.
 </DocCallout>

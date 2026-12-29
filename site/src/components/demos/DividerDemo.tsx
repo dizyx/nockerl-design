@@ -67,7 +67,7 @@ const STYLES = `
 
 /* Inline row proving the VERTICAL rule matches text height. */
 .nk-dv-inline { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
-  font-size: var(--font-size-13); color: var(--color-on-card); }
+  font-size: var(--font-size-14); color: var(--color-on-card); }
 .nk-dv-inline__item { color: var(--color-on-card); }
 .nk-dv-inline__item--muted { color: var(--color-on-card-muted); }
 .nk-dv-inline__link { color: var(--color-accent-primary); }
@@ -76,7 +76,7 @@ const STYLES = `
 .nk-dv-chrome { background: var(--color-chrome-surface); border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   border: var(--space-px) solid var(--color-chrome-hairline); border-bottom: 0; overflow: hidden; }
 .nk-dv-chrome__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
-.nk-dv-chrome__title { font-size: var(--font-size-13); font-weight: var(--font-weight-label); color: var(--color-on-chrome); }
+.nk-dv-chrome__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-chrome); }
 .nk-dv-chrome__sub { font-size: var(--font-size-12); color: var(--color-on-chrome-muted); }
 .nk-dv-chrome__below { padding: var(--space-4); background: var(--color-canvas);
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);

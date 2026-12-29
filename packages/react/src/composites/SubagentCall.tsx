@@ -24,7 +24,7 @@ export interface NockerlSubagentCallProps extends Omit<HTMLAttributes<HTMLElemen
   line?: string | undefined;
   /** How the call is doing. */
   status?: NockerlToolStatus | undefined;
-  /** Another word than ours for the status: "OK". */
+  /** Another word for the status: "OK". */
   statusText?: string | undefined;
   /** When it was, ready to read: "2:03:41 PM". */
   when?: string | undefined;

@@ -1,6 +1,6 @@
 /**
- * HowExample: the small examples on the page "How we design", one for each sentence. They are made of the real parts, except for the
- * last one, which shows what we don't do.
+ * HowExample: the small examples on the page "How it's designed", one for each sentence. They are made of the real parts, except for the
+ * last one, which shows what never happens.
  */
 import { useState, type ReactNode } from 'react';
 import {
@@ -31,7 +31,7 @@ const STYLES = `
 .nk-how__no--stripe { border-left: var(--space-1) solid var(--color-accent-primary); }
 .nk-how__no--glow { background: var(--color-canvas-alt); box-shadow: 0 0 var(--space-6) var(--space-1) color-mix(in srgb, var(--color-accent-primary) 65%, transparent); }
 .nk-how__no--glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-on-card) 30%, transparent), color-mix(in srgb, var(--color-on-card) 6%, transparent)); border: var(--space-px) solid color-mix(in srgb, var(--color-on-card) 35%, transparent); }
-.nk-how__no--wide, .nk-how__no--red { font-weight: bold; }   /* on purpose not one of our weights */
+.nk-how__no--wide, .nk-how__no--red { font-weight: bold; }   /* on purpose not one of the weights */
 .nk-how__no--wide { color: var(--color-on-card-muted); }
 .nk-how__no--red { background: var(--color-status-error); color: var(--color-on-accent); }
 .nk-how__no--red::after { background: var(--color-on-accent); }
@@ -46,7 +46,7 @@ function Raised(): ReactNode {
     <>
       <div className="nk-how__one"><NockerlButton text="Start" onClick={nothing} />a thing</div>
       <div className="nk-how__one"><span className="nk-how__hollow">{info}</span>it informs</div>
-      <div style={{ width: '12rem' }}><NockerlTextField label="Name" value={name} placeholder="Your words" onChange={setName} /></div>
+      <div style={{ width: '12rem' }}><NockerlTextField label="Name" value={name} placeholder="A few words" onChange={setName} /></div>
     </>
   );
 }

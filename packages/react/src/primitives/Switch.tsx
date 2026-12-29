@@ -64,7 +64,7 @@ export interface NockerlSwitchProps
   size?: NockerlSwitchSize | undefined;
   /** Dims the switch, and nobody can change it. */
   disabled?: boolean | undefined;
-  /** For the moment in which your app saves the setting. A ring turns in the switch, and nobody can change it. */
+  /** For the moment in which the app saves the setting. A ring turns in the switch, and nobody can change it. */
   loading?: boolean | undefined;
   /** The name for a screen reader, for a switch without a `label`. */
   ariaLabel?: string | undefined;

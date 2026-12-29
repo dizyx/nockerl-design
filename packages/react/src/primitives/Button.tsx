@@ -49,7 +49,7 @@ export interface NockerlButtonProps
   /** Other words while it loads, like "Saving…". With them, the button has the same width in both states. */
   loadingText?: string | undefined;
   /**
-   * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
+   * Makes a real link of it that looks like the button. For a router, call `event.preventDefault()` in `onClick`. One that is off
    * or still loading leads nowhere.
    */
   href?: string | undefined;
