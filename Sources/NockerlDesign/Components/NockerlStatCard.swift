@@ -154,7 +154,6 @@ public struct NockerlStatCard<IconContent: View>: View {
                         iconView(icon, palette: palette, plate: plate, glyphSize: glyphSize)
                     }
                     Text(label)
-                        // The shared §11 `eyebrow` role (v1.18.0): Outfit 500 / 12pt.
                         .nockerlType(.eyebrow)
                         .textCase(.uppercase)
                         .foregroundColor(palette.onCardMuted)
@@ -279,9 +278,8 @@ private struct StatDeltaLabel: View {
             Text(delta.trend == .up ? "▲" : "▼")
                 .font(.system(size: NockerlFontSize.size10))
             Text(delta.value)
-                // De-mono'd: Outfit, not mono (mono is for code). Routed through the
-                // shared `eyebrow` role (v1.18.0), metrically identical (Outfit 500 / 12pt);
-                // the delta keeps its warm status ink (this is a status value, not an overline).
+                // Outfit and not mono, which is for code. It keeps its status ink, because it is
+                // a value and no heading.
                 .nockerlType(.eyebrow)
         }
         .foregroundColor(tone)

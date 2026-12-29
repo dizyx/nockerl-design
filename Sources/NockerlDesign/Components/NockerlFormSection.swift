@@ -75,8 +75,6 @@ public struct NockerlFormSection<Content: View>: View {
                 HStack(alignment: .center, spacing: NockerlSpace.space2) {
                     VStack(alignment: .leading, spacing: NockerlSpace.space05) {
                         Text(title.uppercased())
-                            // The shared §11 `eyebrow` role (v1.18.0): Outfit 500 / 12pt,
-                            // ONE role across every section header (was a hardcoded 12/.medium).
                             .nockerlType(.eyebrow)
                             .foregroundColor(palette.onCardMuted)
                         if let description {

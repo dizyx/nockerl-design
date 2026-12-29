@@ -1,11 +1,10 @@
 // NockerlContrast: the shared on-solid-fill ink picker for the component layer.
 //
-// Mirrors the Compose library's internal `pickOnAccent` EXACTLY (the palette's own
-// `onAccent` on our cyan; on any other fill the same linearized relative-luminance
-// algorithm, same 0.55 threshold, same near-black / near-white ink pair), so a solid tone
-// fill carries the same ink on every platform. The two ink
-// values are the ratified contrast pair from the shipped Compose components. They are
-// component-layer constants (like DISABLED_ALPHA), not new design values.
+// Mirrors `NockerlColors.inkOn` of the Compose library EXACTLY (the palette's own `onAccent` on
+// the cyan; on any other fill the same linearized relative-luminance algorithm, same 0.55
+// threshold, same near-black / near-white ink pair), so a solid tone fill carries the same ink on
+// every platform. The two ink values are component-layer constants, not new design values. An app
+// takes them through ``NockerlPalette/inkOn(_:)``.
 
 import Foundation
 import SwiftUI
@@ -30,13 +29,6 @@ enum NockerlContrast {
     /// linearized relative luminance.
     static func pickOn(_ background: Color) -> Color {
         luminance(of: background) > 0.55 ? inkDark : inkLight
-    }
-
-    /// The ink for small words in a color, like the ones on a soft badge or a chip: half the
-    /// color, half the ink of the card. In the pure color, words are too close to a wash of the
-    /// same color. Red reached a contrast of 2.9 that way, and text needs 4.5.
-    static func softInk(_ color: Color, in palette: NockerlPalette) -> Color {
-        mix(color, into: palette.onCard, fraction: 0.5)
     }
 
     /// The sign on a colored tile, like the one of an agent. The tiles are bright in both themes,
