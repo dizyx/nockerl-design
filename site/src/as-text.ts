@@ -151,14 +151,26 @@ export function pageAsText(page: Page, site: Site): string {
   return `# ${nameOf(page)}\n\n${page.description}\n\nOn the website: ${address}\n\n${back(words)}\n`;
 }
 
-/** The pages in the order of the menu. The start page is not in it, and comes first. */
+/** For the old address of a page that is somewhere else now. */
+export function newPlaceAsText(to: string, site: Site): string {
+  const page = find(to.replace(/#.*/, '').slice(1, -1) || 'index', site);
+  return `# This page is gone\n\nWhat it said is on another one now: [${page.title}](${textAddress(page.id, site)})\n`;
+}
+
+/** The pages in the order of the menu. The start page is not in it, and comes first. The parts that go are not in it either, and come last. */
 function groups(site: Site): { label: string; ids: string[] }[] {
   const inMenu = menu.flatMap((entry) => {
     if (entry.label !== 'Components') return [{ label: entry.label, ids: (entry.items as { slug: string }[]).map((item) => item.slug) }];
     return components.map((group) => ({ label: `${entry.label}: ${group.label}`, ids: group.items.map((item) => item.slug) }));
   });
   const known = new Set(inMenu.flatMap((group) => group.ids));
-  return [{ label: 'Start', ids: site.pages.map((page) => page.id).filter((id) => !known.has(id)) }, ...inMenu];
+  const others = site.pages.map((page) => page.id).filter((id) => !known.has(id));
+  const isPart = (id: string): boolean => id.startsWith('components/');
+  return [
+    { label: 'Start', ids: others.filter((id) => !isPart(id)) },
+    ...inMenu,
+    { label: 'Outdated parts, which go with 3.0', ids: others.filter(isPart) },
+  ].filter(({ ids }) => ids.length > 0);
 }
 
 /** All pages in one file. */

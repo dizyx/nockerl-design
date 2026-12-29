@@ -41,6 +41,7 @@ class BadgeTest {
     fun host() = declareHostActivity()
 
     @Test
+    @Suppress("DEPRECATION") // the dot has to be right until it goes with 3.0
     fun `each form is in that color`() =
         inBothThemes({
             Tagged("dot") { NockerlBadgeDot("New", OWN) }

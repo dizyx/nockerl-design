@@ -1,11 +1,12 @@
 ---
-title: Date picker / calendar
-description: Chooses a day, or a range of days, in a calendar. The web has only the calendar so far, without a field.
+title: Date and time
+description: Chooses a day, a range of days, or a time of the day. The web has only the calendar so far, without a field.
 ---
 
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import DatePickerDemo from '../../../components/demos/DatePickerDemo.tsx';
+import TimePickerDemo from '../../../components/demos/TimePickerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -13,8 +14,7 @@ The web package does not have this part yet. The example shows how it is drawn. 
 [text field](/components/text-field/) of the type `date` opens the calendar of the browser. The calendar of Nockerl is there as well, without a
 field around it: `NockerlCalendar`.
 
-For a day, like when something is due, or for the time from one day to another. For a time of the day there is the
-[time picker](/components/time-picker/).
+For a day, like when something is due, for the time from one day to another, or for a [time of the day](#a-time-of-the-day).
 
 <Example caption="Live · web">
   <DatePickerDemo client:visible />
@@ -94,6 +94,67 @@ NockerlDateRangePicker(startLabel: "From", endLabel: "To", start: $from, end: $t
 </Fragment>
 </DocTabs>
 
+## A time of the day
+
+For a time without a day, like a reminder. The web package does not have this part yet. The example shows how it is drawn, and today a
+[text field](/components/text-field/) of the type `time` does it. On Swift, `NockerlDatePicker` chooses a time as well.
+
+<Example caption="Live · web">
+  <TimePickerDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlTextField } from '@dizyx/nockerl-react';
+
+export function ReminderForm() {
+  const [at, setAt] = useState('14:30');
+  // The browser shows AM and PM where people write the time so.
+  return <NockerlTextField label="Reminder" type="time" value={at} onChange={setAt} />;
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlPickerEntryMode
+import com.dizyx.nockerl.design.components.NockerlTimePicker
+
+NockerlTimePicker(
+    hour = hour,
+    minute = minute,
+    onTimeSelected = { h, m ->
+        hour = h
+        minute = m
+    },
+    minuteStep = 5,
+    entryMode = NockerlPickerEntryMode.TEXT,   // to type the time, without the clock
+)
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+@State private var reminder = Date()
+
+NockerlDatePicker(
+    "Reminder time",
+    selection: $reminder,
+    displayedComponents: [.hourAndMinute],
+    minuteStep: 5
+)
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -138,6 +199,20 @@ it is 568 high, like a dialog with a calendar.
   ]}
 />
 
+<PropsTable
+  of="NockerlTimePicker"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'hour', type: 'Int', required: true, description: 'The hour at the beginning, from 0 to 23.' },
+    { name: 'minute', type: 'Int', required: true, description: 'The minute at the beginning, rounded to <code>minuteStep</code>.' },
+    { name: 'onTimeSelected', type: '(hour: Int, minute: Int) -> Unit', required: true, description: 'Called with the hour and the rounded minute.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'entryMode', type: 'NockerlPickerEntryMode', default: 'DEFAULT', description: 'With <code>TEXT</code> somebody types the time. The others show a clock.' },
+    { name: 'minuteStep', type: 'Int', default: '1', description: 'The minutes go in steps of so many. The hand of the clock still moves freely.' },
+    { name: 'is24Hour', type: 'Boolean?', default: 'null', description: '<code>true</code> counts to 24, and <code>false</code> has AM and PM. With <code>null</code> it follows the device.' },
+  ]}
+/>
+
 </Fragment>
 <Fragment slot="swift">
 
@@ -147,9 +222,9 @@ Both are SwiftUI's own `DatePicker` in the colors of Nockerl.
   of="NockerlDatePicker"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'What the date is for. It stands at the field. Passed without a label.' },
-    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen day.' },
-    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>.date</code>, <code>.hourAndMinute</code> or both. For a time on its own, see the <a href="/components/time-picker/">time picker</a>.' },
+    { name: 'label', type: 'String', required: true, description: 'What the date or the time is for. It stands at the field. Passed without a label.' },
+    { name: 'selection', type: 'Binding<Date>', required: true, description: 'The chosen day or time. With only <code>.hourAndMinute</code>, the day stays as it is.' },
+    { name: 'displayedComponents', type: 'DatePickerComponents', default: '[.date]', description: '<code>.date</code>, <code>.hourAndMinute</code> or both.' },
     { name: 'weekStartsOn', type: 'Int?', default: 'nil', description: "The first day of the week, from 0 for Sunday to 6 for Saturday. With <code>nil</code> it follows the device." },
     { name: 'entryMode', type: 'NockerlPickerEntryMode', default: '.default', description: '<code>.text</code> shows a field to type into on macOS, and a button that opens the calendar on iOS. <code>.wheel</code> shows wheels on iOS. Everything else shows the calendar.' },
     { name: 'minuteStep', type: 'Int', default: '1', description: 'For a time: the minutes go in steps of so many.' },
@@ -180,4 +255,7 @@ Both are SwiftUI's own `DatePicker` in the colors of Nockerl.
   fields, because SwiftUI has no such calendar.
 - **The first day of the week:** always Monday on the web. On Kotlin and Swift it follows the device, and only Swift can change it.
 - **The words for it:** Swift has a `label`. The calendars of the web and of Kotlin have none, so put a heading above them.
+- **A time of the day:** Kotlin has `NockerlTimePicker`, and on Swift `NockerlDatePicker` is both. Only Swift has `min` and `max` for it.
+  On Kotlin, the app checks what comes back.
+- **AM and PM:** only Kotlin can choose. Swift follows the device.
 </DocCallout>

@@ -1,5 +1,5 @@
 ---
-title: Drawer / side panel
+title: Drawer
 description: A panel at the side, with the places of an app at the left or the details of something at the right. It lies above the page, or stands beside its content.
 ---
 
@@ -8,6 +8,12 @@ import Example from '../../../components/Example.astro';
 import DrawerDemo from '../../../components/demos/DrawerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+<DocCallout tone="warning" title="It goes with 3.0">
+The places of an app are on the [line](/components/nav-line/) or in a [sidebar](/components/sidebar/), and on a phone a panel comes from
+below, as a [sheet](/components/bottom-sheet/). For the details beside a page there is nothing new yet, so until then this is the part for
+them.
+</DocCallout>
 
 <Example caption="Live · web">
   <DrawerDemo client:visible />
@@ -179,7 +185,7 @@ from macOS 13 and iOS 16, and the `.inspector` modifier for the right, from macO
 
 <DocCallout tone="note" title="Where the platforms differ">
 A drawer slides over the content or pushes it aside. When the same panel always stays, it is a
-[sidebar](/components/sidebar/). A panel from the bottom is a [bottom sheet](/components/bottom-sheet/).
+[sidebar](/components/sidebar/). A panel from the bottom is a [sheet](/components/bottom-sheet/).
 
 - **Web:** ships `NockerlDrawer`, with a title, a close button, a footer and a sliding motion.
 - **Kotlin:** ships the panel alone, as `NockerlNavSurface`. The title, the footer and a way to close it are

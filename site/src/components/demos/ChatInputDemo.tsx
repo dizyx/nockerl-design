@@ -90,8 +90,7 @@ const WIDE_STAGES = [
   { label: 'Wide · 1040', width: 1040 },
 ];
 
-// Demo chrome only: the contained stage + the floating positioner (the pill itself is
-// the shipped composite). Mirrors the FloatingPills stage idiom: feed scrolls under.
+// Only what is around the message box: a chat that scrolls below it.
 const STYLES = `
 .nk-cid { font-family: var(--font-family-sans); }
 /* the contained STAGE: a chat feed that scrolls UNDER the floating pill. */

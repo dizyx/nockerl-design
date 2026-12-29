@@ -42,10 +42,6 @@ val onDismiss: () -> Unit = {}
 fun delete() {}
 fun share() {}
 
-// == breadcrumbs
-val fileName = "x"
-fun goBack() {}
-
 // == button
 object viewModel {
     fun createSession() {}
@@ -57,6 +53,7 @@ fun confirmDelete() {}
 
 // == card
 fun openProject() {}
+@Composable fun SessionSettings(modifier: Modifier = Modifier) {}
 
 // == message
 val reply = ""
@@ -70,7 +67,7 @@ data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.d
 val sent = Sent("", "", null)
 fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 
-// == conversation
+// == chat
 @Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}
 
 // == chat-input
@@ -82,6 +79,7 @@ object viewModel {
     fun send(s: String) {}
     fun startRecording() {}
     fun removeAttachment(i: Int) {}
+    fun attach(uris: List<Uri>) {}
     fun stop(job: Job) {}
     fun showInChat(job: Job) {}
     fun stopReply() {}
@@ -124,6 +122,7 @@ val problem = ""
 // == combobox
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
+val labels = listOf("bug")
 
 // == context-gauge
 val used = 82_000
@@ -134,6 +133,8 @@ var dueDate by mutableStateOf<Long?>(null)
 var from by mutableStateOf<Long?>(null)
 var to by mutableStateOf<Long?>(null)
 val today = 0L
+var hour by mutableStateOf(1)
+var minute by mutableStateOf(1)
 
 // == dialog
 var confirmDelete by mutableStateOf(true)
@@ -169,21 +170,6 @@ var expanded by mutableStateOf(false)
 // == faceted-background
 @Composable fun ChatFeed() {}
 
-// == field-validation
-var email by mutableStateOf("")
-val emailError: String? = null
-
-// == file-upload
-fun attach(uris: List<Uri>) {}
-
-// == floating-pills
-@Composable fun Chat(session: String) {}
-val tasksIcon = Icons.Filled.Check
-val filesIcon = Icons.Filled.Check
-val cloudIcon = Icons.Filled.Check
-fun createSession() {}
-fun showActions(session: String) {}
-
 // == form-layout
 var name by mutableStateOf("")
 var email by mutableStateOf("")
@@ -199,6 +185,7 @@ fun createSession() {}
 fun send() {}
 fun stop() {}
 fun copyMessage() {}
+var bold by mutableStateOf(false)
 
 // == installation
 fun setContent(content: @Composable () -> Unit) {}
@@ -214,33 +201,26 @@ val path = ""
 val newText = ""
 val replacesAll = false
 
+// == link
+val recipe = "x"
+fun goBack() {}
+
 // == list-item
 data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
 val task = Task("", "", Icons.Filled.Edit, Color.Red, "")
 fun open(task: Task) {}
 fun openThemePicker() {}
-
-// == list
-data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
 data class Group(val title: String, val tasks: List<Task>)
 val groups = listOf<Group>()
-fun open(task: Task) {}
-
-// == long-press-pop
-data class Message(val text: String)
-val message = Message("")
-fun open(m: Message) {}
-object viewModel {
-    fun run(what: String, m: Message) {}
-}
 
 // == menu
 object viewModel {
     fun run(what: String) {}
+    fun run(what: String, m: Message) {}
 }
-
-// == multi-select
-val labels = listOf("bug")
+data class Message(val text: String)
+val message = Message("")
+fun open(m: Message) {}
 
 // == nav-line
 val pond = NockerlNavStop("pond", "Pond")
@@ -248,18 +228,11 @@ val inboxIcon = Icons.Filled.Email
 val folderIcon = Icons.Filled.Menu
 @Composable fun Page(id: String) {}
 
-// == otp-input
-var code by mutableStateOf("")
-val codeError: String? = null
-
 // == pagination
 val tasks = listOf<Task>()
 data class Task(val title: String)
 val total = 5
 fun loadMore() {}
-
-// == panel
-@Composable fun SessionSettings(modifier: Modifier = Modifier) {}
 
 // == photos
 data class Picture(val id: String, val words: String, val width: Int, val height: Int, val isLoading: Boolean, val painter: Painter)
@@ -301,6 +274,14 @@ enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
 
+// == sessions
+@Composable fun Chat(session: String) {}
+val tasksIcon = Icons.Filled.Check
+val filesIcon = Icons.Filled.Check
+val cloudIcon = Icons.Filled.Check
+fun createSession() {}
+fun showActions(session: String) {}
+
 // == sidebar
 data class Destination(val label: String)
 val destinations = listOf(Destination("a"))
@@ -316,6 +297,10 @@ fun save(value: Float) {}
 
 // == stepper
 var step by mutableStateOf(0)
+var name by mutableStateOf("")
+@Composable fun ModelPicker() {}
+@Composable fun Summary() {}
+fun createSession() {}
 
 // == subagents
 val isStopping = false
@@ -349,15 +334,13 @@ val limit = 10
 var email by mutableStateOf("")
 val emailError: String? = null
 val isLoading = false
+var code by mutableStateOf("")
+val codeError: String? = null
 
 // == thinking
 val thoughts = ""
 val words = 0
 val answer = ""
-
-// == time-picker
-var hour by mutableStateOf(1)
-var minute by mutableStateOf(1)
 
 // == toast
 var showsToast by mutableStateOf(true)
@@ -367,14 +350,6 @@ fun resend() {}
 val command = ""
 val script = ""
 val output = ""
-
-// == toolbar
-var bold by mutableStateOf(false)
-fun openMenu() {}
-
-// == timeline
-data class Event(val id: String, val title: String, val state: com.dizyx.nockerl.design.components.NockerlJobState, val time: String)
-val events = listOf<Event>()
 
 // == tooltip
 fun copyLink() {}
@@ -386,9 +361,3 @@ fun search() {}
 class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
-
-// == wizard
-var name by mutableStateOf("")
-@Composable fun ModelPicker() {}
-@Composable fun Summary() {}
-fun createSession() {}

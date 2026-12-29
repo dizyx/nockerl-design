@@ -1,36 +1,19 @@
 /**
- * ComboboxDemo: the live, interactive Nockerl combobox island for the web.
+ * ComboboxDemo: a drawing of the combobox, which the web does not have yet. A field in which one types, and below it a list that gets
+ * shorter with each letter. One or several can be chosen, and several stand as small chips in the field.
  *
- * The combobox is the EDITABLE, FILTERABLE selector (distinct from a plain
- * select): a recessed text-field WELL + a LIFTED popover listbox you TYPE to
- * filter + keyboard nav. It composes three shipped Nockerl idioms (reused, not
- * imported): the field WELL (recessed, 12px radius, cyan focus OUTLINE), the
- * flat list-item option ROW on a lifted card, and the chip TOKEN for multi-select.
- *
- * Laws verbatim: fields SINK / the popover LIFTS (one light source); depth =
- * neutral drop shadow + top catch-light ONLY (no glow / colored shadow); a
- * SELECTED option = trailing check + faint cyan wash (never a fill swap) while
- * the ACTIVE keyboard row = neutral wash + cyan ring (selection ≠ activation);
- * fills are STATIC, so only brightness / transform / opacity animate; the popover
- * open freezes under prefers-reduced-motion.
- *
- * A11y: role=combobox well (aria-expanded / -controls / -activedescendant),
- * role=listbox popover, role=option rows. Type to filter, ↑↓ move the active
- * option, Enter selects, Esc closes, Backspace pops the last multi-select token.
- *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (docs/demo-token-contract.md); literals are pure geometry only.
+ * With the keyboard: up and down go through the list, Enter takes one, Esc closes it, and Backspace in the empty field takes the last
+ * chip away. What is active is told to a screen reader with `aria-activedescendant`, so the words stay in the field.
  */
 import { useId, useMemo, useRef, useState } from 'react';
-import { NockerlChip, NockerlIcon, NockerlListboxOption, NockerlSurface, NockerlWell, type ComposeContract } from '@dizyx/nockerl-react';
-
-export type ComboStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
+import { NockerlChip, NockerlIcon, NockerlSurface, NockerlWell, type ComposeContract } from '@dizyx/nockerl-react';
+import { OPTION_ROW_STYLES, OptionRow, type OptionStatus } from './_OptionRow.tsx';
 
 export interface ComboOption {
   value: string; // stable identity + selected-value carrier
   label: string; // primary line, the option's accessible name (label.large)
   secondary?: string; // supporting line under the label (body.small)
-  status?: ComboStatus; // leading status mark: status colors only, never cyan
+  status?: OptionStatus; // leading status mark: status colors only, never cyan
   group?: string; // bucket; options sharing a group render under one header
   disabled?: boolean; // inert + still legible (never invisible)
 }
@@ -76,7 +59,6 @@ const STYLES = `
 /* group header: a quiet caption above its bucket of options */
 .nk-cmb__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-cmb__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
-/* the option ROW is the shared NockerlListboxOption primitive (.nk-opt*); it self-injects its own CSS, including the typed-match mark highlight. */
 /* empty / no-results: quiet, centered, never an error color */
 .nk-cmb__empty { padding: var(--space-4) var(--space-3); text-align: center; font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-cmb__empty b { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
@@ -117,28 +99,6 @@ function highlight(label: string, query: string) {
       <mark>{label.slice(i, i + query.length)}</mark>
       {label.slice(i + query.length)}
     </>
-  );
-}
-
-interface OptionRowProps {
-  option: ComboOption; id: string; query: string; selected: boolean; active: boolean;
-  onActivate: () => void; onCommit: () => void;
-}
-
-/** One flat option ROW: the shared NockerlListboxOption primitive (leading mark → primary+secondary → check). */
-function OptionRow({ option: o, id, query, selected, active, onActivate, onCommit }: OptionRowProps) {
-  return (
-    <NockerlListboxOption
-      id={id}
-      primary={highlight(o.label, query)}
-      secondary={o.secondary}
-      status={o.status}
-      selected={selected}
-      active={active}
-      disabled={o.disabled}
-      onActivate={onActivate}
-      onSelect={onCommit}
-    />
   );
 }
 
@@ -247,13 +207,15 @@ function Combobox({
       <li key={o.value} role="presentation" style={{ listStyle: 'none' }}>
         {header && <div className="nk-cmb__group" role="presentation">{header}</div>}
         <OptionRow
-          option={o}
           id={`${id}-opt-${o.value}`}
-          query={query}
+          primary={highlight(o.label, query)}
+          secondary={o.secondary}
+          status={o.status}
           selected={selectedSet.has(o.value)}
           active={!o.disabled && thisNav === active}
-          onActivate={() => !o.disabled && setActive(thisNav)}
-          onCommit={() => commit(o)}
+          disabled={o.disabled}
+          onActivate={() => setActive(thisNav)}
+          onSelect={() => commit(o)}
         />
       </li>
     );
@@ -368,7 +330,7 @@ const TAGS: ComboOption[] = [
  * selected check), a grouped model picker, a multi-select tag field with
  * removable tokens, plus async-loading and disabled fields. Fully keyboard-operable.
  */
-// LEAF. The combobox IS the editable-select primitive: it OWNS the real filter <input role="combobox"> it renders (it is the field, not a NockerlTextField facsimile) + composes NockerlChip (multi-select tokens, token mode) / NockerlListboxOption / NockerlSurface / NockerlWell / NockerlIcon.
+// It draws the field itself, so the input is its own.
 export const compose = { tier: 'leaf', owns: ['input'] } satisfies ComposeContract;
 
 export default function ComboboxDemo() {
@@ -390,7 +352,7 @@ export default function ComboboxDemo() {
 
   return (
     <div className="nk-cmb-demo">
-      <style>{STYLES}</style>
+      <style>{STYLES + OPTION_ROW_STYLES}</style>
 
       <div className="nk-cmb-demo__group">
         <p className="nk-cmb-demo__lbl">One thing. Type, ↑↓ moves, Enter chooses</p>

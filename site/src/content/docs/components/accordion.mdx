@@ -1,57 +1,27 @@
 ---
-title: Accordion / expander
-description: A few sections that somebody opens and closes at their headings. Not on the web yet.
+title: Accordion
+description: A few sections that somebody opens and closes at their headings. Only on Kotlin and on Swift.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
-import Example from '../../../components/Example.astro';
-import AccordionDemo from '../../../components/demos/AccordionDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/accordion-single-mode.png';
+import goldenLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/accordion-single-mode.png';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, the
-[list items](/components/list-item/) with `expandable` do the same, as in the code below.
+<DocCallout tone="warning" title="It goes with 3.0">
+A [row](/components/list-item/) with `expandable` does the same on the web. On Kotlin, a row cannot open yet, so until then this is the part
+for it. On Swift, nothing takes its place.
+</DocCallout>
 
-For a few sections that somebody opens one by one, like the settings that hardly anybody changes. Folders in folders are a
-[tree](/components/tree/).
+<img class="light:sl-hidden" src={goldenDark.src} alt="Two questions below each other. The first one is open, with its answer below it" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={goldenLight.src} alt="Two questions below each other. The first one is open, with its answer below it" style="border-radius: 12px;" />
 
-<Example caption="Live · web">
-  <AccordionDemo client:visible />
-</Example>
+For a few sections that somebody opens one by one, like the settings that hardly anybody changes.
 
 ## Code
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-import { useState } from 'react';
-import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
-
-export function SessionDetails({ sections }: { sections: Section[] }) {
-  // One section at a time. A click on another one closes it.
-  const [open, setOpen] = useState<string | null>('sampling');
-  return (
-    // The rows have square corners, so the card cuts them off.
-    <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
-      {sections.map((section) => (
-        <NockerlListItem
-          key={section.id}
-          primary={section.title}
-          secondary={section.hint}
-          leadingIcon={section.icon}
-          expandable
-          expanded={open === section.id}
-          onToggle={() => setOpen(open === section.id ? null : section.id)}
-          details={section.body}
-        />
-      ))}
-    </NockerlSurface>
-  );
-}
-```
-
-</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -117,11 +87,6 @@ NockerlAccordion(
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-The page about the [list item](/components/list-item/) has its table.
-
-</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -181,10 +146,3 @@ Each section is a `NockerlAccordionItem`. `headerAccessory` can be left out:
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-- **The part:** Kotlin and Swift have `NockerlAccordion`, which can keep track by itself of what is open. On the web, the app does that.
-- **Beside the heading:** on Kotlin and Swift there can be a button, in `headerAccessory`. On the web there is only room for something
-  that nobody clicks, like a [badge](/components/badge/), because the whole row is one button.
-- **An icon, a second line, a section that nobody can open:** only on the web.
-</DocCallout>

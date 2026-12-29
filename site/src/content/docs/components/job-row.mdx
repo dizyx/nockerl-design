@@ -1,5 +1,5 @@
 ---
-title: Job notification row
+title: Job row
 description: A job or a message as one row, with how it went and when. On the web and on Kotlin.
 ---
 
@@ -9,8 +9,12 @@ import JobRowDemo from '../../../components/demos/JobRowDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-For jobs that run in the background, and for the messages in an inbox. Any other row in a list is a
-[list item](/components/list-item/).
+<DocCallout tone="warning" title="It goes with 3.0">
+A job becomes a [row](/components/list-item/) like any other. That one has no place of its own yet for the time, for a number, and for a dot
+that says what is new. So until then this is the part for it.
+</DocCallout>
+
+For jobs that run in the background, and for the messages in an inbox.
 
 <Example caption="Live · web">
   <JobRowDemo client:visible />

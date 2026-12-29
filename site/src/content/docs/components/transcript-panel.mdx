@@ -8,15 +8,15 @@ import DocCallout from '../../../components/DocCallout.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/transcriptpanel-shell.png';
 
-<img src={goldenDark.src} alt="A conversation with a line that says Saturday between two days, and a round button that jumps to the newest row" style="border-radius: var(--radius-panel);" />
-
 <DocCallout tone="warning" title="It goes with 3.0">
 An app that shows a chat has more to do than this list can. So it makes a list of its own, a `LazyColumn` or a `LazyVStack`, and puts
 the parts for a conversation into it.
 </DocCallout>
 
+<img src={goldenDark.src} alt="A conversation with a line that says Saturday between two days, and a round button that jumps to the newest row" style="border-radius: var(--radius-panel);" />
+
 A row can be anything: a [message](/components/message/), a [tool card](/components/tool-card/), a
-[subagent](/components/subagents/). All of them are on the page [Conversation](/components/conversation/).
+[subagent](/components/subagents/). All of them are on the page [Chat](/components/chat/).
 
 <DocCallout tone="tip" title="It takes care of the scrolling">
 - **It goes to a new row** as long as somebody is at the bottom. When he has scrolled up, it stays where he is, and a round cyan
@@ -60,7 +60,7 @@ NockerlAgentTranscriptPanel(
     items: [
         NockerlTranscriptItem(id: "m1", epochMillis: askedAt) { Text("Can you check the docs?") },
         NockerlTranscriptItem(id: "m2", epochMillis: startedAt) {
-            NockerlAgentWidget(name: "docs-reader", status: .success)
+            Text("Yes. Two of them are out of date.")
         },
         NockerlTranscriptItem(id: "m3", epochMillis: failedAt) {
             NockerlFailedTurn(detail: "The gateway returned a 502.", onRetry: { retry() })
@@ -121,7 +121,7 @@ is still there:
   ]}
 />
 
-`NockerlFailedTurn` is a row for a reply that failed. A second initializer takes `trailingActions` as well, for more
+`NockerlFailedTurn` is a row for a reply that failed, and goes with 3.0, too. A second initializer takes `trailingActions` as well, for more
 buttons:
 
 <PropsTable

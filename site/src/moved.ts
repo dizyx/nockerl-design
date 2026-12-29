@@ -1,0 +1,47 @@
+/**
+ * moved.ts: the pages that are gone, and where to find now what they said.
+ *
+ * The deploy uploads files and never takes one away. So a page that is simply deleted stays online at its old address, with what it said last.
+ * Each of them leads to its new place instead, on the website and as plain text.
+ */
+export const moved: Record<string, string> = {
+  '/components/actions/': '/components/buttons-and-navigation/',
+  '/components/agent-message/': '/components/message/',
+  '/components/breadcrumbs/': '/components/link/#one-step-back',
+  '/components/chat-bubble/': '/components/message/',
+  '/components/code-panel/': '/components/code-block/#code-that-somebody-writes',
+  '/components/command-palette/': '/components/nav-line/#one-more-project-or-one-less',
+  '/components/containers/': '/components/lists-and-cards/',
+  '/components/conversation/': '/components/chat/',
+  '/components/data-display/': '/components/text-and-data/',
+  '/components/date-range-picker/': '/components/date-picker/',
+  '/components/dev-console/': '/components/app-frame/',
+  '/components/dev-tab-bar/': '/components/tabs/#tabs-that-somebody-can-close',
+  '/components/diff-viewer/': '/components/diff/',
+  '/components/feedback/': '/components/status-and-messages/',
+  '/components/field-validation/': '/components/text-field/#when-something-is-wrong',
+  '/components/file-upload/': '/components/chat-input/#to-choose-a-file',
+  '/components/floating-pills/': '/components/sessions/',
+  '/components/inputs/': '/components/forms/',
+  '/components/list/': '/components/list-item/#rows-in-groups',
+  '/components/long-press-pop/': '/components/menu/#for-a-message-or-a-row',
+  '/components/markdown-content/': '/components/prose/',
+  '/components/multi-select/': '/components/combobox/#to-choose-several',
+  '/components/navigation/': '/components/buttons-and-navigation/',
+  '/components/nockerl-surfaces/': '/components/app-frame/',
+  '/components/otp-input/': '/components/text-field/#a-code-from-a-message',
+  '/components/panel/': '/components/card/#with-a-head-and-a-foot',
+  '/components/spawn-cards/': '/components/subagents/',
+  '/components/split-button/': '/components/menu/',
+  '/components/time-picker/': '/components/date-picker/#a-time-of-the-day',
+  '/components/timeline/': '/components/list-item/',
+  '/components/tool-call-card/': '/components/tool-card/',
+  '/components/toolbar/': '/components/icon-button/#several-in-a-row',
+  '/components/wizard/': '/components/stepper/#with-fields-and-buttons',
+  '/composition/': '/getting-started/something-new/',
+  '/foundations/conformance/': '/getting-started/how-its-designed/',
+  '/foundations/design-laws/': '/getting-started/how-its-designed/',
+  '/getting-started/how-we-design/': '/getting-started/how-its-designed/',
+  '/getting-started/principles/': '/getting-started/how-its-designed/',
+  '/review-queue/': '/',
+};

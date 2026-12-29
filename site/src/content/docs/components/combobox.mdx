@@ -1,19 +1,20 @@
 ---
-title: Combobox / autocomplete
+title: Combobox
 description: Chooses one thing from a long list, which gets shorter while somebody types. Not on the web yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ComboboxDemo from '../../../components/demos/ComboboxDemo.tsx';
+import ChooseSeveralDemo from '../../../components/demos/ChooseSeveralDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 The web package does not have this part yet. The example shows how it is drawn. Today, take a [select](/components/select/): it
 jumps to an entry as soon as somebody types its first letters.
 
-For choosing one thing from a list that nobody wants to read, like a project out of a hundred. To find something in what is on
-the screen already, take a [search field](/components/search-field/).
+For choosing one thing from a list that nobody wants to read, like a project out of a hundred. Elsewhere it is called an
+autocomplete. To find something in what is on the screen already, take a [search field](/components/search-field/).
 
 <Example caption="Live · web">
   <ComboboxDemo client:visible />
@@ -61,6 +62,107 @@ if matches.isEmpty {
     ForEach(matches) { project in
         Button(project.name) { selection = project }.buttonStyle(.plain)
     }
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## To choose several
+
+For several things from a list, like the labels of a task. What is chosen stands above it as [chips](/components/chip/), and each can be
+taken away again. No platform has this as one part, so it is put together from chips and [checkboxes](/components/checkbox/). When there
+are only a few things to choose from, the checkboxes alone are enough.
+
+<Example caption="Live · web">
+  <ChooseSeveralDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlCheckbox, NockerlChip } from '@dizyx/nockerl-react';
+
+export function LabelPicker({ labels }: { labels: string[] }) {
+  const [chosen, setChosen] = useState(['bug']);
+  const drop = (label: string) => setChosen(chosen.filter((one) => one !== label));
+  return (
+    <>
+      {/* What is chosen. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+        {chosen.map((label) => (
+          <NockerlChip key={label} text={label} onRemove={() => drop(label)} />
+        ))}
+      </div>
+
+      {/* What can be chosen. */}
+      {labels.map((label) => (
+        <NockerlCheckbox
+          key={label}
+          label={label}
+          checked={chosen.includes(label)}
+          onChange={(on) => (on ? setChosen([...chosen, label]) : drop(label))}
+        />
+      ))}
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import androidx.compose.ui.state.ToggleableState
+import com.dizyx.nockerl.design.components.NockerlCheckbox
+import com.dizyx.nockerl.design.components.NockerlChip
+
+var selected by remember { mutableStateOf(setOf("bug")) }
+
+// What is chosen.
+FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    selected.forEach { label ->
+        NockerlChip(text = label, onClick = {}, onRemove = { selected = selected - label })
+    }
+}
+
+// What can be chosen.
+labels.forEach { label ->
+    NockerlCheckbox(
+        state = ToggleableState(label in selected),
+        onStateChange = { selected = if (label in selected) selected - label else selected + label },
+        label = label,
+    )
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+@State private var selected: Set<String> = ["bug"]
+
+// What is chosen. NockerlFlowLayout wraps onto the next line. It
+// needs macOS 13 or iOS 16.
+NockerlFlowLayout {
+    ForEach(selected.sorted(), id: \.self) { label in
+        NockerlChip(label, action: {}, onRemove: { selected.remove(label) })
+    }
+}
+
+// What can be chosen.
+ForEach(labels, id: \.self) { label in
+    NockerlCheckbox(
+        state: selected.contains(label) ? .on : .off,
+        onChange: { next in
+            if next == .on { selected.insert(label) } else { selected.remove(label) }
+        },
+        label: label
+    )
 }
 ```
 

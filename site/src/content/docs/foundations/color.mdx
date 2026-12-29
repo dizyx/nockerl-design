@@ -6,7 +6,7 @@ description: Gray, a little cyan and rarely orange. What each color is for, and 
 import DocCallout from '../../../components/DocCallout.astro';
 
 Everything is gray, with a little **cyan**. `#0CC0DF` is the color of Nockerl, and it stands out because there is so little of it. Orange is
-rarer still, and red, yellow and green only say how something is. Each color is a token, so an app never writes one by hand.
+rarer still, and yellow and red only say [how something is](#how-something-is). Each color is a token, so an app never writes one by hand.
 
 ## Cyan
 
@@ -89,8 +89,9 @@ Each ground has a color for its words, `on-…`, and one for the quieter ones. S
 
 ## How something is
 
-Green, yellow and red are only for how something is, never for decoration, and never on a large area. A sign or a word always stands with
-them, because not everybody sees the difference between two colors.
+Cyan runs, yellow waits for somebody, and red has failed. What is done or fine is gray, and green is only for a new line in a file. None of
+them is there for decoration, or on a large area. A sign or a word always stands with a color, because not everybody sees the difference
+between two of them.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#4caf50"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">success</div><div class="nk-swatch__val">#4CAF50</div></div></div>
@@ -132,7 +133,7 @@ a contrast of 4.5 on that box, in both themes, also on a line that is highlighte
 
 On Kotlin they are `LocalNockerlColors.current.code.keyword` and so on, on Swift
 `NockerlPalette.resolve(colorScheme).codeKeyword`. The [code block](/components/code-block/) and the
-[code panel](/components/code-panel/) use them. On the web, the code block [finds the words](/components/code-block/#colors) by
+[editor](/components/code-block/#code-that-somebody-writes) use them. On the web, the code block [finds the words](/components/code-block/#colors) by
 itself.
 
 ## How much contrast

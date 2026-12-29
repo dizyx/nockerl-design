@@ -75,6 +75,14 @@ NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
 // Something that can go again. The ✕ is its own button.
 NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
+
+// Many of them go on in the next line. NockerlFlowLayout needs
+// macOS 13 or iOS 16.
+NockerlFlowLayout {
+    ForEach(labels, id: \.self) { label in
+        NockerlChip(label, action: { openTag() })
+    }
+}
 ```
 
 </Fragment>
