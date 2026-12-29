@@ -52,6 +52,7 @@ declare function openFiles(): void;
 declare function archiveAll(): void;
 declare function dismiss(): void;
 declare function confirmDelete(): void;
+declare function navigate(to: string): void;
 
 // == chart
 declare const cloud: number[];

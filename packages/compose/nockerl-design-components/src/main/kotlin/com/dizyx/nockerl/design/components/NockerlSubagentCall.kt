@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * **One call of a model,** in the opened model calls of a subagent: how it went, when it was, on which model, and what
@@ -106,7 +107,7 @@ fun NockerlSubagentCall(
                     ) {
                         CallRow(name, line, status, word, at, isOpen.takeIf { canOpen })
                         if (facts != null) Text(text = facts, color = colors.onCardMuted)
-                        if (error != null) Text(text = error, color = softInk(colors.statusError, colors))
+                        if (error != null) Text(text = error, color = colors.softInk(colors.statusError))
                     }
                 }
             }
