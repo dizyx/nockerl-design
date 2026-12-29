@@ -260,6 +260,7 @@
         "FileExplorer",
         "FileUpload",
         "FormLayout",
+        "HowExample",
         "Menu",
         "Menu.dom.test",
         "Message",
@@ -423,7 +424,9 @@
         "Message",
         "RecordingHud"
       ],
-      "consumers": []
+      "consumers": [
+        "HowExample"
+      ]
     },
     "Checkbox": {
       "hierTier": "primitive",
@@ -848,6 +851,7 @@
         "EmptyState",
         "FacetedBackground.dom.test",
         "FloatingPills",
+        "HowExample",
         "LongPressPop",
         "Message",
         "Prose",
@@ -1008,6 +1012,7 @@
         "FileUpload",
         "FloatingPills",
         "FormLayout",
+        "HowExample",
         "IconButton",
         "JobRow",
         "JumpToLatest",
@@ -1082,6 +1087,7 @@
         "FileExplorer",
         "FileUpload",
         "FormLayout",
+        "HowExample",
         "IconButton.dom.test",
         "LongPressPop",
         "Menu",
@@ -1325,6 +1331,7 @@
       ],
       "consumers": [
         "AppShell",
+        "HowExample",
         "Lockup.dom.test",
         "Sidebar",
         "TopBar",
@@ -1740,6 +1747,7 @@
       "renders": [],
       "consumers": [
         "ApprovalContent",
+        "HowExample",
         "RadioGroup.dom.test",
         "Wizard"
       ]
@@ -1809,6 +1817,7 @@
         "Drawer",
         "FileExplorer",
         "FormLayout",
+        "HowExample",
         "KeyValue",
         "MultiSelect",
         "Popover",
@@ -2256,6 +2265,7 @@
         "EmptyState",
         "FeatureCards",
         "FormLayout",
+        "HowExample",
         "KeyValue",
         "List",
         "ListItem",
@@ -2391,6 +2401,7 @@
         "Dialog",
         "FieldValidation",
         "FormLayout",
+        "HowExample",
         "Popover",
         "Popover.dom.test",
         "Wizard",

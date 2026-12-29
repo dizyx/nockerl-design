@@ -1,0 +1,150 @@
+---
+title: How we design
+description: What makes something look like Nockerl, in ten sentences, each with an example. For whoever builds something with it.
+---
+
+import Example from '../../../components/Example.astro';
+import { HowExample } from '../../../components/HowExample.tsx';
+
+Everything from Nockerl looks as if it came from one hand, and it doesn't look like the rest of the web. These ten sentences
+say how. When two of them disagree, the look counts, and somebody decides it by eye.
+
+[Something new](/getting-started/something-new/) says how to use them for a part or a screen that doesn't exist yet.
+
+## 1. The ground is our signature
+
+<Example>
+  <HowExample show="ground" client:visible />
+</Example>
+
+Behind everything lie flat triangles in nearly the same gray, like the peaks of our logo. They move so slowly that you only
+notice it when you look for it.
+
+- They are the same everywhere, and nobody can set anything. That is why people know them again.
+- What lies on them is solid. Only the navigation at the side lets them through.
+
+The part is the [faceted background](/components/faceted-background/).
+
+## 2. Light from above, a hard shadow
+
+<Example>
+  <HowExample show="light" />
+</Example>
+
+What is raised has a thin bright line at its upper edge, and below it a shadow with a sharp edge. The higher it is, the
+longer the shadow. It looks a little like a comic, and that is on purpose.
+
+- No blur, no glow, and never a colored shadow.
+- The ground is the darkest. Whatever lies on something is lighter than what it lies on.
+
+The heights are in [Elevation & depth](/foundations/elevation-and-depth/).
+
+## 3. Raised is a thing, sunken informs
+
+<Example>
+  <HowExample show="raised" client:visible />
+</Example>
+
+What is raised is a thing of its own: a card, a message, a button. What is sunken tells you something, or waits for your
+words. So you know what it is for before you touch it.
+
+- A sunken sign is never a button. What can be tapped is raised, flat, or an outline.
+- A field is sunken, and it stays that way while somebody writes in it.
+- On something that is raised, only one button is filled. The others are an outline, or only words.
+
+## 4. A cyan edge floats
+
+<Example>
+  <HowExample show="floats" client:visible />
+</Example>
+
+What stands still while a page scrolls below it has a cyan edge, 1.5 thick: the [message box](/components/chat-input/), the
+[pills](/components/floating-pills/) of the sessions, the round button to the newest message. You see at once that it
+floats, and that there is something behind it.
+
+- Only its outermost edge is cyan. The buttons inside keep their own look.
+- A menu or a dialog has no cyan edge. It is there for a moment, and its long shadow says that it lies on top.
+
+## 5. What opens grows from its line
+
+<Example>
+  <HowExample show="opens" />
+</Example>
+
+Nothing comes from nowhere, and nothing jumps. What opens grows out of the thing that you tapped, and goes back into it.
+So you never have to look for where it came from.
+
+- The edge itself moves. It rises to a peak with straight sides, as in our logo, or it bends down, and becomes the box.
+- It is quick, it can turn around in the middle, and it never keeps anybody waiting.
+- Whoever has less motion switched on sees it at once in its place.
+
+## 6. Gray, a little cyan, rarely orange
+
+<Example>
+  <HowExample show="colors" />
+</Example>
+
+Nearly everything is gray. So the little that is cyan counts: our name, the one main button, what is chosen, and what is
+running.
+
+- **Orange** is for something special. It is a thin line rather than a surface, and most screens have none.
+- **Red, yellow and green** only say how something is: failed, careful, done. There is always a sign or a word with them,
+  because not everybody can tell the colors apart. And never a large red surface.
+
+All of them are in [Color](/foundations/color/).
+
+## 7. Large and thin
+
+<Example>
+  <HowExample show="letters" />
+</Example>
+
+Size says what matters, not weight. The larger a word is, the thinner it is. Our boldest is 500, which is what others call
+medium.
+
+- **Always a step thinner than others would take it.** When in doubt, take the thinner one, as long as it can be read.
+- To stress a word in a text, take 500. To stress one in a bold heading, take the thinnest. The eye finds the one that is
+  different.
+- Buttons are written in normal words. Only small headings have capitals, and they stand close together.
+
+The sizes are in [Typography](/foundations/typography/).
+
+## 8. Chosen is an outline
+
+<Example>
+  <HowExample show="chosen" client:visible />
+</Example>
+
+What is chosen gets a thin cyan edge and cyan words. It gets no filled ground, because a screen full of filled boxes has no
+center any more.
+
+A fill is for a thing of its own: a [chip](/components/chip/), a picture, the one main button.
+
+## 9. A sign before a word
+
+<Example>
+  <HowExample show="signs" client:visible />
+</Example>
+
+There is much to see here, and little to read. A sign takes less room than a word, and the eye finds it faster.
+
+- Take a sign when everybody knows it: copy, send, close, search. When somebody would have to guess, take a word.
+- Every sign has a name for the mouse and for a screen reader.
+- One short line is better than two. What only some people need opens with a click.
+
+## 10. What we leave to the others
+
+<Example>
+  <HowExample show="others" />
+</Example>
+
+You see these everywhere, and that is what is wrong with them:
+
+| Not this | But this |
+| --- | --- |
+| A thick colored stripe at the left of a box | A round sign in that color, in front of the words |
+| A glow, or a colored shadow | The hard shadow, and a thin bright line at the top |
+| Glass and blur everywhere | Solid surfaces. Only the navigation at the side lets the ground through |
+| Capitals with wide gaps | Normal words, or small capitals that stand close together |
+| A large red box for an error | A red sign, a thin edge, and a sentence that says what to do |
+| Bold headings | Large and thin ones |
