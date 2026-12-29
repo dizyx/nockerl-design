@@ -23,6 +23,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **What is done is gray,** as on the web: "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan.
 - **The tile of a tool and of a subagent is gray,** also in the list above the message box. So `NockerlToolFamily` changes nothing any more. It is marked as outdated and goes with 3.0, and an app can leave it out. What an agent thinks stays purple.
 - **The number at a sign of a `NockerlNavLine` is only a number,** in cyan. It had a yellow ground.
+- **"Show all" unfolds the rest, and "Show less" folds it up again:** in a `NockerlCodeBlock`, a `NockerlDiff`, a `NockerlKeyValue` and the card of a subagent. Until now it was suddenly there. The button stays below the finger while it closes.
 - **The words in a `NockerlBadge` end with dots when there is too little room for them.** They were cut off in the middle of a letter.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
 

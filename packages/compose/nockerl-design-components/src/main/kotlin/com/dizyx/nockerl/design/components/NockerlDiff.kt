@@ -184,6 +184,7 @@ private fun DiffBox(
         DiffOptions(wantsHalves, context, hasNumbers, wrap, most = maxLines.coerceAtLeast(1), opened = opened.toSet())
     val size = rememberDiffSize(head, text, options)
     val place = rememberKeepsItsPlace()
+    val unfolding = rememberUnfolding(isOpen, place)
     val path = head.filename?.takeIf { it.isNotEmpty() }
     val hasTitle = head.title != null
     CodeFrame(
@@ -203,19 +204,21 @@ private fun DiffBox(
             if (hasTitle) Counts(text)
         },
     ) { inner ->
-        BoxWithConstraints(AnswersEarly(size, isOpen)) {
+        BoxWithConstraints(AnswersEarly(size, unfolding)) {
             val layout = size.layout(constraints.maxWidth)
-            val blocks = if (isOpen) layout.all else layout.first
+            val isThere = isOpen || unfolding.isSeen
+            val rest = size.heightOf(layout.all) - size.heightOf(layout.first)
             val below = if (layout.isCut) 0.dp else inner
             Column {
                 DiffArea(
                     size = size,
                     layout = layout,
-                    blocks = blocks,
+                    blocks = if (isThere) layout.all else layout.first,
                     head = head,
                     place = place,
                     label = if (path != null) "Changes in ${path.nameOfFile()}" else "Changes",
                     shape = RoundedCornerShape(bottomStart = below, bottomEnd = below),
+                    modifier = if (isThere) unfolding.fold(rest, size.below(layout.first)) else Modifier,
                 ) { opened = opened + it }
                 if (layout.isCut) {
                     // A few lines can break into many rows. Then there is nothing to count.
@@ -226,11 +229,6 @@ private fun DiffBox(
                         head = head,
                         shape = RoundedCornerShape(bottomStart = inner, bottomEnd = inner),
                     ) {
-                        if (isOpen) {
-                            place.willCloseAbove(less = size.heightOf(layout.all) - size.heightOf(layout.first))
-                        } else {
-                            place.willChange()
-                        }
                         isOpenHere = !isOpen
                         onExpandedChange?.invoke(!isOpen)
                     }
