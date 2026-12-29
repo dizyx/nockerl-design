@@ -140,7 +140,7 @@ export function pageAsText(page: Page, site: Site): string {
     .replace(/<div class="nk-products not-content">[\s\S]*?<\/div>/g, (products) =>
       [...products.matchAll(/product="(\w+)"/g)].map((m) => `- Nockerl ${m[1]}`).join('\n'),
     )
-    .replace(/<(?:FeatureCards|Pipeline)\b[^>]*\/>/g, '')
+    .replace(/<(?:StartStage|StartParts)\b[^>]*\/>/g, '')
     .replace(/\{pkg\.version\}/g, site.version)
     .replace(/<ComposeGraph \/>/g, '(The map is only on the website, because it is too large for a text.)');
 
