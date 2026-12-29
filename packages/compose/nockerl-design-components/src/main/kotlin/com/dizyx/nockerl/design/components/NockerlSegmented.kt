@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
@@ -192,13 +193,15 @@ private fun Modifier.edgeAt(
         val wide = size.width / segments
         val thick = ceil(NockerlBorder.widthSelection.toPx())
         val from = (if (layoutDirection == LayoutDirection.Ltr) at.value else segments - 1 - at.value) * wide
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(from.roundToInt() + thick / 2, thick / 2),
-            size = Size(wide.roundToInt() - thick, size.height - thick),
-            cornerRadius = CornerRadius(SEGMENT_INNER_RADIUS.toPx() - thick / 2),
-            style = Stroke(thick),
-        )
+        translate(left = from.roundToInt().toFloat()) {
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(thick / 2, thick / 2),
+                size = Size(wide.roundToInt() - thick, size.height - thick),
+                cornerRadius = CornerRadius(SEGMENT_INNER_RADIUS.toPx() - thick / 2),
+                style = Stroke(thick),
+            )
+        }
     }
 
 /**
