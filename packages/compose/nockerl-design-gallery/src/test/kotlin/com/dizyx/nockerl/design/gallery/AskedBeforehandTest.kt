@@ -44,6 +44,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -114,6 +115,7 @@ class AskedBeforehandTest {
                     Text("It is enough.")
                 }
             },
+            "a reply before its first word" to { NockerlMessage(AGENT, status = WORKING) {} },
             "a message that waits" to {
                 NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = {}, statusText = REASON) { Text("Wait") }
             },

@@ -103,6 +103,27 @@ class MessageBoxQuestionTest {
     }
 
     @Test
+    fun `what it asks hangs at the line and comes up with it`() =
+        showBox {
+            mainClock.autoAdvance = false
+            box.question = box.asks("one")
+            val title = hasText("Run this command?")
+            val tops =
+                List(40) {
+                    frame()
+                    onAllNodes(title)
+                        .fetchSemanticsNodes()
+                        .firstOrNull()
+                        ?.place
+                        ?.top
+                }.filterNotNull()
+            // At the end it swings, by less than anybody can see.
+            assertTrue("always further up: $tops", tops.zipWithNext { one, next -> next - one }.all { it < 0.5f })
+            assertTrue("it begins at the message row: $tops", tops.first() > messageRow())
+            assertEquals("22 below the line, which goes 142 up", messageRow() - 142 + 22, tops.last(), 1f)
+        }
+
+    @Test
     fun `an answer counts after 0,7 seconds, for the next question and for one that is brought back, too`() =
         showBox {
             mainClock.autoAdvance = false
@@ -279,21 +300,31 @@ class MessageBoxQuestionTest {
 
     @Test
     fun `a tag that grows makes the next one go aside, and lies neither over it nor below it`() {
-        showInChat(content = { box.Chat() }) {
-            mainClock.autoAdvance = false
-            box.question = box.asks("one").copy(expanded = false)
-            val ends =
-                List(30) {
-                    val picture = frame().screenshot()
-                    val next = pill(RunningTag)
-                    val row = picture.colors(Rect(0f, next.center.y, picture.width.toFloat(), next.center.y + 1))
-                    // The last thing in yellow is its edge. It is pale at first, and so is half a pixel of it.
-                    row.indexOfLast { Color(it).run { red - blue > 0.2f } } to next.left
-                }
-            val seen = ends.filter { (end, _) -> end > 0 }
-            assertTrue("one sees it grow: $ends", seen.size > 10)
-            assertTrue("$ends", seen.all { (end, next) -> end < next })
+        /** Shows how the question comes, and asks something about each picture of it. */
+        fun <T> comes(ask: ComposeUiTest.() -> T): List<T> {
+            val seen = mutableListOf<T>()
+            box.question = null
+            showInChat(content = { box.Chat() }) {
+                mainClock.autoAdvance = false
+                box.question = box.asks("one").copy(expanded = false)
+                repeat(30) { seen += frame().run { ask() } }
+            }
+            return seen
         }
+        val next = comes { pill(RunningTag) }
+        val line = next.first().center.y
+        // Alone on the line, all of it is seen. The last thing in yellow is its edge. It is pale at first, and so is half
+        // a pixel of it.
+        box.running = null
+        val ends =
+            comes {
+                val row = screenshot().colors(Rect(0f, line, 411f, line + 1))
+                row.indexOfLast { Color(it).run { red - blue > 0.2f } }
+            }
+        assertTrue("one sees it grow: $ends", ends.count { it > 0 } > 10)
+        val between = next.zip(ends).filter { (_, end) -> end > 0 }.map { (one, end) -> one.left - end }
+        // In its first three pictures it is as thin as the line, and lies on it.
+        assertTrue("free between them: $between", between.drop(3).all { it > 5 })
     }
 
     /** How high the open box is above the message row, by the place of the tag for the question, or for the list. */
@@ -310,15 +341,19 @@ class MessageBoxQuestionTest {
     fun `after the answer the box closes first, then its tag goes, and what runs moves to the start`() {
         box.question = box.asks("one")
         showBox {
-            val before = pill(RunningTag).left
+            val (before, high) = pill(RunningTag).left to heightOf()
             mainClock.autoAdvance = false
             box.question = null
+            val goes = mutableListOf<Float>()
             val seen =
                 List(70) {
                     frame()
+                    // The arrow of the tag has gone already, and that is 23 wide.
+                    if (pill(RunningTag).left < before - 30) goes += heightOf()
                     onAllNodes(hasText("Allow", substring = true)).fetchSemanticsNodes().isNotEmpty() to
                         onAllNodes(QuestionTag).fetchSemanticsNodes().isNotEmpty()
                 }
+            assertTrue("the box is closed when the tag goes: $high, $goes", goes.first() < high * 0.15f)
             // From the second picture on nobody finds the answers any more, also while one still sees them.
             assertEquals(listOf(false to true, false to false), seen.drop(1).distinct())
             assertEquals("where the first tag stands", 12f + 34, pill(RunningTag).left, 1f)
@@ -412,7 +447,8 @@ class MessageBoxQuestionTest {
         showBox {
             box.question = box.asks("one", of = 2)
             waitForIdle()
-            box.question = box.asks("one", of = 2).copy(line = "2 questions wait")
+            // The same one, and one more behind it.
+            box.question = box.asks("one", of = 3)
             waitForIdle()
             box.question = box.asks("two", of = 1)
             waitForIdle()
