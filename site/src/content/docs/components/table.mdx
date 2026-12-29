@@ -40,7 +40,7 @@ export function SessionsTable({ sessions }: { sessions: Session[] }) {
   return (
     <NockerlTable
       ariaLabel="Sessions"
-      // You sort the rows, and the table only shows them.
+      // The app sorts the rows, and the table only shows them.
       rows={inOrder(sessions, sort)}
       getRowId={(session) => session.id}
       columns={[
@@ -91,7 +91,7 @@ LazyColumn {
 <Fragment slot="swift">
 
 ```swift
-// There is no table of ours on Swift. This is the one of
+// There is no NockerlTable on Swift. This is the one of
 // SwiftUI. A click on a heading changes `sortOrder`.
 struct SessionsTable: View {
     let rows: [Session]
@@ -119,7 +119,7 @@ struct SessionsTable: View {
         }
     }
 
-    // You sort the rows, and the table only shows them.
+    // The app sorts the rows, and the table only shows them.
     private var sortedRows: [Session] { rows.sorted(using: sortOrder) }
 }
 ```

@@ -21,7 +21,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 // Put it around a button. The words stand above the whole page,
 // so no column cuts them off. A tooltip is only text. For a panel
-// you can click into, use NockerlPopover.
+// that takes clicks, use NockerlPopover.
 import { NockerlIcon, NockerlIconButton, NockerlTooltip } from '@dizyx/nockerl-react';
 
 const CopyIcon = <NockerlIcon><path d="M9 9h11v11H9z" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></NockerlIcon>;
@@ -35,7 +35,7 @@ export function SessionToolbar() {
         <NockerlIconButton icon={CopyIcon} label="Copy link" onClick={copyLink} />
       </NockerlTooltip>
 
-      {/* It stands below the button, or on the side you ask for.
+      {/* It stands below the button, or on the `side` that is set.
           Without room there, it turns to another one. */}
       <NockerlTooltip
         text="Context window usage across this session, including system prompt and tool results."
@@ -69,7 +69,7 @@ NockerlIconButton(icon = Icons.Filled.ContentCopy, contentDescription = "Copy li
 // For a hint on anything else, put Material's tooltip around it.
 TooltipBox(
     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-    tooltip = { PlainTooltip { Text("Runs on your own hardware") } },
+    tooltip = { PlainTooltip { Text("Runs on own hardware") } },
     state = rememberTooltipState(),
 ) {
     NockerlBadge(text = "Local", tone = NockerlBadgeTone.NEUTRAL)
@@ -112,7 +112,7 @@ NockerlInfoTip(
 
 <PropsTable nameLabel="Prop" component="NockerlTooltip" />
 
-The button has to pass on the handlers that it gets, as all of ours do. A tooltip goes when somebody leaves the
+The button has to pass on the handlers that it gets, as every button of Nockerl does. A tooltip goes when somebody leaves the
 button, clicks on it, scrolls, or presses Escape. A finger gets none.
 
 **Several triggers in a stage.** With a function as its child, one `NockerlTooltip` serves several triggers, and no tip leaves the element that has
@@ -156,7 +156,7 @@ Each trigger says what it wants with `triggerProps(cfg: TooltipConfig)`:
 <Fragment slot="kotlin">
 
 There is no `NockerlTooltip` on Kotlin. An icon button brings its own, and for everything else Material's
-`TooltipBox` does the job, as shown above. What we ship is the info tip:
+`TooltipBox` does the job, as shown above. The package has the info tip:
 
 <PropsTable
   of="NockerlInfoTip"
@@ -169,14 +169,14 @@ There is no `NockerlTooltip` on Kotlin. An icon button brings its own, and for e
   ]}
 />
 
-`NockerlInfoTipPanel` is the open panel on its own, for when you place it yourself.
+`NockerlInfoTipPanel` is the open panel on its own, for an app that places it by itself.
 
 </Fragment>
 <Fragment slot="swift">
 
 There is no `NockerlTooltip` on Swift. On macOS the system's `.help(_:)` does the job, as shown above,
-and decides the delay and the look. On iOS nothing appears, and only VoiceOver uses the text. What we
-ship is the info tip:
+and decides the delay and the look. On iOS nothing appears, and only VoiceOver uses the text. The
+package has the info tip:
 
 <PropsTable
   of="NockerlInfoTip"
@@ -189,13 +189,13 @@ ship is the info tip:
 />
 
 On an iPhone the info tip opens as a sheet. `NockerlInfoTipPanel` is the open panel on its own, for
-when you place it yourself.
+an app that places it by itself.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-A tooltip is a short hint you cannot click into. When the hint needs a button or more than a sentence,
+A tooltip is a short hint, and nobody can click into it. When the hint needs a button or more than a sentence,
 use a [popover](/components/popover/).
 
 - **Web:** ships `NockerlTooltip`, which opens on pointing and on keyboard focus.

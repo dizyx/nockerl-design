@@ -33,7 +33,7 @@ export function Calls() {
   return (
     <>
       {/* `line` is cut off when it has no room. `fullText` is the
-          whole command, also with many lines. You format the time. */}
+          whole command, also with many lines. The app formats the time. */}
       <NockerlToolCard
         family="shellFs"
         icon={<TerminalIcon />}
@@ -82,7 +82,8 @@ import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 
 // `line` is cut off when it has no room. `fullText` is the
-// whole command, also with many lines. You format the time.
+// whole command, also with many lines. The app formats the
+// time.
 NockerlToolCard(
     name = "Bash",
     icon = Icons.Outlined.Terminal,
@@ -139,7 +140,7 @@ NockerlToolCard(
     { name: 'labels', type: 'List<String>', default: 'emptyList()', description: 'Short facts beside the name: "in 10 min".' },
     { name: 'secondLine', type: 'NockerlToolSecondLine?', default: 'null', description: 'Stands below the name.' },
     { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing, as a sign, a word and a color.' },
-    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word for the status.' },
     { name: 'time', type: 'String?', default: 'null', description: 'How long it took, ready to read: "2m 5s".' },
     { name: 'fullText', type: 'String?', default: 'null', description: 'What stands behind the line in full, also with many lines: the whole command. It has a copy button.' },
     { name: 'fullTextLabel', type: 'String?', default: 'null', description: 'What the full text is. Without it, it says "Command".' },
@@ -180,7 +181,7 @@ On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWE
 | `failed` | Failed | |
 | `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
 | `needsAnswer` | Needs your answer | The only one in amber |
-| `denied` | Denied | You said no |
+| `denied` | Denied | Somebody said no |
 | `unknown` | No sign | Its result was never written down. A screen reader says "Result not known" |
 
 A screen reader says the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer

@@ -17,9 +17,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **It is closed at first.** Whoever wants to know why an agent answered like that can open it.
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
 - **No other card is purple.** So nobody takes it for the answer, for a subagent (orange), or for something that waits for
-  you (amber).
+  an answer (amber).
 - **Without a text there is nothing to open,** and then there is no arrow.
-- **`label` changes the title,** for example when your model calls it reasoning.
+- **`label` changes the title,** for example when the model calls it reasoning.
 </DocCallout>
 
 ## Code
@@ -33,7 +33,7 @@ import { NockerlMessage, NockerlThinking } from '@dizyx/nockerl-react';
 export function Reply() {
   return (
     <NockerlMessage from="agent" status="working">
-      {/* `text` may still be growing. You count the words. */}
+      {/* `text` may still be growing. The app counts the words. */}
       <NockerlThinking detail={`${words} words`} text={thoughts} />
       {answer}
     </NockerlMessage>
@@ -54,7 +54,7 @@ NockerlMessage(
     from = NockerlMessageFrom.AGENT,
     status = NockerlMessageStatus.WORKING,
 ) {
-    // `text` may still be growing. You count the words.
+    // `text` may still be growing. The app counts the words.
     NockerlThinking(detail = "$words words", text = thoughts)
     Text(answer)
 }
@@ -96,7 +96,7 @@ NockerlMessage(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and you can keep track of it with
+- **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and an app can keep track of it with
   `expanded` and `onExpandedChange`.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>
