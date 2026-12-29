@@ -11,6 +11,12 @@ const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFram
 
 async function show(name: string, theme: string): Promise<void> {
   await fonts;
+  // The finest edge of a letter can lie a pixel outside of its box, and a browser draws only the boxes anew that are new. So it was up to the
+  // scene before whether that pixel is there. With another ground in between, the browser draws everything anew.
+  document.documentElement.style.background = 'red';
+  await frame();
+  await frame();
+  document.documentElement.style.background = '';
   document.documentElement.dataset['theme'] = theme;
   const scene = SCENES.find((one) => one.name === name)!;
   // The key makes every scene start from nothing, also when the same one comes twice.

@@ -101,6 +101,20 @@ fun GalleryMessageStates() {
     }
 }
 
+/** Replies without a single word: one that is still being written, one below another reply, and one that has failed. */
+@ShowkaseComposable(name = "Message · Before the first word", group = GROUP)
+@Preview
+@Composable
+fun GalleryMessageBeforeTheFirstWord() {
+    ChatStage {
+        NockerlMessage(from = USER, status = NockerlMessageStatus.SENT) { Text("Do all tests pass?") }
+        NockerlMessage(from = AGENT, status = NockerlMessageStatus.WORKING, meta = listOf("4s")) {}
+        NockerlMessage(from = AGENT, position = FIRST) { Text("Yes, all 48 of them.") }
+        NockerlMessage(from = AGENT, position = LAST, status = NockerlMessageStatus.WORKING) {}
+        NockerlMessage(from = AGENT, status = NockerlMessageStatus.FAILED, actions = listOf(Retry)) {}
+    }
+}
+
 /** Messages that were sent while a reply is still being written. The last one is about to be read. */
 @ShowkaseComposable(name = "Message · While a reply is written", group = GROUP)
 @Preview

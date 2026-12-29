@@ -44,6 +44,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -55,6 +56,7 @@ import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRadioGroup
 import com.dizyx.nockerl.design.components.NockerlRadioOrientation
 import com.dizyx.nockerl.design.components.NockerlRadioVariant
+import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
@@ -114,6 +116,7 @@ class AskedBeforehandTest {
                     Text("It is enough.")
                 }
             },
+            "a reply before its first word" to { NockerlMessage(AGENT, status = WORKING) {} },
             "a message that waits" to {
                 NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = {}, statusText = REASON) { Text("Wait") }
             },
@@ -186,6 +189,10 @@ class AskedBeforehandTest {
             "a message box that asks something" to {
                 val question = NockerlQuestion("1", "1 question", "Run this?", actions = {}, content = { Text(SCRIPT) })
                 NockerlChatInput("A text", {}, {}, {}, question = question, onStop = {})
+            },
+            "segments" to { NockerlSegmented(listOf("List", "Grid"), "List", onSelect = {}, label = { it }) },
+            "segments with signs, and one with many words" to {
+                NockerlSegmented(listOf("a", REASON, "b"), "a", {}, { it }, segmentIcon = { ClockIcon })
             },
             "a spinner" to { NockerlSpinner(track = true) },
             "a switch" to { NockerlSwitch(true, {}) },
