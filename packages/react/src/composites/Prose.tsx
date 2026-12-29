@@ -46,7 +46,7 @@ export const NOCKERL_PROSE_STYLES = `
   --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
   --nk-prose-h1: var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-size-20)/var(--font-line-height-28);
-  --nk-prose-h3: var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: inherit;
+  --nk-prose-h3: var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor;
   /* The pure cyan cannot be read everywhere: in the light theme it has 4.3 on a message of the user, and 4.5 in a quote. */
   --nk-lnk-ink: color-mix(in srgb, var(--color-accent-primary) 85%, currentColor);
   min-width: 0; font: var(--font-weight-light) var(--nk-prose-text) var(--font-family-sans); overflow-wrap: break-word; }

@@ -27,7 +27,7 @@
  *   • Presentational: role="separator" + correct aria-orientation, never focusable.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
@@ -124,11 +124,13 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
   ...rest
 }, ref) {
   const ruleClass = `nk-dv nk-dv--${orientation} nk-dv--${tone}`;
+  // With a label it is a <div> around the word and its rules, and the id, the ref and everything else belong to that one.
+  const outer = { ...rest, ref: ref as Ref<HTMLDivElement>, style };
 
   // Section header: label, then one trailing rule.
   if (sectionLabel && label) {
     return (
-      <div className={['nk-dv-labeled nk-dv-labeled--section', className].filter(Boolean).join(' ')} style={style}>
+      <div {...outer} className={['nk-dv-labeled nk-dv-labeled--section', className].filter(Boolean).join(' ')}>
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
         <ComponentStyles name="divider" css={NOCKERL_DIVIDER_STYLES} />
@@ -139,10 +141,7 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
   // Centered label: balanced rules on each side.
   if (label) {
     return (
-      <div
-        className={[`nk-dv-labeled${tone === 'status' || tone === 'warm' ? ` nk-dv-labeled--${tone}` : ''}`, className].filter(Boolean).join(' ')}
-        style={style}
-      >
+      <div {...outer} className={[`nk-dv-labeled${tone === 'status' || tone === 'warm' ? ` nk-dv-labeled--${tone}` : ''}`, className].filter(Boolean).join(' ')}>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />

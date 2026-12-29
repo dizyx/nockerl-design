@@ -7,10 +7,10 @@
  * (a CENTERED card, confirms / short forms) and NockerlDrawer (the edge-anchored side panel).
  *
  * It COMPOSES the shared NockerlOverlay primitive (the flat scrim, the mount -> shown ->
- * unmount lifecycle, the focus TRAP + Esc, the initial focus, and the stage-gating) plus
+ * unmount lifecycle, the focus TRAP + Esc, the initial focus and the way back) plus
  * NockerlSurface (the card base) and NockerlIconButton (the opt-in close X). This composite supplies
  * only the pull-up panel + its slide-up motion (keyed off the data-shown NockerlOverlay hands
- * back). Focus is restored to the trigger by the consumer's close handler.
+ * back). With a `stage` it stays inside of that element, for a live example.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - GROUND is the ratified vertical gradient cardAlt → canvasAlt (the alternate plane),
@@ -41,6 +41,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 import { dropShadow } from '../dropShadow.js';
 
 export type SheetDetent = 'half' | 'full';
@@ -71,8 +72,8 @@ export interface NockerlBottomSheetProps {
    * always-visible dismiss affordance is genuinely warranted. Default false.
    */
   showClose?: boolean | undefined;
-  /** The contained stage element that gates rendering so the sheet never escapes it. */
-  stage: HTMLElement | null;
+  /** Leave it out, and the sheet lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /**
    * PINNED FOOTER-ACTION BAR: an approve/deny row that NEVER scrolls away,
    * rendered below the scrolling body on the sheet's own plane, with a hairline top
@@ -179,12 +180,11 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 /**
  * A single Nockerl bottom sheet, the unit the spec documents: a pull-up gradient
  * panel with a drag handle (grip), a header (title/subtitle; the X is opt-in via
- * `showClose`), and a scrolling body, anchored to the bottom edge of the contained
- * stage (never the page viewport). The scrim + open/close lifecycle + focus-trap + Esc
- * + initial focus are the shared NockerlOverlay primitive (placement=bottom); this composite
- * supplies the panel and its slide-up motion (keyed off the data-shown NockerlOverlay hands
- * back). Focus is restored to the trigger by the consumer's close handler; the drag handle
- * + scrim tap + Esc dismiss (Material canon).
+ * `showClose`), and a scrolling body, at the bottom edge of the window. The scrim +
+ * open/close lifecycle + focus-trap + Esc + focus in and back are the shared NockerlOverlay
+ * primitive (placement=bottom); this composite supplies the panel and its slide-up motion
+ * (keyed off the data-shown NockerlOverlay hands back). The drag handle + scrim tap + Esc
+ * dismiss (Material canon).
  */
 export function NockerlBottomSheet({
   open, onDismiss, title, subtitle, leadingIcon, detent = 'half', grip = true, showClose = false, stage,
@@ -265,7 +265,7 @@ export function NockerlBottomSheet({
               <NockerlIconButton
                 icon={IconClose}
                 label="Close"
-                onClick={onDismiss}
+                onClick={() => awake(onDismiss)}
                 variant="plain"
                 size={32}
               />
