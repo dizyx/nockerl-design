@@ -73,6 +73,9 @@ export const CODE_FRAME_STYLES = `
 .nk-code__name--signed > :last-child { min-width: 0; }
 .nk-code__language { width: 15px; color: var(--color-on-card-muted); }
 .nk-code__language svg { display: block; width: 100%; fill: currentColor; }
+/* With very little room, or very large letters, the sign alone says which language it is. */
+.nk-code__head { container: nk-code-head / inline-size; }
+@container nk-code-head (width < 12rem) { .nk-code__name--signed ~ .nk-code__tools > .nk-badge { display: none; } }
 .nk-code__name--error { color: color-mix(in srgb, var(--color-status-error) 78%, var(--color-on-card)); }
 .nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
 /* The sign takes only its own room, and what a mouse or a finger hits is larger. */

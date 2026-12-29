@@ -12,7 +12,8 @@ export const breakable = (text: string, at: RegExp): ReactNode =>
   unseen(text, (seen) =>
     seen.split(at).map((part, i) => (
       <Fragment key={i}>
-        <wbr />
+        {/* Not at its beginning. A browser would break there first, and leave an empty line above a word that has no room. */}
+        {i > 0 && <wbr />}
         {part}
       </Fragment>
     )),
