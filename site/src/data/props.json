@@ -1731,7 +1731,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "Buttons below the words."
+          "description": "Buttons below the words, or a link."
         },
         {
           "name": "compact",
