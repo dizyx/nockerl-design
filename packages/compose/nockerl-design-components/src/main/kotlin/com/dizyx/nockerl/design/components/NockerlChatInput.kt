@@ -63,8 +63,8 @@ import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
  * Where somebody writes a message: a pill that floats over the conversation, with a button for files, a field that
- * grows with the text, and one round button. That one sends when there is a text, and records when there is none. A long
- * press changes over by hand.
+ * grows with the text, and one round button. That one sends as soon as there is a text or a picture, and records before
+ * that. A long press changes over by hand.
  *
  * **Above the pill** stand the [attachments] that wait to be sent, and then the [contextAccessory], like a chip or a
  * recording. **In its edge** stand what still runs and "Stop". A tap on what runs opens a list: the edge rises and
@@ -83,7 +83,8 @@ import com.dizyx.nockerl.design.tokens.nockerlHardShadow
  * @param onAttach shows the attach button, and is called when it is tapped.
  * @param attachIcon the sign of that button.
  * @param leadingAccessory your own control in place of the attach button.
- * @param attachments pictures that wait to be sent. They stand above the pill, as a [NockerlAttachmentPopover].
+ * @param attachments pictures that wait to be sent. They stand above the pill, as a [NockerlAttachmentPopover]. One of
+ *   them is a message, also without a text.
  * @param onRemoveAttachment called with the place of a picture in the list, when somebody takes it away.
  * @param contextAccessory something between the pictures and the pill, like a chip or a [NockerlRecordingHud].
  * @param maxLines so many lines the field grows to before it scrolls.
@@ -152,6 +153,7 @@ fun NockerlChatInput(
                 ChatInputPill(
                     value = value,
                     onValueChange = onValueChange,
+                    hasPictures = attachments.isNotEmpty(),
                     onSend = onSend,
                     onMic = onMic,
                     placeholder = placeholder,
@@ -188,11 +190,18 @@ enum class NockerlChatInputHapticEvent {
     MODE_TOGGLE,
 }
 
+/** What somebody has chosen with a long press on the round button, for as long as the text is [words]. */
+private data class ByHand(
+    val sends: Boolean,
+    val words: String,
+)
+
 /** @param isBare whether somebody else draws the ground, the edge and the shadow. */
 @Composable
 private fun ChatInputPill(
     value: String,
     onValueChange: (String) -> Unit,
+    hasPictures: Boolean,
     onSend: () -> Unit,
     onMic: () -> Unit,
     placeholder: String,
@@ -212,10 +221,11 @@ private fun ChatInputPill(
     val colors = LocalNockerlColors.current
     val accent = colors.accentPrimary
 
-    // Auto mode: SEND when there's content, MIC when empty. A long-press sets a
-    // manual override (true = send, false = mic); it clears the moment a send fires.
-    var override by remember { mutableStateOf<Boolean?>(null) }
-    val sendMode = override ?: value.isNotBlank()
+    // It sends as soon as there is something to send, a text or a picture, and records before that. A long press turns
+    // that around, for the words that are there. So whoever has turned to the microphone, to say something about a
+    // picture, can send as soon as his words have come.
+    var byHand by remember { mutableStateOf<ByHand?>(null) }
+    val sendMode = byHand?.takeIf { it.words == value }?.sends ?: (value.isNotBlank() || hasPictures)
 
     val lifted = Modifier.nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape)
     Surface(
@@ -275,7 +285,7 @@ private fun ChatInputPill(
             // button when that changes, and somebody with a keyboard would lose his place.
             val send = {
                 onHaptic(NockerlChatInputHapticEvent.SEND)
-                override = null
+                byHand = null
                 onSend()
             }
             val record = {
@@ -284,7 +294,7 @@ private fun ChatInputPill(
             }
             val changeOver = {
                 onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
-                override = !sendMode
+                byHand = ByHand(!sendMode, value)
             }
             val own =
                 NockerlChatAction(
