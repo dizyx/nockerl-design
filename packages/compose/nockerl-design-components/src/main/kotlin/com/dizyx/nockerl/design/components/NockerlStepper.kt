@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
@@ -260,7 +261,7 @@ private fun StepDisc(
                             if (state == NockerlStepVisualState.DONE) Icons.Filled.Check else Icons.Filled.Close,
                         contentDescription = null, // named by stateDescription + label
                         modifier = Modifier.size(16.dp),
-                        tint = pickOnAccent(fill, colors),
+                        tint = colors.inkOn(fill),
                     )
                 }
             }
@@ -274,7 +275,7 @@ private fun StepDisc(
                             .nockerlLitSurface(shape = CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    StepNumber(index, pickOnAccent(colors.accentPrimary, colors))
+                    StepNumber(index, colors.inkOn(colors.accentPrimary))
                 }
             }
             NockerlStepVisualState.UPCOMING -> {

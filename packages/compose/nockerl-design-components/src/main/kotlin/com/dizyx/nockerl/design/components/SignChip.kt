@@ -21,6 +21,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * How something is doing: a sign, a word, and how long it took, on a wash of its color. It is a part of the
@@ -39,7 +40,7 @@ internal fun RowScope.SignChip(
     word: String?,
     time: String?,
 ) {
-    val ink = softInk(tone, LocalNockerlColors.current)
+    val ink = LocalNockerlColors.current.softInk(tone)
     val small = MaterialTheme.typography.bodySmall
     Row(
         modifier =

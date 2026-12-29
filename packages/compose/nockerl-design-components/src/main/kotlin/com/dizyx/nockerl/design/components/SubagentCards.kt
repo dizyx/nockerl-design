@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /** What the card of a subagent says about it, apart from its texts. */
 @Immutable
@@ -179,7 +180,7 @@ internal fun SmallSubagentCard(
 /** Nothing is broken when somebody has stopped it, so the words are gray then. */
 private val Subagent.errorInk: Color
     @Composable get() =
-        LocalNockerlColors.current.let { if (status.isBroken) softInk(it.statusError, it) else it.onCardMuted }
+        LocalNockerlColors.current.let { if (status.isBroken) it.softInk(it.statusError) else it.onCardMuted }
 
 @Composable
 private fun InCard(

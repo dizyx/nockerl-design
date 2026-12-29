@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * A short fact beside the title of a card for a tool or a subagent: "in 10 min", "local". Everywhere else there is
@@ -47,7 +48,7 @@ internal fun CardPill(
                     shape = NockerlPillShape,
                 ).padding(horizontal = EDGE + 7.dp, vertical = EDGE + 1.dp),
         style = small.nockerlMono(),
-        color = if (standsOut) softInk(cyan, colors) else colors.onCard,
+        color = if (standsOut) colors.softInk(cyan) else colors.onCard,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         inlineContent = labelsIn(label, small.fontSize),

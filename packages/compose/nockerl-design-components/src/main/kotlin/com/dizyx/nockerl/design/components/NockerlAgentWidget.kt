@@ -18,6 +18,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The **agent-run widget** is the compact "an agent is working"
@@ -100,7 +101,7 @@ fun NockerlAgentWidget(
                         text = statusLabel ?: status.label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
-                        color = softInk(status.color(colors), colors),
+                        color = colors.softInk(status.color(colors)),
                     )
                     if (elapsed != null) {
                         Text(
