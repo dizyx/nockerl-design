@@ -46,6 +46,21 @@ const showTable = (columns: number) =>
     </NockerlProseTable>,
   );
 
+/** Every heading with strong words, a link and code in it, in a message or in the card of a tool. */
+const showHeadings = (where: NockerlProseDensity | 'card') => {
+  const all = (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((Level) => (
+    <Level key={Level}>
+      <strong>All of it</strong>, <a href="#link">a link</a> and <code>code</code>
+    </Level>
+  ));
+  if (where !== 'card') return show(all, where);
+  return show(
+    <NockerlToolCard name="Fetch" icon={<NockerlIcon name="plus" />} status="done" defaultExpanded>
+      <NockerlProse density="compact">{all}</NockerlProse>
+    </NockerlToolCard>,
+  );
+};
+
 /** The first point has its words right inside of it, the second one in a paragraph. That depends on the empty lines in the text. */
 const showList = (density: NockerlProseDensity) =>
   show(
@@ -184,4 +199,4 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask });
+Object.assign(globalThis, { showTable, showHeadings, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask });

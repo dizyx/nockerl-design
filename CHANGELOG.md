@@ -7,6 +7,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Every platform
 
 - **The ground of a chat is a little lighter in the light theme,** `#d5dae1` in place of `#c9ced5`. So the small gray and amber words below a message can be read on it everywhere, also on its darkest facets. It is the token `color.chatBg`, and `color.surfaceFacetBase` for the faceted background.
+- **The headings in a chat are large and thin,** on the web and on Android: `h1` 24 and `h2` 20 at a weight of 200, and `h3` 16 at 300. They were as large as the text, and bold. It is the density `compact` of the formatted text, and a page and a card stay as they are. A heading has one weight now, also when a model puts stars around all of it.
 - **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in Kotlin `NockerlLabelWeight`, for the small words of your own. The two styles `title.small` and `eyebrow` have it, too, on Android `titleSmall` and `NockerlEyebrow`. So what you have written with one of them gets thinner.
 
 ### React
@@ -69,6 +70,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The words on a `NockerlBadge` and a `NockerlChip` have the weight 400,** like all small words now. They were 300, because both took the style of our buttons.
 - **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
 - **A `NockerlBadge` takes a `color` of your own,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
+- **New: `NockerlProseHeading`,** a heading of a formatted text with its look, its one weight, and a mark for a screen reader. `NockerlProseBlock.CHAPTER` stands for `h1` and `h2`, which have more space above them in a chat than the others.
 - **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that our own parts use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
 - **A `NockerlSystemLine` can say more, and opens,** as on the web. With a `line`, a `time`, a `fullText` or `content` its words stand at the start, and a tap turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. In a list, the line stays where it is below the finger. With only a `text` and an `icon` it looks as before.
 - **A card that your app opens by itself,** with `expanded` and without a tap on it, opens as fast as after a tap. It got higher by one pixel with each picture, so a long text took seconds. That was so in `NockerlToolCard`, `NockerlThinking` and `NockerlSubagentCall`.
