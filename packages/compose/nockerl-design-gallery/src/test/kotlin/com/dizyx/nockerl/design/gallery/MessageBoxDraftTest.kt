@@ -33,14 +33,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlChatInput
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** The text of the message box as a value and as a state, and the key of the keyboard that says "Send". */
 @OptIn(ExperimentalTestApi::class)
@@ -182,7 +183,10 @@ class MessageBoxDraftTest {
                     }
                 }) {
                     val (one, other) = listOf("value", "state").map { pixelsOf(it) }
-                    assertArrayEquals("$text, enabled: $enabled", one, other)
+                    assertEquals(one.size, other.size)
+                    // The edge of a round corner is a hair different at another place of the screen.
+                    val apart = one.indices.maxOf { colorsApart(one[it], other[it]) }
+                    assertTrue("$text, enabled: $enabled, a color differs by $apart", apart <= 3)
                 }
             }
         }
@@ -204,6 +208,12 @@ class MessageBoxDraftTest {
         val press = field().fetchSemanticsNode().config.getOrNull(SemanticsActions.OnImeAction)
         runOnIdle { press?.action?.invoke() }
     }
+
+    /** How far two colors are apart, from 0 to 255. */
+    private fun colorsApart(
+        one: Int,
+        other: Int,
+    ): Int = listOf(0, 8, 16, 24).maxOf { abs((one shr it and 0xFF) - (other shr it and 0xFF)) }
 
     private fun ComposeUiTest.pixelsOf(tag: String): IntArray {
         val place = onNodeWithTag(tag).fetchSemanticsNode().place
