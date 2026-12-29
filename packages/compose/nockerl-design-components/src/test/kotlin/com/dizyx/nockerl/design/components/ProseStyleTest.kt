@@ -36,7 +36,7 @@ class ProseStyleTest {
             quote     | 14/20 300 muted | 16/26 300 muted
             listMark  | 14/20 300 muted | 16/26 300 muted
             table     | 12/20 300       | 14/24 300
-            tableHead | 12/20 500       | 14/24 500
+            tableHead | 12/20 400       | 14/24 400
             """.trimIndent()
         val elements =
             listOf(

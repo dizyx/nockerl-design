@@ -26,6 +26,10 @@ public struct NockerlTranscriptItem: Identifiable {
 /// The transcript shell: scrolling, day markers, auto-follow, jump-to-latest.
 /// Give the panel a bounded height; rows stack in a lazy stack inside a
 /// `ScrollViewReader` (the scroll hook that mirrors the Compose `listState`).
+///
+/// **Deprecated:** an app that shows a chat has more to do than this list can, like following a reply that is still
+/// being written. So build a list of your own, and put the parts into it. ``NockerlTranscriptItem`` goes along with it.
+@available(*, deprecated, message: "Build a list of your own, and put our parts into it. This one goes with 3.0.")
 public struct NockerlAgentTranscriptPanel: View {
     private let items: [NockerlTranscriptItem]
     private let autoFollow: Bool

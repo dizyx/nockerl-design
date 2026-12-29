@@ -220,7 +220,7 @@ class KeyValueTest {
                         NockerlKeyValue(listOf(NockerlKeyValueItem("Status", "one")), size = size, layout = layout)
                     }
                     val small = MaterialTheme.typography.bodySmall
-                    val weight = if (size == COMPACT) FontWeight.Light else FontWeight.Medium
+                    val weight = if (size == COMPACT) FontWeight.Light else FontWeight.Normal
                     val style = if (isHeading) small.copy(fontSize = 10.sp) else small
                     Text(
                         text = if (isHeading) "STATUS" else "Status",

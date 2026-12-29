@@ -21,6 +21,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
@@ -170,7 +171,7 @@ private fun CalloutCore(
             Text(
                 text = "“",
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Medium, // bold caps at 500 (law §11)
+                fontWeight = FontWeight.Medium,
                 color = hue.copy(alpha = QUOTE_MARK_MIX),
             )
         } else if (showIcon && intent != null) {
@@ -181,7 +182,7 @@ private fun CalloutCore(
             Text(
                 text = (title ?: tone.eyebrow).uppercase(),
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
+                fontWeight = NockerlLabelWeight,
                 color = if (neutral) colors.onCardMuted else hue,
             )
             Text(

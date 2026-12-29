@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 
@@ -74,7 +75,7 @@ internal fun rememberFactLook(
     val density = LocalDensity.current
     return remember(isCompact, layout, labels, type, measurer, density) {
         val line = if (isCompact) 18.sp else 20.sp
-        val weight = if (isCompact) FontWeight.Light else FontWeight.Medium
+        val weight = if (isCompact) FontWeight.Light else NockerlLabelWeight
         val label = type.bodySmall.copy(fontWeight = weight, lineHeight = line).withFullLines()
         val words = (if (isCompact) type.bodySmall else type.bodyMedium).copy(lineHeight = line).withFullLines()
         val code = type.bodySmall.copy(lineHeight = line).nockerlMono()
