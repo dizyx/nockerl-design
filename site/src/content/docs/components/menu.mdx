@@ -61,53 +61,48 @@ export function SessionActions() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlMenu on Kotlin. This is Material's
-// menu, opened by a NockerlIconButton.
 import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.components.NockerlMenu
+import com.dizyx.nockerl.design.components.NockerlMenuItem
+import com.dizyx.nockerl.design.components.NockerlMenuItemKind
 
-var expanded by remember { mutableStateOf(false) }
+val actions = listOf(
+    NockerlMenuItem("rename", "Rename"),
+    NockerlMenuItem("project", "Open the project"),
+    NockerlMenuItem(
+        id = "wrap",
+        label = "Wrap lines",
+        kind = NockerlMenuItemKind.CHECKBOX,
+        sectionAbove = "View",
+    ),
+    NockerlMenuItem(
+        id = "export",
+        label = "Export as",
+        submenu = listOf(
+            NockerlMenuItem("md", "Markdown (.md)"),
+            NockerlMenuItem("json", "JSON (.json)"),
+        ),
+    ),
+    NockerlMenuItem("delete", "Delete", danger = true, dividerAbove = true),
+)
 
-Box {
+var isOpen by remember { mutableStateOf(false) }
+var wrap by remember { mutableStateOf(true) }
+
+NockerlMenu(
+    expanded = isOpen,
+    onDismissRequest = { isOpen = false },
+    items = actions,
+    checks = if (wrap) setOf("wrap") else emptySet(),
+    onActivate = { item ->
+        if (item.id == "wrap") wrap = !wrap else viewModel.run(item.id)
+    },
+) {
     NockerlIconButton(
         icon = Icons.Filled.MoreVert,
         contentDescription = "Session actions",
-        onClick = { expanded = true },
+        onClick = { isOpen = true },
     )
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        DropdownMenuItem(
-            text = { Text("Rename") },
-            leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-            onClick = { expanded = false; onRename() },
-        )
-        DropdownMenuItem(
-            text = { Text("Edit provider / model") },
-            leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
-            onClick = { expanded = false; onEdit() },
-        )
-        DropdownMenuItem(
-            text = { Text("Fork") },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null) },
-            onClick = { expanded = false; onFork() },
-        )
-        HorizontalDivider()
-        // Checked row → trailing Check; toggling keeps the menu
-        // open.
-        DropdownMenuItem(
-            text = { Text("Wrap lines") },
-            leadingIcon = { Icon(Icons.Outlined.WrapText, contentDescription = null) },
-            trailingIcon = { if (wrapLines) Icon(Icons.Outlined.Check, contentDescription = "On") },
-            onClick = { onToggleWrap() },
-        )
-        HorizontalDivider()
-        DropdownMenuItem(
-            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
-            leadingIcon = {
-                Icon(Icons.Outlined.Delete, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error)
-            },
-            onClick = { expanded = false; onDelete() },
-        )
-    }
 }
 ```
 
@@ -198,18 +193,54 @@ import { NockerlMenu } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlMenu"
   nameLabel="Parameter"
   rows={[
-    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the menu is open. Set <code>true</code> from the trigger\'s <code>onClick</code>.' },
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when the menu should close (outside tap, back, Esc).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier on the menu surface (e.g. <code>fillMaxWidth(0.85f)</code> for an anchored exposed dropdown).' },
-    { name: 'item.text', type: '@Composable () -> Unit', required: true, description: 'The row label, usually <code>Text("…")</code>. Use <code>color = colorScheme.error</code> for the destructive item.' },
-    { name: 'item.leadingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'Optional icon before the label.' },
-    { name: 'item.trailingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands behind the words, like a <code>Check</code> for the one that is chosen. Material has nothing of its own for that.' },
-    { name: 'item.enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the row is dimmed and non-interactive.' },
-    { name: 'item.onClick', type: '() -> Unit', required: true, description: 'Row activation. Typically sets <code>expanded = false</code> then runs the action.' },
+    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether it is open.' },
+    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Somebody wants to close it, or has chosen an entry. Set <code>expanded</code> to <code>false</code> here.' },
+    { name: 'items', type: 'List<NockerlMenuItem>', required: true, description: 'The entries.' },
+    { name: 'onActivate', type: '(NockerlMenuItem) -> Unit', required: true, description: 'Somebody has chosen an entry. The menu is on its way out by then. Only after a <code>CHECKBOX</code> it stays.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the button and its menu together.' },
+    { name: 'checks', type: 'Set<String>', default: 'emptySet()', description: 'The <code>id</code> of each checkbox that is on.' },
+    { name: 'radio', type: 'String?', default: 'null', description: 'The <code>id</code> of the chosen radio entry.' },
+    { name: 'current', type: 'String?', default: 'null', description: 'The <code>id</code> of an entry that gets a check in front of it, because it is the current one.' },
+    { name: 'atFinger', type: 'Boolean', default: 'false', description: 'Opens it where the finger is, and not below all of the <code>content</code>. For something large, like a message.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The button that it belongs to.' },
   ]}
 />
+
+The entries are data. Each one is a `NockerlMenuItem`:
+
+<PropsTable
+  of="NockerlMenuItem"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Names the entry.' },
+    { name: 'label', type: 'String', required: true, description: 'The words of the entry.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign before them.' },
+    { name: 'shortcut', type: 'String?', default: 'null', description: 'The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself.' },
+    { name: 'kind', type: 'NockerlMenuItemKind', default: 'NockerlMenuItemKind.ACTION', description: '<code>CHECKBOX</code> and <code>RADIO</code> have a check in front of them.' },
+    { name: 'danger', type: 'Boolean', default: 'false', description: 'Red, for something that takes something away.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code>: one sees the entry, but nobody can choose it.' },
+    { name: 'submenu', type: 'List<NockerlMenuItem>', default: 'emptyList()', description: 'More entries, in a list that this one opens below itself.' },
+    { name: 'sectionAbove', type: 'String?', default: 'null', description: 'A heading above it.' },
+    { name: 'dividerAbove', type: 'Boolean', default: 'false', description: 'A line above it.' },
+  ]}
+/>
+
+What else it does:
+
+- **It opens below its button,** or above it when there is more room, and scrolls when there is too little. It keeps clear of the
+  bars of the system and of the keyboard, and goes along when its button moves.
+- **For a long press on something large,** `atFinger` opens it beside the finger, so that the hand covers no entry. An example is on
+  the page of the [long-press pop](/components/long-press-pop/).
+- **"Back" closes one thing after the other:** first the list of an entry, then the menu. A touch beside the menu closes all of it,
+  and does nothing else.
+- **With a keyboard:** the arrows, Home, End and Tab go through the entries, and the first letters of an entry go right there. The
+  arrow to the right opens the list of an entry, and the arrow to the left closes it. From right to left, it is the other way
+  around.
+- **The app has the keyboard again before `onActivate` is called.** So it can open a dialog or go to a field from there.
+- **With larger letters,** the menu gets wider, and long words go on in a second line.
 
 </Fragment>
 <Fragment slot="swift">
@@ -242,8 +273,9 @@ structure comes from `Section`, `Divider`, nested `Menu`, and `Button(role:)`.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlMenu`, with submenus, shortcuts, checkboxes, radio items and links. It can also open at a point.
-- **Kotlin:** has none of its own. Material's `DropdownMenu` has plain rows, so a checked row gets a check
-  icon at its end.
+- **Web:** a list opens beside its entry. An entry can be a link, and the menu can also belong to several buttons, open at any
+  point or dim the page.
+- **Kotlin:** a list opens below its entry, because two of them don't fit beside each other on a phone. Each entry is 48 high, for
+  a finger. The app says whether the menu is open, as with every menu in Compose.
 - **Swift:** has none of its own. SwiftUI's `Menu` has submenus and a red item for deleting.
 </DocCallout>

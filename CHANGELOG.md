@@ -10,6 +10,8 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Android
 
+- **New: `NockerlMenu`,** what opens at a button that has more to do, with the look of the one on the web. An entry can have a sign, a check, a heading or a line above it, and a list of its own that opens below it. The menu stands below its button or above it, never leaves the part of the screen that one sees, and goes along when its button moves. For a long press on something large, `atFinger` opens it beside the finger. "Back" closes one list after the other, and a keyboard can do everything that a finger can.
+- **The words in a `NockerlBadge` end with dots when there is too little room for them.** They were cut off in the middle of a letter.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
 
 ## 2.8.0

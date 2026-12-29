@@ -222,16 +222,14 @@ fun open(task: Task) {}
 data class Message(val text: String)
 val message = Message("")
 fun open(m: Message) {}
-fun copy(m: Message) {}
-fun delete(m: Message) {}
+object viewModel {
+    fun run(what: String, m: Message) {}
+}
 
 // == menu
-val wrapLines = true
-fun onRename() {}
-fun onEdit() {}
-fun onFork() {}
-fun onToggleWrap() {}
-fun onDelete() {}
+object viewModel {
+    fun run(what: String) {}
+}
 
 // == multi-select
 val labels = listOf("bug")

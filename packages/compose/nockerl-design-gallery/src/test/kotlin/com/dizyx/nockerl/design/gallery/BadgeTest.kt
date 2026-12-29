@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -12,7 +13,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeDot
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
@@ -63,6 +66,18 @@ class BadgeTest {
         inBothThemes({
             Tagged("tone") { NockerlBadge(text = "release", tone = NockerlBadgeTone.NEUTRAL) }
         }) { ground -> assertTrue(groundOf("tone") != ground) }
+
+    @Test
+    fun `with too little room, its words end with dots`() =
+        showInChat(content = {
+            Box(Modifier.width(60.dp)) { NockerlBadge("release candidate", NockerlBadgeTone.NEUTRAL) }
+            NockerlBadge("release candidate", NockerlBadgeTone.NEUTRAL, Modifier.testTag("wide"))
+        }) {
+            val (narrow, wide) = onAllNodes(hasText("release candidate")).fetchSemanticsNodes().map { it.lines }
+            assertEquals(listOf(true, false), listOf(narrow, wide).map { it.isLineEllipsized(0) })
+            // 8 stay free at each end.
+            assertEquals(60 - 16, narrow.size.width)
+        }
 
     private fun inBothThemes(
         content: @Composable () -> Unit,
