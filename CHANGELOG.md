@@ -27,6 +27,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A `NockerlChip` with nothing but an X is no longer "not pressed" for a screen reader.** Only one that somebody can choose says that, so pass `selected={false}` there.
 - **The number on a `NockerlNavItem` with `layout="stack"` stands beside the icon.** It lay on top of it, and nobody could read it.
 
+### Android
+
+- **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
+- **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
+- **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
+
 ## 2.6.1
 
 Released 2026-12-28. Fixes for the web, first of all for Enter in a `NockerlDialog`. There is nothing to change in your code. Android and Swift are the same as in 2.6.0.
