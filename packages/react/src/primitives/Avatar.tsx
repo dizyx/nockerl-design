@@ -161,7 +161,7 @@ button.nk-av:disabled { cursor: not-allowed; }
   position: absolute; right: 0; bottom: 0;
   width: var(--nk-av-dot); height: var(--nk-av-dot); border-radius: var(--radius-pill);
   background: var(--nk-av-presence, var(--color-dot-idle));
-  box-shadow: 0 0 0 var(--nk-av-ring) var(--nk-av-ground);  /* punch a notch in the disc */
+  box-shadow: 0 0 0 var(--nk-av-ring) var(--nk-av-ground, transparent);  /* a notch in the disc, where the app says which color lies behind it */
 }
 .nk-av__dot--ring { background: transparent; border: var(--space-0-5) solid var(--color-dot-idle); }
 .nk-av__dot--pulse { animation: nk-av-pulse 1.4s ease-in-out infinite; }
@@ -171,7 +171,7 @@ button.nk-av:disabled { cursor: not-allowed; }
    ground so neighbours read as separate discs. The "+N" overflow chip reuses the
    initials grammar (the BadgedBox count precedent). */
 .nk-av-stack { display: inline-flex; align-items: center; }
-.nk-av-stack > * { box-shadow: 0 0 0 var(--nk-av-ring) var(--nk-av-ground); border-radius: var(--radius-pill); }
+.nk-av-stack > * { box-shadow: 0 0 0 var(--nk-av-ring) var(--nk-av-ground, transparent); border-radius: var(--radius-pill); }
 .nk-av-stack > * + * { margin-left: var(--nk-av-overlap); }
 .nk-av-stack > .nk-av { transition: transform .12s var(--motion-easing-standard); }
 .nk-av-stack:hover > .nk-av:hover { transform: translateY(-2px); z-index: 1; }

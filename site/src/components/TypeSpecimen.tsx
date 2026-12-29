@@ -14,7 +14,7 @@ import { NockerlLockup } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-ts { font-family: var(--font-family-sans); color: var(--color-on-card);
-  display: flex; flex-direction: column; gap: var(--space-8); }   /* var(--space-9) is UNDEFINED (the scale skips 7 and 9): it collapses the gap to 0 and leaves section eyebrows flush against the content above */
+  display: flex; flex-direction: column; gap: var(--space-8); }
 .nk-ts__group { display: flex; flex-direction: column; gap: var(--space-4); }
 .nk-ts__eyebrow { font-family: var(--font-family-mono); font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-accent-primary);
@@ -63,7 +63,7 @@ const STYLES = `
 .nk-ts__prose em { font-style: italic; }                             /* faux-oblique (Outfit has no true italic) */
 .nk-ts__prose a { color: var(--color-accent-primary); text-decoration: underline; text-underline-offset: 0.16em; }
 .nk-ts__prose code { font-family: var(--font-family-mono); font-size: 0.86em;
-  background: color-mix(in srgb, var(--color-on-card) 8%, transparent); border-radius: var(--radius-sm); padding: 0.1em 0.4em; }
+  background: color-mix(in srgb, var(--color-on-card) 8%, transparent); border-radius: var(--radius-track); padding: 0.1em 0.4em; }
 .nk-ts__prose ul { margin: 0 0 var(--space-3); padding-left: 1.4em; }
 .nk-ts__prose li { margin: var(--space-1) 0; }
 
