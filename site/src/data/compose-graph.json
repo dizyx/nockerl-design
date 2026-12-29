@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 129,
-    "withContract": 129,
+    "components": 130,
+    "withContract": 130,
     "leaf": 89,
-    "optional": 34,
+    "optional": 35,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -263,6 +263,7 @@
         "FileUpload",
         "FormLayout",
         "HowExample",
+        "LineQuestion.dom.test",
         "Menu",
         "Menu.dom.test",
         "Message",
@@ -421,6 +422,7 @@
       "hasContract": true,
       "renders": [
         "AttachmentPopover",
+        "CodeBlock",
         "FacetedBackground",
         "Icon",
         "IconButton",
@@ -430,6 +432,7 @@
       ],
       "consumers": [
         "HowExample",
+        "LineQuestion.dom.test",
         "MessageLine.dom.test",
         "StartPage"
       ]
@@ -522,6 +525,7 @@
       ],
       "consumers": [
         "ApprovalContent",
+        "ChatInput",
         "CodeBlock.dom.test",
         "Conversation",
         "CopyButton.dom.test",
@@ -1027,6 +1031,7 @@
         "IconButton",
         "JobRow",
         "JumpToLatest",
+        "LineQuestion",
         "LineTag",
         "Link",
         "List",
@@ -1245,6 +1250,30 @@
       "consumers": [
         "Chart",
         "LineChart.dom.test"
+      ]
+    },
+    "LineQuestion": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "content": {
+          "accepts": "*",
+          "required": false
+        },
+        "actions": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "MessageLine"
       ]
     },
     "LineTag": {
@@ -1498,6 +1527,7 @@
       "hasContract": true,
       "renders": [
         "Icon",
+        "LineQuestion",
         "LineTag",
         "RunningJob"
       ],
@@ -2485,6 +2515,7 @@
         "FieldValidation",
         "FormLayout",
         "HowExample",
+        "LineQuestion.dom.test",
         "Popover",
         "Popover.dom.test",
         "Wizard",

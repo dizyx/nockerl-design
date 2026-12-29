@@ -19,6 +19,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 - **It fits into a panel, a dialog and a sheet.** The place may change. The content and its order never do.
 - **No button is filled.** The one that says yes has a cyan edge, or a red one when something can't be taken back.
+- **In a chat, take `question` of the [chat input](/components/chat-input/#when-nockerl-asks-something).** It opens by itself, right where
+  somebody writes, and has the same answers.
 </DocCallout>
 
 ## What is in it
@@ -31,7 +33,7 @@ From the top to the bottom:
 | `preview` | What somebody approves: a [tool card](/components/tool-card/), a command in a [code block](/components/code-block/), a [diff](/components/diff/), or a plan as a [text](/components/prose/) |
 | `options` | What he has to choose first: [radio buttons](/components/radio-group/), [checkboxes](/components/checkbox/), a [text field](/components/text-field/) |
 | `riskNote` | A warning, as a [banner](/components/banner/) or a [callout](/components/callout/) |
-| `actions` | `NockerlApprovalActions`, the same two buttons as in a [dialog](/components/dialog/) |
+| `actions` | `NockerlApprovalActions`, the same two buttons as in a [dialog](/components/dialog/), and `others` between them if there are more answers |
 
 ## Where it stands
 

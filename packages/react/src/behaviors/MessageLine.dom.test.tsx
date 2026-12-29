@@ -242,7 +242,7 @@ test('when the last job goes the box closes first, and then the tag goes with it
   pass(48);
   expect([host.querySelector<HTMLElement>('.nk-ci-tag')!.style.height, host.querySelector<HTMLElement>('.nk-ci-tag__words')!.style.opacity]).toEqual(['22px', '1']);
   // Nobody can reach anything of it any more.
-  expect([host.querySelector('.nk-ci-tag')!.hasAttribute('inert'), host.querySelector('.nk-ci-line__slot')!.hasAttribute('inert')]).toEqual([true, true]);
+  expect([host.querySelector('.nk-ci-tag')!.hasAttribute('inert'), host.querySelector('.nk-ci-line__content')!.hasAttribute('inert')]).toEqual([true, true]);
   pass(1200);
   expect([says(), list(), host.querySelectorAll('.nk-ci-line__draw').length, waiting.length]).toEqual([undefined, null, 0, 0]);
   // The next one does not open the list again.
