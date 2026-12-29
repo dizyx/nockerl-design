@@ -116,6 +116,21 @@ test('every box in it has its bar, with the name in it', () => {
   expect(heads()).toEqual(['Bash']);
 });
 
+test('a command has the same colors in each of its boxes, and only a command has them', () => {
+  const colors = (): string[][] => [...document.querySelectorAll('.nk-code')].map((box) => [...box.querySelectorAll('.nk-code__part > span:not(.nk-code__glue)')].map((piece) => `${piece.className.replace('nk-code__', '')} ${piece.textContent}`));
+  const script = 'cd site\nrm -r $OUT "a b"';
+  const seen = ['function cd', 'function rm', 'string "a b"'];
+  const { render } = mount({ line: 'Clean up', fullText: script, defaultExpanded: true });
+  expect(colors()).toEqual([seen]);
+  // Without a full text, the box has the name of the shell.
+  render({ line: script, secondLine: { text: script, mono: true } });
+  expect(colors()).toEqual([seen, seen]);
+  render({ name: 'Read', line: script });
+  expect(colors()).toEqual([[]]);
+  render({ line: 'a.txt', fullText: script, fullTextLabel: 'File' });
+  expect(colors()).toEqual([[]]);
+});
+
 test('of a command with several lines the row shows the first, and all of them stand inside', () => {
   const script = 'cd site\nbun run build';
   const { arrow, body, render } = mount({ line: script, defaultExpanded: true });

@@ -264,7 +264,7 @@ export default function ChatInputDemo() {
                     id: `${asked}`,
                     line: '1 question',
                     title: 'Run this command?',
-                    content: <NockerlCodeBlock size="slim" code={`bun run look-into "${about(sent[asked]!)}"`} wrap />,
+                    content: <NockerlCodeBlock size="slim" language="command" code={`bun run look-into "${about(sent[asked]!)}"`} wrap />,
                     actions: (
                       <NockerlApprovalActions
                         confirmLabel="Allow"

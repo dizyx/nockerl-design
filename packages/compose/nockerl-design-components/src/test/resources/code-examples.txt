@@ -623,6 +623,24 @@ sss
 echo done
 ffff
 
+== command: what runs, its texts and its numbers
+cd ~/nockerl && rm -r build/ && bun run build --only "site"
+ff              ff              fff                  ssssss
+git log --oneline -4 | grep 'fix' # the last ones
+fff               nn   ffff sssss c ccc cccc cccc
+if [ -d "$OUT" ]; then sudo rm -r $OUT; fi
+        ssssss         ffff ff
+for file in *.ts; do wc -l "$file"; done
+                     ff    sssssss
+cat > notes.md <<'EOF'
+fff
+rm is only a word here, "like" 42
+
+EOF
+
+wc -l notes.md
+ff
+
 == console: only what somebody has typed is a command
 $ bun add @dizyx/nockerl-react
   fff

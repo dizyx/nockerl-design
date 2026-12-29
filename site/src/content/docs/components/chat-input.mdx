@@ -408,7 +408,7 @@ import {
       id: asked.id,
       line: '1 question',
       title: 'Run this command?',
-      content: <NockerlCodeBlock size="slim" code={asked.command} wrap />,
+      content: <NockerlCodeBlock size="slim" language="command" code={asked.command} wrap />,
       actions: (
         <NockerlApprovalActions
           confirmLabel="Allow"
@@ -444,7 +444,12 @@ NockerlChatInput(
             line = "1 question",
             title = "Run this command?",
             content = {
-                NockerlCodeBlock(asked.command, size = NockerlCodeBlockSize.SLIM, wrap = true)
+                NockerlCodeBlock(
+                    code = asked.command,
+                    language = "command",
+                    size = NockerlCodeBlockSize.SLIM,
+                    wrap = true,
+                )
             },
             actions = {
                 NockerlApprovalActions(

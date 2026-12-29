@@ -32,7 +32,7 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
   filename?: string | undefined;
-  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. Its sign stands in front, when there is one. */
+  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. Its sign stands in front, when there is one. `command` gives a command its colors, and the head does not say it. */
   language?: string | undefined;
   /** Whether the words of a text get their colors. The `language` says which rules count, or the ending of the `filename`. Without rules for it, the code stays gray. */
   colors?: boolean | undefined;

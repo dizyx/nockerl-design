@@ -77,6 +77,21 @@ test('a text gets its colors by its language, or by the ending of its file', asy
   }
 });
 
+test('of a command only what runs stands out, with its texts and numbers, and the head does not say that it is one', async () => {
+  const code = 'cd "$APP" && rm -r $OUT | tail -4';
+  const { text, colors, all, render } = await mount({ code, filename: 'Command' });
+  const head = (): unknown[] => ['.nk-code__name', '.nk-badge', '.nk-code__language'].map((part) => all(part).map((one) => one.textContent));
+  const seen = [['function', 'cd'], ['string', '"$APP"'], ['function', 'rm'], ['function', 'tail'], ['number', '-4']];
+  expect([colors(), head(), text()]).toEqual([seen, [['Command'], [], []], `${code}\n`]);
+  await render({ code, language: 'Command' });
+  expect([colors(), head()]).toEqual([seen, [[], [], []]]);
+  // The name and its sign stay as they are.
+  await render({ code, filename: 'Bash', language: 'command' });
+  expect([colors(), head()]).toEqual([seen, [['Bash'], [], ['']]]);
+  await render({ code, language: 'bash' });
+  expect(colors()).toEqual([...seen.slice(0, 3), ['type', '$OUT'], ...seen.slice(3)]);
+});
+
 test('every part of a longer code has its own colors', async () => {
   const count = 120;
   const { text, colors } = await mount({ code: Array.from({ length: count }, (_, i) => `let a${i} = ${i};`).join('\n'), language: 'ts' });

@@ -127,7 +127,7 @@ NockerlCodeBlock(longLine, wrap: true)
     { name: 'code', type: 'CharSequence', required: true, description: 'The code, shown exactly as it is. An <code>AnnotatedString</code> with colors of its own keeps them. A second <code>NockerlCodeBlock</code> takes lines of colored pieces here, a <code>List&lt;List&lt;NockerlCodePiece&gt;&gt;</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'filename', type: 'String?', default: 'null', description: 'Stands in the bar at the top: the name of the file, or a word like "Output" or "Command".' },
-    { name: 'language', type: 'String?', default: 'null', description: 'What language it is, in any spelling. It stands in the place of the name, or as a small label beside one, and decides the sign. Without it and a <code>filename</code> there is no bar.' },
+    { name: 'language', type: 'String?', default: 'null', description: 'What language it is, in any spelling. It stands in the place of the name, or as a small label beside one, and decides the sign. Without it and a <code>filename</code> there is no bar. <code>command</code> gives a command its colors, and the bar does not say it.' },
     { name: 'showLineNumbers', type: 'Boolean', default: 'false', description: 'Numbers in front of the lines. They stay where they are when the code scrolls sideways.' },
     { name: 'firstLine', type: 'Int', default: '1', description: 'The number of the first line, for a part of a file.' },
     { name: 'highlightLines', type: 'List<Int>', default: 'emptyList()', description: 'The lines to point out, by the numbers that stand in front of them.' },
@@ -178,6 +178,9 @@ colors off, on Kotlin `colors = false`. Both platforms have the same rules, so t
 - **They come from short lists of rules,** and nothing really reads the code. So at an odd place a word can have the
   wrong color. The text is always the right one.
 - **A line gets its colors when it is finished,** while the code is still being written. So no color jumps.
+- **In a command** only what runs has a color, its texts in quotes and its numbers. So an `rm` in the middle of a line
+  stands out. A box with the name "Command" does that by itself, and `language="command"` does it in a box without a
+  name, for example in a [question](/components/chat-input/#when-nockerl-asks-something).
 - **In a `console`** only what stands behind a `$` has colors. The rest is what came back.
 - **A line with 2,000 letters or more** stays gray, as in a file that a program has made smaller.
 

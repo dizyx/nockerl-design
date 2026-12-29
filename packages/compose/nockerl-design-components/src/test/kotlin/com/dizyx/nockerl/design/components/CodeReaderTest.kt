@@ -143,6 +143,8 @@ class CodeReaderTest {
                 " " to "Main.KT" to "kotlin",
                 "text" to "wait.ts" to null,
                 "diff" to "" to null,
+                "Command" to "" to "command",
+                null to "Command" to "command",
                 null to "Output" to null,
                 null to null to null,
             )

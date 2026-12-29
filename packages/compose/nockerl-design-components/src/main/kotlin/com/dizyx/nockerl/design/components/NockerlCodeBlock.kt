@@ -59,6 +59,7 @@ enum class NockerlCodeBlockTone {
  * @param filename stands in the bar at the top: the name of the file, or a word like "Output" or "Command".
  * @param language a small label in the bar, in any spelling. Without it and a [filename] there is no bar. It says how the
  * words are colored, too. Without it, the ending of the [filename] does. In a language without rules, the code stays gray.
+ * `command` gives a command its colors, and the bar does not say it.
  * @param showLineNumbers shows numbers in front of the lines. They stay there when the code scrolls sideways.
  * @param firstLine the number of the first line, for a part of a file.
  * @param highlightLines the lines to point out, by the numbers that stand in front of them.
