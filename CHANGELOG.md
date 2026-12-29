@@ -16,9 +16,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
 - **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
 - **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
+- **A `NockerlSelect` has one ring for somebody with a keyboard,** ours in cyan. The white or black one of the browser lay on top of it.
 - **A `NockerlMenu` and a `NockerlPopover` in one line around a button:** `<NockerlMenu items={actions} onActivate={run}>`, and `<NockerlPopover label="Cluster" content={<Cluster />}>`. They lie above the whole page, so no column cuts them off, and take care of the keys and the focus by themselves. Without room on their side they open on another one, or they get lower and scroll. The forms with a function and with a `handleRef` stay as they are, and need no `stageRef`, `triggerRefs` or `boundaryRef` any more.
 - **An entry of a menu can be off, with `disabled`, or a real link, with `href`.** And `onActivate` also gets the click, for your own router.
 - **The list that an entry of a menu opens stands right beside its menu,** wherever that is. It stood too far to the right and too low, by as much as its menu was away from the corner of the stage. At the lower right it was outside of the window.
+- **Letters lead to an entry of a `NockerlMenu`,** as in a `NockerlSelect`: with "r" to "Rename". In both, a space belongs to the name as long as somebody types. In a select, it took the entry.
+- **The mouse may go straight to the list beside an entry.** The entries that it crossed on its way took the list away.
 - **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog that an entry opens gives it back to the button.
 - **The `place` of a `NockerlPopover` counts.** It did nothing until now.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.

@@ -46,14 +46,16 @@ test('a menu lies above everything, right below its button, and a click in it do
   expect([await heard(), await opened()]).toEqual([[], 1]);
 });
 
-test('the list of an entry stands beside its menu, 5 below the entry, and in the corner on the other side', async () => {
+test('the list of an entry stands beside its menu, 5 below the entry, and in a corner on the other side', async () => {
   for (const [name, side] of [['Actions', 'right'], ['In the corner', 'left']] as const) {
     await button(name).click();
     await entry('Export as').hover();
     const [menu, list] = await rects('[role=menu]') as [Rect, Rect];
     const its = await rect('.nk-mn-item[aria-expanded=true]');
-    expect([name, side === 'right' ? list.left - menu.right : menu.left - list.right, list.top - its.top, await seen('JSON')]).toEqual([name, 10, 5, true]);
-    expect([menu.right <= 992, menu.bottom <= 632]).toEqual([true, true]);
+    // In the corner it slides up, until it stands inside of the window.
+    const top = Math.min(its.top + 5, 632 - (list.bottom - list.top));
+    expect([name, side === 'right' ? list.left - menu.right : menu.left - list.right, Math.abs(list.top - top) < 1, await seen('JSON')]).toEqual([name, 10, true, true]);
+    expect([menu.right <= 992, menu.bottom <= 632, list.bottom <= 632]).toEqual([true, true, true]);
     await entry('JSON').click();
     await gone();
   }
@@ -134,6 +136,55 @@ test('Enter, Space and the arrow down open it once, and Space turns a switch onc
   for (const key of ['ArrowDown', 'ArrowRight', 'Space']) await page.keyboard.press(key);
   await gone();
   expect([await heard(), await focused(), await opened()]).toEqual([['md'], 'Actions', 0]);
+});
+
+test('letters lead to an entry, and a space belongs to a name as long as somebody types', async () => {
+  await button('Actions').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('e');
+  const first = await focused();
+  await page.waitForTimeout(650);
+  await page.keyboard.type('open t');
+  expect([first, await focused(), await opened(), page.url().includes('#')]).toEqual(['Export as', 'Open the project', 1, false]);
+  await page.waitForTimeout(650);
+  await page.keyboard.press('Space');
+  await gone();
+  expect(await heard()).toEqual(['open']);
+});
+
+test('on its straight way to the list beside an entry, the mouse does not lose it', async () => {
+  const middle = async (one: ReturnType<typeof entry>): Promise<{ x: number; y: number }> => { const { x, y, width, height } = (await one.boundingBox())!; return { x: x + width / 2, y: y + height / 2 }; };
+  /** From the left part of the entry, as somebody does who reads its first letters. */
+  const start = async (): Promise<void> => {
+    await button('Actions').click();
+    const { x, y } = await middle(entry('Export as'));
+    await page.mouse.move(x - 40, y - 2);
+    await page.mouse.move(x - 40, y);
+    expect(await focused()).toBe('Markdown');
+  };
+  for (const name of ['JSON', 'Text', 'Website']) {
+    await start();
+    const to = await middle(entry(name));
+    await page.mouse.move(to.x, to.y, { steps: 25 });
+    expect([name, await opened(), await focused()]).toEqual([name, 2, name]);
+    await page.mouse.click(to.x, to.y);
+    await gone();
+  }
+  expect(await heard()).toEqual(['json', 'txt', 'html']);
+  // On that way it colors nothing. When it stops there, it is meant after all.
+  await start();
+  const [from, below] = [await middle(entry('Export as')), await middle(entry('Delete'))];
+  await page.mouse.move(from.x + 60, below.y - 10, { steps: 25 });
+  const ground = (): Promise<string> => page.evaluate(() => getComputedStyle(document.querySelector('.nk-mn-item--danger')!).backgroundColor);
+  expect([await opened(), await focused(), await ground()]).toEqual([2, 'Markdown', 'rgba(0, 0, 0, 0)']);
+  await page.waitForFunction(() => document.activeElement?.textContent === 'Delete');
+  expect([await opened(), (await ground()) === 'rgba(0, 0, 0, 0)']).toEqual([1, false]);
+  await page.keyboard.press('Escape');
+  await gone();
+  // And straight down is no way to a list at the right.
+  await start();
+  await page.mouse.move(from.x - 40, below.y, { steps: 10 });
+  expect([await opened(), await focused()]).toEqual([1, 'Delete']);
 });
 
 test('an entry with an address is a real link, for the mouse and the keys', async () => {

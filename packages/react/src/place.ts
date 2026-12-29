@@ -110,6 +110,27 @@ export function besideMenu(menu: Pick<Box, 'left' | 'width'>, entry: number, lis
   };
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** A hand is not a ruler. */
+const TREMBLE = 5;
+
+/**
+ * Whether the mouse is on its way to the list beside an entry: between the place where it left the entry and the two near
+ * corners of the list, and not going back. The entries that it crosses on that way don't count.
+ */
+export function isOnTheWay(left: Point, before: Point, now: Point, list: Record<'left' | 'right' | 'top' | 'bottom', number>): boolean {
+  const near = list.left > left.x ? list.left : list.right < left.x ? list.right : null;
+  if (near === null || Math.abs(near - now.x) > Math.abs(near - before.x)) return false;
+  // 0 is where it left the entry, and 1 is the edge of the list.
+  const gone = (now.x - left.x) / (near - left.x);
+  const between = (corner: number): number => left.y + (corner - left.y) * gone;
+  return gone >= 0 && gone <= 1 && now.y >= between(list.top) - TREMBLE && now.y <= between(list.bottom) + TREMBLE;
+}
+
 /** Where the button is and how large its part is, as one text. Undefined while the button is hidden, because a hidden thing is nowhere. */
 function whereabouts(button: Element, part: HTMLElement): string | undefined {
   const { left, top, width, height } = button.getBoundingClientRect();
