@@ -17,6 +17,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
 - **Wherever something runs, the same thin ring turns:** in a `NockerlJobRow`, a `NockerlTodoWidget`, a `NockerlSearchField` and the recording HUD. They still had the one of Material, which is thicker and gets longer and shorter while it turns. It is `NockerlSpinner`, as on the web. And a screen reader says "Running" for a job that runs, or what the app gives as `stateDescription`.
+- **A picture is a message, also without a text,** as on the web. With one waiting, the round button of a `NockerlChatInput` sends. Until now it showed the microphone. A long press brings that back, and as soon as the words have come, the button sends again.
 
 ## 2.7.0
 

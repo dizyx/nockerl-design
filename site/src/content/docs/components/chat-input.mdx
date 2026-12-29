@@ -97,7 +97,7 @@ NockerlChatInput(
     { name: 'onAttach', type: '(() -> Unit)?', default: 'null', description: 'Shows an attach button and is called when it is tapped.' },
     { name: 'attachIcon', type: 'ImageVector', default: 'Icons.Filled.Add', description: 'The icon of that button.' },
     { name: 'leadingAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Another control instead of the attach button.' },
-    { name: 'attachments', type: 'List<Painter>', default: 'emptyList()', description: 'Pictures waiting to be sent. They appear above the pill.' },
+    { name: 'attachments', type: 'List<Painter>', default: 'emptyList()', description: 'Pictures waiting to be sent. They appear above the pill. One of them is a message, also without a text.' },
     { name: 'onRemoveAttachment', type: '((Int) -> Unit)?', default: 'null', description: 'Called with the index of an attachment to remove.' },
     { name: 'contextAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something between the attachments and the pill.' },
     { name: 'maxLines', type: 'Int', default: '5', description: 'How many lines the field grows to before it scrolls.' },

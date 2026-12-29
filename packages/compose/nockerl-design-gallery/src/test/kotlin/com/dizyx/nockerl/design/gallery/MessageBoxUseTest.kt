@@ -329,6 +329,26 @@ class MessageBoxUseTest {
         }
 
     @Test
+    fun `a picture is enough to send, and a long press brings the microphone for it, until the words have come`() =
+        showBox {
+            val button = { name: String -> onNodeWithContentDescription(name) }
+            box.photos = 1
+            waitForIdle()
+            button("Send").performTouchInput { click() }
+            button("Send").performTouchInput { longClick() }
+            waitForIdle()
+            button("Voice input").performTouchInput { click() }
+            box.text = "The left one"
+            waitForIdle()
+            button("Send").performTouchInput { click() }
+            assertEquals(listOf("send", "mic", "send"), box.said)
+            box.text = ""
+            box.photos = 0
+            waitForIdle()
+            button("Voice input").assertExists()
+        }
+
+    @Test
     fun `a screen reader hears what runs and when it goes on, and each job in one go`() {
         turnScreenReaderOn()
         box.stops = true
