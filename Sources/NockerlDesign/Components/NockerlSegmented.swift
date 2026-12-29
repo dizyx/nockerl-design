@@ -150,7 +150,7 @@ public struct NockerlSegmented<T: Hashable>: View {
                         .font(.system(size: size.iconSize, weight: .medium))
                 }
                 Text(label(option))
-                    .font(.nockerl(size: size.fontSize, weight: active ? .medium : .regular))
+                    .font(.nockerl(size: size.fontSize, weight: .nockerlLabel))
             }
             .foregroundColor(ink)
             .padding(.vertical, size.verticalPadding)

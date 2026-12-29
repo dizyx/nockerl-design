@@ -10,7 +10,7 @@ const STYLES = `
 .nk-tcd { display: flex; flex-direction: column; gap: var(--space-6); font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
 .nk-tcd__sec { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .nk-tcd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 .nk-tcd__stage { position: relative; align-self: stretch; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
   background: var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
 .nk-tcd__stage > .nk-msg { position: relative; }

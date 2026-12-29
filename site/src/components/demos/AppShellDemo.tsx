@@ -132,11 +132,11 @@ const STYLES = `
 .nk-as__brand--nav { padding: var(--space-1) var(--space-2) var(--space-2); }
 .nk-as--rail .nk-as__brand--nav { justify-content: center; padding-inline: 0; }
 .nk-as--notopbar .nk-as__grid { grid-template-rows: 1fr; }        /* Voice: no top bar row */
-.nk-as__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-as__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-as__spacer { flex: 1 1 auto; min-width: var(--space-2); }
 .nk-as__bell { position: relative; display: inline-flex; }
 .nk-as__badge { position: absolute; top: var(--space-1); right: var(--space-1); min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-0-5); border-radius: var(--radius-pill);
-  background: var(--color-dot-attention); color: var(--color-canvas); font-size: var(--font-size-10); font-weight: var(--font-weight-bold); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+  background: var(--color-dot-attention); color: var(--color-canvas); font-size: var(--font-size-10); font-weight: var(--font-weight-label); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 
 /* ── Body: nav region + content region ── */
 .nk-as__body { position: relative; display: flex; min-height: 0; }
@@ -151,16 +151,16 @@ const STYLES = `
 .nk-as--nav-translucent .nk-as__nav { background: var(--color-surface-translucency-sidebar); }
 .nk-as--expanded .nk-as__nav { width: 208px; }
 .nk-as--rail .nk-as__nav { width: calc(var(--space-12) + var(--space-2)); align-items: stretch; }
-.nk-as__navlabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-chrome-muted); font-weight: var(--font-weight-semibold); margin: var(--space-1) var(--space-2); white-space: nowrap; }
+.nk-as__navlabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-chrome-muted); font-weight: var(--font-weight-label); margin: var(--space-1) var(--space-2); white-space: nowrap; }
 .nk-as--rail .nk-as__navlabel { display: none; }
 .nk-as__navspacer { flex: 1 1 auto; }
 
 /* ── Content region: transparent so the facet field shows through (like chat) ── */
 .nk-as__content { position: relative; flex: 1 1 auto; min-width: 0; padding: var(--space-4); overflow: hidden; }
-.nk-as__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-as__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
 .nk-as__card { position: relative; padding: var(--space-4); min-width: var(--size-container-xs); max-width: 320px; }   /* on a phone, the stage cuts it off */
-.nk-as__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-as__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-as__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-as__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-as__content-enter { animation: nk-as-fade .22s cubic-bezier(.2,0,0,1); }

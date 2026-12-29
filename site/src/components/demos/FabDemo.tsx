@@ -73,7 +73,7 @@ const STYLES = `
    sheen is a catch-light, NOT a glow). Level3 floating-chrome elevation. */
 .nk-fab {
   font-family: inherit;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
   cursor: pointer;
   border: var(--space-px) solid transparent;
   display: inline-flex;
@@ -144,7 +144,7 @@ const STYLES = `
 .nk-fab-stage__caption {
   position: absolute; top: var(--space-3); left: var(--space-4);
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold);
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label);
 }
 /* The pinned slot: consistent inset from the corner; items right-align to it. */
 .nk-fab-anchor {
@@ -199,7 +199,7 @@ const STYLES = `
 
 .nk-fab-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
 .nk-fab-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-fab-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-fab-demo__count b { color: var(--color-accent-primary); }
 `;

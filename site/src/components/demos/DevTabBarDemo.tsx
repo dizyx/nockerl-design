@@ -17,7 +17,7 @@ import { NockerlButton, NockerlIcon, NockerlTabs, type TabItemDef } from '@dizyx
 const STYLES = `
 .nk-dtb-demo { font-family: var(--font-family-sans); }
 .nk-dtb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-dtb-demo__bar { margin-bottom: var(--space-4); }
 .nk-dtb-demo__code { margin: 0; font-family: var(--font-family-mono); font-size: var(--font-size-12);
   line-height: var(--font-line-height-20); color: var(--color-on-card-muted); white-space: pre; }

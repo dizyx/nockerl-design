@@ -43,7 +43,7 @@ const STYLES = `
   overflow: hidden;
 }
 .nk-wz__head { padding: var(--space-5) var(--space-5) var(--space-4); }
-.nk-wz__eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-wz__eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── The internal STEP INDICATOR is the real NockerlStepper primitive (composed below).
    It owns the disc + connector + status recipe (done = cyan, no green in the system);

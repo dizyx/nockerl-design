@@ -51,7 +51,7 @@ const STYLES = `
   width: var(--space-12); height: var(--space-12); border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 12%, transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
@@ -61,7 +61,7 @@ const STYLES = `
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
   background: var(--color-card-surface2);
   color: var(--color-on-card); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium); white-space: nowrap;
+  font-weight: var(--font-weight-label); white-space: nowrap;
   border: var(--space-px) solid var(--color-card-hairline);
 }
 /* ACTIVE = the ONE brand cyan wash (the selection signal). Text flips to on-cyan ink.
@@ -80,7 +80,7 @@ const STYLES = `
 /* ── demo scaffolding ── */
 .nk-sd-demo__sec + .nk-sd-demo__sec { margin-top: var(--space-6); }
 .nk-sd-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sd-demo__row { display: flex; gap: var(--space-5); flex-wrap: wrap; align-items: center; }
 .nk-sd-demo__row--tight { gap: var(--space-4); }
 .nk-sd-demo__col { display: flex; flex-direction: column; gap: var(--space-3); }

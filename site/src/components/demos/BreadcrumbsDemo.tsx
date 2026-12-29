@@ -27,7 +27,7 @@ export const compose = { tier: 'leaf' } satisfies ComposeContract;
 const STYLES = `
 .nk-bc-demo { font-family: var(--font-family-sans); }
 .nk-bc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-bc-demo__lbl + .nk-bc-bar, .nk-bc-bar + .nk-bc-demo__lbl { margin-top: 0; }
 .nk-bc-demo__block + .nk-bc-demo__block { margin-top: var(--space-5); }
 /* The phone-narrow stage: a real mobile content width (the size ramp's

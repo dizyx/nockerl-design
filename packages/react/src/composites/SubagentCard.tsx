@@ -123,7 +123,7 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 
 /* Alone: one part below the other, each with a line above it. */
 .nk-sub__part { box-sizing: border-box; padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
-.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sub__part--steps { padding: var(--space-1) var(--space-3) 0; }
 .nk-sub__part--steps > .nk-opens:first-child { border-top-color: transparent; }
 .nk-sub__part--steps > .nk-sub__latest:last-child { box-sizing: border-box; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
@@ -140,7 +140,7 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .nk-sub__how { display: flex; }
 .nk-sub__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-medium) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
+.nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-label) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
 .nk-sub--small > :is(.nk-cut, .nk-sub__latest) { margin-top: var(--space-0-5); }
 .nk-surface.nk-sub--small > :has(+ .nk-opens):not(.nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-px)); }
 .nk-sub__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

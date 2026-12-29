@@ -94,7 +94,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled__lbl {
   flex: 0 0 auto;
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-tight);
   text-transform: uppercase;
   color: var(--color-on-card-muted);
@@ -106,7 +106,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled--section .nk-dv-labeled__lbl {
   font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-normal);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
 }
 `;
 

@@ -92,7 +92,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
   min-height: var(--space-10); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   background: transparent; border: var(--border-width-selection) solid transparent; border-radius: var(--radius-control);
   text-align: left; color: var(--color-on-chrome-muted); cursor: pointer; font: inherit;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   transition: background-color .12s, color .12s, transform .12s var(--motion-easing-standard), border-color .12s;
 }
 /* HOVER on an unselected row is the Swift nav row's ladder exactly: the ink raises from
@@ -140,7 +140,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 /* trailing count pill: neutral (mono) or attention (warm). */
 .nk-nav__count { box-sizing: border-box; flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
-  font-weight: var(--font-weight-medium); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
+  font-weight: var(--font-weight-label); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }
 .nk-nav__count--attention { color: ${softInk('var(--color-dot-attention)', 'var(--color-on-chrome)')}; background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
 

@@ -295,7 +295,7 @@ public struct NockerlTabs<Panel: View>: View {
             Text(item.label)
                 // Outfit token face, uniform .medium (law §11 caps weight at 500). Selection
                 // reads via the cyan ink + the sliding underline, never via extra weight.
-                .font(.nockerl(size: size.fontSize, weight: .medium))
+                .font(.nockerl(size: size.fontSize, weight: .nockerlLabel))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .fixedSize()

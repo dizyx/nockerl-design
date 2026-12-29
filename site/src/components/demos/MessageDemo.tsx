@@ -11,7 +11,7 @@ const STYLES = `
 .nk-msgd { font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
 .nk-msgd__sec + .nk-msgd__sec { margin-top: var(--space-6); }
 .nk-msgd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-msgd__row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
 /* A message brings the space above it along, so the stage has none at the top. */
 .nk-msgd__stage { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);

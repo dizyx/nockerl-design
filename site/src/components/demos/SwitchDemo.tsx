@@ -53,9 +53,9 @@ const STYLES = `
 .nk-sw-demo__grid { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: center; }
 .nk-sw-demo__cell { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .nk-sw-demo__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sw-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sw-demo__lbl + .nk-sw-demo__lbl, .nk-sw-demo__sect { margin-top: var(--space-6); }
 .nk-sw-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-sw-demo__count b { color: var(--color-accent-primary); }

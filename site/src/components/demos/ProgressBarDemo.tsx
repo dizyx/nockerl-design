@@ -49,14 +49,14 @@ export type { ProgressSize, ProgressTone };
 const STYLES = `
 .nk-pb-demo { font-family: var(--font-family-sans); color: var(--color-on-card); max-width: 560px; }
 .nk-pb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-pb-block + .nk-pb-block { margin-top: var(--space-8); }
 
 /* The readout line: label LEFT, % RIGHT, both on the SAME baseline. */
 .nk-pb-read { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
-.nk-pb-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); min-width: 0;
+.nk-pb-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-pb-read__pct { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-pb-read__pct { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   color: var(--color-on-card); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .nk-pb-read__pct--muted { color: var(--color-on-card-muted); }
 
@@ -65,7 +65,7 @@ const STYLES = `
 
 /* Status meta under a bar: never color alone (icon + word + the tone). */
 .nk-pb-meta { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2);
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium); }
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label); }
 .nk-pb-meta svg { display: block; width: 14px; height: 14px; }
 .nk-pb-meta--success { color: var(--color-status-success); }
 .nk-pb-meta--error { color: var(--color-status-error); }
@@ -76,7 +76,7 @@ const STYLES = `
   border-radius: var(--radius-control); display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-pb-driver__row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .nk-pb-driver__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-pb-driver__val { margin-left: auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card); }
 /* The % control composes the real NockerlSlider primitive (recessed well + lifted cyan
    thumb live in NOCKERL_SLIDER_STYLES); this wrapper just lets it grow in the driver row. */

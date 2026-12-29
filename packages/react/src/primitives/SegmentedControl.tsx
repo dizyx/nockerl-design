@@ -185,10 +185,10 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 .nk-sg__seg { box-sizing: border-box; position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: var(--border-width-selection) solid transparent; background: transparent; cursor: pointer; white-space: nowrap;
   border-radius: calc(var(--radius-control) - var(--space-0-5)); font: inherit;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); transition: color .2s, font-weight .2s, border-color .2s; }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); transition: color .2s, border-color .2s; }
 .nk-sg--full .nk-sg__seg { flex: 1 1 0; }              /* equal-width when stretched */
 /* Selected ink is CYAN-on-plain: with no fill beneath it, the on-accent pick is moot. */
-.nk-sg__seg[aria-checked="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-medium); }
+.nk-sg__seg[aria-checked="true"] { color: var(--color-accent-primary); }
 .nk-sg__seg:not([aria-checked="true"]):not(:disabled):hover { color: var(--color-on-card); }
 .nk-sg__seg:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-sg__seg:disabled { cursor: not-allowed; color: var(--color-on-card-muted); opacity: .5; }

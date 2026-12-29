@@ -58,7 +58,7 @@ function readout(used: number, total: number): string {
 const STYLES = `
 .nk-ctx-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-ctx-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-ctx-grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .nk-ctx-grid--2 { grid-template-columns: 3fr 2fr; } }
 /* The CARD: depth lives here, lit from above (neutral shadow + top catch-light).
@@ -67,7 +67,7 @@ const STYLES = `
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
 .nk-ctx-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
-.nk-ctx-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0; }
+.nk-ctx-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); margin: 0; }
 .nk-ctx-card__engine { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-ctx-card__engine svg { display: block; width: 14px; height: 14px; }
 
@@ -77,9 +77,9 @@ const STYLES = `
 .nk-bar-read { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .nk-bar-read__fig { font-family: var(--font-family-mono); font-size: var(--font-size-20);
   line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); color: var(--color-on-card); }
-.nk-bar-read__fig em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-bar-read__fig em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-bar-read__state { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-tight); text-transform: uppercase; }
+  font-weight: var(--font-weight-label); letter-spacing: var(--font-tracking-tight); text-transform: uppercase; }
 .nk-bar-read__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); flex: 0 0 auto; }
 /* The TRACK + FILL + threshold ticks now live in the NockerlGauge primitive (.nk-gauge-bar*). */
 .nk-bar-scale { display: flex; justify-content: space-between; font-family: var(--font-family-mono);
@@ -93,7 +93,7 @@ const STYLES = `
 .nk-ring__count { font-family: var(--font-family-mono); font-size: var(--font-size-14); color: var(--color-on-card); }
 .nk-ring__count em { font-style: normal; color: var(--color-on-card-muted); }
 .nk-ring__state { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: var(--font-tracking-tight); }
+  font-weight: var(--font-weight-label); text-transform: uppercase; letter-spacing: var(--font-tracking-tight); }
 .nk-ring__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); flex: 0 0 auto; }
 
 /* ── Band legend (shared) ────────────────────────────────────────────────────── */
@@ -114,7 +114,7 @@ const STYLES = `
   border-radius: var(--radius-control); display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-driver__row { display: flex; align-items: center; gap: var(--space-3); }
 .nk-driver__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-driver__val { margin-left: auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card); }
 /* The NockerlSlider primitive owns the recessed well + lifted cyan thumb; this wrapper just
    lets it grow beside the step buttons in the driver row. */

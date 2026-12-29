@@ -123,7 +123,7 @@ const STYLES = `
 
 /* ── Showcase scaffolding ────────────────────────────────────────────────────── */
 .nk-fv-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-fv-demo__group + .nk-fv-demo__group { margin-top: var(--space-8); }
 .nk-fv-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-fv-demo__count b { color: var(--color-accent-primary); }

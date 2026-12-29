@@ -157,7 +157,7 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
 .nk-opt__lead svg { display: block; width: 18px; height: 18px; }
 .nk-opt__dot { width: 9px; height: 9px; border-radius: var(--radius-pill); }
 .nk-opt__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-opt__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20);
+.nk-opt__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a typed-match highlight inside the primary (combobox / command palette). */
 .nk-opt__primary mark { box-sizing: border-box; background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }

@@ -110,7 +110,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-tip__x { font-size: var(--font-size-10); color: var(--color-on-card-muted); text-transform: uppercase; letter-spacing: var(--font-tracking-eyebrow); }
 .nk-tip__row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: var(--font-size-12); }
 .nk-tip__swatch { width: 8px; height: 8px; border-radius: var(--radius-pill); flex: 0 0 auto; }
-.nk-tip__val { margin-left: auto; font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-tip__val { margin-left: auto; font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-label); }
 @media (prefers-reduced-motion: reduce) {
   .nk-plot__line { animation: none; }
   .nk-pt__dot { transition: none; }

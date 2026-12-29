@@ -26,7 +26,7 @@ const STYLES = `
 .nk-btn-demo__row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
 .nk-btn-demo__row + .nk-btn-demo__row { margin-top: var(--space-4); }
 .nk-btn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-btn-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-btn-demo__count b { color: var(--color-accent-primary); }
 `;

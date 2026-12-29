@@ -19,7 +19,7 @@ import { NockerlBadge, NockerlClusterGrid, NockerlNodeCell, NockerlSegmentedCont
 const STYLES = `
 .nk-cgd { font-family: var(--font-family-sans); }
 .nk-cgd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-cgd__ctl { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); }
 .nk-cgd__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-cgd__count b { color: var(--color-accent-primary); }

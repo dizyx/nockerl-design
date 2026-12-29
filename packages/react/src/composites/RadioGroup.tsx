@@ -180,7 +180,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; overflow-wrap: break-word; }
 /* Cards beside each other can be narrower than a normal word, and that one stays in one piece. */
 .nk-rg--horizontal .nk-ro--card .nk-ro__text { overflow-wrap: normal; }
-.nk-ro__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+.nk-ro__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-ro--sm .nk-ro__label { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 .nk-ro__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
@@ -222,10 +222,10 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error); }
 .nk-rg__err-mark { box-sizing: border-box; display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
   border-radius: var(--radius-pill); border: var(--space-px) solid currentColor;
-  font-size: var(--font-size-10); font-weight: var(--font-weight-medium); line-height: 1; }
+  font-size: var(--font-size-10); font-weight: var(--font-weight-label); line-height: 1; }
 
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
-.nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+.nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-card); margin: 0 0 var(--space-3); }
 .nk-rg__req { color: var(--color-status-error); margin-left: var(--space-1); }
 

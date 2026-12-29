@@ -28,7 +28,7 @@ import { NockerlButton, NockerlIcon, NockerlSegmentedControl, NockerlSkeleton, N
 const STYLES = `
 .nk-sk-demo { font-family: var(--font-family-sans); color: var(--color-on-card); max-width: 560px; }
 .nk-sk-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── The containing CARD: depth lives HERE (lifted), skeletons sit recessed ──── */
 /* Bg / hairline / radius / shadow come from the NockerlSurface primitive; only padding stays. */
@@ -84,16 +84,16 @@ const STYLES = `
 .nk-ld-body { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-ld-chiprow { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 .nk-ld-chip { height: var(--space-6); border-radius: var(--radius-pill); padding: 0 var(--space-3);
-  display: inline-flex; align-items: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+  display: inline-flex; align-items: center; font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-normal); background: var(--color-accent-primary-soft); color: var(--color-accent-primary); }
 .nk-ld-row { display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4); min-height: calc(var(--space-12) + var(--space-2)); }
 .nk-ld-row + .nk-ld-row { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-ld-avatar { width: 28px; height: 28px; border-radius: var(--radius-pill); flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center; background: var(--color-card-surface3);
-  color: var(--color-on-card); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card); font-size: var(--font-size-12); font-weight: var(--font-weight-label); }
 .nk-ld-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-ld-row__p { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20);
+.nk-ld-row__p { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 .nk-ld-row__s { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }

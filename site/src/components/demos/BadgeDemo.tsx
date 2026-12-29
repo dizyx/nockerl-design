@@ -63,14 +63,14 @@ const STYLES = `
   width: var(--space-10); height: var(--space-10); border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
 }
 
 /* ── demo scaffolding ── */
 .nk-badge-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-badge-demo__row--tight { gap: var(--space-3); }
 .nk-badge-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-badge-demo__lbl + .nk-badge-demo__row { margin-bottom: var(--space-6); }
 /* spacing wrapper around a NockerlDivider; the rule itself is drawn by the primitive */
 .nk-badge-demo__sep { margin: var(--space-2) 0 var(--space-6); }

@@ -72,7 +72,7 @@ public struct NockerlNavRow<Icon: View>: View {
                     // §11 ramp caps weight at 500: selected is MEDIUM (was `.semibold`
                     // 600, over-cap); unselected drops one tick to `.light`, so selection
                     // reads by weight, not a fill.
-                    .font(.nockerl(size: NockerlFontSize.size14, weight: selected ? .medium : .light))
+                    .font(.nockerl(size: NockerlFontSize.size14, weight: selected ? .nockerlLabel : .light))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)

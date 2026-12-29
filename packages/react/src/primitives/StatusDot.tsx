@@ -147,7 +147,7 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 /* a dot paired with a visible label, baseline / center aligned and evenly spaced */
 .nk-sd-pair { display: inline-flex; align-items: center; gap: var(--nk-sd-gap, var(--space-2)); }
 .nk-sd-pair__label { font-size: var(--nk-sd-label-font); line-height: 1; color: var(--color-on-card);
-  font-weight: var(--font-weight-medium); white-space: nowrap; }
+  font-weight: var(--font-weight-label); white-space: nowrap; }
 .nk-sd-pair__label--muted { color: var(--color-on-card-muted); }
 
 /* visually-hidden text alternative (state announced, not conveyed by color alone) */

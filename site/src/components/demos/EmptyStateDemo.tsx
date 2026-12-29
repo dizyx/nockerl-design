@@ -80,7 +80,7 @@ function RegionHeader({ title, sig = true }: { title: string; sig?: boolean }) {
 // (icon sizing, the region min-height that matches the sibling cards).
 const STYLES = `
 .nk-es-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-es-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-es-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-es-demo__grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 .nk-es-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-es-demo__count b { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
@@ -94,7 +94,7 @@ const STYLES = `
 .nk-es-demo .nk-es-region--chat { background: var(--color-chat-bg); }       /* the thread ground */
 /* a faux sheet header (title + dots + cyan signature line) so the region reads as a real screen */
 .nk-es-region__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: var(--space-px) solid var(--color-card-hairline); flex: 0 0 auto; }
-.nk-es-region__title { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); color: var(--color-on-card); letter-spacing: var(--font-tracking-normal); }
+.nk-es-region__title { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); letter-spacing: var(--font-tracking-normal); }
 .nk-es-region__sig { height: var(--space-0-5); flex: 0 0 auto; background: linear-gradient(90deg, var(--color-accent-primary), transparent); }
 .nk-es-region__dots { margin-left: auto; display: inline-flex; gap: var(--space-1); }
 .nk-es-region__dots i { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--color-on-card-muted); opacity: .5; display: block; }

@@ -52,7 +52,7 @@ const INTENT_COLOR: Record<NockerlToastIntent, string> = {
 const STYLES = `
 .nk-to-demo { font-family: var(--font-family-sans); display: flex; flex-direction: column; gap: var(--space-5); }
 .nk-to-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 /* trigger row: each severity spawns a toast; the trigger is the REAL secondary <NockerlButton>,
    its per-intent color carried by a small round SWATCH in the leading-icon slot. */
 .nk-to-demo__row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
@@ -79,7 +79,7 @@ const STYLES = `
 .nk-to-stage__ghost span:nth-child(3) { width: 74%; }
 .nk-to-stage__corner { position: absolute; top: var(--space-3); left: var(--space-4);
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 /* the toast viewport: bottom-right of the stage (echoes the Voice HUD anchor), newest on TOP. */
 .nk-to-vp { position: absolute; right: var(--space-4); bottom: var(--space-4); left: var(--space-4);
   display: flex; flex-direction: column-reverse; align-items: flex-end; gap: var(--space-2);

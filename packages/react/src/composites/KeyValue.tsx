@@ -56,7 +56,7 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv__fact { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-4); padding: var(--nk-kv-above) var(--nk-kv-side); }
 .nk-kv__fact + .nk-kv__fact { border-top: var(--space-px) solid var(--color-card-hairline); }
 /* When the list is narrower than that, the value has no room beside the label. Then it goes below, and each takes a whole row. */
-.nk-kv__label { flex: 1 0 var(--nk-kv-column); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
+.nk-kv__label { flex: 1 0 var(--nk-kv-column); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); font-weight: var(--font-weight-label); overflow-wrap: anywhere; }
 .nk-kv__value { flex: 9999 1 calc(var(--nk-kv-narrow) - 2 * var(--nk-kv-side) - var(--nk-kv-column) - var(--space-4)); min-width: 0; margin: 0; display: flex; align-items: flex-start; gap: var(--space-2); }
 /* A picture has no line of words for the label to stand on. So the label goes to its middle, and the words of the value stand beside it. */
 .nk-kv__fact:has(.nk-kv__own > ${PICTURE}, .nk-kv__own > :first-child > ${PICTURE}) { align-items: center; }

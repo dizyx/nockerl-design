@@ -52,7 +52,7 @@ interface SplitAction extends MenuItem {
 
 const STYLES = `
 .nk-sb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-sb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-sb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-sb-demo__hint { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-1) 0 var(--space-3); }
 /* key hints compose the real NockerlKbd raised keycap. No hand-rolled <kbd> style here. */
 .nk-sb-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
@@ -67,14 +67,14 @@ const STYLES = `
 .nk-sb-bar { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5); min-height: 248px; }
 .nk-sb-bar__col { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
 .nk-sb-bar__col--end { align-items: flex-end; }
-.nk-sb-bar__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+.nk-sb-bar__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 
 /* ── THE SPLIT BUTTON: two segments share ONE silhouette, a hairline seam between ── */
 /* The group: one shell. align-items:center (NOT stretch). Both segments carry the SAME height token, so a shared midline renders them identical. */
 .nk-sb { display: inline-flex; align-items: center; border-radius: var(--radius-control); position: relative; isolation: isolate; }
 /* Each segment is a real button; they butt together, the group rounds the OUTER corners.
    BUG FIX (not a height bug; both segments measure 40px): Starlight's docs content-flow rule adds margin-top to the second adjacent button (the caret), dropping it so it overhangs main top+bottom. Real fix = the not-content opt-out class on the group (zero added specificity); margin:0 backstops other host flow CSS. */
-.nk-sb__seg { box-sizing: border-box; margin: 0; font-family: inherit; font-weight: var(--font-weight-semibold); line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--space-px) solid transparent; background: transparent; color: inherit; position: relative; transition: filter .12s, transform .12s cubic-bezier(.2,0,0,1), background-color .12s, box-shadow .12s, border-color .12s; }
+.nk-sb__seg { box-sizing: border-box; margin: 0; font-family: inherit; font-weight: var(--font-weight-label); line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--space-px) solid transparent; background: transparent; color: inherit; position: relative; transition: filter .12s, transform .12s cubic-bezier(.2,0,0,1), background-color .12s, box-shadow .12s, border-color .12s; }
 .nk-sb__main > span { display: inline-flex; align-items: center; line-height: 1; } /* slot centerer: text/icon can't inflate the segment */
 .nk-sb__seg:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); z-index: 3; }
 .nk-sb__seg:disabled { cursor: not-allowed; }

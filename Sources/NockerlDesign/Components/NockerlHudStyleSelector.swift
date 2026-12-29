@@ -155,9 +155,9 @@ struct NockerlHudStyleDrawer: View {
         func weight(isSelected: Bool, isHighlighted: Bool) -> Font.Weight {
             switch self {
             case .inkOnly:
-                return isSelected ? .medium : .light
+                return isSelected ? .nockerlLabel : .light
             case .inkAndWeight:
-                return (isSelected || isHighlighted) ? .medium : .light
+                return (isSelected || isHighlighted) ? .nockerlLabel : .light
             }
         }
     }

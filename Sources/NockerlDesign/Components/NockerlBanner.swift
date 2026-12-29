@@ -83,7 +83,7 @@ public struct NockerlBanner: View {
                 VStack(alignment: .leading, spacing: NockerlSpace.space05) {
                     if let title {
                         Text(title)
-                            .font(.nockerl(size: NockerlFontSize.size14, weight: .medium))
+                            .font(.nockerl(size: NockerlFontSize.size14, weight: .nockerlLabel))
                             .foregroundColor(hue)
                     }
                     Text(message)
