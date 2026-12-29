@@ -24,6 +24,7 @@ type Shown = Pick<Scene, 'name' | 'widths' | 'waitFor' | 'mouse'>;
 type OnPage = {
   scenes: Shown[];
   show: (name: string, theme: string) => Promise<void>;
+  rest: () => Promise<void>;
   measure: (sheets: Record<string, string>) => { rules: number; left: string[] };
   read: () => { lines: number; missing: string[] };
 };
@@ -70,7 +71,11 @@ const turn = (page: Page): Promise<void> => page.evaluate(() => document.querySe
 async function take(page: Page, { name, waitFor, mouse }: Shown, width: number): Promise<Buffer> {
   await page.setViewportSize({ width, height: 800 });
   await page.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark'), name);
-  if (page === backwards) await turn(page);
+  if (page === backwards) {
+    await turn(page);
+    // For the browser these are new sheets, so everything that moves begins once more.
+    await page.evaluate(() => (globalThis as unknown as OnPage).rest());
+  }
   if (waitFor) await page.waitForSelector(waitFor);
   if (mouse) await page.hover(mouse);
   const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });
