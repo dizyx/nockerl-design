@@ -16,11 +16,17 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The ring of a `NockerlToast` counts down in Safari, too.** It was empty there from the beginning.
 - **The list of a `NockerlSelect` lies above the whole page,** so no column that scrolls and no dialog cuts it off. When there is no room below its field, it opens above it, or it gets lower and scrolls. The page holds still meanwhile, and a click beside the list only closes it. Until now, that click also pressed what was there.
 - **After a click on a `NockerlSelect`, the keys work in Safari, too.** Safari gives a button no focus when somebody clicks on it.
+- **A `NockerlSelect` has one ring for somebody with a keyboard,** ours in cyan. The white or black one of the browser lay on top of it.
 - **A `NockerlMenu` and a `NockerlPopover` in one line around a button:** `<NockerlMenu items={actions} onActivate={run}>`, and `<NockerlPopover label="Cluster" content={<Cluster />}>`. They lie above the whole page, so no column cuts them off, and take care of the keys and the focus by themselves. Without room on their side they open on another one, or they get lower and scroll. The forms with a function and with a `handleRef` stay as they are, and need no `stageRef`, `triggerRefs` or `boundaryRef` any more.
 - **An entry of a menu can be off, with `disabled`, or a real link, with `href`.** And `onActivate` also gets the click, for your own router.
 - **The list that an entry of a menu opens stands right beside its menu,** wherever that is. It stood too far to the right and too low, by as much as its menu was away from the corner of the stage. At the lower right it was outside of the window.
+- **Letters lead to an entry of a `NockerlMenu`,** as in a `NockerlSelect`: with "r" to "Rename". In both, a space belongs to the name as long as somebody types. In a select, it took the entry.
+- **The mouse may go straight to the list beside an entry.** The entries that it crossed on its way took the list away.
 - **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog that an entry opens gives it back to the button.
 - **The `place` of a `NockerlPopover` counts.** It did nothing until now.
+- **New: `NockerlEmptyState`,** for a list without entries, a search without a match, or something that could not be loaded: a sunken icon, a title, a text and buttons. It stands in the middle of the room that it gets, and `compact` is for a card or a narrow column.
+- **New: `NockerlSkeleton` and `NockerlSkeletonGroup`,** gray shapes in place of what is still loading. Each has the corners and the height of the real thing, so nothing moves when that is there. They pulse, or a light band runs across with `motion="shimmer"`. A screen reader hears the `label` of the group once, and none of the shapes.
+- **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
@@ -31,6 +37,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **A folder that is off in a `NockerlTree` stays as it is,** also with the arrow keys. A click did nothing already.
 - **A `NockerlChip` with nothing but an X is no longer "not pressed" for a screen reader.** Only one that somebody can choose says that, so pass `selected={false}` there.
 - **The number on a `NockerlNavItem` with `layout="stack"` stands beside the icon.** It lay on top of it, and nobody could read it.
+
+### Android
+
+- **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
+- **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
+- **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
 
 ## 2.6.1
 

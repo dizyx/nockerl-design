@@ -5,13 +5,14 @@
  * The focus is always on one entry, and that one is marked. Only when somebody opens the menu with the mouse, it is on the
  * list itself, and nothing is marked yet.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 import type { ComposeContract } from '../compose-contract.js';
 import { spend } from '../layers.js';
-import { besideMenu, follow } from '../place.js';
+import { besideMenu, follow, isOnTheWay, type Point } from '../place.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { isLetter, Typed } from '../typing.js';
 
 export type ItemKind = 'action' | 'checkbox' | 'radio';
 export interface MenuItem {
@@ -43,6 +44,9 @@ export interface MenuItem {
 
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
 const IconChevR = <NockerlIcon path="m9 6 6 6-6 6" />;
+
+/** How long the mouse has to stop at an entry on its way to a list, until it is meant after all, in milliseconds. */
+const STOPS = 200;
 
 const entriesOf = (list: HTMLElement | null): NodeListOf<HTMLElement> | undefined => list?.querySelectorAll<HTMLElement>('.nk-mn-item');
 
@@ -79,11 +83,18 @@ export interface MenuListProps {
 
 export function MenuList({ listRef, id, name, items, parent, byKey, shown, checks, radio, current, roomOf, onActivate, onBack, children }: MenuListProps) {
   const [active, setActive] = useState(-1);
-  /** It may have come up right under a mouse that lies there. As long as nobody moves that one, it does not count. */
-  const [lies, setLies] = useState(byKey);
+  /**
+   * A mouse that does not count: `lies`, because the list has come up right under it with a key and nobody has moved it,
+   * or `passes`, because it is on its way to the list beside an entry.
+   */
+  const [mouse, setMouse] = useState<'lies' | 'passes' | undefined>(byKey ? 'lies' : undefined);
+  /** Where it left the entry whose list is open, where it was a moment ago, and what happens when it stops there. */
+  const way = useRef<{ left: Point; before: Point; stops?: number | undefined } | null>(null);
+  useEffect(() => () => window.clearTimeout(way.current?.stops), []);
   /** Which entry has its list open, and whether somebody did that with a key. */
   const [beside, setBeside] = useState<{ entry: number; byKey: boolean } | null>(null);
   const besideRef = useRef<HTMLDivElement>(null);
+  const [typed] = useState(() => new Typed());
 
   useLayoutEffect(() => {
     const [menu, list] = [listRef.current, besideRef.current];
@@ -128,13 +139,16 @@ export function MenuList({ listRef, id, name, items, parent, byKey, shown, check
     else if (k === 'Home') focus(next(-1, 1), true);
     else if (k === 'End') focus(next(0, -1), true);
     else if (k === 'ArrowRight' && at?.submenu) openBeside(active, true);
-    else if (k === ' ' || (k === 'Enter' && at?.href === undefined)) entriesOf(listRef.current)?.[active]?.click();
-    else return; // Enter on a link belongs to the browser, which knows about new tabs
+    else if (k === 'Enter' && at?.href !== undefined) return; // it belongs to the browser, which knows about new tabs
+    else if (k === 'Enter' || (k === ' ' && !typed.goesOn)) entriesOf(listRef.current)?.[active]?.click();
+    else if (isLetter(e)) focus(typed.add(k, items.map((it) => (it.disabled ? undefined : it.label)), active), true);
+    else return;
     e.preventDefault();
   };
 
-  const point = (i: number): void => {
-    if (beside?.entry === i) return; // back from its list
+  const point = (i: number, at: Point): void => {
+    way.current = { left: at, before: at };
+    setMouse(undefined);
     if (items[i]!.disabled) {
       setActive(-1);
       listRef.current?.focus(ring(false));
@@ -161,7 +175,14 @@ export function MenuList({ listRef, id, name, items, parent, byKey, shown, check
       className: `nk-mn-item${it.danger ? ' nk-mn-item--danger' : ''}`,
       onFocus: () => setActive(i),
       onPointerMove: (e: PointerEvent<HTMLElement>) => {
-        if (beside || e.currentTarget !== document.activeElement) point(i);
+        const now = { x: e.clientX, y: e.clientY };
+        const on = way.current;
+        window.clearTimeout(on?.stops);
+        if (beside?.entry === i) way.current = { left: now, before: now };
+        else if (on && besideRef.current && isOnTheWay(on.left, on.before, now, besideRef.current.getBoundingClientRect())) {
+          setMouse('passes');
+          way.current = { left: on.left, before: now, stops: window.setTimeout(() => point(i, now), STOPS) };
+        } else if (beside || mouse || e.currentTarget !== document.activeElement) point(i, now);
       },
       onClick: (e: MouseEvent<HTMLElement>) => {
         if (it.disabled) return;
@@ -192,7 +213,7 @@ export function MenuList({ listRef, id, name, items, parent, byKey, shown, check
     <>
       <NockerlSurface
         ref={listRef} id={id} variant="panel" level={3} className={`nk-mn-menu${parent ? ' nk-mn-menu--sub' : ''}`} data-shown={shown}
-        data-mouse={lies ? 'lies' : undefined} role="menu" {...name} tabIndex={-1} onKeyDown={onKeyDown} onPointerMove={() => setLies(false)}
+        data-mouse={mouse} role="menu" {...name} tabIndex={-1} onKeyDown={onKeyDown} onPointerLeave={() => window.clearTimeout(way.current?.stops)}
       >
         {children}
         {items.map(entry)}

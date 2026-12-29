@@ -52,7 +52,7 @@ internal const val DISABLED_ALPHA = 0.38f
  */
 internal val MinTouchTarget: Dp = 40.dp
 
-/** The shared label style for controls (Space Grotesk, medium weight). */
+/** The words on a control, like the ones of a button: Outfit at 300, as in `labelLarge`. */
 internal val NockerlControlTextStyle: TextStyle
     @Composable get() = MaterialTheme.typography.labelLarge
 
