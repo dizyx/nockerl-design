@@ -24,32 +24,25 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+// The shapes stand where the rows will stand, so nothing moves
+// when the rows are there.
+import { NockerlSkeleton, NockerlSkeletonGroup } from '@dizyx/nockerl-react';
 
-// Mimic the FOOTPRINT of what is loading, so nothing shifts when
-// data lands. A skeleton is NOT a spinner and NOT a progress bar;
-// it has the content's shape.
-function SessionList({ loading, sessions }: Props) {
-  if (loading) {
+export function SessionList({ sessions }: { sessions?: Session[] }) {
+  if (!sessions) {
     return (
-      <div aria-busy aria-live="polite">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <SessionRowSkeleton key={i} />   // avatar + two lines + trailing value
+      <NockerlSkeletonGroup label="Loading the sessions">
+        {[1, 2, 3, 4].map((row) => (
+          <div key={row} className="session-row">
+            <NockerlSkeleton shape="avatar" size={28} />
+            <NockerlSkeleton lines={2} />
+          </div>
         ))}
-      </div>
+      </NockerlSkeletonGroup>
     );
   }
-  return <>{sessions.map((s) => <SessionRow key={s.id} {...s} />)}</>;
+  return sessions.map((one) => <SessionRow key={one.id} session={one} />);
 }
-
-// Primitive shapes compose any skeleton. `motion="pulse"` swaps
-// the sweep for a calm opacity pulse; both freeze under
-// prefers-reduced-motion.
-<Skeleton shape="avatar" size={28} />
-<Skeleton shape="thumb" radius="card" />
-<SkeletonText lines={3} />            {/* the last line renders shorter */}
-<Skeleton shape="button" motion="pulse" />
 ```
 
 </Fragment>
@@ -95,19 +88,11 @@ SessionRow(session: placeholder)
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'shape', type: "'line' | 'avatar' | 'thumb' | 'button' | 'chip'", default: "'line'", description: "The placeholder silhouette. Its radius matches the real thing it replaces: <code>avatar</code>/<code>chip</code> pill, <code>thumb</code> card radius, <code>button</code> control radius, <code>line</code> the track radius." },
-    { name: 'motion', type: "'shimmer' | 'pulse'", default: "'shimmer'", description: "Animation style. <code>shimmer</code> sweeps a token highlight across the block (transform only); <code>pulse</code> animates opacity. Both freeze under <code>prefers-reduced-motion</code>." },
-    { name: 'width', type: 'number | string', description: "Block width (px or any CSS length). Lines accept percentages; the last line of a <code>SkeletonText</code> is rendered shorter automatically." },
-    { name: 'size', type: 'number', description: "Convenience for square shapes (<code>avatar</code>): sets both width and height." },
-    { name: 'radius', type: "'track' | 'control' | 'card' | 'pill'", description: "Override the shape's default radius token when composing a custom footprint." },
-    { name: 'lines', type: 'number', default: '1', description: "On <code>SkeletonText</code>: how many stacked lines to render, with a consistent gap and a shorter final line." },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlSkeleton" of="NockerlSkeleton" />
 
-The skeletons are presentational (<code>aria-hidden</code>). Wrap the loading region in one element with <code>aria-busy</code> + <code>aria-live="polite"</code> so assistive tech hears a single "Loading" status, not every empty box.
+<PropsTable nameLabel="Prop" component="NockerlSkeletonGroup" of="NockerlSkeletonGroup" />
+
+With less motion, both stand still.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -127,7 +112,7 @@ view while it loads. `.unredacted()` keeps a part of it visible.
 Use a skeleton when you know the shape of what is coming. For waiting without a shape, use a
 [spinner](/components/spinner/). For a known length, use a [progress bar](/components/progress-bar/).
 
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
+- **Web:** `NockerlSkeleton`, and `NockerlSkeletonGroup` around all shapes for one thing.
 - **Kotlin:** draw it yourself, as shown above.
-- **Swift:** the system does it, without the moving highlight of the web spec.
+- **Swift:** the system does it, and its shapes stand still.
 </DocCallout>

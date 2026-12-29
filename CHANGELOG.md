@@ -24,6 +24,9 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The mouse may go straight to the list beside an entry.** The entries that it crossed on its way took the list away.
 - **The focus is back on the button before `onActivate` is called.** So an app can put it into a field from there, and a dialog that an entry opens gives it back to the button.
 - **The `place` of a `NockerlPopover` counts.** It did nothing until now.
+- **New: `NockerlEmptyState`,** for a list without entries, a search without a match, or something that could not be loaded: a sunken icon, a title, a text and buttons. It stands in the middle of the room that it gets, and `compact` is for a card or a narrow column.
+- **New: `NockerlSkeleton` and `NockerlSkeletonGroup`,** gray shapes in place of what is still loading. Each has the corners and the height of the real thing, so nothing moves when that is there. They pulse, or a light band runs across with `motion="shimmer"`. A screen reader hears the `label` of the group once, and none of the shapes.
+- **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.

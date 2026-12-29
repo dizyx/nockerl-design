@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 124,
-    "withContract": 124,
-    "leaf": 87,
-    "optional": 31,
+    "components": 126,
+    "withContract": 126,
+    "leaf": 88,
+    "optional": 32,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -254,6 +254,7 @@
         "Dialog",
         "Drawer",
         "EmptyState",
+        "EmptyState.dom.test",
         "Fab",
         "FileExplorer",
         "FileUpload",
@@ -801,10 +802,13 @@
         "Button",
         "FacetedBackground",
         "Icon",
+        "InsetIcon",
         "SearchField",
         "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "EmptyState.dom.test"
+      ]
     },
     "Fab": {
       "hierTier": "composite",
@@ -1004,6 +1008,7 @@
         "FormLayout",
         "IconButton",
         "JobRow",
+        "JumpToLatest",
         "Link",
         "List",
         "ListItem",
@@ -1046,7 +1051,6 @@
         "Tree",
         "Wizard",
         "_Breadcrumbs",
-        "_ScrollToBottom",
         "_toolIcons"
       ]
     },
@@ -1093,6 +1097,17 @@
         "_Breadcrumbs"
       ]
     },
+    "InsetIcon": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": [
+        "EmptyState"
+      ]
+    },
     "JobRow": {
       "hierTier": "composite",
       "tier": "optional",
@@ -1112,6 +1127,22 @@
       ],
       "consumers": [
         "JobRow.dom.test"
+      ]
+    },
+    "JumpToLatest": {
+      "hierTier": "primitive",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "FloatingPills",
+        "JumpToLatest.dom.test"
       ]
     },
     "Kbd": {
@@ -1882,8 +1913,13 @@
     },
     "Skeleton": {
       "hierTier": "primitive",
-      "tier": "leaf",
-      "slots": {},
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
       "owns": [],
       "hasContract": true,
       "renders": [
@@ -1892,7 +1928,9 @@
         "SegmentedControl",
         "Surface"
       ],
-      "consumers": []
+      "consumers": [
+        "Skeleton.dom.test"
+      ]
     },
     "Slider": {
       "hierTier": "primitive",
