@@ -170,13 +170,15 @@ On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWE
 | Status | What it says | |
 | --- | --- | --- |
 | `waiting` | Waiting | It is not its turn yet |
-| `running` | Running | The only one in cyan |
+| `running` | Running | A ring that turns. The only one in cyan |
 | `done` | A check without a word | Gray, because nobody has to look at it. A screen reader says "Done" |
-| `failed` | Failed | The only one in red |
-| `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
-| `needsAnswer` | Needs your answer | The only one in amber |
+| `failed` | Failed | An x. The only one in red |
+| `stopped` | Stopped | An empty square. Somebody stopped it. Gray, because nothing is broken |
+| `needsAnswer` | Needs your answer | A hand. The only one in amber |
 | `denied` | Denied | Somebody said no |
 | `unknown` | No sign | Its result was never written down. A screen reader says "Result not known" |
+
+Every other part has the same signs: [one sign for one thing](/foundations/iconography/#one-sign-for-one-thing).
 
 A screen reader says the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
 while it is on the page, that is read out once. A link in the second line can be reached by itself. On the web it opens in

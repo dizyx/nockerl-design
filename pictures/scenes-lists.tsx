@@ -149,7 +149,7 @@ const steps: Scene = {
         items={[
           { label: 'Write the notes', state: 'done' },
           { label: 'Look at the pictures', state: 'running', detail: '12 of 40' },
-          { label: 'Make the tag', state: 'blocked', detail: 'Waits for an answer' },
+          { label: 'Make the tag', state: 'blocked', detail: 'The key is missing' },
           { label: 'Look at the website', state: 'pending' },
         ]}
       />

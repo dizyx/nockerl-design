@@ -44,6 +44,7 @@ test.each([
   ['unsure', 'May not have sent'],
   ['notSent', 'Not sent'],
   ['working', 'Working'],
+  ['needsAnswer', 'Waits for you'],
   ['stopped', 'Stopped'],
   ['failed', 'Reply failed'],
 ] as const)('%s is not only a color and a sign', (status, word) => {
@@ -302,6 +303,9 @@ test('bad news is read out once, and only when it is news', () => {
   render(at('stopped'));
   render(at('unsure'));
   expect(heard()).toEqual(['Not sent: no connection', 'Stopped', 'May not have sent']);
+  // Nobody would wait for somebody who does not know it.
+  render(at('needsAnswer'));
+  expect(heard().at(-1)).toBe('Waits for you');
 });
 
 test('the buttons work, and an action that cannot be used does nothing', async () => {

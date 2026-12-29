@@ -143,6 +143,9 @@ export default function MessageDemo() {
           <NockerlMessage from="agent" status="working" meta={['12s']}>
             I look at the reconnect loop first.
           </NockerlMessage>
+          <NockerlMessage from="agent" status="needsAnswer" meta={['10:29 AM']}>
+            May I push it?
+          </NockerlMessage>
           <NockerlMessage from="agent" status="stopped" meta={['10:30 AM']}>
             I look at the reconnect loop first.
           </NockerlMessage>

@@ -32,12 +32,12 @@ test('a click opens a job, unless it is off', async () => {
   expect(clicks).toBe(1);
 });
 
-test('one that runs has a ring that turns, one that waits a clock, and one that is through its sign', async () => {
+test('one that runs has a ring that turns, one that waits a clock or a hand, and one that is through its sign', async () => {
   const signs = async (state: NockerlJobRowProps['state']): Promise<string> => {
     const row = await draw(<NockerlJobRow title="Build" state={state} />);
-    return row.querySelector('.nk-spin') ? 'ring' : row.querySelector('.nk-jr__queued') ? 'clock' : row.querySelector('.nk-li__ico svg') ? 'sign' : 'nothing';
+    return row.querySelector('.nk-spin') ? 'ring' : row.querySelector('.nk-jr__queued') ? 'clock' : row.querySelector('.nk-jr__asks') ? 'hand' : row.querySelector('.nk-li__ico svg') ? 'sign' : 'nothing';
   };
-  expect([await signs('running'), await signs('queued'), await signs('success'), await signs('warning'), await signs('error')]).toEqual(['ring', 'clock', 'sign', 'sign', 'sign']);
+  expect([await signs('running'), await signs('queued'), await signs('needsAnswer'), await signs('success'), await signs('warning'), await signs('error')]).toEqual(['ring', 'clock', 'hand', 'sign', 'sign', 'sign']);
 });
 
 test('the number only stands there until somebody has read it', async () => {
