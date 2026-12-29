@@ -15,6 +15,7 @@
 import components from './components-nav.json';
 import { menu } from './menu';
 import { nativeTagOf, oneOf, rowsOf, type PropRow } from './props';
+import { wip } from './wip';
 
 export interface Page {
   /** Where it is: `components/button`, or `index` for the start page. */
@@ -58,7 +59,8 @@ function find(id: string, site: Site): Page {
   return page;
 }
 const textAddress = (id: string, site: Site): string => `${site.address}/${find(id, site).id}.txt`;
-const listed = (id: string, site: Site): string => `- [${find(id, site).title}](${textAddress(id, site)}): ${find(id, site).description}`;
+const nameOf = ({ id, title }: Page): string => (wip.has(id) ? `${title} (WIP)` : title);
+const listed = (id: string, site: Site): string => `- [${nameOf(find(id, site))}](${textAddress(id, site)}): ${find(id, site).description}`;
 
 /** One page. */
 export function pageAsText(page: Page, site: Site): string {
@@ -147,14 +149,14 @@ export function pageAsText(page: Page, site: Site): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   const address = page.id === 'index' ? `${site.address}/` : `${site.address}/${page.id}/`;
-  return `# ${page.title}\n\n${page.description}\n\nOn the website: ${address}\n\n${back(words)}\n`;
+  return `# ${nameOf(page)}\n\n${page.description}\n\nOn the website: ${address}\n\n${back(words)}\n`;
 }
 
 /** The pages in the order of the menu. The start page is not in it, and comes first. */
 function groups(site: Site): { label: string; ids: string[] }[] {
   const inMenu = menu.flatMap((entry) => {
     if (entry.link) return [{ label: 'More', ids: [entry.link.replace(/^\/|\/$/g, '')] }];
-    if (entry.items !== components) return [{ label: entry.label, ids: (entry.items as { slug: string }[]).map((item) => item.slug) }];
+    if (entry.label !== 'Components') return [{ label: entry.label, ids: (entry.items as { slug: string }[]).map((item) => item.slug) }];
     return components.map((group) => ({ label: `${entry.label}: ${group.label}`, ids: group.items.map((item) => item.slug) }));
   });
   const known = new Set(inMenu.flatMap((group) => group.ids));
@@ -174,6 +176,6 @@ export const listOfPages = (site: Site): string =>
     '# Nockerl Design',
     `> The tokens, components and rules of every Nockerl app: React on the web, Jetpack Compose on Android, SwiftUI on macOS. This is version ${site.version}.`,
     `Each link leads to one page as plain text. All of them in one file, ${Math.round(allPages(site).length / 1000)} kB: ${site.address}/llms-full.txt`,
-    'The page of a component has an example and the parameters for each platform. When a package does not have the component, the example for it says so in its first line.',
+    'The page of a component has an example and the parameters for each platform. When a package does not have the component, the example for it says so in its first line. "WIP" behind a name means that the part is not finished: no package has it, or it is missing on a platform where one of our apps needs it.',
     ...groups(site).map((group) => `## ${group.label}\n\n${group.ids.map((id) => listed(id, site)).join('\n')}`),
   ].join('\n\n') + '\n';

@@ -102,6 +102,11 @@
   border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent);
 }
 
+/* "WIP" behind the name of a part that is not finished, see src/wip.ts. As quiet as a time: it is only for whoever looks for it. */
+.nk-wip.nk-wip { display: inline-block; margin-inline-start: var(--space-1); padding: 0 calc(var(--space-1) + var(--space-px)); border: var(--space-px) solid var(--color-card-hairline); border-radius: calc(var(--space-1) + var(--space-px)); background: none; color: var(--sl-color-gray-3);
+  font: var(--font-weight-regular) var(--font-size-10)/1.5 var(--font-family-sans); white-space: nowrap; }
+.nk-wip.nk-wip--title { margin: 0; font-size: var(--font-size-14); }
+
 /* == SINGLE-SOURCED: the values that ARE ours ==================================
    These eight docs-theme variables hold exactly the value of a design token, in BOTH
    themes, so they reference the token instead of restating it. A token change now
