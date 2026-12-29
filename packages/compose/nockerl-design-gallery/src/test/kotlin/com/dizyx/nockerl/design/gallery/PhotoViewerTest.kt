@@ -125,6 +125,49 @@ class PhotoViewerTest {
         }
 
     @Test
+    fun `a finger catches a photo on its way, and moves it from where it is`() =
+        showLarge(0) {
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("The next photo").performTouchInput { click() }
+            repeat(8) { frame() }
+            touch { down(Offset(200f, 400f)) }
+            val caught = large(1)!!.start
+            assertTrue("it is on its way: $caught", caught in 30f..380f)
+            repeat(5) { frame() }
+            assertEquals("it stands still below the finger", caught, large(1)!!.start, 0.5f)
+            touch { moveTo(Offset(180f, 400f), 16) }
+            touch { moveTo(Offset(160f, 400f), 16) }
+            assertEquals("and goes on with it from there", caught - 20, large(1)!!.start, 1.5f)
+            touch { up() }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertNear("then it gets to its place", 0f..411f, large(1)!!, 1f)
+            onNodeWithContentDescription("The photo before").performClick()
+            waitForIdle()
+            assertNear("the first one is still there", 0f..411f, large(0)!!, 1f)
+        }
+
+    @Test
+    fun `a finger that rests before it lets go is not quick`() =
+        showLarge(1) {
+            touch {
+                down(Offset(300f, 400f))
+                moveTo(Offset(280f, 400f), 16)
+                moveTo(Offset(220f, 400f), 16)
+                advanceEventTime(300)
+                up()
+            }
+            assertEquals("it stays", setOf(1), screen().photosAt(445f).keys)
+            touch {
+                down(Offset(300f, 400f))
+                moveTo(Offset(280f, 400f), 16)
+                moveTo(Offset(220f, 400f), 16)
+                up()
+            }
+            assertEquals("a quick one goes on", setOf(2), screen().photosAt(445f).keys)
+        }
+
+    @Test
     fun `pulled down it closes, and pulled up it does not`() =
         showLarge(2) {
             touch { swipe(Offset(200f, 500f), Offset(200f, 300f), 300) }

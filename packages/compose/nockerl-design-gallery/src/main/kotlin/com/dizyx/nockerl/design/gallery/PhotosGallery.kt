@@ -36,10 +36,19 @@ private fun MessagesWithPhotos() {
     ChatStage {
         Says(
             "Ten screens. Look at the fifth one first.",
-            photosOf(PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE, WINDOW),
+            photosOf(
+                PhoneScreen,
+                WindowScreen,
+                PhoneScreen,
+                PhoneScreen,
+                WindowScreen,
+                PhoneScreen,
+                PhoneScreen,
+                WindowScreen,
+            ),
         )
-        Says("Two of a phone.", photosOf(PHONE, PHONE))
-        Says("And this is the new page.", photosOf(WINDOW))
+        Says("Two of a phone.", photosOf(PhoneScreen, PhoneScreen))
+        Says("And this is the new page.", photosOf(WindowScreen))
     }
 }
 
@@ -48,12 +57,12 @@ private fun MessagesWithPhotos() {
 @Preview
 @Composable
 fun GalleryPhotosOther() {
-    val some = photosOf(PHONE, PHONE, PHONE)
+    val some = photosOf(PhoneScreen, PhoneScreen, PhoneScreen)
     ChatStage {
         Says("One line of text, a long page, and a small sign.", photosOf(1200 to 60, 1080 to 8000, 60 to 60))
         Says("One still loads.", some.mapIndexed { i, photo -> photo.copy(isLoading = i == 1) })
         Says("One is gone.", some.mapIndexed { i, photo -> photo.copy(isGone = i == 1) })
-        Column(Modifier.width(200.dp)) { Says("In a narrow message.", photosOf(WINDOW)) }
+        Column(Modifier.width(200.dp)) { Says("In a narrow message.", photosOf(WindowScreen)) }
     }
 }
 
@@ -65,10 +74,10 @@ private fun Says(
     NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos) }) { Text(words) }
 }
 
-private val PHONE = 390 to 844
-private val WINDOW = 1280 to 800
+internal val PhoneScreen = 390 to 844
+internal val WindowScreen = 1280 to 800
 
-private fun photosOf(vararg sizes: Pair<Int, Int>): List<NockerlPhoto> =
+internal fun photosOf(vararg sizes: Pair<Int, Int>): List<NockerlPhoto> =
     sizes.mapIndexed { i, (width, height) ->
         NockerlPhoto("$i", "Photo ${i + 1}", width, height) { Picture(i) }
     }

@@ -43,6 +43,12 @@ internal class PhotoLook(
 
     val part: Double get() = grown.at
 
+    /** Whether it is as large as the screen. While it still grows, nobody can aim at anything. */
+    val isUp: Boolean get() = part > 0.99
+
+    /** How far the photos are moved in this moment, to the side and down. */
+    val moved: Pair<Double, Double> get() = side.at to down.at
+
     /** How close it is in this moment. */
     val now: Zoom get() = from.toward(zoom, near.at)
 
@@ -64,6 +70,15 @@ internal class PhotoLook(
         this.side.rest(side)
         this.down.rest(down)
         frame++
+    }
+
+    /** A finger has let go. The photos go on as quickly as it was, in pixels for each second. */
+    fun letGo(
+        side: Double,
+        down: Double,
+    ) {
+        this.side.speed = side
+        this.down.speed = down
     }
 
     fun hold(zoom: Zoom) {
@@ -90,7 +105,7 @@ internal class PhotoLook(
 
     /** Another photo is shown. It stands where the next one stood, and comes from there. */
     fun comesFrom(way: Double) {
-        side.rest(side.at + way)
+        side.at += way
         hold(Zoom.FAR)
         moves = true
     }
