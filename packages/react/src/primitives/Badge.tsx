@@ -88,12 +88,18 @@ const SOLID: Record<NockerlBadgeTone, { bg: string; fg: string }> = {
   neutral: { bg: 'var(--color-dot-idle)', fg: 'var(--color-canvas)' },
 };
 
-// SOFT: a color is for what needs somebody. Everything else is gray, because a label is no button.
-const SOFT: Partial<Record<NockerlBadgeTone, string>> = {
+// SOFT per tone, for the wash and the edge: a color is for what needs somebody. Everything else is gray, because a label is no button.
+const GRAY = 'var(--color-on-card-muted)';
+const SOFT: Record<NockerlBadgeTone, string> = {
+  accent: GRAY,
+  info: GRAY,
+  success: GRAY,
   warning: 'var(--color-status-warning)',
   danger: 'var(--color-status-error)',
+  neutral: GRAY,
 };
-const GRAY = 'var(--color-on-card-muted)';
+/** The words of a soft one. Without any color, `accent` and `info` still stand out from `neutral` and `success`, which only stand beside something. */
+const softWords = (tone: NockerlBadgeTone): string => (tone === 'accent' || tone === 'info' ? 'var(--color-on-card)' : softInk(SOFT[tone]));
 
 // The dot uses the SOLID fill of its tone (a pure signal, no label).
 const DOT: Record<NockerlBadgeTone, string> = {
@@ -223,9 +229,9 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
     variant === 'solid'
       ? { background: color ?? SOLID[tone].bg, color: color ? 'var(--color-on-accent)' : SOLID[tone].fg }
       : {
-          background: `color-mix(in srgb, ${hue ?? GRAY} 16%, transparent)`,
-          color: hue ? softInk(hue) : 'var(--color-on-card)',
-          borderColor: `color-mix(in srgb, ${hue ?? GRAY} 30%, transparent)`,
+          background: `color-mix(in srgb, ${hue} 16%, transparent)`,
+          color: color ? softInk(color) : softWords(tone),
+          borderColor: `color-mix(in srgb, ${hue} 30%, transparent)`,
         };
 
   return (
