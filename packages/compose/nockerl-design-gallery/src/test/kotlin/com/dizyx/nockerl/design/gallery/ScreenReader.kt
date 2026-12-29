@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -40,6 +41,15 @@ internal fun ComposeUiTest.readingOrder(): List<String> {
     // When there is only one stop, there is none after it.
     val first = next.keys.firstOrNull { next[it] != null && it !in next.values } ?: return all
     return generateSequence(first) { next[it] }.map { nodes.getValue(it).words() }.filter { it.isNotEmpty() }.toList()
+}
+
+/** What Android tells a screen reader about something: what kind of control it is, and how it is doing. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.heardAbout(tag: String): String {
+    val node = onNodeWithTag(tag).fetchSemanticsNode()
+    val said = (node.root as ViewRootForTest).view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)!!
+    val kind = node.config.getOrNull(SemanticsProperties.Role) ?: said.className.toString().substringAfterLast('.')
+    return listOfNotNull(kind, said.stateDescription).joinToString()
 }
 
 private fun SemanticsNode.withEverythingInIt(): List<SemanticsNode> =

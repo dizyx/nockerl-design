@@ -45,6 +45,7 @@ import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
@@ -54,6 +55,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
+import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlSystemLine
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
@@ -82,7 +84,7 @@ class AskedBeforehandTest {
     @Before
     fun host() = declareHostActivity()
 
-    private val chatParts =
+    private val parts =
         mapOf<String, @Composable () -> Unit>(
             "code" to { NockerlCodeBlock(code = SCRIPT, filename = "Input") },
             "code with broken lines" to { NockerlCodeBlock(code = SCRIPT, filename = "Command", wrap = true) },
@@ -148,11 +150,15 @@ class AskedBeforehandTest {
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a spinner" to { NockerlSpinner(track = true) },
+            "a switch" to { NockerlSwitch(true, {}) },
+            "a switch with its words" to
+                { NockerlSwitch(true, {}, label = SCRIPT, description = REASON, loading = true) },
         )
 
     @Test
-    fun `every chat part says beforehand how high it will be`() {
-        for ((name, part) in chatParts) {
+    fun `every part says beforehand how high it will be`() {
+        for ((name, part) in parts) {
             for (fontScale in listOf(1f, 1.3f, 2f)) {
                 showInChat(density = 2.625f, fontScale = fontScale, content = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
