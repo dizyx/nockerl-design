@@ -11,7 +11,8 @@ export const menu = [
     label: 'Getting started',
     items: [
       { label: 'Installation', slug: 'getting-started/installation' },
-      { label: 'Principles', slug: 'getting-started/principles' },
+      { label: 'How we design', slug: 'getting-started/how-we-design' },
+      { label: 'Something new', slug: 'getting-started/something-new' },
     ],
   },
   {
@@ -27,7 +28,6 @@ export const menu = [
       { label: 'Motion', slug: 'foundations/motion' },
       { label: 'Gradients', slug: 'foundations/gradients' },
       { label: 'Iconography', slug: 'foundations/iconography' },
-      { label: 'Design laws', slug: 'foundations/design-laws' },
       { label: 'Platform gotchas', slug: 'foundations/platform-gotchas' },
     ],
   },
