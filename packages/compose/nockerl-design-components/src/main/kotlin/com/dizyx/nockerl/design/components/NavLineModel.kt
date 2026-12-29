@@ -56,6 +56,10 @@ internal class NavLineModel(
     /** The page that stands alone, or first. Where there is no room for two, that is the second one, because it came later. */
     val shown: String get() = second.id?.takeIf { room?.isBeside == false } ?: open
 
+    /** Counts how often another screen has brought another page. */
+    var swaps by mutableIntStateOf(0)
+        private set
+
     /** Counts how often a finger has come or gone, so that the clock hears of it. */
     private var fingers by mutableIntStateOf(0)
 
@@ -119,6 +123,7 @@ internal class NavLineModel(
         this.all = all
         this.open = open
         second.id = next
+        second.lose(shown)
         val now = on.fromStart()
         val ids = now.mapTo(mutableSetOf()) { it.id }
         for (state in signs) state.isThere = state.sign.id in ids
@@ -140,7 +145,7 @@ internal class NavLineModel(
      * for example after somebody has opened his Fold, everything is at its new place at once.
      */
     fun stands(now: NavLineRoom) {
-        val before = room
+        val (before, page) = room to shown
         val isSame = before != null && now.screen == before.screen
         waits = now.takeIf { isSame && pull.isHeld }
         if (now == before || waits != null) return
@@ -149,7 +154,10 @@ internal class NavLineModel(
             letGo(isTakenBack = true)
             pull.rest()
             out.forget()
-            return rest()
+            rest()
+            second.lose(shown)
+            if (shown != page) swaps++
+            return
         }
         for (state in signs) {
             val goal = now.at[state.sign.id] ?: continue

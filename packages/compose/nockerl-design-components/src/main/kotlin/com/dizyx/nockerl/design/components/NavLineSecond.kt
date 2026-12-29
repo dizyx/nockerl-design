@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 
 /** A second page beside the first one, and its peak. It grows at its sign, and its card comes along with it. */
@@ -15,6 +16,19 @@ internal class NavLineSecond {
     /** The page that stands there, also while it goes. */
     var shown by mutableStateOf<String?>(null)
         private set
+
+    /**
+     * The pages whose place is here. Each page has only one of the two places, so that it can go from one to the other and
+     * keep everything that is in it.
+     */
+    private val here = mutableStateSetOf<String>()
+
+    fun has(id: String): Boolean = id in here
+
+    /** The first place takes this page. If its card is still there, that goes without it. */
+    fun lose(id: String) {
+        here -= id
+    }
 
     private val along = Moving(0.0)
     private val way = Moving(0.0)
@@ -33,6 +47,7 @@ internal class NavLineSecond {
         if (wanted != null && wanted != shown) {
             if (shown == null) along.rest(room.placeOf(wanted))
             shown = wanted
+            here += wanted
         }
         shown?.let { along.step(room.placeOf(it), NAV_RUNS_ALONG) }
         way.step(if (wanted != null) 1.0 else 0.0, NAV_STAYS_OUT)
@@ -46,7 +61,10 @@ internal class NavLineSecond {
 
     fun rest(room: NavLineRoom) {
         shown = wanted(room)
-        shown?.let { along.rest(room.placeOf(it)) }
+        shown?.let {
+            along.rest(room.placeOf(it))
+            here += it
+        }
         way.rest(if (shown != null) 1.0 else 0.0)
         tell()
     }
