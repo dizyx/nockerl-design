@@ -1,0 +1,318 @@
+package com.dizyx.nockerl.design.gallery
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlRunsOn
+import com.dizyx.nockerl.design.components.NockerlSession
+import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionState.ASKS
+import com.dizyx.nockerl.design.components.NockerlSessionState.WORKS
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The sessions of a project in one pill: what a finger does, what stays in view, and what a screen reader hears. One dp is one pixel. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = PHONE_443)
+class SessionChipsBarTest {
+    private var open by mutableStateOf("main")
+    private var sessions by mutableStateOf(GreenhouseSessions)
+    private val heard = mutableListOf<String>()
+
+    @Before
+    fun host() = declareHostActivity()
+
+    private fun show(
+        fontScale: Float = 1f,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+        then: ComposeUiTest.() -> Unit,
+    ) = showInChat(
+        fontScale = fontScale,
+        content = {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                Box(Modifier.padding(12.dp)) {
+                    NockerlSessionChipsBar(
+                        sessions = sessions,
+                        open = open,
+                        onOpen = {
+                            heard += "opens $it"
+                            open = it
+                        },
+                        title = "Greenhouse",
+                        onTitle = { heard += "title" },
+                        onAdd = { heard += "new" },
+                        onHold = { heard += "holds $it" },
+                        tools = GreenhouseTools,
+                        onTool = { heard += it },
+                    )
+                }
+            }
+        },
+    ) { then() }
+
+    private fun ComposeUiTest.session(name: String): SemanticsNodeInteraction =
+        onNode(hasContentDescription(name, substring = true) and hasClickAction() and !hasText("Greenhouse"))
+
+    private fun ComposeUiTest.placeOf(name: String): Rect = session(name).fetchSemanticsNode().place
+
+    /** Where the chips can be. Around that, 4 are free for the ring of the keyboard. */
+    private fun ComposeUiTest.row(): Rect = onNode(hasScrollAction()).fetchSemanticsNode().place.deflate(4f)
+
+    /** A finger pulls the row by so much, and lets go when it stands still. */
+    private fun ComposeUiTest.pull(by: Float) {
+        onNode(hasScrollAction()).performTouchInput { swipe(center, center + Offset(by, 0f), durationMillis = 900) }
+        waitForIdle()
+    }
+
+    @Test
+    fun `a tap opens a session, and a long press asks for what one can do with it`() =
+        show {
+            session("PM").performTouchInput { click() }
+            session("Main").performTouchInput { longClick() }
+            waitForIdle()
+            assertEquals(listOf("opens pm", "holds main"), heard)
+        }
+
+    @Test
+    fun `the name, the plus and the tools do what they say`() =
+        show {
+            onNode(hasText("Greenhouse")).performTouchInput { click() }
+            onNode(hasContentDescription("New session")).performScrollTo().performTouchInput { click() }
+            onNode(hasContentDescription("Tasks, 5")).performTouchInput { click() }
+            onNode(hasContentDescription("Files")).performTouchInput { click() }
+            assertEquals(listOf("title", "new", "tasks", "files"), heard)
+        }
+
+    @Test
+    fun `a screen reader hears everything that one sees`() =
+        show {
+            val main = session("Main").fetchSemanticsNode().config
+            assertEquals("Main, works, context 34 percent full", main[SemanticsProperties.ContentDescription].single())
+            assertEquals(true to Role.Tab, main[SemanticsProperties.Selected] to main[SemanticsProperties.Role])
+            assertEquals("What can be done with it", main.getOrNull(SemanticsActions.OnLongClick)?.label)
+            val b1 = session("Builder 1").fetchSemanticsNode().config
+            assertEquals(
+                "Builder 1, works, 2 subagents, context 72 percent full",
+                b1[SemanticsProperties.ContentDescription].single(),
+            )
+            assertEquals(false, b1[SemanticsProperties.Selected])
+        }
+
+    @Test
+    fun `the open one never leaves, and a finger still hits it at the edge`() =
+        show {
+            val before = placeOf("Main")
+            pull(by = -300f)
+            val (row, now) = row() to placeOf("Main")
+            assertEquals("it stands at the edge", row.left, now.left, 1f)
+            assertEquals("nobody has made it smaller", before.width, now.width, 0.1f)
+            assertTrue("the next one has gone behind it", placeOf("PM").left < now.left)
+            onRoot().performTouchInput { click(now.center) }
+            waitForIdle()
+            assertEquals(listOf("opens main"), heard)
+        }
+
+    @Test
+    fun `tasks and files stay while the sessions go by`() =
+        show {
+            val before = placeOf("Files")
+            pull(by = -300f)
+            assertEquals(before, placeOf("Files"))
+        }
+
+    @Test
+    fun `whoever gets opened comes into view by himself`() =
+        show {
+            assertTrue("first he is out of view", placeOf("Night").left > row().right)
+            runOnIdle { open = "night" }
+            waitForIdle()
+            assertTrue(placeOf("Night").run { left >= row().left && right <= row().right + 1 })
+        }
+
+    @Test
+    fun `one that is open from the beginning is there at once`() {
+        open = "night"
+        show { assertTrue(placeOf("Night").run { left >= row().left && right <= row().right + 1 }) }
+    }
+
+    @Test
+    fun `a hand says that somebody waits out of view, and a tap on it brings him to the middle`() {
+        sessions = GreenhouseSessions.map { if (it.id == "night") it.copy(state = ASKS) else it.copy(state = WORKS) }
+        show {
+            val hand = onNode(hasContentDescription("Night waits for an answer"))
+            assertEquals("at the end", row().right, hand.fetchSemanticsNode().place.right, 1f)
+            hand.performTouchInput { click() }
+            waitForIdle()
+            assertTrue(placeOf("Night, waits").right <= row().right + 1)
+            assertEquals(0, onAllNodes(hasContentDescription("Night waits for an answer")).fetchSemanticsNodes().size)
+            assertEquals("nothing else has happened", emptyList<String>(), heard)
+        }
+    }
+
+    @Test
+    fun `there is no hand for the open one, and none when one sees who waits`() {
+        sessions = GreenhouseSessions.map { it.copy(state = if (it.id == "pm") ASKS else WORKS) }
+        show {
+            val hand = hasContentDescription("PM waits for an answer")
+            assertEquals("one sees him", 0, onAllNodes(hand).fetchSemanticsNodes().size)
+            pull(by = -300f)
+            assertEquals("now he is behind the open one", 1, onAllNodes(hand).fetchSemanticsNodes().size)
+            runOnIdle { open = "pm" }
+            waitForIdle()
+            assertEquals("he is the open one", 0, onAllNodes(hand).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test
+    fun `from right to left it is mirrored, also which edge has the hand`() {
+        sessions = GreenhouseSessions.map { if (it.id == "night") it.copy(state = ASKS) else it.copy(state = WORKS) }
+        show(direction = LayoutDirection.Rtl) {
+            assertTrue(placeOf("Main").left > placeOf("PM").left)
+            assertTrue(placeOf("Files").right < row().left)
+            val hand = onNode(hasContentDescription("Night waits for an answer"))
+            assertEquals(row().left, hand.fetchSemanticsNode().place.left, 1f)
+            pull(by = 300f)
+            assertEquals("the open one stands at its edge", row().right, placeOf("Main").right, 1f)
+        }
+    }
+
+    @Test
+    fun `it is as high as it should be, and everything can be hit`() =
+        show {
+            val pill = onNode(hasScrollAction()).fetchSemanticsNode().place
+            assertEquals(40f, placeOf("Main").height, 0.1f)
+            assertEquals("with the room for the ring of the keyboard", 48f, pill.height, 0.1f)
+            assertEquals(22f, onNode(hasText("Greenhouse")).fetchSemanticsNode().place.height, 0.1f)
+            val title = onNode(hasText("Greenhouse")).fetchSemanticsNode().touchBoundsInRoot
+            assertTrue("a finger has 48 for the name", title.height >= 48)
+        }
+
+    @Test
+    fun `with letters twice as large nothing is cut off`() =
+        show(fontScale = 2f) {
+            assertEquals(emptyList<String>(), cutOff())
+            assertTrue(placeOf("Main").height > 40)
+        }
+
+    @Test
+    fun `one session alone, and none at all`() {
+        sessions = GreenhouseSessions.take(1)
+        show {
+            assertEquals(1, onAllNodes(hasContentDescription("Main", substring = true)).fetchSemanticsNodes().size)
+            runOnIdle { sessions = emptyList() }
+            waitForIdle()
+            onNode(hasContentDescription("New session")).performTouchInput { click() }
+            assertEquals(listOf("new"), heard)
+        }
+    }
+
+    @Test
+    fun `an open session that is gone breaks nothing`() =
+        show {
+            pull(by = -200f)
+            runOnIdle { sessions = sessions.filter { it.id != "main" } }
+            waitForIdle()
+            session("Night").performScrollTo().performTouchInput { click() }
+            assertEquals(listOf("opens night"), heard)
+        }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `with more room, tasks and files have their words, and the pill is only as wide as it has to be`() {
+        sessions = GreenhouseSessions.take(3)
+        show {
+            assertEquals(1, onAllNodes(hasText("Tasks"), useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertTrue(placeOf("Files").right < 600)
+            runOnIdle { sessions = GreenhouseSessions + NockerlSession("more", "One more") }
+            waitForIdle()
+            assertEquals("and never wider than 680", 12 + 680 - 9.5f, placeOf("Files").right, 1f)
+        }
+    }
+
+    @Test
+    fun `three sessions, the plus and two tools have room on a phone of 443`() {
+        sessions =
+            listOf(
+                NockerlSession("main", "PM", WORKS),
+                NockerlSession("primary", "Primary", WORKS, subagents = 2),
+                NockerlSession("b4", "Builder 4"),
+            )
+        show { assertTrue(placeOf("New session").right <= row().right) }
+    }
+
+    @Test
+    fun `on a phone, what a session runs on is only there when its budget runs low`() {
+        fun left(part: Float?) =
+            GreenhouseSessions.map {
+                it.copy(
+                    runsOn = NockerlRunsOn("Large 2.1", "Personal 2", left = part, until = "7 AM"),
+                )
+            }
+        sessions = left(0.16f)
+        show {
+            val tag = hasText("Large 2.1", substring = true) and hasClickAction()
+            assertEquals(0, onAllNodes(tag).fetchSemanticsNodes().size)
+            for ((part, words) in listOf(0.15f to "15% left", 0.001f to "1% left", 0f to "empty until 7 AM")) {
+                runOnIdle { sessions = left(part) }
+                waitForIdle()
+                val said = onNode(tag).fetchSemanticsNode()
+                assertEquals("Large 2.1 · Personal 2 · $words", said.config[SemanticsProperties.Text].single().text)
+                assertEquals("in the middle", 221.5f, said.place.center.x, 1f)
+            }
+            onNode(tag).performTouchInput { click() }
+            assertEquals("the same as a long press on the open one", listOf("holds main"), heard)
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `with more room it is always there, and right below the name`() {
+        sessions = GreenhouseSessions.map { it.copy(runsOn = NockerlRunsOn("Model of ${it.name}")) }
+        show {
+            fun middle(words: String) =
+                onNode(hasText(words))
+                    .fetchSemanticsNode()
+                    .place.center.x
+            assertEquals(middle("Greenhouse"), middle("Model of Main"), 1f)
+            runOnIdle { open = "pm" }
+            waitForIdle()
+            assertEquals("of the open one", middle("Greenhouse"), middle("Model of PM"), 1f)
+        }
+    }
+}
+
+private const val PHONE_443 = "w443dp-h970dp-mdpi"
