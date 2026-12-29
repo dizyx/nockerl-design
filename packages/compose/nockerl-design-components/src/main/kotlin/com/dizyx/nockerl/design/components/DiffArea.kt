@@ -64,6 +64,7 @@ internal fun DiffArea(
     place: KeepsItsPlace,
     label: String,
     shape: Shape,
+    modifier: Modifier = Modifier,
     onUnfold: (id: Int) -> Unit,
 ) {
     val sideways = rememberScrollState()
@@ -75,7 +76,7 @@ internal fun DiffArea(
         Blocks(
             blocks = blocks,
             view = view,
-            modifier = Modifier.semantics { group(AFTER_COPY) }.cutTo(shape).then(keys),
+            modifier = modifier.semantics { group(AFTER_COPY) }.cutTo(shape).then(keys),
             above = size.above(blocks),
             below = size.below(blocks),
         )

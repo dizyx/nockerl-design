@@ -220,10 +220,14 @@ class CodeBlockUseTest {
                     waitForIdle()
                     goTo(end = lines * 20 - 500)
                     val before = button("Show less").fetchSemanticsNode().place
+                    mainClock.autoAdvance = false
                     button("Show less").performClick()
-                    waitForIdle()
-                    val after = button("Show all", substring = true).fetchSemanticsNode().place
-                    assertEquals("$name, $lines", before, after)
+                    repeat(20) {
+                        mainClock.advanceTimeByFrame()
+                        waitForIdle()
+                        val now = button("Show all", substring = true).fetchSemanticsNode().place
+                        assertEquals("$name, $lines, picture $it", before, now)
+                    }
                     val box = onNodeWithTag(BOX).fetchSemanticsNode().place
                     assertEquals("$name, $lines, all of it is there", 324f, box.height)
                 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -168,16 +169,17 @@ internal fun CodeBox(
     val place = rememberKeepsItsPlace()
     var isOpenHere by rememberSaveable { mutableStateOf(false) }
     val isOpen = expanded ?: isOpenHere
+    val unfolding = rememberUnfolding(isOpen, place)
     val size = rememberCodeSize(head, code, firstNumber, maxLines)
     CodeFrame(head, place, copyText, modifier) { inner ->
         val body: @Composable (Int?) -> Unit = { width ->
-            Body(head, size, width, firstNumber, marked, isOpen, inner, place) {
+            Body(head, size, width, firstNumber, marked, isOpen, unfolding, inner) {
                 isOpenHere = !isOpen
                 onExpandedChange?.invoke(!isOpen)
             }
         }
         if (wrap) {
-            BoxWithConstraints(AnswersEarly(size, isOpen)) { body(constraints.maxWidth) }
+            BoxWithConstraints(AnswersEarly(size, unfolding)) { body(constraints.maxWidth) }
         } else {
             body(null)
         }
@@ -238,17 +240,21 @@ private fun Body(
     firstNumber: Int?,
     marked: Set<Int>,
     isOpen: Boolean,
+    unfolding: Unfolding,
     radius: Dp,
-    place: KeepsItsPlace,
     onToggle: () -> Unit,
 ) {
     val rows = size.rows(width)
     val isCut = size.isCut(rows)
+    val isThere = isOpen || unfolding.isSeen
+    val rest = (rows.size - size.shown(rows, isOpen = false)) * size.letters.height
+    val free = with(LocalDensity.current) { head.belowCode.roundToPx() }
+    val folds = if (isThere) unfolding.fold(rest, free) else Modifier
     val view =
         CodeView(
             code = size.code,
             rows = rows,
-            count = size.shown(rows, isOpen),
+            count = size.shown(rows, isThere),
             letters = size.letters,
             firstNumber = firstNumber ?: 1,
             numbers = size.numbers,
@@ -266,7 +272,7 @@ private fun Body(
             bottom = head.belowCode,
             side = head.side,
             end = head.end,
-            modifier = Modifier.semantics { group(AFTER_COPY) },
+            modifier = folds.semantics { group(AFTER_COPY) },
         )
         if (isCut) {
             // A few lines can break into many rows. Then there is nothing to count.
@@ -277,14 +283,8 @@ private fun Body(
                 isOpen = isOpen,
                 head = head,
                 shape = RoundedCornerShape(bottomStart = radius, bottomEnd = radius),
-            ) {
-                if (isOpen) {
-                    place.willCloseAbove(less = (rows.size - size.most) * size.letters.height)
-                } else {
-                    place.willChange()
-                }
-                onToggle()
-            }
+                onClick = onToggle,
+            )
         }
     }
 }

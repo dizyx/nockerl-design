@@ -100,4 +100,5 @@ private class Opening(
 
 private const val ALL = Int.MAX_VALUE
 
-private val OPENING = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)
+/** How long something takes to open or to close. */
+internal val OPENING = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)
