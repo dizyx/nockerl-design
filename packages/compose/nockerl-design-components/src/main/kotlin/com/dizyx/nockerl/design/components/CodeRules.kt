@@ -127,7 +127,8 @@ internal val CodeRules: Map<String, List<CodeRule>> =
                     "((?<=>)(?:(?<=[\"'}/]>)|(?<=\\n[ \\t]{0,60}>)|(?<=(?:[ \\n({>}?:&|,]|(?<![\\s\\S]))<\\/?" +
                         "(?:[A-Za-z][A-Za-z_\\u00c0-\\ud7ff0-9.-]{0,60})?>))[ \\t\\n]*(?!(?:extends|implements|as" +
                         "|satisfies|is|in|of|export|import|const|let|var|function|class|interface|type|return" +
-                        "|declare|async|if|for|while)[ ])(?:[A-Za-z_\\u00c0-\\ud7ff0-9“”‘’…!?\$#%*+-]|&(?=[a-z#]))" +
+                        "|declare|async|if|for|while)[ ])(?:" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9\\u2018\\u2019\\u201c\\u201d\\u2026!?\$#%*+-]|&(?=[a-z#]))" +
                         "[^<>{}=\\`]*(?=[<{]|(?![\\s\\S]))|(?<=>)(?<=<\\/[A-Za-z]" +
                         "[A-Za-z_\\u00c0-\\ud7ff0-9.-]{0,60}>)[ ]?[,.:;(][^<>{}=\\`'\"\\n]*(?=[<{])|(?<=\\})" +
                         "[^<>{}\\n;=()]*[A-Za-z][^<>{}\\n;=()]*(?=<\\/))",
@@ -135,8 +136,8 @@ internal val CodeRules: Map<String, List<CodeRule>> =
                 CodeRule(
                     "keyword",
                     2,
-                    "((?<=<\\/?)(?!(?:any|bigint|boolean|never|number|object|string|symbol|unknown)>)[a-z]" +
-                        "[A-Za-z_\\u00c0-\\ud7ff0-9.-]*(?=[ \\n>/]|(?![\\s\\S])))",
+                    "((?<=<\\/?)(?!(?:any|bigint|boolean|never|number|object|string|symbol|unknown)(?:>|[ ]" +
+                        "[|&]))[a-z][A-Za-z_\\u00c0-\\ud7ff0-9.-]*(?=[ \\n>/]|(?![\\s\\S])))",
                 ),
                 CodeRule("comment", 3, "((?<![\\s\\S])#![^\\n]*)"),
                 CodeRule("comment", 4, "(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|(?![\\s\\S])))"),
@@ -316,7 +317,8 @@ internal val CodeRules: Map<String, List<CodeRule>> =
                 CodeRule(
                     "function",
                     14,
-                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$])(?<!:[ ])[a-z_][A-Za-z_\\u00c0-\\ud7ff0-9]*(?=[ ]\\{))",
+                    "((?<![A-Za-z_\\u00c0-\\ud7ff0-9\$])(?<!:[ ])[a-z_][A-Za-z_\\u00c0-\\ud7ff0-9]*(?=[ ]\\{)" +
+                        "|(?<=::)[a-z_][A-Za-z_\\u00c0-\\ud7ff0-9]*)",
                 ),
                 CodeRule(
                     "type",
@@ -753,32 +755,44 @@ internal val CodeRules: Map<String, List<CodeRule>> =
             listOf(
                 CodeRule("comment", 1, "(\\/\\*[\\s\\S]*?(?:\\*\\/|(?![\\s\\S]))|(?<![^ \\t\\n;{}])\\/\\/[^\\n]*)"),
                 CodeRule(
-                    "string",
+                    ">selector",
                     2,
+                    "((?:(?<=(?<![\\s\\S])|[{};]|\\*\\/)|(?<=\\n)(?<=\\/\\/[^\\n]{0,200}\\n))(?!" +
+                        "[ \\t\\n]*-{0,2}[A-Za-z][A-Za-z_\\u00c0-\\ud7ff0-9-]*[ ]*:[ \\t\\n])[^;{}@/\"']*(?:(?:\"" +
+                        "[^\"\\n]*\"|'[^'\\n]*'|\\/(?![*/]))[^;{}@/\"']*)*(?=\\{|(?![\\s\\S])))",
+                ),
+                CodeRule(
+                    "string",
+                    3,
                     "((?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n][^\"\\\\\\n]*)*\"|(?<!\\\\)'[^'\\\\\\n]*(?:\\\\" +
                         "[^\\n][^'\\\\\\n]*)*')",
                 ),
                 CodeRule(
                     "keyword",
-                    3,
+                    4,
                     "(@[a-zA-Z-]+|![a-z]+|(?<=[{; \\t\\n])-{0,2}[A-Za-z][A-Za-z_\\u00c0-\\ud7ff0-9-]*(?=[ ]*:" +
                         "(?:[ \\t\\n](?![^;}\\n]*\\{)|[^ \\t\\n:;{}][^;{}\\n]*[;}])))",
                 ),
-                CodeRule("plain", 4, "(--[A-Za-z_\\u00c0-\\ud7ff0-9-]+)"),
+                CodeRule("plain", 5, "(--[A-Za-z_\\u00c0-\\ud7ff0-9-]+)"),
                 CodeRule(
                     "number",
-                    5,
-                    "(#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![A-Za-z_\\u00c0-\\ud7ff0-9-])(?!" +
-                        "[^;}\\n]*\\{)|(?<![A-Za-z_\\u00c0-\\ud7ff0-9#-])[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:%" +
-                        "|[a-z]+)?)",
+                    6,
+                    "(#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![A-Za-z_\\u00c0-\\ud7ff0-9-])|(?<!" +
+                        "[A-Za-z_\\u00c0-\\ud7ff0-9#-])[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:%|[a-z]+)?)",
                 ),
-                CodeRule("function", 6, "((?<![A-Za-z_\\u00c0-\\ud7ff0-9-])[A-Za-z_\\u00c0-\\ud7ff0-9-]+(?=\\())"),
+                CodeRule("function", 7, "((?<![A-Za-z_\\u00c0-\\ud7ff0-9-])[A-Za-z_\\u00c0-\\ud7ff0-9-]+(?=\\())"),
+            ),
+        "selector" to
+            listOf(
+                CodeRule("comment", 1, "(\\/\\*[\\s\\S]*?(?:\\*\\/|(?![\\s\\S]))|(?<![^ \\t\\n;{}])\\/\\/[^\\n]*)"),
                 CodeRule(
-                    "type",
-                    7,
-                    "((?:[.#][A-Za-z_-][A-Za-z_\\u00c0-\\ud7ff0-9-]*|&?::?[a-z-]+|&)(?=[^;{}]{0,2000}(?:\\{|(?!" +
-                        "[\\s\\S]))))",
+                    "string",
+                    2,
+                    "((?<!\\\\)\"[^\"\\\\\\n]*(?:\\\\[^\\n][^\"\\\\\\n]*)*\"|(?<!\\\\)'[^'\\\\\\n]*(?:\\\\" +
+                        "[^\\n][^'\\\\\\n]*)*')",
                 ),
+                CodeRule("number", 3, "((?<![A-Za-z_\\u00c0-\\ud7ff0-9.#-])[0-9]+(?:\\.[0-9]+)?(?:%|n(?![a-z]))?)"),
+                CodeRule("type", 4, "([.#]?[A-Za-z_-][A-Za-z_\\u00c0-\\ud7ff0-9-]*|&?::?[a-z-]+|&)"),
             ),
         "html" to
             listOf(

@@ -160,6 +160,8 @@ kkkkkk kkkkk ffff                    n            tttttt          tttttt
 == react: a type in angle brackets is no tag
 const [names, setNames] = useState<string[]>([]);
 kkkkk                     ffffffff tttttt
+const [open, setOpen] = useState<string | null>(null);
+kkkkk                   ffffffff tttttt   nnnn  nnnn
 const found = new Set<string>(), isWide = a < b && c > d;
 kkkkk         kkk fff tttttt
 
@@ -231,9 +233,11 @@ ttttt
 fun `a name with words, if they fit`() = runTest { assertEquals(0xFF, 1_000L, .5f) }
 kkk ff ffff ffff ffffff ff ffff ffff     fffffff   ffffffffffff nnnn  nnnnnn  nnn
 
-== kotlin: calls with a block behind them
+== kotlin: calls with a block behind them, and names of functions
 val json = Json { ignoreUnknownKeys = true }
 kkk        ffff                       nnnn
+val menu = Menu(onClick = ::openMenu, onClose = state::close, kind = Session::class)
+kkk        ffff             ffffffff                   fffff         ttttttt  kkkkk
 Column {
 ffffff
     Row(Modifier.padding(12.dp)) { Text("Hi") }
@@ -743,7 +747,7 @@ kkkkkk             nnnnn
 :root { --size: 12px; --on: color-mix(in srgb, var(--a) 40%, #fff); }
 ttttt   kkkkkk  nnnn  kkkk  fffffffff          fff      nnn  nnnn
 a[href^="https://"]:not(.btn, :hover)::after { content: "/* no */"; inset: -1px auto 0 calc(50% - 1.5em); }
-        ssssssssss tttt tttt  tttttt ttttttt   kkkkkkk  sss ss sss  kkkkk  nnnn      n ffff nnn   nnnnn
+t tttt  ssssssssss tttt tttt  tttttt ttttttt   kkkkkkk  sss ss sss  kkkkk  nnnn      n ffff nnn   nnnnn
 .card {
 ttttt
   &:hover, .dark & { color: red; }
@@ -754,6 +758,30 @@ ttttt
   kkkkkk                      nnnnn    kkkkkkkkk  n   n
 }
 
+
+== css: elements, and values that look like them
+body, main > a[data-open='true'],
+tttt  tttt   t ttttttttt ssssss
+h1:not(p) + ul li {
+tttttt t    tt tt
+  font: 300 14px/20px Outfit, sans-serif;
+  kkkk  nnn nnnn nnnn
+  transition:
+  kkkkkkkkkk
+    opacity 1s linear,
+            nn
+    left 0s
+         nn
+}
+
+@keyframes spin { from { rotate: 0deg } 50%, to { rotate: 1turn } }
+kkkkkkkkkk        tttt   kkkkkk  nnnn   nnn  tt   kkkkkk  nnnnn
+@supports not (color: red) { table td { display: block } }
+kkkkkkkkk                    ttttt tt   kkkkkkk
+// No rule { begins; in here, @last.
+cc cc cccc c ccccccc cc ccccc cccccc
+.last { rotate: 0 }
+ttttt   kkkkkk  n
 
 == html: a page
 <!-- Only what a browser needs. -->

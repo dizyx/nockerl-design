@@ -89,10 +89,10 @@ const TYPESCRIPT: CodeRule[] = [
 /** Behind a type in angle brackets, code can go on with these. Then it is no text. */
 const GOES_ON = `(?!${any('extends implements as satisfies is in of export import const let var function class interface type return declare async if for while')}[ ])`;
 /** The words between two tags. The first of them ends with a quote, a bracket or on a line of its own, or it is a short one. */
-const BETWEEN_TAGS = re`(?<=>)(?:(?<=["'}/]>)|(?<=\n[ \t]{0,60}>)|(?<=(?:[ \n({>}?:&|,]|(?<![\s\S]))<\/?(?:[A-Za-z][${N}.-]{0,60})?>))[ \t\n]*${GOES_ON}(?:[${N}“”‘’…!?$#%*+-]|&(?=[a-z#]))[^<>{}=\`]*(?=[<{]|${END})`;
+const BETWEEN_TAGS = re`(?<=>)(?:(?<=["'}/]>)|(?<=\n[ \t]{0,60}>)|(?<=(?:[ \n({>}?:&|,]|(?<![\s\S]))<\/?(?:[A-Za-z][${N}.-]{0,60})?>))[ \t\n]*${GOES_ON}(?:[${N}\u2018\u2019\u201c\u201d\u2026!?$#%*+-]|&(?=[a-z#]))[^<>{}=\`]*(?=[<{]|${END})`;
 /** A sentence that goes on behind a word in bold, and one behind something in curly brackets. */
 const BEHIND_A_TAG = re`(?<=>)(?<=<\/[A-Za-z][${N}.-]{0,60}>)[ ]?[,.:;(][^<>{}=\`'"\n]*(?=[<{])|(?<=\})[^<>{}\n;=()]*[A-Za-z][^<>{}\n;=()]*(?=<\/)`;
-const REACT: CodeRule[] = [['plain', `${BETWEEN_TAGS}|${BEHIND_A_TAG}`], ['keyword', re`(?<=<\/?)(?!${SMALL_TYPES}>)[a-z][${N}.-]*(?=[ \n>/]|${END})`], ...TYPESCRIPT];
+const REACT: CodeRule[] = [['plain', `${BETWEEN_TAGS}|${BEHIND_A_TAG}`], ['keyword', re`(?<=<\/?)(?!${SMALL_TYPES}(?:>|[ ][|&]))[a-z][${N}.-]*(?=[ \n>/]|${END})`], ...TYPESCRIPT];
 
 // ─── Kotlin and Swift ────────────────────────────────────────────────────────
 
@@ -113,7 +113,7 @@ const KOTLIN: CodeRule[] = [
   MADE,
   CALL,
   BLOCK,
-  ['function', re`(?<![${N}$])(?<!:[ ])[a-z_][${N}]*(?=[ ]\{)`],
+  ['function', re`(?<![${N}$])(?<!:[ ])[a-z_][${N}]*(?=[ ]\{)|(?<=::)[a-z_][${N}]*`],
   CAPITAL,
 ];
 
@@ -234,16 +234,25 @@ const YAML: CodeRule[] = [
   ['number', re`(?=[tfnyo~0-9-])(?<=(?:[:,\[]|-)[ ]{1,4}|\[)(?:true|false|null|yes|no|on|off|~|-?[0-9][0-9_.]*)(?=[ ]*(?:[,\]}]|#|${STOP}))`],
 ];
 
+const CSS_COMMENT: CodeRule = ['comment', re`\/\*[\s\S]*?(?:\*\/|${END})|(?<![^ \t\n;{}])\/\/${REST}`];
+/** What stands in front of a curly bracket: `.card:hover > .title`. */
+const SELECTOR: CodeRule[] = [
+  CSS_COMMENT,
+  ['string', `${DOUBLE}|${SINGLE}`],
+  ['number', re`(?<![${N}.#-])[0-9]+(?:\.[0-9]+)?(?:%|n(?![a-z]))?`],
+  ['type', re`[.#]?[A-Za-z_-][${N}-]*|&?::?[a-z-]+|&`],
+];
+/** It begins where something else is over: with the code, behind a bracket or a semicolon, or behind a comment. It is no `color: red`. */
+const SELECTS = re`(?:(?<=(?<![\s\S])|[{};]|\*\/)|(?<=\n)(?<=\/\/[^\n]{0,200}\n))(?![ \t\n]*-{0,2}[A-Za-z][${N}-]*[ ]*:[ \t\n])`;
 const CSS: CodeRule[] = [
-  ['comment', re`\/\*[\s\S]*?(?:\*\/|${END})|(?<![^ \t\n;{}])\/\/${REST}`],
+  CSS_COMMENT,
+  ['>selector', re`${SELECTS}[^;{}@/"']*(?:(?:"[^"\n]*"|'[^'\n]*'|\/(?![*/]))[^;{}@/"']*)*(?=\{|${END})`],
   ['string', `${DOUBLE}|${SINGLE}`],
   // `color: red` sets something, and `a:hover {` does not.
   ['keyword', re`@[a-zA-Z-]+|![a-z]+|(?<=[{; \t\n])-{0,2}[A-Za-z][${N}-]*(?=[ ]*:(?:[ \t\n](?![^;}\n]*\{)|[^ \t\n:;{}][^;{}\n]*[;}]))`],
   ['plain', re`--[${N}-]+`],
-  ['number', re`#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![${N}-])(?![^;}\n]*\{)|(?<![${N}#-])[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:%|[a-z]+)?`],
+  ['number', re`#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![${N}-])|(?<![${N}#-])[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:%|[a-z]+)?`],
   ['function', re`(?<![${N}-])[${N}-]+(?=\()`],
-  // Only in front of a curly bracket. Behind a colon in the middle of a line stands a value.
-  ['type', re`(?:[.#][A-Za-z_-][${N}-]*|&?::?[a-z-]+|&)(?=[^;{}]{0,2000}(?:\{|${END}))`],
 ];
 
 const HTML: CodeRule[] = [
@@ -270,6 +279,7 @@ export const CODE_RULES: Readonly<Record<string, readonly CodeRule[]>> = {
   json: JSON_RULES,
   yaml: YAML,
   css: CSS,
+  selector: SELECTOR,
   html: HTML,
   // TypeScript above, between two lines, and HTML below. A tag with a large letter is a part of the app.
   astro: [['>typescript', re`(?<![\s\S])---\n[\s\S]*?(?:\n---${STOP}|${END})`], ['type', re`(?<=<\/?)[A-Z][${N}.]*`], ...HTML],

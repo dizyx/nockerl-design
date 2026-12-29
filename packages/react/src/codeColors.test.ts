@@ -28,7 +28,8 @@ test.each(EXAMPLES)('$title', ({ code, colors, language }) => {
 });
 
 test('every language has an example', () => {
-  expect([...new Set(EXAMPLES.map(({ language }) => language))].sort()).toEqual(Object.keys(CODE_RULES).sort());
+  const languages = Object.keys(CODE_RULES).filter((name) => name !== 'selector'); // That is a part of CSS.
+  expect([...new Set(EXAMPLES.map(({ language }) => language))].sort()).toEqual(languages.sort());
 });
 
 test('no letter gets lost, wherever a code ends', () => {
@@ -68,9 +69,10 @@ test('no text makes the rules slow', () => {
       const code = piece.repeat(10_000 / piece.length).replace(/.{80}/g, '$&\n');
       const before = performance.now();
       all(code, language);
-      expect(performance.now() - before, `${JSON.stringify(piece)} again and again, in ${language}`).toBeLessThan(1000);
+      // Mostly it takes less than 50 milliseconds, also in an older engine.
+      expect(performance.now() - before, `${JSON.stringify(piece)} again and again, in ${language}`).toBeLessThan(500);
     }
-});
+}, 60_000);
 
 test.each([
   ['TypeScript', '', 'typescript'],
@@ -112,6 +114,8 @@ test('every rule only uses what all engines read in the same way', () => {
         const escaped = part === '[\\s\\S]' ? [] : [...part.matchAll(/\\(u[0-9a-f]{4}|[^])/g)].map(([, letter]) => letter!);
         if (escaped.some((letter) => !/^(?:[nt]|u.{4}|[^a-zA-Z0])$/.test(letter))) refuse(part);
         if (/^[.^$]$/.test(part)) refuse(`${part} outside of [ ]`);
+        // Some tools write it as `\\u201c`, and then the rule of Android would be another one.
+        if (/[^ -~]/.test(part)) refuse(`${part}, which is no plain letter,`);
         // Java reads a bracket inside of another one as a second list, and `&&` as what both have.
         if (/^\[.*(?:[^\\]\[|&&|--)/s.test(part)) refuse(part);
         if (looksBack && /^(?:[*+]|\{\d+,\})$/.test(part)) refuse('a look back without an end');
