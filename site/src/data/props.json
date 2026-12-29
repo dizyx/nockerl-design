@@ -4879,7 +4879,7 @@
       ]
     },
     "NockerlSystemLine": {
-      "file": "packages/react/src/primitives/SystemLine.tsx",
+      "file": "packages/react/src/composites/SystemLine.tsx",
       "propsType": "NockerlSystemLineProps",
       "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
       "props": [
@@ -4896,6 +4896,55 @@
           "optional": true,
           "default": null,
           "description": "A small sign in front of the text, an svg."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A few words about it, behind the text. When they have no room they end with \"…\", and the box has all of them."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When it was, ready to read: \"3:12 PM\"."
+        },
+        {
+          "name": "fullText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the box, exactly as it was written. Of a long text it shows the first 12 lines, and a button for the rest."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether it is open, when the caller keeps track of it."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether it is open in the beginning."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes it."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Anything else in the box, below the full text. It is only created while the box is open."
         }
       ]
     },

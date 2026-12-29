@@ -48,6 +48,7 @@ export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type Noc
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
 export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlSessionChipsBarProps } from './composites/SessionChipsBar.js';
 export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, type NockerlStepperOrientation, type NockerlStepperProps } from './composites/Stepper.js';
+export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './composites/SystemLine.js';
 export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type NockerlTableColumn, type NockerlTableSort, type NockerlTableAlign, type NockerlTableSortDir, type NockerlTableDensity } from './composites/Table.js';
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
@@ -97,5 +98,4 @@ export { NOCKERL_STATUS_DISC_STYLES, NockerlStatusDisc, type NockerlStatusDiscPr
 export { NOCKERL_STATUS_DOT_STYLES, NockerlStatusDot, type NockerlStatusDotProps, type StatusKind, type StatusSize } from './primitives/StatusDot.js';
 export { NockerlSurface, type NockerlSurfaceLevel, type NockerlSurfaceProps, type NockerlSurfaceVariant } from './primitives/Surface.js';
 export { NOCKERL_SWITCH_STYLES, NockerlSwitch, type NockerlSwitchProps, type NockerlSwitchSize } from './primitives/Switch.js';
-export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './primitives/SystemLine.js';
 export { NOCKERL_WELL_STYLES, NockerlWell, type NockerlWellLayout, type NockerlWellProps } from './primitives/Well.js';
