@@ -53,14 +53,15 @@ export interface NockerlCalloutProps {
 // SINGLE-SOURCED: the EDITORIAL tones that correspond to an alert severity pull
 // their color from ALERT_INTENT (the one alert-family map) so Banner / Toast /
 // Callout cannot drift; the tone NAMES + the rendered colors are unchanged:
-//   tip → success · important → info (== --color-accent-primary, the editorial
-//   cyan, token-identical) · warning → warning · caution → error.
+//   important → info (== --color-accent-primary, the editorial cyan,
+//   token-identical) · warning → warning · caution → error.
 // `note` and `quote` are the QUIET asides that stay on-card (NEVER cyan, per the
 // header law); they have no status peer, so they are kept local on purpose (NOT
 // sourced from ALERT_INTENT.info, which would turn them cyan and change the look).
+// `tip` is advice and says nothing about how something went, so it keeps its green.
 const TONE_COLOR: Record<NockerlCalloutTone, string> = {
   note: 'var(--color-on-card)', // quiet, never cyan; no status peer, kept local
-  tip: ALERT_INTENT.success.color,
+  tip: 'var(--color-status-success)',
   important: ALERT_INTENT.info.color, // the one editorial cyan (== --color-accent-primary)
   warning: ALERT_INTENT.warning.color,
   caution: ALERT_INTENT.error.color,
@@ -70,11 +71,10 @@ const TONE_COLOR: Record<NockerlCalloutTone, string> = {
 
 // Callout's editorial tone names → the shared AlertIntent the NockerlStatusDisc coin binds.
 // Callout names the destructive tone `caution` and the cyan one `important`; the shared
-// map names them `error` / `info` (same tokens). `note` has NO shared-map peer (it stays
-// on-card, never cyan), so its disc takes a raw `color` override instead (the one disc
-// tone that isn't single-sourced). `quote` renders a quote mark, not a disc (no entry).
-const DISC_INTENT: Record<Exclude<NockerlCalloutTone, 'note' | 'quote'>, AlertIntent> = {
-  tip: 'success',
+// map names them `error` / `info` (same tokens). `note` and `tip` have NO shared-map peer,
+// so their disc takes a raw `color` override instead (the two disc tones that aren't
+// single-sourced). `quote` renders a quote mark, not a disc (no entry).
+const DISC_INTENT: Partial<Record<NockerlCalloutTone, AlertIntent>> = {
   important: 'info', // the one editorial cyan (== --color-accent-primary)
   warning: 'warning',
   caution: 'error', // callout `caution` == shared `error`
@@ -267,11 +267,11 @@ export function NockerlCallout({ children, tone = 'note', title, icon = true }: 
       ) : (
         icon && (
           <NockerlStatusDisc
-            // `note` has no shared-map peer → raw color override (on-card, never cyan);
-            // the rest bind the shared ALERT_INTENT via the mapped AlertIntent. Either
-            // path resolves to the same --co-c token, so the coin is pixel-identical.
-            intent={tone === 'note' ? 'info' : DISC_INTENT[tone]}
-            {...(tone === 'note' ? { color: TONE_COLOR.note } : {})}
+            // `note` and `tip` have no shared-map peer → raw color override; the rest
+            // bind the shared ALERT_INTENT via the mapped AlertIntent. Either path
+            // resolves to the same --co-c token, so the coin is pixel-identical.
+            intent={DISC_INTENT[tone] ?? 'info'}
+            color={DISC_INTENT[tone] ? undefined : TONE_COLOR[tone]}
             // the first-line-box centring nudge Callout's disc always carried (one
             // half-step tighter than the banner's, kept verbatim).
             lineNudge="calc((var(--font-line-height-20) - var(--space-6)) / 2 - var(--space-0-5))"

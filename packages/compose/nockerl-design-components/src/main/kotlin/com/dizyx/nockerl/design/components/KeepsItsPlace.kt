@@ -31,6 +31,7 @@ internal class KeepsItsPlace(
     private val scrolls = NestedScrollDispatcher()
     private var place: LayoutCoordinates? = null
     private var before: Pair<Float, Int>? = null
+    private var isTopHidden = false
 
     val modifier: Modifier =
         Modifier
@@ -52,12 +53,15 @@ internal class KeepsItsPlace(
     /**
      * For a button at the end, before what is above it goes away. A normal list would keep what is at the
      * top of the screen, and that is somewhere in the middle of it. So it would go on to something far below.
-     *
-     * @param less so many pixels lower it will be.
      */
-    fun willCloseAbove(less: Int) {
-        val now = attached() ?: return
-        val isTopHidden = now.boundsInWindow().top > now.positionInWindow().y
+    fun willCloseAbove() {
+        // Nobody has opened it by hand, so it is not known yet which end stays.
+        if (topStays.value == null) willChange()
+        isTopHidden = attached()?.let { it.boundsInWindow().top > it.positionInWindow().y } ?: false
+    }
+
+    /** Then, each time before it gets so many pixels lower. */
+    fun closesAbove(less: Int) {
         if (topStays.value == true && isTopHidden) scroll(less)
     }
 

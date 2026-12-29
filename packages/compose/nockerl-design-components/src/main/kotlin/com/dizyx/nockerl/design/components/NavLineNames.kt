@@ -20,12 +20,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.dizyx.nockerl.design.tokens.FontSize
 import com.dizyx.nockerl.design.tokens.NockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Radius
 import kotlin.math.max
 
@@ -35,7 +35,7 @@ internal class NavLineNames(
     private val measurer: TextMeasurer,
     private val density: Density,
     name: TextStyle,
-    private val says: TextStyle,
+    private val group: TextStyle,
     private val tip: TextStyle,
 ) {
     private val small = name.copy(lineHeight = 1.25.em)
@@ -47,28 +47,37 @@ internal class NavLineNames(
             name.copy(fontSize = size.toSp(), lineHeight = 1.125.em, fontWeight = FontWeight.ExtraLight)
         }
 
-    private val measured = mutableMapOf<NockerlNavStop, NavLineName>()
+    private val measured = mutableMapOf<Pair<String, String?>, NavLineName>()
 
-    fun of(stop: NockerlNavStop): NavLineName =
-        measured.getOrPut(stop) {
-            NavLineName(measure(stop.name, small), measure(stop.name, large), stop.says?.let { measure(it, says) })
+    fun of(sign: NavSign): NavLineName {
+        val (name, whose) = sign.stop.name to sign.group
+        return measured.getOrPut(name to whose) {
+            val below = whose?.let { measure(it, group) }
+            NavLineName(measure(name, small), measure(name, large), below, whose?.let { measure(it, tip) })
         }
+    }
 
     /** The name for a mouse, as small as at every other button that is only a sign. */
-    fun tipOf(stop: NockerlNavStop): TextLayoutResult = tips.getOrPut(stop) { measure(stop.name, tip) }
+    fun tipOf(name: String): TextLayoutResult = tips.getOrPut(name) { measure(name, tip) }
 
-    private val tips = mutableMapOf<NockerlNavStop, TextLayoutResult>()
+    private val tips = mutableMapOf<String, TextLayoutResult>()
+
+    /** The name for the peak across the top. There, a long one gets smaller and is not cut off. */
+    fun forPeak(name: String): TextLayoutResult = peaks.getOrPut(name) { measure(name, large, WIDEST_IN_PEAK) }
+
+    private val peaks = mutableMapOf<String, TextLayoutResult>()
 
     private fun measure(
         words: String,
         style: TextStyle,
+        widest: Dp = WIDEST,
     ): TextLayoutResult =
         measurer.measure(
             text = words,
             style = style,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            constraints = Constraints(maxWidth = with(density) { WIDEST.roundToPx() }),
+            constraints = Constraints(maxWidth = with(density) { widest.roundToPx() }),
             density = density,
         )
 }
@@ -76,15 +85,17 @@ internal class NavLineNames(
 internal class NavLineName(
     val small: TextLayoutResult,
     val large: TextLayoutResult,
-    val says: TextLayoutResult?,
+    /** Its organization, for below the large name, and for below the small one. */
+    val group: TextLayoutResult?,
+    val smallGroup: TextLayoutResult?,
 )
 
 @Composable
 internal fun rememberNavLineNames(): NavLineNames {
     val (measurer, density) = rememberTextMeasurer(cacheSize = 0) to LocalDensity.current
-    val (name, says) = MaterialTheme.typography.run { bodyLarge to bodyMedium }
-    val tip = MaterialTheme.typography.labelMedium.copy(fontWeight = NockerlLabelWeight)
-    return remember(measurer, density, name, says, tip) { NavLineNames(measurer, density, name, says, tip) }
+    val (name, group) = MaterialTheme.typography.run { bodyLarge to bodyMedium }
+    val tip = MaterialTheme.typography.labelMedium
+    return remember(measurer, density, name, group, tip) { NavLineNames(measurer, density, name, group, tip) }
 }
 
 /** The names on the ground of the line that somebody pulls. What the finger is at stands largest. */
@@ -96,9 +107,9 @@ internal fun DrawScope.drawNavNames(
     colors: NockerlColors,
 ) {
     if (room.shape == NavLineShape.TOP) {
-        val sign = model.signs.firstOrNull { it.sign.id == model.lit } ?: return
-        val stop = if (sign.sign.kind == NavSignKind.DOTS) model.dots().stop else sign.sign.stop
-        return drawNameInPeak(names.of(stop), sign.along.at, room, now, colors)
+        val named = model.named?.sign ?: return
+        val sign = if (named.kind == NavSignKind.DOTS) model.dots() else named
+        return drawNameInPeak(names.forPeak(sign.stop.name), names.of(sign).group, now, colors)
     }
     // All projects stand where the names do. On the way to them, nobody sees any names that were not there before.
     val seen = now.besideSeen.toFloat()
@@ -113,33 +124,40 @@ internal fun DrawScope.drawNavNames(
                 state.sign.isQuiet -> colors.onChromeMuted
                 else -> colors.onChrome
             }
-        drawNameBesideSign(
-            names.of(state.sign.stop),
-            state.along.at,
-            part,
-            state.part.at.toFloat() * seen,
-            ink,
-            colors.onChrome,
-        )
+        val there = state.part.at.toFloat() * seen
+        drawNameBesideSign(names.of(state.sign), state.along.at, part, now.namesStay, there, ink, colors)
     }
 }
 
-/** @param part how large it is, from 0, as in a list, to 1, when the finger is right at it. */
+/**
+ * A name with its organization below it: below a large one at the finger, and below all of them when the names stay.
+ *
+ * @param part how large it is, from 0, as in a list, to 1, when the finger is right at it.
+ * @param stays how much one sees of the names that stay.
+ */
 private fun DrawScope.drawNameBesideSign(
     name: NavLineName,
     along: Double,
     part: Double,
+    stays: Double,
     seen: Float,
     ink: Color,
-    inkOfWords: Color,
+    colors: NockerlColors,
 ) {
-    val words = name.says
-    // With words below it, a large name goes up a little, so that both stand around the middle.
-    val middle = along.dp.toPx() - if (words != null) UP.toPx() * part.toFloat() else 0f
-    val bottom = drawName(name, middle, part, ink.copy(alpha = ink.alpha * seen))
-    val alpha = (2 * part - 1).toFloat().coerceIn(0f, 1f) * seen
-    if (words == null || alpha == 0f) return
-    drawText(words, inkOfWords, Offset(besideSigns(words.size.width.toFloat()), bottom), alpha)
+    // With something below it, a name goes up a little, so that both stand around the middle.
+    val up = if (name.group == null) 0f else UP.toPx() * part.toFloat() + SMALL_UP.toPx() * stays.toFloat()
+    val bottom = drawName(name, along.dp.toPx() - up, part, ink.copy(alpha = ink.alpha * seen))
+
+    fun below(
+        words: TextLayoutResult?,
+        ink: Color,
+        alpha: Double,
+    ) {
+        if (words == null || alpha <= 0) return
+        drawText(words, ink, Offset(besideSigns(words.size.width.toFloat()), bottom), alpha.toFloat() * seen)
+    }
+    below(name.group, colors.onChrome, 2 * part - 1)
+    below(name.smallGroup, colors.onChromeMuted, stays * (1 - part))
 }
 
 /** Where something begins that stands beside the signs and is so [wide]. */
@@ -169,23 +187,43 @@ private fun DrawScope.drawName(
     return middle + high / 2
 }
 
-/** Across the top there is only room for one name, in the middle of the peak. */
+/** Across the top there is only room for one name, in the peak. It gets larger with that, and its organization stands below. */
 private fun DrawScope.drawNameInPeak(
-    name: NavLineName,
-    along: Double,
-    room: NavLineRoom,
+    name: TextLayoutResult,
+    group: TextLayoutResult?,
     now: NavLineNow,
     colors: NockerlColors,
 ) {
-    val alpha = (now.pulled / 90).toFloat().coerceIn(0f, 1f)
-    val top = (room.base + 24).dp.toPx()
-    val wide = max(name.large.size.width, name.says?.size?.width ?: 0)
-    val from = if (layoutDirection == LayoutDirection.Rtl) room.screen.width - along else along
-    val free = 16.dp.toPx() + wide / 2f
-    val middle = from.dp.toPx().coerceIn(minOf(free, size.width / 2), maxOf(size.width - free, size.width / 2))
-    drawText(name.large, colors.accentPrimary, Offset(middle - name.large.size.width / 2f, top), alpha)
-    val words = name.says ?: return
-    drawText(words, colors.onChrome, Offset(middle - words.size.width / 2f, top + name.large.size.height), alpha)
+    val pixels = density.toDouble()
+
+    fun lettersOf(words: TextLayoutResult) = words.layoutInput.style.run { fontSize.toPx() / pixels }
+    val at =
+        now.first.nameIn(
+            wide = name.size.width / pixels,
+            group = (group?.size?.width ?: 0) / pixels,
+            screen = now.wide,
+            full = lettersOf(name),
+            groupFull = group?.let(::lettersOf) ?: 0.0,
+        )
+    // The names that stay take its place.
+    val seen = at.seen * (1 - softly(maxOf(now.out, now.all), 0.0, 0.2))
+    if (seen <= 0) return
+    val isMirrored = layoutDirection == LayoutDirection.Rtl
+
+    fun corner(
+        middle: Double,
+        wide: Float,
+        top: Double,
+    ) = Offset((if (isMirrored) now.wide - middle else middle).dp.toPx() - wide / 2, (now.base + top).dp.toPx())
+    val scale = at.scale.toFloat()
+    val from = corner(at.middle, name.size.width * scale, at.top)
+    withTransform({
+        translate(from.x, from.y)
+        scale(scale, scale, pivot = Offset.Zero)
+    }) { drawText(name, colors.accentPrimary, alpha = seen.toFloat()) }
+    if (group == null || at.groupSeen <= 0) return
+    val below = corner(at.groupMiddle, group.size.width.toFloat(), at.groupTop)
+    drawText(group, colors.onChrome, below, (seen * at.groupSeen).toFloat())
 }
 
 /** The name of the sign that a mouse rests on. It stands beside it, and across the top below the line. */
@@ -196,7 +234,7 @@ internal fun DrawScope.drawNameForMouse(
     colors: NockerlColors,
 ) {
     val state = model.signs.firstOrNull { it.isSeen && it.sign.id == model.hovered } ?: return
-    val words = names.tipOf(if (state.sign.kind == NavSignKind.DOTS) model.dots().stop else state.sign.stop)
+    val words = names.tipOf(if (state.sign.kind == NavSignKind.DOTS) model.dots().stop.name else state.sign.stop.name)
     val (beside, above) = 8.dp.toPx() to 4.dp.toPx()
     val size = Size(words.size.width + 2 * beside, words.size.height + 2 * above)
     val isMirrored = layoutDirection == LayoutDirection.Rtl
@@ -216,8 +254,10 @@ internal fun DrawScope.drawNameForMouse(
     drawText(words, colors.canvas, at + Offset(beside, above))
 }
 
-/** So much a large name goes up to make room for the words below it. */
+/** So much a large name goes up to make room for its organization below it, and a small one. */
 private val UP = 7.dp
+private val SMALL_UP = 8.dp
 
 /** A longer name ends with three dots. */
 private val WIDEST = 320.dp
+private val WIDEST_IN_PEAK = 640.dp

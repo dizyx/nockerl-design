@@ -87,7 +87,7 @@ export interface NockerlToastOptions extends Omit<NockerlToastProps, 'onClose'> 
 // announcement, NOT a status.
 const INTENT_COLOR: Record<NockerlToastIntent, string> = {
   info: ALERT_INTENT.info.color, // cyan, the one place cyan is allowed
-  success: ALERT_INTENT.success.color,
+  success: ALERT_INTENT.success.color, // gray, and its title is as light as any other heading
   warning: ALERT_INTENT.warning.color,
   error: ALERT_INTENT.error.color,
   notice: ALERT_INTENT.notice.color, // the rare warm brand accent (orange)
@@ -148,11 +148,14 @@ export const NOCKERL_TOAST_STYLES = `
 .nk-to__ring { pointer-events: none; animation: nk-to-drain linear forwards;
   background: conic-gradient(var(--to-c) var(--nk-to-sweep, 360deg), transparent 0); }
 .nk-to__ring::before { content: ""; z-index: -1; background: color-mix(in srgb, var(--to-c) 22%, transparent); }
+/* A gray ring as strong as the colored ones is brighter than the coin in it. */
+.nk-to--success .nk-to__ring { opacity: .4; }
 /* text column: title (status color, semibold) over message (on-card / muted). */
 .nk-to__body { box-sizing: border-box; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
   padding-block: 1px; padding-right: var(--space-8); }   /* clear the floating corner X () */
 .nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--to-c); }
+.nk-to--success .nk-to__title { color: var(--color-on-card); }
 .nk-to__msg { color: var(--color-on-card); word-break: break-word; }
 .nk-to--titled .nk-to__msg { color: var(--color-on-card-muted); }
 .nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
@@ -266,7 +269,7 @@ export function NockerlToast({
       level={4}
       role={INTENT_ASSERTIVE[intent] ? 'alert' : 'status'}
       aria-live={INTENT_ASSERTIVE[intent] ? 'assertive' : 'polite'}
-      className={['nk-to', title ? 'nk-to--titled' : ''].filter(Boolean).join(' ')}
+      className={['nk-to', title ? 'nk-to--titled' : '', intent === 'success' ? 'nk-to--success' : ''].filter(Boolean).join(' ')}
       style={{ ['--to-c' as string]: INTENT_COLOR[intent] }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}

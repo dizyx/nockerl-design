@@ -49,7 +49,11 @@ internal fun DrawScope.drawNavLine(
     // As soon as the line leaves the signs, it needs no room for them any more.
     val open = room.screen.grown * (1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF))
     val signs = if (isSide) model.signs else emptyList()
-    val gaps = signs.map { NavLinePiece(it.along.at - it.free * open, it.along.at + it.free * open) }
+    val gaps =
+        signs.map {
+            val free = it.free * open * model.sizeAt(it.along.at)
+            NavLinePiece(it.along.at - free, it.along.at + free)
+        }
     val line = Path()
     for (piece in lineWithPeaks(length, gaps, now.peaks)) line.go(piece)
 

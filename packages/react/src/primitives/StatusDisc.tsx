@@ -18,6 +18,7 @@
  * Design laws encoded here (do not re-derive in a demo):
  *   • the color lives ONLY in the filled coin; the glyph is knocked out to the dark
  *     canvas ground (a stencil), never a second hue.
+ *   • `success` has no color: its coin is the gray tile of a tool, with a light sign.
  *   • depth = a NEUTRAL drop + an inner top catch-light (the lift law). No glow, no
  *     colored shadow.
  *   • a true circle (flex:0 0 auto), sized to a token; the optional line-box nudge
@@ -35,7 +36,7 @@ import { dropShadow } from '../dropShadow.js';
 export type { AlertIntent } from '../alertIntents.js';
 
 export interface NockerlStatusDiscProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
-  /** What it says. It decides the color: `info` is cyan, `success` green, `warning` yellow, `error` red and `notice` orange. */
+  /** What it says. It decides the color: `info` is cyan, `success` gray, `warning` yellow, `error` red and `notice` orange. */
   intent: AlertIntent;
   /** The icon in it, an svg in `currentColor`. */
   children?: ReactNode;
@@ -88,6 +89,9 @@ export const NOCKERL_STATUS_DISC_STYLES = `
     inset 0 calc(-1 * var(--space-px)) 0 var(--color-surface-highlight);
 }
 .nk-disc.nk-disc--inset svg { color: var(--nk-disc-c); }   /* the intent-color glyph, NOT knocked out */
+/* What went well has no color. Its coin is as gray as the tile of a tool, raised or sunk. */
+.nk-disc.nk-disc--gray { background: var(--color-card-surface3); }
+.nk-disc.nk-disc--gray svg { color: var(--color-on-card); }
 `;
 
 /**
@@ -103,7 +107,7 @@ export const NockerlStatusDisc = forwardRef<HTMLSpanElement, NockerlStatusDiscPr
     <span
       {...rest}
       ref={ref}
-      className={['nk-disc', inset ? 'nk-disc--inset' : '', className].filter(Boolean).join(' ')}
+      className={['nk-disc', inset ? 'nk-disc--inset' : '', intent === 'success' && !color ? 'nk-disc--gray' : '', className].filter(Boolean).join(' ')}
       aria-hidden="true"
       style={
         {

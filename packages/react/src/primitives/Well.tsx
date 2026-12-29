@@ -64,9 +64,6 @@ export const NOCKERL_WELL_STYLES = `
 /* warning = AMBER border (color is never the only signal, the consumer pairs it with helper text + an icon). */
 .nk-well.is-warning { border-color: var(--color-status-warning); }
 .nk-well.is-warning.is-focus { box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), 0 0 0 var(--space-0-5) color-mix(in srgb, var(--color-status-warning) 40%, transparent); }
-/* success = GREEN border (a validated field; paired with helper text + a check). */
-.nk-well.is-success { border-color: var(--color-status-success); }
-.nk-well.is-success.is-focus { box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), 0 0 0 var(--space-0-5) color-mix(in srgb, var(--color-status-success) 40%, transparent); }
 /* disabled - still visible (>= 3:1), clearly inert. */
 .nk-well.is-disabled { background: var(--color-canvas); border-color: var(--color-canvas-edge); box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent); }
 /* read-only - a flatter well: present, selectable, not an editable target. */
@@ -80,7 +77,7 @@ export interface NockerlWellProps
   layout: NockerlWellLayout;
   /** Another element, like `label`. */
   as?: ElementType | undefined;
-  /** A class for the frame. These say how the field is doing: `is-focus`, `is-error`, `is-warning`, `is-success`, `is-disabled` and `is-readonly`. */
+  /** A class for the frame. These say how the field is doing: `is-focus`, `is-error`, `is-warning`, `is-disabled` and `is-readonly`. */
   className?: string | undefined;
   /** Styles for the frame. */
   style?: CSSProperties | undefined;

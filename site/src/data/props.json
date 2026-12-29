@@ -274,7 +274,7 @@
           "type": "NockerlBadgeTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray."
+          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green and with <code>soft</code> gray, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray."
         },
         {
           "name": "variant",
@@ -344,7 +344,7 @@
           "type": "NockerlBannerIntent",
           "optional": true,
           "default": "'info'",
-          "description": "What kind of message it is. It decides the color and the icon: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>danger</code> red, <code>notice</code> orange, for news, and <code>neutral</code> has no color. A screen reader says a <code>warning</code> and a <code>danger</code> at once."
+          "description": "What kind of message it is. It decides the color and the icon: <code>info</code> is cyan, <code>warning</code> yellow, <code>danger</code> red, and <code>notice</code> orange, for news. <code>success</code> and <code>neutral</code> have no color. A screen reader says a <code>warning</code> and a <code>danger</code> at once."
         },
         {
           "name": "title",
@@ -2168,7 +2168,7 @@
           "type": "NockerlJobState",
           "optional": false,
           "default": null,
-          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a sign that turns, <code>success</code> a green check, and <code>warning</code> and <code>error</code> have their signs in yellow and red."
+          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a sign that turns, <code>success</code> a gray check, and <code>warning</code> and <code>error</code> have their signs in yellow and red."
         },
         {
           "name": "time",
@@ -3607,7 +3607,7 @@
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Its color: <code>accent</code> is cyan, <code>success</code> green, <code>warning</code> yellow and <code>error</code> red. Say in words what it means, too."
+          "description": "Its color: <code>accent</code> and <code>success</code> are cyan, <code>warning</code> is yellow and <code>error</code> red. Say in words what it means, too."
         },
         {
           "name": "buffer",
@@ -4055,7 +4055,7 @@
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> and <code>unread</code> are cyan, <code>active</code> is green and <code>idle</code> gray. The first two pulse."
+          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> and <code>unread</code> are cyan, <code>active</code> and <code>idle</code> gray. The first two pulse."
         },
         {
           "name": "engineGlyph",
@@ -4430,7 +4430,7 @@
           "type": "AlertIntent",
           "optional": false,
           "default": null,
-          "description": "What it says. It decides the color: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>error</code> red and <code>notice</code> orange."
+          "description": "What it says. It decides the color: <code>info</code> is cyan, <code>success</code> gray, <code>warning</code> yellow, <code>error</code> red and <code>notice</code> orange."
         },
         {
           "name": "children",
@@ -4472,7 +4472,7 @@
           "type": "StatusKind",
           "optional": true,
           "default": "'neutral'",
-          "description": "How it is doing: <code>success</code> is green, <code>warning</code> yellow, <code>error</code> red, <code>info</code> cyan and <code>neutral</code> gray."
+          "description": "How it is doing: <code>success</code> and <code>info</code> are cyan, <code>warning</code> yellow, <code>error</code> red and <code>neutral</code> gray."
         },
         {
           "name": "size",
@@ -5594,7 +5594,7 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
+          "description": "Says how it is, with a sign: <code>error</code> is red, <code>warning</code> yellow, and <code>success</code> has a gray check and no color. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
@@ -5699,7 +5699,7 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
+          "description": "Says how it is, with a sign: <code>error</code> is red, <code>warning</code> yellow, and <code>success</code> has a gray check and no color. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
@@ -6183,7 +6183,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A class for the frame. These say how the field is doing: <code>is-focus</code>, <code>is-error</code>, <code>is-warning</code>, <code>is-success</code>, <code>is-disabled</code> and <code>is-readonly</code>."
+          "description": "A class for the frame. These say how the field is doing: <code>is-focus</code>, <code>is-error</code>, <code>is-warning</code>, <code>is-disabled</code> and <code>is-readonly</code>."
         },
         {
           "name": "style",

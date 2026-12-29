@@ -48,25 +48,25 @@ class NavLineTwoPagesTest {
     fun `the second one is a card beside the first, and a tap on its sign closes it`() =
         show {
             sign("Files").performClick()
-            assertEquals(Rect(76f, 0f, 1280f - 592, 800f), place("main"))
+            assertEquals(Rect(76f, 0f, 1280f - 592, 800f), place("greenhouse"))
             assertEquals("a card of 560 with 16 around it", Rect(705f, 17f, 1263f, 783f), place("files"))
-            for (name in listOf("Main", "Files")) sign(name).assertIsSelected()
-            assertEquals(listOf(132f, 766f), peaks(it))
+            for (name in listOf("Greenhouse", "Files")) sign(name).assertIsSelected()
+            assertEquals(listOf(84f, 766f), peaks(it))
             sign("Files").performClick()
             assertEquals(listOf("files", "files"), garden.tapped)
-            assertEquals(Rect(76f, 0f, 1280f, 800f), place("main"))
-            assertEquals(listOf(132f), peaks(it))
+            assertEquals(Rect(76f, 0f, 1280f, 800f), place("greenhouse"))
+            assertEquals(listOf(84f), peaks(it))
         }
 
     @Test
     fun `another one takes its place, and the first one stays`() =
         show {
             sign("Files").performClick()
-            val before = place("main")
+            val before = place("greenhouse")
             sign("Inbox").performClick()
-            assertEquals(before, place("main"))
+            assertEquals(before, place("greenhouse"))
             assertEquals(Rect(705f, 17f, 1263f, 783f), place("inbox"))
-            assertEquals(listOf(132f, 718f), peaks(it))
+            assertEquals(listOf(84f, 718f), peaks(it))
         }
 
     @Test
@@ -75,11 +75,11 @@ class NavLineTwoPagesTest {
             mainClock.autoAdvance = false
             for ((beside, end) in listOf("files" to 1280f - 592, null to 1280f)) {
                 garden.beside = beside
-                val before = place("main").right
+                val before = place("greenhouse").right
                 val ways =
                     List(60) {
                         val card = frame().onAllNodesWithTag("files").fetchSemanticsNodes().singleOrNull()
-                        place("main").right to (card?.place?.left ?: 1280f)
+                        place("greenhouse").right to (card?.place?.left ?: 1280f)
                     }
                 val steps = ways.map { it.first }.fold(listOf(before)) { all, next -> all + next }
                 assertEquals(end, steps.last(), 1f)
@@ -93,8 +93,8 @@ class NavLineTwoPagesTest {
         garden.defaultOut = true
         garden.beside = "files"
         show {
-            assertEquals(480f, place("main").width, 1f)
-            assertEquals(478f, place("files").width, 1f)
+            assertEquals(480f, place("greenhouse").width, 1f)
+            assertEquals("a card of 368 with its edge", 366f, place("files").width, 1f)
         }
     }
 
@@ -102,7 +102,7 @@ class NavLineTwoPagesTest {
     fun `both are at the same place on a screen with other pixels`() {
         garden.beside = "files"
         show(density = 0.75f) {
-            assertEquals((1280 - 592) * 0.75f, place("main").right, 1f)
+            assertEquals((1280 - 592) * 0.75f, place("greenhouse").right, 1f)
             val card = place("files")
             assertEquals(705 * 0.75f, card.left, 1f)
             assertEquals(1263 * 0.75f, card.right, 1f)
@@ -116,11 +116,11 @@ class NavLineTwoPagesTest {
         show {
             sign("Files").performClick()
             assertEquals(Rect(76f, 0f, 852f, 883f), place("files"))
-            onNodeWithTag("main").assertDoesNotExist()
+            onNodeWithTag("greenhouse").assertDoesNotExist()
             assertEquals("its peak", listOf(849f), peaks(it))
             goBack()
-            assertEquals(listOf("files", "main"), garden.tapped)
-            assertEquals(Rect(76f, 0f, 852f, 883f), place("main"))
+            assertEquals(listOf("files", "greenhouse"), garden.tapped)
+            assertEquals(Rect(76f, 0f, 852f, 883f), place("greenhouse"))
         }
     }
 
@@ -133,7 +133,7 @@ class NavLineTwoPagesTest {
             assertEquals(false to emptyList<String>(), isInFolder to garden.tapped)
             goBack()
             assertEquals(listOf("files"), garden.tapped)
-            assertEquals(1280f, place("main").right)
+            assertEquals(1280f, place("greenhouse").right)
         }
     }
 
@@ -142,10 +142,10 @@ class NavLineTwoPagesTest {
         garden.size = 852 to 883
         garden.beside = "files"
         show {
-            onNodeWithTag("main").assertDoesNotExist()
+            onNodeWithTag("greenhouse").assertDoesNotExist()
             garden.size = 1280 to 800
             waitForIdle()
-            assertEquals(76f, place("main").left)
+            assertEquals(76f, place("greenhouse").left)
             assertEquals(705f, place("files").left)
         }
     }

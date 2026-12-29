@@ -39,7 +39,11 @@ internal data class NavLineRoom(
     /** Whoever has no room. */
     val hidden: List<NavSign>,
 ) {
-    fun placeOf(id: String): Double = at[id] ?: at[NAV_DOTS.id] ?: at.values.first()
+    /** Whoever has no sign of his own is behind the dots, or behind the plus. */
+    fun placeOf(id: String): Double = listOf(id, NAV_DOTS.id, NAV_PLUS.id).firstNotNullOfOrNull { at[it] } ?: NAV_FIRST
+
+    /** The sign that the list of all projects stands behind. */
+    val leadsToAll: String get() = if (NAV_PLUS.id in at) NAV_PLUS.id else NAV_DOTS.id
 }
 
 /** A wide screen has the line at its side, and a small one across its top. The [open] pages never leave it. */
@@ -53,18 +57,21 @@ private fun NavSigns.atTheSide(
     open: Set<String>,
 ): NavLineRoom =
     screen.run {
-        val stand = on.downTheSide(height - top - bottom, NAV_PITCH * grown, { it.id in open }, NavSign::weight)
-        // The dots only stand there when there is something behind them.
-        val dots = if (groups.isEmpty() && stand.hidden.isEmpty()) emptyMap() else mapOf(NAV_DOTS to stand.more)
+        val hasPlus = groups.isNotEmpty()
+        val length = height - top - bottom
+        val stand = on.downTheSide(length, NAV_PITCH * grown, hasPlus, { it.id in open }, NavSign::weight)
+        val own = listOf(NAV_LOGO to NAV_FIRST.takeIf { stand.hasLogo }, NAV_DOTS to stand.dots, NAV_PLUS to stand.plus)
+        val at = stand.at + own.mapNotNull { (sign, at) -> at?.let { sign to it } }
+        val outBase = minOf(start + NAMES + WITH_NAMES * grown, width - NAV_PITCH)
         NavLineRoom(
             screen = this,
             shape = NavLineShape.SIDE,
             base = start + FROM_SIDE,
             strip = start + FROM_SIDE + NAV_BESIDE * grown,
-            outBase = start + NAMES + WITH_NAMES * grown,
+            outBase = outBase,
             isBeside = width >= WIDE_FOR_NAMES,
-            allBase = minOf(start + WITH_ALL, width - NAV_PITCH),
-            at = (stand.at + dots + (NAV_LOGO to NAV_FIRST)).entries.associate { (sign, at) -> sign.id to top + at },
+            allBase = minOf(start + WITH_ALL, width - NAV_PITCH).coerceAtLeast(outBase),
+            at = at.entries.associate { (sign, at) -> sign.id to top + at },
             hidden = stand.hidden,
         )
     }
@@ -76,9 +83,8 @@ private fun NavSigns.acrossTheTop(
     screen.run {
         val stand = on.acrossTheTop(width - start - end, NAV_PITCH * grown, { it.id in open }, NavSign::weight)
         // The list with all names goes down as far as it needs, but one always sees some of the page.
-        val rows = 1 + on.sessions.size + on.others.size + if (groups.isEmpty()) 0 else 1
-        val gap = if (on.others.isEmpty()) 0.0 else BETWEEN_ROWS
-        val list = LIST_HEAD + (rows * NAV_PITCH + LIST_PLACES) * grown + gap
+        val rows = on.projects.size + if (groups.isEmpty()) 0 else 1
+        val list = LIST_HEAD + (rows * NAV_PITCH + LIST_PLACES) * grown
         NavLineRoom(
             screen = this,
             shape = NavLineShape.TOP,
@@ -87,7 +93,7 @@ private fun NavSigns.acrossTheTop(
             outBase = minOf(top + list, height - bottom - 2 * NAV_PITCH),
             isBeside = false,
             allBase = height - bottom - NAV_PITCH,
-            at = (stand.at + (NAV_DOTS to stand.more)).entries.associate { (sign, at) -> sign.id to start + at },
+            at = (stand.at + (NAV_DOTS to stand.dots!!)).entries.associate { (sign, at) -> sign.id to start + at },
             hidden = stand.hidden,
         )
     }
@@ -130,6 +136,8 @@ internal data class NavLineNow(
     val out: Double = 0.0,
     val all: Double = 0.0,
     val shape: NavLineShape = NavLineShape.SIDE,
+    /** How wide the screen is. */
+    val wide: Double = 0.0,
     /** Whether the names stand beside the page, and do not lie above it. */
     val isBeside: Boolean = false,
     /** Where the sign of a second page is, along the line, and how much of its peak is there. */
@@ -137,10 +145,15 @@ internal data class NavLineNow(
     val secondPart: Double = 0.0,
 ) {
     val peaks: List<NavLinePeak>
-        get() {
-            val first = NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
-            return listOfNotNull(first, NavLinePeak(second).secondBeside(first, secondPart))
-        }
+        get() = first.let { listOfNotNull(it, NavLinePeak(second).secondBeside(it, secondPart)) }
+
+    /** The peak at the open page, or at the finger. */
+    val first: NavLinePeak
+        get() =
+            when (shape) {
+                NavLineShape.SIDE -> NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
+                NavLineShape.TOP -> peakAcross(along, pulled, feet, wide)
+            }
 
     /** How much larger the name is that the finger is at, from 0 to 1. */
     val large: Double get() = (pulled / SOLID_AT).coerceIn(0.0, 1.0)
@@ -155,7 +168,10 @@ internal data class NavLineNow(
             }
 
     /** How much one sees of the names that stay, and of all projects. What was there before goes first. */
-    val namesSeen: Double get() = softly(out, HALF_GONE, 1.0) * (1 - softly(all, 0.0, HALF_GONE))
+    val namesSeen: Double get() = namesStay * (1 - softly(all, 0.0, HALF_GONE))
+
+    /** How much one sees of what comes with names that stay: their organizations, and what goes on there. */
+    val namesStay: Double get() = softly(out, HALF_GONE, 1.0)
     val allSeen: Double get() = softly(all, HALF_GONE, 1.0)
 
     /** The names beside the signs are there as soon as the line has left them behind, and also for a finger. */
@@ -177,17 +193,18 @@ internal enum class NavSignKind(
     val free: Double,
 ) {
     LOGO(20.0),
+    PROJECT(16.0),
 
-    /** The open project, when it stands in front of its sessions. It only says whose sessions they are. */
-    HEAD(15.0),
-    SESSION(15.0),
-    PROJECT(15.0),
+    /** Whoever has no room. */
     DOTS(12.0),
+
+    /** One more project. */
+    PLUS(13.0),
     PLACE(16.0),
 }
 
-/** So much is free around a ring: the line ends in the middle of its edge. */
-internal const val NAV_AROUND_RING = 17.75
+/** So much is free around a ring: the line ends right at its edge. */
+internal const val NAV_AROUND_RING = 20.0
 
 /** From this width on, the line stands at the side. */
 private const val WIDE_ENOUGH = 600.0
@@ -200,14 +217,14 @@ internal const val NAV_BESIDE = 32.0
 
 /** So far from the side the names begin, and so much room they have when they stay. */
 internal const val NAMES = 84.0
-private const val WITH_NAMES = 172.0
+private const val WITH_NAMES = 284.0
 
 /** From this width on, the page has room beside the names. */
 private const val WIDE_FOR_NAMES = 1000.0
 
 /** So far from the side the list of all projects begins, and there the line stands then. */
 internal const val NAV_ALL_FROM = 82.0
-private const val WITH_ALL = 430.0
+private const val WITH_ALL = 442.0
 
 /** Two pages: the first one has at least so much room, and the second one is a card with some room around it. */
 private const val LEAST_FIRST = 480.0
@@ -218,7 +235,9 @@ internal const val NAV_AROUND_SECOND = 16.0
 /** How high the head of a small screen is. The line is its lower edge. */
 internal const val NAV_HEAD = 54.0
 
-/** The list with all names there: its head, the free room between two groups, and the row with the places. */
-internal const val LIST_HEAD = 56.0
+/** The list with all names there: its head, and the row with the places. */
+internal const val LIST_HEAD = 60.0
+internal const val LIST_PLACES = 64.0
+
+/** So much is free in a list between whoever has no room on the line and everybody else. */
 internal const val BETWEEN_ROWS = 12.0
-internal const val LIST_PLACES = 60.0

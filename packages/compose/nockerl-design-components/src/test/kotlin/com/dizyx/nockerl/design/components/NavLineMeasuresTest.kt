@@ -3,7 +3,6 @@ package com.dizyx.nockerl.design.components
 import com.dizyx.nockerl.design.components.NavLineShape.SIDE
 import com.dizyx.nockerl.design.components.NavLineShape.TOP
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
 
@@ -11,107 +10,69 @@ import kotlin.math.roundToInt
 class NavLineMeasuresTest {
     private fun stops(vararg names: String) = names.map { NockerlNavStop(it.lowercase(), it) }
 
-    private val garden =
-        NavSigns(
-            project = NockerlNavStop("greenhouse", "Greenhouse"),
-            sessions = stops("Main", "PM", "Builder 1"),
-            others = stops("Watering"),
-            places = stops("Inbox", "Files"),
-            groups = listOf(NockerlNavGroup("Garden", stops("Pond"))),
-        )
+    private val groups = listOf(NockerlNavGroup("Garden", stops("Pond")))
+    private val garden = NavSigns(stops("Greenhouse", "Watering", "Weather"), stops("Inbox", "Files"), groups)
 
     private fun roomOn(
         width: Int,
         height: Int,
-    ) = garden.roomOn(NavLineScreen(width.toDouble(), height.toDouble()), open = setOf("main"))
+    ) = garden.roomOn(NavLineScreen(width.toDouble(), height.toDouble()), open = setOf("greenhouse"))
+
+    private fun NavLineRoom.numbers() = listOf(base, strip, outBase, allBase).map { it.roundToInt() }
+
+    private fun NavLineRoom.at(vararg ids: String) = ids.map { at.getValue(it).roundToInt() }
 
     @Test
     fun `where the line stands, and where the page begins`() {
-        /** At rest, the page, with the names, beside the page, with all projects. */
-        fun NavLineRoom.look() = listOf(shape, base.toInt(), strip.toInt(), outBase.toInt(), isBeside, allBase.toInt())
+        // For each screen: the line, the page, the line with the names and with all projects, and whether the page has room
+        // beside the names.
         val table =
             mapOf(
-                (1280 to 800) to listOf(SIDE, 44, 76, 256, true, 430),
-                (1000 to 800) to listOf(SIDE, 44, 76, 256, true, 430),
-                (999 to 800) to listOf(SIDE, 44, 76, 256, false, 430),
-                (852 to 883) to listOf(SIDE, 44, 76, 256, false, 430),
-                (600 to 900) to listOf(SIDE, 44, 76, 256, false, 430),
-                // A list with six rows: 56 for its head, 48 for each row, 12 between the groups, and 60 for the places.
-                (599 to 900) to listOf(TOP, 54, 54, 416, false, 852),
-                (443 to 970) to listOf(TOP, 54, 54, 416, false, 922),
+                (1280 to 800) to Triple(SIDE, listOf(44, 76, 368, 442), true),
+                (1000 to 800) to Triple(SIDE, listOf(44, 76, 368, 442), true),
+                (999 to 800) to Triple(SIDE, listOf(44, 76, 368, 442), false),
+                (852 to 883) to Triple(SIDE, listOf(44, 76, 368, 442), false),
+                (600 to 900) to Triple(SIDE, listOf(44, 76, 368, 442), false),
+                // A list with four rows: 60 for its head, 48 for each project and for the plus, and 64 for the places.
+                (599 to 900) to Triple(TOP, listOf(54, 54, 316, 852), false),
+                (443 to 970) to Triple(TOP, listOf(54, 54, 316, 922), false),
                 // One always sees 96 of the page.
-                (411 to 480) to listOf(TOP, 54, 54, 384, false, 432),
+                (411 to 400) to Triple(TOP, listOf(54, 54, 304, 352), false),
             )
-        assertEquals(table, table.mapValues { (size, _) -> roomOn(size.first, size.second).look() })
+        val found =
+            table.mapValues { (it, _) ->
+                roomOn(it.first, it.second).run { Triple(shape, numbers(), isBeside) }
+            }
+        assertEquals(table, found)
     }
 
     @Test
     fun `nothing stands under the bars of the system`() {
         val screen = NavLineScreen(852.0, 883.0, start = 30.0, end = 10.0, top = 24.0, bottom = 48.0)
-        val side = garden.roomOn(screen, setOf("main"))
-        assertEquals(
-            listOf(74, 106, 286, 460),
-            listOf(side.base, side.strip, side.outBase, side.allBase).map { it.toInt() },
-        )
-        assertEquals(
-            "the logo, the first session and the last place",
-            listOf(
-                58,
-                156,
-                801,
-            ),
-            listOf(NAV_LOGO.id, "main", "files").map {
-                side.at.getValue(it).toInt()
-            },
-        )
-        val top = garden.roomOn(screen.copy(width = 443.0), setOf("main"))
-        assertEquals(listOf(78, 78, 440, 787), listOf(top.base, top.strip, top.outBase, top.allBase).map { it.toInt() })
-        assertEquals(
-            "the first and the last sign",
-            listOf(60, 403),
-            listOf("greenhouse", NAV_DOTS.id).map {
-                top.at.getValue(it).toInt()
-            },
-        )
+        val side = garden.roomOn(screen, setOf("greenhouse"))
+        assertEquals(listOf(74, 106, 398, 472), side.numbers())
+        assertEquals("the logo, a project, a place", listOf(58, 108, 801), side.at(NAV_LOGO.id, "greenhouse", "files"))
+        val top = garden.roomOn(screen.copy(width = 443.0), setOf("greenhouse"))
+        assertEquals(listOf(78, 78, 340, 787), top.numbers())
+        assertEquals("the first and the last sign", listOf(60, 403), top.at("greenhouse", NAV_DOTS.id))
     }
 
     @Test
     fun `with large letters, everything that belongs to a sign is larger`() {
-        val large = garden.roomOn(NavLineScreen(1280.0, 800.0, grown = 1.3), setOf("main"))
-        assertEquals(
-            "the line stays where it is",
-            listOf(
-                44,
-                86,
-                308,
-                430,
-            ),
-            listOf(large.base, large.strip, large.outBase, large.allBase).map {
-                it.roundToInt()
-            },
-        )
-        assertEquals(62.4, large.at.getValue("pm") - large.at.getValue("main"), 0.01)
+        val large = garden.roomOn(NavLineScreen(1280.0, 800.0, grown = 1.3), setOf("greenhouse"))
+        assertEquals("the line stays where it is", listOf(44, 86, 453, 453), large.numbers())
+        assertEquals(62.4, large.at.getValue("watering") - large.at.getValue("greenhouse"), 0.01)
     }
 
     @Test
     fun `the dots only stand there when there is something behind them`() {
         val screen = NavLineScreen(1280.0, 800.0)
-        val few = NavSigns(NockerlNavStop("pond", "Pond"), emptyList(), emptyList(), emptyList(), emptyList())
-        assertEquals(setOf("pond", NAV_LOGO.id), few.roomOn(screen, setOf("pond")).at.keys)
-        val many =
-            NavSigns(
-                NockerlNavStop("pond", "Pond"),
-                stops(*Array(40) { "Builder $it" }),
-                emptyList(),
-                emptyList(),
-                emptyList(),
-            )
-        assertTrue(NAV_DOTS.id in many.roomOn(screen, setOf("pond")).at)
-        assertEquals(
-            "a page without a sign is behind them",
-            many.roomOn(screen, setOf("x")).at[NAV_DOTS.id],
-            many.roomOn(screen, setOf("x")).placeOf("x"),
-        )
+        assertEquals(setOf("pond", NAV_LOGO.id), NavSigns(stops("Pond")).roomOn(screen, setOf("pond")).at.keys)
+        val many = NavSigns(stops(*Array(40) { "Bed $it" }), groups = groups).roomOn(screen, setOf("bed 0"))
+        assertEquals("the list of all projects is behind the plus", NAV_PLUS.id, many.leadsToAll)
+        assertEquals("a project without a sign is behind the dots", many.at[NAV_DOTS.id], many.placeOf("bed 39"))
+        val few = garden.roomOn(screen, setOf("pond"))
+        assertEquals("and without them behind the plus", few.at[NAV_PLUS.id], few.placeOf("pond"))
     }
 
     @Test
@@ -124,9 +85,8 @@ class NavLineMeasuresTest {
                 listOf(1280, 0, 76, 50) to listOf(984, 992, 560),
                 listOf(1280, 0, 76, 100) to listOf(688, 704, 560),
                 // Beside the names, both of them get narrower.
-                listOf(1280, 0, 288, 100) to listOf(768, 784, 480),
+                listOf(1280, 0, 400, 100) to listOf(880, 896, 368),
                 listOf(1000, 0, 76, 100) to listOf(556, 572, 412),
-                listOf(1000, 0, 288, 100) to listOf(608, 624, 360),
                 listOf(1280, 48, 76, 0) to listOf(1280, 1280, 560),
                 listOf(1280, 48, 76, 100) to listOf(640, 656, 560),
             )
@@ -141,7 +101,8 @@ class NavLineMeasuresTest {
     fun `what was there before goes first`() {
         fun NavLineNow.seen() =
             listOf(acrossSeen, besideSeen, namesSeen, allSeen, solid).map { (it * 100).roundToInt() }
-        // For each moment: the signs across the top, the names beside the signs, what else comes with them, all projects, and the ground.
+        // For each moment: the signs across the top, the names beside the signs, what comes with them, all projects, and the
+        // ground.
         val out =
             listOf(
                 0.0 to listOf(100, 0, 0, 0, 0),
@@ -164,19 +125,11 @@ class NavLineMeasuresTest {
     fun `beside the page one sees through it, and never across the top`() {
         fun solid(change: NavLineNow.() -> NavLineNow) = (NavLineNow(44.0, 132.0).change().solid * 100).roundToInt()
         assertEquals("at rest there is nothing", 0, solid { this })
-        assertEquals(
-            "a finger that pulls it",
-            listOf(0, 50, 100, 100),
-            listOf(0.0, 65.0, 130.0, 300.0).map {
-                solid { copy(pulled = it) }
-            },
-        )
+        val pulled = listOf(0.0, 65.0, 130.0, 300.0).map { solid { copy(pulled = it) } }
+        assertEquals("a finger that pulls it", listOf(0, 50, 100, 100), pulled)
         assertEquals("names beside the page", 0, solid { copy(out = 1.0, isBeside = true) })
-        assertEquals(
-            "all projects lie above it, also there",
-            100,
-            solid { copy(out = 1.0, all = 1.0, isBeside = true) },
-        )
+        val all = solid { copy(out = 1.0, all = 1.0, isBeside = true) }
+        assertEquals("all projects lie above it, also there", 100, all)
         assertEquals(100, solid { copy(shape = TOP) })
     }
 }
