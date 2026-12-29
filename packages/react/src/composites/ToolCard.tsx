@@ -15,12 +15,12 @@ import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
+import { TOOL_FAMILY, type NockerlToolFamily } from '../toolFamily.js';
 import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 
-/** What a tool is for. It decides the color of the tile. `agent` is only for subagents. */
-export type NockerlToolFamily = 'shellFs' | 'agent' | 'scheduling' | 'planning' | 'external' | 'default';
+export type { NockerlToolFamily } from '../toolFamily.js';
 export type { NockerlToolStatus } from './toolStatus.js';
 /** The second line of a card: `mono` is for a command, and `href` makes it a link. */
 export type NockerlToolSecondLine = CardSecondLine;
@@ -57,15 +57,6 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   /** What is inside: values, output, a text. It is only created while the card is open. */
   children?: ReactNode;
 }
-
-const FAMILY: Record<NockerlToolFamily, string> = {
-  shellFs: 'var(--color-family-shell-fs)',
-  agent: 'var(--color-family-agent)',
-  scheduling: 'var(--color-family-scheduling)',
-  planning: 'var(--color-family-planning)',
-  external: 'var(--color-family-external)',
-  default: 'var(--color-family-default)',
-};
 
 /** A change to one of these is read out. The others can wait until somebody comes by. */
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
@@ -120,7 +111,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
       ref={ref}
       className={['nk-tool', className].filter(Boolean).join(' ')}
       head={{
-        color: FAMILY[family],
+        color: TOOL_FAMILY[family],
         icon,
         name,
         line,

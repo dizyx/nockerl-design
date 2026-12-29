@@ -34,6 +34,7 @@
  */
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import { RunningBox, type NockerlRunning } from '../behaviors/RunningBox.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
@@ -68,6 +69,8 @@ export interface NockerlChatInputProps {
   onRemoveAttachment?: ((index: number) => void) | undefined;
   /** Something between the pictures and the pill, like a chip or the recording HUD. */
   contextAccessory?: ReactNode;
+  /** What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different. */
+  running?: NockerlRunning | undefined;
   /** So many lines the field grows to before it scrolls. */
   maxLines?: number | undefined;
   /** Extra class on the pill. */
@@ -128,11 +131,9 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
   max-height: calc(var(--font-line-height-20) * var(--nk-ci-max-lines, 5) + var(--space-4));
   overflow-y: auto; scrollbar-width: thin;
 }
-/* THE HOST STACK, rendered ONLY when accessories exist (attachments and/or
-   the context slot): a self-contained column that owns the chat-column cap + centering,
-   so the popover / context accessory align with the pill in ANY host. The pill inside
-   defers its own cap to the stack. Without accessories the bare pill renders exactly as
-   before (resting DOM byte-identical). */
+/* The column around the pill, with what stands above it: pictures that wait to be sent, and a chip or a recording. It is
+   always there, also around a pill alone. If it came with the first picture, the field would get a new parent, and
+   whoever is writing would lose the cursor. */
 .nk-ci-host { display: flex; flex-direction: column; gap: var(--space-2); width: 100%;
   max-width: var(--size-chat-bubble-max); margin-inline: auto; }
 .nk-ci-host .nk-ci { max-width: none; margin-inline: 0; }
@@ -223,6 +224,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     attachments,
     onRemoveAttachment,
     contextAccessory,
+    running,
     maxLines = 5,
     className,
   },
@@ -299,7 +301,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   }, [sendMode, fireSend, onMic]);
   useEffect(() => clearPress, [clearPress]);
 
-  // The pill itself (unchanged grammar); accessories may stack above it.
+  // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
   const pill = (
     <div
       className={['nk-ci', disabled ? 'nk-ci--disabled' : '', className].filter(Boolean).join(' ')}
@@ -349,11 +351,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     </div>
   );
 
-  // Accessories present → the self-contained HOST STACK (owns the chat-column
-  // cap + centering so the popover/context align with the pill in any host). Without
-  // accessories the bare pill renders EXACTLY as before (resting DOM byte-identical).
   const hasAttachments = attachments != null && attachments.length > 0;
-  if (!hasAttachments && !contextAccessory) return pill;
   return (
     <div className="nk-ci-host">
       {hasAttachments && (
@@ -364,7 +362,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         />
       )}
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      {pill}
+      <RunningBox running={running}>{pill}</RunningBox>
     </div>
   );
 });
