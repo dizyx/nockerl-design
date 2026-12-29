@@ -118,7 +118,7 @@ private fun JobRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CardTile(job.family.color(colors), job.icon)
+            CardTile(job.icon)
             Text(
                 text = words,
                 modifier = Modifier.weight(1f).clearAndSetSemantics {},

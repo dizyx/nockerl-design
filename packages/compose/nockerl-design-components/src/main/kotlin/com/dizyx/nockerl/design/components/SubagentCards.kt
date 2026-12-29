@@ -102,7 +102,7 @@ internal fun SubagentCard(
         InCard {
             CardHead(
                 behind = { CardSentence(said, isNews(subagent.status, subagent.status.isBroken, said)) },
-                tile = { CardTile(colors.family.agent, RobotSign) },
+                tile = { CardTile(RobotSign) },
                 title = {
                     HeadTitle(subagent.title)
                     if (subagent.type != null) FactPill(subagent.type)

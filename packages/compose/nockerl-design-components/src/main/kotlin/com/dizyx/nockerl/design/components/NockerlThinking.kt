@@ -115,7 +115,7 @@ private fun ThinkingCard(
             val said = listOfNotNull(label, detail).joinToString()
             CardHead(
                 behind = { CardButton(said, isNews = false, isOpen, canOpen = hasArrow, onToggle) },
-                tile = { CardTile(colors.thinking, BrainSign) },
+                tile = { CardTile(BrainSign, colors.thinking) },
                 title = { Title(label, detail) },
                 second = {},
                 end = { CardEnd(isOpen, canOpen = { hasArrow }) {} },

@@ -205,7 +205,7 @@ export default function FloatingPillsDemo() {
     <div className="nk-fp">
       <style>{STYLES}</style>
 
-      <p className="nk-fp__lbl">Session chips bar + scroll-to-bottom pill, floating over a scrolling feed</p>
+      <p className="nk-fp__lbl">The sessions, and the way back to the newest message. Both float above the conversation</p>
       <div className="nk-fp__stage">
         {/* the REAL faceted chat ground */}
         <NockerlFacetedBackground bare aria-hidden="true" />
@@ -245,7 +245,7 @@ export default function FloatingPillsDemo() {
       </div>
 
       <p className="nk-fp__count">
-        Switched session <b>{switches}</b> {switches === 1 ? 'time' : 'times'} · active <b>{active}</b>. The island is live.
+        Open: <b>{active}</b> · changed <b>{switches}</b> {switches === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

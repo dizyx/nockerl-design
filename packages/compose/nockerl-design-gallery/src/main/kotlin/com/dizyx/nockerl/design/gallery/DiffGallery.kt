@@ -21,7 +21,6 @@ import com.dizyx.nockerl.design.components.NockerlDiffView.SPLIT
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 
 /** Gallery entries for **what has changed in a file**. The content is the same as in the pictures of the web. */
@@ -51,7 +50,6 @@ private fun DiffInAMessage() {
                 name = "Edit",
                 icon = PencilIcon,
                 line = "stream.ts",
-                family = SHELL_FS,
                 status = DONE,
                 time = "0.1s",
                 defaultExpanded = true,

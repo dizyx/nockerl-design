@@ -123,7 +123,8 @@ private fun StatusWord(
 ) {
     val colors = LocalNockerlColors.current
     val tone = status.tone(colors)
-    val ink = colors.softInk(tone, on = colors.onCanvas)
+    // It has arrived, so it is as quiet as the time beside it.
+    val ink = if (status == NockerlMessageStatus.SENT) tone else colors.softInk(tone, on = colors.onCanvas)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -270,8 +271,7 @@ internal val NockerlMessageStatus?.isWorthHearing: Boolean
 
 private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
     when (this) {
-        NockerlMessageStatus.SENDING, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
-        NockerlMessageStatus.SENT -> colors.statusSuccess
+        NockerlMessageStatus.SENDING, NockerlMessageStatus.SENT, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
         NockerlMessageStatus.UNSURE -> colors.statusWarning
         NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> colors.statusError
         NockerlMessageStatus.WORKING -> colors.accentPrimary
