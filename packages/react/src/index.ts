@@ -40,6 +40,7 @@ export { NOCKERL_EMPTY_STATE_STYLES, NockerlEmptyState, type NockerlEmptyStatePr
 export { NOCKERL_FILE_EXPLORER_STYLES, NockerlFileExplorer, type NockerlFileExplorerProps } from './composites/FileExplorer.js';
 export { NOCKERL_DRAWER_STYLES, NockerlDrawer, NockerlNavSurface, type NockerlDrawerProps, type NockerlNavSurfaceProps, type DrawerEdge, type DrawerMode, type NavSurfaceMode, type NavSurfaceSide } from './composites/Drawer.js';
 export { NOCKERL_JOB_ROW_STYLES, NockerlJobRow, type NockerlJobRowProps, type NockerlJobState } from './composites/JobRow.js';
+export type { NockerlMessageWaits } from './behaviors/MessageWaits.js';
 export { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageAction, type NockerlMessageFrom, type NockerlMessagePosition, type NockerlMessageProps, type NockerlMessageStatus } from './composites/Message.js';
 export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, type NockerlNodeMetric } from './composites/NodeCell.js';
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
