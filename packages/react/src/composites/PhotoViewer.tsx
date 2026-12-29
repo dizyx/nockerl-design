@@ -181,7 +181,7 @@ function Viewer({ photos, there, isOpen, onShow, onDismiss, placeOf, onGone }: V
     buttons.at(event.shiftKey ? Math.max(now, 0) - 1 : (now + 1) % buttons.length)?.focus();
   };
 
-  const hands = usePhotoHands(stage, photo, { isThere, go, dismiss, pixels: () => sizeOf(there), wake });
+  const hands = usePhotoHands(stage, photo, { isThere, go, dismiss, pixels: () => sizeOf(there), isQuiet: quiet, wake });
 
   const arrow = (way: 1 | -1) => (
     <button type="button" className="nk-view__button" aria-label={way === 1 ? 'The next photo' : 'The photo before'} disabled={!isThere(way)} onClick={() => go(way)}>

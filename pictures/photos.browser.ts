@@ -681,6 +681,45 @@ test('its buttons fade after three seconds, and come back with the mouse', async
   expect(await clear()).toEqual([false, false]);
 });
 
+test('a finger that touches the place of a faded button only brings the buttons back', async () => {
+  await show([PHONE, PHONE, PHONE]);
+  await photo(1).click();
+  const [close, next] = [await boxOf('.nk-view__close'), await boxOf('.nk-view__place button:last-child')];
+  const faded = (): Promise<boolean> => page.locator('.nk-view__tools').evaluate((one) => one.hasAttribute('data-quiet'));
+  const says = (): Promise<string | undefined> => page.evaluate(() => document.querySelector('.nk-view__place span')?.textContent ?? undefined);
+  const middle = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) => [x + width / 2, y + height / 2] as const;
+  for (const place of [close, next]) {
+    await page.clock.runFor(4000);
+    expect(await faded()).toBe(true);
+    await page.touchscreen.tap(...middle(place));
+    expect([await large(), await says(), await faded()]).toEqual([1, '2 of 3', false]);
+  }
+  // Now they can be seen, and they work.
+  await page.touchscreen.tap(...middle(next));
+  expect(await says()).toBe('3 of 3');
+  // Whoever has the mouse on a button goes on with it, also after a while.
+  await page.mouse.move(...middle(await boxOf('.nk-view__place button:first-child')));
+  await page.clock.runFor(4000);
+  expect(await faded()).toBe(true);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await says()).toBe('2 of 3');
+  // And so does whoever has the keyboard there, also right after a touch that has only brought them back.
+  await page.clock.runFor(4000);
+  await page.touchscreen.tap(...middle(close));
+  await page.locator('.nk-view__place button:last-child').press('Enter');
+  expect(await says()).toBe('3 of 3');
+  await page.clock.runFor(4000);
+  await page.touchscreen.tap(...middle(close));
+  await page.touchscreen.tap(...middle(close));
+  expect(await large()).toBe(0);
+  // The black beside the photo closes it at once, with or without buttons.
+  await photo(1).click();
+  await page.clock.runFor(4000);
+  await page.touchscreen.tap(60, 350);
+  expect(await large()).toBe(0);
+});
+
 test('it is dark in both themes', async () => {
   await show([PHONE, WIDE]);
   for (const theme of ['light', 'dark']) {

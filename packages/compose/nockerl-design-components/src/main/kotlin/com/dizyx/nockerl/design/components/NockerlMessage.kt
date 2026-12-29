@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
@@ -141,11 +140,6 @@ data class NockerlMessageAction(
  * left and always takes the whole width, up to `NockerlSize.chatBubbleMax`. It has that width from
  * its first word on, so nothing moves while it is being written.
  *
- * **Until that word comes,** a reply with [NockerlMessageStatus.WORKING] has no empty box: a thin cyan line stands in its
- * place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens
- * down from it. The message finds out by itself whether there is anything in it. So until then, nothing belongs into it, no
- * placeholder and no empty box. A reply that ends without a single word has no box either.
- *
  * Everything about a message stands **below the bubble and never in it:** whether it arrived, when,
  * by which model, and what can be done about it. So the words always stay. The line is one row, and
  * breaks where there is no room for that.
@@ -197,15 +191,13 @@ fun NockerlMessage(
     val fromUser = from == NockerlMessageFrom.USER
     val waitsNow = waits.takeIf { fromUser }
     val isOnItsWay = waitsNow != null || status == NockerlMessageStatus.SENDING
-    val isWorking = status == NockerlMessageStatus.WORKING
     val focus = remember { MessageFocus() }
     if (fromUser) focus.StaysHere(waitsNow != null && waitsNow != NockerlWaits.NOW && onWaitsChange != null)
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
-    val first = remember { FirstWord() }
     // A short reply is as wide as a long one, so the width never changes from one to the next.
-    val width = if (fromUser) Modifier else Modifier.fillMaxWidth().notWithoutHeight()
+    val width = if (fromUser) Modifier else Modifier.fillMaxWidth()
 
     Column(
         modifier =
@@ -217,54 +209,45 @@ fun NockerlMessage(
         horizontalAlignment = side,
         verticalArrangement = Arrangement.spacedBy(Space.space1),
     ) {
-        val bubble = @Composable {
-            OnGround(
-                first = first.takeUnless { fromUser },
-                modifier =
-                    width
-                        .then(ring(selected, isReached = focus.isAtMessage, shape))
-                        .then(if (fromUser) Modifier.palerWhile(isOnItsWay) else Modifier)
-                        .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
-                        .cutTo(shape)
-                        .then(bubbleModifier)
-                        .background(brush = bubbleFill(from, colors), shape = shape)
-                        .border(width = 1.dp, color = bubbleEdge(from, colors), shape = shape)
-                        .nockerlLitSurface(shape = RectangleShape)
-                        .then(if (first.isThere) Modifier.curtain(first, colors.cardAlt) else Modifier),
-                // Behind the message and as large as the bubble, so that a screen reader stops here
-                // first and says who wrote it.
-                ground = {
-                    Box(
-                        modifier =
-                            (if (fromUser) focus.atMessage else Modifier).semantics {
-                                contentDescription = fromLabel
-                                if (selected) this.selected = true
-                            },
-                    )
-                },
+        OnGround(
+            modifier =
+                width
+                    .then(ring(selected, isReached = focus.isAtMessage, shape))
+                    .then(if (fromUser) Modifier.palerWhile(isOnItsWay) else Modifier)
+                    .nockerlHardShadow(elevation = NockerlElevation.Level2, shape = shape)
+                    .cutTo(shape)
+                    .then(bubbleModifier)
+                    .background(brush = bubbleFill(from, colors), shape = shape)
+                    .border(width = 1.dp, color = bubbleEdge(from, colors), shape = shape)
+                    .nockerlLitSurface(shape = RectangleShape),
+            // Behind the message and as large as the bubble, so that a screen reader stops here
+            // first and says who wrote it.
+            ground = {
+                Box(
+                    modifier =
+                        (if (fromUser) focus.atMessage else Modifier).semantics {
+                            contentDescription = fromLabel
+                            if (selected) this.selected = true
+                        },
+                )
+            },
+        ) {
+            val words = MaterialTheme.typography.bodyMedium.withFullLines()
+            CompositionLocalProvider(
+                LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
+                LocalTextStyle provides words,
+                LocalInMessage provides true,
             ) {
-                val words = MaterialTheme.typography.bodyMedium.withFullLines()
-                CompositionLocalProvider(
-                    LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
-                    LocalTextStyle provides words,
-                    LocalInMessage provides true,
+                Column(
+                    // A reply without any words yet is as high as one with a single line.
+                    modifier = Modifier.padding(Space.space3).heightIn(min = words.lineInDp()),
+                    verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
                 ) {
-                    Column(
-                        // The smallest one is as high as one with a single line of text.
-                        modifier =
-                            Modifier
-                                .padding(Space.space3)
-                                .heightIn(min = words.lineInDp())
-                                .then(if (fromUser) Modifier else Modifier.looksFor(first, isWorking)),
-                        verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
-                    ) {
-                        media?.invoke(this)
-                        content()
-                    }
+                    media?.invoke(this)
+                    content()
                 }
             }
         }
-        if (fromUser) bubble() else WithFirstLine(first, position.spaceAbove, bubble)
         val hasWord = waitsNow != null || status != null
         if (hasWord || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
             NockerlMessageLine(
@@ -278,7 +261,6 @@ fun NockerlMessage(
                 meta = meta,
                 onCopy = onCopy,
                 actions = actions,
-                modifier = if (first.isThere) Modifier.graphicsLayer { alpha = first.words.toFloat() } else Modifier,
             )
         }
     }
@@ -290,16 +272,13 @@ fun NockerlMessage(
  */
 @Composable
 private fun OnGround(
-    first: FirstWord?,
     modifier: Modifier,
     ground: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) = Layout(contents = listOf(ground, content), modifier = modifier) { (behind, message), space ->
     val above = message.map { it.measure(space.copy(minWidth = 0, minHeight = 0)) }
     val width = maxOf(space.minWidth, above.maxOfOrNull { it.width } ?: 0)
-    val whole = maxOf(space.minHeight, above.maxOfOrNull { it.height } ?: 0)
-    // A reply opens with its first word.
-    val height = first?.run { opened(whole) } ?: whole
+    val height = maxOf(space.minHeight, above.maxOfOrNull { it.height } ?: 0)
     val below = behind.map { it.measure(Constraints.fitPrioritizingWidth(width, width, height, height)) }
     layout(width, height) { for (part in below + above) part.placeRelative(0, 0) }
 }

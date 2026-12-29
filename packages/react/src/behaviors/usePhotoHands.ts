@@ -15,6 +15,8 @@ export interface Hands {
   dismiss: () => void;
   /** How many pixels the photo has. */
   pixels: () => Room;
+  /** Whether the buttons have faded, because nobody has done anything for a while. */
+  isQuiet: boolean;
   /** Called whenever somebody does something. */
   wake: () => void;
 }
@@ -104,7 +106,15 @@ export function usePhotoHands(stage: RefObject<HTMLElement | null>, { look, room
     grip.current = { does, start: middle, photo: { x: side.at, y: down.at }, zoom, apart, last: { ...middle, time }, quick: { x: 0, y: 0 } };
   };
 
+  /** A finger has touched a button that has faded. Nobody has seen it there, so that only brings it back. */
+  const onlyWakes = useRef(false);
+  const onClickCapture = (event: MouseEvent<HTMLElement>): void => {
+    if (onlyWakes.current) event.stopPropagation();
+    onlyWakes.current = false;
+  };
+
   const onPointerDown = (event: PointerEvent<HTMLElement>): void => {
+    onlyWakes.current = event.pointerType === 'touch' && latest.current.isQuiet && (event.target as HTMLElement).closest('button') !== null;
     latest.current.wake();
     tapped.current.isTouch = event.pointerType === 'touch';
     hasMoved.current = false;
@@ -176,5 +186,5 @@ export function usePhotoHands(stage: RefObject<HTMLElement | null>, { look, room
     if (!last.isTouch || isSecond) zoomTo(closer(look.current.zoom, point, latest.current.pixels(), photo(), room()), true);
   };
 
-  return { onPointerDown, onPointerMove, onPointerUp: (event: PointerEvent<HTMLElement>) => letGo(event, false), onPointerCancel: (event: PointerEvent<HTMLElement>) => letGo(event, true), onClick };
+  return { onClickCapture, onPointerDown, onPointerMove, onPointerUp: (event: PointerEvent<HTMLElement>) => letGo(event, false), onPointerCancel: (event: PointerEvent<HTMLElement>) => letGo(event, true), onClick };
 }

@@ -307,7 +307,7 @@ private val LINK =
     )
 
 /** Signs as an app brings them: thin lines. */
-private fun drawing(path: String): ImageVector =
+internal fun drawing(path: String): ImageVector =
     ImageVector
         .Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
         .addPath(

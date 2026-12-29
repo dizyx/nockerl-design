@@ -243,7 +243,7 @@ class MessageBoxTest {
                 val expected = if (letters == 1f) listOf(all, words, number) else listOf(words, number, 0f)
                 assertEquals("$letters", expected, listOf(387, 300, 270).map { tag(it) })
                 // Other words end with dots.
-                val cut = tag(300, line = "Something that still runs")
+                val cut = tag(if (letters == 1f) 300 else 340, line = "Something that still runs")
                 assertTrue("$letters: $cut", cut > number + 10)
                 wide = 800
             }
