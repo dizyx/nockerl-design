@@ -17,7 +17,7 @@ const ITEMS: MenuItem[] = [
   { id: 'open', label: 'Open the project', icon: pencil, href: '#project' },
   { id: 'share', label: 'Share', icon: pencil, disabled: true },
   { id: 'wrap', label: 'Wrap lines', kind: 'checkbox', sectionAbove: 'View' },
-  { id: 'export', label: 'Export as', submenu: [{ id: 'md', label: 'Markdown' }, { id: 'json', label: 'JSON' }] },
+  { id: 'export', label: 'Export as', submenu: [{ id: 'md', label: 'Markdown' }, { id: 'json', label: 'JSON' }, { id: 'txt', label: 'Text' }, { id: 'html', label: 'Website' }] },
   { id: 'delete', label: 'Delete', danger: true, dividerAbove: true },
 ];
 const MANY: MenuItem[] = Array.from({ length: 30 }, (_, n) => ({ id: `m${n + 1}`, label: `Model ${n + 1}` }));
