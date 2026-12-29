@@ -192,23 +192,25 @@ Good news and progress are not.
 
 ## While a reply is written
 
-A message can be sent at any time, also while a reply is still being written. Then it waits, and `waits` says below it when it will be read.
-With `onWaitsChange`, the other two ways stand beside that as small buttons.
+Somebody can send a message while a reply is still being written. It stands in the chat at once, and `waits` says below it when it
+will be read. Two small buttons change that, as long as it has not been read.
 
-| `waits` | The word | When it is read |
-| --- | --- | --- |
-| `nextStep` | Next step | As soon as the step is done that runs right now, like a command. The reply goes on with the message in mind |
-| `whenDone` | When done | The reply is finished first |
-| `now` | Now | The reply stops, and the message is read. Its dot pulses until then, and there is nothing to choose any more |
+| Word | When it is read |
+| --- | --- |
+| **Next step** | As soon as the command that runs is done. The reply goes on with it in mind. That is what "Send" does |
+| **When done** | When the reply is finished |
+| **Now** | At once. The reply stops, and a command that runs goes on in the background |
 
-- **Send always means `nextStep`.** So nobody has to think about it before, and whoever wants something else says so afterwards.
-- **`waits` stands in the place of `status`,** and the bubble is as pale as one that is being sent.
-- **As soon as the message has been read, `waits` goes.** Then it is a message like every other one, with its `status`.
-- **It stays where it was read,** and the reply goes on below it. So that reply has two parts. Only the lower one has a line below it, with the
-  state, the time and a copy button that takes both.
-- **"Now" is not always possible,** for example while something still runs that would be lost. Then `waits` goes back to `nextStep`, both
-  buttons are there again, and `statusText` says the reason in the same place: "Next step, subagents still work". It goes when something has
-  changed.
+- **The words and the signs come from the part,** so they are the same in every app.
+- **`waits` stands in the place of `status`,** and the bubble is as pale as one that is being sent. Leave `waits` out as soon as the
+  message has been read.
+- **It stays where it was read,** and the reply goes on below it. So that reply has two parts, and only the lower one has a line below
+  it: with the state, the time and a copy button that takes both.
+- **After "Now" there is nothing left to choose,** and the dot pulses until the message has been read. When the app can't do that
+  right now, it sets `waits` back, and the buttons are there again. `statusText` says the reason in the place of the word: "Next step,
+  subagents still work".
+- **A double click counts once.** In the place of the button stands another one by then, and that would take the choice back.
+- **A screen reader** hears what each button does: "Now: stops the reply and reads it". A change is read out once.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -237,10 +239,6 @@ NockerlMessage(
 
 </Fragment>
 </DocTabs>
-
-A screen reader hears more than the word, like "When done: finishes the reply first", and each change once. With the keyboard, the focus
-stays at the same place in the line, so a second <kbd>Enter</kbd> takes a choice back. After "Now", it is on the message. The second click of
-a double click does nothing.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Width:** up to 730 on the web and 760 on Android.
