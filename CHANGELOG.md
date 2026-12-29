@@ -10,6 +10,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
 - **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
 - **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
+- **The words in a `NockerlTable`, a `NockerlTree` and in "Page 3 of 12" have a size of their own,** 14 in lines of 20, like in all other lists. They were as large as the text of the app, so mostly 16. In a tree, the lower ends of some letters were cut off then.
 
 ### Android
 

@@ -58,7 +58,7 @@ export const NOCKERL_PAGINATION_STYLES = `
 .nk-pg__gap { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-6);
   height: var(--space-10); color: var(--color-on-card-muted); font-size: var(--font-size-14); user-select: none; }
 /* compact "Page X of Y" label between the prev/next controls. */
-.nk-pg__count { font-size: inherit; color: var(--color-on-card); font-weight: var(--font-weight-label);
+.nk-pg__count { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums; min-width: calc(var(--space-16) + var(--space-6)); text-align: center; }
 /* <b> marks the current page semantically; per the Nockerl type law (weight caps at medium;
    emphasis is by contrast, never additive bold) it INHERITS the phrase weight (overriding the UA
