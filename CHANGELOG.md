@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.10.0
+
+### React
+
+- **New: `NockerlTaskList`,** the tasks of a project. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. A task that waits for somebody has a yellow line, and a yellow hand at the end of its row. Above the list, the whole project is one line, with a mountain for each task that is done and a peak for each one that somebody works on. A row that gets another place slides there, a new one unfolds, and whoever has scrolled down reads on. `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange` are its parts, for an app that wants only one of them.
+
 ## 2.9.0
 
 Released 2026-12-29. What is done is gray now, on the web and on Android. So a color says that something runs, that it waits for somebody, or that it went wrong. What a button opens unfolds from there. Android gets a menu, and one pill with all sessions of a project above the chat. What to look at in an app that updates:
@@ -18,7 +24,6 @@ Released 2026-12-29. What is done is gray now, on the web and on Android. So a c
 
 ### React
 
-- **New: `NockerlTaskList`,** the tasks of a project. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. A task that waits for somebody has a yellow line, and a yellow hand at the end of its row. Above the list, the whole project is one line, with a mountain for each task that is done and a peak for each one that somebody works on. A row that gets another place slides there, a new one unfolds, and whoever has scrolled down reads on. `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange` are its parts, for an app that wants only one of them.
 - **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong.
 - **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out.
 - **What went well is gray, too:** a `NockerlToast` and a `NockerlBanner` with `success`, a `NockerlJobRow` that is done, a soft `NockerlBadge` like "Passed", and a field that is right. That one has the edge of any other field now, with a gray check and gray words. The lines of a `NockerlDiff` keep their green and red.

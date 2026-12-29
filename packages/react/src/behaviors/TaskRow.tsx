@@ -26,7 +26,7 @@ button.nk-tr { cursor: pointer; }
 .nk-tr--bare :is(.nk-tr__sign, .nk-tr__hand) { height: var(--font-line-height-24); }
 /* The hand lies over the end of the words, which keep away from it as long as the task waits. So when it goes, they have their room back at once. */
 .nk-tr__says, .nk-tr__hand { grid-area: 1 / 2; min-width: 0; }
-.nk-tr--waits .nk-tr__says { padding-inline-end: calc(18px + var(--space-4)); }
+.nk-tr--waits .nk-tr__says { box-sizing: border-box; padding-inline-end: calc(18px + var(--space-4)); }
 .nk-tr__hand { justify-self: end; color: var(--color-status-warning); }
 .nk-tr__hand svg { display: block; width: 18px; height: 18px; stroke-width: 1.7; }
 .nk-tr__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-18); line-height: var(--font-line-height-24); color: var(--color-on-card); transition: color .25s var(--motion-easing-standard); }
