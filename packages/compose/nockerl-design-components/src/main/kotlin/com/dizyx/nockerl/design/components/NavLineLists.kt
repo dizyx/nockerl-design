@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -19,11 +20,14 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,14 +44,15 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -59,41 +64,72 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.Space
 
-/** Beside the logo, when the names are there: the organization, a new session, and the search for a project. */
+/** The name of the app beside its logo, when the names are there. */
 @Composable
-internal fun NavLineHead(
-    model: NavLineModel,
-    onNew: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalNockerlColors.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+internal fun NavLineHead(modifier: Modifier = Modifier) =
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
         Text(
-            text = model.groupOfOpen().orEmpty(),
-            modifier = Modifier.weight(1f),
-            color = colors.onChrome,
-            style = MaterialTheme.typography.bodyLarge,
+            text = "Nockerl",
+            color = LocalNockerlColors.current.onChrome,
+            style = MaterialTheme.typography.headlineMedium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
         )
-        if (onNew != null) HeadButton(PlusSign, "New session", onNew)
-        if (model.groups.isNotEmpty()) HeadButton(SearchSign, "Find a project") { model.goAll(true, searches = true) }
+    }
+
+/**
+ * What goes on in a project, at the end of its row. Each thing has a column of its own, so that one can go down it: how many
+ * subagents run, how many of its sessions wait to be read, and the hand or the red sign.
+ */
+@Composable
+internal fun NavGoesOn(
+    stop: NockerlNavStop,
+    grown: Float,
+    modifier: Modifier = Modifier,
+) = WithLargeSigns(grown) {
+    val colors = LocalNockerlColors.current
+    Row(modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
+        SignAndNumber(34.dp, stop.subagents) {
+            Icon(RobotSign, contentDescription = null, Modifier.size(16.dp), tint = colors.accentPrimary)
+        }
+        SignAndNumber(30.dp, stop.count) { Spacer(Modifier.size(8.dp).background(colors.accentPrimary, CircleShape)) }
+        Box(Modifier.width(22.dp)) {
+            when (stop.mark) {
+                NockerlNavMark.ASKS -> Icon(HandSign, null, Modifier.size(18.dp), tint = colors.statusWarning)
+                NockerlNavMark.FAILED -> Icon(AlertSign, null, Modifier.size(18.dp), tint = colors.statusError)
+                null -> Unit
+            }
+        }
     }
 }
 
+/** A sign and a number. When there are none, only the room for them stays. */
 @Composable
-private fun HeadButton(
-    sign: ImageVector,
-    says: String,
-    onClick: () -> Unit,
-) = NockerlIconButton(sign, says, onClick, tint = LocalNockerlColors.current.onChrome, size = 48.dp, iconSize = 22.dp)
+private fun SignAndNumber(
+    wide: Dp,
+    count: Int,
+    sign: @Composable () -> Unit,
+) = Row(
+    modifier = Modifier.width(wide),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    if (count == 0) return@Row
+    sign()
+    Text(
+        text = "$count",
+        color = LocalNockerlColors.current.accentPrimary,
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 1,
+        softWrap = false,
+    )
+}
 
 /** All names below each other, on a small screen. The line goes down like a blind, and they stand above it. */
 @Composable
 internal fun NavLineList(
     model: NavLineModel,
     grown: Float,
-    onNew: (() -> Unit)?,
 ) {
     val room = model.room ?: return
     val on = model.on
@@ -101,22 +137,18 @@ internal fun NavLineList(
     val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
     LaunchedEffect(Unit) { if (byKeys) open.requestFocus() }
     Column(Modifier.fillMaxSize().behindLine(model).padding(top = room.screen.top.dp)) {
-        Row(Modifier.height(LIST_HEAD.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(LIST_HEAD.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.padding(start = BESIDE_SIGN).size(NAV_SIGN), contentAlignment = Alignment.Center) {
-                NockerlLogo(size = 17.dp, contentDescription = null)
+                NockerlLogo(size = 28.dp, contentDescription = null)
             }
-            NavLineHead(model, onNew, Modifier.padding(start = BEFORE_NAME))
+            NavLineHead(Modifier.padding(start = BEFORE_NAME))
         }
         LazyColumn(Modifier.weight(1f)) {
-            val row =
-                @Composable { sign: NavSign ->
-                    val focus = if (sign.id == model.shown) Modifier.focusRequester(open) else Modifier
-                    NavLineRow(sign, model, grown, focus)
-                }
-            items(listOf(on.head) + on.sessions, key = { it.id }) { row(it) }
-            if (on.others.isNotEmpty()) item { Spacer(Modifier.height(BETWEEN_ROWS.dp)) }
-            items(on.others, key = { it.id }) { row(it) }
-            if (model.groups.isNotEmpty()) item { row(NAV_DOTS) }
+            items(on.projects, key = { it.id }) { sign ->
+                val focus = if (sign.id == model.shown) Modifier.focusRequester(open) else Modifier
+                NavLineRow(sign, model, grown, focus)
+            }
+            if (model.groups.isNotEmpty()) item { NavLineRow(NAV_PLUS, model, grown, Modifier) }
         }
         Row(
             modifier = Modifier.fillMaxWidth().height((LIST_PLACES * grown).dp).padding(horizontal = BESIDE_SIGN),
@@ -128,7 +160,7 @@ internal fun NavLineList(
     }
 }
 
-/** A sign with its name, and how long ago something has happened there. */
+/** A project: its sign, its name with its organization, and what goes on there. Or the plus. */
 @Composable
 private fun NavLineRow(
     sign: NavSign,
@@ -136,51 +168,48 @@ private fun NavLineRow(
     grown: Float,
     modifier: Modifier,
 ) {
-    val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
     val isOpen = model.isOpen(sign.id)
-    val time = sign.stop.time
     val tap =
-        when {
-            sign.kind == NavSignKind.DOTS ->
-                Modifier.clickable(source, indication = null, role = Role.Button) { model.goAll(true) }
-            sign.leads ->
-                Modifier.selectable(
-                    isOpen,
-                    source,
-                    indication = null,
-                    sign.stop.enabled,
-                    Role.Tab,
-                ) { model.goTo(sign.id) }
-            else -> Modifier
+        if (sign.kind == NavSignKind.PLUS) {
+            Modifier.clickable(source, indication = null, role = Role.Button) { model.goAll(true) }
+        } else {
+            Modifier.selectable(isOpen, source, indication = null, sign.stop.enabled, Role.Tab) { model.goTo(sign.id) }
         }
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = (NAV_PITCH * grown).dp)
-                .semantics { contentDescription = listOfNotNull(sign.said(), time?.let(::spokenTime)).joinToString() }
+                .semantics { contentDescription = sign.said() }
                 .then(modifier)
                 .then(tap)
-                .padding(start = BESIDE_SIGN, end = Space.space4),
+                .padding(start = BESIDE_SIGN, end = Space.space3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PictureInRow(sign, isOpen, grown, source)
-        Text(
-            text = sign.stop.name,
-            modifier = Modifier.weight(1f).padding(horizontal = BEFORE_NAME).clearAndSetSemantics {},
-            color =
-                when {
-                    isOpen -> colors.accentPrimary
-                    sign.isQuiet -> colors.onChromeMuted
-                    else -> colors.onChrome
-                },
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (time != null) SmallWords(time)
+        NameInRow(sign, isOpen, Modifier.weight(1f).padding(horizontal = BEFORE_NAME))
+        NavGoesOn(sign.stop, grown)
     }
+}
+
+/** A name, and small below it the organization that it belongs to. */
+@Composable
+private fun NameInRow(
+    sign: NavSign,
+    isOpen: Boolean,
+    modifier: Modifier,
+) = Column(modifier.clearAndSetSemantics {}) {
+    val colors = LocalNockerlColors.current
+    val ink =
+        when {
+            isOpen -> colors.accentPrimary
+            sign.isQuiet -> colors.onChromeMuted
+            else -> colors.onChrome
+        }
+    val name = MaterialTheme.typography.bodyLarge.copy(lineHeight = 1.25.em)
+    Text(sign.stop.name, color = ink, style = name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    sign.group?.let { SmallWords(it) }
 }
 
 /** A place has only its icon here, because there are few of them, and everybody knows them. */
@@ -196,7 +225,7 @@ private fun PlaceInRow(
         Modifier
             .semantics { contentDescription = place.said() }
             .selectable(isOpen, source, indication = null, place.stop.enabled, Role.Tab) { model.goTo(place.id) },
-    ) { PictureInRow(place, isOpen, grown, source) }
+    ) { PictureInRow(place, isOpen, grown, source, mark = { 1f }) }
 }
 
 @Composable
@@ -205,9 +234,10 @@ private fun PictureInRow(
     isOpen: Boolean,
     grown: Float,
     source: InteractionSource,
+    mark: (() -> Float)? = null,
 ) = WithLargeSigns(grown) {
-    val works = sign.stop.works && !isOpen && sign.kind != NavSignKind.HEAD
-    NavSignPicture(sign, isOpen, isOpen, onSolid = true, source, ring = if (works) ({ 1f }) else null)
+    val ring = { 1f }.takeIf { sign.stop.works }
+    NavSignPicture(sign, isOpen, isLit = isOpen, onSolid = true, source, ring = ring, mark = mark)
 }
 
 @Composable
@@ -237,7 +267,7 @@ internal fun NavLineAll(
     val field = remember { FocusRequester() }
     // With a real keyboard, somebody can just type.
     val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
-    LaunchedEffect(model.searches) { if (model.searches || byKeys) field.requestFocus() }
+    LaunchedEffect(Unit) { if (byKeys) field.requestFocus() }
     Column(
         Modifier
             .fillMaxSize()
@@ -252,16 +282,11 @@ internal fun NavLineAll(
     ) {
         Groups(model.groups.map { it.name }, chosen) { chosen = it }
         if (model.groups.isNotEmpty()) {
+            val between = Modifier.padding(top = Space.space2, bottom = Space.space3)
             NockerlSearchField(
                 value = words,
                 onValueChange = { words = it },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            top = Space.space2,
-                            bottom = Space.space3,
-                        ).focusRequester(field),
+                modifier = between.fillMaxWidth().focusRequester(field),
                 placeholder = "Find a project",
                 onSearch = { found.firstOrNull()?.let { model.goTo(it.sign.id) } },
             )
@@ -283,13 +308,9 @@ private fun Groups(
     onChoose: (String) -> Unit,
 ) {
     val colors = LocalNockerlColors.current
+    val scroll = rememberScrollState()
     Row(
-        modifier =
-            Modifier
-                .horizontalScroll(
-                    rememberScrollState(),
-                ).selectableGroup()
-                .padding(horizontal = Space.space3),
+        modifier = Modifier.horizontalScroll(scroll).selectableGroup().padding(horizontal = Space.space3),
         horizontalArrangement = Arrangement.spacedBy(Space.space5),
     ) {
         for (name in names) {
@@ -300,8 +321,9 @@ private fun Groups(
                 color = if (isChosen) colors.accentPrimary else colors.onChromeMuted,
                 style =
                     MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = if (isChosen) FontSize.size32 else FontSize.size24,
-                        lineHeight = if (isChosen) 1.5.em else 2.em,
+                        fontSize = if (isChosen) FontSize.size32 else FontSize.size20,
+                        lineHeight = if (isChosen) 1.5.em else 2.4.em,
+                        fontWeight = if (isChosen) FontWeight.ExtraLight else FontWeight.Light,
                     ),
                 maxLines = 1,
             )
@@ -309,7 +331,7 @@ private fun Groups(
     }
 }
 
-/** A project in the list of all: its name, and at the end its sign, as it stands on the line. */
+/** A project in the list of all: its sign, its name, and what goes on there. */
 @Composable
 private fun FoundRow(
     found: NavFound,
@@ -319,32 +341,30 @@ private fun FoundRow(
     val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
     val sign = found.sign
-    val isOpen = model.isOpen(sign.id) || sign.id == model.on.head.id
-    val edge = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
-    // A session says by itself whose it is.
-    val said = listOfNotNull(sign.said(), found.where.takeIf { sign.project == null }).joinToString()
+    val isOpen = model.isOpen(sign.id)
+    val ink = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
+    val edge = if (isOpen) Modifier.border(NockerlBorder.widthSelection, ink, NockerlControlShape) else Modifier
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = (NAV_PITCH * grown).dp)
-                .then(
-                    if (isOpen) Modifier.border(NockerlBorder.widthSelection, edge, NockerlControlShape) else Modifier,
-                ).semantics { contentDescription = said }
-                .selectable(isOpen, source, indication = null, sign.stop.enabled, Role.Tab) { model.goTo(sign.id) }
-                .padding(start = Space.space3),
+                .then(edge)
+                .semantics { contentDescription = sign.said() }
+                .selectable(isOpen, source, indication = null, sign.stop.enabled, Role.Tab) { model.goTo(sign.id) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        PictureInRow(sign, isOpen, grown, source)
         Text(
             text = sign.stop.name,
-            modifier = Modifier.weight(1f).clearAndSetSemantics {},
+            modifier = Modifier.weight(1f).padding(horizontal = Space.space1).clearAndSetSemantics {},
             color = if (isOpen) colors.accentPrimary else colors.onChrome,
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         found.where?.let { SmallWords(it) }
-        PictureInRow(sign, isOpen, grown, source)
+        NavGoesOn(sign.stop, grown)
     }
 }
 

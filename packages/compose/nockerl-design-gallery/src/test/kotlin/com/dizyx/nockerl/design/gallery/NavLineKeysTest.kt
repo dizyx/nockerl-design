@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -45,7 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 class NavLineKeysTest {
     private val garden =
         Garden(852, 883).apply {
-            groups = listOf(NockerlNavGroup("Garden", Garden.stops("Greenhouse", "Watering", "Weather", "Pond")))
+            groups = listOf(NockerlNavGroup("Garden", Garden.stops("Greenhouse", "Watering", "Weather", "Path")))
         }
 
     @Before
@@ -53,14 +53,14 @@ class NavLineKeysTest {
 
     @Test
     fun `Tab comes to the line once, to the open sign, and then to the page`() {
-        garden.open = "pm"
+        garden.open = "watering"
         show {
             press(listOf(Key.Tab))
-            assertEquals("PM, Greenhouse", focused())
+            assertEquals("Watering, Garden", focused())
             press(listOf(Key.Tab))
             assertEquals("button on the page", focused())
             onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
-            assertEquals("and back again", "PM, Greenhouse", focused())
+            assertEquals("and back again", "Watering, Garden", focused())
         }
     }
 
@@ -69,9 +69,9 @@ class NavLineKeysTest {
         show {
             press(listOf(Key.Tab))
             press(listOf(Key.DirectionDown, Key.DirectionDown))
-            assertEquals("Builder 1, Greenhouse", focused())
+            assertEquals("Weather, Garden", focused())
             press(listOf(Key.DirectionUp))
-            assertEquals("PM, Greenhouse", focused())
+            assertEquals("Watering, Garden", focused())
             press(listOf(Key.MoveEnd))
             assertEquals("Files", focused())
             press(listOf(Key.DirectionDown))
@@ -83,10 +83,10 @@ class NavLineKeysTest {
 
     @Test
     fun `whoever cannot be used is left out`() {
-        garden.session("pm") { copy(enabled = false) }
+        garden.project("watering") { copy(enabled = false) }
         show {
             press(listOf(Key.Tab, Key.DirectionDown))
-            assertEquals("Builder 1, Greenhouse", focused())
+            assertEquals("Weather, Garden", focused())
         }
     }
 
@@ -99,7 +99,7 @@ class NavLineKeysTest {
             assertTrue(!areNamesThere())
             press(listOf(Key.DirectionRight, Key.Escape))
             assertTrue("so does Escape", !areNamesThere())
-            assertEquals("Main, Greenhouse", focused())
+            assertEquals("Greenhouse, Garden", focused())
         }
 
     @Test
@@ -107,42 +107,32 @@ class NavLineKeysTest {
         garden.size = 411 to 860
         show {
             press(listOf(Key.Tab, Key.DirectionRight))
-            assertEquals("PM, Greenhouse", focused())
+            assertEquals("Watering, Garden", focused())
             press(listOf(Key.DirectionLeft, Key.DirectionDown))
             assertTrue(areNamesThere())
-            assertEquals("the keyboard is in the list", "Main, Greenhouse", focused())
+            assertEquals("the keyboard is in the list", "Greenhouse, Garden", focused())
             press(listOf(Key.Escape))
             assertTrue(!areNamesThere())
-            assertEquals("and at the line again", "Main, Greenhouse", focused())
+            assertEquals("and at the line again", "Greenhouse, Garden", focused())
         }
     }
 
     @Test
-    fun `behind the dots, somebody can just write`() =
+    fun `behind the plus, somebody can just write`() =
         show {
-            press(
-                listOf(
-                    Key.Tab,
-                    Key.DirectionDown,
-                    Key.DirectionDown,
-                    Key.DirectionDown,
-                    Key.DirectionDown,
-                    Key.DirectionDown,
-                    Key.DirectionDown,
-                ),
-            )
-            assertEquals("All projects", focused())
+            press(listOf(Key.Tab) + List(garden.projects.size) { Key.DirectionDown })
+            assertEquals("Add a project", focused())
             press(listOf(Key.Enter))
-            onNode(isFocused()).performTextInput("pon")
+            onNode(isFocused()).performTextInput("pat")
             press(listOf(Key.Enter))
-            assertEquals(listOf("pond"), garden.tapped)
+            assertEquals(listOf("path"), garden.tapped)
         }
 
     @Test
     fun `a mouse that rests on a sign sees its name`() =
         show { colors ->
             mainClock.autoAdvance = false
-            val at = signs().getValue("Builder 1, Greenhouse")
+            val at = signs().getValue("Pond")
             // Beside the line, at the height of that sign.
             val beside = { screenshot().getPixel(84, at.y.toInt()) }
             val before = beside()
@@ -188,6 +178,7 @@ class NavLineKeysTest {
             ?: node[SemanticsProperties.TestTag]
     }
 
+    /** The name of the app only stands there with all the others. */
     private fun ComposeUiTest.areNamesThere(): Boolean =
-        onAllNodes(hasContentDescription("New session")).fetchSemanticsNodes().isNotEmpty()
+        onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().isNotEmpty()
 }

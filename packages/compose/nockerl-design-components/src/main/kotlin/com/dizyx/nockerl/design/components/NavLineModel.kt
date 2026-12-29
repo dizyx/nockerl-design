@@ -93,17 +93,13 @@ internal class NavLineModel(
     /** The sign that a mouse stands on. */
     var hovered by mutableStateOf<String?>(null)
 
-    /** Whether somebody has opened the list of all projects to write something. */
-    var searches by mutableStateOf(false)
-        private set
-
     init {
         show(all, open, beside)
     }
 
     /**
-     * The dots with a word for what they lead to. Across the top there is less room, so these are the names first, and all
-     * projects come after them. They have the strongest mark of whatever has no room, and say how many things are new there.
+     * The dots with a word for what they lead to: across the top these are all names, and at the side the list with
+     * whoever has no room. They have the strongest mark of all of those, and say how many things are new there.
      */
     fun dots(): NavSign {
         val hidden = room?.hidden.orEmpty().map { it.stop }
@@ -181,6 +177,10 @@ internal class NavLineModel(
             secondPart = second.now,
         )
 
+    /** How much one sees of the names that stay beside their signs. */
+    val namesStay: Double
+        get() = room?.takeIf { it.shape == NavLineShape.SIDE }?.let { now(it).namesStay } ?: 0.0
+
     /** Somebody wants to see this page. Whatever lies above the page has done its work with that. */
     fun goTo(id: String) {
         if (id != shown) onOpen(id)
@@ -190,6 +190,7 @@ internal class NavLineModel(
     /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
     fun tap(sign: NavSign) =
         when {
+            sign.kind == NavSignKind.PLUS -> goAll(!isAll)
             sign.kind == NavSignKind.DOTS && room?.shape == NavLineShape.SIDE -> goAll(!isAll)
             sign.leads && sign.id != shown -> goTo(sign.id)
             else -> goOut(!isOut)
@@ -219,16 +220,12 @@ internal class NavLineModel(
     }
 
     /** Pulls it out farther, with the list of all projects. */
-    fun goAll(
-        isAll: Boolean,
-        searches: Boolean = false,
-    ) {
-        this.searches = searches
+    fun goAll(isAll: Boolean) {
         out.isAll = isAll
     }
 
     /** The organization of the open project. */
-    fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == on.head.id } }?.name
+    fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == open } }?.name
 
     /** What stands in the list of all projects, see [findAll]. */
     fun find(
@@ -301,9 +298,9 @@ internal class NavLineModel(
         fingers++
         waits?.let { stands(it) }
         val goes = chosen ?: return
-        if (goes != NAV_DOTS.id) return goTo(goes)
+        val own = listOf(NAV_DOTS, NAV_PLUS).firstOrNull { it.id == goes } ?: return goTo(goes)
         chosen = null
-        tap(NAV_DOTS)
+        tap(own)
     }
 
     /** Runs for as long as the line is on the screen, and only works while something has to move. */
@@ -342,8 +339,8 @@ internal class NavLineModel(
             signs.all { it.isStill(room.at[it.sign.id], showsRing(it)) }
     }
 
-    /** Where the peak belongs. All projects stand behind the dots. */
-    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) NAV_DOTS.id else shown)
+    /** Where the peak belongs. */
+    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) room.leadsToAll else shown)
 
     /** One thousandth of a second further. */
     private fun step() {
@@ -372,14 +369,13 @@ internal class NavLineModel(
     /** Whether somebody sees this page right now. */
     fun isOpen(id: String): Boolean = id == shown || id == second.id
 
-    /** Not around the open one: there, the page says it. And the head only says whose sessions they are. */
+    /** Around the open one there is only a ring when its name stands beside it. Without that, its peak says enough. */
     private fun showsRing(state: NavSignState): Boolean =
-        state.sign.run { stop.works && !isOpen(id) && kind != NavSignKind.HEAD }
+        state.sign.run { stop.works && (!isOpen(id) || isOut && room?.shape == NavLineShape.SIDE) }
 }
 
 /** Everything on the line, in its order. */
-private fun OnNavLine<NavSign>.fromStart(): List<NavSign> =
-    listOf(NAV_LOGO, head) + sessions + others + NAV_DOTS + places
+private fun OnNavLine<NavSign>.fromStart(): List<NavSign> = listOf(NAV_LOGO) + projects + NAV_DOTS + NAV_PLUS + places
 
 /** One picture is never longer than that, in thousandths of a second. */
 private const val LONGEST = 64.0

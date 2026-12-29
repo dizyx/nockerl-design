@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
-/** A finger that pulls the line around an app: "Main" stands at 132, "Builder 2" at 276, and "Weather" at 386. */
+/** A finger that pulls the line around an app: "Greenhouse" stands at 84, "Seeds" at 276, and "Compost" at 324. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -58,19 +58,19 @@ class NavLinePullTest {
     @Test
     fun `where the finger lets go, that page opens`() =
         show { colors ->
-            pull((44 to 300), (300 to 300), (330 to 280), (330 to 390))
+            pull((44 to 300), (300 to 300), (330 to 280), (330 to 328))
             assertEquals(emptyList<String>(), garden.tapped)
             finger { up() }
-            assertEquals(listOf("weather"), garden.tapped)
+            assertEquals(listOf("compost"), garden.tapped)
             repeat(60) { frame() }
-            assertEquals("the line is back, with its peak at that page", Offset(71f, 386f), tip(colors), 2f)
+            assertEquals("the line is back, with its peak at that page", Offset(71f, 324f), tip(colors), 2f)
         }
 
     @Test
     fun `each new sign can be felt once`() =
         show {
             pull((44 to 276), *Array(20) { (300 to 276f - 5 * it) })
-            assertEquals("Builder 2, Builder 1, PM", List(3) { HapticFeedbackType.SegmentFrequentTick }, felt)
+            assertEquals("Seeds, Pond, Weather", List(3) { HapticFeedbackType.SegmentFrequentTick }, felt)
         }
 
     @Test
@@ -86,7 +86,7 @@ class NavLinePullTest {
                 finger(end)
                 repeat(60) { frame() }
                 assertEquals(emptyList<String>(), garden.tapped)
-                assertEquals(Offset(71f, 132f), tip(colors), 2f)
+                assertEquals(Offset(71f, 84f), tip(colors), 2f)
             }
         }
 
@@ -95,10 +95,10 @@ class NavLinePullTest {
         show { colors ->
             finger { down(Offset(44f, 276f)) }
             finger { moveTo(Offset(49f, 279f)).also { up() } }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
             pull((44 to 276), (46 to 500), (48 to 700))
             finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
             repeat(60) { frame() }
             assertEquals(Offset(71f, 276f), tip(colors), 2f)
         }
@@ -108,13 +108,12 @@ class NavLinePullTest {
         show {
             val before = signs()
             pull((44 to 276), (330 to 276))
-            garden.sessions = Garden.stops("Main", "Review", "PM", "Builder 1", "Builder 2")
-            garden.others = emptyList()
+            garden.projects = Garden.stops("Greenhouse", "Roof", "Watering", "Weather", "Pond")
             repeat(10) { frame() }
             assertEquals(before, signs())
             finger { cancel() }
             repeat(60) { frame() }
-            assertEquals(listOf("Main", "Review", "PM", "Builder 1", "Builder 2", "Inbox", "Files"), names())
+            assertEquals(listOf("Greenhouse", "Roof", "Watering", "Weather", "Pond", "Inbox", "Files"), names())
         }
 
     @Test
@@ -123,7 +122,7 @@ class NavLinePullTest {
             pull((44 to 276), (330 to 276))
             garden.size = 411 to 860
             repeat(2) { frame() }
-            val open = signs().getValue("Main, Greenhouse").x
+            val open = signs().getValue("Greenhouse").x
             assertEquals(Offset(open, 81f), tip(colors, isSide = false), 2f)
             finger { moveTo(Offset(300f, 300f)) }
             finger { up() }
@@ -136,9 +135,9 @@ class NavLinePullTest {
         show { colors ->
             pull((44 to 276), (330 to 276))
             finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
             repeat(120) { frame() }
-            assertEquals(Offset(71f, 132f), tip(colors), 2f)
+            assertEquals(Offset(71f, 84f), tip(colors), 2f)
         }
     }
 
@@ -184,7 +183,7 @@ class NavLinePullTest {
         show(LayoutDirection.Rtl) {
             pull((852f - 44f to 276), (852f - 200f to 276), (852f - 330f to 276))
             finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
         }
 
     private fun show(

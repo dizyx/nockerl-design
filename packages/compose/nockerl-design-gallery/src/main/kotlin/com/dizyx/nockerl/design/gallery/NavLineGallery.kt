@@ -3,7 +3,6 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
@@ -32,10 +30,10 @@ import com.dizyx.nockerl.design.components.NockerlNavGroup
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavMark.ASKS
 import com.dizyx.nockerl.design.components.NockerlNavMark.FAILED
-import com.dizyx.nockerl.design.components.NockerlNavMark.NEW
 import com.dizyx.nockerl.design.components.NockerlNavStop
+import com.dizyx.nockerl.design.components.NockerlProduct
+import com.dizyx.nockerl.design.components.NockerlProductMark
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -63,22 +61,6 @@ fun GalleryNavLineFoldable() = Greenhouse(FOLDABLE, 880)
 @Composable
 fun GalleryNavLinePhone() = Greenhouse(411, 860)
 
-/** A project with only one session, as most of them are: its own sign stands for that one, too. */
-@ShowkaseComposable(name = "NavLine · One session", group = GROUP)
-@Preview(heightDp = 360)
-@Composable
-fun GalleryNavLineOneSession() =
-    NockerlNavLine(
-        open = Project.id,
-        onOpen = {},
-        project = Project,
-        modifier = Modifier.size(411.dp, 360.dp),
-        others = Others,
-        places = Places,
-        animateBackground = false,
-        insets = WindowInsets(0),
-    ) { Chat(Project.name) { Messages(few = true) } }
-
 /** The names stand beside the page here, because there is room for both. */
 @ShowkaseComposable(name = "NavLine · Names 1280dp", group = GROUP, widthDp = TABLET)
 @Preview(widthDp = TABLET, heightDp = 800)
@@ -98,24 +80,18 @@ internal fun Greenhouse(
     defaultOut: Boolean = false,
     beside: String? = null,
 ) = NockerlNavLine(
-    open = "main",
+    projects = Projects,
+    open = "greenhouse",
     onOpen = {},
-    project = Project,
     modifier = Modifier.size(width.dp, height.dp),
-    sessions = Sessions,
-    others = Others,
     places = Places,
     groups = Groups,
-    onNew = {},
     beside = beside,
     defaultOut = defaultOut,
     animateBackground = false,
     insets = WindowInsets(0),
 ) { id ->
-    if (id == "inbox") return@NockerlNavLine Inbox()
-    // Beside the chat there is room for its name.
-    if (width == TABLET && beside == null) Title("Main", Project.name)
-    Chat("Main") { Messages() }
+    if (id == "inbox") Inbox() else Project(isWide = width >= 600)
 }
 
 @Composable
@@ -126,78 +102,60 @@ private fun Inbox() =
         for ((title, text) in Letters) NockerlBanner(text, title = title)
     }
 
+/** The chat with a session of the open project, scrolled to its end. The other sessions stand above it, in their pill. */
 @Composable
-private fun Title(
-    name: String,
-    project: String,
-) {
-    val colors = LocalNockerlColors.current
-    Column(Modifier.padding(start = 32.dp, top = 24.dp)) {
-        Text(
-            text = name,
-            color = colors.onCanvas,
-            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraLight),
+private fun Project(isWide: Boolean) =
+    Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.BottomCenter) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(horizontal = 12.dp)
+                    .widthIn(max = NockerlSize.chatBubbleMax)
+                    .wrapContentHeight(Alignment.Bottom, unbounded = true)
+                    .padding(bottom = 96.dp),
+        ) { Messages() }
+        NockerlChatInput(
+            value = "",
+            onValueChange = {},
+            onSend = {},
+            onMic = {},
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+            placeholder = "Message Main",
+            onAttach = {},
+            onStop = {},
         )
-        Text(project, color = colors.onCanvasMuted, style = MaterialTheme.typography.bodyMedium)
+        // On a phone, the peak of the line comes down to it.
+        val pill = if (isWide) Modifier.padding(16.dp).widthIn(max = 680.dp) else Modifier.padding(12.dp, 27.dp)
+        Bar(GreenhouseSessions, Modifier.align(Alignment.TopCenter).then(pill))
     }
-}
-
-/** A chat that somebody has scrolled to its end, and the message box above it. */
-@Composable
-private fun Chat(
-    name: String,
-    messages: @Composable ColumnScope.() -> Unit,
-) = Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.BottomCenter) {
-    Column(
-        modifier =
-            Modifier
-                .padding(horizontal = 12.dp)
-                .widthIn(max = NockerlSize.chatBubbleMax)
-                .wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .padding(bottom = 96.dp),
-        content = messages,
-    )
-    NockerlChatInput(
-        value = "",
-        onValueChange = {},
-        onSend = {},
-        onMic = {},
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
-        placeholder = "Message $name",
-        onAttach = {},
-        onStop = {},
-    )
-}
 
 @Composable
-private fun Messages(few: Boolean = false) {
-    if (!few) {
-        NockerlMessage(USER, status = SENT, meta = listOf("2:58 PM")) { Text("What is left for the winter?") }
-        NockerlMessage(AGENT, onCopy = {}, meta = listOf("2:59 PM", "Large 2.1", "12s")) {
-            Text(
-                "Two things. The lamps at the back still follow the sun of last summer, and nobody has tried what " +
-                    "happens when the power fails at night.",
-            )
-            Text(
-                "I would begin with the lamps. The times for them stand in one file, and the weather is there already.",
-            )
-        }
-        NockerlMessage(USER, status = SENT, meta = listOf("3:02 PM")) { Text("Good. Give the lamps to Builder 1.") }
-        NockerlMessage(AGENT, onCopy = {}, meta = listOf("3:02 PM", "Large 2.1", "3s")) {
-            Text("Builder 1 has them. It runs all tests first.")
-        }
-        NockerlMessage(USER, status = SENT, meta = listOf("3:12 PM")) {
-            Text("The heating came on at noon yesterday. Can you look?")
-        }
-        NockerlMessage(AGENT, onCopy = {}, meta = listOf("3:13 PM", "Large 2.1", "41s")) {
-            Text("I look at the log of yesterday first.")
-            NockerlToolCard("Read", FileIcon, line = "heating.ts", family = SHELL_FS, status = DONE, time = "0.3s")
-            NockerlToolCard("Bash", TerminalIcon, line = LOG, family = SHELL_FS, status = DONE, time = "4.2s")
-            Text(
-                "The sensor at the door said -40 for two minutes, and the heating believed it. One wrong value is " +
-                    "enough today. Shall it wait for three in a row?",
-            )
-        }
+private fun Messages() {
+    NockerlMessage(USER, status = SENT, meta = listOf("2:58 PM")) { Text("What is left for the winter?") }
+    NockerlMessage(AGENT, onCopy = {}, meta = listOf("2:59 PM", "Large 2.1", "12s")) {
+        Text(
+            "Two things. The lamps at the back still follow the sun of last summer, and nobody has tried what " +
+                "happens when the power fails at night.",
+        )
+        Text(
+            "I would begin with the lamps. The times for them stand in one file, and the weather is there already.",
+        )
+    }
+    NockerlMessage(USER, status = SENT, meta = listOf("3:02 PM")) { Text("Good. Give the lamps to Builder 1.") }
+    NockerlMessage(AGENT, onCopy = {}, meta = listOf("3:02 PM", "Large 2.1", "3s")) {
+        Text("Builder 1 has them. It runs all tests first.")
+    }
+    NockerlMessage(USER, status = SENT, meta = listOf("3:12 PM")) {
+        Text("The heating came on at noon yesterday. Can you look?")
+    }
+    NockerlMessage(AGENT, onCopy = {}, meta = listOf("3:13 PM", "Large 2.1", "41s")) {
+        Text("I look at the log of yesterday first.")
+        NockerlToolCard("Read", FileIcon, line = "heating.ts", status = DONE, time = "0.3s")
+        NockerlToolCard("Bash", TerminalIcon, line = LOG, status = DONE, time = "4.2s")
+        Text(
+            "The sensor at the door said -40 for two minutes, and the heating believed it. One wrong value is " +
+                "enough today. Shall it wait for three in a row?",
+        )
     }
     NockerlMessage(USER, status = SENT, meta = listOf("3:17 PM")) { Text("Yes. And write a test for it.") }
     NockerlMessage(AGENT, status = WORKING) {
@@ -209,7 +167,6 @@ private fun Messages(few: Boolean = false) {
             "Bash",
             TerminalIcon,
             line = "bun test heating",
-            family = SHELL_FS,
             status = RUNNING,
             time = "6s",
         )
@@ -225,36 +182,37 @@ private val Letters =
 
 private const val LOG = "bun run log --day yesterday"
 
-private val Project = NockerlNavStop("greenhouse", "Greenhouse")
-
-private val Sessions =
+private val Projects =
     listOf(
-        NockerlNavStop("main", "Main", works = true, time = "now"),
-        NockerlNavStop("pm", "PM", time = "9:40 AM"),
-        NockerlNavStop("b1", "Builder 1", works = true, says = "Runs all tests", time = "6m"),
-        NockerlNavStop("b2", "Builder 2", mark = ASKS, says = "Wants to push to main", time = "2m"),
-        NockerlNavStop("review", "Review", mark = NEW, says = "Two things to look at", time = "2:48 PM"),
-        NockerlNavStop("night", "Night", time = "6:12 AM"),
+        NockerlNavStop("greenhouse", "Greenhouse", works = true, subagents = 2),
+        NockerlNavStop("watering", "Watering", works = true, count = 3, subagents = 1),
+        NockerlNavStop(
+            id = "voice",
+            name = "Voice",
+            picture = { NockerlProductMark(NockerlProduct.VOICE, size = 22.dp, contentDescription = null) },
+            mark = ASKS,
+            count = 1,
+        ),
+        NockerlNavStop("weather", "Weather"),
+        NockerlNavStop("pond", "Pond", mark = FAILED),
+        NockerlNavStop("kitchen", "Kitchen", works = true),
+        NockerlNavStop("sails", "Sails"),
+        NockerlNavStop("seeds", "Seeds", count = 2),
     )
-
-private val Others =
-    listOf(
-        NockerlNavStop("watering", "Watering", works = true, time = "12m"),
-        NockerlNavStop("weather", "Weather", works = true, mark = ASKS, says = "Which city?", time = "18m"),
-        NockerlNavStop("pond", "Pond", mark = FAILED, says = "No connection", time = "1:20 PM"),
-    )
-
 private val Groups =
     listOf(
-        NockerlNavGroup(
-            "Garden",
-            listOf(Project) + Others + stops("Seeds", "Compost", "Bees", "Tools", "Shop", "Path"),
-        ),
-        NockerlNavGroup("House", stops("Kitchen", "Roof", "Heating", "Windows")),
-        NockerlNavGroup("Boat", stops("Sails", "Engine")),
+        group("Garden", "Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost", "Bees", "Tools", "Shop"),
+        group("House", "Voice", "Kitchen", "Roof", "Heating", "Windows"),
+        group("Boat", "Sails", "Engine"),
     )
 
-private fun stops(vararg names: String) = names.map { NockerlNavStop(it.lowercase(), it) }
+private fun group(
+    name: String,
+    vararg projects: String,
+) = NockerlNavGroup(
+    name,
+    projects.map { one -> Projects.firstOrNull { it.name == one } ?: NockerlNavStop(one.lowercase(), one) },
+)
 
 private val Places =
     listOf(

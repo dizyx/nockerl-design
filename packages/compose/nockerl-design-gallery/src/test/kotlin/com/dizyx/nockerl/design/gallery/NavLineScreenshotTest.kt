@@ -41,19 +41,19 @@ class NavLineScreenshotTest(
     fun `pulled from the top`() = picture("pulled", PHONE, 860) { pull(Offset(80f, 30f), Offset(180f, 210f)) }
 
     @Test
-    fun `all names above the page`() = picture("names-850dp", FOLDABLE, 880) { tap("Main, Greenhouse") }
+    fun `all names above the page`() = picture("names-850dp", FOLDABLE, 880) { tap("Greenhouse") }
 
     @Test
-    fun `all names from the top`() = picture("names", PHONE, 860) { tap("Main, Greenhouse") }
+    fun `all names from the top`() = picture("names", PHONE, 860) { tap("Greenhouse") }
 
     @Test
-    fun `all projects at the side`() = picture("projects-850dp", FOLDABLE, 880) { tap("All projects") }
+    fun `all projects at the side`() = picture("projects-850dp", FOLDABLE, 880) { tap("Add a project") }
 
     @Test
     fun `all projects from the top`() =
         picture("projects", PHONE, 860) {
-            tap("Main, Greenhouse")
-            tap("All projects")
+            tap("Greenhouse")
+            tap("Add a project")
         }
 
     private fun ComposeUiTest.tap(name: String) {

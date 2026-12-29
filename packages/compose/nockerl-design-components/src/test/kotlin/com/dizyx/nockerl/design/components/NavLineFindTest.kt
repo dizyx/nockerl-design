@@ -9,14 +9,12 @@ class NavLineFindTest {
 
     private val all =
         NavSigns(
-            project = NockerlNavStop("greenhouse", "Greenhouse"),
-            sessions = stops("Main", "Builder 1", "Night"),
-            others = stops("Watering"),
+            projects = stops("Greenhouse", "Watering", "Nightstand"),
             places = stops("Inbox"),
             groups =
                 listOf(
                     NockerlNavGroup("Garden", stops("Greenhouse", "Watering", "Pond", "Seeds and herbs")),
-                    NockerlNavGroup("House", stops("Kitchen", "Nightstand")),
+                    NockerlNavGroup("House", stops("Kitchen", "Nightstand", "Lamp for the night")),
                 ),
         )
 
@@ -30,37 +28,39 @@ class NavLineFindTest {
     fun `without words, these are the projects of one organization`() {
         val garden = listOf("Greenhouse", "Watering", "Pond", "Seeds and herbs")
         assertEquals(garden.map { it to null }, find(""))
-        assertEquals(listOf("Kitchen" to null, "Nightstand" to null), find(" ", chosen = "House"))
+        assertEquals(listOf("Kitchen", "Nightstand", "Lamp for the night").map { it to null }, find(" ", "House"))
         assertEquals("nobody has chosen one", emptyList<Any>(), find("", chosen = null))
     }
 
     @Test
     fun `what has no room on the line stands above them, and a project only once`() {
-        val hidden = listOf(all.on.sessions.last(), all.on.others.last(), all.on.places.last())
-        val found = find("", chosen = "House", hidden = hidden)
-        assertEquals(listOf("Night" to "Greenhouse", "Inbox" to null, "Kitchen" to null, "Nightstand" to null), found)
+        val hidden = all.on.projects.drop(1) + all.on.places
+        val found = listOf("Watering" to "Garden", "Nightstand" to "House", "Inbox" to null)
+        val house = listOf("Kitchen" to null, "Lamp for the night" to null)
+        assertEquals(found + house, find("", chosen = "House", hidden = hidden))
     }
 
     @Test
-    fun `words look in all organizations, and in the sessions and the places, too`() {
+    fun `words look in all organizations, and in the places, too`() {
         assertEquals(listOf("Kitchen" to "House"), find("itch"))
         assertEquals("each word is somewhere in it", listOf("Seeds and herbs" to "Garden"), find("herb see"))
-        assertEquals(
-            "a name that begins like that comes first",
-            listOf("Night", "Nightstand"),
-            find("night")
-                .map {
-                    it.first
-                }.sorted(),
-        )
+        val night = listOf("Nightstand" to "House", "Lamp for the night" to "House")
+        assertEquals("a name that begins like that comes first", night, find("night"))
         assertEquals(listOf("Inbox" to null), find("inb"))
         assertEquals(emptyList<Any>(), find("xyz"))
     }
 
     @Test
     fun `the letters of a sign find it, and it comes first`() {
-        assertEquals(listOf("Builder 1" to "Greenhouse"), find("b1"))
-        assertEquals("Po is the pond", "Pond", find("po").first().first)
-        assertEquals("Wa", listOf("Watering"), find("wa").map { it.first })
+        assertEquals(
+            "SA",
+            all.groups
+                .first()
+                .projects
+                .last()
+                .letters,
+        )
+        assertEquals("Seeds and herbs" to "Garden", find("sa").first())
+        assertEquals("Pond" to "Garden", find("po").first())
     }
 }

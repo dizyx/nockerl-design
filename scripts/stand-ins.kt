@@ -246,7 +246,6 @@ val labels = listOf("bug")
 val pond = NockerlNavStop("pond", "Pond")
 val inboxIcon = Icons.Filled.Email
 val folderIcon = Icons.Filled.Menu
-fun newSession() = "new"
 @Composable fun Page(id: String) {}
 
 // == otp-input
