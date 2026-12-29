@@ -1,6 +1,6 @@
 ---
 title: Dialog / modal
-description: The centered modal dialog, with scrim, title, body, and right-aligned actions for confirmations and short forms.
+description: A question in the middle of the page, with its answers at the lower right. Nothing else can be used until somebody has answered.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -154,7 +154,7 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
     { name: 'onConfirm', type: '() -> Unit', required: true, description: 'Called when the confirm button is tapped. The dialog stays open until the app closes it.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier for the panel.' },
     { name: 'body', type: 'String?', default: 'null', description: 'Text under the heading.' },
-    { name: 'icon', type: 'NockerlAlertIntent?', default: 'null', description: 'A recessed status icon beside the heading, in the color of this intent. <code>null</code> shows none.' },
+    { name: 'icon', type: 'NockerlAlertIntent?', default: 'null', description: 'A sunken sign beside the heading, in the color of this intent. <code>null</code> shows none.' },
     { name: 'tone', type: 'NockerlDialogTone', default: 'DEFAULT', description: '<code>DEFAULT</code> gives a cyan confirm button, <code>DESTRUCTIVE</code> a red one.' },
     { name: 'dismissLabel', type: 'String?', default: 'null', description: 'Label of the dismiss button. <code>null</code> leaves the button out.' },
   ]}
@@ -174,12 +174,9 @@ choice that cannot be undone, and `.alert` for a message or a short question. Gi
 </DocTabs>
 
 <DocCallout tone="note" title="Dialog vs. bottom sheet">
-Reach for a **dialog** when the choice is short, blocking, and platform-neutral: a
-confirm, an alert, or a one-field prompt that wants the user's full attention,
-centered over a scrim. Reach for the [bottom sheet](/components/bottom-sheet/) when
-the surface is a longer, scrollable, thumb-reachable list of actions or settings on
-mobile. Same scrim + focus-trap + Esc/scrim-dismiss vocabulary; different anchor
-(centered card vs. bottom edge) and posture (decision vs. browse).
+A **dialog** is for one short question that has to be answered now: yes or no, or one field to fill in. It stands in the middle.
+A [bottom sheet](/components/bottom-sheet/) is for a longer list of things to do or to set, above all on a phone, where a thumb
+reaches it. It comes from below, and it scrolls.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">

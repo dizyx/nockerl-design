@@ -1,6 +1,6 @@
 ---
 title: Faceted background
-description: The Nockerl signature surface, an animated low-poly triangle field.
+description: The flat triangles behind everything, in nearly the same gray, with a slow wave of light.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -92,42 +92,38 @@ ZStack {
 </Fragment>
 </DocTabs>
 
-## Reduced motion
+## How it is made
 
-The tone-wave is motion, so it answers to `prefers-reduced-motion`. **On web that
-comes for free.** The React component reads the media query itself and follows it
-live, so a viewer who asks their system for reduced motion sees the frozen
-signature frame, and a viewer who changes the setting while the page is open sees
-the field stop or start without a reload. Nothing is required at the call site:
+Flat triangles, like the peaks of the logo, each in one gray that is a little different from its neighbors. A slow wave of light goes
+across them. That is no gradient: every triangle has one color, and only how bright it is changes. All three platforms use the same
+numbers, and none of them can be set, so it looks the same everywhere:
 
-```tsx
-// Already correct for someone who asked for reduced motion.
-<NockerlFacetedBackground />
-```
+| What | Value |
+| --- | --- |
+| How large a cell is, with two triangles in it | 128 |
+| How far a corner may lie from its place | 34 % of a cell |
+| How much one triangle differs from the next | 0.022 |
+| How strong the wave is | 0.05 |
+| How long one wave takes | 18 seconds |
+| The line between two triangles | 5 % of `--color-canvas-edge` |
 
-The `reduced` prop is an **additional** way to force the still frame, for the cases
-a media query cannot see: a host-level "reduce motion" switch, a print or
-screenshot pass, or a page that simply wants the field still.
+Its gray is `--color-surface-facet-base`. The triangles always lie in the same place, so nothing jumps when somebody opens a page again.
 
-It is deliberately **one way**. `reduced` is OR-ed with the system preference, never
-substituted for it, so `reduced={false}` cannot start the motion for somebody who
-asked for none:
+## For somebody who wants less motion
 
-| system preference | `reduced` prop | result |
-|---|---|---|
-| no preference | omitted | animates |
-| no preference | `false` | animates |
-| no preference | `true` | **frozen** |
-| reduce | omitted | **frozen** |
-| reduce | `false` | **frozen** (the prop cannot override a person's setting) |
-| reduce | `true` | **frozen** |
+Then it stands still, without anything from the app. It also hears it when somebody changes that setting while the page is open.
 
-Still does not mean stale. The frozen frame repaints when the theme switches, when the
-surface changes size, and when a panel that was hidden at mount is shown.
+`reduced` is for everything that such a setting can't know, like a switch in the app, or a page that gets printed. It only goes one way:
+`reduced={false}` never starts the wave for somebody who wants less motion.
 
-Server rendering is safe: with no `window` to ask, the component reports "no
-preference" so the server markup matches a fresh client, and the first client
-commit freezes the field for anyone who did ask.
+| The setting of the system | `reduced` | What it does |
+| --- | --- | --- |
+| Nothing | left out, or `false` | It moves |
+| Nothing | `true` | It stands still |
+| Less motion | left out, `false` or `true` | It stands still |
+
+While it stands still, it is still drawn again when the theme changes, when it gets another size, and when it comes into view for the first
+time. A server knows nothing about the setting, so it sends the moving one, and the browser stops it at once.
 
 <DocCallout tone="note" title="The other platforms do the same">
 **Swift** reads `@Environment(\.accessibilityReduceMotion)`, and **Compose** reads the animation
@@ -139,8 +135,7 @@ against the setting of the system.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The field looks the same everywhere: the same triangles, the same 18 second wave and the same color
-tokens. There is nothing to configure about its look, on purpose.
+It looks the same everywhere: the same triangles, the same wave of 18 seconds and the same colors.
 
 - **Pausing:** Kotlin and Swift have `paused`, for a window that is hidden. Web has no such prop.
 - **Standing still:** Kotlin and Swift show the start of the wave. Web shows it a quarter further on.

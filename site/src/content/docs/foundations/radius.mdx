@@ -1,57 +1,36 @@
 ---
 title: Radius
-description: The unified corner-radius scale, with 12px controls, 16px cards, and the pill reserved for chips and the input bar.
+description: Corners of 12 for a button, 16 for a card, and quite round only for chips, small labels and the message box.
 ---
 
-Corner radius is **unified and intentional**. Two values do most of the work:
-`radius-control` (12) and `radius-card` (16). The full pill is reserved. The scale is
-one shared truth across platforms; radius is **brand expression, not interaction behavior**,
-so it does not fork per OS.
+Two numbers are enough for nearly everything: **12** for what somebody uses, like a button or a field, and **16** for a card. Quite round is
+only a chip, a small label and the message box. It is the same on every platform.
 
 ## The scale
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `radius-none` | 0px | Square edges |
-| `radius-track` | 2px | Slider fills / progress tracks (the real Android `NockerlProgressTrackShape`) |
-| `radius-control` | 12px | **Buttons, fields, most controls** |
-| `radius-panel` | 12px | Nested panels, tool cards, chips-as-panels |
-| `radius-card` | 16px | **Cards and surfaces** |
-| `radius-bubble` | 20px | Chat message bubbles |
-| `radius-bubble-tail` | 6px | Tightened "tail" corner of a bubble, pointing at the speaker |
-| `radius-pill` | 9999px | **Chips + the input bar only** |
+| `radius-none` | 0px | Sharp corners |
+| `radius-track` | 2px | The bar of a progress |
+| `radius-control` | 12px | **Buttons, fields, and nearly everything that somebody uses** |
+| `radius-panel` | 12px | A box in a card, like the one of a tool |
+| `radius-card` | 16px | **Cards** |
+| `radius-bubble` | 20px | A message in a chat |
+| `radius-bubble-tail` | 6px | The one corner of a message that points to whoever has written it |
+| `radius-pill` | 9999px | **Chips, small labels, the message box** |
 
-**The pill is reserved for chips and the input bar.** Every other control uses the 12px control radius, a rounded rectangle,
-never a "broken pill". Cards step up to 16px. The gap between 12 and the full pill is kept
-visually obvious so a button can never read as a truncated chip.
+For something that somebody uses, there is nothing between 12 and quite round, on purpose. So nobody takes a button for a chip.
 
-## Where each radius is used
+## Where each one is
 
-Grounded in the primitives, not aspiration:
-
-- **`radius-control` (12)**: `Button`, `Well` (the recessed field), plain `IconButton`,
-  `Menu` / `ListboxOption` rows, `Tooltip`, `Popover` fields and buttons, and the
-  `SegmentedControl` frame (its thumb nests one step *inside* at `calc(control − 0.5)`).
-- **`radius-card` (16)**: `Surface` / `Card` in the default `card` variant (the lifted plane).
-- **`radius-panel` (12)**: `Surface` in the `panel` variant (nested panels, tool cards).
-- **`radius-pill`**: `Chip`, `Badge`, `Avatar`, `StatusDot`, and the `Slider` track + thumb.
-- **`radius-track` (2)**: `ProgressTrack` (squared rails, deliberately **not** a pill).
-
-## Per-platform values
-
-Radius is **unified**: the same numeric intent ships everywhere, only the *unit* changes with
-the platform's native type. The semantic tokens are authored in `px`; the Compose build emits
-the same numbers as **`dp`**, and the Swift build emits them as **points**, so `radius-control`
-is 12px on web, 12dp on Android, and 12pt on Swift, and `radius-card` is 16 on all three. This
-is the industry pattern (Fluent 2's global → alias → control layering; Spotify's near-identical
-cross-platform shape) and the posture this system takes: *unify brand expression, honor only
-real platform behavior.*
-
-All cards have the same shape, on every platform and in every place: four round corners.
+- **12:** a [button](/components/button/), a [field](/components/text-field/), an icon that is a button, an entry of a
+  [menu](/components/menu/), a [tooltip](/components/tooltip/), a [segmented control](/components/segmented-control/), and a box in a card.
+- **16:** a [card](/components/card/). All of them have four round corners, on every platform and in every place.
+- **Quite round:** a [chip](/components/chip/), a [badge](/components/badge/), an [avatar](/components/avatar/), a dot, and what somebody
+  pulls on a [slider](/components/slider/).
+- **2:** the bar of a [progress](/components/progress-bar/). It has nearly sharp corners, so nobody takes it for a slider.
 
 ## Tokens
 
-The radius scale is published in `@dizyx/nockerl-tokens` as CSS custom properties
-(`--radius-*`). The **intent** names (`control`, `card`, `pill`) live in the semantic layer;
-the concrete value/unit per platform (px vs dp vs pt) lives in the platform layer. See the
-[Token hierarchy](/getting-started/installation/) for how the layers compose.
+All of them are in `@dizyx/nockerl-tokens` as `--radius-*`, in Kotlin in `Radius`, and in Swift in `NockerlRadius`. The numbers are
+pixels on the web, `dp` on Android and points in Swift. [Installation](/getting-started/installation/) says how to load them.

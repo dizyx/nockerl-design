@@ -35,7 +35,7 @@ fun GalleryPhotosFoldable() = MessagesWithPhotos()
 private fun MessagesWithPhotos() {
     ChatStage {
         Says(
-            "Ten screens. Look at the fifth one first.",
+            "Eight screens. Look at the fifth one first.",
             photosOf(
                 PhoneScreen,
                 WindowScreen,

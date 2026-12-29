@@ -25,32 +25,21 @@ import type { ComposeContract } from '../compose-contract.js';
 import { softInk } from '../softInk.js';
 
 export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
-  /** Visible label. Bound to the label type role. */
+  /** Its words. */
   text: string;
   /** Whether it is chosen, and so filled with cyan. Pass `false` for one that somebody can choose, because a screen reader says that, too. */
   selected?: boolean | undefined;
-  /** Toggle/tap handler. Ignored while disabled. */
+  /** Called when somebody clicks it. */
   onClick?: (() => void) | undefined;
-  /** Inert + clearly-seen (never invisible) state. */
+  /** Dims the chip, and nobody can click it. */
   disabled?: boolean | undefined;
-  /** Optional leading glyph (e.g. a status dot) before the label. */
+  /** `"dot"` puts a small dot in front of the words. Any other text stands there as it is, like an emoji. */
   leadingIcon?: string | undefined;
-  /**
-   * A per-item COLOR swatch dot before the label (e.g. a chart series color). Unlike
-   * `leadingIcon='dot'` (which is the cyan of the chip), this paints an arbitrary
-   * fixed color, so a row of chips can each carry a distinct key color.
-   */
+  /** A dot in any color in front of the words, like the one of a line in a chart. */
   swatch?: string | undefined;
-  /** When set, renders a trailing x; invoked when it is pressed (input idiom). */
+  /** Puts an X behind the words. Called when somebody clicks that. */
   onRemove?: (() => void) | undefined;
-  /**
-   * TOKEN mode: render the chip as a NON-interactive <span> container (NOT a <button>),
-   * so a removable token can sit INSIDE another interactive element (e.g. a MultiSelect
-   * trigger <button>) without nesting a real <button> (the React #418 nested-button
-   * hydration bug). The removable x stays its own span[role=button]
-   * control (a span, never a nested <button>). A token is a static tag + a remove, not a
-   * toggle, so `selected` / `onClick` / `aria-pressed` do not apply in this mode.
-   */
+  /** For a chip inside of a button, like in a field for several things. It is no button then, and only its X can be clicked. */
   token?: boolean | undefined;
 }
 
