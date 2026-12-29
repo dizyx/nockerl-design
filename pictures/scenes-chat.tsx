@@ -480,6 +480,33 @@ const proseKinds: Scene = {
   ),
 };
 
+/** A reply without a single word: before its first one, in a run of messages, and when it has ended without any. */
+const messageFirstWord: Scene = {
+  name: 'message-first-word',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlMessage from="user" status="sent" meta={['3:18 PM']}>
+        Do all tests pass?
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="working" meta={['4s']} />
+      <NockerlMessage from="agent" position="first">
+        I look into it.
+      </NockerlMessage>
+      <NockerlMessage from="agent" position="last" status="working" />
+      <NockerlMessage from="user" status="sent">
+        And now?
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="stopped" meta={['2s']} />
+      <NockerlMessage from="user" status="sent">
+        Once more
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="failed" statusText="Reply failed: the gateway closed the connection" actions={[RETRY]} />
+    </>
+  ),
+};
+
 /** Sent while a reply is written: at the next step, when that is done, and right now. And what an app can say and add. */
 const messageWaits: Scene = {
   name: 'message-waits',
@@ -513,4 +540,4 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
