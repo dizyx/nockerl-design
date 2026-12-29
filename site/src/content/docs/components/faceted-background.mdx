@@ -19,13 +19,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlFacetedBackground } from '@dizyx/nockerl-react';
+import { NockerlFacetedBackground, NockerlMessage } from '@dizyx/nockerl-react';
 
-export function SessionStage() {
+export function LastReply() {
   return (
     <NockerlFacetedBackground>
-      <h1>Faceted background</h1>
-      <p>Content renders on the field and stays fully legible.</p>
+      <NockerlMessage from="agent">The tests pass now.</NockerlMessage>
     </NockerlFacetedBackground>
   );
 }

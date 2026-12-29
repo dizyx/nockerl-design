@@ -1,46 +1,14 @@
 /**
- * NockerlFacetedBackground: the Tier-1 SIGNATURE SURFACE primitive. ONE home for the
- * canonical low-poly facet mesh, the diagonal tone-wave, the token-only color
- * contract, and the prefers-reduced-motion freeze, so a future signature change
- * is ONE edit, not many. Composes ONLY tokens.
+ * NockerlFacetedBackground: the ground of everything. Flat triangles in nearly the same gray, and a slow wave of light that goes across them.
  *
- * The faceted / low-poly geometric field is the Nockerl signature look. It is a
- * single CODIFIED standard, NOT user-configurable: there are no intensity /
- * density / speed knobs and no surface variants. Every visual parameter below is
- * a frozen CONSTANT pulled 1:1 from the two shipped native implementations:
- *   • Android (canonical truth): chat/ui/ChatFeedBackground.kt  (Compose Canvas)
- *   • Voice   (Swift port):      UI/FacetBackground.swift        (SwiftUI Canvas)
+ * Nothing about it can be set, so it looks the same everywhere. The numbers below are the ones of Android and Swift too, in
+ * NockerlFacetedBackground.kt and NockerlFacetedBackground.swift: whoever changes one changes it in all three.
  *
- * It is an on-brand TRIANGLE mesh (the Nockerl mark is a triangle): a jittered
- * triangulation whose facet luminance drifts in a slow diagonal tone-wave (~18s)
- * so the field is gently alive ("active, not busy").
+ * The triangles always lie in the same place, and each has one color. Only how bright it is changes, from picture to picture. For somebody who
+ * wants less motion it stands still. It hears that by itself, and `reduced` can only add to it: `reduced={false}` never starts the wave for somebody
+ * who asked for none. While it stands still, it is drawn again when the theme, its size or the density of the screen changes.
  *
- * CHANGING THE LOOK IS A ONE-PLACE DESIGN-SYSTEM CHANGE. The constants here are
- * the web mirror of FACET_CELL_SIZE / WAVE_* / EDGE_* in the native sources. To
- * evolve the signature, the tokens (color) or these native constants change in
- * lock-step across all three platforms, never per-instance. No app embeds its
- * own copy of these values; the field looks identical everywhere by construction.
- *
- * Design laws encoded here (do not re-derive in a demo):
- *   • The fill is STATIC. It NEVER tweens between two fills/gradients (law 5). The
- *     animation only re-tints existing facets via a cheap per-frame phase
- *     (luminance shift), exactly like Compose drawPath / SwiftUI Canvas.
- *   • Tonal, not glowing: per-channel luminance add keeps facets neutral; no
- *     glow, no colored shadow, no neon (law 1).
- *   • prefers-reduced-motion: auto-freezes to a single composed static frame
- *     (law 6 / a11y). The component reads the media query ITSELF and follows it
- *     live, so a consumer gets the freeze without knowing the prop exists. The
- *     `reduced` prop only ever adds to that: it can force the still frame, and
- *     passing false cannot start the motion for somebody who asked for none.
- *     No user toggle. Still does not mean stale: the frame repaints when the theme,
- *     the size or the pixel density changes under it.
- *
- * TOKEN-ONLY COLOR (docs/demo-token-contract.md): the canvas reads the LIVE
- * computed values of --color-surface-facet-base (the facet ground) and --color-canvas-edge
- * (hairline) via getComputedStyle, so it themes: light & dark both look right,
- * and a token edit re-renders the surface. No hardcoded hex / px / font anywhere;
- * literals remain only for pure mesh geometry (the native cell/jitter/amplitude
- * constants and the canvas math).
+ * Its colors come from the page with every picture, from `--color-surface-facet-base` and `--color-canvas-edge`. So it follows the theme.
  */
 import { forwardRef, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { HTMLAttributes } from 'react';
@@ -53,27 +21,21 @@ export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivEle
   reduced?: boolean | undefined;
   /** Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a `position`. */
   bare?: boolean | undefined;
-  /** What stands on it. */
+  /** What stands on it, from the bottom up. The box is 16 to 9, and grows when that needs more room. */
   children?: React.ReactNode | undefined;
 }
 
-// ─── CANONICAL native parameters, the ONE true look (frozen, not tunable) ─────
-// These are the web mirror of the constants in ChatFeedBackground.kt /
-// FacetBackground.swift. They describe the signature field's geometry + motion
-// and are identical across all shipped platforms. Editing the look means editing
-// these in lock-step everywhere. There is deliberately no runtime control.
-const CELL_PX = 128; // the same on Android and in Swift
-const JITTER_FRACTION = 0.34; // point stray as a fraction of the cell
-const AMPLITUDE = 0.05; // WAVE_AMPLITUDE: peak tone-wave luminance swing
-const STATIC_JITTER = 0.022; // baked per-facet tonal grain (STATIC_FACET_JITTER)
-const PERIOD_MS = 18_000; // WAVE_PERIOD_MILLIS is one full diagonal wave cycle
-const EDGE_WIDTH = 0.75; // facet edge hairline width (device px)
-const EDGE_ALPHA = 0.05; // barely-there facet hairline (Android canonical)
+// The numbers of the look, the same on Android and in Swift.
+const CELL_PX = 128; // how large a cell is, with two triangles in it
+const JITTER_FRACTION = 0.34; // how far a corner may lie from its place, as a part of a cell
+const AMPLITUDE = 0.05; // how much brighter and darker the wave makes a triangle
+const STATIC_JITTER = 0.022; // how much one triangle differs from the next
+const PERIOD_MS = 18_000; // how long one wave takes
+const EDGE_WIDTH = 0.75; // the line between two triangles
+const EDGE_ALPHA = 0.05; // and how little of its color it has
 const TWO_PI = Math.PI * 2;
 
-// ─── Deterministic hash jitter: jitter01(x,y) from the native source ──────────
-// A stable per-grid-point pseudo-random in [0,1). Stable so the mesh never
-// re-rolls / shimmers (the native code calls this out explicitly).
+/** A number from 0 to 1 that looks like chance and is always the same for the same place. So the triangles never move. */
 function jitter01(x: number, y: number): number {
   let h = Math.imul(x, 374_761_393) + Math.imul(y, 668_265_263);
   h = Math.imul(h ^ (h >>> 13), 1_274_126_177);
@@ -83,14 +45,14 @@ function jitter01(x: number, y: number): number {
 
 interface Facet {
   ax: number; ay: number; bx: number; by: number; cx: number; cy: number;
-  /** baked tonal offset (± a few %). */ staticDelta: number;
-  /** centroid position along the screen diagonal, 0..1 (phases the wave). */ diagonalPos: number;
+  /** How much brighter or darker than the next one it always is. */ staticDelta: number;
+  /** Where its middle lies on the way of the wave, from 0 to 1. */ diagonalPos: number;
 }
 
-// The triangulation, 1:1 with buildFacetField() in the apps:
-// a point grid (+ one ring beyond each edge so facets bleed off-screen), interior
-// points nudged by jitter01, every cell split into two triangles whose diagonal
-// alternates by (col+row) parity so the field never looks like a striped lattice.
+/**
+ * All triangles of a box. Each corner of a grid lies a little beside its place, and each cell has two triangles. Their line goes the other way in every
+ * second cell, so it never looks like stripes. One row more on each side goes over the edge.
+ */
 function buildFacetField(w: number, h: number): Facet[] {
   if (w <= 0 || h <= 0) return [];
   const cols = Math.floor(w / CELL_PX) + 2;
@@ -137,9 +99,7 @@ function buildFacetField(w: number, h: number): Facet[] {
 }
 
 // Read a CSS custom property off an element and parse it to [r,g,b,a] in 0..1.
-// This is what keeps the canvas TOKEN-ONLY: it resolves --color-* live, so the
-// surface themes (light/dark) and a token edit moves it. Supports
-// #rgb/#rgba/#rrggbb/#rrggbbaa + rgb()/rgba().
+// So the canvas follows the theme. It knows #rgb, #rgba, #rrggbb, #rrggbbaa, rgb() and rgba().
 function readColor(el: Element, name: string): [number, number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue(name).trim();
   if (raw.startsWith('#')) {
@@ -252,32 +212,26 @@ function watchPaintInputs(canvas: HTMLCanvasElement, repaint: () => void): () =>
   };
 }
 
-// All visual values are tokens; literals remain only for pure geometry (canvas
-// sizing, dot size, blur radius, transition curves).
 export const NOCKERL_FACETED_BACKGROUND_STYLES = `
-/* the signature surface, a card-radius window onto the canonical faceted field */
-.nk-fb-surface { box-sizing: border-box; position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: var(--space-16);
-  border-radius: var(--radius-card); overflow: hidden;
+/* A box with the triangles in it, 16 to 9. */
+.nk-fb-surface { box-sizing: border-box; position: relative; display: flex; flex-direction: column; width: 100%; aspect-ratio: 16 / 9; min-height: var(--space-16);
+  border-radius: var(--radius-card); overflow: clip;
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight); }
-/* BARE: full-bleed field, no surface chrome (a full-bleed app-shell / stage background). Same mesh. */
+/* It grows when what stands on it needs more room, as on a narrow phone. That works with \`clip\` alone: with \`hidden\` it would stay as it is and cut off the beginning. */
+.nk-fb-surface:where(:has(> .nk-fb-overlay)) { min-height: auto; }
+/* Only the triangles. They fill the element around them. */
 .nk-fb-surface.nk-fb--bare { position: absolute; inset: 0; width: 100%; height: 100%;
   aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
 .nk-fb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* content laid ON the field, proving legibility over the live mesh */
-.nk-fb-overlay { box-sizing: border-box; position: relative; height: 100%; display: flex; flex-direction: column;
+/* What stands on them, from the bottom up. */
+.nk-fb-overlay { box-sizing: border-box; position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
   align-items: flex-start; justify-content: flex-end; gap: var(--space-2);
   padding: var(--space-4) var(--space-5); }
 `;
 
-/**
- * NockerlFacetedBackground: the signature surface itself. A token-colored canvas that
- * paints the canonical low-poly field and drifts a diagonal tone-wave across it,
- * unless the viewer asks for reduced motion (read live from the media query) or
- * the `reduced` prop forces the still frame. There are no visual props: the look
- * is fixed by the constants above. Children render ON the surface to prove legibility.
- */
+/** The ground of everything, as a box with an edge, or `bare` behind something else. */
 export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacetedBackgroundProps>(function NockerlFacetedBackground({
   reduced = false,
   bare = false,
@@ -311,9 +265,6 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // LIVE token reads: the token-only color contract in action.
-    // The facet GROUND is its own named intent token, carrying the same value as chat-bg;
-    // native clients adopt --color-surface-facet-base / surfaceFacetBase directly.
     const base = readColor(canvas, '--color-surface-facet-base');
     const edge = readColor(canvas, '--color-canvas-edge');
     const [br, bg, bb] = base;
@@ -332,8 +283,6 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
     // 2/3) re-tinted facets + barely-there edge hairline (the only per-frame work).
     ctx.lineWidth = EDGE_WIDTH;
     ctx.lineJoin = 'round';
-    // hairline = the canvas-edge token at EDGE_ALPHA (native does
-    // canvasEdge.copy(alpha = 0.05)). The result is barely-there structure, never a line grid.
     ctx.strokeStyle = `rgb(${edge[0] * 255} ${edge[1] * 255} ${edge[2] * 255} / ${EDGE_ALPHA})`;
     for (const f of facets) {
       const d = f.staticDelta + AMPLITUDE * Math.sin(phase + f.diagonalPos * TWO_PI);
@@ -353,8 +302,7 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (freeze) {
-      // Static composed frame: phase = π/2 (the wave at +amplitude) reads as a
-      // pleasant lit diagonal, the "frozen signature frame".
+      // A quarter into the wave, where the light lies across it.
       const paintStill = (): void => paint(Math.PI / 2);
       paintStill();
       return watchPaintInputs(canvas, paintStill);
@@ -384,9 +332,7 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
   );
 });
 
-/** CONTAINER: the signature surface itself is drawn to a token-colored <canvas> (no
- *  facsimile elements, so it owns nothing), but its `children` render ON the surface as an
- *  overlay: any design component may sit there (like NockerlSurface). One `default` slot, '*'. */
+/** CONTAINER: it takes any parts. */
 export const compose = {
   slots: { default: { accepts: '*' } },
 } satisfies ComposeContract;

@@ -99,14 +99,7 @@ const STYLES = `
 .nk-es-region__dots { margin-left: auto; display: inline-flex; gap: var(--space-1); }
 .nk-es-region__dots i { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--color-on-card-muted); opacity: .5; display: block; }
 
-/* On the live mesh, the title has a scrim behind it, so the copy stays legible. */
-.nk-es-chat__copy p:first-of-type { text-shadow: 0 var(--space-px) var(--space-2) var(--color-scrim); }
-
-/* EMPTY CHAT THREAD wrapper. The region ground is now the canonical NockerlFacetedBackground
-   primitive (it owns the mesh + card surface + reduced-motion freeze). Here we only size
-   its surface to sit flush in the variant grid (match the sibling regions height, drop the
-   primitive 16:9 aspect) and reflow its content overlay so the faux header pins to the top
-   and the empty-state block stays centered on the field. */
+/* The empty chat stands on the ground. It is as high as the others beside it, with its head at the top. */
 .nk-es-chat { display: flex; }
 .nk-es-chat .nk-fb-surface { aspect-ratio: auto; min-height: 17rem; }
 .nk-es-chat .nk-fb-overlay { align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; }
@@ -205,7 +198,6 @@ export default function EmptyStateDemo() {
               icon={IconChat}
               title="Start a conversation"
               description="Write a message, and the answer comes here."
-              className="nk-es-chat__copy"
             />
           </NockerlFacetedBackground>
         </div>

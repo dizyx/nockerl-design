@@ -1846,7 +1846,7 @@
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "What stands on it."
+          "description": "What stands on it, from the bottom up. The box is 16 to 9, and grows when that needs more room."
         }
       ]
     },
