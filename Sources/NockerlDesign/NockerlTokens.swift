@@ -426,6 +426,7 @@ public enum NockerlSize {
     public static let chartMin: CGFloat = 92
     public static let panelMin: CGFloat = 132
     public static let selectMaxHeight: CGFloat = 400
+    public static let sheetMax: CGFloat = 640
     public static let containerXs: CGFloat = 216
     public static let containerSm: CGFloat = 220
     public static let containerMd: CGFloat = 264
