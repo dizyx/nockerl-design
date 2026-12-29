@@ -1,0 +1,161 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+
+/** Everything that the app has put on the line of the message box. */
+@Immutable
+internal data class OnLine(
+    val question: NockerlQuestion? = null,
+    val running: NockerlRunning? = null,
+    val notice: NockerlNotice? = null,
+    val stop: StopReply? = null,
+) {
+    val jobs: List<NockerlRunningJob> get() = running?.jobs.orEmpty()
+
+    /** Whether there is something to open for this. */
+    fun has(content: BoxContent?): Boolean =
+        when (content) {
+            BoxContent.QUESTION -> question != null
+            BoxContent.JOBS -> jobs.isNotEmpty()
+            null -> false
+        }
+}
+
+/** "Stop", while a reply runs. */
+@Immutable
+internal data class StopReply(
+    val isStopping: Boolean,
+    val onStop: () -> Unit,
+)
+
+/** What the box can open for. */
+internal enum class BoxContent { QUESTION, JOBS }
+
+/**
+ * A tag on the line, and what it [says]. It grows out of the line, first as a point, and goes back into it in the same
+ * way. Until nobody sees it any more, it still says what it said.
+ */
+@Stable
+internal class TagState<T : Any>(
+    says: T?,
+) {
+    var says by mutableStateOf(says)
+        private set
+
+    /** Whether it should be there. */
+    var isWanted by mutableStateOf(says != null)
+        private set
+
+    /** Whether it has room beside the others. Without any it goes back into the line, until there is some again. */
+    private var hasRoom by mutableStateOf(true)
+    private val stays: Boolean get() = isWanted && hasRoom
+
+    private val there = Moving(if (says != null) 1.0 else 0.0)
+
+    /** Also while it is just coming or going. */
+    var isSeen by mutableStateOf(says != null)
+        private set
+    val exists: Boolean get() = isWanted || isSeen
+
+    /** How wide it is with its words, in dp, and with an arrow at its end, while the box is open for it. */
+    private val closed = Measured()
+    private val open = Measured()
+
+    /** Who is in what it opens with the keyboard is here when that closes. */
+    val focus = FocusRequester()
+
+    /** How much of it is there: 0 is nothing but the line, and 1 all of it. */
+    val part: Double get() = there.at.coerceIn(0.0, 1.0)
+
+    /** The words come last, when they have room. */
+    val words: Double get() = softly(there.at, 0.6, 1.0)
+
+    fun show(
+        says: T?,
+        isWanted: Boolean = true,
+    ) {
+        if (says != null) this.says = says
+        this.isWanted = says != null && isWanted
+    }
+
+    /** @param isOpen how far the box is open for it. Not every tag opens something. */
+    fun width(isOpen: Double = 0.0): Double {
+        val whole = closed.at + (open.at - closed.at) * softly(isOpen, 0.05, 0.85)
+        return POINT + (whole - POINT) * softly(there.at, 0.15, 0.95)
+    }
+
+    fun measured(
+        closed: Double,
+        open: Double,
+        hasRoom: Boolean,
+    ) {
+        // What never had any room was never there.
+        if (!hasRoom && this.closed.goal == 0.0) {
+            there.rest(0.0)
+            isSeen = false
+        }
+        this.hasRoom = hasRoom
+        this.closed.measured(closed)
+        this.open.measured(open)
+    }
+
+    /** @param waits it does not go yet, because the box has to close first. */
+    fun step(waits: Boolean = false) {
+        val holds = stays || waits
+        there.step(if (holds) 1.0 else 0.0, if (holds) COMES else GOES)
+        closed.step()
+        open.step()
+        isSeen = there.at > UNSEEN
+    }
+
+    fun isStill(): Boolean = there.isStill(if (stays) 1.0 else 0.0) && closed.isStill(0.1) && open.isStill(0.1)
+
+    fun rest() {
+        there.rest(if (stays) 1.0 else 0.0)
+        closed.rest()
+        open.rest()
+        isSeen = stays
+        // The next one begins with its own width.
+        if (!isWanted) listOf(closed, open).forEach { it.forget() }
+    }
+
+    /** Whatever can start a movement. */
+    val goals: List<Any?> get() = listOf(stays, closed.goal, open.goal)
+
+    private companion object {
+        /** How wide it is at first, as wide as it is high. */
+        const val POINT = 22.0
+        const val UNSEEN = 0.01
+    }
+}
+
+/** A length that was measured. The first time it is taken as it is. When it changes later, it moves there. */
+@Stable
+internal class Measured {
+    var goal by mutableStateOf(0.0)
+        private set
+    private val now = Moving(0.0)
+
+    val at: Double get() = now.at
+
+    fun measured(length: Double) {
+        if (goal == 0.0) now.rest(length)
+        goal = length
+    }
+
+    fun step() = now.step(goal, if (goal > now.at) COMES else GOES)
+
+    fun isStill(close: Double): Boolean = now.isStill(goal, close)
+
+    fun rest() = now.rest(goal)
+
+    /** It is gone from the screen. */
+    fun forget() {
+        goal = 0.0
+    }
+}

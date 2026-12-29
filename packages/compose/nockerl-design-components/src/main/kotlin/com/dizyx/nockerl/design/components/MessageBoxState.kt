@@ -1,6 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -11,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.coroutineContext
@@ -19,74 +19,91 @@ import kotlin.math.min
 
 /**
  * The box around the message row: what it shows, and where everything is right now. **One clock moves all of it,** so
- * nothing has to wait for something else, and the edge is always as high as the rows below it.
+ * nothing has to wait for something else, and the edge is always as high as what stands below it.
  *
- * Whoever draws reads [frame], and whoever measures a row reads [rowsFrame]. Nothing is composed again meanwhile.
+ * Whoever draws reads [frame], and whoever measures what is in the box reads [contentFrame]. Nothing is composed again
+ * meanwhile.
  */
 @Stable
 internal class MessageBoxState(
-    running: NockerlRunning?,
-    stop: StopReply?,
-    isOpen: Boolean,
+    says: OnLine,
+    open: BoxContent?,
 ) {
-    /** What the two tags say. One that goes still says what it said, until nobody sees it any more. */
-    var says by mutableStateOf(running)
-        private set
-    var stopSays by mutableStateOf(stop)
-        private set
+    /** The tags, from the start of the line to its end. A notice stands in the place of what runs. */
+    val question = TagState(says.question)
+    val running = TagState(says.running?.takeIf { says.jobs.isNotEmpty() && says.notice == null })
+    val notice = TagState(says.notice)
+    val stop = TagState(says.stop)
+    private val tags = listOf(question, running, notice, stop)
 
-    /** Also the ones that are just going. */
+    /** The field where somebody writes. */
+    val field = FocusRequester()
+
+    /** The jobs in the list, also the ones that are just going. */
     val rows = mutableStateListOf<JobState>()
 
-    /** Whether it should be open. */
-    var isOpen by mutableStateOf(isOpen)
+    /** How high the question is. The next one can be higher, or lower. */
+    val asked = Measured()
 
-    /** Whether a reply runs that one can stop. */
-    var canStop by mutableStateOf(stop != null)
+    /** What it should be open for. */
+    private var open by mutableStateOf(open.takeIf(says::has))
+
+    /** What stands in the box, also while it closes, and what was there before, while the two change over. */
+    var content by mutableStateOf(this.open ?: BoxContent.JOBS)
         private set
+    var before by mutableStateOf<BoxContent?>(null)
+        private set
+    private val change = Moving(1.0)
 
-    val heights = EdgeHeights(isOpen && !running?.jobs.isNullOrEmpty())
-
-    /** The tag for what runs, at the start of the edge, and the one with "Stop", at its end. */
-    val tag = TagState(isThere = !running?.jobs.isNullOrEmpty())
-    val stop = TagState(isThere = stop != null)
+    val heights = EdgeHeights(this.open != null)
 
     var frame by mutableLongStateOf(0L)
         private set
-    var rowsFrame by mutableLongStateOf(0L)
+    var contentFrame by mutableLongStateOf(0L)
         private set
 
-    /** How large the message row is, and how high the list, in pixels. The box gets higher by as much as that. */
-    var row by mutableStateOf(IntSize.Zero)
+    private var seesContent by mutableStateOf(heights.tag.at > 0)
+
+    /** How large the message row is, and how high what stands above it in the box, in pixels. */
+    private var row by mutableStateOf(IntSize.Zero)
     var lift by mutableIntStateOf(0)
+        private set
+    private var density = 1.0
 
-    private var seesList by mutableStateOf(heights.tag.at > 0)
+    /** Whether it should be open, and for what. */
+    val isOpen: Boolean get() = open != null
 
-    /** Whether something runs. */
-    val hasJobs: Boolean get() = rows.any { it.isThere }
-    private val goesUp: Boolean get() = isOpen && hasJobs
+    fun isOpenFor(content: BoxContent): Boolean = open == content
 
-    /** Whether each of them exists, also while it is just coming or going. */
-    val hasTag: Boolean get() = hasJobs || tag.isSeen
-    val hasStop: Boolean get() = canStop || stop.isSeen
-    val hasList: Boolean get() = goesUp || seesList
+    /** Whether something is seen above the message row, and whether it is this. */
+    val hasContent: Boolean get() = isOpen || seesContent
+
+    fun shows(content: BoxContent): Boolean = hasContent && (content == this.content || content == before)
 
     /** With a tag, the box draws its ground and its edge by itself. */
-    val hasEdge: Boolean get() = hasTag || hasStop
+    val hasEdge: Boolean get() = tags.any { it.exists }
+
+    /** How much of the tags is there, so that what stands above the box makes room for them. */
+    val tagsPart: Double get() = tags.maxOf { it.part }
 
     init {
-        for (job in running?.jobs.orEmpty()) rows += JobState(job, part = 1.0)
+        for (job in says.jobs) rows += JobState(job, part = 1.0)
     }
 
-    /** Takes over what the app says. A job that is gone keeps its row until that has closed up. */
+    /** Takes over what the app says. What is gone keeps its place until it has closed up. */
     fun show(
-        running: NockerlRunning?,
-        stop: StopReply?,
+        says: OnLine,
+        open: BoxContent?,
     ) {
-        canStop = stop != null
-        if (stop != null) stopSays = stop
-        val jobs = running?.jobs.orEmpty()
-        if (jobs.isNotEmpty()) says = running
+        question.show(says.question)
+        running.show(says.running?.takeIf { says.jobs.isNotEmpty() }, isWanted = says.notice == null)
+        notice.show(says.notice)
+        stop.show(says.stop)
+        showJobs(says.jobs)
+        go(open.takeIf(says::has))
+    }
+
+    private fun showJobs(jobs: List<NockerlRunningJob>) {
         for (row in rows) row.isThere = jobs.any { it.id == row.job.id }
         var place = 0
         for (job in jobs) {
@@ -100,8 +117,94 @@ internal class MessageBoxState(
         }
     }
 
-    /** How wide the tag is right now, in dp. */
-    fun tagWidth(): Double = tag.width(heights.tag.at)
+    /** Opens the box, or closes it. An open one changes over, and can turn around meanwhile. */
+    private fun go(to: BoxContent?) {
+        if (to != null && to != content) {
+            val turns = seesContent && to == before
+            before = content.takeIf { seesContent }
+            change.at =
+                if (turns) {
+                    1 - change.at
+                } else if (seesContent) {
+                    0.0
+                } else {
+                    1.0
+                }
+            change.speed = if (turns) -change.speed else 0.0
+            content = to
+        }
+        open = to
+    }
+
+    /** How much of a content is there: all of it, unless one takes the place of the other right now. */
+    fun part(of: BoxContent): Double =
+        when (of) {
+            content -> change.at
+            before -> 1 - change.at
+            else -> 0.0
+        }
+
+    fun tagOf(content: BoxContent): TagState<*> = if (content == BoxContent.QUESTION) question else running
+
+    /** How far the box is open for a tag, from 0 to 1. An arrow stands in the place of its time then. */
+    fun isUpFor(tag: TagState<*>): Double =
+        heights.tag.at * (BoxContent.entries.firstOrNull { tagOf(it) === tag }?.let(::part) ?: 0.0)
+
+    fun widthOf(tag: TagState<*>): Double = tag.width(isUpFor(tag))
+
+    /** Where a tag begins, in dp. "Stop" stands at the end of the line, the others beside each other at its start. */
+    fun startOf(tag: TagState<*>): Double {
+        if (tag === stop) return row.width / density - STOP_AT - widthOf(stop)
+        // The next one makes room for it as soon as it is higher than the line.
+        val earlier = tags.takeWhile { it !== tag }
+        return earlier.fold(TAG_AT) { at, one -> at + (widthOf(one) + APART) * softly(one.part, 0.0, 0.3) }
+    }
+
+    fun measured(
+        row: IntSize,
+        lift: Int,
+        density: Float,
+    ) {
+        this.row = row
+        this.lift = lift
+        this.density = density.toDouble()
+    }
+
+    /** Everything about the box for right now, in dp. */
+    fun size(): BoxSize {
+        val high = row.height / density
+        // In a row with several lines the corners are rounder, as without a tag. An open box has the ones of one line.
+        // The peak begins where the edge is straight, so nothing jumps when it begins to rise.
+        val closed = high / 2
+        val corner = closed + (min(closed, ONE_LINE / 2) - closed) * softly(heights.tag.at, 0.0, 0.3)
+        // The peak is as wide as the tag that pulls the line up. While another one takes over, it goes over there.
+        val from = BoxContent.entries.sumOf { startOf(tagOf(it)) * part(it) }
+        val wide = BoxContent.entries.sumOf { widthOf(tagOf(it)) * part(it) }
+        val peak = max(from, corner)
+        return BoxSize(
+            width = row.width / density,
+            height = high,
+            lift = lift / density,
+            tagLeft = peak,
+            tagWidth = from + wide - peak,
+            above = corner,
+            below = closed,
+        )
+    }
+
+    /** How far up the edge is at one place, in pixels. */
+    fun rise(at: Double): Float = (lift * heights.at(at, size())).toFloat()
+
+    /** How far up its highest place is. */
+    val highest: Float get() = (lift * heights.tag.at).toFloat()
+
+    /** How far what stands in the box is still behind the message row. It hangs on the lower shoulder. */
+    val behind: Float get() = (lift * (1 - heights.lowest)).toFloat()
+
+    /** Puts whoever has a keyboard on a tag, or into the field when that is not there any more. */
+    fun focusOn(tag: TagState<*>) {
+        if (!(tag.isWanted && tag.focus.requestFocus())) field.requestFocus()
+    }
 
     /** Runs for as long as the box is on the screen, and only works while something has to move. */
     suspend fun live() {
@@ -134,53 +237,65 @@ internal class MessageBoxState(
 
     /** One thousandth of a second further. */
     private fun step() {
-        val jobs = hasJobs
-        heights.step(goesUp)
-        for (row in rows) row.step(isThere = row.stays(jobs))
         // An open box closes first, and then its tag goes.
-        tag.step(isThere = jobs || heights.tag.at >= CLOSED)
-        stop.step(canStop)
+        val closes = heights.tag.at >= CLOSED
+        for (tag in tags) tag.step(waits = tag === tagOf(content) && closes)
+        for (row in rows) row.step(isThere = row.isThere || !hasJobs && closes)
+        heights.step(isOpen)
+        asked.step()
+        change.step(1.0, COMES)
     }
 
     /** When the last job is gone, the box closes with everything in it. */
-    private fun JobState.stays(jobs: Boolean): Boolean = isThere || !jobs && heights.tag.at > CLOSED
+    private val hasJobs: Boolean get() = rows.any { it.isThere }
 
     private fun isStill(): Boolean =
-        heights.isStill(goesUp) && tag.isStill(hasJobs) && stop.isStill(canStop) && rows.all { it.isStill() }
+        heights.isStill(isOpen) &&
+            change.isStill(1.0) &&
+            asked.isStill(0.5) &&
+            tags.all { it.isStill() } &&
+            rows.all { it.isStill() }
 
     /** Everything is where it has to go. */
-    fun rest() {
-        heights.rest(goesUp)
-        tag.rest(hasJobs)
-        stop.rest(canStop)
+    private fun rest() {
+        heights.rest(isOpen)
+        change.rest(1.0)
+        before = null
+        asked.rest()
+        tags.forEach { it.rest() }
         rows.removeAll { !it.isThere }
-        for (row in rows) row.rest()
+        rows.forEach { it.rest() }
         changed()
-        if (!hasList) for (row in rows) row.forget()
+        if (hasContent) return
+        asked.forget()
+        rows.forEach { it.forget() }
     }
 
     private fun changed() {
-        seesList = heights.tag.at > 0.002
+        seesContent = heights.tag.at > 0.002
         frame++
-        if (hasList) rowsFrame++
+        if (hasContent) contentFrame++
     }
 
     /** Whatever can start a movement. */
     private fun goals(): List<Any?> =
-        listOf(goesUp, hasJobs, canStop, tag.goals(), stop.goals()) + rows.map { Triple(it, it.isThere, it.natural) }
+        listOf(open, content, asked.goal) + tags.map { it.goals } + rows.map { Triple(it, it.isThere, it.high.goal) }
 
     private companion object {
-        /** So low the peak is when the tag begins to go. */
+        /** So low the peak is when its tag begins to go. */
         const val CLOSED = 0.05
+
+        /** How high the message row is with one line of text. */
+        const val ONE_LINE = 68.0
     }
 }
 
-/** "Stop" in the edge, while a reply runs. */
-@Immutable
-internal data class StopReply(
-    val isStopping: Boolean,
-    val onStop: () -> Unit,
-)
+/** Where the first tag begins, in dp, and how far before the end the last one ends. There the round button begins. */
+internal const val TAG_AT = 34.0
+internal const val STOP_AT = 70.0
+
+/** Between two tags. */
+internal const val APART = 8.0
 
 /** A row of the list, and how much of it is there. */
 @Stable
@@ -194,120 +309,28 @@ internal class JobState(
     /** Whether it shows all of its words, also when they have no room in one line. */
     var isInFull by mutableStateOf(false)
 
-    /** How high it wants to be, in pixels. It is not known before it is on the screen. */
-    var natural by mutableIntStateOf(0)
-        private set
-    private val high = Moving(0.0)
+    /** How high it is with all that it shows, in pixels. */
+    val high = Measured()
     private val part = Moving(part)
 
     val seen: Double get() = part.at.coerceIn(0.0, 1.0)
     val height: Double get() = high.at * part.at.coerceAtLeast(0.0)
 
-    /** The first time it only takes over the height. When it changes later, it moves there. */
-    fun measured(height: Int) {
-        if (natural == 0) high.rest(height.toDouble())
-        natural = height
-    }
-
     fun step(isThere: Boolean) {
         part.step(if (isThere) 1.0 else 0.0, if (isThere) COMES else GOES)
-        high.step(natural.toDouble(), if (natural > high.at) COMES else GOES)
+        high.step()
     }
 
-    fun isStill(): Boolean = part.isStill(if (isThere) 1.0 else 0.0) && high.isStill(natural.toDouble(), close = 0.5)
+    fun isStill(): Boolean = part.isStill(if (isThere) 1.0 else 0.0) && high.isStill(0.5)
 
     fun rest() {
         part.rest(if (isThere) 1.0 else 0.0)
-        high.rest(natural.toDouble())
+        high.rest()
     }
 
     /** The list is gone from the screen. */
     fun forget() {
-        natural = 0
+        high.forget()
         isInFull = false
-    }
-}
-
-/** A tag in the edge. It grows out of it, first as a point, and goes back into it in the same way. */
-@Stable
-internal class TagState(
-    isThere: Boolean,
-) {
-    private val there = Moving(if (isThere) 1.0 else 0.0)
-
-    /** How wide it is with its words, closed and open, in dp. */
-    private val closed = Width()
-    private val open = Width()
-
-    /** Whether somebody can see it. */
-    var isSeen by mutableStateOf(isThere)
-        private set
-
-    /** How much of it is there: 0 is nothing but the edge, and 1 all of it. */
-    val part: Double get() = there.at.coerceIn(0.0, 1.0)
-
-    /** The words come last, when they have room. */
-    val words: Double get() = softly(there.at, 0.6, 1.0)
-
-    /** @param isOpen how far the box is open. Not every tag changes with that. */
-    fun width(isOpen: Double = 0.0): Double {
-        val whole = closed.now.at + (open.now.at - closed.now.at) * softly(isOpen, 0.05, 0.85)
-        return POINT + (whole - POINT) * softly(there.at, 0.15, 0.95)
-    }
-
-    fun measured(
-        closed: Double,
-        open: Double = closed,
-    ) {
-        this.closed.measured(closed)
-        this.open.measured(open)
-    }
-
-    fun step(isThere: Boolean) {
-        there.step(if (isThere) 1.0 else 0.0, if (isThere) COMES else GOES)
-        closed.step()
-        open.step()
-        isSeen = there.at > UNSEEN
-    }
-
-    fun isStill(isThere: Boolean): Boolean =
-        there.isStill(if (isThere) 1.0 else 0.0) && closed.isStill() && open.isStill()
-
-    fun rest(isThere: Boolean) {
-        there.rest(if (isThere) 1.0 else 0.0)
-        closed.rest(isThere)
-        open.rest(isThere)
-        isSeen = isThere
-    }
-
-    fun goals(): List<Any?> = listOf(closed.goal, open.goal)
-
-    private companion object {
-        /** How wide it is at first, as wide as it is high. */
-        const val POINT = 22.0
-        const val UNSEEN = 0.01
-    }
-}
-
-/** How wide a tag is. When its words change, it gets there with a movement. */
-@Stable
-private class Width {
-    var goal by mutableStateOf(0.0)
-        private set
-    val now = Moving(0.0)
-
-    fun measured(width: Double) {
-        if (goal == 0.0) now.rest(width)
-        goal = width
-    }
-
-    fun step() = now.step(goal, if (goal > now.at) COMES else GOES)
-
-    fun isStill(): Boolean = now.isStill(goal, close = 0.1)
-
-    /** A tag that is gone from the screen has no width any more. The next one begins with its own. */
-    fun rest(isThere: Boolean) {
-        now.rest(goal)
-        if (!isThere) goal = 0.0
     }
 }

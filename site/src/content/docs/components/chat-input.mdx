@@ -108,6 +108,9 @@ NockerlChatInput(
     { name: 'running', type: 'NockerlRunning?', default: 'null', description: 'What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different.' },
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop" on the line of the pill, and is called when it is tapped. Pass it while a reply is written, and leave it out when the reply is done.' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'Somebody has stopped the reply, and it has not answered yet. "Stop" is off then, and says "Stopping".' },
+    { name: 'question', type: 'NockerlQuestion?', default: 'null', description: 'Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers.' },
+    { name: 'notice', type: 'NockerlNotice?', default: 'null', description: 'Something that somebody should know, like a recording that gave no text. Its tag stands in the place of <code>running</code>.' },
+    { name: 'action', type: 'NockerlChatAction?', default: 'null', description: 'Something else that the round button does right now, like finishing a recording, or trying again. Without it, the button sends or records.' },
   ]}
 />
 
@@ -354,9 +357,9 @@ Whoever is writing goes on writing meanwhile.
   else never says "Allow".
 - **The answers are always in view.** When there is much to read, only the `content` scrolls. Show the command as it was typed, in a
   [code block](/components/code-block/) with `wrap`.
-- **What gets lost stands right above the answers:** pass it as `riskNote`. And give the answers `tone="neutral"` then, so that both of them
-  look the same, and nobody says yes out of habit.
-- **Escape or a click on the tag puts it away.** That is no answer. The tag stays, and a click on it brings the question back. When one more
+- **What gets lost stands right above the answers:** pass it as `riskNote`. And give the answers `tone="neutral"` then, or `neutral = true` on
+  Kotlin, so that both of them look the same, and nobody says yes out of habit.
+- **Escape, "Back" on Android, or a click on the tag puts it away.** That is no answer. The tag stays, and a click on it brings the question back. When one more
   comes, the box opens again.
 - **When several of them wait,** pass `at` and `of`, and `onMove` for two small arrows.
 - **A message is an answer, too.** When somebody writes and sends while a question waits, don't run the command, and give the message to the
@@ -397,7 +400,40 @@ import {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no question on the line on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlApprovalActions
+import com.dizyx.nockerl.design.components.NockerlApprovalAnswer
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlQuestion
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    question = asked?.let { asked ->
+        NockerlQuestion(
+            id = asked.id,
+            line = "1 question",
+            title = "Run this command?",
+            content = {
+                NockerlCodeBlock(asked.command, size = NockerlCodeBlockSize.SLIM, wrap = true)
+            },
+            actions = {
+                NockerlApprovalActions(
+                    confirmLabel = "Allow",
+                    onConfirm = { viewModel.allow(asked) },
+                    onCancel = { viewModel.deny(asked) },
+                    cancelLabel = "Deny",
+                    others = listOf(
+                        NockerlApprovalAnswer("Always allow") { viewModel.alwaysAllow(asked) },
+                    ),
+                )
+            },
+        )
+    },
+)
 ```
 
 </Fragment>
@@ -405,7 +441,34 @@ import {
 
 What a `question` takes:
 
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
 <PropsTable nameLabel="Field" component="NockerlQuestion" of="NockerlQuestion" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlQuestion"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Another one is another question. Most of them have the same title, so only this says it.' },
+    { name: 'line', type: 'String', required: true, description: 'The words of the tag: "1 question".' },
+    { name: 'title', type: 'String', required: true, description: 'What it asks: "Run this command?"' },
+    { name: 'actions', type: '@Composable () -> Unit', required: true, description: 'The answers: <code>NockerlApprovalActions</code>. They are always in view, and do nothing in the first 0.7 seconds.' },
+    { name: 'content', type: '(@Composable () -> Unit)?', default: 'null', description: 'What it is about, as it would happen: a code block, a few facts, something to choose from. It scrolls when it has no room.' },
+    { name: 'riskNote', type: 'String?', default: 'null', description: 'What gets lost, in a few words. It stands above the answers, in orange, and is always in view.' },
+    { name: 'at', type: 'Int', default: '1', description: 'Which of several questions this is, counted from 1.' },
+    { name: 'of', type: 'Int', default: '1', description: 'How many of them wait. With more than one, "1 of 3" stands beside the title.' },
+    { name: 'onMove', type: '((Int) -> Unit)?', default: 'null', description: 'Shows two small arrows beside that, and is called with the place that somebody wants to see.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the box is open for it, when the app keeps track of it.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when the box opens or closes for it, also when it opens by itself.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
 
 A screen reader hears "Question: Run this command?" once, and the focus stays where it is. The answers come right before the field.
 
@@ -434,15 +497,64 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no notice on the line on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlNotice
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    notice = NockerlNotice(
+        line = "The recording gave no text",
+        isError = true,
+        onDismiss = viewModel::forget,
+    ),
+    action = NockerlChatAction(
+        icon = Icons.Filled.Refresh,
+        contentDescription = "Try again",
+        onClick = viewModel::startRecording,
+    ),
+)
 ```
 
 </Fragment>
 </DocTabs>
 
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
 <PropsTable nameLabel="Field" component="NockerlNotice" of="NockerlNotice" />
 
 <PropsTable nameLabel="Field" component="NockerlChatAction" of="NockerlChatAction" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlNotice"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'line', type: 'String', required: true, description: 'In a few words: "The recording gave no text".' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Its sign. An error has one of its own.' },
+    { name: 'isError', type: 'Boolean', default: 'false', description: 'Something went wrong. Its tag is red then.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows a small cross, and is called when somebody taps on it.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlChatAction"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader calls it: "Finish the recording".' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps on the round button.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
 
 ## How it all floats together
 

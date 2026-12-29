@@ -172,6 +172,17 @@ NockerlApprovalContent(
     { name: 'cancelLabel', type: 'String', default: '"Cancel"', description: 'Label of the cancel button.' },
     { name: 'destructive', type: 'Boolean', default: 'false', description: '<code>true</code> makes the confirm button red.' },
     { name: 'confirmDisabled', type: 'Boolean', default: 'false', description: 'Blocks the confirm button, for example until a choice is made.' },
+    { name: 'others', type: 'List<NockerlApprovalAnswer>', default: 'emptyList()', description: 'More answers, between the two: "Always allow".' },
+    { name: 'neutral', type: 'Boolean', default: 'false', description: 'Both of them look the same, so that nobody taps on yes out of habit. For something that can’t be undone.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlApprovalAnswer"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'The words on its button.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps on it.' },
   ]}
 />
 
@@ -204,7 +215,7 @@ NockerlApprovalContent(
 - **The sheet:** Kotlin has `NockerlApprovalSheet`, with the title and buttons already in place. On web
   the content goes into a [bottom sheet](/components/bottom-sheet/).
 - **A line below the heading:** `subtitle` on web. On Kotlin only the sheet has one, `subheading`.
-- **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin.
+- **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin. The same goes for `neutral`.
 - **Cancel:** web hides the button for `cancelLabel={null}`. Kotlin always shows it.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>
