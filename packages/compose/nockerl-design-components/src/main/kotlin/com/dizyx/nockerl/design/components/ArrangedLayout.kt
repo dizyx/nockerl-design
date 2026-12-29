@@ -73,7 +73,7 @@ internal abstract class ArrangedLayout : MultiContentMeasurePolicy {
 /** Something in an [ArrangedLayout]. When it is not real, somebody only wants to know how large it would be. */
 internal class Part(
     private val what: IntrinsicMeasurable,
-    private val isReal: Boolean,
+    val isReal: Boolean,
 ) {
     private var measured: Placeable? = null
     private var place: IntOffset? = null
@@ -88,6 +88,15 @@ internal class Part(
         if (isReal) return measure(Constraints(maxWidth = room))
         width = minOf(what.maxIntrinsicWidth(Constraints.Infinity), room)
         height = what.minIntrinsicHeight(width)
+        return this
+    }
+
+    /** Makes it as wide as all of the [room]. */
+    fun across(room: Int): Part {
+        if (room == Constraints.Infinity) return fit(room)
+        if (isReal) return measure(Constraints.fixedWidth(room))
+        width = room
+        height = what.minIntrinsicHeight(room)
         return this
     }
 
@@ -109,6 +118,9 @@ internal class Part(
 
     /** How high it would be in so much [room]. This does not make it so. */
     fun heightIn(room: Int): Int = what.minIntrinsicHeight(room)
+
+    /** How wide it would be if there was no end to the room. */
+    val wanted: Int get() = what.maxIntrinsicWidth(Constraints.Infinity)
 
     /** Where the letters of its first line stand, when it has some. Only something real knows that. */
     val feet: Int? get() = measured?.get(FirstBaseline)?.takeIf { it != AlignmentLine.Unspecified }

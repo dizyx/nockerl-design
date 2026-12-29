@@ -2,15 +2,16 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
@@ -34,18 +35,54 @@ import com.dizyx.nockerl.design.tokens.Space
  * itself: "Context compacted", "Context cleared". It is quiet and gray, because nothing is wrong and
  * nobody has to do anything. Amber would say that something waits for an answer.
  *
+ * With nothing but a [text] and an [icon], the words stand in its middle. With more to say they stand at the start, and
+ * a tap opens it: both ends bend down, and the line becomes the edge of a box. **Whatever has no room in the line stands
+ * in that box in full.** It finds out by itself what that is, and again when its width changes. Without an arrow,
+ * nothing is hidden and a tap does nothing.
+ *
  * It is as wide as the column. Like a [NockerlMessage], it brings its space along, 16dp above it, so
  * put both into the same list.
  *
  * @param text what happened, in normal words.
  * @param modifier outer modifier.
  * @param icon a small sign in front of the text.
+ * @param line a few words about it, behind the text. Of several lines, the row shows the first.
+ * @param time when it was, ready to read: "3:12 PM".
+ * @param fullText what stands in the box, exactly as it was written. Of a long text it shows the first 12 lines, and a
+ *   button for the rest.
+ * @param expanded whether it is open, when the app keeps track of it.
+ * @param defaultExpanded whether it is open in the beginning.
+ * @param onExpandedChange called when somebody opens or closes it.
+ * @param content anything else in the box, below the [fullText]. It only exists while the box is open. Without anything
+ *   to show, pass `null`, so that there is no arrow.
  */
 @Composable
 fun NockerlSystemLine(
     text: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    line: String? = null,
+    time: String? = null,
+    fullText: String? = null,
+    expanded: Boolean? = null,
+    defaultExpanded: Boolean = false,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val words = remember(text, line, time, fullText) { LineWords(text, line, time, fullText) }
+    if (words.isShort && content == null) {
+        WordsInTheMiddle(text, modifier, icon)
+    } else {
+        LineThatOpens(words, icon, expanded, defaultExpanded, onExpandedChange, modifier, content)
+    }
+}
+
+/** The words with a line on both sides. */
+@Composable
+private fun WordsInTheMiddle(
+    text: String,
+    modifier: Modifier,
+    icon: ImageVector?,
 ) {
     Layout(
         modifier = modifier.padding(top = Space.space4),
@@ -78,10 +115,11 @@ private fun Words(
     icon: ImageVector?,
 ) {
     val color = LocalNockerlColors.current.onCanvasMuted
+    val shown = remember(text) { AnnotatedString(text).asShown() }
     val words =
         buildAnnotatedString {
             if (icon != null) appendInlineContent(SIGN)
-            append(text)
+            append(shown)
         }
     val sign =
         // 13 wide and high beside letters of 12, and 7 to the first word. It grows with them.
@@ -97,14 +135,11 @@ private fun Words(
         }
     Text(
         text = words,
-        modifier = Modifier.clearAndSetSemantics { this.text = AnnotatedString(text) },
-        style =
-            MaterialTheme.typography.bodySmall
-                .withFullLines()
-                .copy(lineBreak = LineBreak.Heading),
+        modifier = Modifier.clearAndSetSemantics { this.text = AnnotatedString(shown.said()) },
+        style = SmallStyle.copy(lineBreak = LineBreak.Heading),
         color = color,
         textAlign = TextAlign.Center,
-        inlineContent = mapOf(SIGN to sign),
+        inlineContent = labelsIn(shown, SmallStyle.fontSize) + (SIGN to sign),
     )
 }
 
@@ -120,4 +155,4 @@ private const val SIGN = "sign"
 private val LINE_WIDTH = 1.dp
 
 /** They are paler than the words between them. */
-private const val LINE_ALPHA = 0.35f
+internal const val LINE_ALPHA = 0.35f

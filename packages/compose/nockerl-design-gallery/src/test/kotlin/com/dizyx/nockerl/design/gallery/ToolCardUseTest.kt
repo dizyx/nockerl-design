@@ -168,6 +168,24 @@ class ToolCardUseTest {
     }
 
     @Test
+    fun `opened by the app, it is as fast as with a tap`() {
+        var expanded by mutableStateOf(false)
+        val heights = mutableListOf<Int>()
+        showInChat(content = {
+            Card(Modifier.onSizeChanged { heights += it.height }, expanded = expanded) { Box(Modifier.height(300.dp)) }
+        }) {
+            mainClock.autoAdvance = false
+            expanded = true
+            // It takes 0.2 seconds, and a few pictures to begin.
+            repeat(18) {
+                mainClock.advanceTimeByFrame()
+                waitForIdle()
+            }
+            assertTrue("$heights", heights.last() > 348)
+        }
+    }
+
+    @Test
     fun `everything that the row does not show stands inside, in this order`() {
         val command = "cd site\nbun run build"
         val cards: List<Pair<List<String>, @Composable () -> Unit>> =
