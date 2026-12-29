@@ -126,7 +126,13 @@ private fun StatusWord(
         Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
             when (val sign = status.sign) {
                 // A dot has the pure tone. It pulses, because something is going on.
-                null -> NockerlStatusDot(color = tone, contentDescription = null, size = DOT.grown(), pulse = true)
+                null ->
+                    NockerlStatusDot(
+                        color = tone,
+                        contentDescription = null,
+                        size = STATUS_DOT.grown(),
+                        pulse = true,
+                    )
                 else -> LineSign(sign, ink)
             }
         }
@@ -291,7 +297,7 @@ internal val LINE_ROOM = 2.dp
 
 private val SIGN = 13.dp
 
-internal val DOT = 7.dp
+internal val STATUS_DOT = 7.dp
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp

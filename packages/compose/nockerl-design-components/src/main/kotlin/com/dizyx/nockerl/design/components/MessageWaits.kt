@@ -72,7 +72,13 @@ internal fun WaitsWord(waits: NockerlWaits) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
-            NockerlStatusDot(gray, contentDescription = null, size = DOT.grown(), pulse = waits == NockerlWaits.NOW)
+            NockerlStatusDot(
+                gray,
+                contentDescription = null,
+                size = STATUS_DOT.grown(),
+                pulse =
+                    waits == NockerlWaits.NOW,
+            )
         }
         Text(
             text = waits.label,
