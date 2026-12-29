@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
@@ -52,13 +51,14 @@ internal fun NavLineSigns(
     val isSide = model.room?.shape != NavLineShape.TOP
     val hasNames by remember(model) { derivedStateOf { model.isOut || model.outPart > 0 } }
     val hasAll by remember(model) { derivedStateOf { model.isAll || model.allPart > 0 } }
+    // Only the key stands in the loops below. With anything beside it, everybody behind somebody who goes would begin anew.
+    val seen = model.signs.filter { it.isSeen }
     Layout(
         contents =
             listOf(
                 {
                     WithLargeSigns(grown) {
-                        for (state in model.signs) {
-                            if (!state.isSeen) continue
+                        for (state in seen) {
                             key(state.sign.id) { NavLineSign(state, model, Modifier.layoutId(state)) }
                         }
                     }
@@ -66,9 +66,8 @@ internal fun NavLineSigns(
                 { if (hasNames && isSide) NavLineHead(Modifier.behindLine(model, from = NAMES)) },
                 {
                     if (hasNames && isSide) {
-                        for (state in model.signs) {
-                            if (!state.isSeen || !state.sign.leads) continue
-                            key(state.sign.id) { NavGoesOn(state.sign.stop, grown, Modifier.layoutId(state)) }
+                        for (state in seen.filter { it.sign.leads }) {
+                            key(state.sign.id) { NavRowEnd(state.sign, model, grown, Modifier.layoutId(state)) }
                         }
                     }
                 },
@@ -137,8 +136,8 @@ private fun NavLineSign(
     Box(
         modifier =
             modifier
+                .saysNavSign(sign, model)
                 .semantics {
-                    contentDescription = sign.said()
                     if (sign.id == model.shown) onClick(does, action = null)
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
                 }.then(nothing)

@@ -26,7 +26,9 @@ internal class NavLineModel(
     beside: String?,
     staysOut: Boolean,
     private val onOpen: (String) -> Unit,
-    onStaysOut: (Boolean) -> Unit,
+    private val onAdd: (String) -> Unit = {},
+    private val onClose: (String) -> Unit = {},
+    onStaysOut: (Boolean) -> Unit = {},
 ) {
     /** From the beginning of the line to its end. Whoever goes stays in here until nobody sees him any more. */
     val signs = mutableStateListOf<NavSignState>()
@@ -35,7 +37,7 @@ internal class NavLineModel(
     private var all by mutableStateOf(all)
     val on: OnNavLine<NavSign> get() = all.on
     val groups: List<NavGroup> get() = all.groups
-
+    val hasPlus: Boolean get() = all.hasPlus
     var open by mutableStateOf(open)
         private set
 
@@ -76,7 +78,10 @@ internal class NavLineModel(
     private var chosen by mutableStateOf<String?>(null)
 
     /** The sign whose name is cyan. */
-    val lit: String? get() = touched.takeIf { isFar } ?: chosen
+    val lit: String? get() = touched.takeIf { isFar } ?: chosen ?: leads
+
+    /** The sign that has the peak while the list of all projects is there. */
+    private val leads: String? get() = room?.leadsToAll.takeIf { isAll }
 
     /** Whether the line stays pulled out, with all names. */
     val isOut: Boolean get() = room?.let(out::isOut) == true
@@ -90,6 +95,9 @@ internal class NavLineModel(
     /** How far it is on its way there. Only whoever measures or composes reads this. */
     val outPart: Double get() = out.part
     val allPart: Double get() = out.allPart
+
+    /** How high the list with all names is on a small screen. It moves there when somebody comes or goes. */
+    val listHigh: Double get() = out.far
 
     /** Meanwhile somebody has come or gone. While a finger is on the line, nobody moves. */
     private var waits: NavLineRoom? = null
@@ -217,6 +225,18 @@ internal class NavLineModel(
         clear()
     }
 
+    /** A tap in the list of all projects. What is not on the line yet comes there, and the app opens it. */
+    fun choose(found: NavFound) {
+        if (found.kind != NavFoundKind.NEW) return goTo(found.sign.id)
+        onAdd(found.sign.id)
+        clear()
+    }
+
+    /** Whether somebody can take it off the line, and the tap that does it. The app opens another one then. */
+    fun canClose(sign: NavSign): Boolean = all.hasCrosses && sign.kind == NavSignKind.PROJECT
+
+    fun close(sign: NavSign) = onClose(sign.id)
+
     /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
     fun tap(sign: NavSign) =
         when {
@@ -257,15 +277,18 @@ internal class NavLineModel(
     /** The organization of the open project. */
     fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == open } }?.name
 
-    /** What stands in the list of all projects, see [findAll]. */
+    /** What stands in the list of all projects, see [findAll]. While it goes, everybody in it stays where he was. */
     fun find(
         words: String,
         chosen: String?,
     ): List<NavFound> {
+        if (!isAll) return found
         // On a small screen, all names stand in the list that leads here.
         val hidden = room?.takeIf { it.shape == NavLineShape.SIDE }?.hidden.orEmpty()
-        return findAll(words, chosen, on, groups, hidden)
+        return findAll(words, chosen, on, groups, hidden).also { found = it }
     }
+
+    private var found = emptyList<NavFound>()
 
     /** Nothing lies above the page any more. */
     fun clear() {
@@ -372,7 +395,7 @@ internal class NavLineModel(
     }
 
     /** Where the peak belongs. */
-    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: if (isAll) room.leadsToAll else shown)
+    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: leads ?: shown)
 
     /** One thousandth of a second further. */
     private fun step() {

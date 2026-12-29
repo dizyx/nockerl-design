@@ -57,7 +57,6 @@ private fun NavSigns.atTheSide(
     open: Set<String>,
 ): NavLineRoom =
     screen.run {
-        val hasPlus = groups.isNotEmpty()
         val length = height - top - bottom
         val stand = on.downTheSide(length, NAV_PITCH * grown, hasPlus, { it.id in open }, NavSign::weight)
         val own = listOf(NAV_LOGO to NAV_FIRST.takeIf { stand.hasLogo }, NAV_DOTS to stand.dots, NAV_PLUS to stand.plus)
@@ -83,7 +82,7 @@ private fun NavSigns.acrossTheTop(
     screen.run {
         val stand = on.acrossTheTop(width - start - end, NAV_PITCH * grown, { it.id in open }, NavSign::weight)
         // The list with all names goes down as far as it needs, but one always sees some of the page.
-        val rows = on.projects.size + if (groups.isEmpty()) 0 else 1
+        val rows = on.projects.size + if (hasPlus) 1 else 0
         val list = LIST_HEAD + (rows * NAV_PITCH + LIST_PLACES) * grown
         NavLineRoom(
             screen = this,

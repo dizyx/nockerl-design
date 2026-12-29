@@ -26,9 +26,13 @@ internal class NavLineKeys(
     private var reached by mutableStateOf<String?>(null)
 
     private val signs: List<NavSignState>
-        get() = model.signs.filter { it.isSeen && it.sign.stop.enabled && it.sign.kind != NavSignKind.LOGO }
+        get() =
+            model.signs.filter {
+                it.isSeen && it.isThere && it.sign.stop.enabled && it.sign.kind != NavSignKind.LOGO
+            }
 
-    fun isReached(id: String): Boolean = id == (reached ?: model.shown)
+    /** When that sign goes, the keyboard is at the open one. */
+    fun isReached(id: String): Boolean = id == (reached?.takeIf { at -> signs.any { it.sign.id == at } } ?: model.shown)
 
     /** Whoever closes a list with the keyboard is at the line again, and not at the beginning of the app. */
     fun comeBack() {

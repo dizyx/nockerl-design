@@ -61,8 +61,12 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * @param onOpen called with the id of a sign that somebody has tapped on. The app then changes [open].
  * @param modifier outer modifier. It takes all of the room.
  * @param places pages that belong to no project, like the inbox. They stand at the lower end.
- * @param groups every organization with all of its projects. Its name stands below each project, and a plus opens the list of
- * all of them, with a search. Without them, there is no plus.
+ * @param groups every organization with all of its projects. Its name stands below each project, and behind the plus stands
+ * the list of all of them, with a search.
+ * @param onAdd called with the id of a project that somebody wants to have on the line. The app puts it at the end of
+ * [projects] and opens it. Without this, there is no plus.
+ * @param onClose called with the id of a project that somebody takes off the line, with the x behind its name. The app then
+ * opens another one. Without this, nobody can. The last one has no x.
  * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
  * card at the other side, and a tap on its sign or "Back" calls [onOpen] with its id once more, so that the app can close
  * it. On a narrower screen it stands there alone, and "Back" calls [onOpen] with the id of the first one.
@@ -82,6 +86,8 @@ fun NockerlNavLine(
     modifier: Modifier = Modifier,
     places: List<NockerlNavStop> = emptyList(),
     groups: List<NockerlNavGroup> = emptyList(),
+    onAdd: ((String) -> Unit)? = null,
+    onClose: ((String) -> Unit)? = null,
     beside: String? = null,
     defaultOut: Boolean = false,
     onOutChange: (Boolean) -> Unit = {},
@@ -89,11 +95,26 @@ fun NockerlNavLine(
     insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     page: @Composable (id: String) -> Unit,
 ) {
-    val all = remember(projects, places, groups) { NavSigns(projects, places, groups) }
+    val (canAdd, canClose) = (onAdd != null) to (onClose != null)
+    val all =
+        remember(projects, places, groups, canAdd, canClose) { NavSigns(projects, places, groups, canAdd, canClose) }
     val opens by rememberUpdatedState(onOpen)
+    val adds by rememberUpdatedState(onAdd)
+    val closes by rememberUpdatedState(onClose)
     val changes by rememberUpdatedState(onOutChange)
     val model =
-        remember { NavLineModel(all, open, beside, defaultOut, onOpen = { opens(it) }, onStaysOut = { changes(it) }) }
+        remember {
+            NavLineModel(
+                all = all,
+                open = open,
+                beside = beside,
+                staysOut = defaultOut,
+                onOpen = { opens(it) },
+                onAdd = { adds?.invoke(it) },
+                onClose = { closes?.invoke(it) },
+                onStaysOut = { changes(it) },
+            )
+        }
     SideEffect { model.show(all, open, beside) }
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)

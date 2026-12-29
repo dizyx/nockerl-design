@@ -48,6 +48,30 @@ class NavLineSignsTest {
     }
 
     @Test
+    fun `without somebody who can add one, there is no plus, and the list has nobody that is not on the line`() {
+        val groups =
+            listOf(NockerlNavGroup("Garden", stops("Pond", "Greenhouse")), NockerlNavGroup("House", stops("Roof")))
+
+        fun signs(
+            canAdd: Boolean,
+            all: List<NockerlNavGroup> = groups,
+        ) = NavSigns(stops("Pond"), groups = all, canAdd = canAdd)
+
+        fun inList(canAdd: Boolean) = signs(canAdd).groups.map { group -> group.projects.map { it.id } }
+        val plus = listOf(signs(true), signs(false), signs(true, emptyList())).map { it.hasPlus }
+        assertEquals("and none without anybody to add", listOf(true, false, false), plus)
+        assertEquals(listOf(listOf("pond", "greenhouse"), listOf("roof")), inList(canAdd = true))
+        assertEquals(listOf(listOf("pond")), inList(canAdd = false))
+    }
+
+    @Test
+    fun `each project can go but the last one`() {
+        assertEquals(true, NavSigns(stops("Pond", "Roof"), canClose = true).hasCrosses)
+        assertEquals(false, NavSigns(stops("Pond"), canClose = true).hasCrosses)
+        assertEquals("nobody listens", false, NavSigns(stops("Pond", "Roof")).hasCrosses)
+    }
+
+    @Test
     fun `whoever waits says most, and whoever sleeps says nothing`() {
         fun weight(change: NockerlNavStop.() -> NockerlNavStop) = sign(change = change).weight
         assertEquals(NavWeight.SLEEPS, weight { this })
