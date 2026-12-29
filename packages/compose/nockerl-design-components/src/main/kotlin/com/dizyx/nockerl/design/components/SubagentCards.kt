@@ -235,7 +235,7 @@ internal fun GrayFact(fact: String) {
 
 /** Facts beside each other. */
 @Composable
-internal fun FactRow(content: @Composable () -> Unit) = InRows(FactRows, content)
+internal fun FactRow(content: @Composable () -> Unit) = InRows(FactRows, content = content)
 
 private val FactRows = RowsLayout(gap = Space.space2, betweenRows = Space.space1)
 private val WhoRows = RowsLayout(gap = Space.space2, betweenRows = Space.space05)
