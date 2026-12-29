@@ -56,8 +56,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * them, the dots lead to what has no room on the line.
  * @param onNew starts a new session. The plus for that stands beside the names. Without it there is none.
  * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
- * card at the other side. On a narrower screen it stands there alone, and "Back" leads to the first one. A tap on its sign
- * calls [onOpen] with its id once more, so that the app can close it.
+ * card at the other side, and a tap on its sign or "Back" calls [onOpen] with its id once more, so that the app can close
+ * it. On a narrower screen it stands there alone, and "Back" calls [onOpen] with the id of the first one.
  * @param defaultOut whether the names stand beside the signs in the beginning. That is only so on a screen that is wide
  * enough for both, from 1000dp on. On all others they lie above the page, and only until somebody has chosen something.
  * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
@@ -93,6 +93,9 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val pages = setOfNotNull(open, beside)
+    // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
+    val second = beside.takeIf { it != open }
+    GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }
     Box(
         modifier.onPreviewKeyEvent {
             val closes = model.liesAbove && it.key == Key.Escape
@@ -113,8 +116,8 @@ fun NockerlNavLine(
                 remember(model, all, pages, grown, insets) { NavLineFrame(model, all, pages, grown, insets) },
         )
     }
-    GoesBack(model.shown != open) { onOpen(open) }
-    GoesBack(model.liesAbove, model::goBack)
+    // Whatever lies above the pages hears it before them.
+    if (model.liesAbove) GoesBack(true, model::goBack)
 }
 
 /** The page beside the open one, on a card. */

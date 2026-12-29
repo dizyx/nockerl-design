@@ -48,13 +48,8 @@ internal class NavLineKeys(
         isSide: Boolean,
         isMirrored: Boolean,
     ): (() -> Unit)? {
-        val (forward, backward) =
-            if (isMirrored) {
-                Key.DirectionLeft to Key.DirectionRight
-            } else {
-                Key.DirectionRight to
-                    Key.DirectionLeft
-            }
+        val (right, left) = Key.DirectionRight to Key.DirectionLeft
+        val (forward, backward) = if (isMirrored) left to right else right to left
         val (next, before) = if (isSide) Key.DirectionDown to Key.DirectionUp else forward to backward
         val (toPage, away) = if (isSide) forward to backward else Key.DirectionDown to Key.DirectionUp
         val isOut = model.isOut || model.isAll

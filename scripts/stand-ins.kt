@@ -237,6 +237,7 @@ val labels = listOf("bug")
 // == nav-line
 val pond = NockerlNavStop("pond", "Pond")
 val inboxIcon = Icons.Filled.Email
+val folderIcon = Icons.Filled.Menu
 fun newSession() = "new"
 @Composable fun Page(id: String) {}
 

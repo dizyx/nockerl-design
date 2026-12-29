@@ -48,14 +48,8 @@ internal fun DrawScope.drawNavLine(
     ground.close()
     // As soon as the line leaves the signs, it needs no room for them any more.
     val open = room.screen.grown * (1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF))
-    val gaps =
-        if (isSide) {
-            model.signs.map {
-                NavLinePiece(it.along.at - it.free * open, it.along.at + it.free * open)
-            }
-        } else {
-            emptyList()
-        }
+    val signs = if (isSide) model.signs else emptyList()
+    val gaps = signs.map { NavLinePiece(it.along.at - it.free * open, it.along.at + it.free * open) }
     val line = Path()
     for (piece in lineWithPeaks(length, gaps, now.peaks)) line.go(piece)
 
@@ -63,16 +57,8 @@ internal fun DrawScope.drawNavLine(
         if (now.solid > 0) {
             val shadow = colors.shadowTint.copy(alpha = colors.shadowTint.alpha * NockerlShadowTintAlpha.level3)
             // Something at the side is lit from above and from the side of the screen.
-            val falls =
-                if (isSide) {
-                    Offset(
-                        Elevation.level3.toPx(),
-                        4.dp.toPx(),
-                    )
-                } else {
-                    Offset(0f, Elevation.level3.toPx())
-                }
-            translate(falls.x, falls.y) { drawPath(ground, shadow, alpha = now.solid.toFloat()) }
+            val (right, down) = if (isSide) Elevation.level3 to 4.dp else 0.dp to Elevation.level3
+            translate(right.toPx(), down.toPx()) { drawPath(ground, shadow, alpha = now.solid.toFloat()) }
             drawPath(ground, colors.chromeSurface, alpha = now.solid.toFloat())
         }
         drawPath(line, colors.accentPrimary, style = Stroke(thick, cap = StrokeCap.Round, join = StrokeJoin.Round))

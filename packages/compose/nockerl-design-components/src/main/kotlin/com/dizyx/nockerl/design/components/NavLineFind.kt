@@ -35,11 +35,8 @@ internal fun findAll(
         groups.flatMap { group -> group.projects.map { NavFound(it, group.name) } } +
             (on.sessions + on.places).map { NavFound(it, it.project) }
     return all
-        .filter {
-            it.sign.isMeantBy(
-                words,
-            )
-        }.sortedByDescending { it.sign.howWell(words) }
+        .filter { it.sign.isMeantBy(words) }
+        .sortedByDescending { it.sign.howWell(words) }
         .distinctBy { it.sign.id }
 }
 

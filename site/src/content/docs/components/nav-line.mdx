@@ -10,6 +10,8 @@ import atRestDark from '../../../../../packages/compose/nockerl-design-gallery/s
 import atRestLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-1280dp.png';
 import pulledDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-pulled-850dp.png';
 import pulledLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-pulled-850dp.png';
+import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-two-pages-1280dp.png';
+import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
 For an app in which many things go on at the same time, like the sessions of several projects. There is no bar and no menu,
 so nearly the whole screen is for the page. An app with a few fixed places takes the [app shell](/components/app-shell/).
@@ -83,6 +85,51 @@ NockerlNavLine(
 </Fragment>
 </DocTabs>
 
+## Two pages beside each other
+
+With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
+peak of its own.
+
+<img class="light:sl-hidden" src={twoPagesDark.src} alt="A chat and the inbox beside each other. The line has two peaks, one at the sign of the chat and one at the inbox" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={twoPagesLight.src} alt="A chat and the inbox beside each other. The line has two peaks, one at the sign of the chat and one at the inbox" style="border-radius: 12px;" />
+
+- **From 1000dp on there is room for both.** On a smaller screen the second one stands there alone, because it came later, and
+  "Back" leads to the first one.
+- **A second tap on its sign closes it,** and so does "Back". The app decides that: it hears the `id` in `onOpen`, as with every
+  other sign.
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
+
+var open by rememberSaveable { mutableStateOf("main") }
+var beside by rememberSaveable { mutableStateOf<String?>(null) }
+
+NockerlNavLine(
+    open = open,
+    beside = beside,
+    onOpen = { id ->
+        if (id == "files") {
+            // The first tap opens it, and the second one closes it.
+            beside = id.takeIf { beside != id }
+        } else {
+            open = id
+            beside = null
+        }
+    },
+    project = NockerlNavStop("main", "Greenhouse"),
+    places = listOf(NockerlNavStop("files", "Files", icon = folderIcon)),
+) { id ->
+    Page(id)
+}
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -101,7 +148,7 @@ NockerlNavLine(
     { name: 'places', type: 'List<NockerlNavStop>', default: 'emptyList()', description: 'Pages that belong to no project, like the inbox. They stand at the lower end.' },
     { name: 'groups', type: 'List<NockerlNavGroup>', default: 'emptyList()', description: 'Every organization with all of its projects, for the list behind the dots.' },
     { name: 'onNew', type: '(() -> Unit)?', default: 'null', description: 'Starts a new session. The plus for that stands beside the names.' },
-    { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. On a smaller screen it stands there alone, and "Back" leads to the first one. A tap on its sign calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it.' },
+    { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. A tap on its sign or "Back" calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it. On a smaller screen it stands there alone, and "Back" calls <code>onOpen</code> with the <code>id</code> of the first one.' },
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
     { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still.' },
@@ -140,6 +187,11 @@ A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has
   reaches 27dp into the page.
 - **While a finger is on the line,** nobody comes and nobody goes. When somebody folds the device meanwhile, nothing has happened.
 - **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
+- **With a keyboard,** Tab comes to the line once, to the open sign, and the next one leads into the page. Up and down go along the
+  line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
+  and down brings the names.
+- **Under a mouse** stands the name of the sign.
+- **"Back" takes one step at a time:** all projects, the names, whatever is open in a page, and the second page.
 - **A screen reader** hears each sign with its name and why somebody should go there: "Builder 2, Greenhouse, waits for an answer".
 - **Without animations** the line still follows the finger. Everything else is there at once.
 - **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.

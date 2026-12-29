@@ -1,9 +1,13 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -31,6 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 class NavLineTwoPagesTest {
     private val garden = Garden(1280, 800).apply { standBeside = setOf("files", "inbox") }
     private lateinit var back: OnBackPressedDispatcher
+
+    /** Whether the page with the files has something open, and closes that with "Back". */
+    private var isInFolder by mutableStateOf(false)
 
     @Before
     fun host() = declareHostActivity()
@@ -100,10 +107,22 @@ class NavLineTwoPagesTest {
             assertEquals(Rect(76f, 0f, 852f, 883f), place("files"))
             onNodeWithTag("main").assertDoesNotExist()
             assertEquals("its peak", listOf(849f), peaks(it))
-            runOnIdle { back.onBackPressed() }
-            waitForIdle()
+            goBack()
             assertEquals(listOf("files", "main"), garden.tapped)
             assertEquals(Rect(76f, 0f, 852f, 883f), place("main"))
+        }
+    }
+
+    @Test
+    fun `back closes it on a wide screen, too, but first whatever is open in it`() {
+        garden.beside = "files"
+        isInFolder = true
+        show {
+            goBack()
+            assertEquals(false to emptyList<String>(), isInFolder to garden.tapped)
+            goBack()
+            assertEquals(listOf("files"), garden.tapped)
+            assertEquals(1280f, place("main").right)
         }
     }
 
@@ -125,8 +144,16 @@ class NavLineTwoPagesTest {
         then: ComposeUiTest.(NockerlColors) -> Unit,
     ) = showInChat(density = density, content = {
         back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
-        garden.App { Box(Modifier.fillMaxSize().testTag(it)) }
+        garden.App {
+            Box(Modifier.fillMaxSize().testTag(it))
+            if (it == "files") BackHandler(isInFolder) { isInFolder = false }
+        }
     }) { then(it) }
+
+    private fun ComposeUiTest.goBack() {
+        runOnIdle { back.onBackPressed() }
+        waitForIdle()
+    }
 
     private fun ComposeUiTest.place(id: String): Rect = onNodeWithTag(id).fetchSemanticsNode().place
 

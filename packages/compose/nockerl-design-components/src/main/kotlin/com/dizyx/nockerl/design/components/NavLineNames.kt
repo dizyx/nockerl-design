@@ -105,14 +105,8 @@ internal fun DrawScope.drawNavNames(
     if (seen == 0f) return
     for (state in model.signs) {
         if (!state.isSeen || state.sign.kind == NavSignKind.LOGO) continue
-        val part =
-            if (state.sign.canBeChosen) {
-                largeAt(
-                    (state.along.at - now.along) / room.screen.grown,
-                ) * now.large
-            } else {
-                0.0
-            }
+        val fromFinger = (state.along.at - now.along) / room.screen.grown
+        val part = if (state.sign.canBeChosen) largeAt(fromFinger) * now.large else 0.0
         val ink =
             when {
                 state.sign.id == model.lit || now.out > 0 && model.isOpen(state.sign.id) -> colors.accentPrimary
@@ -145,16 +139,12 @@ private fun DrawScope.drawNameBesideSign(
     val bottom = drawName(name, middle, part, ink.copy(alpha = ink.alpha * seen))
     val alpha = (2 * part - 1).toFloat().coerceIn(0f, 1f) * seen
     if (words == null || alpha == 0f) return
-    val left =
-        if (layoutDirection ==
-            LayoutDirection.Rtl
-        ) {
-            size.width - NAMES.dp.toPx() - words.size.width
-        } else {
-            NAMES.dp.toPx()
-        }
-    drawText(words, inkOfWords, Offset(left, bottom), alpha)
+    drawText(words, inkOfWords, Offset(besideSigns(words.size.width.toFloat()), bottom), alpha)
 }
+
+/** Where something begins that stands beside the signs and is so [wide]. */
+private fun DrawScope.besideSigns(wide: Float): Float =
+    if (layoutDirection == LayoutDirection.Rtl) size.width - NAMES.dp.toPx() - wide else NAMES.dp.toPx()
 
 /** Draws it in the size for [part], and returns where its line ends. */
 private fun DrawScope.drawName(
@@ -163,18 +153,15 @@ private fun DrawScope.drawName(
     part: Double,
     ink: Color,
 ): Float {
-    val (from, to) =
-        listOf(name.small, name.large).map {
-            it.layoutInput.style.fontSize
-                .toPx()
-        }
+    fun TextLayoutResult.letters() = layoutInput.style.fontSize.toPx()
+    val (from, to) = name.small.letters() to name.large.letters()
     val size = from + (to - from) * part.toFloat()
     // Large letters are thin, and small ones are not. In between, the closer ones get larger or smaller.
     val isLarge = part > 0.6
     val letters = if (isLarge) name.large else name.small
     val scale = size / if (isLarge) to else from
     val (wide, high) = letters.size.width * scale to letters.size.height * scale
-    val left = if (layoutDirection == LayoutDirection.Rtl) this.size.width - NAMES.dp.toPx() - wide else NAMES.dp.toPx()
+    val left = besideSigns(wide)
     withTransform({
         translate(left, middle - high / 2)
         scale(scale, scale, pivot = Offset.Zero)

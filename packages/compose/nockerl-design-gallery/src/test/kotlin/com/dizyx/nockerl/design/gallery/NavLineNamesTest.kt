@@ -1,10 +1,14 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -41,6 +45,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w1300dp-h1300dp-mdpi")
 class NavLineNamesTest {
     private var taps = 0
+
+    /** Whether something is open in the page, and closes with "Back". */
+    private var isOpenInPage by mutableStateOf(false)
     private lateinit var back: OnBackPressedDispatcher
 
     @Before
@@ -169,9 +176,14 @@ class NavLineNamesTest {
             waitForIdle()
             onNode(hasSetTextAction()).assertDoesNotExist()
             assertTrue("the names are still there", areNamesThere())
+            isOpenInPage = true
+            waitForIdle()
             runOnIdle { back.onBackPressed() }
             waitForIdle()
             assertTrue(!areNamesThere())
+            assertTrue("the page lies below them, so it comes later", isOpenInPage)
+            runOnIdle { back.onBackPressed() }
+            assertTrue(!isOpenInPage)
         }
     }
 
@@ -234,7 +246,10 @@ class NavLineNamesTest {
         then: ComposeUiTest.() -> Unit,
     ) = showInChat(content = {
         back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
-        garden.App { Box(Modifier.fillMaxSize().testTag(Garden.PAGE).clickable { taps++ }) }
+        garden.App {
+            Box(Modifier.fillMaxSize().testTag(Garden.PAGE).clickable { taps++ })
+            BackHandler(isOpenInPage) { isOpenInPage = false }
+        }
     }) { then() }
 
     private fun ComposeUiTest.button(name: String): SemanticsNodeInteraction =

@@ -38,16 +38,10 @@ internal class NavLineStrip(
         val placed = signs.map { it.layoutId as NavSignState to it.measure(Constraints.fixed(wide, side)) }
         val head = heads.fill(room.outBase - NAMES, NAV_PITCH)
         val list = lists.fill(screen.width, room.outBase)
+        // All projects stand beside the signs, and across the top in the place of the names.
         val beside = if (isSide) NAV_ALL_FROM else 0.0
-        val all =
-            if (isSide) {
-                projects.fill(
-                    room.allBase - beside,
-                    screen.height,
-                )
-            } else {
-                projects.fill(screen.width, room.allBase)
-            }
+        val (across, down) = if (isSide) room.allBase - beside to screen.height else screen.width to room.allBase
+        val all = projects.fill(across, down)
 
         // The signs have a density of their own, so this is the one of the line.
         val pixels = density

@@ -62,13 +62,10 @@ internal class NavLinePull {
         back?.step()
     }
 
-    fun isStill(): Boolean =
-        if (isHeld) {
-            behindAlong.isStill(0.0, close = 0.05) && behindAway.isStill(0.0, close = 0.05)
-        } else {
-            back?.isStill
-                ?: true
-        }
+    fun isStill(): Boolean {
+        if (!isHeld) return back?.isStill != false
+        return behindAlong.isStill(0.0, close = 0.05) && behindAway.isStill(0.0, close = 0.05)
+    }
 
     /** Everything is where it has to be. A finger stays where it is. */
     fun rest() {

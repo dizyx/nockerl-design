@@ -361,14 +361,12 @@ internal fun Modifier.behindLine(
         model.frame
         val room = model.room ?: return@drawWithContent
         val end = (model.now(room).base - from).dp.toPx() - NockerlFloatingBorderWidth.toPx() / 2
-        when {
-            room.shape == NavLineShape.TOP -> clipRect(bottom = end) { this@drawWithContent.drawContent() }
-            layoutDirection == LayoutDirection.Rtl ->
-                clipRect(
-                    left = size.width - end,
-                ) { this@drawWithContent.drawContent() }
-            else -> clipRect(right = end) { this@drawWithContent.drawContent() }
-        }
+        val (isTop, isMirrored) = (room.shape == NavLineShape.TOP) to (layoutDirection == LayoutDirection.Rtl)
+        clipRect(
+            left = if (!isTop && isMirrored) size.width - end else 0f,
+            right = if (!isTop && !isMirrored) end else size.width,
+            bottom = if (isTop) end else size.height,
+        ) { this@drawWithContent.drawContent() }
     }
 
 /** So far from the side a sign begins, so that its middle is where the line would be. And so far from it its name begins. */

@@ -77,18 +77,13 @@ internal fun NavLineSigns(
                     )
                 }.pointerInput(model, isMirrored, isSide) {
                     detectTapGestures {
-                        model.tap(
-                            away =
-                                (
-                                    if (!isSide) {
-                                        it.y
-                                    } else if (isMirrored) {
-                                        size.width - it.x
-                                    } else {
-                                        it.x
-                                    }
-                                ) / density.toDouble(),
-                        )
+                        val away =
+                            when {
+                                !isSide -> it.y
+                                isMirrored -> size.width - it.x
+                                else -> it.x
+                            }
+                        model.tap(away / density.toDouble())
                     }
                 }.drawBehind { drawNavLine(model, names, colors) },
         measurePolicy = remember(model) { NavLineStrip(model) },

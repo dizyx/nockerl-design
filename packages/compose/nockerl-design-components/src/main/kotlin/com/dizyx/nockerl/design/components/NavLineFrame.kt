@@ -72,13 +72,15 @@ internal class NavLineFrame(
                 )
             }
         return layout(width, height) {
+            // A keyboard comes to the line first, and then to the pages. So it stands here first, and lies above them.
+            for (one in line) one.placeRelative(0, 0, zIndex = 2f)
+            for (one in catcher) one.placeRelative(0, 0, zIndex = 1f)
             for (one in page) one.placeRelative(left, top)
             for (one in second) {
                 one.placeRelativeWithLayer(secondAt.dp.roundToPx(), above.dp.roundToPx()) {
                     alpha = model.second.part.toFloat()
                 }
             }
-            for (one in catcher + line) one.placeRelative(0, 0)
         }
     }
 
