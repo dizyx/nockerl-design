@@ -20,7 +20,7 @@ agent does has one of its own.
 | What there is to show | The part |
 | --- | --- |
 | What somebody wrote, and what the agent answers | [Message](/components/message/) |
-| The pictures in a message | `media` of the [message](/components/message/), above its text |
+| The pictures in a message | [Photos](/components/photos/), as `media` of the [message](/components/message/) |
 | A text with headings, lists and links | [Prose](/components/prose/) |
 | Code, or what a command has printed | [Code block](/components/code-block/) |
 | A tool that the agent uses | [Tool card](/components/tool-card/) |
@@ -33,6 +33,7 @@ agent does has one of its own.
 | Something about the conversation itself | [System line](/components/system-line/), between two messages |
 | Where somebody writes, with the pictures that wait to be sent | [Chat input](/components/chat-input/) |
 | "Stop" while a reply is written, and what still runs after it | `onStop` and `running` of the [chat input](/components/chat-input/#stop-a-reply) |
+| What somebody sends while a reply is written, and when it will be read | `waits` of the [message](/components/message/#while-a-reply-is-written) |
 | The way back to the newest message | `NockerlJumpToLatest`, see [floating pills](/components/floating-pills/) |
 | The list around all of it | A list of your own, or the [transcript panel](/components/transcript-panel/) on Kotlin and Swift |
 
