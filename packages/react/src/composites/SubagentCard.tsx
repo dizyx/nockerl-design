@@ -19,6 +19,7 @@ import { StopButton } from '../behaviors/StopButton.js';
 import { BETWEEN_WORDS, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { CardLabel } from '../primitives/CardLabel.js';
 import { SIGNS, SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
@@ -143,7 +144,7 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-medium) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
 .nk-sub--small > :is(.nk-cut, .nk-sub__latest) { margin-top: var(--space-0-5); }
 .nk-surface.nk-sub--small > :has(+ .nk-opens):not(.nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-px)); }
-.nk-sub__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-sub__said { ${ONLY_SAID} }
 `;
 
 /**
