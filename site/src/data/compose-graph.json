@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 130,
-    "withContract": 130,
-    "leaf": 89,
+    "components": 133,
+    "withContract": 133,
+    "leaf": 92,
     "optional": 35,
     "required": 6,
     "violations": 0,
@@ -267,6 +267,7 @@
         "Menu",
         "Menu.dom.test",
         "Message",
+        "MessageWaits",
         "MultiSelect",
         "Overlay.dom.test",
         "Pagination",
@@ -867,6 +868,8 @@
         "HowExample",
         "LongPressPop",
         "Message",
+        "MessageWaits",
+        "Photos",
         "Prose",
         "Sidebar",
         "StartPage",
@@ -1049,6 +1052,8 @@
         "OtpInput",
         "Pagination",
         "Panel",
+        "PhotoViewer",
+        "Photos",
         "Popover",
         "ProgressBar",
         "RecordingHud",
@@ -1497,6 +1502,7 @@
         "CopyButton",
         "FacetedBackground",
         "Icon",
+        "MessageWaits",
         "Switch",
         "TodoWidget"
       ],
@@ -1507,6 +1513,8 @@
         "CopyButton.dom.test",
         "FloatingPills",
         "Message.dom.test",
+        "MessageWaits",
+        "Photos",
         "Prose",
         "StartPage",
         "SystemLine",
@@ -1533,6 +1541,23 @@
       ],
       "consumers": [
         "ChatInput"
+      ]
+    },
+    "MessageWaits": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Button",
+        "FacetedBackground",
+        "Message"
+      ],
+      "consumers": [
+        "Message"
       ]
     },
     "MoreButton": {
@@ -1716,6 +1741,41 @@
         "Surface"
       ],
       "consumers": []
+    },
+    "PhotoViewer": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "Photos",
+        "Photos.dom.test"
+      ]
+    },
+    "Photos": {
+      "hierTier": "composite",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "FacetedBackground",
+        "Icon",
+        "Message",
+        "PhotoViewer",
+        "Skeleton"
+      ],
+      "consumers": [
+        "Photos.dom.test"
+      ]
     },
     "Popover": {
       "hierTier": "behavior",
@@ -2039,6 +2099,7 @@
         "Surface"
       ],
       "consumers": [
+        "Photos",
         "Skeleton.dom.test"
       ]
     },
