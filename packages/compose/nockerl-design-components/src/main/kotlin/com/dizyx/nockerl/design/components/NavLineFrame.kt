@@ -41,29 +41,24 @@ internal class NavLineFrame(
         val begins = (room.strip + out).dp.roundToPx()
         // Pulled out, the peak belongs to it, too. A tap there pushes it back.
         val reach =
-            if (model.isAll) {
-                room.allBase
-            } else if (model.isOut) {
-                room.outBase
-            } else {
-                null
+            when {
+                model.isAll -> room.allBase
+                model.isOut -> room.outBase
+                else -> null
             }
         val strip = (reach?.plus(NAV_PEAK_DEEP) ?: room.strip).dp.roundToPx()
         val isSide = room.shape == NavLineShape.SIDE
         val (left, top) = if (isSide) begins to 0 else 0 to begins
         val (pages, seconds, catchers, lines) = measurables
 
-        // The second page is a card at the other side. It comes from there, and the first one makes room for it.
         val part = if (seconds.isEmpty()) 0.0 else model.second.part
-        val ends = room.screen.width - room.screen.end
-        val wide = secondWidth(ends - left.toDp().value)
-        val taken = (wide + 2 * NAV_AROUND_SECOND) * part
-        val pageWidth = maxOf(0, width - left - taken.dp.roundToPx())
+        val two = room.screen.twoPages(from = left.toDp().value.toDouble(), part)
+        val pageWidth = maxOf(0, two.firstEnds.dp.roundToPx() - left)
         val page = pages.map { it.measure(Constraints.fixed(pageWidth, maxOf(0, height - top))) }
         val above = maxOf(NAV_AROUND_SECOND, room.screen.top)
         val high = room.screen.height - above - maxOf(NAV_AROUND_SECOND, room.screen.bottom)
-        val second = seconds.map { it.measure(Constraints.fixed(wide.dp.roundToPx(), maxOf(0, high.dp.roundToPx()))) }
-        val secondAt = room.screen.width - (room.screen.end + NAV_AROUND_SECOND + wide) * part
+        val card = Constraints.fixed(two.secondWide.dp.roundToPx(), maxOf(0, high.dp.roundToPx()))
+        val second = seconds.map { it.measure(card) }
         val catcher = catchers.map { it.measure(Constraints.fixed(width, height)) }
         val line =
             lines.map {
@@ -76,7 +71,7 @@ internal class NavLineFrame(
             for (one in line) one.placeRelative(0, 0, zIndex = 2f)
             for (one in catcher) one.placeRelative(0, 0, zIndex = 1f)
             for (one in page) one.placeRelative(left, top)
-            for (one in second) one.placeRelativeWithLayer(secondAt.dp.roundToPx(), above.dp.roundToPx())
+            for (one in second) one.placeRelativeWithLayer(two.secondAt.dp.roundToPx(), above.dp.roundToPx())
         }
     }
 

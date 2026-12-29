@@ -115,9 +115,26 @@ class NavLineMeasuresTest {
     }
 
     @Test
-    fun `a second page is a card, and the first one keeps enough room`() {
-        val table = listOf(1204 to 560, 1072 to 560, 992 to 480, 900 to 388, 800 to 360)
-        assertEquals(table, table.map { (room, _) -> room to secondWidth(room.toDouble()).toInt() })
+    fun `a second page is a card that comes from the other side, and the first one makes room for it`() {
+        // How wide the screen is and what it needs at its end, where the first page begins, and how much of the card is there.
+        // Then where the first one ends, where the card begins, and how wide that is.
+        val table =
+            listOf(
+                listOf(1280, 0, 76, 0) to listOf(1280, 1280, 560),
+                listOf(1280, 0, 76, 50) to listOf(984, 992, 560),
+                listOf(1280, 0, 76, 100) to listOf(688, 704, 560),
+                // Beside the names, both of them get narrower.
+                listOf(1280, 0, 288, 100) to listOf(768, 784, 480),
+                listOf(1000, 0, 76, 100) to listOf(556, 572, 412),
+                listOf(1000, 0, 288, 100) to listOf(608, 624, 360),
+                listOf(1280, 48, 76, 0) to listOf(1280, 1280, 560),
+                listOf(1280, 48, 76, 100) to listOf(640, 656, 560),
+            )
+        for ((moment, expected) in table) {
+            val (width, end, from, part) = moment.map { it.toDouble() }
+            val two = NavLineScreen(width, height = 800.0, end = end).twoPages(from, part / 100)
+            assertEquals("$moment", expected, listOf(two.firstEnds, two.secondAt, two.secondWide).map { it.toInt() })
+        }
     }
 
     @Test

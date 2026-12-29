@@ -92,9 +92,30 @@ private fun NavSigns.acrossTheTop(
         )
     }
 
-/** The card with a second page beside the first one: how wide it is when both of them have so much room. */
-internal fun secondWidth(room: Double): Double =
-    (room - LEAST_FIRST - 2 * NAV_AROUND_SECOND).coerceIn(LEAST_SECOND, WIDEST_SECOND)
+/** Two pages beside each other, seen from the side of the line. */
+internal data class NavLineTwoPages(
+    /** Where the first one ends. */
+    val firstEnds: Double,
+    /** Where the card with the second one begins, and how wide it is. */
+    val secondAt: Double,
+    val secondWide: Double,
+)
+
+/**
+ * The card comes from the other side of the screen, and the first page makes room for it. So nobody lies above the other
+ * one in any moment.
+ *
+ * @param from where the first page begins.
+ * @param part how much of the card is there, from 0 to 1.
+ */
+internal fun NavLineScreen.twoPages(
+    from: Double,
+    part: Double,
+): NavLineTwoPages {
+    val wide = (width - end - from - LEAST_FIRST - 2 * NAV_AROUND_SECOND).coerceIn(LEAST_SECOND, WIDEST_SECOND)
+    val secondAt = width - (end + NAV_AROUND_SECOND + wide) * part
+    return NavLineTwoPages(firstEnds = secondAt - NAV_AROUND_SECOND * part, secondAt, wide)
+}
 
 /** The line in one moment, in dp. */
 internal data class NavLineNow(
