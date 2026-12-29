@@ -355,7 +355,10 @@ class ProseTest {
                 assertEquals("All of it, a link code", words.text)
                 val link = words.getLinkAnnotations(0, words.length).single().item
                 val ofLink = link.styles?.style
-                assertEquals(listOf(null), (words.spanStyles.map { it.item } + ofLink).map { it?.fontWeight }.distinct())
+                assertEquals(
+                    listOf(null),
+                    (words.spanStyles.map { it.item } + ofLink).map { it?.fontWeight }.distinct(),
+                )
                 assertEquals(TextDecoration.Underline, ofLink?.textDecoration)
             }
         }

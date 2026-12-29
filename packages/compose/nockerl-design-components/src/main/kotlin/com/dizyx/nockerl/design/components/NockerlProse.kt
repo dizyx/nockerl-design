@@ -254,8 +254,7 @@ private fun linkStyles(
  * In a card, a link looks like the one in its row: as the words around it, with a cyan line below it. A [Text] can only
  * draw that line in the color of its words, and [NockerlProseText] draws it in cyan.
  */
-internal fun linkInCard(colors: NockerlColors): TextLinkStyles =
-    linkStyles(SpanStyle(colors.onCard), colors)
+internal fun linkInCard(colors: NockerlColors): TextLinkStyles = linkStyles(SpanStyle(colors.onCard), colors)
 
 private fun linkStyles(
     style: SpanStyle,

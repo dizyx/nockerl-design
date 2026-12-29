@@ -82,7 +82,10 @@ class ProseStyleTest {
 
     @Test
     fun `the space above a block depends on what comes before it`() {
-        for ((style, block, headings) in listOf(Triple(chat, 12.dp, 28.dp to 18.dp), Triple(page, 16.dp, 24.dp to 24.dp))) {
+        for ((style, block, headings) in listOf(
+            Triple(chat, 12.dp, 28.dp to 18.dp),
+            Triple(page, 16.dp, 24.dp to 24.dp),
+        )) {
             for (after in NockerlProseBlock.entries) {
                 val above = style.spaceAbove(CHAPTER, after) to style.spaceAbove(HEADING, after)
                 assertEquals("a heading after $after", headings, above)
