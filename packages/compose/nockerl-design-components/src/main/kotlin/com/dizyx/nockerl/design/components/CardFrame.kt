@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +85,7 @@ internal fun CardFrame(
 /** In a message a card is as wide as the message. Alone it does not get wider than its words can be read. */
 @Composable
 internal fun Modifier.asWideAsCard(): Modifier {
-    val most = if (LocalInMessage.current) Modifier else Modifier.widthIn(max = NockerlSize.chatToolCardMax)
+    val most = if (LocalInMessage.current) Modifier else Modifier.atMostWide(NockerlSize.chatToolCardMax)
     return then(most).fillMaxWidth()
 }
 

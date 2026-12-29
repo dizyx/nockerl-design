@@ -30,6 +30,7 @@ import com.dizyx.nockerl.design.components.NockerlAvatar
 import com.dizyx.nockerl.design.components.NockerlAvatarSize
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
+import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -59,6 +60,9 @@ import com.dizyx.nockerl.design.components.NockerlRadioVariant
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
+import com.dizyx.nockerl.design.components.NockerlStep
+import com.dizyx.nockerl.design.components.NockerlStepper
+import com.dizyx.nockerl.design.components.NockerlStepperOrientation.VERTICAL
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
@@ -133,6 +137,11 @@ class AskedBeforehandTest {
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "a table with much to say" to {
+                val rows = listOf(listOf("backoff.ts", REASON), listOf(REASON, "12"))
+                NockerlProseTable(listOf("File", "What it does"), rows)
+            },
+            "a table that scrolls" to { NockerlProseTable(List(9) { "Column" }, listOf(List(9) { REASON })) },
             "a plain table" to { Settings() },
             "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
             "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
@@ -214,12 +223,23 @@ class AskedBeforehandTest {
                     )
                 },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
+            "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
+            "steps below each other" to {
+                NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
+            },
         )
 
     @Test
-    fun `every part says beforehand how high it will be`() {
+    fun `every part says beforehand how high it will be`() = asked(1f, 1.3f, 2f)
+
+    /** Some parts are never wider than their words can be read. They have to ask for that width, and not for all the room. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xxhdpi")
+    fun `on a wide screen, too`() = asked(1f)
+
+    private fun asked(vararg fontScales: Float) {
         for ((name, part) in parts) {
-            for (fontScale in listOf(1f, 1.3f, 2f)) {
+            for (fontScale in fontScales) {
                 showInChat(density = 2.625f, fontScale = fontScale, content = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         Beside(Modifier.testTag("alone"), part)

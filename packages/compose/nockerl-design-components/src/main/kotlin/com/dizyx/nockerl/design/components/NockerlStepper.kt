@@ -151,7 +151,7 @@ private fun VerticalStepper(
     modifier: Modifier,
 ) {
     val colors = LocalNockerlColors.current
-    Column(modifier = modifier.widthIn(max = VERTICAL_MAX_WIDTH)) {
+    Column(modifier = modifier.atMostWide(VERTICAL_MAX_WIDTH)) {
         steps.forEachIndexed { index, step ->
             val state = nockerlStepVisualState(index, current, errorAt)
             val isLast = index == steps.lastIndex

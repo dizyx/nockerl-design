@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -213,7 +212,7 @@ fun NockerlMessage(
                 .fillMaxWidth()
                 .padding(top = position.spaceAbove)
                 .wrapContentWidth(side)
-                .widthIn(max = NockerlSize.chatBubbleMax),
+                .atMostWide(NockerlSize.chatBubbleMax),
         horizontalAlignment = side,
         verticalArrangement = Arrangement.spacedBy(Space.space1),
     ) {
