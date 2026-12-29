@@ -17,8 +17,8 @@ For jobs that run in the background, and for the messages in an inbox. Any other
 </Example>
 
 <DocCallout tone="tip" title="What a row shows">
-- **At the start, how it is going:** a gray clock while it waits, a sign that turns while it runs, and then a gray check, a yellow
-  warning or a red cross.
+- **At the start, how it is going:** a gray clock until it is its turn, a ring that turns while it runs, a yellow hand while it waits for an
+  answer, and then a gray check, a yellow triangle or a red x.
 - **At the end, when it was,** and how many messages it stands for.
 - **The words of a row that nobody has read are stronger.** One that was read is gray.
 - **For a single job on a page,** the same row stands on a [card](/components/card/).
@@ -102,4 +102,5 @@ There is no such row on Swift.
 - **The room around the words:** the row on the web brings its own. On Kotlin it goes into the `modifier`.
 - **The exact time:** only on the web, with `dateTime`.
 - **The check of a job that is done:** gray on the web, and green on Kotlin.
+- **A job that waits for an answer:** `needsAnswer` is only on the web.
 </DocCallout>

@@ -64,6 +64,9 @@ const messageStates: Scene = {
         Then try it once more.
       </NockerlMessage>
       <NockerlMessage from="agent" status="working" meta={['12s']} />
+      <NockerlMessage from="agent" status="needsAnswer" meta={['10:29 AM']} onCopy={() => {}}>
+        May I push it?
+      </NockerlMessage>
       <NockerlMessage from="agent" status="stopped" meta={['10:30 AM']} onCopy={() => {}}>
         I look at the reconnect loop first.
       </NockerlMessage>

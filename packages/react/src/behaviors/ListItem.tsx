@@ -82,13 +82,13 @@ const STATUS_COLOR: Record<NockerlListItemStatus, string> = {
 
 // The leading status mark is an ICON: shape + color dual-coding (design law 6),
 // NEVER a bare colored dot. Distinct silhouettes so the state reads without relying on hue alone:
-// ring+check (success), alert triangle (warning), ring+x (error), ring+i (info), a hollow ring (idle).
+// ring+check (success), alert triangle (warning), x (error, as everywhere for what has failed), ring+i (info), a hollow ring (idle).
 // Canonicalized HERE so every consumer that passes `status` gets the dual-coded icon by default. The wrapper path
-// (`leadingIcon`) stays available for action-row glyphs. Lucide: circle-check, triangle-alert, circle-x, info.
+// (`leadingIcon`) stays available for action-row glyphs. Lucide: circle-check, triangle-alert, x, info.
 export const STATUS_ICON: Record<NockerlListItemStatus, React.ReactNode> = {
   success: <NockerlIcon><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.4 2.4 4.6-5" /></NockerlIcon>,
   warning: <NockerlIcon><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17h.01" /></NockerlIcon>,
-  error: <NockerlIcon><circle cx="12" cy="12" r="9" /><path d="m15 9-6 6M9 9l6 6" /></NockerlIcon>,
+  error: <NockerlIcon name="x" />,
   info: <NockerlIcon><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></NockerlIcon>,
   idle: <NockerlIcon><circle cx="12" cy="12" r="8" /></NockerlIcon>,
 };

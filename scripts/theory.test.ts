@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const PERSONAL = /\b(?:we|our|ours|ourselves|us|I|me|my|mine|you|your|yours|yourself)\b(?:'(?:m|re|ve|ll|d)\b)?/gi;
 /** What a part says on the screen, in a table without quotes. */
-const ON_SCREEN = /Needs your answer|Stopped by you/g;
+const ON_SCREEN = /Needs your answer|Waits for you|Stopped by you/g;
 /** Of code, only the comments speak. */
 const COMMENT = /(?<![:\w])\/\/.*|\/\*.*|^\s*\*.*|(?:^|\s)#\s.*/;
 

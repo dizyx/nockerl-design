@@ -72,7 +72,7 @@ export function StopButton({ about, onStop, stopping }: StopButtonProps) {
       </span>
     );
   } else {
-    content = <NockerlButton size="xs" ref={here} text="Stop" leadingIcon={SIGNS.square} ariaLabel={`Stop ${about}`} onClick={() => change(true)} />;
+    content = <NockerlButton size="xs" ref={here} text="Stop" leadingIcon={SIGNS.stop} ariaLabel={`Stop ${about}`} onClick={() => change(true)} />;
   }
   return (
     <>

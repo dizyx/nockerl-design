@@ -42,13 +42,13 @@ export interface NockerlSubagentStepProps extends Omit<HTMLAttributes<HTMLDivEle
 const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode; word?: string | undefined; said: string }> = {
   done: { tone: MUTED, sign: SIGNS.check, said: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, said: 'Failed' },
-  running: { tone: CYAN, sign: SIGNS.dot, word: 'running', said: 'Running' },
-  writing: { tone: CYAN, sign: SIGNS.dot, word: 'writing', said: 'Writing' },
+  running: { tone: CYAN, sign: SIGNS.ring, word: 'running', said: 'Running' },
+  writing: { tone: CYAN, sign: SIGNS.ring, word: 'writing', said: 'Writing' },
 };
 
 export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-0-5) 0; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
-.nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); --nk-sign-tone: var(--nk-step-tone); }
+.nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); }
 .nk-step__sign svg { display: block; width: 100%; height: auto; }
 .nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
 .nk-step__words--all { white-space: pre-wrap; overflow-wrap: anywhere; }

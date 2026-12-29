@@ -1,6 +1,7 @@
 // What stands below a step that has failed.
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ICONS } from '../primitives/Icon.js';
 import { NockerlStepper, type Step } from './Stepper.js';
 
 /** The words of each step, without the number and the sign in front of it. */
@@ -15,8 +16,9 @@ test('a step that has failed says what went wrong', () => {
   expect(words([{ label: 'Key', description: 'Confirmed' }, PUSH, { label: 'Verify' }], 1)).toEqual(['Key | Confirmed', 'Push | The server refused it', 'Verify']);
   const host = document.createElement('div');
   host.innerHTML = renderToStaticMarkup(<NockerlStepper steps={[{ label: 'Key' }, PUSH]} current={1} errorAt={1} orientation="vertical" />);
-  // In red and with a sign, and not only gray like the line of any other step.
-  expect(host.querySelector('.nk-stp__hint svg + .nk-stp__why')?.textContent).toBe('The server refused it');
+  // In red, and not only gray like the line of any other step. The x stands in the circle, and only there.
+  expect(host.querySelector('.nk-stp__desc--error')?.textContent).toBe('The server refused it');
+  expect([host.querySelector('.nk-stp__disc--error path')?.getAttribute('d'), host.querySelectorAll('.nk-stp__lab svg').length]).toEqual([ICONS.x, 0]);
 });
 
 test('without words of its own it says ours', () => {

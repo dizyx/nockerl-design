@@ -25,7 +25,7 @@ const RESTS = <span className="nk-cchip__dot" />;
 /** The sign of each in front of the name, and the same in words, because nobody hears a sign. */
 const DOES: Record<NockerlSessionChipDot, { sign: ReactNode; said?: string | undefined }> = {
   attention: { sign: <span className="nk-cchip__asks">{SIGNS.hand}</span>, said: 'waits for an answer' },
-  failed: { sign: <span className="nk-cchip__failed">{SIGNS.alert}</span>, said: 'failed' },
+  failed: { sign: <span className="nk-cchip__failed">{SIGNS.x}</span>, said: 'failed' },
   streaming: { sign: <NockerlSpinner size="xs" track />, said: 'works' },
   unread: { sign: <span className="nk-cchip__dot nk-cchip__dot--new" />, said: 'something new' },
   active: { sign: RESTS },

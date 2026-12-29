@@ -77,6 +77,15 @@ const SEED: Job[] = [
     count: 2,
   },
   {
+    id: 'push',
+    title: 'The release is ready',
+    detail: 'Waits for an answer',
+    state: 'needsAnswer',
+    time: '9m ago',
+    dateTime: '2026-07-05T02:01:00Z',
+    unread: true,
+  },
+  {
     id: 'ratchet',
     title: 'The disk is nearly full',
     detail: '91 percent on node-2',

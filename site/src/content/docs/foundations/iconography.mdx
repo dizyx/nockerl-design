@@ -4,6 +4,8 @@ description: Thin lines in one color, six sizes from 12 to 24, and what an icon 
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
+import Example from '../../../components/Example.astro';
+import OneSignDemo from '../../../components/demos/OneSignDemo.tsx';
 import PropsTable from '../../../components/PropsTable.astro';
 
 An icon is a thin line in the color of the words beside it. It has no color of its own, no glow and no shadow. It stands in front of the
@@ -64,6 +66,28 @@ no names for them, so an app writes the number there.
 - **Without a fill.** Only a sign in a full circle is different, like the check of a [toast](/components/toast/): the circle has the
   color, and the sign in it has the one of the page.
 - **A check in a small circle has a thicker line,** up to 2.6. Otherwise nobody would see it.
+
+## One sign for one thing
+
+The same thing has the same sign in every part, so somebody learns it once.
+
+<Example caption="Live · web">
+  <OneSignDemo client:visible />
+</Example>
+
+| The sign | It says |
+| --- | --- |
+| A ring that turns | It runs |
+| A hand | It waits for somebody, and goes on after the answer |
+| An x | It has failed |
+| A check | It is done |
+| A clock | It is not its turn yet |
+| A triangle | Careful |
+| A full square | A click stops it |
+| An empty square | Somebody has stopped it |
+
+The parts bring them along, and an app that draws a row of its own takes the same ones. Only the x has two meanings: one that somebody can
+click closes something or throws it away. Everywhere else it says that something has failed.
 
 ## What it says by how it lies there
 

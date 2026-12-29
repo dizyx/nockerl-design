@@ -16,7 +16,6 @@ import { endsAWord } from '../composing.js';
 import { keepGone } from '../kept.js';
 import { hasLayers, spend } from '../layers.js';
 import { hasRing } from '../opening.js';
-import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { unseenSaid } from '../unseen.js';
@@ -99,12 +98,6 @@ export const MESSAGE_LINE_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-ci-line__edge { transition: none; } }
 `;
 
-const STOP = (
-  <NockerlIcon>
-    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" />
-  </NockerlIcon>
-);
-
 /** The tags that open something. */
 type Opener = 'question' | 'running';
 type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener | undefined; onRight?: boolean | undefined };
@@ -119,7 +112,7 @@ function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLin
     const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
     tags.push({ id: 'running', opens: 'running', sign: 'dot', words: line || (time ? undefined : said), time, said, onClick: () => toggle('running') });
   }
-  if (onStop) tags.push({ id: 'stop', onRight: true, sign: STOP, words: stopping ? 'Stopping' : 'Stop', said: stopping ? 'Stopping the reply' : 'Stop the reply', off: stopping, onClick: onStop });
+  if (onStop) tags.push({ id: 'stop', onRight: true, sign: SIGNS.stop, words: stopping ? 'Stopping' : 'Stop', said: stopping ? 'Stopping the reply' : 'Stop the reply', off: stopping, onClick: onStop });
   return tags;
 }
 
