@@ -110,8 +110,8 @@ const dialog: Scene = {
   show: () => (
     <Page>
       <NockerlDialog open title="Delete the session?" tone="destructive" icon="warning" confirmLabel="Delete" onConfirm={nothing} onDismiss={nothing}>
-        <p style={{ margin: 0 }}>“nockerl-design · docs” will be gone for good.</p>
-        <p style={{ margin: 0 }}>What it has written in the project stays there.</p>
+        <p>“nockerl-design · docs” will be gone for good.</p>
+        <p>What it has written in the project stays there.</p>
       </NockerlDialog>
     </Page>
   ),

@@ -14,6 +14,11 @@ export class Typed {
     return this.letters !== '' && Date.now() - this.last <= PAUSE;
   }
 
+  /** The next letter begins anew. */
+  forget(): void {
+    this.letters = '';
+  }
+
   /**
    * One more letter. It says which of these names begins with all of them, beginning at `from`, or -1. A name that nobody
    * can choose is `undefined`.
