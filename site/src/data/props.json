@@ -2903,7 +2903,7 @@
           "type": "NockerlMessageStatus",
           "optional": true,
           "default": null,
-          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>stopped</code> or <code>failed</code>."
+          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box."
         },
         {
           "name": "statusText",
@@ -2978,7 +2978,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The message itself. Its parts stand below each other."
+          "description": "The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box."
         }
       ]
     },

@@ -247,6 +247,9 @@ fun loadMore() {}
 // == panel
 @Composable fun SessionSettings(modifier: Modifier = Modifier) {}
 
+// == photos
+data class Picture(val id: String, val words: String, val width: Int, val height: Int, val isLoading: Boolean, val painter: Painter)
+
 // == progress-bar
 val done = 1
 val total = 2

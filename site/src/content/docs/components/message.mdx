@@ -187,6 +187,11 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 
 A reply that is done needs no status. Its time, its model and how long it took say enough.
 
+**Until the first word of a reply comes,** there is no empty box. A thin line stands in its place, and a small peak wanders along it. With
+the first word, the line becomes the upper edge of the box. A message with `working` does that by itself as long as nothing is in it: no
+text, or a `NockerlProse` without a text. So a placeholder or an empty paragraph has no place there. A reply that ends without a single
+word has no box either, only the line below it.
+
 A screen reader says who wrote a message, then the message, then the line below it. When a message
 changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, that is read out once.
 Good news and progress are not.
@@ -256,6 +261,7 @@ NockerlMessage(
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Width:** up to 730 on the web and 760 on Android.
+- **"Nothing in it":** on Kotlin, that is everything without a height or a width, so also `Text("")`.
 - **The bubble alone:** `bubbleProps` on web, `bubbleModifier` on Kotlin. Both are for a menu that opens on a
   right click or a long press.
 - **An action that can't be used right now:** `disabled` on web, `enabled` on Kotlin.

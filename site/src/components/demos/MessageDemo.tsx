@@ -17,6 +17,8 @@ const STYLES = `
 .nk-msgd__stage { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
   background: var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
 .nk-msgd__stage > .nk-msg { position: relative; }
+/* It has room for the whole reply from the beginning, so nothing below it moves. */
+.nk-msgd__stage--writing { min-height: calc(4.25 * var(--space-16)); }
 .nk-msgd__stage p { margin: 0; }
 `;
 
@@ -24,8 +26,8 @@ const act = (label: string, icon: ReactNode, onClick: () => void = () => {}): No
 const RETRY = <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />;
 const DISCARD = <NockerlIcon name="x" />;
 
-const Stage = ({ children }: { children: ReactNode }) => (
-  <div className="nk-msgd__stage">
+const Stage = ({ isWriting = false, children }: { isWriting?: boolean; children: ReactNode }) => (
+  <div className={`nk-msgd__stage${isWriting ? ' nk-msgd__stage--writing' : ''}`}>
     <NockerlFacetedBackground bare aria-hidden="true" />
     {children}
   </div>
@@ -37,27 +39,29 @@ const REPLY =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
 const WORDS = REPLY.split(' ');
 const CODE = colored('k|fun| f|nextDelay|(attempt: t|Int|): t|Long| = minOf(n|30_000|, n|1_000| shl attempt) + Random.nextLong(n|250|)');
-/** How long a word takes, in milliseconds. */
-const PACE = 80;
+/** How long the first word takes, and every other one, in milliseconds. */
+const [FIRST, PACE] = [3000, 80];
 
-/** A reply that is written while you watch. */
+/** A reply that is written now. Its first word takes a while. */
 function Writing() {
   const [written, setWritten] = useState(WORDS.length);
   const [state, setState] = useState<'working' | 'stopped' | 'failed' | 'done'>('done');
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     if (state !== 'working') return;
-    const timer = setTimeout(() => (written < WORDS.length ? setWritten(written + 1) : setState('done')), PACE);
+    const timer = setTimeout(() => (written < WORDS.length ? setWritten(written + 1) : setState('done')), written === 0 ? FIRST : PACE);
     return () => clearTimeout(timer);
   }, [state, written]);
 
   const write = (): void => {
-    setWritten(1);
+    setRound(round + 1);
+    setWritten(0);
     setState('working');
   };
   const working = state === 'working';
   const text = WORDS.slice(0, written).join(' ');
-  const seconds = `${Math.ceil((written * PACE) / 1000)}s`;
+  const seconds = `${Math.ceil((FIRST + written * PACE) / 1000)}s`;
   return (
     <>
       <div className="nk-msgd__row">
@@ -65,13 +69,17 @@ function Writing() {
         <NockerlButton size="sm" variant="secondary" text="Stop it" disabled={!working} onClick={() => setState('stopped')} />
         <NockerlButton size="sm" variant="secondary" text="Let it fail" disabled={!working} onClick={() => setState('failed')} />
       </div>
-      <Stage>
+      <Stage isWriting>
+        <NockerlMessage from="user" status="sent" meta={['10:26 AM']}>
+          Why does it reconnect all the time?
+        </NockerlMessage>
         <NockerlMessage
+          key={round}
           from="agent"
           {...(state !== 'done' && { status: state })}
           {...(state === 'failed' && { statusText: 'Reply failed: the gateway closed the connection', actions: [act('Retry', RETRY, write)] })}
-          {...(!working && { onCopy: copy(text) })}
-          meta={state === 'done' ? ['10:26 AM', 'Large 2.1', seconds] : [seconds]}
+          {...(!working && text !== '' && { onCopy: copy(text) })}
+          meta={state === 'done' ? ['10:26 AM', 'Large 2.1', seconds] : written > 0 ? [seconds] : []}
         >
           {text}
         </NockerlMessage>
@@ -114,7 +122,7 @@ export default function MessageDemo() {
       </section>
 
       <section className="nk-msgd__sec">
-        <p className="nk-msgd__lbl">While a reply is written, nothing moves</p>
+        <p className="nk-msgd__lbl">Until the first word comes, and while a reply is written</p>
         <Writing />
       </section>
 
