@@ -188,6 +188,9 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 
 A reply that is done needs no status. Its time, its model and how long it took say enough.
 
+**When somebody sends a message twice,** because nobody knew whether it had arrived, the second one can lead to the first: `sent` with the words
+"Had arrived already, at 12:05 PM" as its `statusText`, and "Show it" as the only one of its `actions`.
+
 **Until the first word of a reply comes,** there is no empty box. A thin line stands in its place, and a small peak wanders along it. With
 the first word, the line becomes the upper edge of the box. A message with `working` does that by itself as long as nothing is in it: no
 text, or a `NockerlProse` without a text. So a placeholder or an empty paragraph has no place there. With `needsAnswer` the line stays, and

@@ -144,8 +144,7 @@ const APP_LANG_COLORS = [
  * The interactive showcase mounted on the NockerlBadge page: a live inbox bell whose
  * count you drive (proving the count + "99+" overflow + dot fallback), then the
  * full matrix: count badges, the dot, anchored-to-icon and anchored-to-avatar,
- * standalone count + dot, solid vs soft status labels across every tone, the
- * cyan accent badge, and both sizes. All passive; nothing here is focusable
+ * standalone count + dot, solid labels across every tone, soft ones, and both sizes. All passive; nothing here is focusable
  * except the demo's own +/- controls.
  */
 export default function BadgeDemo() {
@@ -249,12 +248,14 @@ export default function BadgeDemo() {
         ))}
       </div>
 
-      {/* ── soft status labels: the inline-pill idiom ────────────────────── */}
-      <p className="nk-badge-demo__lbl">Words with a light fill</p>
+      {/* ── soft labels: a fact that nobody can press ─────────────────────── */}
+      <p className="nk-badge-demo__lbl">Words with a light fill: gray, unless something needs somebody</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
-        {TONES.map((t) => (
-          <NockerlBadge key={t} label={t} tone={t} variant="soft" ariaLabel={t} />
+        {['Draft', 'Large 2.1', '12'].map((label) => (
+          <NockerlBadge key={label} label={label} variant="soft" ariaLabel={label} />
         ))}
+        <NockerlBadge label="Low on budget" tone="warning" variant="soft" ariaLabel="Low on budget" />
+        <NockerlBadge label="No connection" tone="danger" variant="soft" ariaLabel="No connection" />
       </div>
 
       {/* ── sizes ────────────────────────────────────────────────────────── */}

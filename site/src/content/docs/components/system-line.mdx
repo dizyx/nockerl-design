@@ -14,12 +14,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 </Example>
 
 It is for something that happened to the conversation itself: its older part was summarized, a timer went off, another session has
-written. What an agent does by itself has a card: a [tool](/components/tool-card/), a [subagent](/components/subagents/), or
+written, a job that ran in the background has ended. What an agent does by itself has a card: a [tool](/components/tool-card/), a [subagent](/components/subagents/), or
 [Thinking](/components/thinking/).
 
 <DocCallout tone="tip" title="Quiet, because nobody has to do anything">
-- **Always gray.** Amber means that something waits for an answer, and here nothing does. Something that went wrong is no system
-  line either, because nobody would look for it behind an arrow. Take a [callout](/components/callout/).
+- **Gray, apart from one sign.** With a `status` it says how a job is doing: a cyan ring runs, a red x has failed, and what is done has a
+  gray check. The words say it, too: "Job failed".
+- **Nothing that somebody has to see at once.** Nobody would look for it behind an arrow. Take a [callout](/components/callout/).
 - **With only a text and a sign, the words stand in the middle.** With more to say they stand at the left, and the time at the right.
 - **An arrow means that there is something to see:** a longer text, or words that have no room in the line. It finds that out by
   itself, and again when the width changes. Without an arrow, nothing is hidden.
@@ -41,15 +42,24 @@ export function Conversation() {
     <>
       <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
 
-      {/* With more to say. The app formats the time. */}
+      {/* With more to say. The app formats the time, and writes to the clipboard. */}
       <NockerlSystemLine
         text="Context compacted"
         icon={<CompactIcon />}
         line="Earlier conversation summarized"
         time="3:12 PM"
         fullText={summary}
+        onCopy={() => navigator.clipboard.writeText(summary)}
       />
       <NockerlMessage from="user">Then commit it.</NockerlMessage>
+      {/* How a job went. The status takes the place of the icon. */}
+      <NockerlSystemLine
+        text="Job failed"
+        status="failed"
+        line="Write down the times for the lamps"
+        time="3:16 PM"
+        fullText={reason}
+      />
       <NockerlSystemLine text="Context cleared" icon={<EraserIcon />} />
     </>
   );
@@ -127,6 +137,8 @@ LazyColumn {
 - **The words of the line that have no room,** in full. While the box is open they are gone from the line, so nobody reads them twice.
 - **`fullText`, exactly as it was written,** with every line break and every space, and without markup. When it begins with the words of
   the line, it stands there alone. Of a long one it shows 12 lines, with "Show all 214 lines" below them.
+- **A button that copies,** with `onCopy`. It stands at the top right, where a [box with code](/components/code-block/) has it, and the
+  first lines go around it.
 - **`children`, anything else,** below that. On Kotlin it is `content`. It is only created while the box is open, so a long
   conversation stays fast.
 
@@ -135,5 +147,6 @@ wants less motion gets the open box at once.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** `NockerlSystemLine` looks the same and moves the same. On Kotlin, a finger can hit it 48 dp high.
+- **Only on the web so far:** `status` and `onCopy`.
 - **Swift:** has no system line, because Nockerl Voice has no chat.
 </DocCallout>

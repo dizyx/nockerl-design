@@ -18,9 +18,10 @@
  *     stadium is allowed alongside chips + the input bar); a standalone label
  *     badge is also a compact pill, never the control radius of a button.
  *   - SOLID badge = a flat status/accent fill + a contrast-picked label
- *     (var(--color-on-accent) on any cyan fill); SOFT badge = the same hue at low
- *     alpha + words mixed half and half from the hue and the card's ink, so that they
- *     can be read. The fill is STATIC.
+ *     (var(--color-on-accent) on any cyan fill). A SOFT badge is gray, because nobody
+ *     can press it, and a cyan one would look like a chip. Only `warning` and `danger`
+ *     have their hue there, at low alpha + words mixed half and half from the hue and
+ *     the card's ink, so that they can be read. The fill is STATIC.
  *   - status hues are WARM (info/success/warning/danger) + a neutral grey; the
  *     brand cyan is its own "accent" tone. It is never a decorative glow.
  *   - depth is a NEUTRAL drop shadow + a top catch-light; the ring that separates
@@ -50,7 +51,7 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   label?: string | undefined;
   /** Only a dot, for something new that has no number. */
   dot?: boolean | undefined;
-  /** Its color: `accent` and `info` are cyan, `success` is green and with `soft` gray, `warning` yellow, `danger` red and `neutral` gray. */
+  /** Its color: `accent` and `info` are cyan, `success` is green, `warning` yellow, `danger` red and `neutral` gray. With `soft`, only `warning` and `danger` have one, and all others are gray. */
   tone?: NockerlBadgeTone | undefined;
   /** `solid` has a full fill, and `soft` a light one. */
   variant?: NockerlBadgeVariant | undefined;
@@ -87,15 +88,18 @@ const SOLID: Record<NockerlBadgeTone, { bg: string; fg: string }> = {
   neutral: { bg: 'var(--color-dot-idle)', fg: 'var(--color-canvas)' },
 };
 
-// SOFT per tone: the hue itself, for the wash and the edge. What went well is gray.
+// SOFT per tone, for the wash and the edge: a color is for what needs somebody. Everything else is gray, because a label is no button.
+const GRAY = 'var(--color-on-card-muted)';
 const SOFT: Record<NockerlBadgeTone, string> = {
-  accent: 'var(--color-accent-primary)',
-  info: 'var(--color-status-info)',
-  success: 'var(--color-on-card-muted)',
+  accent: GRAY,
+  info: GRAY,
+  success: GRAY,
   warning: 'var(--color-status-warning)',
   danger: 'var(--color-status-error)',
-  neutral: 'var(--color-on-card-muted)',
+  neutral: GRAY,
 };
+/** The words of a soft one. Without any color, `accent` and `info` still stand out from `neutral` and `success`, which only stand beside something. */
+const softWords = (tone: NockerlBadgeTone): string => (tone === 'accent' || tone === 'info' ? 'var(--color-on-card)' : softInk(SOFT[tone]));
 
 // The dot uses the SOLID fill of its tone (a pure signal, no label).
 const DOT: Record<NockerlBadgeTone, string> = {
@@ -220,13 +224,14 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
   // In the card of a tool, a label can come from what the tool was given.
   const content = isLabel ? unseen(label) : fmtCount(count ?? 0, max);
   // An explicit `color` overrides the tone hue (soft tint/label/border, or solid fill).
+  const hue = color ?? SOFT[tone];
   const ownStyle: CSSProperties =
     variant === 'solid'
       ? { background: color ?? SOLID[tone].bg, color: color ? 'var(--color-on-accent)' : SOLID[tone].fg }
       : {
-          background: `color-mix(in srgb, ${color ?? SOFT[tone]} 16%, transparent)`,
-          color: softInk(color ?? SOFT[tone]),
-          borderColor: `color-mix(in srgb, ${color ?? SOFT[tone]} 30%, transparent)`,
+          background: `color-mix(in srgb, ${hue} 16%, transparent)`,
+          color: color ? softInk(color) : softWords(tone),
+          borderColor: `color-mix(in srgb, ${hue} 30%, transparent)`,
         };
 
   return (

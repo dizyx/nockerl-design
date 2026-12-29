@@ -110,6 +110,22 @@ const subagentAlone: Scene = {
   ),
 };
 
+const WHY = 'Could not be stopped. The gateway did not answer.';
+/** Somebody has stopped it, and it goes on: in a group, and alone. */
+const subagentGoesOn: Scene = {
+  name: 'subagent-goes-on',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent">
+      <NockerlSubagentGroup title="Spawned 1 subagent" facts="2m 5s">
+        <NockerlSubagentCard title="Look at the flow of all pumps" type="code-explore" model="coder-small" place="local" status="running" time="2m 5s" tokens="8.4k tok" latest={going} steps={closed} stepsFact="12 tool calls" onStop={nothing} stopError={WHY} />
+      </NockerlSubagentGroup>
+      <NockerlSubagentCard title="Look at the flow of all pumps" type="Explore" id="b41c7d20" status="running" time="1m 12s" prompt="Find out which pump gives too little water." latest={going} onStop={nothing} stopError={WHY} />
+    </NockerlMessage>
+  ),
+};
+
 const ENDS: [status: NockerlSubagentStatus, time?: string | undefined, error?: string][] = [
   ['failed', '1m 1s', 'The model did not answer within 60 s'],
   ['rateLimited', '0.9s', 'Too many requests, try again in 30 s'],
@@ -223,4 +239,4 @@ const subagentOpened: Scene = {
   ),
 };
 
-export const SUBAGENTS: Scene[] = [subagents, subagentAlone, subagentEnds, subagentOpened];
+export const SUBAGENTS: Scene[] = [subagents, subagentAlone, subagentGoesOn, subagentEnds, subagentOpened];
