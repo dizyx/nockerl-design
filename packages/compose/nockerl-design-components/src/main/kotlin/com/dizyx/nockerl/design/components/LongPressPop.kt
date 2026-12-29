@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -78,6 +79,11 @@ fun Modifier.longPressPop(
     composed {
         if (!enabled) return@composed this
 
+        // The gestures are heard for as long as it is on the screen, and what they do can change meanwhile.
+        val tap by rememberUpdatedState(onTap)
+        val longPress by rememberUpdatedState(onLongPress)
+        val isFelt by rememberUpdatedState(haptic)
+
         val scope = rememberCoroutineScope()
         val haptics = LocalHapticFeedback.current
         val accent = rippleColor ?: LocalNockerlColors.current.accentPrimary
@@ -129,13 +135,13 @@ fun Modifier.longPressPop(
                         // reads physically even before the long-press threshold.
                         pulseScale()
                     },
-                    onTap = { onTap?.invoke() },
+                    onTap = { tap?.invoke() },
                     onLongPress = { offset ->
-                        if (haptic) {
+                        if (isFelt) {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                         playRipple(offset)
-                        onLongPress()
+                        longPress()
                     },
                 )
             }
