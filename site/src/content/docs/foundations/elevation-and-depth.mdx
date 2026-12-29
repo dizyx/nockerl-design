@@ -1,169 +1,164 @@
 ---
 title: Elevation & depth
-description: How Nockerl creates depth, with a neutral shadow plus a top catch-light, never a glow.
+description: Light from above and a hard shadow. How something lies on the page or in it, and which part lies how high.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
+import DocTabs from '../../../components/DocTabs.astro';
+import PropsTable from '../../../components/PropsTable.astro';
 
-Depth in Nockerl is **lit from above**: a neutral (or tinted-black) drop shadow plus a
-subtle top catch-light. **No glows, no colored shadows, no emission.** It is the second sentence of
+The light comes from above. What lies on the page has a thin bright line at its top and a hard shadow below it. What lies in the page is
+darker, and its shadow is inside. There is no glow, and a shadow never has a color. That is the second sentence of
 [How it's designed](/getting-started/how-its-designed/).
 
-## The model
+- **The ground is the darkest of all.** So everything on it stands out, also without a shadow.
+- **What lies higher has a longer shadow, and no lighter color.** A card has `--color-card-surface1` on every step.
+- **Something raised is a thing,** like a card, a message or a button. **Something sunken takes something in, or only tells something,** like
+  a field or a small sign.
 
-- **Cards lift, fields sink.** A card rises off the ground: lighter surface + drop shadow +
-  a 1px top catch-light. An input is the inverse, a recessed well: darker + inner shadow.
-- **Ground is the darkest layer.** The canvas is darkest; cards are a clear luminance step
-  above. Lift comes from the gap + shadow + catch-light, never from making a card light-grey.
-- **One light source.** Everything is lit from the top, so highlights sit on top edges and
-  shadows fall below. A consistent source is what makes the depth read as real.
-- **The fill is static; the shadow grows.** Moving a card up a tier deepens the shadow. It
-  never lightens the surface. `--color-card-surface1` is the resting fill at every rung.
+## How high something lies
 
-<DocCallout tone="warning" title="The law">
-Depth = a **neutral (or tinted-black) drop shadow** + a **1px top catch-light**, and
-nothing else. A colored `box-shadow`, a blurred halo, or any glow/neon is a **defect**.
-Focus is an `outline` (or an inset ring), never a colored shadow.
-</DocCallout>
-
-## The two tints
-
-Two neutral tokens carry all depth, the same pair on both cards and wells:
-
-| Token | Value (dark) | Value (light) | Role |
+| Token | The shadow | How dark | What lies there |
 | --- | --- | --- | --- |
-| `--color-shadow-tint` | `#000000` | `#1A2733` | The drop / inner shadow color (mixed with transparent per rung) |
-| `--color-surface-highlight` | `#FFFFFF0F` (~6% white) | `#FFFFFF14` (~8% white) | The 1px top catch-light |
+| `--elevation-level1` | 1 down | 28 % | A button, a chip, a card in a message |
+| `--elevation-level2` | 1.5 down | 30 % | A card, a message, a banner |
+| `--elevation-level3` | 3 down | 33 % | What floats: the message box, a menu, a popover, a tooltip |
+| `--elevation-sheet` | 5 down | 35 % | A dialog, a toast |
 
-Neither is an accent hue: depth stays monochrome by construction.
+The shadow falls straight down, and its edge is hard: `--elevation-blur` is 0. How dark each one is stands in
+`--elevation-shadow-tint-alpha-level1` and the three others. A bottom sheet and a drawer have none, because they stand at an edge of the
+screen. Their thin line and the darker page behind them are enough.
 
-## The lift tiers
+Two colors do all of it:
 
-Cards lift off the ground on a four-rung neutral ladder. The drop shadow is **hard-edged**:
-`--elevation-blur` is a constant `0` and the x offset is `0` too, so the only value that
-moves per rung is the **downward y offset**, which is what the `--elevation-level*` tokens
-hold. A higher card sits further off the ground and its shadow deepens, but it never softens
-into a halo. The per-rung opacity is its own token ladder,
-`--elevation-shadow-tint-alpha-*` (`shadowTintAlpha`, a unitless 0 to 1 number, `× 100%` in
-the web `color-mix`).
-
-| Offset token | Y offset | Alpha token | Use |
+| Token | Dark | Light | What it is for |
 | --- | --- | --- | --- |
-| `elevation-level1` | 1px | `shadow-tint-alpha-level1` @28% | Resting cards, chips, inline rows |
-| `elevation-level2` | 1.5px | `shadow-tint-alpha-level2` @30% | Standard cards, message bubbles, banners |
-| `elevation-level3` | 3px | `shadow-tint-alpha-level3` @33% | Input bar, status pills, menus, popovers, tooltips |
-| `elevation-sheet` | 5px | `shadow-tint-alpha-sheet` @35% | Dialogs, toasts |
+| `--color-shadow-tint` | `#000000` | `#1A2733` | The shadow |
+| `--color-surface-highlight` | White at 6 % | White at 8 % | The bright line at the top |
 
-A bottom sheet and a drawer have no drop shadow, because a shadow falls straight down and they sit at
-an edge of the screen. Their thin line, their catch-light and the dimmed page behind them do the work.
+## Something raised
 
-### The lifted-card recipe
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
-This is the exact recipe that `Surface` and [`Card`](/components/card/) use (every value is a
-token, so a depth change is one edit). The y offset is the rung token, the blur
-is the constant `--elevation-blur`, and the spread stays `0`: a crisp shadow sitting
-directly under the card, never a Gaussian cloud around it.
+`level` goes from 1 to 4, and 4 is `--elevation-sheet`:
+
+```tsx
+import { NockerlSurface } from '@dizyx/nockerl-react';
+
+<NockerlSurface level={2} style={{ padding: 'var(--space-4)' }}>
+  12 sessions, and 3 of them are running.
+</NockerlSurface>
+```
+
+The same in the CSS of an app:
 
 ```css
-.nk-surface {
+.card {
   background: var(--color-card-surface1);
-  border-radius: var(--radius-card);           /* 16px card / 12px panel */
   border: var(--space-px) solid var(--color-card-hairline);
-  /* the top catch-light, reused by hover/press rules */
-  --nk-surface-sheen: inset 0 var(--space-px) 0 var(--color-surface-highlight);
-}
-
-/* resting rung (L1) */
-.nk-surface--l1 { box-shadow:
-  0 var(--elevation-level1) var(--elevation-blur) 0
-    color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * 100%), transparent),  /* neutral drop */
-  var(--nk-surface-sheen); }                                        /* top catch-light */
-
-/* standard card (L2) */
-.nk-surface--l2 { box-shadow:
-  0 var(--elevation-level2) var(--elevation-blur) 0
-    color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
-  var(--nk-surface-sheen); }
-
-/* raised (L3) */
-.nk-surface--l3 { box-shadow:
-  0 var(--elevation-level3) var(--elevation-blur) 0
-    color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent),
-  var(--nk-surface-sheen); }
-
-/* dialog, toast (L4) */
-.nk-surface--l4 { box-shadow:
-  0 var(--elevation-sheet) var(--elevation-blur) 0
-    color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-sheet) * 100%), transparent),
-  var(--nk-surface-sheen); }
-```
-
-Resolving the tokens, the four rungs are (alpha from the `shadowTintAlpha` ladder):
-
-```css
-/* L1 */ box-shadow: 0 1px   0 0 color-mix(in srgb, var(--color-shadow-tint) 28%, transparent), inset 0 1px 0 var(--color-surface-highlight);
-/* L2 */ box-shadow: 0 1.5px 0 0 color-mix(in srgb, var(--color-shadow-tint) 30%, transparent), inset 0 1px 0 var(--color-surface-highlight);
-/* L3 */ box-shadow: 0 3px   0 0 color-mix(in srgb, var(--color-shadow-tint) 33%, transparent), inset 0 1px 0 var(--color-surface-highlight);
-/* L4 */ box-shadow: 0 5px   0 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent), inset 0 1px 0 var(--color-surface-highlight);
-```
-
-## The recessed-well recipe
-
-Fields are the **inverse** of a card: instead of lifting off the ground they sink into it.
-The `Well` primitive, which [`TextField`](/components/text-field/) and `TextArea` are built on,
-fills with the darker `--color-canvas-alt`, then presses in with an **inner** shadow plus the same
-1px top catch-light. Nothing here lifts and nothing glows:
-
-```css
-.nk-well {
-  background: var(--color-canvas-alt);                 /* darker than the card ground */
-  border: var(--space-px) solid var(--color-outline-subtle);
-  border-radius: var(--radius-control);                /* 12px, a rounded rect, never a pill */
+  border-radius: var(--radius-card);
   box-shadow:
-    inset 0 var(--space-0-5) var(--space-1)
-      color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),  /* inner sink shadow */
-    inset 0 var(--space-px) 0 var(--color-surface-highlight);          /* 1px top catch-light */
+    /* the shadow: how far down it reaches, and how dark it is */
+    0 var(--elevation-level2) var(--elevation-blur) 0
+      color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * 100%), transparent),
+    /* the bright line at the top */
+    inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 ```
 
-Resolved, the resting well is:
+</Fragment>
+<Fragment slot="kotlin">
 
-```css
-box-shadow:
-  inset 0 2px 4px color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),
-  inset 0 1px 0 var(--color-surface-highlight);
-```
+```kotlin
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlElevation
 
-Focus keeps the well recessed and adds a **cyan outline ring**, a second `box-shadow`
-layer, not a glow, and not colored depth. The inner sink shadow stays; the ring hugs the
-control radius:
-
-```css
-.nk-well.is-focus {
-  border-color: var(--color-accent-primary);
-  box-shadow:
-    inset 0 var(--space-0-5) var(--space-1)
-      color-mix(in srgb, var(--color-shadow-tint) 45%, transparent),   /* still sunk */
-    0 0 0 var(--space-0-5)
-      color-mix(in srgb, var(--color-accent-primary) 45%, transparent); /* cyan outline ring */
+NockerlCard(elevation = NockerlElevation.Level2) {
+    Text("12 sessions, and 3 of them are running.", modifier = Modifier.padding(16.dp))
 }
 ```
 
-Error / warning / success swap the **border** color (never the only signal, always paired
-with an icon + helper text); disabled and read-only flatten the inner shadow but stay
-visible at ≥ 3:1. The sink shadow is present in every state: a field never lifts.
+For something of another kind, `Modifier.nockerlHardShadow` draws the shadow, and `Modifier.nockerlLitSurface` the bright line.
 
-<DocCallout tone="note" title="Focus rings, not colored shadows">
-The cyan ring above is an `outline`-shaped `box-shadow` at a fixed alpha that hugs the
-control. It is a *ring*, not a blurred halo. Depth stays neutral; the only color a shadow
-ever carries is a focus/validation ring, and even that is an outline, not a drop shadow.
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+NockerlCard(elevation: .level2) {
+    Text("12 sessions, and 3 of them are running.")
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Something sunken
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+`NockerlWell` is the frame of a [text field](/components/text-field/) and of a [text area](/components/text-area/). A field that the package
+does not have gets the same one, and says by itself when it has the focus:
+
+```tsx
+import { useState } from 'react';
+import { NockerlWell } from '@dizyx/nockerl-react';
+
+export function PortField() {
+  const [hasFocus, setFocus] = useState(false);
+  return (
+    <NockerlWell layout="field" className={hasFocus ? 'is-focus' : undefined}>
+      <input
+        aria-label="Port"
+        inputMode="numeric"
+        style={{ all: 'unset', flex: 1 }}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+      />
+    </NockerlWell>
+  );
+}
+```
+
+<PropsTable nameLabel="Prop" component="NockerlWell" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+`Modifier.nockerlRecessedSurface` draws the shadow inside. The ground of a field is `canvasAlt`:
+
+```kotlin
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
+
+Box(
+    modifier = Modifier
+        .nockerlRecessedSurface(shape = NockerlPanelShape)
+        .background(LocalNockerlColors.current.canvasAlt)
+        .padding(12.dp),
+) {
+    Text("8080")
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+TextField("Port", text: $port)
+    .nockerlFieldWell()
+```
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="The ring around the focus is no shadow">
+A field that has the focus gets a cyan line around it, and stays sunken. In CSS that ring is a `box-shadow` without a blur, because it
+follows the corners like that. It is still a line, and nothing glows.
 </DocCallout>
-
-## Per-platform
-
-Web resolves the ladder to the `box-shadow` recipes above. The `--elevation-*` tokens are
-stored in px and the Compose build emits them as **dp drop-shadow levels**, paired with the
-same `shadowTint` + `surfaceHighlight` to reproduce the lit-from-above material; SwiftUI
-follows the same levels. The token layer is shared; only the shadow *syntax* is
-platform-native. The exact Compose / SwiftUI shadow-emission mapping is documented alongside
-each platform's `Surface` implementation as those slices are conformed.

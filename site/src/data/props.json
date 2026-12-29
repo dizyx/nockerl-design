@@ -1342,7 +1342,7 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The inline term (rendered as body text with a dotted underline)."
+          "description": "The word. It looks like the text around it, with a dotted line below."
         }
       ]
     },
@@ -3167,14 +3167,14 @@
           "type": "boolean",
           "optional": false,
           "default": null,
-          "description": "Whether the overlay is presented."
+          "description": "Whether it is there."
         },
         {
           "name": "onDismiss",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless the app puts it somewhere here."
+          "description": "Called by Escape, and by a click beside the panel. The focus goes back by itself, unless the app puts it somewhere here."
         },
         {
           "name": "stage",
@@ -3188,7 +3188,7 @@
           "type": "NockerlOverlayPlacement",
           "optional": true,
           "default": "'center'",
-          "description": "Panel position + which wrap layout to use. Default 'center'.",
+          "description": "Where the panel stands: in the middle, or at an edge of the screen.",
           "words": [
             "center",
             "bottom",
@@ -3201,49 +3201,49 @@
           "type": "number",
           "optional": true,
           "default": "240",
-          "description": "ms the exit animation runs before unmount (match the panel's transition). Default 240."
+          "description": "How long the panel needs to go away, in milliseconds. It is taken from the page after that."
         },
         {
           "name": "onKeyDown",
           "type": "(e: ReactKeyboardEvent) => void",
           "optional": true,
           "default": null,
-          "description": "Consumer keydown (e.g. Dialog's Enter=confirm). Runs BEFORE the built-in Esc/Tab trap; call e.preventDefault() in it to stop the trap from also acting on that key."
+          "description": "Hears every key first, like Enter for the main button. After <code>event.preventDefault()</code>, Escape and Tab do nothing else."
         },
         {
           "name": "initialFocus",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "CSS selector for the preferred initial focus target inside the panel (e.g. a field)."
+          "description": "Which element in the panel gets the focus, as a CSS selector. Without it, the panel itself."
         },
         {
           "name": "initialFocusRef",
           "type": "RefObject<HTMLElement | null>",
           "optional": true,
           "default": null,
-          "description": "Explicit initial focus target (used when the selector matches nothing, e.g. a confirm button ref)."
+          "description": "The element that gets the focus when <code>initialFocus</code> finds nothing."
         },
         {
           "name": "scrimLabel",
           "type": "string",
           "optional": true,
           "default": "'Dismiss'",
-          "description": "Accessible name for the scrim dismiss button. Default 'Dismiss'."
+          "description": "What a screen reader calls the dark ground, which is a button."
         },
         {
           "name": "dim",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "false = a transparent (non-dimming) click-catcher instead of the modal dim. Default true."
+          "description": "<code>false</code> leaves the page as bright as it is. A click beside the panel still closes it."
         },
         {
           "name": "children",
           "type": "(api: NockerlOverlayRenderApi) => ReactNode",
           "optional": false,
           "default": null,
-          "description": "Render the panel; receives the wiring api."
+          "description": "Draws the panel. <code>panelRef</code> and <code>panelProps</code> go to its outermost element, and <code>shown</code> says when it may come in."
         }
       ]
     },
@@ -5906,39 +5906,35 @@
           "type": "NockerlWellLayout",
           "optional": false,
           "default": null,
-          "description": "Sanctioned layout: 'field' (flex row, 44px) | 'area' (block). The ONLY divergence.",
-          "words": [
-            "field",
-            "area"
-          ]
+          "description": "<code>field</code> is a row and at least 44 high, for one line of text. <code>area</code> is a box with space around its content, for several lines."
         },
         {
           "name": "as",
           "type": "ElementType",
           "optional": true,
           "default": null,
-          "description": "Element tag to render. Default 'div'."
+          "description": "Another element, like <code>label</code>."
         },
         {
           "name": "className",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Consumer classes. Pass the state ladder here (is-focus / is-error / is-disabled / is-readonly) plus any legacy/own class the consumer's descendant selectors need."
+          "description": "A class for the frame. These say how the field is doing: <code>is-focus</code>, <code>is-error</code>, <code>is-warning</code>, <code>is-success</code>, <code>is-disabled</code> and <code>is-readonly</code>."
         },
         {
           "name": "style",
           "type": "CSSProperties",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Styles for the frame."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "An <code>&lt;input&gt;</code> or a <code>&lt;textarea&gt;</code> without an edge of its own, and what stands beside it."
         }
       ]
     }
@@ -5962,6 +5958,102 @@
           "optional": false,
           "default": null,
           "description": "~16% soft tint of the intent: surface wash / outline fill."
+        }
+      ]
+    },
+    "MenuItem": {
+      "file": "packages/react/src/behaviors/MenuList.tsx",
+      "propsType": "MenuItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the entry."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The words of the entry."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign before them."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself."
+        },
+        {
+          "name": "kind",
+          "type": "ItemKind",
+          "optional": true,
+          "default": null,
+          "description": "<code>checkbox</code> and <code>radio</code> have a check in front of them. After a click on a <code>checkbox</code>, the menu stays open.",
+          "words": [
+            "action",
+            "checkbox",
+            "radio"
+          ]
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For whom the radio entries of a menu belong together."
+        },
+        {
+          "name": "danger",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Red, for something that takes something away."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Shows the entry, but nobody can choose it."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes it a real link, which one can also open in a new tab. For a router, call <code>event.preventDefault()</code> in <code>onActivate</code>."
+        },
+        {
+          "name": "submenu",
+          "type": "MenuItem[]",
+          "optional": true,
+          "default": null,
+          "description": "More entries, in a list beside this one."
+        },
+        {
+          "name": "sectionAbove",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A heading above it."
+        },
+        {
+          "name": "dividerAbove",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "A line above it."
         }
       ]
     },

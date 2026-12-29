@@ -152,6 +152,25 @@ Each trigger says what it wants with `triggerProps(cfg: TooltipConfig)`:
   ]}
 />
 
+**For a word in a text,** `NockerlDefinitionTrigger` is a button that looks like the words around it, with a dotted line below. It takes
+everything that a button takes:
+
+```tsx
+import { NockerlDefinitionTrigger, NockerlTooltip } from '@dizyx/nockerl-react';
+
+export function Note() {
+  return (
+    <p>
+      The wait has a{' '}
+      <NockerlTooltip text="The longest time that it waits before it tries again.">
+        <NockerlDefinitionTrigger>cap</NockerlDefinitionTrigger>
+      </NockerlTooltip>{' '}
+      now.
+    </p>
+  );
+}
+```
+
 </Fragment>
 <Fragment slot="kotlin">
 

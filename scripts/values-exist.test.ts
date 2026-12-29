@@ -12,17 +12,17 @@ const FROM_OTHERS = /^--(sl|ec|astro)-/;
 
 /** The code without its comments. An address has two slashes, too. */
 const withoutComments = (code: string): string => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
+const codeOf = (pattern: string): [file: string, text: string][] =>
+  [...new Glob(pattern).scanSync(ROOT)].filter((file) => !file.includes('.test.')).map((file) => [file, withoutComments(readFileSync(join(ROOT, file), 'utf8'))]);
+const PACKAGE = codeOf('packages/react/src/**/*.{ts,tsx}');
 
 test.each([
-  ['the package', 'packages/react/src/**/*.{ts,tsx}', 100],
-  ['the docs', 'site/src/**/*.{ts,tsx,astro,css,mdx}', 200],
-])('every value that a style of %s asks for exists', (_, pattern, atLeast) => {
-  const files = [...new Glob(pattern).scanSync(ROOT)].filter((file) => !file.includes('.test.'));
-  expect(files.length).toBeGreaterThan(atLeast);
-  const code = files.map((file) => [file, withoutComments(readFileSync(join(ROOT, file), 'utf8'))] as const);
-
-  // A part has values of its own, too. It writes them into its style sheet, into a `style`, or later with a function.
-  const all = code.map(([, text]) => text).join('\n');
+  ['the package', PACKAGE, 100],
+  ['the docs', codeOf('site/src/**/*.{ts,tsx,astro,css,mdx}'), 200],
+])('every value that a style of %s asks for exists', (_, code, atLeast) => {
+  expect(code.length).toBeGreaterThan(atLeast);
+  // A part has values of its own, too, and an example can use them. It writes them into its style sheet, into a `style`, or later with a function.
+  const all = [...PACKAGE, ...code].map(([, text]) => text).join('\n');
   const own = new Set([...all.matchAll(/(--[\w-]+)(?:['"`](?: as string)?\]?)?\s*:(?!:)|setProperty\(\s*['"`](--[\w-]+)['"`]/g)].map(([, one, other]) => one ?? other!));
   const beginnings = [...all.matchAll(/['"`](--[\w-]+-)\$\{/g)].map(([, start]) => start!);
 

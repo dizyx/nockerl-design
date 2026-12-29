@@ -80,7 +80,6 @@ const STYLES = `
 `;
 
 // ─── Inline stroke glyphs (currentColor so each slot tints from its token) ─────
-const IconInfo = <NockerlIcon><path d="M12 16v-4" /><path d="M12 8h.01" /><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" /></NockerlIcon>;
 const IconFilter = <NockerlIcon path="M3 4h18l-7 8v6l-4 2v-8L3 4Z" />;
 const IconArrowOut = <NockerlIcon><path d="M7 17 17 7" /><path d="M9 7h8v8" /></NockerlIcon>;
 const IconRename = <NockerlIcon><path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" /></NockerlIcon>;

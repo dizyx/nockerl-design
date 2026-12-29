@@ -274,8 +274,8 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
 
 /** The types that the package publishes, also those without our prefix, like `TabItemDef`, each with the file it comes from. */
 const PUBLISHED = new Map<string, string>();
-for (const [, names, from] of readFileSync(join(SRC_ROOT, 'index.ts'), 'utf8').matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([\w/]+)\.js'/g)) {
-  for (const [, name] of names!.matchAll(/\btype\s+(\w+)/g)) PUBLISHED.set(name!, from!);
+for (const [, isTypes, names, from] of readFileSync(join(SRC_ROOT, 'index.ts'), 'utf8').matchAll(/export\s*(type\s*)?\{([^}]*)\}\s*from\s*'\.\/([\w/]+)\.js'/g)) {
+  for (const [, name] of names!.matchAll(isTypes ? /\b(\w+)/g : /\btype\s+(\w+)/g)) PUBLISHED.set(name!, from!);
 }
 
 // ── run ─────────────────────────────────────────────────────────────────────────
