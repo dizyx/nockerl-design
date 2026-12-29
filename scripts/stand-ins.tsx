@@ -181,6 +181,8 @@ declare const entries: import('@dizyx/nockerl-react').MenuItem[];
 // == message
 declare const reply: string;
 declare const textSoFar: string;
+declare const sent: { id: string; text: string; waits?: import('@dizyx/nockerl-react').NockerlMessageWaits };
+declare function readAt(id: string, when: import('@dizyx/nockerl-react').NockerlMessageWaits): void;
 declare function retry(): void;
 declare function discard(): void;
 declare function RetryIcon(): ReactNode;
@@ -192,6 +194,10 @@ declare function SessionSettings(): ReactNode;
 declare function refresh(): void;
 declare function reset(): void;
 declare function save(): void;
+
+// == photos
+type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
+interface Picture { id: string; address: string; words: string; width: number; height: number }
 
 // == prose
 declare const cleanHtml: string;

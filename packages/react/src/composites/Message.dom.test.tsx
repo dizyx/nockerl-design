@@ -5,6 +5,7 @@ import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { contrast, lowest, resolve, THEMES } from '../../../../scripts/contrast';
 import { softInk } from '../softInk.js';
+import type { NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageStatus } from './Message.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => void | Promise<void> }).act;
@@ -50,11 +51,156 @@ test.each([
   expect(line()!.querySelector('.nk-msg__sign')!.getAttribute('aria-hidden')).toBe('true');
 });
 
-test('other words than ours, and no line when there is nothing to say', () => {
+test('other words for the status, and no line when there is nothing to say', () => {
   const { line, render } = mount(<NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" />);
   expect(line()!.textContent).toBe('Not sent: no connection');
   render(<NockerlMessage from="user">Hi</NockerlMessage>);
   expect(line() === null).toBe(true);
+});
+
+/** Goes on with the clock that the message looks at. */
+const now = performance.now.bind(performance);
+let clock = 10_000;
+const wait = (ms: number): void => void (clock += ms);
+afterEach(() => void (performance.now = now));
+/** A message that waits, and an app that does what somebody chooses. */
+function waiting(first: NockerlMessageWaits, more: Partial<React.ComponentProps<typeof NockerlMessage>> = {}) {
+  performance.now = () => clock;
+  const chosen: string[] = [];
+  const at = (waits: NockerlMessageWaits | undefined) => (
+    <NockerlMessage
+      from="user"
+      waits={waits}
+      onWaitsChange={(when) => {
+        chosen.push(when);
+        render(at(when));
+      }}
+      {...more}
+    />
+  );
+  const { host, render, article, line } = mount(at(first));
+  wait(1000);
+  const names = (): (string | null)[] => [...host.querySelectorAll('button')].map((one) => one.textContent);
+  const press = (name: string): void => void act(() => [...host.querySelectorAll('button')].find((one) => one.textContent!.startsWith(name))!.click());
+  return { host, article, line, chosen, names, press, set: (waits: NockerlMessageWaits | undefined) => render(at(waits)), focused: () => host.querySelector('button:focus')?.textContent ?? (document.activeElement === article() ? 'the message' : document.activeElement?.tagName) };
+}
+const [NOW, NEXT, DONE] = ['Now: stops the reply and reads it', 'Next step: reads it and goes on', 'When done: finishes the reply first'];
+
+test('a message that waits says when it will be read, and has the other two as buttons', () => {
+  const { article, line, names, chosen, press, set } = waiting('nextStep', { status: 'sent', meta: ['3:20 PM'] });
+  // It stands in the place of the status, with a dot, and the bubble is as pale as one that is being sent.
+  expect([line()!.querySelector('.nk-msg__about')!.textContent, names(), article().classList.contains('nk-msg--sending')]).toEqual([`${NEXT} 3:20 PM`, [NOW, DONE], true]);
+  expect(line()!.querySelectorAll('.nk-msg__sign > .nk-msg__dot').length).toBe(1);
+  press('When done');
+  expect([chosen, line()!.querySelector('.nk-msg__about')!.textContent, names()]).toEqual([['whenDone'], `${DONE} 3:20 PM`, [NOW, NEXT]]);
+  wait(1000);
+  press('Now');
+  expect([chosen.at(-1), line()!.querySelector('.nk-msg__about')!.textContent, names()]).toEqual(['now', `${NOW} 3:20 PM`, []]);
+  // Sometimes "Now" is not possible, and the app sets it back.
+  set('nextStep');
+  expect(names()).toEqual([NOW, DONE]);
+  // Read, it is a message as every other one.
+  set(undefined);
+  expect([line()!.textContent, names(), article().classList.contains('nk-msg--sending')]).toEqual(['Sent 3:20 PM', [], false]);
+});
+
+test('without the function one only sees what will happen, the actions of the app come behind it, and a reply never waits', () => {
+  const { host, render, line } = mount(<NockerlMessage from="user" waits="whenDone" actions={[{ label: 'Take it back', onClick: () => {} }]} />);
+  expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual([`${DONE}Take it back`, 1]);
+  render(<NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} actions={[{ label: 'Take it back', onClick: () => {} }]} />);
+  expect([...host.querySelectorAll('button')].map((one) => one.textContent)).toEqual([NOW, DONE, 'Take it back']);
+  render(<NockerlMessage from="agent" status="working" waits="nextStep" onWaitsChange={() => {}} />);
+  expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual(['Working', 0]);
+});
+
+test('a double click counts once, also when the app does not answer at once', () => {
+  const late: string[] = [];
+  const slow = waiting('nextStep', { onWaitsChange: (when) => void late.push(when) });
+  slow.press('When done');
+  wait(300);
+  slow.press('When done');
+  expect(late).toEqual(['whenDone']);
+  void act(() => root!.unmount());
+  slow.host.remove();
+
+  const { chosen, press, set } = waiting('nextStep');
+  press('When done');
+  wait(300);
+  press('Next step');
+  expect(chosen).toEqual(['whenDone']);
+  wait(300);
+  press('Next step');
+  expect(chosen).toEqual(['whenDone', 'nextStep']);
+  // Something else stands there since a moment ago.
+  wait(1000);
+  set('whenDone');
+  press('Next step');
+  expect(chosen).toHaveLength(2);
+});
+
+test('a key that is held down chooses once', () => {
+  const { host } = waiting('nextStep');
+  const key = (repeat: boolean): boolean => host.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }));
+  expect([key(false), key(true)]).toEqual([true, false]);
+});
+
+test('the focus stays in the line, and at the message when there is nothing left to choose', () => {
+  const { host, focused, press, set } = waiting('nextStep');
+  const [first, second] = host.querySelectorAll('button');
+  second!.focus();
+  press('When done');
+  // The same place, with the other word. So a second Enter takes it back, and does not stop the reply.
+  expect(focused()).toBe(NEXT);
+  wait(1000);
+  first!.focus();
+  press('Now');
+  expect([focused(), host.querySelector('article')!.tabIndex]).toEqual(['the message', -1]);
+  // Read while somebody is at a button.
+  set('nextStep');
+  host.querySelector('button')!.focus();
+  set(undefined);
+  expect(focused()).toBe('the message');
+  // Somebody who is somewhere else stays there.
+  const field = document.body.appendChild(document.createElement('input'));
+  set('nextStep');
+  field.focus();
+  set('now');
+  expect(document.activeElement === field).toBe(true);
+});
+
+test('a message that the app has made focusable itself stays like that, and its ref is the message', () => {
+  const ref = React.createRef<HTMLElement>();
+  const { host, focused, press } = waiting('nextStep', { tabIndex: 0, ref });
+  host.querySelector('button')!.focus();
+  press('Now');
+  expect([focused(), host.querySelector('article')!.tabIndex, ref.current === host.querySelector('article')]).toEqual(['the message', 0, true]);
+});
+
+test('a click with the mouse takes no focus away from the field', () => {
+  const { host } = waiting('nextStep');
+  const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+  host.querySelector('button')!.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+});
+
+test('each change is read out once, and that it has been read is quiet', () => {
+  const { set } = waiting('nextStep');
+  expect(heard()).toEqual([]);
+  for (const when of ['whenDone', 'whenDone', 'nextStep', 'now', undefined] as const) set(when);
+  expect(heard()).toEqual(['Reads it when done', 'Reads it at the next step', 'Reads it now']);
+});
+
+test('an app can say why "Now" is not possible, and that is read out once', () => {
+  const at = (waits: NockerlMessageWaits, statusText?: string) => <NockerlMessage from="user" waits={waits} statusText={statusText} onWaitsChange={() => {}} />;
+  const { host, render, line } = mount(at('now'));
+  render(at('nextStep', 'Next step, subagents still work'));
+  expect([line()!.querySelector('.nk-msg__about')!.textContent, host.querySelectorAll('button').length]).toEqual(['Next step, subagents still work', 2]);
+  render(at('nextStep', 'Next step, subagents still work'));
+  render(at('nextStep', 'Next step, one subagent still works'));
+  // Its end is no news.
+  render(at('nextStep'));
+  expect(line()!.querySelector('.nk-msg__about')!.textContent).toBe(NEXT);
+  expect(heard()).toEqual(['Next step, subagents still work', 'Next step, one subagent still works']);
 });
 
 test('bad news is read out once, and only when it is news', () => {
