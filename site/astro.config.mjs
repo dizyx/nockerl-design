@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
+import { samplesInColor } from './src/codeColors';
 import { menu } from './src/menu';
 
 // Nockerl Design: documentation site.
@@ -73,9 +74,12 @@ export default defineConfig({
       // Theme Expressive-Code's SURFACE from our tokens so code blocks read as our own
       // panel (token hairline + panel radius, flat) and the LIGHT-mode code surface is
       // differentiated (white card on the grey page, not grey-on-grey). `--nk-code-bg` is
-      // defined per theme in theme.css; syntax token colours stay Starlight's EC defaults.
+      // defined per theme in theme.css. The words have the six colors of a code block.
       expressiveCode: {
+        shiki: false,
+        plugins: [samplesInColor],
         styleOverrides: {
+          codeForeground: 'var(--color-on-card)',
           codeBackground: 'var(--nk-code-bg)',
           borderColor: 'var(--color-card-hairline)',
           borderRadius: 'var(--radius-panel)',
