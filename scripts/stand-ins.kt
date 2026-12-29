@@ -176,6 +176,14 @@ val emailError: String? = null
 // == file-upload
 fun attach(uris: List<Uri>) {}
 
+// == floating-pills
+@Composable fun Chat(session: String) {}
+val tasksIcon = Icons.Filled.Check
+val filesIcon = Icons.Filled.Check
+val cloudIcon = Icons.Filled.Check
+fun createSession() {}
+fun showActions(session: String) {}
+
 // == form-layout
 var name by mutableStateOf("")
 var email by mutableStateOf("")

@@ -136,6 +136,7 @@ class AskedBeforehandTest {
             "an open one with a long text" to {
                 NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
             },
+            "the sessions of a project" to { Bar(GreenhouseSessions) },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },

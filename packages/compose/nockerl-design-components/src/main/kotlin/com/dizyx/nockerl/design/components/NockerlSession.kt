@@ -1,0 +1,100 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.vector.ImageVector
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+/** How a session is doing. It is never two of these at once. */
+enum class NockerlSessionState(
+    /** What a screen reader says. */
+    internal val said: String?,
+) {
+    /** It waits for an answer. A yellow hand. */
+    ASKS("waits for an answer"),
+
+    /** Something went wrong. A red sign. */
+    FAILED("failed"),
+
+    /** It works right now. A thin ring that turns. */
+    WORKS("works"),
+
+    /** It has said something that nobody has read yet. A cyan dot. */
+    NEW("something new"),
+
+    /** Nothing goes on there. A gray dot. */
+    RESTS(null),
+}
+
+/** One session of a project, for a [NockerlSessionChip] and a [NockerlSessionChipsBar]. */
+@Immutable
+data class NockerlSession(
+    /** Its own name for the app. No other session of the project has the same one. */
+    val id: String,
+    /** What it is called: "Builder 2". */
+    val name: String,
+    val state: NockerlSessionState = NockerlSessionState.RESTS,
+    /** How full its context is, from 0 to 1. Without it, the line below the name stays empty. */
+    val context: Float? = null,
+    /** How many subagents run for it. */
+    val subagents: Int = 0,
+    /** Which model answers there, and whose budget that uses. */
+    val runsOn: NockerlRunsOn? = null,
+) {
+    /** "Primary, works, 2 subagents, context 58 percent full". */
+    internal val said: String
+        get() =
+            listOfNotNull(
+                name,
+                state.said,
+                if (subagents == 1) "1 subagent" else "$subagents subagents".takeIf { subagents > 0 },
+                context?.let { "context ${(it.coerceIn(0f, 1f) * 100).roundToInt()} percent full" },
+            ).joinToString()
+}
+
+/** What a [NockerlSession] runs on. It stands in the lower edge of a [NockerlSessionChipsBar]. */
+@Immutable
+data class NockerlRunsOn(
+    /** What answers: "Large 2.1". */
+    val model: String,
+    /** Whose budget it uses: "Personal 2". A model on a machine of one's own has none. */
+    val account: String? = null,
+    /** A sign for where it runs, like a cloud. */
+    val icon: ImageVector? = null,
+    /** How much of that budget is left, from 0 to 1. Without it, nobody knows. */
+    val left: Float? = null,
+    /** When the budget begins anew, ready to read: "7 AM". */
+    val until: String? = null,
+) {
+    /** From here on somebody should know it. */
+    internal val isLow: Boolean get() = left != null && left <= LOW
+    internal val isEmpty: Boolean get() = left != null && left <= 0f
+
+    /** "12% left", or "empty until 7 AM". */
+    internal val warning: String?
+        get() =
+            when {
+                isEmpty -> if (until == null) "empty" else "empty until $until"
+                // Whatever is left is never nothing.
+                isLow -> "${ceil((left ?: 0f) * 100).toInt()}% left"
+                else -> null
+            }
+
+    private companion object {
+        const val LOW = 0.15f
+    }
+}
+
+/** Something that belongs to a whole project, like its tasks or its files. */
+@Immutable
+data class NockerlTool(
+    /** Its own name for the app. */
+    val id: String,
+    /** What it is called: "Tasks". Where there is little room, one only sees its [icon]. */
+    val label: String,
+    val icon: ImageVector,
+    /** A number behind its name, like how many tasks are open. */
+    val count: Int = 0,
+) {
+    internal val said: String get() = if (count > 0) "$label, $count" else label
+}

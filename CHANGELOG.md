@@ -10,6 +10,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Android
 
+- **New: `NockerlSessionChipsBar`,** all sessions of a project in one floating pill above the chat, and `NockerlSessionChip` for one of them alone. Each says how it is doing, how many subagents run for it, and how full its context is. With more sessions than have room they scroll, but the open one always stays in view, and a yellow hand at the edge says that somebody waits further on. In the upper edge stands the name of the project, and in the lower one what the open session runs on, yellow when its budget runs low.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
 
 ## 2.8.0
