@@ -20,7 +20,7 @@ The names are the ones that the signs have there:
 | --- | --- | --- | --- |
 | [Lucide](https://lucide.dev) 1.96.0 | [ISC, and MIT for what it has from Feather](packages/react/licenses/ISC-Lucide.txt) | `arrow-up`, `ban`, `bot`, `braces`, `brain`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-down-up`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `code`, `cog`, `copy`, `cpu`, `external-link`, `git-branch`, `hand`, `info`, `layout-grid`, `mic`, `minus`, `plus`, `scissors`, `square`, `sun`, `triangle-alert`, `x` | `ban`, `bot`, `brain`, `check`, `chevron-down`, `chevrons-down-up`, `circle-alert`, `clock`, `cog`, `copy`, `cpu`, `git-branch`, `hand`, `repeat`, `scissors`, `square`, `triangle-alert`, `x` |
 | [Feather](https://feathericons.com) 4.29.2 | [MIT](packages/react/licenses/MIT-Feather.txt) | `alert-triangle`, `file-text`, `folder`, `image`, `list`, `menu`, `moon`, `user` | |
-| [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `content_copy`, `mic`, `schedule` |
+| [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `mic`, `schedule` |
 
 We changed some of them: they are smaller, have rounder numbers, or miss a small line. All other signs are our own, and so
 are the logos. The website has more signs from Lucide and Feather in its examples.
@@ -35,7 +35,7 @@ In the head of a code box, a small gray sign says which language it is. We took 
 behind them,** and most of them are trademarks. They only say which language stands in a box, and nobody of those projects
 stands behind us.
 
-In `@dizyx/nockerl-react`: `astro`, `bash`, `c`, `clojure`, `cpp`, `css`, `dart`, `docker`, `dotnet`, `elixir`, `erlang`, `fsharp`, `go`, `gradle`, `graphql`, `haskell`, `html`, `javascript`, `json`, `julia`, `kotlin`, `markdown`, `mdx`, `python`, `react`, `rust`, `scala`, `svelte`, `swift`, `toml`, `typescript`, `xml`, `yaml`.
+In `@dizyx/nockerl-react` and in `design-components`: `astro`, `bash`, `c`, `clojure`, `cpp`, `css`, `dart`, `docker`, `dotnet`, `elixir`, `erlang`, `fsharp`, `go`, `gradle`, `graphql`, `haskell`, `html`, `javascript`, `json`, `julia`, `kotlin`, `markdown`, `mdx`, `python`, `react`, `rust`, `scala`, `svelte`, `swift`, `toml`, `typescript`, `xml`, `yaml`.
 
 Three of them ask for more:
 

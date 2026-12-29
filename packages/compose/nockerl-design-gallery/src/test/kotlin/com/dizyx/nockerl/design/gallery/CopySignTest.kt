@@ -34,19 +34,17 @@ class CopySignTest {
     fun host() = declareHostActivity()
 
     @Test
-    fun `a code box and a message have the sign that they were drawn with, and everywhere else it is ours`() {
+    fun `everywhere it is the same sign, as large as its place needs it`() {
         val parts: List<Triple<String, Size, @Composable () -> Unit>> =
             listOf(
-                // It fills 22 of 24, in both directions.
                 Triple("Copy code", drawn(16), { NockerlCodeBlock("bun test", filename = "Command") }),
                 Triple("Copy code", drawn(16), { NockerlCodeBlock("bun test") }),
                 Triple("Copy code", drawn(14), { NockerlCodeBlock("bun test", filename = "Input", size = SLIM) }),
                 Triple("Copy code", drawn(14), { NockerlSubagentTool("grep", SearchIcon, input = "a") }),
                 Triple("Copy message", drawn(13), { NockerlMessage(from = AGENT, onCopy = {}) { Text("Hm") } }),
-                // Ours is higher than it is wide: 19 and 22 of 24.
-                Triple("Copy", ours(20), { NockerlCopyButton(onCopy = {}) }),
-                Triple("Copy", ours(20), { NockerlMessage(from = AGENT) { NockerlCopyButton(onCopy = {}) } }),
-                Triple("Copy id", ours(16), { NockerlKeyValue(listOf(NockerlKeyValueItem("id", "a", mono = true))) }),
+                Triple("Copy", drawn(20), { NockerlCopyButton(onCopy = {}) }),
+                Triple("Copy", drawn(20), { NockerlMessage(from = AGENT) { NockerlCopyButton(onCopy = {}) } }),
+                Triple("Copy id", drawn(16), { NockerlKeyValue(listOf(NockerlKeyValueItem("id", "a", mono = true))) }),
             )
         for ((name, size, part) in parts) {
             showInChat(density = 4f, content = part) {
@@ -57,9 +55,8 @@ class CopySignTest {
         }
     }
 
+    /** The sign fills 22 of 24, in both directions. */
     private fun drawn(size: Int) = Size(size * 22 / 24f, size * 22 / 24f)
-
-    private fun ours(size: Int) = Size(size * 19 / 24f, size * 22 / 24f)
 
     /** Where something is drawn in this button. */
     private fun ComposeUiTest.sign(name: String): Rect {

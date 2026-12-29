@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parse } from 'opentype.js';
 import { LANGUAGE_PATHS } from '../packages/react/src/languagePaths';
+import { OTHER_NAMES } from '../packages/react/src/languageSign';
 
 const ROOT = join(import.meta.dir, '..');
 const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
@@ -64,13 +65,24 @@ test.each(PACKAGES)('$code names every sign from others, and brings its license'
 });
 
 test('every sign of a language has its name in THIRD-PARTY.md, and two of them bring their license', () => {
-  const listed = read('THIRD-PARTY.md').match(/In `@dizyx\/nockerl-react`: ([^.]+)\./)![1]!;
+  const listed = read('THIRD-PARTY.md').match(/In `@dizyx\/nockerl-react` and in `design-components`: ([^.]+)\./)![1]!;
   expect([...listed.matchAll(/`(\w+)`/g)].map(([, name]) => name!)).toEqual(Object.keys(LANGUAGE_PATHS).sort());
-  for (const [file, owner] of [['MIT-JavaScript-Logo.txt', 'Christopher Williams'], ['MIT-Bash-Logo.txt', "ol' dirty bashnerds"]] as const) {
-    const text = read(`packages/react/licenses/${file}`);
-    expect(text).toContain(owner);
-    expect(text).toContain('Permission is hereby granted, free of charge');
-  }
+  for (const [file, owner] of [['MIT-JavaScript-Logo.txt', 'Christopher Williams'], ['MIT-Bash-Logo.txt', "ol' dirty bashnerds"]] as const)
+    for (const { licenses } of PACKAGES) {
+      const text = read(join(licenses, file));
+      expect(text).toContain(owner);
+      expect(text).toContain('Permission is hereby granted, free of charge');
+    }
+});
+
+test('Android draws the same signs of languages as the web, and knows them by the same names', () => {
+  const kotlin = read(join(PACKAGES[1]!.code, 'kotlin/com/dizyx/nockerl/design/components/LanguagePaths.kt'));
+  // A long path stands there in pieces: "M1 2" + "h3".
+  const entries = (text: string) =>
+    Object.fromEntries([...text.matchAll(/"(\w+)" to\s+((?:"[^"]*"\s*\+?\s*)+),/g)].map(([, name, pieces]) => [name!, [...pieces!.matchAll(/"([^"]*)"/g)].map(([, piece]) => piece).join('')]));
+  const [paths, names] = kotlin.split('val OtherLanguageNames');
+  expect(entries(paths!)).toEqual(LANGUAGE_PATHS);
+  expect(entries(names!)).toEqual(OTHER_NAMES);
 });
 
 test('the package on npm takes the licenses along', () => {

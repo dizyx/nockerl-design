@@ -87,9 +87,8 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb--sm { --cb-box: 16px; --cb-stroke: 2px; }
 .nk-cb--disabled { cursor: not-allowed; }
 
-/* In the hit area, padding pushes the pressable region to ≥24px so the 16/20px box
-   still clears the target law, while negative margin keeps the box's visual edge
-   aligned with the label's first line (box height == label.large line-height). */
+/* The part that takes the click is larger than the box, and lies over the free space around it.
+   The box itself begins where the row begins, so that it stands right below the name of a field. */
 .nk-cb__hit {
   box-sizing: border-box;
   position: relative; flex: 0 0 auto; isolation: isolate;
@@ -99,8 +98,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
      Sizing the slot to the box instead (height:--cb-box) would top-align a sm box ~2px
      high against the 20px line. */
   width: var(--cb-box); height: var(--font-line-height-20);
-  padding: var(--space-1); margin: calc(var(--space-1) * -1);
-  margin-top: 0;
+  padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
   border-radius: var(--radius-control);
 }
 
