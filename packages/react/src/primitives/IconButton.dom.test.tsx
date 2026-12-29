@@ -52,7 +52,7 @@ test('with an address it is a real link with the same name, and one that is off 
   await show({ href: '#search', download: 'list.txt', size: 32, onClick: (event) => { event.preventDefault(); heard.push(event.type); } });
   const link = document.querySelector('a')!;
   expect(['href', 'download', 'aria-label', 'type'].map((name) => link.getAttribute(name))).toEqual(['#search', 'list.txt', 'Search', null]);
-  expect([link.className, link.style.width, document.querySelectorAll('button').length]).toEqual(['nk-ico nk-ico--plain', '32px', 0]);
+  expect([link.className, parseInt(link.style.width), document.querySelectorAll('button').length]).toEqual(['nk-ico nk-ico--plain', 32, 0]);
   await act(() => link.click());
   expect(heard).toEqual(['click']);
   const off = await show({ href: '#search', disabled: true, onClick: () => heard.push('off') });

@@ -32,12 +32,15 @@ async function look(tag: 'a' | 'button'): Promise<[string, PNG][]> {
   return seen;
 }
 
+/** So many pixels at the edge of a letter can come out another way, from one picture of the same thing to the next. A line below the words has a hundred. */
+const CHANCE = 4;
+
 test('a link looks like the button, whatever somebody does with it', async () => {
   const buttons = await look('button');
   await page.evaluate(() => (globalThis as unknown as { asLinks: () => void }).asLinks());
   const links = await look('a');
   expect([buttons.length, links.length]).toEqual([72, 72]);
-  expect(buttons.filter(([, button], at) => compare(button, links[at]![1]).changed > 0).map(([state]) => state)).toEqual([]);
+  expect(buttons.filter(([, button], at) => compare(button, links[at]![1]).changed > CHANCE).map(([state]) => state)).toEqual([]);
   // And the pictures of one of them are not all the same.
   expect(new Set(buttons.filter(([state]) => state.startsWith('4 ')).map(([, picture]) => Bun.hash(picture.data))).size).toBeGreaterThan(2);
 }, 60_000);
