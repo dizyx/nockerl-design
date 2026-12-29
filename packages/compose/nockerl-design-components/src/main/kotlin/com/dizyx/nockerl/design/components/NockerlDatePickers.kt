@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.softInk
 
@@ -106,6 +108,9 @@ fun NockerlDatePicker(
  * `null` mid-selection. Bounds clamp via the same [SelectableDates] +
  * [nockerlClampMillis] contract as the single picker.
  *
+ * Its months scroll by themselves, and it takes all of the height that it gets. In something that scrolls, too, there is
+ * no end to that height. There it is as high as a dialog with a calendar.
+ *
  * @param startDateMillis current range start (UTC millis), or `null`.
  * @param endDateMillis current range end (UTC millis), or `null`.
  * @param onRangeSelected fires with the (bounds-clamped) start/end, either nullable.
@@ -145,7 +150,7 @@ fun NockerlDateRangePicker(
     val colors = LocalNockerlColors.current
     DateRangePicker(
         state = state,
-        modifier = modifier,
+        modifier = modifier.withAnEnd(),
         // The days in between are words on a tint of their own color.
         colors =
             DatePickerDefaults.colors(
@@ -153,6 +158,17 @@ fun NockerlDateRangePicker(
             ),
     )
 }
+
+/** A list that scrolls crashes when there is no end to the room for it. */
+private fun Modifier.withAnEnd(): Modifier =
+    layout { measurable, room ->
+        val high = if (room.hasBoundedHeight) room.maxHeight else maxOf(room.minHeight, CALENDAR_HIGH.roundToPx())
+        val calendar = measurable.measure(room.copy(maxHeight = high))
+        layout(calendar.width, calendar.height) { calendar.placeRelative(0, 0) }
+    }
+
+/** So high does Material make a dialog with a calendar. */
+private val CALENDAR_HIGH = 568.dp
 
 /**
  * Time picker under the shared contract.
