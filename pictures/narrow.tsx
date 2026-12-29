@@ -122,6 +122,7 @@ const PARTS: Record<string, ReactNode> = {
   tree: <NockerlTree nodes={[{ id: 'a', kind: 'file', name: LONG }]} expandedIds={new Set()} ariaLabel="x" />,
   message: <NockerlMessage from="agent" status="failed" statusText={LONG} meta={[LONG]}>{LONG}</NockerlMessage>,
   'system line': <NockerlSystemLine text={LONG} />,
+  'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} defaultExpanded />,
   thinking: <NockerlThinking defaultExpanded label={LONG} detail={LONG} text={LONG} />,
   'tool card': <NockerlToolCard icon={icon} name={LONG} line={LONG} labels={[LONG]} secondLine={LONG} status="done" time="2s" defaultExpanded />,
   facts: <NockerlKeyValue items={[{ label: LONG, value: LONG }]} />,

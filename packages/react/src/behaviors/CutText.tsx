@@ -16,8 +16,9 @@ import { MoreButton } from '../primitives/MoreButton.js';
 export interface CutTextProps {
   /** So many lines are shown at first. */
   lines: number;
-  /** What the button says, and what it says when everything is shown. */
-  more?: string | undefined;
+  /** What the button says. It can say how many lines there are. */
+  more?: string | ((lines: number) => string) | undefined;
+  /** And what it says when everything is shown. */
   less?: string | undefined;
   /** Which text it is. A screen reader hears it behind the words of the button. */
   about?: string | undefined;
@@ -41,17 +42,20 @@ export const CUT_TEXT_STYLES = `
 
 export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, children }: CutTextProps) {
   const box = useRef<HTMLDivElement>(null);
-  const [tall, setTall] = useState(false);
+  /** How many lines the text has, as one sees them. */
+  const [count, setCount] = useState(0);
+  const tall = count > lines;
   const [open, setOpen] = useState(false);
   const comesBack = useBackIntoView(box, open);
   useLayoutEffect(() => {
     const text = box.current!.firstElementChild!;
-    const look = (): void => setTall(text.scrollHeight > lines * parseFloat(getComputedStyle(text).lineHeight) + 1);
+    // `scrollHeight` is a whole number, and can be one too many.
+    const look = (): void => setCount(Math.ceil((text.scrollHeight - 1) / parseFloat(getComputedStyle(text).lineHeight)));
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(text);
     return () => sizes.disconnect();
-  }, [children, lines]);
+  }, [children]);
   // The button at the text and the one below it take turns, and the keyboard goes along.
   const button = useRef<HTMLButtonElement>(null);
   const moves = useRef(false);
@@ -64,7 +68,7 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
     moves.current = quiet;
     setOpen(!open);
   };
-  const word = open ? less : more;
+  const word = open ? less : typeof more === 'string' ? more : more(count);
   const label = about && `${word}: ${about}`;
 
   return (

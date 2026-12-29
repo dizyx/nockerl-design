@@ -218,6 +218,8 @@ declare const endpoint: string;
 
 // == system-line
 declare function CompactIcon(): ReactNode;
+declare function EraserIcon(): ReactNode;
+declare const summary: string;
 
 // == table
 interface Session { id: string; name: string; state: string; cost: number }
