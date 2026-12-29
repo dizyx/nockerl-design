@@ -11,11 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -214,22 +217,28 @@ class MessageWaitsTest {
     }
 
     @Test
-    fun `whoever is at a button of a message that is read right then is at the message`() {
+    fun `whoever is at a button of a message that is read right then is at the message, and nobody else`() {
         lateinit var input: InputModeManager
+        lateinit var keys: FocusManager
         showInChat(content = {
             input = LocalInputModeManager.current
+            keys = LocalFocusManager.current
+            TextField("Then", {})
             Waiting()
         }) {
             runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+            onNode(hasSetTextAction()).requestFocus()
             waits = null
             waitForIdle()
-            assertEquals("nobody was there", emptyList<Rect>(), focused())
+            onNode(hasSetTextAction()).assertIsFocused()
             waits = NEXT_STEP
             waitForIdle()
-            button(DONE_DOES).requestFocus()
+            runOnIdle { keys.moveFocus(FocusDirection.Next) }
+            button(NOW_DOES).assertIsFocused()
             waits = null
             waitForIdle()
-            assertEquals(1, focused().size)
+            val words = onNode(hasText("Leave the login alone")).fetchSemanticsNode().place
+            assertTrue("${focused()}, $words", focused().single().contains(words.center))
         }
     }
 

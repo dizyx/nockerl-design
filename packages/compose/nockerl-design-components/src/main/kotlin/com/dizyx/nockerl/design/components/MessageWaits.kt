@@ -2,7 +2,6 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -33,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
-import com.dizyx.nockerl.design.tokens.Space
 import kotlinx.coroutines.delay
 
 /** When a message will be read that somebody has sent while a reply is still being written. */
@@ -130,7 +128,7 @@ private fun isNew(
 internal fun OtherWays(
     waits: NockerlWaits,
     onWaitsChange: (NockerlWaits) -> Unit,
-    side: Alignment.Horizontal,
+    rows: RowsLayout,
     focus: MessageFocus,
 ) {
     var counts by remember { mutableStateOf(false) }
@@ -141,11 +139,7 @@ internal fun OtherWays(
         counts = true
     }
     if (waits == NockerlWaits.NOW) return
-    FlowRow(
-        modifier = focus.atButtons,
-        horizontalArrangement = Arrangement.spacedBy(Space.space4, side),
-        verticalArrangement = Arrangement.spacedBy(Space.space2),
-    ) {
+    InRows(rows, focus.atButtons) {
         for (other in NockerlWaits.entries.filter { it != waits }) {
             val choose = {
                 if (counts) {

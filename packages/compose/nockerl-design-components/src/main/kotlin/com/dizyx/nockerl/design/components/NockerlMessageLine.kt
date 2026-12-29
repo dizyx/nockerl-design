@@ -6,7 +6,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -84,16 +83,11 @@ internal fun NockerlMessageLine(
         }
         val hasWord = waits != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Space.space4, side),
-                verticalArrangement = Arrangement.spacedBy(Space.space2),
-            ) {
+            val rows = if (side == Alignment.End) AtEnd else AtStart
+            InRows(rows.things) {
                 if (hasWord || meta.isNotEmpty()) {
-                    FlowRow(
-                        // One stop for a screen reader: "Sent, 10:25 AM".
-                        modifier = Modifier.semantics(mergeDescendants = true) {},
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, side),
-                    ) {
+                    // One stop for a screen reader: "Sent, 10:25 AM".
+                    InRows(rows.words, Modifier.semantics(mergeDescendants = true) {}) {
                         when {
                             waits != null -> WaitsWord(waits, text = statusText)
                             status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
@@ -101,12 +95,26 @@ internal fun NockerlMessageLine(
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
                     }
                 }
-                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, side, focus)
+                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, rows.things, focus)
                 for (action in actions) ActionWord(action)
             }
         }
     }
 }
+
+/** How what stands in the line breaks into rows, on the side of the one who wrote the message. */
+private class LineRows(
+    atEnd: Boolean,
+) {
+    /** What belongs together, like a word with a time, or one button. */
+    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, atEnd, fills = false)
+
+    /** A word, and what else there is to say. */
+    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, atEnd, fills = false)
+}
+
+private val AtStart = LineRows(atEnd = false)
+private val AtEnd = LineRows(atEnd = true)
 
 /** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
 @Composable
