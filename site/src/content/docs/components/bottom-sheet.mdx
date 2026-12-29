@@ -1,6 +1,6 @@
 ---
 title: Bottom sheet
-description: A drag-handle panel that rises from the bottom edge for focused, modal tasks.
+description: A panel that comes up from the lower edge, for a list of things to do or to set. The page behind it waits.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -13,12 +13,9 @@ import DocCallout from '../../../components/DocCallout.astro';
   <BottomSheetDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="No X by default (Material canon)">
-A bottom sheet has **no close (X) button** by default. The canonical dismissal is the
-**drag handle** (the grabber at the top) plus a **scrim tap** plus <kbd>Esc</kbd>. The X is
-**opt-in** via `showClose`. Reserve it for the rare case that genuinely needs a persistent,
-always-visible dismiss affordance. Every platform follows the same rule (see the Kotlin /
-Compose guidance below).
+<DocCallout tone="tip" title="It has no X">
+A tap beside the sheet closes it, and <kbd>Esc</kbd> as well. On Android, somebody can also pull it down. On the web, the small bar at the
+top is only a sign, and nothing can be pulled there. With `showClose` it gets an X, for the rare one that needs it.
 </DocCallout>
 
 On a phone, it is as wide as the screen. In a wide window, it is at most 640 wide and stands in the middle.
@@ -29,8 +26,7 @@ On a phone, it is as wide as the screen. In a wide window, it is at most 640 wid
 <Fragment slot="typescript">
 
 ```tsx
-// It lies above the whole page. Only with showClose is there a
-// close button: the grip, a tap outside and Escape all
+// It lies above the whole page. A tap beside it and Escape
 // close it, and the focus goes back to where it was.
 import { NockerlBottomSheet, NockerlListItem } from '@dizyx/nockerl-react';
 
@@ -76,22 +72,19 @@ NockerlBottomSheet(onDismissRequest = onDismiss) {
 
 It ships for web and Kotlin. On an iPhone, SwiftUI's own sheet does the same job, and macOS has no such idea.
 
-## Session-management views (configs, not components)
+## What stands in one
 
-Per the component-vs-view rule, the session
-sheets are **pure configurations** of this sheet + shipped parts; none of them is a
-new component. The settings form in the demo above is exactly this shape:
+A sheet is only the frame. What is in it comes from other parts:
 
-| View | Sheet body composes | Notes |
-|------|--------------------|-------|
-| **Session create / edit** | [`TextField`](/components/text-field/) (name) + [`Select`](/components/select/) (harness/model) + [`Switch`](/components/switch/) rows + [`SegmentedControl`](/components/segmented-control/) | the demo's settings form, with a full-width confirm |
-| **Session switcher / picker** | [`ListItem`](/components/list-item/) rows (a selected row has a cyan edge and a check) | rename / delete / fork confirms hand off to [`Dialog`](/components/dialog/) |
-| **Override controls** | [Form layout](/components/form-layout/) sections over the same field primitives | per-session provider overrides |
-| **Streaming target** | [`RadioGroup`](/components/radio-group/) or `ListItem` selection | one target, marked with a cyan edge and a check |
-| **Sampling advanced** | [`Slider`](/components/slider/) + `RangeSlider` + [`Stepper`](/components/stepper/) + `Switch` | several fine settings together |
+| For what | What is in it |
+| --- | --- |
+| A new session, or changing one | A [field](/components/text-field/) for its name, a [select](/components/select/) for the model, and a few [switches](/components/switch/) |
+| Another session | A [list](/components/list-item/). The open one has a cyan edge and a check |
+| One of several things | A [radio group](/components/radio-group/) |
+| Fine settings | [Sliders](/components/slider/) and switches, below each other |
+| A question of an agent | The [approval](/components/approval-content/), with its buttons in the `footer` |
 
-Approval moments inside a sheet use the [Approval content](/components/approval-content/)
-anatomy. Its CTA row pins in this sheet's `footer` slot.
+Whoever deletes something from a sheet gets a [dialog](/components/dialog/) before that.
 
 ## Parameters
 

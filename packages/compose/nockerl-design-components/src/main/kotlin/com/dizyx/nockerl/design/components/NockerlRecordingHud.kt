@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,8 +71,7 @@ import kotlin.math.ln
  * bottom edge, holding still while live. Default (no wrapper) = in place, unchanged.
  *
  * **Golden determinism:** pass [animate] = false to freeze the dot pulse at
- * peak; the meter draws [amplitudes] directly. The transcribing spinner is infinite
- * motion: document it, don't snapshot it (the search-field spinner precedent).
+ * peak; the meter draws [amplitudes] directly.
  *
  * @param modifier outer modifier (the host places this directly above the pill).
  * @param phase the dictation phase (drives the morphing content + border tone).
@@ -251,11 +249,7 @@ private fun HudContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    color = colors.accentPrimary,
-                    strokeWidth = 2.dp,
-                )
+                NockerlSpinner(size = NockerlSpinnerSize.XS)
                 StatusWord(transcribingLabel)
             }
         }

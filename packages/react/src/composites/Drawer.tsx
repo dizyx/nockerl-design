@@ -51,24 +51,26 @@ export type DrawerMode = NavSurfaceMode | 'modal';
 export type NavSurfaceSide = DrawerEdge;
 
 export interface NockerlDrawerProps {
-  /** Whether the drawer is presented. */
+  /** Whether it is open. */
   open: boolean;
-  /** Dismiss handler: scrim tap, Esc, or the close button. */
+  /** Called when somebody wants to close it: with the X, Escape, or a click beside it. */
   onDismiss: () => void;
-  /** Which vertical edge the panel is anchored to + slides from. */
+  /** At which side it stands, and comes in from. */
   edge?: DrawerEdge | undefined;
-  /** 'overlay' = the drawer role (scrim + focus trap); 'inline' = the persistent nav-rail role
-   *  (no scrim, app stays live). 'modal' is a deprecated alias of 'overlay'. Default 'overlay'. */
+  /**
+   * `overlay` lies above the page, which gets darker and waits. `inline` lies at the edge of the element around it, which needs a `position`,
+   * and everything beside it can still be used. `modal` is the old name of `overlay`.
+   */
   mode?: DrawerMode | undefined;
-  /** Accessible title shown in the header (carries the dialog/region name). */
+  /** Its title. A screen reader says it when the drawer opens. */
   title: string;
-  /** Optional supporting line under the title. */
+  /** A smaller line below the title. */
   subtitle?: string | undefined;
-  /** Optional right-aligned action row pinned to the panel footer. */
+  /** What stays in view at the bottom while the rest scrolls, like the buttons. */
   footer?: React.ReactNode | undefined;
   /** Leave it out, and the drawer lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;
-  /** Panel body: a nav list (left) or detail content (right). */
+  /** What is in it: the places of an app, or the details of something. */
   children: React.ReactNode;
 }
 

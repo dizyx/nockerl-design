@@ -4,12 +4,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.8.0
 
-### React
+### Android
 
-- **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
-- **Two people in a `NockerlAvatarStack` can have the same name.** React complained about it, and could lose one of them.
-- **A screen reader passes over a `NockerlSparkline` without an `ariaLabel`.** It said "image", and nothing more. In a `NockerlNodeCell` it hears everything once now, "online" and the numbers.
-- **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
+- **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
+- **Wherever something runs, the same thin ring turns:** in a `NockerlJobRow`, a `NockerlTodoWidget`, a `NockerlSearchField` and the recording HUD. They still had the one of Material, which is thicker and gets longer and shorter while it turns. It is `NockerlSpinner`, as on the web. And a screen reader says "Running" for a job that runs, or what the app gives as `stateDescription`.
 
 ## 2.7.0
 

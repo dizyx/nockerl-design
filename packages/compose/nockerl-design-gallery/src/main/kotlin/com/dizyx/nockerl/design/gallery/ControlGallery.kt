@@ -23,6 +23,11 @@ import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlCheckboxSize
 import com.dizyx.nockerl.design.components.NockerlChip
+import com.dizyx.nockerl.design.components.NockerlJobRow
+import com.dizyx.nockerl.design.components.NockerlJobState
+import com.dizyx.nockerl.design.components.NockerlRecordingHud
+import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase
+import com.dizyx.nockerl.design.components.NockerlSearchField
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSegmentedSize
 import com.dizyx.nockerl.design.components.NockerlSettingsRow
@@ -30,6 +35,9 @@ import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlSpinnerSize
 import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlSwitchSize
+import com.dizyx.nockerl.design.components.NockerlTodoItem
+import com.dizyx.nockerl.design.components.NockerlTodoState
+import com.dizyx.nockerl.design.components.NockerlTodoWidget
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
@@ -347,6 +355,22 @@ fun GallerySwitches() {
                 }
             }
         }
+    }
+}
+
+/** Wherever something runs, the same ring turns: in a job, in a step of a list, in a search, and while speech becomes text. */
+@ShowkaseComposable(name = "Spinner · Whatever runs", group = GROUP)
+@Preview
+@Composable
+fun GalleryWhateverRuns() {
+    GalleryGroupFullWidth {
+        NockerlJobRow(title = "Run all tests", state = NockerlJobState.RUNNING, detail = "48 of 61", time = "2m 10s")
+        NockerlTodoWidget(
+            items = listOf(NockerlTodoItem("Run all tests", NockerlTodoState.RUNNING)),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        NockerlSearchField(value = "deployment", onValueChange = {}, modifier = Modifier.fillMaxWidth(), loading = true)
+        NockerlRecordingHud(phase = NockerlRecordingHudPhase.TRANSCRIBING, animate = false)
     }
 }
 

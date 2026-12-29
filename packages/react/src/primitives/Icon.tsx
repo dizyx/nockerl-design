@@ -46,15 +46,15 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 export interface NockerlIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'name' | 'children'> {
-  /** Registry glyph (exact-match only - else use `path`). */
+  /** One of the eight that come with it. */
   name?: IconName | undefined;
-  /** Exact path 'd' for a bespoke glyph. */
+  /** Any other one: the `d` of its path, in a box of 24 by 24. */
   path?: string | undefined;
-  /** Multi-element glyph: raw <path>/<circle>/... children. */
+  /** One of several shapes, like a `<path>` and a `<circle>`, in the same box. */
   children?: ReactNode;
-  /** width+height. number = px; scale key = ICON_SIZE[key]. Omit -> CSS sizes it. */
+  /** `xs` is 12 large, `sm` 14, `md` 16, `lg` 18, `xl` 20 and `2xl` 24. Any other number is in pixels. Without it, the style sheet decides. */
   size?: number | IconSizeToken | undefined;
-  /** Accessible name -> role="img" + <title>. Omit -> decorative (aria-hidden). */
+  /** What a screen reader says. Without it, it says nothing, because the words beside the icon do. */
   title?: string | undefined;
 }
 

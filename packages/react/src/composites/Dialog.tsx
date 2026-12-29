@@ -49,27 +49,27 @@ import type { ComposeContract } from '../compose-contract.js';
 import { awake } from '../layers.js';
 
 export interface NockerlDialogProps {
-  /** Whether the dialog is presented. */
+  /** Whether it is open. */
   open: boolean;
-  /** Dismiss handler: scrim tap, Esc, Cancel, or the close (X) button. */
+  /** Called when somebody says no: with "Cancel", the X, Escape, or a click beside it. */
   onDismiss: () => void;
-  /** Default-action handler: the confirm button, and Enter in a field. */
+  /** Called when somebody says yes: with the main button, or with Enter in a field. */
   onConfirm: () => void;
-  /** Accessible title; carries the dialog name (aria-labelledby). */
+  /** What it asks. A screen reader says it when the dialog opens. */
   title: string;
-  /** Confirm-button label. */
+  /** The words on the main button. */
   confirmLabel?: string | undefined;
-  /** Cancel-button label. `null` hides Cancel (a single-action alert). */
+  /** The words on the other button. `null` leaves it out, for a dialog that only says something. */
   cancelLabel?: string | null | undefined;
-  /** Emphasis of the default action: primary cyan or destructive red. */
+  /** `destructive` makes the main button red, for something that can't be taken back. */
   tone?: 'primary' | 'destructive' | undefined;
-  /** Optional leading header glyph key (warning for destructive, fork for branch). */
+  /** A sign in front of the title: `warning` in red, or `fork` in cyan, for a session that gets a copy. */
   icon?: 'warning' | 'fork' | undefined;
-  /** Disable the confirm action (e.g. an unsatisfied form). */
+  /** Turns the main button off, and Enter with it, like for as long as a field is empty. */
   confirmDisabled?: boolean | undefined;
   /** Leave it out, and the dialog lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;
-  /** Body: supporting text and/or a form field. */
+  /** What stands between the title and the buttons: a text, or fields. */
   children: React.ReactNode;
 }
 

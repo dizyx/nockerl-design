@@ -1,144 +1,63 @@
 ---
 title: Gradients
-description: Where gradients are allowed (the accent fill, the elevated-surface sheen, the ground top-light, and the faceted field) and the static-fill law they all obey.
+description: The few places where a color gets a little lighter towards the top, and why a gradient never moves.
 ---
 
 import DocCallout from '../../../components/DocCallout.astro';
 
-Gradients in Nockerl are **purposeful, not decorative**. They appear in a few specific,
-codified places and never as a generic background wash. Every one is a **static fill**,
-never a colored glow, never tweened between two fills. All stops are
-[color tokens](/foundations/color/), so a gradient re-themes light/dark by construction and
-carries no hardcoded hex.
+A gradient is the light from above, on something that is raised. It goes straight down, from one color to nearly the same one. It is never
+there for decoration, and none goes from one hue to another.
 
-## Where gradients are allowed
+## Where there is one
 
-There are exactly four sanctioned gradients. Each is a fixed recipe (angle + token stops),
-mirrored across web, Android, and Swift.
+| What | At the top | At the bottom |
+| --- | --- | --- |
+| A small thing that is on: a [switch](/components/switch/), a [checkbox](/components/checkbox/), a [radio button](/components/radio-group/), a [step](/components/stepper/) that is done, a [progress bar](/components/progress-bar/) | `--color-accent-primary-hi` | `--color-accent-primary` |
+| A [menu](/components/menu/), a [popover](/components/popover/) and a [dialog](/components/dialog/) | `--color-card-surface2` | `--color-card-surface1` |
+| A [bottom sheet](/components/bottom-sheet/) and a [drawer](/components/drawer/) | `--color-card-alt` | `--color-canvas-alt` |
+| A [message](/components/message/) from the user | `--color-user-card2` | `--color-user-card` |
 
-### 1. The accent fill: a two-stop vertical cyan
-
-The fill of a small control that is switched on. A top-down (`180deg`) cyan gradient
-whose lighter top stop reads as a **catch-light**, exactly like a surface lit from above:
+All four are written the same way:
 
 ```css
 background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
 ```
 
-| Stop | Token | Dark | Light |
-| --- | --- | --- | --- |
-| top (catch-light) | `--color-accent-primary-hi` | `#2EC9E4` | `#0891B2` (cyan-700) |
-| bottom (brand) | `--color-accent-primary` | `#0CC0DF` (cyan-500) | `#0E7490` (cyan-800) |
-
-The bottom stop is the brand anchor; `-hi` is a lighter cyan for the lit top of such a fill.
-The recipe is the same in the filled/ON states of [Switch](/components/switch/),
-[Checkbox](/components/checkbox/), [RadioGroup](/components/radio-group/) and
-[Stepper](/components/stepper/), and in the [ProgressTrack](/components/progress-bar/) bar.
-It always ships with a top `surface-highlight` inset and a neutral drop shadow (see the
-[elevation](/foundations/elevation-and-depth/) law), never a colored glow.
-
-The primary [Button](/components/button/) is not one of them. It is one solid
-`--color-accent-primary` on every platform, with the same thin catch-light along the top.
-
-### 2. The elevated-surface sheen: surface2 → surface1
-
-**Floating** surfaces (menus, popovers, and other lifted panels) fill with a subtle top-down
-lightening from the next surface tone down to the card tone, which reads as a gentle sheen on
-a raised panel:
-
-```css
-background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1));
-```
-
-| Stop | Token | Dark |
+| Token | Dark | Light |
 | --- | --- | --- |
-| top | `--color-card-surface2` | `#333942` |
-| bottom | `--color-card-surface1` | `#2C313A` |
+| `--color-accent-primary-hi` | `#2EC9E4` | `#0891B2` |
+| `--color-accent-primary` | `#0CC0DF` | `#0E7490` |
+| `--color-card-surface2` | `#333942` | `#FAFBFC` |
+| `--color-card-surface1` | `#2C313A` | `#FFFFFF` |
+| `--color-card-alt` | `#2C313A` | `#FAFBFC` |
+| `--color-canvas-alt` | `#111317` | `#E9EBEE` |
+| `--color-user-card2` | `#123C46` | `#E6F8FC` |
+| `--color-user-card` | `#0C2A31` | `#CDEDF5` |
 
-<DocCallout tone="note" title="The base card is a flat fill, not a gradient">
-A resting [Surface / Card](/components/card/) fills with a **flat** `--color-card-surface1`:
-lift comes from the shadow + top catch-light, not a gradient. The `surface2 → surface1`
-gradient is reserved for **floating** surfaces ([Menu](/components/menu/),
-[Popover](/components/popover/)), where it out-specifies the flat `.nk-surface` fill to give a
-raised panel its extra sheen.
+## What has only one color
+
+- **A [card](/components/card/).** It is `--color-card-surface1` from the top to the bottom. The thin bright line at its upper edge and the
+  shadow below it make it look raised.
+- **The main [button](/components/button/).** It is one cyan, `--color-accent-primary`, with the same bright line.
+- **A soft ground,** like the one of a [chip](/components/chip/): `--color-accent-primary-soft`, a cyan that lets 84 % of the ground
+  through.
+- **The triangles behind everything.** They look like a gradient from far away, but each of them has one color. The
+  [faceted background](/components/faceted-background/) says how it is made.
+
+## A gradient never moves
+
+Neither CSS nor Compose can go from one gradient to another one. It jumps, and somebody sees a flash. So the ground of a button stays as it
+is under a mouse or a finger. Only its brightness, its size, its place and its shadow change, as [Motion](/foundations/motion/) says.
+
+The light band on a [skeleton](/components/skeleton/) and the piece that runs along a [progress bar](/components/progress-bar/) move as a
+whole. Their colors stay the same meanwhile.
+
+## At the end of a row that scrolls
+
+[Tabs](/components/tabs/) that have no room fade out at the end where there is more to see. That goes from the ground of the page to
+nothing, and it stands still, too.
+
+<DocCallout tone="note" title="No glow, either">
+A lighter color at the top is light that falls on something. A glow would be light that comes out of it, and nothing here does that. See
+[Elevation &amp; depth](/foundations/elevation-and-depth/).
 </DocCallout>
-
-### 3. The ground top-light: a dark-only radial wash
-
-The dark app ground is lit from above by a single large, off-center radial that fades to the
-near-black canvas. It is a page-level *light*, not a brand color:
-
-```css
-background:
-  radial-gradient(1100px 600px at 82% -8%, #12161b, transparent 60%),
-  var(--color-canvas);
-```
-
-Applied to `body` in the dark theme only; in the light theme `--color-canvas` resolves to a
-flat neutral ground and no wash is painted. The wash itself is a barely-lighter neutral
-(`#12161b` over the dark `--color-canvas`, `#0A0B0D`), again a catch-light read, not an
-emission.
-
-### 4. The faceted field: the Nockerl signature backdrop
-
-The low-poly **faceted field** is the Nockerl signature surface: a jittered triangle mesh
-(like the peaks of the logo) whose facet luminance drifts in a slow diagonal tone-wave so
-the field is "active, not busy." It is **not a CSS gradient**. It is a token-colored `<canvas>`
-that paints a flat ground, then re-tints each facet per frame. It has **one codified look**:
-no intensity / density / speed knobs and no variants.
-
-Web, Kotlin and Swift each have it as one part, [`NockerlFacetedBackground`](/components/faceted-background/).
-All three draw it with the same numbers, and none of them can be changed from outside. So the field looks
-the same everywhere:
-
-| What | Value |
-| --- | --- |
-| Size of a cell | 128 |
-| How far a corner may stray from its place | 34 % of a cell |
-| How much one facet differs from the next | 0.022 |
-| How strong the wave is | 0.05 |
-| How long one wave takes | 18 seconds |
-| The line between two facets | 5 % of the edge color |
-
-Color is **token-only**: the canvas reads the live `--color-surface-facet-base` (the ground, `#181B20` in the
-dark theme) and `--color-canvas-edge` (the line, `#2A2D33` in the dark theme),
-so a token edit re-tints the whole field and it themes light/dark. The mesh is built from a
-deterministic hash (`jitter01`) so it never re-rolls or shimmers, and each cell's diagonal
-alternates by `(col+row)` parity so the field never looks like a striped lattice.
-
-**How it animates without breaking the static-fill law:** the fill is never tweened. Each
-frame the canvas re-tints existing facets by a cheap per-channel *luminance add*
-(`AMPLITUDE · sin(phase + facet.diagonalPos · 2π)` plus the facet's baked `staticDelta`),
-which is hue-preserving, so facets stay neutral. This is the same trick as Compose `drawPath` /
-SwiftUI Canvas: paint, don't interpolate a `Brush`.
-
-## The static-fill law
-
-For all four of them:
-
-- **Gradients are static fills.** Feedback **never tweens between two gradients**: a gradient
-  swap can't interpolate in CSS or Compose `Brush`; it hard-cuts and flashes. State feedback
-  rides on **brightness, transform, and shadow** over the top. (The primary Button, for
-  example, keeps its fill fixed and animates `filter: brightness()` + `translateY` + a neutral
-  shadow on hover/active.)
-- **A gradient is never a colored glow.** Depth stays a **neutral shadow + top catch-light**,
-  never a colored gradient standing in for emission. The accent fill's lighter top stop and
-  the surfaces' `surface-highlight` inset are catch-lights, not neon.
-- **The faceted field re-tints, it does not tween.** Its motion is a per-frame luminance shift
-  on fixed geometry, a static field that breathes, not an animated gradient.
-
-<DocCallout tone="warning">
-A colored glow or neon emission is **not** how Nockerl signals state or depth. See
-[How it's designed](/getting-started/how-its-designed/) and [Elevation &amp; depth](/foundations/elevation-and-depth/).
-</DocCallout>
-
-## Not gradients
-
-For contrast, these are **not** part of the gradient system and should not be reached for as
-one:
-
-- **Resting cards / panels** are flat `--color-card-surface1`; lift is shadow + catch-light.
-- **The primary button** is flat `--color-accent-primary`; lift is shadow + catch-light, too.
-- **Soft accent fills** (such as the secondary button) use a single translucent `--color-accent-primary-soft` (cyan at ~16%), a flat tint, not a gradient.
-- **Edge fades** (e.g. scroll-overflow masks on [Tabs](/components/tabs/)) are a
-  color-to-transparent fade used purely to hint clipped content, not a decorative wash.

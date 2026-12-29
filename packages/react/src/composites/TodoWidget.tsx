@@ -46,6 +46,7 @@ export interface NockerlTodoWidgetProps {
   items: NockerlTodoItem[];
   /** Something behind the heading, like a chip or an info sign. */
   headerAccessory?: ReactNode;
+  /** A class for the card. */
   className?: string | undefined;
 }
 

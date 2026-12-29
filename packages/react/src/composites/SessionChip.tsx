@@ -128,34 +128,44 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 `;
 
 export interface NockerlSessionChipProps {
-  /** Selected keycap: the sanctioned cyan selection tint + higher lift + aria-pressed. */
+  /** Whether it is the open session. Then it has a cyan ground and lies a little higher. */
   active: boolean;
-  /** Leading status dot from the priority ladder. attention/streaming pulse. */
+  /**
+   * What it is doing, as a dot in front of its name: `attention` is yellow, `streaming` cyan, `unread` blue, `active` green and `idle` gray. The
+   * first two pulse.
+   */
   dot: NockerlSessionChipDot;
-  /** The engine identity glyph (an <NockerlIcon>, currentColor). */
+  /** A sign in front of its name, like for where it runs. */
   engineGlyph: ReactNode;
-  /** The session name (ellipsized). Carries the accessible name. */
+  /** Its name. What has no room is cut off. */
   name: string;
-  /** Optional selection mark (an accent check) shown only while active. */
+  /** A sign behind the name, like a check. Only the open session shows it. */
   mark?: ReactNode;
-  /** Context-usage ratio 0..1 → the inner line (cyan → amber → red); null = a faint empty track. */
+  /**
+   * How full its context is, between 0 and 1. The line below the name is cyan at first, yellow from 0.6 and red from 0.85. `null` leaves it empty,
+   * for a session that does not say it.
+   */
   ratio: number | null;
+  /** Called when somebody clicks it. */
   onSelect: () => void;
+  /** A class for the chip. */
   className?: string | undefined;
+  /** Its style. */
   style?: CSSProperties | undefined;
+  /** What a screen reader says instead of the name. */
   ariaLabel?: string | undefined;
 }
 
 export interface NockerlContextChipProps {
-  /** The engine identity glyph (an <NockerlIcon>, currentColor). */
+  /** A sign in front of its name, like for where it runs. */
   engineGlyph: ReactNode;
-  /** The session name (ellipsized). */
+  /** Its name. What has no room is cut off. */
   name: string;
-  /** Context-usage ratio 0..1 → the inner line; null = a faint empty track. */
+  /** How full its context is, between 0 and 1, or `null` when nobody knows. */
   ratio: number | null;
-  /** Native hover tooltip. Named `tooltip` because `title` means heading-text
-   *  everywhere else in the family. */
+  /** What the browser shows under the mouse. */
   tooltip?: string | undefined;
+  /** What a screen reader says. */
   ariaLabel?: string | undefined;
 }
 
