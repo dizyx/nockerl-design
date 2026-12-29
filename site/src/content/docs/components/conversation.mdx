@@ -35,7 +35,7 @@ agent does has one of its own.
 | "Stop" while a reply is written, and what still runs after it | `onStop` and `running` of the [chat input](/components/chat-input/#stop-a-reply) |
 | What somebody sends while a reply is written, and when it will be read | `waits` of the [message](/components/message/#while-a-reply-is-written) |
 | The way back to the newest message | `NockerlJumpToLatest`, see [floating pills](/components/floating-pills/) |
-| The list around all of it | A list of your own, or the [transcript panel](/components/transcript-panel/) on Kotlin and Swift |
+| The list around all of it | A list that the app makes. It follows a reply that is still being written, and loads what is older |
 
 ### How a reply is put together
 
@@ -135,7 +135,7 @@ sealed interface Block {
 
 @Composable
 fun Reply(blocks: List<Block>) {
-    // `Markdown` is your parser, with our look of a text.
+    // `Markdown` is a parser, with the look of a text from Nockerl.
     val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
     NockerlMessage(from = NockerlMessageFrom.AGENT) {
         for (block in blocks) {
