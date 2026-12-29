@@ -8,7 +8,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 import { Steps } from '@astrojs/starlight/components';
 
 **An app takes Nockerl Design as a package,** and never copies a color or a size by hand. So a new look comes with a new version, and
-the app decides when. The version is the same on all three platforms, currently `2.8.0`, and all of them come out together.
+the app decides when. The version is the same on all three platforms, currently `2.9.0`, and all of them come out together.
 
 | Platform | Tokens | Parts | Where it comes from |
 |---|---|---|---|
@@ -151,7 +151,7 @@ dark.addEventListener('change', apply);
 
 ## Android & Swift
 
-Both have the same tokens and nearly the same parts as the web, at the same `2.8.0` version. The page of each part says where the platforms
+Both have the same tokens and nearly the same parts as the web, at the same `2.9.0` version. The page of each part says where the platforms
 differ.
 
 <DocTabs surface={false}>
@@ -174,8 +174,8 @@ differ.
 
   ```kotlin title="app/build.gradle.kts"
   dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.8.0")
-    implementation("com.dizyx.nockerl:design-components:2.8.0")
+    implementation("com.dizyx.nockerl:design-tokens:2.9.0")
+    implementation("com.dizyx.nockerl:design-components:2.9.0")
   }
   ```
 
@@ -209,7 +209,7 @@ differ.
 
   ```swift title="Package.swift"
   dependencies: [
-    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.8.0")
+    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.9.0")
   ],
   targets: [
     .target(name: "MyApp", dependencies: ["NockerlDesign"])

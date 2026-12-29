@@ -4,9 +4,17 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.9.0
 
+Released 2026-12-29. What is done is gray now, on the web and on Android. So a color says that something runs, that it waits for somebody, or that it went wrong. What a button opens unfolds from there. Android gets a menu, and one pill with all sessions of a project above the chat. What to look at in an app that updates:
+
+- **Web and Android:** a check or a tile that an app draws itself keeps its color, so it looks different beside one of these parts now. The `family` of a tool changes nothing any more, and an app can leave it out.
+- **Web:** what somebody closes is still there for a quarter of a second. So a test in a real browser has to wait until it is gone.
+- **Android:** `NockerlToolFamily` still works until 3.0, with a warning. An app that has tried `NockerlNavLine` passes `projects` now, in place of `project`, `sessions` and `others`.
+- **Swift:** nothing changes in an app, unless it uses `dotUnread`.
+
 ### Every platform
 
 - **`dotUnread` is the cyan of the accent,** in both themes. It was a blue of its own.
+- **New: a corner of 8 for something small,** `--radius-small` on the web, `Radius.small` in Kotlin and `NockerlRadius.small` in Swift. It is for a small button that is lower than every other one, like a `NockerlButton` with the size `xs`. The parts had it already, and look as before.
 
 ### React
 

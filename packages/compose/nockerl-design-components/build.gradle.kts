@@ -79,7 +79,7 @@ dependencies {
 group = "com.dizyx.nockerl"
 // ONE VERSION LINE with the tokens module + the npm packages. The release workflow
 // verifies this equals the git tag before publishing.
-version = "2.8.0"
+version = "2.9.0"
 
 // Published to Maven Central. Everything shared across the two artifacts (licence,
 // developers, scm, signing) is configured once in the root build; this declares only what
