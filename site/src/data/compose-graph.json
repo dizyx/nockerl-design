@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 133,
-    "withContract": 133,
-    "leaf": 92,
+    "components": 134,
+    "withContract": 134,
+    "leaf": 93,
     "optional": 35,
     "required": 6,
     "violations": 0,
@@ -947,6 +947,15 @@
       ],
       "consumers": []
     },
+    "FirstWord": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [],
+      "hasContract": true,
+      "renders": [],
+      "consumers": []
+    },
     "FormLayout": {
       "hierTier": "pattern",
       "tier": "optional",
@@ -1871,6 +1880,7 @@
       ],
       "consumers": [
         "Conversation",
+        "Message.dom.test",
         "Prose.dom.test",
         "Subagents",
         "Thinking",

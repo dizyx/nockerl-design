@@ -249,7 +249,8 @@ export default function ChatInputDemo() {
                 {one.text}
               </NockerlMessage>
               <NockerlMessage from="agent" status={isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined} statusText={one.reply === 'asks' ? 'Waits for you' : undefined}>
-                {WORDS[one.reply] ?? 'Looking into it.'}
+                {/* Nothing yet, until the first word comes. */}
+                {one.reply === 'working' ? undefined : (WORDS[one.reply] ?? 'Looking into it.')}
               </NockerlMessage>
             </Fragment>
           ))}

@@ -29,11 +29,12 @@ interface Talk {
 }
 const BEGINNING: Talk = { above: STEPS.slice(0, 1), below: [], waits: 'nextStep', runs: false };
 
-/** One step further. A message is read where the reply is in that moment, and the reply goes on below it. */
+/** One step further. A message is read where the reply is in that moment, and the reply goes on below it, after a moment without a word. */
 function goOn({ above, below, waits }: Talk): Talk {
   const left = STEPS.filter((step) => !above.includes(step) && !below.includes(step));
   if (waits === 'whenDone' && left[0]) return { above: [...above, left[0]], below, waits, runs: true };
-  if (waits) return { above, below: [ANSWER], waits: undefined, runs: left.length > 0 };
+  if (waits) return { above, below, waits: undefined, runs: true };
+  if (below.length === 0) return { above, below: [ANSWER], waits, runs: left.length > 0 };
   return { above, below: [...below, ...left.slice(0, 1)], waits, runs: left.length > 1 };
 }
 
@@ -66,7 +67,7 @@ export default function MessageWaitsDemo() {
         <NockerlMessage from="user" status="sent" meta={['3:20 PM']} waits={waits} onWaitsChange={(when) => setTalk({ ...talk, waits: when, runs: true })}>
           {MESSAGE}
         </NockerlMessage>
-        {below.length > 0 && (
+        {!waits && (
           <NockerlMessage from="agent" {...(runs ? { status: 'working' } : { onCopy: copy(isDone ? below : [...above, ...below]), meta: ['3:21 PM', 'Large 2.1', isDone ? '2s' : '11s'] })}>
             {lines(below)}
           </NockerlMessage>
