@@ -54,11 +54,6 @@ declare function dismiss(): void;
 declare function confirmDelete(): void;
 declare function navigate(to: string): void;
 
-// == chart
-declare const cloud: number[];
-declare const local: number[];
-declare const tokenTrend: number[];
-
 // == chat-input
 interface ComposerProps { onSend: (text: string) => void; onMic: () => void; onAttach: () => void }
 declare const pending: { src: string; alt: string }[];
@@ -68,7 +63,7 @@ declare function setPending(update: (images: typeof pending) => typeof pending):
 declare function removeTag(tag: string): void;
 
 // == cluster-grid
-declare const gpuTrend: number[];
+interface Node { name: string; online: boolean; gpuLastHour: number[] }
 
 // == code-block
 declare const output: string;
@@ -80,14 +75,13 @@ declare const problem: string;
 declare function TerminalIcon(): ReactNode;
 
 // == dev-status-bar
-declare const branchIcon: ReactNode;
 declare function openBranches(): void;
-declare function openPalette(): void;
+declare function openSearch(): void;
 
 // == dev-tab-bar
 declare const files: { path: string; name: string; unsaved: boolean }[];
-declare const activePath: string;
-declare function setActivePath(path: string): void;
+declare const openFile: string;
+declare function setOpenFile(path: string): void;
 declare function closeFile(path: string): void;
 
 // == dialog
@@ -116,13 +110,6 @@ declare function createSession(): void;
 declare function reload(): void;
 
 // == file-explorer
-declare const forest: import('@dizyx/nockerl-react').NockerlTreeNode[];
-declare const expanded: Set<string>;
-declare function setExpanded(next: Set<string>): void;
-declare const activePath: string;
-declare function openFile(path: string): void;
-declare const collapseIcon: ReactNode;
-declare function collapseAll(): void;
 declare function load(): void;
 
 // == floating-pills
@@ -149,7 +136,7 @@ declare function send(): void;
 declare function stop(): void;
 
 // == job-row
-declare function openNotification(): void;
+declare function openMessage(): void;
 
 // == key-value
 declare const input: { file_path: string; new_string: string; replace_all: boolean };
@@ -233,13 +220,8 @@ declare const endpoint: string;
 declare function CompactIcon(): ReactNode;
 
 // == table
-interface Session { id: string; name: string; status: 'active' | 'idle'; tokens: number; cost: number; updatedLabel: string }
-type Sort = import('@dizyx/nockerl-react').NockerlTableSort;
-interface SessionsTableProps { rows: Session[]; sort: Sort; selected: Set<string>; onSort: (next: Sort) => void; onSelect: (ids: Set<string>) => void }
-declare function NameCell(props: { status: Session['status']; label: string }): ReactNode;
-declare function StatusPill(props: { status: Session['status'] }): ReactNode;
-declare function SummaryRow(props: { rows: Session[] }): ReactNode;
-declare function EmptyState(): ReactNode;
+interface Session { id: string; name: string; state: string; cost: number }
+declare function inOrder(sessions: Session[], sort: import('@dizyx/nockerl-react').NockerlTableSort): Session[];
 
 // == tabs
 declare function SectionBody(props: { section: string }): ReactNode;
@@ -282,4 +264,3 @@ declare function openSearch(): void;
 declare function openInbox(): void;
 declare function openSettings(): void;
 declare function goBack(): void;
-

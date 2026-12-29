@@ -1,55 +1,43 @@
 ---
 title: Dev status bar
-description: The thin console strip of quiet status segments, dots and keyboard hints pinned to the bottom edge.
+description: A thin row at the bottom of the window that says what goes on. Only on the web.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import DevStatusBarDemo from '../../../components/demos/DevStatusBarDemo.tsx';
-import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+For small things that somebody wants to see now and then, like the branch, or whether an agent is working. What somebody does often belongs
+in a [toolbar](/components/toolbar/).
 
 <Example caption="Live · web">
   <DevStatusBarDemo client:visible />
 </Example>
 
-The **web console's ambient strip**: branch, agent/job state,
-cursor position, keyboard hints. All of it is reading-scale CHROME, deliberately **not**
-the [`Toolbar`](/components/toolbar/)'s control-scale grammar. Segments are quiet spans by
-default; give one `onSelect` and it becomes a real button (hover wash + ink + focus
-outline); nothing looks pressable unless it is. State rides the shared
-[`StatusDot`](/components/status-dot/) ladder; hints are real [`Kbd`](/components/kbd/)
-keycaps.
-
-<DocCallout tone="note" title="Web-only by scope">
-Native consoles have no equivalent surface, so this ships web-only (on the shared
-tokens and laws, no cross-platform spec needed).
-</DocCallout>
-
 ## Code
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
 
 ```tsx
 import { NockerlDevStatusBar, NockerlDevStatusSegment } from '@dizyx/nockerl-react';
+import { GitBranch } from 'lucide-react';
 
 <NockerlDevStatusBar
   start={
     <>
-      <NockerlDevStatusSegment icon={branchIcon} label="main" onSelect={openBranches} />
-      <NockerlDevStatusSegment dot="info" label="agent · streaming" />
+      {/* With `onSelect` it is a button, and without it only words. */}
+      <NockerlDevStatusSegment icon={<GitBranch />} label="main" onSelect={openBranches} />
+      <NockerlDevStatusSegment dot="info" label="The agent is working" />
     </>
   }
-  end={<NockerlDevStatusSegment label="Palette" kbd={['⌘', 'K']} onSelect={openPalette} />}
+  end={<NockerlDevStatusSegment label="Search" kbd={['⌘', 'K']} onSelect={openSearch} />}
 />
 ```
 
-</Fragment>
-</DocTabs>
-
 ## Parameters
 
+The bar:
+
 <PropsTable nameLabel="Prop" component="NockerlDevStatusBar" of="NockerlDevStatusBar" />
+
+One thing in it:
 
 <PropsTable nameLabel="Prop" component="NockerlDevStatusSegment" of="NockerlDevStatusSegment" />

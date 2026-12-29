@@ -26,28 +26,28 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDevStatusSegmentProps {
-  /** The segment text (chrome-muted at rest; full chrome ink on hover when interactive). */
+  /** The words. */
   label: string;
-  /** Optional leading glyph (12px box; currentColor). */
+  /** An icon in front of them. */
   icon?: ReactNode;
-  /** Optional leading status dot, on the shared NockerlStatusDot semantic ladder. */
+  /** A dot in front of them, for how something is doing. */
   dot?: StatusKind | undefined;
-  /** Optional trailing keyboard hint(s), rendered as real NockerlKbd keycaps. */
+  /** The keys that do the same, each on a key of its own: `['⌘', 'K']`. */
   kbd?: string[] | undefined;
-  /** Makes the segment a real button. Omitted = a plain informational span. */
+  /** Called when somebody clicks it. Without it, these are only words. */
   onSelect?: (() => void) | undefined;
-  /** Accessible name override (defaults to the label + kbd hint). */
+  /** What a screen reader says instead of the words. */
   ariaLabel?: string | undefined;
 }
 
 export interface NockerlDevStatusBarProps {
-  /** Leading segments (left-aligned). */
+  /** What stands at the left. */
   start?: ReactNode;
-  /** Trailing segments (right-aligned). */
+  /** What stands at the right. */
   end?: ReactNode;
-  /** Accessible name of the bar region. Default "Status bar". */
+  /** What it is, for a screen reader. */
   ariaLabel?: string | undefined;
-  /** Extra class on the bar. */
+  /** A class for the bar. */
   className?: string | undefined;
 }
 

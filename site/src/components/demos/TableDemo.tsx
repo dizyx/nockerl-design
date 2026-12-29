@@ -132,11 +132,11 @@ function StatusCell({ status }: { status: Status }) {
 // The typed columns handed to NockerlTable: each declares its own align / mono / sortable and a
 // render(row) for the cell content (the fancy name + status cells; plain formatted numbers else).
 const COLUMNS: Array<NockerlTableColumn<Sess>> = [
-  { key: 'name', header: 'Session', sortable: true, width: '29%', render: (r) => <NameCell row={r} /> },
-  { key: 'status', header: 'Status', align: 'center', sortable: true, width: '20%', render: (r) => <StatusCell status={r.status} /> },
-  { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true, width: '17%', render: (r) => fmtInt(r.tokens) },
-  { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true, width: '15%', render: (r) => fmtUsd(r.cost) },
-  { key: 'updated', header: 'Updated', align: 'end', mono: true, sortable: true, width: '19%', render: (r) => r.updatedLabel },
+  { key: 'name', header: 'Session', sortable: true, width: '11rem', render: (r) => <NameCell row={r} /> },
+  { key: 'status', header: 'Status', align: 'center', sortable: true, width: '7.75rem', render: (r) => <StatusCell status={r.status} /> },
+  { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true, width: '6.5rem', render: (r) => fmtInt(r.tokens) },
+  { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true, width: '5.75rem', render: (r) => fmtUsd(r.cost) },
+  { key: 'updated', header: 'Updated', align: 'end', mono: true, sortable: true, width: '7.25rem', render: (r) => r.updatedLabel },
 ];
 
 // The compact demo columns for the loading / empty toggles (Session · Tokens · Cost).
@@ -189,10 +189,10 @@ export default function TableDemo() {
           onChange={(v) => setDensity(v as Density)}
         />
         <NockerlSegmentedControl
-          label="Table state"
+          label="What is in the table"
           size="sm"
           segments={[
-            { value: 'data', label: 'Data' },
+            { value: 'data', label: 'Full' },
             { value: 'loading', label: 'Loading' },
             { value: 'empty', label: 'Empty' },
           ]}
@@ -257,13 +257,12 @@ export default function TableDemo() {
 
       {/* ── A second, compact grid proving the skeleton + empty scaffolds side by side ── */}
       <p className="nk-tb-demo__cap" style={{ marginTop: 'var(--space-8)' }}>
-        <b>Loading</b>: skeleton rows hold the column grid
+        While it loads
       </p>
       <NockerlTable<Sess> columns={MINI_COLUMNS} rows={[]} selectable loading loadingRows={3} ariaLabel="Loading sessions" />
 
       <p className="nk-tb-demo__cap">
-        Sorted by <b>{sort.key}</b> ({sort.dir}) · <b>{selected.size}</b> selected · page <b>{safePage}</b> of {pageCount} ·{' '}
-        <b>{density}</b>. The grid is live: change <b>--color-divider</b> and every hairline moves.
+        Chosen: <b>{selected.size}</b>
       </p>
     </div>
   );

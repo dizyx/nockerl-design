@@ -317,6 +317,10 @@ val output = ""
 var bold by mutableStateOf(false)
 fun openMenu() {}
 
+// == timeline
+data class Event(val id: String, val title: String, val state: com.dizyx.nockerl.design.components.NockerlJobState, val time: String)
+val events = listOf<Event>()
+
 // == tooltip
 fun copyLink() {}
 

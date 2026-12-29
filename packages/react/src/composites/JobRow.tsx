@@ -32,24 +32,30 @@ import type { ComposeContract } from '../compose-contract.js';
 export type NockerlJobState = 'queued' | 'running' | 'success' | 'warning' | 'error';
 
 export interface NockerlJobRowProps {
-  /** The job / notification title (the row's accessible name). */
+  /** What it is about. */
   title: string;
-  /** Supporting detail line ("finished in 4m 12s · 3,412 documents"). */
+  /** One line more, in gray. */
   detail?: string | undefined;
-  /** Job state → the leading mark: the status icon, a live spinner, or a muted clock. */
+  /**
+   * How it is going: `queued` has a gray clock, `running` a sign that turns, `success` a green check, and `warning` and `error` have their signs in
+   * yellow and red.
+   */
   state: NockerlJobState;
-  /** Relative timestamp display label ("2m ago"), the Timeline time idiom. */
+  /** When it was, ready to read: "2m ago". */
   time?: string | undefined;
-  /** Machine-readable instant for the timestamp (ISO). Surfaces as the row's title attr. */
+  /** The exact time. The browser shows it under the mouse. */
   dateTime?: string | undefined;
-  /** Unread: full-strength ink. Read rows dim. Defaults to read. */
+  /** Nobody has read it yet, so its words are stronger. */
   unread?: boolean | undefined;
-  /** Grouped-notification count → a trailing accent NockerlBadge (unread only). */
+  /** How many messages it stands for. Only a row that is `unread` shows it. */
   count?: number | undefined;
-  /** Extra trailing node (a NockerlChip, an action) rendered after the badge. */
+  /** What stands at the end, like a button. */
   trailing?: ReactNode;
+  /** Called when somebody clicks the row. */
   onSelect?: (() => void) | undefined;
+  /** Dims the row, and nobody can click it. */
   disabled?: boolean | undefined;
+  /** A class for the row. */
   className?: string | undefined;
 }
 

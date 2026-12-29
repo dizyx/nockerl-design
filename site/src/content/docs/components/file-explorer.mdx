@@ -1,57 +1,46 @@
 ---
 title: File explorer
-description: The dev-console explorer shell, an eyebrow header + actions over the shipped Tree, with a built-in empty state.
+description: A tree of files with a heading and buttons above it. Only on the web.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import FileExplorerDemo from '../../../components/demos/FileExplorerDemo.tsx';
-import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+For the files of a project at the side of an app. It is our [tree](/components/tree/) with a heading above it, and it says so when there
+are no files.
 
 <Example caption="Live · web">
   <FileExplorerDemo client:visible />
 </Example>
 
-The web console's **file explorer** is a deliberately THIN
-SHELL that invents nothing: the forest is the shipped [`Tree`](/components/tree/)
-(file-type tints, full WAI-ARIA keyboard semantics, controlled expand/select), the
-header is an eyebrow title plus an **open `actions` slot** (drop
-[`IconButton`](/components/icon-button/)s or a [`Menu`](/components/menu/) trigger in;
-the shell owns no controls), and an empty forest renders the packaged recessed Well
-with your message + optional action.
-
-<DocCallout tone="note" title="Scope notes">
-**Only the shell is for the web console.** The tree inside it also ships on Swift, as
-[`NockerlTree`](/components/tree/). Kotlin has none yet. **Per-node context menus** stay with
-the host for now: wiring `Menu` per row needs a Tree anchor extension, which is tracked
-separately and is not shell scope.
-</DocCallout>
-
 ## Code
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
 ```tsx
-import { NockerlButton, NockerlFileExplorer, NockerlIconButton } from '@dizyx/nockerl-react';
+import { useState } from 'react';
+import { NockerlButton, NockerlFileExplorer, NockerlIconButton, type NockerlTreeNode } from '@dizyx/nockerl-react';
+import { ChevronsDownUp } from 'lucide-react';
 
-<NockerlFileExplorer
-  title="nockerl-design"
-  nodes={forest}                       // NockerlTreeNode[], the shipped Tree's shape
-  expandedIds={expanded}
-  onToggleExpand={setExpanded}
-  selectedId={activePath}
-  onSelect={openFile}
-  actions={<NockerlIconButton icon={collapseIcon} label="Collapse all" variant="plain" size={24} onClick={collapseAll} />}
-  emptyTitle="No files open"
-  emptyAction={<NockerlButton text="Load the repo" size="sm" variant="secondary" onClick={load} />}
-/>
+export function ProjectFiles({ files, onOpen }: { files: NockerlTreeNode[]; onOpen: (path: string) => void }) {
+  const [open, setOpen] = useState(new Set<string>());
+  return (
+    <NockerlFileExplorer
+      title="nockerl-design"
+      nodes={files}
+      expandedIds={open}
+      onToggleExpand={setOpen}
+      onSelect={onOpen}
+      actions={<NockerlIconButton icon={<ChevronsDownUp />} label="Close all folders" size={24} onClick={() => setOpen(new Set())} />}
+      // Without any files.
+      emptyTitle="No files yet"
+      emptyAction={<NockerlButton text="Load the project" size="sm" variant="secondary" onClick={load} />}
+    />
+  );
+}
 ```
-
-</Fragment>
-</DocTabs>
 
 ## Parameters
 
 <PropsTable nameLabel="Prop" component="NockerlFileExplorer" />
+
+What one file and one folder take is on the page about the [tree](/components/tree/).

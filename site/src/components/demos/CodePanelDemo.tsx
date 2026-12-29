@@ -87,7 +87,7 @@ export default function CodePanelDemo() {
   return (
     <div className="nk-cp-demo">
       <style>{STYLES}</style>
-      <p className="nk-cp-demo__lbl">A live editor, so type in it</p>
+      <p className="nk-cp-demo__lbl">Write something into it</p>
       <div className="nk-cp">
         <div className="nk-cp__bar">
           <span className="nk-cp__name">send.ts</span>
@@ -97,7 +97,7 @@ export default function CodePanelDemo() {
         <div className="nk-cp__editor" ref={hostRef} />
       </div>
       <p className="nk-cp-demo__count">
-        <b>{lines}</b> lines · <b>{chars}</b> characters. All colors are tokens, so the editor changes with the theme.
+        <b>{lines}</b> lines, <b>{chars}</b> letters
       </p>
     </div>
   );

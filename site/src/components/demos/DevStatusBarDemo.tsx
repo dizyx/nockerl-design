@@ -12,7 +12,7 @@ import { NockerlDevStatusBar, NockerlDevStatusSegment, NockerlIcon } from '@dizy
 const STYLES = `
 .nk-dsb-demo { font-family: var(--font-family-sans); }
 /* the faux console viewport the strip seats against */
-.nk-dsb-demo__frame { border-radius: var(--radius-card); overflow: hidden;
+.nk-dsb-demo__frame { container-type: inline-size; border-radius: var(--radius-card); overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-dsb-demo__body { height: calc(var(--space-16) * 2); background: var(--color-canvas-alt);
@@ -20,6 +20,9 @@ const STYLES = `
 .nk-dsb-demo__line { height: var(--space-3); border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-on-canvas) 6%, transparent); }
 .nk-dsb-demo__line--w60 { width: 60%; } .nk-dsb-demo__line--w80 { width: 80%; } .nk-dsb-demo__line--w45 { width: 45%; }
+/* On a phone, there is only room for half of them. */
+.nk-dsb-demo__wide { display: contents; }
+@container (max-width: 30rem) { .nk-dsb-demo__wide { display: none; } }
 .nk-dsb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
   color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-dsb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
@@ -37,14 +40,12 @@ const IconWarn = <NockerlIcon path="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 
 // (No compose contract: the demo purely CONSUMES the shipped NockerlDevStatusBar.)
 
 export default function DevStatusBarDemo() {
-  const [picks, setPicks] = useState(0);
   const [last, setLast] = useState('nothing yet');
-  const pick = (what: string) => { setPicks((c) => c + 1); setLast(what); };
 
   return (
     <div className="nk-dsb-demo">
       <style>{STYLES}</style>
-      <p className="nk-dsb-demo__lbl">Pinned to the console bottom: quiet segments, opt-in interactivity</p>
+      <p className="nk-dsb-demo__lbl">At the bottom of the window. Some are buttons</p>
       <div className="nk-dsb-demo__frame">
         <div className="nk-dsb-demo__body" aria-hidden="true">
           <div className="nk-dsb-demo__line nk-dsb-demo__line--w60" />
@@ -54,23 +55,24 @@ export default function DevStatusBarDemo() {
         <NockerlDevStatusBar
           start={
             <>
-              <NockerlDevStatusSegment icon={IconBranch} label="main" onSelect={() => pick('branch')} />
-              <NockerlDevStatusSegment icon={IconWarn} label="0 problems" onSelect={() => pick('problems')} />
-              <NockerlDevStatusSegment dot="info" label="agent · streaming" />
+              <NockerlDevStatusSegment icon={IconBranch} label="main" onSelect={() => setLast('branch')} />
+              <span className="nk-dsb-demo__wide"><NockerlDevStatusSegment icon={IconWarn} label="0 problems" onSelect={() => setLast('problems')} /></span>
+              <NockerlDevStatusSegment dot="info" label="The agent is working" />
             </>
           }
           end={
             <>
-              <NockerlDevStatusSegment label="Ln 42, Col 7" />
-              <NockerlDevStatusSegment label="UTF-8" />
-              <NockerlDevStatusSegment label="Palette" kbd={['⌘', 'K']} onSelect={() => pick('palette')} />
+              <span className="nk-dsb-demo__wide">
+                <NockerlDevStatusSegment label="Ln 42, Col 7" />
+                <NockerlDevStatusSegment label="UTF-8" />
+              </span>
+              <NockerlDevStatusSegment label="Palette" kbd={['⌘', 'K']} onSelect={() => setLast('palette')} />
             </>
           }
         />
       </div>
       <p className="nk-dsb-demo__count">
-        Picked <b>{last}</b> · <b>{picks}</b> {picks === 1 ? 'click' : 'clicks'}. Dotted state is informational,
-        keys are real buttons. The island is live.
+        Last click: <b>{last}</b>
       </p>
     </div>
   );

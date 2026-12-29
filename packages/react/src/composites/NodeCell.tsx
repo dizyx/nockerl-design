@@ -29,30 +29,30 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlNodeMetric {
-  /** Metric label ("MEM", "GPU", "TEMP"). Rendered as a quiet eyebrow. */
+  /** What is measured, like "Memory". */
   label: string;
-  /** Display value ("87 / 119 GB"). Mono, tabular numerals. */
+  /** The value, ready to read: "87 / 119 GB". */
   value: string;
-  /** Trend series → a NockerlSparkline under the row (left-to-right). */
+  /** The last values, from the oldest to the newest. They become a small line below. */
   series?: number[] | undefined;
-  /** Pressure 0..1 → a NockerlProgressTrack under the row, toned by the gauge band
-   *  ladder (cyan < .60, amber < .85, red ≥ .85). Ignored when `series` is given. */
+  /** How full it is, between 0 and 1. It becomes a bar, which is cyan at first, yellow from 0.6 and red from 0.85. With a `series` there is no bar. */
   ratio?: number | undefined;
 }
 
 export interface NockerlNodeCellProps {
-  /** The node name ("node-1 · GB10"). */
+  /** The name of the computer. */
   name: string;
-  /** Node health on the shared status ladder, lives in the DOT, never the card. */
+  /** How it is doing. That is the color of the dot, and nothing else in the card gets it. */
   status: StatusKind;
-  /** Accessible health label ("online", "degraded"). Also shown beside the dot. */
+  /** The same in words, beside the name: "online". */
   statusLabel?: string | undefined;
-  /** Optional soft role badge ("GPU · prod"). */
+  /** What it is for, in a small badge. */
   badge?: string | undefined;
-  /** Metric rows, rendered in order. */
+  /** What is measured on it, one below the other. */
   metrics?: NockerlNodeMetric[] | undefined;
-  /** Open footer slot (chips, counts, an action). */
+  /** What stands at the bottom, like badges or a button. */
   footer?: ReactNode;
+  /** A class for the card. */
   className?: string | undefined;
 }
 
