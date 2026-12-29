@@ -152,13 +152,15 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply".' },
     { name: 'position', type: 'NockerlMessagePosition', default: 'ALONE', description: 'Where it stands in a run, which is several in a row from the same side: <code>ALONE</code>, <code>FIRST</code>, <code>MIDDLE</code> or <code>LAST</code>. It decides the corners and the space above.' },
     { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>STOPPED</code> or <code>FAILED</code>.' },
-    { name: 'statusText', type: 'String?', default: 'null', description: 'Other words than ours for the status, such as "Not sent: no connection".' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they can say why "Now" is not possible.' },
     { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
     { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
     { name: 'actions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about it, at the end of the line. Each one has a <code>label</code>, and if you like an <code>icon</code>. With <code>enabled = false</code> it is pale and does nothing.' },
     { name: 'selected', type: 'Boolean', default: 'false', description: 'Draws a thin cyan line around the bubble.' },
     { name: 'bubbleModifier', type: 'Modifier', default: 'Modifier', description: 'For the bubble alone, like a long press that opens your menu.' },
     { name: 'media', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Photos and the like, above the text.' },
+    { name: 'waits', type: 'NockerlWaits?', default: 'null', description: 'Only for the user: the message has not been read yet, because a reply is still being written, and this is when it will be. <code>NEXT_STEP</code>, <code>WHEN_DONE</code> or <code>NOW</code>. It stands in the place of <code>status</code>.' },
+    { name: 'onWaitsChange', type: '((NockerlWaits) -> Unit)?', default: 'null', description: 'Shows the other two ways as buttons, and is called with the one that somebody taps on.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The message itself. Its parts stand below each other. Text without a style or a color of its own gets the right ones.' },
   ]}
 />
@@ -235,7 +237,18 @@ import { NockerlMessage } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no message that waits on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessageStatus
+
+NockerlMessage(
+    from = NockerlMessageFrom.USER,
+    status = NockerlMessageStatus.SENT,
+    waits = sent.waits,                                 // null as soon as it has been read
+    onWaitsChange = { way -> readAt(sent.id, way) },    // NockerlWaits.NOW, for example
+) {
+    Text(sent.text)
+}
 ```
 
 </Fragment>

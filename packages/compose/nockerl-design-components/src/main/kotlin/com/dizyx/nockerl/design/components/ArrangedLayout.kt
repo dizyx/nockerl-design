@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -165,8 +166,9 @@ internal fun inRows(
 @Composable
 internal fun InRows(
     layout: RowsLayout,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
-) = Layout(contents = listOf(content), measurePolicy = layout)
+) = Layout(contents = listOf(content), modifier = modifier, measurePolicy = layout)
 
 /**
  * The parts of a row stand in the middle of it. Compose has a `FlowRow` for this, but that often says a wrong height
@@ -174,18 +176,20 @@ internal fun InRows(
  *
  * @param gap between two parts.
  * @param betweenRows between two rows.
- * @param atEnd whether the rows end where the room ends, instead of beginning at its start.
+ * @param atEnd whether the rows end at the same place, instead of beginning there.
+ * @param fills whether all of it is as wide as the room, and not only as wide as its widest row.
  */
 internal class RowsLayout(
     private val gap: Dp,
     private val betweenRows: Dp,
     private val atEnd: Boolean = false,
+    private val fills: Boolean = atEnd,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val rows = Rows(parts.single(), width, gap.roundToPx(), betweenRows.roundToPx(), atEnd)
+        val rows = Rows(parts.single(), width, gap.roundToPx(), betweenRows.roundToPx(), atEnd, fills)
         rows.at(0, 0)
         return rows.size
     }
@@ -198,22 +202,25 @@ internal class Rows(
     gap: Int,
     betweenRows: Int,
     atEnd: Boolean = false,
+    fills: Boolean = atEnd,
 ) {
     private val places = mutableListOf<Pair<Part, IntOffset>>()
     val size: IntSize
 
     init {
-        var (wide, y) = 0 to 0
-        for (row in inRows(parts.map { it.fit(room) }, room, gap)) {
-            if (y > 0) y += betweenRows
+        val rows = inRows(parts.map { it.fit(room) }, room, gap)
+        val needed = rows.map { row -> row.sumOf { it.width } + gap * (row.size - 1) }
+        val widest = needed.maxOrNull() ?: 0
+        val wide = if (fills && room != Constraints.Infinity) maxOf(room, widest) else widest
+        var y = 0
+        rows.forEachIndexed { i, row ->
+            if (i > 0) y += betweenRows
             val high = row.maxOf { it.height }
-            val needed = row.sumOf { it.width } + gap * (row.size - 1)
-            var x = if (atEnd) room.without(needed).takeIf { it != Constraints.Infinity } ?: 0 else 0
+            var x = if (atEnd) wide - needed[i] else 0
             for (part in row) {
                 places += part to IntOffset(x, y + (high - part.height) / 2)
                 x += part.width + gap
             }
-            wide = maxOf(wide, x - gap)
             y += high
         }
         size = IntSize(wide, y)
