@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.9.0
+
+### React
+
+- **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
+
 ## 2.8.0
 
 Released 2026-12-29. Code has its colors by itself now, on the web and on Android, and in a command only what runs stands out. The web gets the pill of a recording, and the message box keeps up with the app: a picture is a message, also without a text, and on Android the app can change the text at any time while somebody is writing. A line that is the frame of a whole app comes as an early version. What to look at in an app that updates:
