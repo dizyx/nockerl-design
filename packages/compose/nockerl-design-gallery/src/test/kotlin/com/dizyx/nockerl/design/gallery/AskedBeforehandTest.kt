@@ -103,6 +103,12 @@ class AskedBeforehandTest {
                 }
             },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
+            "one with more to say" to
+                { NockerlSystemLine("Check-in", line = REASON, time = "3:30 PM", fullText = SCRIPT) },
+            "an open one" to { NockerlSystemLine("Check-in", line = REASON, defaultExpanded = true) { Text(SCRIPT) } },
+            "an open one with a long text" to {
+                NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
+            },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },

@@ -71,7 +71,11 @@ internal class KeepsItsPlace(
     fun willGrowBelow(wanted: Int): Int {
         if (topStays.value == true) return wanted
         val seen = attached()?.boundsInWindow()?.height ?: return wanted
-        if (topStays.value == null) return wanted.coerceIn(-1, 1)
+        if (topStays.value == null) {
+            // Nobody has tapped on it: the app opens or closes it by itself.
+            if (before == null) willChange()
+            return wanted.coerceIn(-1, 1)
+        }
         return minOf(wanted, seen.toInt() - 1).also(::scroll)
     }
 
