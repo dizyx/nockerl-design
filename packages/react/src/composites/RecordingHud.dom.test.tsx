@@ -57,9 +57,9 @@ test('after that there is no time any more, only a sign and what became of it', 
   await render({ phase: 'result' });
   const [pasted, itsSign] = [seen(), sign()];
   await render({ phase: 'result', pasted: false });
-  expect([pasted, seen(), itsSign === sign()]).toEqual(['Pasted', 'Copied', false]);
+  expect([pasted, seen(), itsSign === sign()]).toEqual(['Pasted', 'Copied', true]);
   await render({ phase: 'error', errorMessage: 'No microphone' });
-  expect([seen(), pill().classList.contains('nk-hud--error')]).toEqual(['No microphone', true]);
+  expect([seen(), itsSign === sign(), pill().classList.contains('nk-hud--error')]).toEqual(['No microphone', false, true]);
 });
 
 test('every word in it can be another one', async () => {

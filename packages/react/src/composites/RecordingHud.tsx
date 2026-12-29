@@ -15,7 +15,6 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { NockerlButton } from '../primitives/Button.js';
-import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLogo } from '../primitives/Logo.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { NockerlSpinner } from '../primitives/Spinner.js';
@@ -98,17 +97,12 @@ export const NOCKERL_RECORDING_HUD_STYLES = `
 }
 `;
 
-const PASTED = (
+/** The words are there. What became of them says the word beside it, as in the apps. */
+const DONE = (
   <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10" fill="currentColor" />
     <path d="M7.5 12.4l3 3 6-6.6" stroke="var(--color-chrome-surface)" />
   </svg>
-);
-const COPIED = (
-  <NockerlIcon>
-    <rect x="9" y="9" width="10" height="11" rx="2" />
-    <path d="M5 15V6a2 2 0 0 1 2-2h7" />
-  </NockerlIcon>
 );
 
 /** As a view on Android moves when its size changes. */
@@ -203,7 +197,7 @@ export const NockerlRecordingHud = forwardRef<HTMLDivElement, NockerlRecordingHu
             </>
           ) : (
             <span className="nk-hud__end">
-              {phase === 'transcribing' ? <NockerlSpinner size="xs" track /> : phase === 'error' ? SIGNS.risk : pasted ? PASTED : COPIED}
+              {phase === 'transcribing' ? <NockerlSpinner size="xs" track /> : phase === 'error' ? SIGNS.risk : DONE}
               <span>{unseen(phase === 'error' ? errorMessage : words)}</span>
             </span>
           )}
