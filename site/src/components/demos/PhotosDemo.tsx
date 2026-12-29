@@ -54,7 +54,6 @@ export default function PhotosDemo() {
   };
   const pump = screen(13, HALF);
   const lastMonth: NockerlPhoto[] = [
-    screen(12, PHONE),
     { ...pump, hasFailed: last === 'failed', content: last === 'there' ? pump.content : <NockerlSkeleton shape="thumb" width="100%" height="100%" /> },
     { ...screen(14, HALF), isGone: true },
   ];
@@ -70,7 +69,7 @@ export default function PhotosDemo() {
         The title stands 56 below the upper edge now.
       </NockerlMessage>
       <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={lastMonth} onRetry={again} />}>
-        Three from last month.
+        Two from last month.
       </NockerlMessage>
     </div>
   );
