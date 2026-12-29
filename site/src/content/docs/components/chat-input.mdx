@@ -174,6 +174,65 @@ NockerlAttachmentPopover(
 </Fragment>
 </DocTabs>
 
+## What still runs
+
+An agent can go on after its reply: with a test in the background, with a subagent, or with a timer that wakes it up again. `running`
+shows that as a tag in the edge of the pill. A click on the tag opens a list, and the cyan line rises and becomes its edge.
+
+- **It opens over the conversation and pushes nothing away.** The field stays where it is, and whoever writes can go on writing. A
+  second click on the tag closes the list, and so does Escape.
+- **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
+  the line.
+- **Stop asks nothing.** Set `stopping` until your app knows that the job has ended. The button is off as long as that.
+- **With nothing but timers,** leave out `line`. Then the tag says just the time.
+- **Words that have no room** end with "…", and a click on them shows all of them.
+- **The list is never higher than half of the window.** With more than five jobs, or above the keyboard of a phone, it scrolls.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  running={{
+    line: `${jobs.length} running`,
+    time: '3:30 PM',                       // the next timer, ready to read
+    jobs: jobs.map((job) => ({
+      id: job.id,
+      line: job.what,
+      icon: <TerminalIcon />,
+      family: 'shellFs',                   // its color, as on a tool card
+      time: job.duration,                  // you count it
+      onStop: () => stop(job),
+      stopping: job.isStopping,
+      onOpen: () => showInChat(job),       // where it began
+    })),
+  }}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no list of running jobs on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+What `running` takes:
+
+<PropsTable nameLabel="Field" component="NockerlRunning" of="NockerlRunning" />
+
+And each job in it:
+
+<PropsTable nameLabel="Field" component="NockerlRunningJob" of="NockerlRunningJob" />
+
+A screen reader hears "2 running, next at 3:30 PM" for the tag, and whether the list is open. That a job comes or goes is not read out.
+
 ## How it all floats together
 
 The example shows all of it at once. It lies over the messages, from the bottom to the top:
@@ -182,6 +241,7 @@ The example shows all of it at once. It lies over the messages, from the bottom 
 2. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
 3. **The pictures,** only while some of them wait to be sent.
+4. **The list of what still runs,** while somebody looks at it. It opens over the pictures and the HUD.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line.

@@ -22,7 +22,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RecordingHud, STYLES as hudStyles } from './RecordingHudDemo';
 
-import { NockerlChatInput, NockerlFacetedBackground, NockerlMessage, type NockerlAttachment } from '@dizyx/nockerl-react';
+import { NockerlChatInput, NockerlFacetedBackground, NockerlIcon, NockerlMessage, type NockerlAttachment, type NockerlRunningJob } from '@dizyx/nockerl-react';
 
 // Deterministic demo thumbnails: a tiny inline SVG tile per attach, tinted from the
 // sanctioned categorical ramp READ AT RUNTIME (tokens stay the single source; no
@@ -40,6 +40,22 @@ function makeTile(index: number): NockerlAttachment {
     '</svg>';
   return { src: 'data:image/svg+xml,' + encodeURIComponent(svg), alt: 'Screenshot ' + String(index + 1) };
 }
+
+// What still runs. "Stop" takes a moment here, as it does in a real app, and every message that somebody sends begins a new one.
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+const bot = <NockerlIcon path="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" />;
+const clock = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </NockerlIcon>
+);
+const JOBS: NockerlRunningJob[] = [
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s' },
+  { id: 'storage', line: 'Find all uses of the storage', icon: bot, family: 'agent', time: '1m 5s' },
+  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+];
+const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
 
 // The wide-proof stage widths: real device extremes (Pixel Fold
 // folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
@@ -112,6 +128,7 @@ export default function ChatInputDemo() {
   const [value, setValue] = useState('');
   const [sent, setSent] = useState<string[]>([]);
   const [pending, setPending] = useState<NockerlAttachment[]>([]);
+  const [jobs, setJobs] = useState(JOBS);
   // The RECORDING flow: mic starts it; the HUD pops above the pill with a live
   // timer + synthetic levels; its ghost Cancel (or the mic again) ends it.
   const [recording, setRecording] = useState(false);
@@ -151,6 +168,7 @@ export default function ChatInputDemo() {
     setSent((s) => [...s, msg]);
     setValue('');
     setPending([]); // a send consumes the pending attachments (real-composer behavior)
+    setJobs((all) => [{ id: `message-${sent.length}`, line: `Look into it: ${msg}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
     // keep the newest message in view (the feed scrolls under the pill)
     requestAnimationFrame(() => {
       const el = feedRef.current;
@@ -162,6 +180,12 @@ export default function ChatInputDemo() {
   // the moment the first one lands, floating directly ABOVE the pill.
   const attach = () => setPending((p) => (p.length >= 6 ? p : [...p, makeTile(p.length)]));
 
+  const stop = (id: string) => {
+    setJobs((all) => all.map((job) => (job.id === id ? { ...job, stopping: true } : job)));
+    window.setTimeout(() => setJobs((all) => all.filter((job) => job.id !== id)), 700);
+  };
+  const running = jobs.filter((job) => !isTimer(job)).length;
+
   return (
     <div className="nk-cid">
       <style>{STYLES}</style>
@@ -169,7 +193,7 @@ export default function ChatInputDemo() {
       {/* the Recording HUD styles (shared from the HUD's canonical demo module) */}
       <style>{hudStyles}</style>
 
-      <p className="nk-cid__lbl">Attach, write and record: all of it floats over the conversation</p>
+      <p className="nk-cid__lbl">Attach, write, record, and see what still runs: all of it floats over the conversation</p>
       <div className="nk-cid__stage">
         {/* the REAL faceted chat ground, the one unified primitive */}
         <NockerlFacetedBackground bare aria-hidden="true" />
@@ -202,6 +226,11 @@ export default function ChatInputDemo() {
                 <RecordingHud phase="recording" levels={levels} elapsed={elapsed} onCancel={() => setRecording(false)} />
               ) : undefined
             }
+            running={{
+              line: running > 0 ? `${running} running` : undefined,
+              time: jobs.some(isTimer) ? '3:30 PM' : undefined,
+              jobs: jobs.map((job) => (isTimer(job) ? job : { ...job, onStop: () => stop(job.id) })),
+            }}
           />
         </div>
       </div>
@@ -226,7 +255,7 @@ export default function ChatInputDemo() {
         <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
         {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
         The plus attaches a picture, the microphone records until you click on it again or on Cancel, and Enter sends. A long
-        press on the round button changes over between the two.
+        press on the round button changes over between the two. The tag on the edge shows what still runs.
       </p>
     </div>
   );

@@ -58,6 +58,12 @@ declare function navigate(to: string): void;
 interface ComposerProps { onSend: (text: string) => void; onMic: () => void; onAttach: () => void }
 declare const pending: { src: string; alt: string }[];
 declare function setPending(update: (images: typeof pending) => typeof pending): void;
+declare const composer: Pick<import('@dizyx/nockerl-react').NockerlChatInputProps, 'value' | 'onValueChange' | 'onSend' | 'onMic'>;
+interface BackgroundJob { id: string; what: string; duration: string; isStopping: boolean }
+declare const jobs: BackgroundJob[];
+declare function stop(job: BackgroundJob): void;
+declare function showInChat(job: BackgroundJob): void;
+declare function TerminalIcon(): ReactNode;
 
 // == chip
 declare function removeTag(tag: string): void;

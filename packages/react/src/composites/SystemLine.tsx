@@ -19,7 +19,7 @@ import { isFilled } from '../isFilled.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { spokenTime } from '../spokenTime.js';
-import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from '../spring.js';
+import { isStill, play, pull, rises, wantsLessMotion, type Moving, type Spring } from '../spring.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
 export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -111,12 +111,6 @@ export const NOCKERL_SYSTEM_LINE_STYLES = `
 
 const OPENS: Spring = { stiffness: 300, damping: 0.9 };
 const CLOSES: Spring = { stiffness: 460, damping: 0.96 };
-
-/** 0 up to `from`, 1 from `to` on, and a soft way up in between. */
-const rises = (value: number, from: number, to: number): number => {
-  const part = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return part * part * (3 - 2 * part);
-};
 
 /**
  * What one sees at one moment. `at` goes from 0, closed, to 1, open. `high` is how far the open box reaches below the

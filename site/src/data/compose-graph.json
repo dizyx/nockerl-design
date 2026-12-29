@@ -1,10 +1,10 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 126,
-    "withContract": 126,
-    "leaf": 87,
-    "optional": 33,
+    "components": 128,
+    "withContract": 128,
+    "leaf": 88,
+    "optional": 34,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -422,10 +422,12 @@
         "Icon",
         "IconButton",
         "Message",
-        "RecordingHud"
+        "RecordingHud",
+        "RunningBox"
       ],
       "consumers": [
-        "HowExample"
+        "HowExample",
+        "RunningBox.dom.test"
       ]
     },
     "Checkbox": {
@@ -1035,6 +1037,8 @@
         "Popover",
         "ProgressBar",
         "RecordingHud",
+        "RunningBox",
+        "RunningJob",
         "SearchField",
         "SegmentedControl",
         "Select",
@@ -1772,6 +1776,43 @@
         "ChatInput"
       ]
     },
+    "RunningBox": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "RunningJob"
+      ],
+      "consumers": [
+        "ChatInput"
+      ]
+    },
+    "RunningJob": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "SmallButton"
+      ],
+      "consumers": [
+        "RunningBox"
+      ]
+    },
     "SearchField": {
       "hierTier": "composite",
       "tier": "leaf",
@@ -1971,6 +2012,7 @@
       "renders": [],
       "consumers": [
         "OpeningRow",
+        "RunningJob",
         "StopButton"
       ]
     },
