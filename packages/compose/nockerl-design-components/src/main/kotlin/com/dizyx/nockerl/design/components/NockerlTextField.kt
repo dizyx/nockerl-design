@@ -105,7 +105,8 @@ internal fun nockerlFieldColors(): TextFieldColors {
         errorCursorColor = colors.statusError,
         focusedBorderColor = colors.accentPrimary,
         unfocusedBorderColor = colors.cardHairline,
-        disabledBorderColor = colors.cardHairline.copy(alpha = DISABLED_ALPHA),
+        // The hairline is see-through already. So it gets weaker, and not a new strength.
+        disabledBorderColor = colors.cardHairline.run { copy(alpha = alpha * DISABLED_ALPHA) },
         errorBorderColor = colors.statusError,
         focusedLabelColor = colors.accentPrimary,
         unfocusedLabelColor = colors.onCardMuted,
