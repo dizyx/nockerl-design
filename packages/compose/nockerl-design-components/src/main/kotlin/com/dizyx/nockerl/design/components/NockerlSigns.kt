@@ -110,7 +110,7 @@ internal val ChipSign: ImageVector =
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 
-/** Copies a code or a message. It fills more of the same room than the one of `NockerlCopyButton`. */
+/** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
     sign(
         name = "CopyText",

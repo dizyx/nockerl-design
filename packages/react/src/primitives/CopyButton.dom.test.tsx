@@ -56,14 +56,16 @@ test.each([
   expect([checked(), heard()]).toEqual([false, ['Not copied']]);
 });
 
-test('a box for code and a message have the sign that they were drawn with, and everywhere else it is ours', () => {
+test('it is the same sign everywhere', () => {
   const signs = (part: React.ReactElement): string[] => [...renderToStaticMarkup(part).matchAll(/<button[^>]*nk-copy[^>]*>.*?<svg[^>]*>(.*?)<\/svg>/gs)].map(([, drawing]) => drawing!);
   const nothing = (): void => {};
-  const [ours] = signs(<NockerlCopyButton onCopy={nothing} />);
-  const [drawn] = signs(<NockerlCodeBlock code="bun test" />);
-  expect(drawn).not.toBe(ours);
-  expect(signs(<NockerlCodeBlock filename="Input" size="slim" code="bun test" />)).toEqual([drawn!]);
-  // What stands in a message keeps its own.
-  expect(signs(<NockerlMessage from="agent" onCopy={nothing}><NockerlCopyButton onCopy={nothing} /></NockerlMessage>)).toEqual([ours!, drawn!]);
-  expect(signs(<NockerlKeyValue items={[{ label: 'Session', value: 'sess_3k', mono: true }]} />)).toEqual([ours!]);
+  const [alone] = signs(<NockerlCopyButton onCopy={nothing} />);
+  expect(alone).toContain('<rect x="8" y="8" width="14" height="14" rx="2"');
+  const all = [
+    <NockerlCodeBlock code="bun test" />,
+    <NockerlCodeBlock filename="Input" size="slim" code="bun test" />,
+    <NockerlMessage from="agent" onCopy={nothing}>Hm</NockerlMessage>,
+    <NockerlKeyValue items={[{ label: 'Session', value: 'sess_3k', mono: true }]} />,
+  ];
+  expect(all.flatMap(signs)).toEqual(all.map(() => alone!));
 });

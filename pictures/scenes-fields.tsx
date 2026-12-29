@@ -23,31 +23,34 @@ const Three = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-// Three stacks beside each other. A field brings the space to the one above it by itself.
+/** 20 between two fields, as everywhere. */
+const FORM = { display: 'grid', gap: 20, alignContent: 'start' };
+
+// Three stacks beside each other. A form gives its fields the space between them.
 const textField: Scene = {
   name: 'text-field',
   widths: [850],
   show: () => (
     <Three>
-      <div>
+      <div style={FORM}>
         <NockerlTextField label="Empty" value="" placeholder="A name for it" helperText="It stands in the list" />
         <NockerlTextField label="Being written in" value="nockerl-design" autoFocus />
         <NockerlTextField label="Has to be there" value="Ada" required leadingIcon="@" />
-        <NockerlTextArea label="Empty" value="" placeholder="What is it for?" helperText="For everybody" style={{ marginTop: 20 }} />
+        <NockerlTextArea label="Empty" value="" placeholder="What is it for?" helperText="For everybody" />
         <NockerlTextArea label="Has to be there" value={'One line\nand a second one'} required maxLength={80} />
       </div>
-      <div>
+      <div style={FORM}>
         <NockerlTextField label="Wrong" value="ada@" errorText="This is no address" />
         <NockerlTextField label="A warning" value="main" status="warning" statusText="Somebody else works on it" />
         <NockerlTextField label="Fine" value="ada" status="success" statusText="The name is free" />
-        <NockerlTextArea label="Wrong" value="?" errorText="Say a little more" style={{ marginTop: 20 }} />
+        <NockerlTextArea label="Wrong" value="?" errorText="Say a little more" />
         <NockerlTextArea label="A warning" value="Later" status="warning" statusText="Nobody has seen it yet" minRows={1} />
       </div>
-      <div>
+      <div style={FORM}>
         <NockerlTextField label="Turned off" value="Large 2.0" disabled helperText="The project decides about it" />
         <NockerlTextField label="Only to read" value="ses_4711" readOnly />
         <NockerlTextField label="Too long" value="nockerl-design-docs" maxLength={12} />
-        <NockerlTextArea label="Longer than it gets" value={'1\n2\n3\n4\n5\n6'} maxRows={3} style={{ marginTop: 20 }} />
+        <NockerlTextArea label="Longer than it gets" value={'1\n2\n3\n4\n5\n6'} maxRows={3} />
         <NockerlTextArea label="Only to read" value="It stands there" readOnly minRows={1} />
         <NockerlTextArea label="Turned off" value="Nobody can change it" disabled minRows={1} />
       </div>
@@ -136,11 +139,11 @@ const select: Scene = {
       <Open style={{ height: 330 }}>
         <NockerlSelect label="In groups" options={MODELS} value="large" onChange={nothing} grouped />
       </Open>
-      <div className="column">
+      <div style={FORM}>
         <NockerlSelect label="Small" options={MODELS} value={null} onChange={nothing} size="sm" />
         <NockerlSelect label="Small, with its state" options={MODELS} value="coder" onChange={nothing} size="sm" />
       </div>
-      <div className="column">
+      <div style={FORM}>
         <NockerlSelect label="Nothing chosen" options={MODELS} value={null} onChange={nothing} placeholder="Choose a model" helperText="For all new sessions" />
         <NockerlSelect label="With its state" options={MODELS} value="coder" onChange={nothing} />
         <NockerlSelect label="Wrong" options={MODELS} value="old" onChange={nothing} errorText="It is not there any more" />

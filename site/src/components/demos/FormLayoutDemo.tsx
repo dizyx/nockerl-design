@@ -93,7 +93,7 @@ const STYLES = `
 .nk-fsec__foot-txt { flex: 1 1 auto; min-width: 0; }
 
 /* The field STACK. Two-column mode = a grid; a field can span both columns. */
-.nk-fstack { display: grid; grid-template-columns: 1fr; gap: var(--space-4) var(--space-5); align-items: start; }
+.nk-fstack { display: grid; grid-template-columns: 1fr; gap: var(--space-5); align-items: start; }
 .nk-fitem--span { grid-column: 1 / -1; }
 /* the two-column alignment RULE: labels align, inputs align, the help-text row is
    RESERVED space (blank when absent): a pair is a 3-row subgrid band, never stacked flow.

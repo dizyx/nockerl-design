@@ -20,7 +20,7 @@ The names are the ones that the signs have there:
 | --- | --- | --- | --- |
 | [Lucide](https://lucide.dev) 1.96.0 | [ISC, and MIT for what it has from Feather](packages/react/licenses/ISC-Lucide.txt) | `arrow-up`, `ban`, `bot`, `braces`, `brain`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-down-up`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `code`, `cog`, `copy`, `cpu`, `external-link`, `git-branch`, `hand`, `info`, `layout-grid`, `mic`, `minus`, `plus`, `scissors`, `square`, `sun`, `triangle-alert`, `x` | `ban`, `bot`, `brain`, `check`, `chevron-down`, `chevrons-down-up`, `circle-alert`, `clock`, `cog`, `copy`, `cpu`, `git-branch`, `hand`, `repeat`, `scissors`, `square`, `triangle-alert`, `x` |
 | [Feather](https://feathericons.com) 4.29.2 | [MIT](packages/react/licenses/MIT-Feather.txt) | `alert-triangle`, `file-text`, `folder`, `image`, `list`, `menu`, `moon`, `user` | |
-| [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `content_copy`, `mic`, `schedule` |
+| [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `mic`, `schedule` |
 
 We changed some of them: they are smaller, have rounder numbers, or miss a small line. All other signs are our own, and so
 are the logos. The website has more signs from Lucide and Feather in its examples.
