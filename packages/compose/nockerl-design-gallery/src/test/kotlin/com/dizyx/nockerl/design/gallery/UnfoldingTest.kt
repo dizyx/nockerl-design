@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -21,6 +22,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -44,24 +46,22 @@ class UnfoldingTest {
             "a text in a group" to { NockerlSubagentGroup("Group") { NockerlSubagentCard("One", result = WORDS) } },
         )
 
-    @Test
-    fun `the rest unfolds and folds up again, and nothing jumps`() {
-        for ((name, card) in long) {
-            show(card) { isAsked ->
-                val (closed, open) = heights(listOf(20, 20)).let { it.first() to it[20] }
-                assertTrue("$name, $isAsked: $closed, $open", open > closed + 200)
-                assertEquals("$name, $isAsked: closed again", closed, height())
-            }
-        }
-    }
+    @Before
+    fun host() = declareHostActivity()
 
     @Test
-    fun `whoever changes his mind on the way sees it turn around`() {
+    fun `the rest unfolds and folds up again, and turns around on the way, and nothing jumps`() {
         for ((name, card) in long) {
             show(card) { isAsked ->
-                val heights = heights(listOf(7, 20))
-                assertTrue("$name, $isAsked: it was on its way: $heights", heights[7] > heights.first() + 20)
-                assertEquals("$name, $isAsked: closed again", heights.first(), heights.last())
+                val heights = heights(listOf(20, 20, 7, 20))
+                val (closed, open) = heights.first() to heights[20]
+                val seen = "$name, $isAsked: $heights"
+                assertTrue(seen, open > closed + 200)
+                assertEquals("closed again, $seen", closed, heights[40])
+                assertTrue("on its way, $seen", heights[47] > closed + 20 && heights[47] < open - 20)
+                assertEquals("and back, $seen", closed, heights.last())
+                val steps = heights.zipWithNext { one, other -> abs(other - one) }
+                assertTrue("no picture goes further than a third, $seen", steps.max() < (open - closed) / 3)
             }
         }
     }
@@ -85,9 +85,10 @@ class UnfoldingTest {
 
     private fun ComposeUiTest.height(): Float = onNodeWithTag(BOX).fetchSemanticsNode().place.height
 
-    /** Taps on the button, and looks at so many pictures after each tap. In none of them it goes further than a third. */
+    /** Taps on the button, and looks at so many pictures after each tap. */
     private fun ComposeUiTest.heights(taps: List<Int>): List<Float> {
-        val button = hasClickAction() and (hasText("Show", substring = true) or hasText("word", substring = true))
+        val says = listOf("Show", "word").map { hasContentDescription(it, substring = true) }
+        val button = hasClickAction() and (hasText("Show", substring = true) or says.first() or says.last())
         val heights = mutableListOf(height())
         for (pictures in taps) {
             onNode(button).performTouchInput {
@@ -100,8 +101,6 @@ class UnfoldingTest {
                 heights += height()
             }
         }
-        val steps = heights.zipWithNext { one, other -> abs(other - one) }
-        assertTrue("it jumps: $heights", steps.max() < (heights.max() - heights.min()) / 3)
         return heights
     }
 

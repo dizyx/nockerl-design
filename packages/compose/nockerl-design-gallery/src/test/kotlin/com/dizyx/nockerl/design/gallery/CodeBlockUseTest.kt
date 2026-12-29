@@ -219,15 +219,16 @@ class CodeBlockUseTest {
                     button("Show all", substring = true).performClick()
                     waitForIdle()
                     goTo(end = lines * 20 - 500)
-                    val before = button("Show less").fetchSemanticsNode().place
+                    val before = places("Show less")
                     mainClock.autoAdvance = false
                     button("Show less").performClick()
                     repeat(20) {
                         mainClock.advanceTimeByFrame()
                         waitForIdle()
-                        val now = button("Show all", substring = true).fetchSemanticsNode().place
-                        assertEquals("$name, $lines, picture $it", before, now)
+                        // In the first ones, it still says "Show less".
+                        assertEquals("$name, $lines, picture $it", before, places("Show"))
                     }
+                    assertEquals("$name, $lines, closed", before, places("Show all"))
                     val box = onNodeWithTag(BOX).fetchSemanticsNode().place
                     assertEquals("$name, $lines, all of it is there", 324f, box.height)
                 }
@@ -385,6 +386,9 @@ class CodeBlockUseTest {
         words: String,
         substring: Boolean = false,
     ) = onNode(hasText(words, substring) and hasClickAction())
+
+    private fun ComposeUiTest.places(words: String) =
+        onAllNodes(hasText(words, substring = true) and hasClickAction()).fetchSemanticsNodes().map { it.place }
 
     private fun ComposeUiTest.state(button: String): String? =
         button(button).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
