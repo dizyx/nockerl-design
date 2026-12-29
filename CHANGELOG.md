@@ -4,6 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.8.0
 
+What to look at in an app that updates:
+
+- **Web and Android:** a message can be only a picture now, so `onSend` of a `NockerlChatInput` comes without a text, too. An app that sends nothing without a text has to look at its pictures, too. And a `NockerlCodeBlock` colors plain code by itself, so whatever has done that in an app can go. `colors` set to `false` leaves the code gray.
+- **Web:** the words in a `NockerlTable`, a `NockerlTree` and in "Page 3 of 12" no longer go along with the size of the text around them. A test that finds a `NockerlAvatar` by its name needs its state as well, like "Ada Lovelace, idle".
+- **Swift:** nothing changes.
+
 ### React
 
 - **A `NockerlAvatar` says how somebody is doing,** like "Ada Lovelace, idle". A screen reader heard only the name, because the dot is nothing but a color. And after a picture that could not be loaded, another `src` gets its chance.
