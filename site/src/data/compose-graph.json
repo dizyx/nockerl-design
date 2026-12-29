@@ -106,7 +106,9 @@
         "StatusDisc",
         "TextField"
       ],
-      "consumers": []
+      "consumers": [
+        "ApprovalContent.dom.test"
+      ]
     },
     "AttachmentPopover": {
       "hierTier": "composite",
@@ -118,6 +120,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "AttachmentPopover.dom.test",
         "ChatInput"
       ]
     },
@@ -432,6 +435,7 @@
         "RecordingHud"
       ],
       "consumers": [
+        "ChatInput.dom.test",
         "HowExample",
         "LineQuestion.dom.test",
         "MessageLine.dom.test",
@@ -678,6 +682,7 @@
       "hasContract": true,
       "renders": [],
       "consumers": [
+        "DefinitionTrigger.dom.test",
         "Tooltip"
       ]
     },
@@ -2770,6 +2775,7 @@
         "SegmentedControl"
       ],
       "consumers": [
+        "DefinitionTrigger.dom.test",
         "Menu.dom.test",
         "Tooltip.dom.test"
       ]

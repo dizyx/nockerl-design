@@ -20,6 +20,7 @@
  * TOKEN-REACTIVE: colors / radius / spacing / border-width are all var(--token);
  * tile geometry rides the space ramp via calc. No backticks in STYLES.
  */
+import { useLayoutEffect, useRef } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -106,18 +107,35 @@ const IconClose = (
  * removes it. Scrolls horizontally on overflow.
  */
 export function NockerlAttachmentPopover({ attachments, onRemove, disabled = false, className }: NockerlAttachmentPopoverProps) {
-  if (attachments.length === 0) return null;
+  // Whoever takes one away with the keyboard is at the next one then, or at the last one.
+  const row = useRef<HTMLDivElement>(null);
+  const removed = useRef<number | undefined>(undefined);
+  const count = attachments.length;
+  useLayoutEffect(() => {
+    const place = removed.current;
+    removed.current = undefined;
+    if (place === undefined || (document.activeElement && document.activeElement !== document.body)) return;
+    row.current?.querySelectorAll<HTMLElement>('.nk-ap__x')[Math.min(place, count - 1)]?.focus();
+  }, [count]);
+
+  if (count === 0) return null;
   return (
-    <div className={['nk-ap', className].filter(Boolean).join(' ')}>
+    <div ref={row} className={['nk-ap', className].filter(Boolean).join(' ')}>
       {attachments.map((att, i) => (
-        <span className="nk-ap__slot" key={att.src + String(i)}>
+        // The same one as long as it is there. Only its place changes when another one goes.
+        <span className="nk-ap__slot" key={`${att.src} ${attachments.slice(0, i).filter(({ src }) => src === att.src).length}`}>
           <img className="nk-ap__tile" src={att.src} alt={att.alt ?? 'Attachment ' + String(i + 1)} />
           <button
             type="button"
             className="nk-ap__x"
             aria-label={'Remove ' + (att.alt ?? 'attachment ' + String(i + 1))}
             disabled={disabled}
-            onClick={() => onRemove(i)}
+            // Whoever is writing goes on writing.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              if (event.currentTarget === document.activeElement) removed.current = i;
+              onRemove(i);
+            }}
           >
             {IconClose}
           </button>
