@@ -66,6 +66,9 @@ fun copy(text: String) {}
 fun openMenu() {}
 fun retry() {}
 fun discard() {}
+data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?)
+val sent = Sent("", "", null)
+fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 
 // == conversation
 @Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}
@@ -80,7 +83,13 @@ object viewModel {
     fun stop(job: Job) {}
     fun showInChat(job: Job) {}
     fun stopReply() {}
+    fun allow(asked: Asked) {}
+    fun alwaysAllow(asked: Asked) {}
+    fun deny(asked: Asked) {}
+    fun forget() {}
 }
+data class Asked(val id: String, val command: String)
+val asked: Asked? = null
 val pendingPainters = listOf<Painter>()
 data class Job(val id: String, val what: String, val duration: String, val isStopping: Boolean)
 val jobs = listOf<Job>()

@@ -183,8 +183,38 @@ fun NockerlButton(
     maxLines: Int = Int.MAX_VALUE,
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
+    val look = variant.resolve(LocalNockerlColors.current)
+    val isLit = variant == NockerlButtonVariant.PRIMARY
+    ButtonWithLook(text, onClick, modifier, look, isLit, size, enabled, contentPadding, maxLines, leadingContent)
+}
+
+/** For two answers of which none is the one to take: a thin gray edge, and the color of all other words. */
+@Composable
+internal fun NeutralButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val look = LocalNockerlColors.current.run { VariantColors(Color.Transparent, content = onCard, border = divider) }
+    val size = NockerlButtonSize.MD
+    ButtonWithLook(text, onClick, modifier, look, isLit = false, size, enabled, size.padding, Int.MAX_VALUE, null)
+}
+
+@Composable
+private fun ButtonWithLook(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    v: VariantColors,
+    isLit: Boolean,
+    size: NockerlButtonSize,
+    enabled: Boolean,
+    contentPadding: PaddingValues,
+    maxLines: Int,
+    leadingContent: (@Composable () -> Unit)?,
+) {
     val colors = LocalNockerlColors.current
-    val v = variant.resolve(colors)
     val fill = if (enabled) v.fill else v.fill.copy(alpha = v.fill.alpha * DISABLED_ALPHA)
     val ink = v.content ?: colors.inkOn(fill)
     val content = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
@@ -200,7 +230,7 @@ fun NockerlButton(
         minHeight = size.height,
         // Ratified: the solid primary wears the top catch-light (enabled only,
         // a dimmed disabled fill stays flat).
-        litHighlight = variant == NockerlButtonVariant.PRIMARY && enabled,
+        litHighlight = isLit && enabled,
         // Touch floor: the visual box may be 32dp (SM); the interactive area keeps
         // the platform minimum (48dp on Android, law §14).
         modifier = modifier.minimumInteractiveComponentSize(),

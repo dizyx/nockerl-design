@@ -32,6 +32,7 @@ import com.dizyx.nockerl.design.components.NockerlMessagePosition.LAST
 import com.dizyx.nockerl.design.components.NockerlMessagePosition.MIDDLE
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlThinking
+import com.dizyx.nockerl.design.components.NockerlWaits
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
@@ -97,6 +98,47 @@ fun GalleryMessageStates() {
         ) {
             Text("I look at the reconnect loop first.")
         }
+    }
+}
+
+/** Messages that were sent while a reply is still being written. The last one is about to be read. */
+@ShowkaseComposable(name = "Message · While a reply is written", group = GROUP)
+@Preview
+@Composable
+fun GalleryMessageWaits() {
+    ChatStage {
+        NockerlMessage(from = AGENT, status = NockerlMessageStatus.WORKING) {
+            Text("I look at the three places where the storage is used, and then")
+        }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+        ) { Text("Leave the login alone") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.WHEN_DONE,
+            onWaitsChange = {},
+        ) { Text("And add a test for it") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+            meta = listOf("3:20 PM"),
+            actions = listOf(Discard),
+        ) { Text("With the time, and with something of the app") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+            statusText = "Next step, subagents still work",
+        ) { Text("Now was not possible") }
+        NockerlMessage(from = USER, waits = NockerlWaits.WHEN_DONE) { Text("Nothing to choose") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NOW,
+            onWaitsChange = {},
+        ) { Text("Stop, that is the wrong file") }
     }
 }
 
