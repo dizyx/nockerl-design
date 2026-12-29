@@ -36,6 +36,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * is no bar and no menu, so nearly the whole screen is for the page. At the open sign, the line goes in a peak that points
  * at the page. On a screen that is narrower than 600dp, the same line lies across the top.
  *
+ * **It is an early version.** What stands on it will still change, and its parameters with it.
+ *
  * What stands on it are the sessions of the open project, other projects, and places like the inbox. A session has
  * capitals, like "B1" for "Builder 1", and a project a capital and a small letter, like "Gr" for "Greenhouse". A ring
  * turns around whatever works, and a mark says what waits, what has failed and what is new.

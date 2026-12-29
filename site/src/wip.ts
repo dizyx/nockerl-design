@@ -4,7 +4,7 @@
  *
  * A part is not finished when no package has it, or when one of our apps needs it on a platform where it is missing. A
  * platform that never needs a part does not count. Nockerl Voice has no chat, for example, so nobody misses a message on
- * the Mac.
+ * the Mac. And an early version is in a package already, but not as it will stay.
  *
  * Is a part there? Then take out its line. scripts/wip.test.ts says so, too, as soon as the package has it.
  */
@@ -45,13 +45,16 @@ const NOWHERE = [
   'wizard',
 ];
 
+/** They are there to try, and will still change. */
+const EARLY = ['nav-line'];
+
 /** The page is about several parts, and this is the one that is missing. */
 const NAMES: Record<string, string> = { 'floating-pills': 'NockerlSessionChip' };
 
 export interface Unfinished {
-  /** The name that the package does not have yet. */
+  /** The name that the package does not have yet, or only early. */
   name: string;
-  on: 'web' | 'kotlin' | 'nowhere';
+  on: 'web' | 'kotlin' | 'nowhere' | 'early';
   /** In words. */
   missing: string;
 }
@@ -63,4 +66,5 @@ export const wip = new Map([
   ...all(WEB, 'web', 'Not in the web package yet'),
   ...all(ANDROID, 'kotlin', 'Not in the Kotlin package yet'),
   ...all(NOWHERE, 'nowhere', 'Not in our packages yet'),
+  ...all(EARLY, 'early', 'An early version, and it will still change'),
 ]);
