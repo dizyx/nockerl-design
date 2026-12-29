@@ -105,15 +105,15 @@ const SECTIONS: NavSection[] = [
 
 // Per-destination copy so the content region visibly swaps on selection.
 const BODY: Record<string, { kicker: string; head: string; sub: string }> = {
-  home: { kicker: 'dizyx · nockerl-design', head: 'Workspace overview', sub: 'The persistent rail stays in the layout. It never floats over this content.' },
-  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Designing the sidebar to the token-reactive standard.' },
-  tasks: { kicker: 'Needs attention · 3 open', head: 'Tasks', sub: 'Expand the item in the rail to reach the nested sub-views.' },
-  'tasks-mine': { kicker: 'Tasks · assigned to me', head: 'Assigned to me', sub: 'A nested sub-item: selection lives at the leaf, not the parent.' },
-  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Finished work waiting for a second pair of eyes.' },
-  'tasks-done': { kicker: 'Tasks · done', head: 'Done', sub: 'Shipped to the per-platform packages.' },
-  files: { kicker: 'Working tree · 12 changed', head: 'Files', sub: 'A neutral trailing count chip: mono, never the warm attention tone.' },
-  cluster: { kicker: 'Idle · 4 nodes online', head: 'Compute Cluster', sub: 'Tensor parallel across the local fabric.' },
-  settings: { kicker: 'Account', head: 'Settings', sub: 'Reached from the cog pinned to the sidebar footer, like Voice.' },
+  home: { kicker: 'dizyx · nockerl-design', head: 'Home', sub: 'The sidebar stands beside this page and never covers it.' },
+  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Works on the page about the sidebar.' },
+  tasks: { kicker: 'Needs attention · 3 open', head: 'Tasks', sub: 'Open the row to see what is below it.' },
+  'tasks-mine': { kicker: 'Tasks · assigned to me', head: 'Assigned to me', sub: 'A row below another one. Both of them are marked.' },
+  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Somebody else looks at it now.' },
+  'tasks-done': { kicker: 'Tasks · done', head: 'Done', sub: 'Nobody has to do anything more.' },
+  files: { kicker: 'Working tree · 12 changed', head: 'Files', sub: 'Twelve of them are different.' },
+  cluster: { kicker: 'Idle · 4 nodes online', head: 'Cluster', sub: 'All four of them are here.' },
+  settings: { kicker: 'Account', head: 'Settings', sub: 'They stand at the bottom of the sidebar.' },
 };
 
 const STYLES = `
@@ -184,7 +184,7 @@ const STYLES = `
 .nk-sb__content { flex: 1 1 auto; min-width: 0; padding: var(--space-5); overflow: hidden; }
 .nk-sb__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
-.nk-sb__card { position: relative; padding: var(--space-4); max-width: 320px; }
+.nk-sb__card { position: relative; padding: var(--space-4); min-width: var(--size-container-xs); max-width: 320px; }   /* on a phone, the stage cuts it off */
 .nk-sb__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
 .nk-sb__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-sb__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
@@ -398,15 +398,15 @@ export default function SidebarDemo() {
           size="sm"
           pressed={collapsed}
           leadingIcon={IPanelLeft}
-          text={collapsed ? 'Expand' : 'Collapse to rail'}
+          text={collapsed ? 'With names' : 'Only icons'}
           onClick={() => setCollapsed((c) => !c)}
         />
         {/* The opaque↔translucent TOGGLE, OUTSIDE the stage (the AppShell
             demo's Surface pattern): two deterministic states per §5, never a slider. */}
         <NockerlSegmentedControl
-          label="Sidebar surface"
+          label="The ground of the sidebar"
           size="sm"
-          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'Translucent' }]}
+          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'See-through' }]}
           value={surface}
           onChange={(n) => setSurface(n as 'solid' | 'translucent')}
         />
@@ -435,8 +435,7 @@ export default function SidebarDemo() {
       </div>
 
       <p className="nk-sb-demo__hint">
-        {collapsed ? 'Rail' : 'Expanded'} · viewing <b>{body.head}</b>. Tab in, arrow-key the rows, expand <b>Tasks</b>,
-        collapse to the rail. The sidebar stays in the layout. The island is live.
+        Now: <b>{body.head}</b>
       </p>
     </div>
   );

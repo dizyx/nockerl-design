@@ -1,6 +1,6 @@
 ---
 title: Long-press pop menu
-description: Press-and-hold a content element to pop a contextual action menu over a dimmed backdrop.
+description: Opens the menu of one thing when somebody presses it for a moment. Only on Kotlin so far.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,24 +9,15 @@ import LongPressPopDemo from '../../../components/demos/LongPressPopDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+The web package does not have this part yet. The example shows how it is drawn. Today, a [menu](/components/menu/) opens where somebody
+clicks with the right button, as in the code below.
+
+For what somebody can do with one message or one row, where there is no room for buttons. Nobody sees that it is there, so the same menu
+needs a second way. In the example, that is the button with three dots, which comes out under the mouse and with the Tab key.
+
 <Example caption="Live · web">
   <LongPressPopDemo client:visible />
 </Example>
-
-## Gestures
-
-The pop is **the same contextual action menu** whichever gesture opens it. One menu, several triggers:
-
-| Gesture | Where | Opens |
-| --- | --- | --- |
-| **Long-press** (press-and-hold) | Android (primary), touch web | the pop menu |
-| **Hover → the ⋯ affordance, click** | desktop / mouse web | the same pop menu (the ⋯ is the DESKTOP entry point) |
-| **Right-click / Ctrl-click** | web, macOS (`.contextMenu`) | the same pop menu |
-| **Keyboard** (focus ⋯, or Shift+F10 → Enter) | web a11y | the same pop menu |
-
-The hover **⋯** is therefore not an odd extra affordance; it is simply how a **mouse / keyboard** user reaches the long-press menu (long-press is a touch gesture, so the desktop needs a visible entry point to the *same* menu).
-
-**Tap-to-select is a different gesture.** Tapping a [message](/components/message/) can **select** it (a toggle, marked by the cyan ring of `selected`); it does not open the action menu. Reach for the **pop menu** when an element needs a *menu of actions*; reach for **tap-to-select** when it needs *selection*. The two compose: a bubble can be both selectable and long-press-poppable.
 
 ## Code
 
@@ -34,22 +25,32 @@ The hover **⋯** is therefore not an odd extra affordance; it is simply how a *
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
-import { NockerlMessage } from '@dizyx/nockerl-react';
+import { NockerlMenu, NockerlMessage, type MenuItem } from '@dizyx/nockerl-react';
 
-export function MessageBubble({ message }: { message: Message }) {
+const ACTIONS: MenuItem[] = [
+  { id: 'copy', label: 'Copy' },
+  { id: 'delete', label: 'Delete', danger: true, dividerAbove: true },
+];
+
+export function Reply({ text }: { text: string }) {
   return (
-    <LongPressPop
-      actions={[
-        { id: 'copy', label: 'Copy', icon: <CopyIcon />, onSelect: () => copy(message) },
-        { id: 'select', label: 'Select', icon: <CheckIcon />, onSelect: () => select(message) },
-        { id: 'share', label: 'Share', icon: <ShareIcon />, onSelect: () => share(message) },
-        { id: 'delete', label: 'Delete', icon: <TrashIcon />, tone: 'danger', onSelect: () => remove(message) },
-      ]}
-    >
-      <NockerlMessage from="agent">{message.text}</NockerlMessage>
-    </LongPressPop>
+    <NockerlMenu onActivate={(item) => run(item.id)}>
+      {(menu) => (
+        <NockerlMessage
+          from="agent"
+          bubbleProps={{
+            // A right click. In Chrome on Android, a long press does
+            // it, too.
+            onContextMenu: (event) => {
+              event.preventDefault();
+              menu.openAt(event.clientX, event.clientY, ACTIONS, null, false);
+            },
+          }}
+        >
+          {text}
+        </NockerlMessage>
+      )}
+    </NockerlMenu>
   );
 }
 ```
@@ -67,7 +68,7 @@ var menuOpen by remember { mutableStateOf(false) }
 Box {
     NockerlCard(
         modifier = Modifier.longPressPop(
-            onLongPress = { menuOpen = true },   // the press dips, ripples and vibrates first
+            onLongPress = { menuOpen = true },   // the card gets a little smaller first, and the phone vibrates
             onTap = { open(message) },
         ),
     ) { Text(message.text, Modifier.padding(16.dp)) }
@@ -91,12 +92,11 @@ Box {
 <Fragment slot="swift">
 
 ```swift
-// There is no press-and-hold effect of ours on Swift. The
-// system's context menu brings its own.
+// There is no part of ours for this on Swift. The menu of the
+// system opens with a right click or a long press.
 TranscriptionRow(record: record)
     .contextMenu {
         Button { copy(record) } label: { Label("Copy", systemImage: "doc.on.doc") }
-        Button { select(record) } label: { Label("Select", systemImage: "checkmark") }
         Button { share(record) } label: { Label("Share", systemImage: "square.and.arrow.up") }
         Divider()
         Button(role: .destructive) { delete(record) } label: { Label("Delete", systemImage: "trash") }
@@ -109,58 +109,27 @@ TranscriptionRow(record: record)
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'children', type: 'ReactNode', required: true, description: 'The content element the pop is triggered <strong>on</strong>. It keeps its own surface and lifts above the scrim when popped.' },
-    { name: 'actions', type: 'PopAction[]', required: true, description: 'Action rows: <code>{ id, label, icon, tone?, onSelect }</code>. A <code>tone: \'danger\'</code> row renders in the error token and is divider-separated at the end.' },
-    { name: 'holdMs', type: 'number', default: '500', description: 'Press-hold threshold before the menu pops. A live scale dip tracks the timer.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'When set, no gesture is detected and no feedback plays (the target stays interactive for its own tap).' },
-    { name: 'onOpenChange', type: '(open: boolean) => void', description: 'Notified when the menu opens / closes (e.g. to pause a list, fire a haptic).' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
-`Modifier.longPressPop` is the feedback for the press. The menu it opens is Material's `DropdownMenu`,
-anchored to the same `Box`.
+`Modifier.longPressPop` is what somebody feels and sees while pressing. The menu itself is the `DropdownMenu` of Material, in the same
+`Box`.
 
 <PropsTable
   of="longPressPop"
   nameLabel="Parameter"
   rows={[
-    { name: 'onLongPress', type: '() -> Unit', required: true, description: 'Called when the press has been held long enough. Open the menu here.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> ignores the gesture and shows no feedback.' },
-    { name: 'onTap', type: '(() -> Unit)?', default: 'null', description: 'Called on a normal tap.' },
-    { name: 'rippleColor', type: 'Color?', default: 'null', description: 'Color of the ripple. <code>null</code> uses the brand accent.' },
-    { name: 'haptic', type: 'Boolean', default: 'true', description: 'Whether the phone vibrates when the long press is recognized.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="swift">
-
-SwiftUI exposes the pattern as the system `.contextMenu { … }` modifier on a view. There are no explicit parameters: it takes a `@ViewBuilder` of `Button`s; the system supplies the lift, the dim, and the long-press / right-click / Control-click triggers.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: '.contextMenu', type: 'ViewModifier', description: 'Attaches the contextual menu. The system lifts the view over a dim and reveals the actions on long-press / right-click / Control-click.' },
-    { name: 'Button { … }', type: 'View', description: 'One action row. <code>Label(title, systemImage:)</code> gives it an icon + text.' },
-    { name: 'role: .destructive', type: 'ButtonRole', description: 'Renders the action (Delete) in the platform danger style.' },
-    { name: 'Divider()', type: 'View', description: 'Separates the destructive action from the rest, matching the other platforms.' },
+    { name: 'onLongPress', type: '() -> Unit', required: true, description: 'Called when somebody has pressed long enough. Open the menu here.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code>: nothing happens on a press.' },
+    { name: 'onTap', type: '(() -> Unit)?', default: 'null', description: 'Called for a normal tap.' },
+    { name: 'rippleColor', type: 'Color?', default: 'null', description: 'The color of the wave below the finger. Without one it is cyan.' },
+    { name: 'haptic', type: 'Boolean', default: 'true', description: 'Whether the phone vibrates when the press was long enough.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin:** ships `Modifier.longPressPop`, the feedback. You open the menu.
-- **Swift:** uses the system's `.contextMenu`, which brings its own lift, dimming and feedback.
-- **Web:** `LongPressPop` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
-- **Vibration:** only on Android.
+<DocCallout tone="note" title="What a press on a message does">
+A long press opens its menu. A tap can choose it instead, when somebody picks several of them: that is `selected` of the
+[message](/components/message/), and the two get along with each other.
 </DocCallout>

@@ -11,6 +11,9 @@ declare module '@dizyx/nockerl-tokens/tokens.css';
 // == accordion
 interface Section { id: string; title: string; hint: string; icon: ReactNode; body: ReactNode }
 
+// == app-shell
+declare function Page(props: { of: string }): ReactNode;
+
 // == approval-content
 declare const open: boolean;
 declare const choices: { value: string; label: string }[];
@@ -165,17 +168,7 @@ interface Session { id: string; name: string; statusLine: string; status: 'succe
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
 
 // == long-press-pop
-interface Message { text: string }
-interface PopAction { id: string; label: string; icon: ReactNode; tone?: 'danger'; onSelect: () => void }
-declare function LongPressPop(props: { actions: PopAction[]; children: ReactNode }): ReactNode;
-declare function copy(message: Message): void;
-declare function select(message: Message): void;
-declare function share(message: Message): void;
-declare function remove(message: Message): void;
-declare function CopyIcon(): ReactNode;
-declare function CheckIcon(): ReactNode;
-declare function ShareIcon(): ReactNode;
-declare function TrashIcon(): ReactNode;
+declare function run(id: string): void;
 
 // == menu
 declare function run(id: string): void;
@@ -284,11 +277,8 @@ declare function copyLink(): void;
 declare function favorite(): void;
 
 // == top-bar
-declare function TopBar(props: { brand?: ReactNode; leading?: ReactNode; title: string; align?: 'lead' | 'center'; actions?: ReactNode }): ReactNode;
-declare function ClusterStatus(props: { online: number; total: number; onClick: () => void }): ReactNode;
-declare function InboxButton(props: { count: number; onClick: () => void }): ReactNode;
-declare const user: { name: string; photo: string };
-declare function openCluster(): void;
+declare function openSearch(): void;
 declare function openInbox(): void;
 declare function openSettings(): void;
 declare function goBack(): void;
+

@@ -1,33 +1,34 @@
 ---
 title: Navigation
-description: Components that move the user between views, wayfinding with an always-visible current state.
+description: What shows where somebody is and leads to other places, and which of the parts is for what.
 ---
 
 import ComponentIndex from '../../../components/ComponentIndex.astro';
 
-Components that **move the user between views**. Good navigation answers two questions at a
-glance: *where am I* and *where can I go*.
+Parts that show **where somebody is**, and lead to other places.
 
-### Always-visible current state
+### Which part is for what
 
-The active destination is **always marked**: selected tab, highlighted rail item, current
-crumb. Wayfinding fails the moment the user can't tell where they are.
+| What somebody wants | The part |
+| --- | --- |
+| To go to one of the main places of an app | [Sidebar](/components/sidebar/) |
+| To see what this app or this page is called, and to reach search, messages and settings from everywhere | [Top bar](/components/top-bar/) |
+| To switch between a few views of one thing | [Tabs](/components/tabs/) |
+| To see the way to this page, and to go back up | [Breadcrumbs](/components/breadcrumbs/) |
+| To do something with one thing | [Menu](/components/menu/) |
+| To go through a long list page by page | [Pagination](/components/pagination/) |
+| To be led through something step by step | [Wizard](/components/wizard/) |
+| To find a page or a command by typing | [Command palette](/components/command-palette/) |
 
-### Honor the platform
+Not every platform has each of them. The page of a part says which ones do. How they stand together in a whole app is on the page of
+the [app shell](/components/app-shell/).
 
-Brand is unified; the *pattern* is native to each surface:
+### What they have in common
 
-- **Web**: persistent sidebar / nav rail; top app bar for global chrome.
-- **Android**: a narrow rail of icons at the side; the top bar for the brand and the screen. There is no
-  bottom navigation.
-- **macOS**: source-list sidebar; menu bar.
-
-### Back-navigation
-
-- Provide a clear, predictable way **back**, whether system back on Android, breadcrumbs /
-  back on web, or nested-sheet dismissal where sheets stack.
-- Use links + semantic landmarks for view changes, not buttons; focus order and full
-  keyboard operability are first-class (see [Design laws](/foundations/design-laws/)).
+- **One always sees where one is.** The current place in a sidebar has cyan letters and a thin cyan line around it, and among tabs
+  the line is below it. Its ground stays as it is.
+- **There is no navigation at the bottom of an app,** on a phone either. There it is a narrow column of icons at the side.
+- **The name of the app stands in one place,** in the top bar or above the sidebar, and never in both.
 
 ## Components
 

@@ -1,13 +1,17 @@
 ---
 title: Wizard / process steps
-description: The guided multi-step flow. A step indicator + the active step's content + Back / Next / Finish navigation + validation gating + a review step.
+description: Leads somebody through something step by step, with a look at all of it before the end. Not in our packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import WizardDemo from '../../../components/demos/WizardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, you put it together around
+our [stepper](/components/stepper/), as in the code below.
+
+For something that somebody does seldom, and where one answer decides what comes next, like setting up a session. When all questions
+have room on one page, a [form](/components/form-layout/) is quicker.
 
 <Example caption="Live · web">
   <WizardDemo client:visible />
@@ -19,44 +23,40 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. It shows a NockerlStepper, the content of the
-// current step, and Back, Next or Finish.
+import { useState } from 'react';
+import { NockerlButton, NockerlSelect, NockerlStepper, NockerlSurface, NockerlTextField } from '@dizyx/nockerl-react';
 
-export function CreateSessionWizard({ onFinish }: { onFinish: (v: SessionValues) => void }) {
+const STEPS = [{ label: 'Name' }, { label: 'Model' }];
+
+export function NewSession({ onCreate }: { onCreate: (name: string, model: string) => void }) {
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [model, setModel] = useState('large');
+  const last = step === STEPS.length - 1;
   return (
-    <Wizard
-      label="Create session"
-      onFinish={onFinish}                 // fired from the last step's Finish
-      steps={[
-        {
-          label: 'Basics',
-          isValid: (v) => v.name.trim().length > 0,   // gates Next
-          render: (v, set) => (
-            <>
-              <NockerlTextField label="Session name" required value={v.name} onChange={(name) => set({ name })} />
-              <NockerlRadioGroup label="Harness" value={v.engine} onChange={(engine) => set({ engine })}
-                options={[{ value: 'cloud-agent', label: 'Cloud Agent' }, { value: 'api-server', label: 'Local Engine' }]} />
-            </>
-          ),
-        },
-        {
-          label: 'Model',
-          isValid: (v) => v.provider.length > 0,
-          render: (v, set) => (
-            <>
-              <NockerlSelect label="Provider" value={v.provider} onChange={(provider) => set({ provider })}
-                placeholder="Select a provider"
-                options={[{ value: 'cloud-personal', label: 'cloud-personal' }, { value: 'cloud-work', label: 'cloud-work' }]} />
-              <NockerlSelect label="Model" value={v.model} onChange={(model) => set({ model })}
-                helperText="Leave as provider default to inherit the registry pick."
-                options={[{ value: '', label: 'Provider default' }, { value: 'Large 2.0', label: 'Large 2.0' }]} />
-            </>
-          ),
-        },
-        { label: 'Review', render: (v) => <ReviewSummary values={v} /> },   // final step → Finish
-      ]}
-    />
+    <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-4)', padding: 'var(--space-4)' }}>
+      {/* A click on a step that is done goes back to it. */}
+      <NockerlStepper steps={STEPS} current={step} onStepClick={setStep} />
+
+      {step === 0 && <NockerlTextField label="Name" value={name} onChange={setName} />}
+      {step === 1 && (
+        <NockerlSelect
+          label="Model"
+          options={[{ value: 'large', label: 'Large' }, { value: 'small', label: 'Small' }]}
+          value={model}
+          onChange={setModel}
+        />
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <NockerlButton text="Back" variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)} />
+        <NockerlButton
+          text={last ? 'Create' : 'Next'}
+          disabled={name.trim() === ''}
+          onClick={() => (last ? onCreate(name, model) : setStep(step + 1))}
+        />
+      </div>
+    </NockerlSurface>
   );
 }
 ```
@@ -65,22 +65,20 @@ export function CreateSessionWizard({ onFinish }: { onFinish: (v: SessionValues)
 <Fragment slot="kotlin">
 
 ```kotlin
-// A proposal. There is no wizard on Kotlin yet, but the
-// stepper at its top ships.
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlStep
 import com.dizyx.nockerl.design.components.NockerlStepper
 import com.dizyx.nockerl.design.components.NockerlTextField
 
-val steps = listOf(NockerlStep("Basics"), NockerlStep("Model"), NockerlStep("Review"))
+val steps = listOf(NockerlStep("Name"), NockerlStep("Model"), NockerlStep("Review"))
 var step by remember { mutableIntStateOf(0) }
 
 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     NockerlStepper(steps = steps, current = step, onStepClick = { step = it })
 
     when (step) {
-        0 -> NockerlTextField(value = name, onValueChange = { name = it }, label = "Session name")
+        0 -> NockerlTextField(value = name, onValueChange = { name = it }, label = "Name")
         1 -> ModelPicker()
         else -> Summary()
     }
@@ -88,7 +86,7 @@ Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) {
         if (step > 0) NockerlButton("Back", onClick = { step-- }, variant = NockerlButtonVariant.GHOST)
         NockerlButton(
-            text = if (step == steps.lastIndex) "Create session" else "Next",
+            text = if (step == steps.lastIndex) "Create" else "Next",
             onClick = { if (step == steps.lastIndex) createSession() else step++ },
             enabled = step > 0 || name.isNotBlank(),
         )
@@ -100,19 +98,17 @@ Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
 <Fragment slot="swift">
 
 ```swift
-// A proposal. There is no wizard on Swift yet, but the
-// stepper at its top ships.
 import NockerlDesign
 
 @State private var step = 0
 
-let steps = [NockerlStep("Basics"), NockerlStep("Model"), NockerlStep("Review")]
+let steps = [NockerlStep("Name"), NockerlStep("Model"), NockerlStep("Review")]
 
 VStack(alignment: .leading, spacing: NockerlSpace.space4) {
     NockerlStepper(steps: steps, current: step, onStepClick: { step = $0 })
 
     switch step {
-    case 0: TextField("Session name", text: $name).textFieldStyle(.plain).nockerlFieldWell()
+    case 0: TextField("Name", text: $name).textFieldStyle(.plain).nockerlFieldWell()
     case 1: ModelPicker()
     default: Summary()
     }
@@ -120,7 +116,7 @@ VStack(alignment: .leading, spacing: NockerlSpace.space4) {
     HStack {
         Spacer()
         if step > 0 { NockerlButton("Back", variant: .ghost) { step -= 1 } }
-        NockerlButton(step == steps.count - 1 ? "Create session" : "Next") {
+        NockerlButton(step == steps.count - 1 ? "Create" : "Next") {
             if step == steps.count - 1 { createSession() } else { step += 1 }
         }
         .disabled(step == 0 && name.isEmpty)
@@ -130,42 +126,3 @@ VStack(alignment: .leading, spacing: NockerlSpace.space4) {
 
 </Fragment>
 </DocTabs>
-
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'steps', type: 'WizardStep[]', required: true, description: 'Ordered steps. Each is <code>{ label, render, isValid? }</code>. <code>render(values, set)</code> draws the step body; <code>isValid(values)</code> gates Next (omit for an always-passable step like Review).' },
-    { name: 'onFinish', type: '(values: T) => void', required: true, description: 'Fired when Finish is pressed on the last step. Receives the accumulated values.' },
-    { name: 'label', type: 'string', description: "Accessible name for the flow region (e.g. <code>'Create session'</code>); also drives the header eyebrow." },
-    { name: 'current', type: 'number', description: 'Controlled active step index. Omit to let the Wizard own its step state internally.' },
-    { name: 'onStepChange', type: '(index: number) => void', description: 'Notified on every Back / Next / indicator-jump. Pair with <code>current</code> for a controlled flow.' },
-    { name: 'allowJumpBack', type: 'boolean', default: 'true', description: 'When true, completed discs in the indicator are clickable to jump back. Forward jumps are never allowed (gating).' },
-    { name: 'finishing', type: 'boolean', default: 'false', description: 'Holds the Finish button with a spinner + <code>aria-busy</code> while the create call is in flight.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no wizard on Kotlin yet. The [stepper](/components/stepper/) shows where somebody is. The content
-of each step, the buttons and when "Next" is allowed are yours.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no wizard on Swift yet. The [stepper](/components/stepper/) shows where somebody is. The content
-of each step, the buttons and when "Next" is allowed are yours.
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships the whole flow yet. On web `Wizard` is a spec with a live demo. On Kotlin and Swift
-build it around `NockerlStepper`, as shown above. The fields in each step come from the
-[form layout](/components/form-layout/).
-</DocCallout>
