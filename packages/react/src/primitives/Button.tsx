@@ -126,7 +126,7 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn--destructive:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-status-error) 6%, transparent); }
 .nk-btn--destructive:disabled { color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
 /* xs - a button among small words in a card. It has this one look, and none of the variants. */
-.nk-btn--xs { position: relative; flex: 0 0 auto; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 var(--space-2); border-color: var(--color-card-hairline); border-radius: var(--space-2);
+.nk-btn--xs { position: relative; flex: 0 0 auto; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 var(--space-2); border-color: var(--color-card-hairline); border-radius: var(--radius-small);
   background: transparent; font-size: var(--font-size-12); font-weight: var(--font-weight-regular); line-height: var(--font-line-height-16); white-space: nowrap; transition: background-color var(--motion-duration-fast); }
 .nk-btn--xs, .nk-btn--xs .nk-btn__stack > .nk-btn__face { gap: calc(var(--space-1) + var(--space-px)); }
 .nk-btn--xs .nk-btn__icon { width: calc(var(--space-3) - var(--space-px)); height: calc(var(--space-3) - var(--space-px)); }

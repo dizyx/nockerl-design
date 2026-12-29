@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
@@ -81,7 +82,7 @@ internal fun MoreButton(
                 Modifier
                     .matchParentSize()
                     .beyond(AROUND)
-                    .clip(RoundedCornerShape(Space.space2))
+                    .clip(RoundedCornerShape(Radius.small))
                     .indication(touches, LocalIndication.current),
         )
         Box(
