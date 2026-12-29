@@ -114,9 +114,9 @@ class RadioGroupTest {
     @Config(qualifiers = "w900dp-h891dp-mdpi")
     fun `cards without enough room stand below each other`() {
         for ((wide, letters, isBelow) in listOf(
-            Triple(500, 1f, false),
-            Triple(387, 1f, true),
-            Triple(500, 1.3f, true),
+            Triple(504, 1f, false),
+            Triple(503, 1f, true),
+            Triple(504, 1.3f, true),
         )) {
             show(
                 variant = NockerlRadioVariant.CARD,

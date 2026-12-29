@@ -390,7 +390,7 @@ private val CARD = 17.dp
 private val CORNER = 16.dp
 
 /** Narrower than this, a card has no room for its words any more. */
-private val LEAST_CARD = 150.dp
+private val LEAST_CARD = 160.dp
 
 /** How much is left of an option that nobody can choose, and of the cyan of a chosen one. */
 private const val PALE = 0.55f
