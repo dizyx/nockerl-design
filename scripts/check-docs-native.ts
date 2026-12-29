@@ -53,6 +53,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   'empty-state': { kotlin: ['NockerlInsetIcon'], swift: ['NockerlInsetIcon'] },
   fab: { kotlin: ['NockerlExtendedFab', 'NockerlFabMenu'] },
   'field-validation': { swift: ['NockerlHint'] },
+  'floating-pills': { kotlin: ['NockerlSessionChipsBar', 'NockerlSession', 'NockerlRunsOn', 'NockerlTool', 'NockerlSessionChip'] },
   'form-layout': { kotlin: ['NockerlFormSection', 'NockerlSettingsRow'], swift: ['NockerlFormSection'] },
   'icon-button': { kotlin: ['NockerlCopyButton'] },
   list: { swift: ['NockerlGroupHeader'] },

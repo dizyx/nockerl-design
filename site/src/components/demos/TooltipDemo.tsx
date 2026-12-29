@@ -118,10 +118,9 @@ export default function TooltipDemo() {
   return (
     <div className="nk-tt-demo">
       <style>{STYLES}</style>
-      <p className="nk-tt-demo__lbl">Hover or Tab to a target: a brief hint floats in after a short delay</p>
+      <p className="nk-tt-demo__lbl">Point at something for a moment, or go there with Tab</p>
       <p className="nk-tt-demo__hint">
-        The tip shows on <b>hover</b> or keyboard <b>focus</b> (<NockerlKbd>Tab</NockerlKbd> through the row), points at the control with a beak, and
-        dismisses on leave, blur, or <NockerlKbd>Esc</NockerlKbd>. It is non-interactive: nobody can click into it.
+        It goes away with the mouse, with the next <NockerlKbd>Tab</NockerlKbd> or with <NockerlKbd>Esc</NockerlKbd>, and nobody can click into it.
       </p>
 
       <div className="nk-tt-toolbar">
@@ -144,8 +143,8 @@ export default function TooltipDemo() {
           value={delayed ? 'on' : 'off'}
           onChange={(next) => setDelayed(next === 'on')}
           segments={[
-            { value: 'on', label: '~600ms' },
-            { value: 'off', label: 'Instant' },
+            { value: 'on', label: 'After 0.6 s' },
+            { value: 'off', label: 'At once' },
           ]}
         />
       </div>
@@ -157,7 +156,7 @@ export default function TooltipDemo() {
               <div className="nk-tt-anchors">
                 {/* top-left: icon-only actions, the canonical use; each tip NAMES the action (prefers BOTTOM) */}
                 <div className="nk-tt-spot nk-tt-spot--tl">
-                  <span className="nk-tt-spot__cap">NockerlIcon-only buttons</span>
+                  <span className="nk-tt-spot__cap">Only an icon</span>
                   <span className="nk-tt-iconrow">
                     <NockerlIconButton icon={IconCopy} label="Copy link" {...triggerProps({ key: 'copy', text: 'Copy link', side: 'bottom', multiline: false, width: 220 })} />
                     <NockerlIconButton icon={IconStar} label="Add to favorites" {...triggerProps({ key: 'star', text: 'Add to favorites', side: 'bottom', multiline: false, width: 220 })} />
@@ -168,7 +167,7 @@ export default function TooltipDemo() {
 
                 {/* top-right: an info icon → a multiline / longer tip (prefers LEFT near the edge; flips/clamps) */}
                 <div className="nk-tt-spot nk-tt-spot--tr">
-                  <span className="nk-tt-spot__cap">Longer tip</span>
+                  <span className="nk-tt-spot__cap">A longer one</span>
                   <NockerlIconButton icon={IconInfo} label="About context usage" {...triggerProps({ key: 'info', text: 'Context window usage across this session, including system prompt and tool results.', side: 'left', multiline: true, width: 240 })} />
                 </div>
 
@@ -176,19 +175,19 @@ export default function TooltipDemo() {
                     (it owns the inline dotted-underline + cursor:help + focus ring and forwards the
                     tooltip triggerProps). Distinct from NockerlButton (uppercase block) and NockerlLink (cyan anchor). */}
                 <div className="nk-tt-spot nk-tt-spot--mid">
-                  <span className="nk-tt-spot__cap">Inline definition</span>
+                  <span className="nk-tt-spot__cap">A word in a text</span>
                   <NockerlDefinitionTrigger {...triggerProps({ key: 'word', text: 'Tokens are the units a model reads and writes, roughly ¾ of a word each.', side: 'top', multiline: true, width: 240 })}>tokens</NockerlDefinitionTrigger>
                 </div>
 
                 {/* bottom-left: an immediate (no-delay) labelled control (prefers TOP, beak points down) */}
                 <div className="nk-tt-spot nk-tt-spot--bl">
-                  <span className="nk-tt-spot__cap">Immediate</span>
+                  <span className="nk-tt-spot__cap">At once</span>
                   <NockerlButton text="Run" variant="secondary" leadingIcon={IconBolt} {...triggerProps({ key: 'run', text: 'Runs now, no confirmation', side: 'top', multiline: false, width: 220 })} />
                 </div>
 
                 {/* bottom-right: a DISABLED control, wrapped so the wrapper carries the tip (prefers TOP) */}
                 <div className="nk-tt-spot nk-tt-spot--br">
-                  <span className="nk-tt-spot__cap">Disabled (wrapped)</span>
+                  <span className="nk-tt-spot__cap">On a button that is off</span>
                   <span
                     className="nk-tt-wrap" tabIndex={0} role="button" aria-disabled="true" aria-label="Delete"
                     {...triggerProps({ key: 'del', text: 'Finish the running task before deleting', side: 'top', multiline: true, width: 220 })}
@@ -202,7 +201,7 @@ export default function TooltipDemo() {
             </div>
 
             <p className="nk-tt-demo__count">
-              Tip shown <b>{shows}</b> {shows === 1 ? 'time' : 'times'} · placement {place} · {delayed ? '~600ms delay' : 'instant'} · hover + keyboard both work; the island is live.
+              Shown <b>{shows}</b> {shows === 1 ? 'time' : 'times'} · placement {place} · {delayed ? 'after 0.6 seconds' : 'at once'}
             </p>
           </>
         )}

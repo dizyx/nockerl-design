@@ -1,6 +1,6 @@
 ---
 title: Floating pills
-description: A floating cluster of tappable pills that hovers over a scrolling surface.
+description: The sessions of an app as a row of small pills, and the round way back to the newest message. Both float above the page.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -19,30 +19,26 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: SHIPPED in @dizyx/nockerl-react, promoted from this
-// page's canon. NockerlSessionChipsBar floats a scroll-fading
-// cluster of keycaps OVER content, distinct from the inline
-// NockerlChip. Positioning is HOST-owned (place it absolutely
-// over the feed, top or bottom, exactly like native).
 import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
 
+// A row of sessions above the page, which scrolls sideways. The
+// app says where it stands, at the top or at the lower end.
 <NockerlSessionChipsBar ariaLabel="Sessions" onAdd={createSession}>
   {sessions.map((s) => (
     <NockerlSessionChip
       key={s.slug}
       name={s.name}
-      engineGlyph={s.engine === 'nockerl' ? chipGlyph : cloudGlyph} // engine identity, shape-coded
-      dot={s.dot}            // status-dot priority: attention > streaming > unread > active > idle
-      ratio={s.ratio}        // 0..1 fills the inner context line; null = a faint empty track
+      engineGlyph={s.engine === 'nockerl' ? chipGlyph : cloudGlyph} // where it runs
+      dot={s.dot}            // attention, streaming, unread, active or idle
+      ratio={s.ratio}        // how full its context is, from 0 to 1
       active={s.slug === active}
-      mark={checkGlyph}      // the cyan selection check, shown only while active
+      mark={checkGlyph}      // stands there as long as it is the open one
       onSelect={() => selectSession(s.slug)}
     />
   ))}
 </NockerlSessionChipsBar>
 
-// The same pill, read-only, for an inline strip (the Context
-// gauge right rail):
+// The same pill only to look at, without a click:
 <NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
 
 // The way back to the newest message. It stands above the end
@@ -54,25 +50,49 @@ import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSes
 <Fragment slot="kotlin">
 
 ```kotlin
-// A proposal, from the Android app of Nockerl. There is no
-// row of session chips on Kotlin yet. The chips float over the
-// chat and scroll sideways, with a cyan plus at the end. Each has
-// a status dot, a name and a thin line that shows how full its
-// context is. The selected chip is brighter and higher.
-SessionChipsBar(
-    sessions = subSessions,
-    activeSessionSlug = activeSlug,
-    onSessionSelect = viewModel::selectSession,
-    onCreateSession = viewModel::createSession,
-    onRenameSession = viewModel::rename,
-    onEditSession = viewModel::editProvider,
-    onClearContextSession = viewModel::clearContext,
-    onDeleteSession = viewModel::delete,
-    onForkSession = viewModel::fork,
-    streamStates = streamStates,          // the status dots
-    contextRatios = contextRatios,        // the thin lines, from 0 to 1
-    engineAccent = engineAccent,          // color of a line that is still short
-)
+import com.dizyx.nockerl.design.components.NockerlRunsOn
+import com.dizyx.nockerl.design.components.NockerlSession
+import com.dizyx.nockerl.design.components.NockerlSessionChip
+import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionState
+import com.dizyx.nockerl.design.components.NockerlTool
+
+var open by remember { mutableStateOf("main") }
+var page by remember { mutableStateOf<String?>(null) }
+
+// The pill lies above the chat, and the chat goes by below it.
+Box {
+    Chat(open)
+    NockerlSessionChipsBar(
+        sessions = listOf(
+            NockerlSession(
+                id = "main",
+                name = "Main",
+                state = NockerlSessionState.WORKS,
+                context = 0.34f,
+                subagents = 2,
+                runsOn = NockerlRunsOn("Large 2.1", "Personal 2", cloudIcon, left = 0.12f),
+            ),
+            NockerlSession("pm", "PM", NockerlSessionState.NEW, context = 0.72f),
+            NockerlSession("b1", "Builder 1", NockerlSessionState.ASKS),
+        ),
+        open = open,
+        onOpen = { open = it },
+        modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
+        title = "Greenhouse",
+        onAdd = { createSession() },
+        onHold = { id -> showActions(id) },
+        tools = listOf(
+            NockerlTool("tasks", "Tasks", tasksIcon, count = 5),
+            NockerlTool("files", "Files", filesIcon),
+        ),
+        tool = page,
+        onTool = { page = if (it == page) null else it },
+    )
+}
+
+// One session alone, for a list or a card.
+NockerlSessionChip(NockerlSession("pm", "PM"), selected = false, onClick = { open = "pm" })
 ```
 
 </Fragment>
@@ -106,17 +126,70 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlSessionChipsBar"
   nameLabel="Parameter"
   rows={[
-    { name: 'sessions', type: 'List<SubSession>', required: true, description: 'The sub-sessions rendered as keycaps. Blank / duplicate slugs are filtered; an empty list hides the bar.' },
-    { name: 'activeSessionSlug', type: 'String', required: true, description: 'The selected sub-session slug → the brighter <code>chromeActive</code> keycap at the higher lift.' },
-    { name: 'onSessionSelect', type: '(String) -> Unit', required: true, description: 'Invoked with a slug when a keycap is tapped.' },
-    { name: 'onCreateSession', type: '() -> Unit', required: true, description: 'Invoked when the trailing cyan “+” keycap is tapped.' },
-    { name: 'onRenameSession / onEditSession / onClearContextSession / onDeleteSession / onForkSession', type: '(SubSession) -> Unit', required: true, description: 'Long-press context-menu actions (rename / delete hidden on the primary; fork gated to the Cloud Agent harness).' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier; the row fills max width.' },
-    { name: 'streamStates', type: 'Map<String, StreamState>', default: 'emptyMap()', description: 'Per-slug stream state driving each keycap’s status dot.' },
-    { name: 'contextRatios', type: 'Map<String, Float>', default: 'emptyMap()', description: 'Per-slug context-usage ratio (0..1) → the under-cap context line. A slug ABSENT from the map renders an empty track.' },
-    { name: 'engineAccent', type: 'Color?', default: 'null', description: 'Accent for the LOW (healthy) context band, the active harness accent. Falls back to <code>accentPrimary</code>.' },
+    { name: 'sessions', type: 'List<NockerlSession>', required: true, description: 'All sessions of the project, in the order in which they stand there. Each <code>id</code> only once.' },
+    { name: 'open', type: 'String', required: true, description: 'The <code>id</code> of the open one. It always stays in view, also when the others scroll.' },
+    { name: 'onOpen', type: '(String) -> Unit', required: true, description: 'A tap on a session, with its <code>id</code>. Also for the open one.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Where it stands. The app decides that.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'The name of the project. It stands in the upper edge of the pill.' },
+    { name: 'onTitle', type: '(() -> Unit)?', default: 'null', description: 'A tap on that name.' },
+    { name: 'onAdd', type: '(() -> Unit)?', default: 'null', description: 'The plus behind the last session, for a new one. Without it, there is none.' },
+    { name: 'onHold', type: '((String) -> Unit)?', default: 'null', description: 'A long press on a session, for what can be done with it. A screen reader offers it as an action.' },
+    { name: 'tools', type: 'List<NockerlTool>', default: 'emptyList()', description: 'What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don’t scroll. In a window with less than 600 dp only their signs are there.' },
+    { name: 'tool', type: 'String?', default: 'null', description: 'The <code>id</code> of the one of them that is open.' },
+    { name: 'onTool', type: '(String) -> Unit', default: '{}', description: 'A tap on one of them, also on the open one.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlSession"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is called.' },
+    { name: 'state', type: 'NockerlSessionState', default: 'RESTS', description: '<code>ASKS</code> is a yellow hand, <code>FAILED</code> a red sign, <code>WORKS</code> a thin ring that turns, <code>NEW</code> a cyan dot for something that nobody has read yet, and <code>RESTS</code> a gray dot.' },
+    { name: 'context', type: 'Float?', default: 'null', description: 'How full its context is, from 0 to 1. The line below the name is cyan, yellow from 0.6 on and red from 0.85 on. Without a number it stays empty.' },
+    { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run for it.' },
+    { name: 'runsOn', type: 'NockerlRunsOn?', default: 'null', description: 'Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill, in a window with less than 600 dp only when the budget runs low.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlRunsOn"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'model', type: 'String', required: true, description: 'What answers.' },
+    { name: 'account', type: 'String?', default: 'null', description: 'Whose budget it uses.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign for where it runs, like a cloud.' },
+    { name: 'left', type: 'Float?', default: 'null', description: 'How much of the budget is left, from 0 to 1. From 0.15 down the label is yellow and says it, and at 0 it is red.' },
+    { name: 'until', type: 'String?', default: 'null', description: 'When the budget begins anew, ready to read.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlTool"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is called.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
+    { name: 'count', type: 'Int', default: '0', description: 'A number behind its name.' },
+  ]}
+/>
+
+One session alone, for a list or a card:
+
+<PropsTable
+  of="NockerlSessionChip"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'session', type: 'NockerlSession', required: true, description: 'What it shows.' },
+    { name: 'selected', type: 'Boolean', required: true, description: 'Whether it is the open one. It has a cyan ground then and lies a little higher.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'A tap on it.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'onHold', type: '(() -> Unit)?', default: 'null', description: 'A long press on it.' },
   ]}
 />
 
@@ -130,8 +203,12 @@ There is no row of floating pills on Swift. The parameters of the pill above are
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships the row of session chips as `NockerlSessionChipsBar`.
-- **Kotlin:** has none yet. The tab is a proposal, taken from the app of Nockerl.
+- **Web:** the sessions stand in `NockerlSessionChipsBar` as chips, one element for each. A dot says how a
+  session is doing, and the app passes a sign for what it runs on.
+- **Kotlin:** `NockerlSessionChipsBar` takes a list. So it knows who waits for an answer out of view, and
+  shows a yellow hand at that edge. It also has the name of the project in its upper edge, what the open
+  session runs on in the lower one, tools at its end, and the number of subagents. The open session never
+  scrolls out of view.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web. On Kotlin and Swift, the
   [transcript panel](/components/transcript-panel/) has the button by itself.

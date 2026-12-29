@@ -21,7 +21,6 @@ import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /** What stands on the line of the message box: what still runs, and "Stop" while a reply is written. */
@@ -205,7 +204,6 @@ private val Jobs =
             id = "tests",
             line = "Run all tests of the app",
             icon = TerminalIcon,
-            family = NockerlToolFamily.SHELL_FS,
             time = "4m 12s",
             onStop = {},
         ),
@@ -213,7 +211,6 @@ private val Jobs =
             id = "storage",
             line = "Find all uses of the storage",
             icon = SearchIcon,
-            family = NockerlToolFamily.AGENT,
             time = "1m 5s",
             onStop = {},
         ),

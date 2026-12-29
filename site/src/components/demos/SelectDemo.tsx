@@ -102,49 +102,49 @@ export default function SelectDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-sel-demo__group">
-        <p className="nk-sel-demo__lbl">Placeholder vs. a value: click or press Enter / ↓ to open</p>
+        <p className="nk-sel-demo__lbl">With nothing chosen yet, and with something</p>
         <NockerlSelect
           label="Region" options={PROVIDERS.slice(0, 4)} value={region} onChange={choose(setRegion)}
-          placeholder="Choose a region…" helperText="Nothing selected yet, so the placeholder holds the empty state."
+          placeholder="Choose a region…" helperText="Nothing is chosen yet."
         />
         <NockerlSelect
           label="Provider" options={PROVIDERS} value={provider} onChange={choose(setProvider)}
-          helperText="Leading status mark · the chosen option carries a cyan check · one disabled option."
+          helperText="The dot says how each one is doing. What is chosen has a check, and one is off."
         />
       </div>
 
       <div className="nk-sel-demo__group">
-        <p className="nk-sel-demo__lbl">Grouped options: group labels, leading + secondary text</p>
+        <p className="nk-sel-demo__lbl">In groups, with a second line for each</p>
         <NockerlSelect
           label="Model" options={MODELS} value={model} onChange={choose(setModel)} grouped
-          helperText="Cloud and local engines, bucketed under headers."
+          helperText="From the cloud, and from the cluster."
         />
       </div>
 
       <div className="nk-sel-demo__group">
-        <p className="nk-sel-demo__lbl">Error / invalid + disabled</p>
+        <p className="nk-sel-demo__lbl">Wrong, and turned off</p>
         <NockerlSelect
           label="Workspace" options={[{ value: 'dizyx', label: 'dizyx' }, { value: 'work', label: 'work' }, { value: 'personal', label: 'personal' }]}
           value={required} onChange={choose(setRequired)} placeholder="Pick a workspace…"
           errorText={required ? undefined : 'A workspace is required to continue.'}
-          helperText="Required field. The error clears once you choose."
+          helperText="The red words go away with a choice."
         />
         <NockerlSelect
           label="Locked field" options={PROVIDERS} value="local" onChange={() => {}} disabled
-          helperText="Inert, but the chosen value stays legible."
+          helperText="Nobody can change it."
         />
       </div>
 
       <div className="nk-sel-demo__group">
-        <p className="nk-sel-demo__lbl">Sizes: sm and md</p>
+        <p className="nk-sel-demo__lbl">The two sizes</p>
         <div className="nk-sel-demo__row">
-          <NockerlSelect label="Thinking (sm)" size="sm" options={THINKING} value={thinkingSm} onChange={choose(setThinkingSm)} />
-          <NockerlSelect label="Theme (md)" size="md" options={THEMES} value={themeMd} onChange={choose(setThemeMd)} />
+          <NockerlSelect label="Thinking (small)" size="sm" options={THINKING} value={thinkingSm} onChange={choose(setThinkingSm)} />
+          <NockerlSelect label="Theme (medium)" size="md" options={THEMES} value={themeMd} onChange={choose(setThemeMd)} />
         </div>
       </div>
 
       <p className="nk-sel-demo__count">
-        Committed <b>{picks}</b> {picks === 1 ? 'selection' : 'selections'}. The island is live.
+        Chosen <b>{picks}</b> {picks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

@@ -28,10 +28,7 @@ const WEB = [
 ];
 
 /** Our app for Android needs them, and the Kotlin package does not have them. */
-const ANDROID = [
-  'floating-pills',
-  'tree',
-];
+const ANDROID = ['tree'];
 
 /** They are only drawn, and in no package. */
 const NOWHERE = [
@@ -48,9 +45,6 @@ const NOWHERE = [
 /** They are there to try, and will still change. */
 const EARLY = ['nav-line'];
 
-/** The page is about several parts, and this is the one that is missing. */
-const NAMES: Record<string, string> = { 'floating-pills': 'NockerlSessionChip' };
-
 export interface Unfinished {
   /** The name that the package does not have yet, or only early. */
   name: string;
@@ -59,7 +53,7 @@ export interface Unfinished {
   missing: string;
 }
 
-const all = (pages: string[], on: Unfinished['on'], missing: string): [string, Unfinished][] => pages.map((page) => [`components/${page}`, { name: NAMES[page] ?? componentOf(page), on, missing }]);
+const all = (pages: string[], on: Unfinished['on'], missing: string): [string, Unfinished][] => pages.map((page) => [`components/${page}`, { name: componentOf(page), on, missing }]);
 
 /** By its page, like "components/card". */
 export const wip = new Map([
