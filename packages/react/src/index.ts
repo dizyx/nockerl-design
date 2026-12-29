@@ -51,6 +51,7 @@ export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
 export { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable, type NockerlProseDensity, type NockerlProseProps, type NockerlProseTableProps } from './composites/Prose.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioOption, type RadioSize } from './composites/RadioGroup.js';
+export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordingHudPhase, type NockerlRecordingHudProps } from './composites/RecordingHud.js';
 export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type NockerlSelectOption, type NockerlSelectSize, type NockerlSelectStatus } from './composites/Select.js';
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
 export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlSessionChipsBarProps } from './composites/SessionChipsBar.js';

@@ -3800,6 +3800,104 @@
         }
       ]
     },
+    "NockerlRecordingHud": {
+      "file": "packages/react/src/composites/RecordingHud.tsx",
+      "propsType": "NockerlRecordingHudProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "phase",
+          "type": "NockerlRecordingHudPhase",
+          "optional": true,
+          "default": "'recording'",
+          "description": "How the recording is doing. While it is <code>recording</code> or <code>paused</code>, the pill shows the time and how loud it is. After that come <code>transcribing</code>, and then <code>result</code> or <code>error</code>."
+        },
+        {
+          "name": "elapsedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "''",
+          "description": "How long it is already, ready to read: \"0:12\"."
+        },
+        {
+          "name": "amplitudes",
+          "type": "number[]",
+          "optional": true,
+          "default": "[]",
+          "description": "How loud it is, from 0 to 1, with one value for each bar. The apps of Nockerl have five of them. Without any, there are no bars."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "optional": true,
+          "default": "''",
+          "description": "What went wrong, for <code>error</code>."
+        },
+        {
+          "name": "pasted",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "For <code>result</code>: whether the words were put where somebody writes. With <code>false</code> they were only copied."
+        },
+        {
+          "name": "transcribingLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Transcribing…'",
+          "description": "The words for <code>transcribing</code>."
+        },
+        {
+          "name": "pausedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Paused'",
+          "description": "The word for <code>paused</code>."
+        },
+        {
+          "name": "resultPastedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Pasted'",
+          "description": "The word for a <code>result</code> that was pasted."
+        },
+        {
+          "name": "resultCopiedLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Copied'",
+          "description": "The word for a <code>result</code> that was copied."
+        },
+        {
+          "name": "showBrand",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "<code>false</code> leaves out the sign at the start and the line behind it, for a place that shows already whose it is."
+        },
+        {
+          "name": "mark",
+          "type": "ReactNode",
+          "optional": true,
+          "default": "<NockerlLogo size={16} ariaLabel={null} />",
+          "description": "Another sign at the start than the logo of Nockerl, 16 high: <code>&lt;NockerlProductMark product=\"voice\" size={16} ariaLabel={null} /&gt;</code>."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button at the end, and is called when somebody clicks on it."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Cancel'",
+          "description": "The word on that button."
+        }
+      ]
+    },
     "NockerlSegmentedControl": {
       "file": "packages/react/src/primitives/SegmentedControl.tsx",
       "propsType": "NockerlSegmentedControlProps",

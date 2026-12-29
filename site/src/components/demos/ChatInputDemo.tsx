@@ -20,7 +20,6 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token).
  */
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { RecordingHud, STYLES as hudStyles } from './RecordingHudDemo';
 
 import {
   NockerlApprovalActions,
@@ -30,9 +29,11 @@ import {
   NockerlIcon,
   NockerlMessage,
   NockerlPhotos,
+  NockerlRecordingHud,
   type NockerlAttachment,
   type NockerlRunningJob,
 } from '@dizyx/nockerl-react';
+import { useRecording } from './_recording';
 
 // Deterministic demo thumbnails: a tiny inline SVG tile per attach, tinted from the
 // sanctioned categorical ramp READ AT RUNTIME (tokens stay the single source; no
@@ -158,36 +159,13 @@ export default function ChatInputDemo() {
   useEffect(() => void (latest.current = sent));
   const [pending, setPending] = useState<NockerlAttachment[]>([]);
   const [jobs, setJobs] = useState(JOBS);
-  // The RECORDING flow: mic starts it; the HUD pops above the pill with a live
-  // timer + synthetic levels. The check ends it and brings the words; its ghost Cancel brings none.
+  // The microphone begins a recording. The check ends it and brings the words, and Cancel brings none.
   const [recording, setRecording] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [levels, setLevels] = useState<number[]>([0.32, 0.74, 0.5, 0.86, 0.4]);
+  const { sound, again } = useRecording(recording);
   const feedRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!recording) return;
-    const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
-    // synthetic sum-of-sines levels (no real microphone); bar HEIGHT is the only
-    // animated prop; RecordingHud freezes itself under prefers-reduced-motion.
-    const meter = window.setInterval(() => {
-      const t = Date.now();
-      setLevels(
-        Array.from({ length: 5 }, (_, i) => {
-          const a = Math.sin(t * 0.0021 + i * 1.7);
-          const b = Math.sin(t * 0.0053 + i * 0.9);
-          return Math.max(0, Math.min(1, 0.55 + 0.3 * a + 0.18 * b));
-        }),
-      );
-    }, 120);
-    return () => {
-      window.clearInterval(timer);
-      window.clearInterval(meter);
-    };
-  }, [recording]);
-
   const startRecording = () => {
-    setElapsed(0);
+    again();
     setRecording(true);
   };
   const finishRecording = () => {
@@ -242,9 +220,6 @@ export default function ChatInputDemo() {
     <div className="nk-cid">
       <style>{STYLES}</style>
 
-      {/* the Recording HUD styles (shared from the HUD's canonical demo module) */}
-      <style>{hudStyles}</style>
-
       <p className="nk-cid__lbl">Attach, write, record, and see what still runs: all of it floats over the conversation</p>
       <div className="nk-cid__stage">
         {/* the REAL faceted chat ground, the one unified primitive */}
@@ -284,11 +259,7 @@ export default function ChatInputDemo() {
             onAttach={attach}
             attachments={pending}
             onRemoveAttachment={(i) => setPending((p) => p.filter((_, j) => j !== i))}
-            contextAccessory={
-              recording ? (
-                <RecordingHud phase="recording" levels={levels} elapsed={elapsed} onCancel={() => setRecording(false)} />
-              ) : undefined
-            }
+            contextAccessory={recording && <NockerlRecordingHud {...sound} onCancel={() => setRecording(false)} />}
             question={
               asked < 0
                 ? undefined

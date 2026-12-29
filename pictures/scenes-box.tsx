@@ -8,6 +8,8 @@ import {
   NockerlChip,
   NockerlCodeBlock,
   NockerlIcon,
+  NockerlProductMark,
+  NockerlRecordingHud,
   type NockerlAttachment,
   type NockerlChatInputProps,
   type NockerlQuestion,
@@ -156,6 +158,30 @@ const messageBoxQuestion: Scene = {
   ),
 };
 
+const LIVE = { elapsedLabel: '0:12', amplitudes: [0.02, 0.1, 0.5, 0.06, 0.01] };
+/** The pill of a recording in every phase, with another sign and without one, and with a button. An error can be a whole sentence. */
+const recordingHud: Scene = {
+  name: 'recording-hud',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <div className="row" style={{ paddingTop: 16 }}>
+      <NockerlRecordingHud {...LIVE} />
+      <NockerlRecordingHud elapsedLabel="0:00" />
+      <NockerlRecordingHud {...LIVE} phase="paused" />
+      <NockerlRecordingHud phase="transcribing" />
+      <NockerlRecordingHud phase="result" />
+      <NockerlRecordingHud phase="result" pasted={false} />
+      <NockerlRecordingHud phase="error" errorMessage="No microphone" />
+      <NockerlRecordingHud phase="error" errorMessage="The microphone is not there any more. Is another app using it, or was the headset switched off?" />
+      <NockerlRecordingHud {...LIVE} showBrand={false} />
+      <NockerlRecordingHud {...LIVE} mark={<NockerlProductMark product="voice" size={16} ariaLabel={null} />} />
+      <NockerlRecordingHud {...LIVE} onCancel={nothing} />
+      <NockerlRecordingHud phase="error" errorMessage="No microphone" onCancel={nothing} />
+    </div>
+  ),
+};
+
 const again = <NockerlIcon path="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />;
 const offline = <NockerlIcon path="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" />;
 const NO_TEXT = { line: 'The recording gave no text', isError: true, onDismiss: nothing };
@@ -167,7 +193,7 @@ const messageBoxNotice: Scene = {
   on: 'chat',
   show: () => (
     <div className="column" style={{ paddingTop: 16, gap: 24 }}>
-      <Box contextAccessory={<NockerlChip text="0:12" />} action={{ icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: nothing }} onStop={nothing} />
+      <Box contextAccessory={<NockerlRecordingHud {...LIVE} onCancel={nothing} />} action={{ icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: nothing }} onStop={nothing} />
       <Box notice={NO_TEXT} action={{ icon: again, label: 'Try again', onClick: nothing }} />
       <Box notice={{ line: 'No connection', icon: offline }} running={RUNNING} />
       <Box notice={{ line: 'The new version is there' }} onStop={nothing} />
@@ -179,4 +205,4 @@ const messageBoxNotice: Scene = {
   ),
 };
 
-export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice];
+export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice, recordingHud];

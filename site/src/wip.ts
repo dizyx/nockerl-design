@@ -21,7 +21,6 @@ const WEB = [
   'form-layout',
   'list',
   'panel',
-  'recording-hud',
   'search-field',
   'sidebar',
   'stat-card',
