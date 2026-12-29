@@ -22,7 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
@@ -34,7 +39,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -75,13 +82,14 @@ fun NockerlProseTable(
     val lines = if (hasHead) listOf(head) + rows else rows
     val columns = lines.maxOfOrNull { it.size } ?: 0
     if (columns == 0) return
+    val place = remember { PlaceToScroll() }
     Layout(
         modifier =
             modifier
                 .fillMaxWidth()
                 .then(look.frame)
                 .semantics { collectionInfo = CollectionInfo(rowCount = lines.size, columnCount = columns) }
-                .scrollsSideways(rememberScrollState(), label, look.shape, edge = if (look.isBoxed) EDGE else 0.dp),
+                .scrollsSideways(rememberScrollState(), label, look.shape, if (look.isBoxed) EDGE else 0.dp, place),
         content = {
             for ((row, cells) in lines.withIndex()) {
                 for (column in 0 until columns) {
@@ -96,33 +104,79 @@ fun NockerlProseTable(
                 }
             }
         },
-    ) { cells, space ->
-        val letters = look.head.fontSize.toPx()
-        val widths =
-            columnWidths(
-                cells = cells.chunked(columns),
-                // It may be wider than its place, but not narrower.
-                space = space.minWidth,
-                readable = (letters * READABLE).toInt(),
-                comfortable = (letters * COMFORTABLE).toInt(),
-            )
-        val placed =
-            cells.chunked(columns).map { row ->
-                val height = row.withIndex().maxOf { (column, cell) -> cell.minIntrinsicHeight(widths[column]) }
+        measurePolicy = remember(columns, look, place) { RowsAndColumns(columns, look.head.fontSize, place) },
+    )
+}
+
+/** Shares the width among the columns, and makes each row as high as its highest cell. */
+private class RowsAndColumns(
+    private val columns: Int,
+    private val letters: TextUnit,
+    private val place: PlaceToScroll,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        // It may be wider than its place, but not narrower.
+        val widths = widths(measurables, constraints.minWidth)
+        val rows =
+            measurables.chunked(columns).map { row ->
+                val height = row.high(widths)
                 row.mapIndexed { column, cell -> cell.measure(Constraints.fixed(widths[column], height)) }
             }
-        layout(widths.sum(), placed.sumOf { it.first().height }) {
+        return layout(widths.sum(), rows.sumOf { it.first().height }) {
             var y = 0
-            for (line in placed) {
+            for (row in rows) {
                 var x = 0
-                for (cell in line) {
+                for (cell in row) {
                     cell.placeRelative(x, y)
                     x += cell.width
                 }
-                y += line.first().height
+                y += row.first().height
             }
         }
     }
+
+    private fun Density.widths(
+        cells: List<IntrinsicMeasurable>,
+        space: Int,
+    ): IntArray =
+        columnWidths(
+            cells = cells.chunked(columns),
+            space = space,
+            readable = (letters.toPx() * READABLE).toInt(),
+            comfortable = (letters.toPx() * COMFORTABLE).toInt(),
+        )
+
+    private fun List<IntrinsicMeasurable>.high(widths: IntArray): Int =
+        withIndex().maxOf { (column, cell) -> cell.minIntrinsicHeight(widths[column]) }
+
+    private fun Density.high(cells: List<IntrinsicMeasurable>): Int {
+        val widths = widths(cells, space = place.width.takeIf { it != Constraints.Infinity } ?: 0)
+        return cells.chunked(columns).sumOf { it.high(widths) }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = widths(measurables, space = 0).sum()
+
+    /** So wide that no words have to break. A row gives it that much, or all that is left. */
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = measurables.chunked(columns).natural().sum()
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = high(measurables)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = high(measurables)
 }
 
 /** What a table looks like. */
@@ -252,10 +306,13 @@ private fun columnWidths(
     comfortable: Int,
 ): IntArray {
     val columns = cells.first().indices
-    val natural = columns.map { column -> cells.maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
     val longestWord = columns.map { column -> cells.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) } }
-    return shareWidth(natural, longestWord, space, readable, comfortable)
+    return shareWidth(cells.natural(), longestWord, space, readable, comfortable)
 }
+
+/** How wide each column is when no words in it break. */
+private fun List<List<IntrinsicMeasurable>>.natural(): List<Int> =
+    first().indices.map { column -> maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
 
 /**
  * How wide each column is, in a table with room for [space].

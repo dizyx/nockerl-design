@@ -141,8 +141,7 @@ export function pageAsText(page: Page, site: Site): string {
       [...products.matchAll(/product="(\w+)"/g)].map((m) => `- Nockerl ${m[1]}`).join('\n'),
     )
     .replace(/<(?:StartStage|StartParts)\b[^>]*\/>/g, '')
-    .replace(/\{pkg\.version\}/g, site.version)
-    .replace(/<ComposeGraph \/>/g, '(The map is only on the website, because it is too large for a text.)');
+    .replace(/\{pkg\.version\}/g, site.version);
 
   const words = sentences(text, TAG_OR_EXPRESSION)
     .replace(/[ \t]+$/gm, '')
@@ -155,7 +154,6 @@ export function pageAsText(page: Page, site: Site): string {
 /** The pages in the order of the menu. The start page is not in it, and comes first. */
 function groups(site: Site): { label: string; ids: string[] }[] {
   const inMenu = menu.flatMap((entry) => {
-    if (entry.link) return [{ label: 'More', ids: [entry.link.replace(/^\/|\/$/g, '')] }];
     if (entry.label !== 'Components') return [{ label: entry.label, ids: (entry.items as { slug: string }[]).map((item) => item.slug) }];
     return components.map((group) => ({ label: `${entry.label}: ${group.label}`, ids: group.items.map((item) => item.slug) }));
   });

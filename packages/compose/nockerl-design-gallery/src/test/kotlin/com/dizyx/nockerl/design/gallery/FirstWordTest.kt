@@ -4,8 +4,11 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
@@ -17,6 +20,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -52,6 +56,9 @@ class FirstWordTest {
     private var position by mutableStateOf(NockerlMessagePosition.ALONE)
     private var isThere by mutableStateOf(true)
     private var reply by mutableStateOf<@Composable () -> Unit>({})
+
+    /** How high the reply was in each measurement. A picture only shows the last one of them. */
+    private val heights = mutableListOf<Int>()
 
     @Before
     fun host() = declareHostActivity()
@@ -127,9 +134,11 @@ class FirstWordTest {
 
     @Test
     fun `with the first word the box opens out of the line, and nothing jumps`() {
+        // As high as a line of words, and white from its upper edge on.
+        val words: @Composable () -> Unit = { Box(Modifier.size(120.dp, 20.dp).background(Color.White)) }
         isThere = false
         showInChat(content = { Chat() }) { colors ->
-            reply = YES
+            reply = words
             isThere = true
             waitForIdle()
             val end = below().top to next()
@@ -141,20 +150,26 @@ class FirstWordTest {
             mainClock.autoAdvance = false
             val (edge, start) = edge() to next()
             assertTrue("${end.second}, $start", end.second > start + 40)
-            reply = YES
+            heights.clear()
+            reply = words
+            val bare = mutableListOf<Int>()
             val seen =
                 List(34) {
                     frame()
                     assertEquals("the upper edge stays", edge, edge(), 0f)
-                    // Until half of it is open, one sees only the ground of the box.
+                    // Until half of it is open, one sees only the ground of the box, and no words.
                     val high = (below().top - edge - 5).toInt()
-                    if (high in 10..20) {
+                    if (high in 16..24) {
                         val inside = screenshot().colors(rect(30, edge.toInt() + 3, 150, edge.toInt() + high - 3))
                         assertEquals("$high", listOf(colors.cardAlt.toArgb()), inside.distinct())
+                        bare += high
                     }
                     next()
                 }
+            assertTrue("$bare", bare.isNotEmpty())
             assertEquals("it only opens", seen.sorted(), seen)
+            assertEquals("not even for a moment is all of it there", heights.sorted(), heights)
+            assertTrue("$heights", heights.size > 10)
             val steps = (listOf(start) + seen).zipWithNext { one, other -> other - one }
             assertTrue("no jump: $steps", steps.all { it < 12 })
             assertEquals("as if it had always been there", end, below().top to seen.last())
@@ -202,14 +217,19 @@ class FirstWordTest {
     @Test
     fun `with the animations of the system off, the line stands still, and the box is there at once`() =
         runComposeUiTest(effectContext = AnimationScale(0f)) {
+            // On a screen as wide as that of a phone, the peak rises in the middle by chance.
             setContent {
-                NockerlTheme { Box(Modifier.background(LocalNockerlColors.current.chatBg)) { Chat() } }
+                NockerlTheme {
+                    Box(Modifier.fillMaxSize().background(LocalNockerlColors.current.chatBg)) {
+                        Box(Modifier.width(300.dp)) { Chat() }
+                    }
+                }
             }
             mainClock.autoAdvance = false
             repeat(4) { frame() }
             val seen = List(20) { frame().run { screenshot().peak(edge()) } }
             assertEquals("one place", 1, seen.distinct().size)
-            assertEquals("in the middle", 12 + 387 / 2f, seen.first().at, 2f)
+            assertEquals("in the middle", 12 + 276 / 2f, seen.first().at, 2f)
             assertEquals(11f, seen.first().high.toFloat(), 1f)
             reply = YES
             repeat(4) { frame() }
@@ -224,7 +244,7 @@ class FirstWordTest {
             if (isThere) {
                 NockerlMessage(
                     AGENT,
-                    Modifier.testTag(REPLY),
+                    Modifier.testTag(REPLY).onSizeChanged { heights += it.height },
                     status = status,
                     position = position,
                 ) { reply() }

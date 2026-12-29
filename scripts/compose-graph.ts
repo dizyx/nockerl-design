@@ -5,7 +5,7 @@
  * The code-derived, enforceable replacement for the old hand-maintained dependency
  * map. It reads every component's `export const compose` contract (see
  * site/src/components/compose-contract.ts), parses the REAL JSX composition graph with
- * the TypeScript compiler, and emits site/src/data/compose-graph.json + a console census:
+ * the TypeScript compiler, and emits build/compose-graph.json + a console census:
  *
  *   • tiers          leaf / optional / required, derived per contract.
  *   • slots+accepts  what each container declares.
@@ -41,9 +41,8 @@ const disp = (abs: string): string => relative(REPO, abs);
 
 const STRICT = process.argv.includes('--strict');
 const JSON_ONLY = process.argv.includes('--json');
-// The docs "Composition" page imports this generated JSON; the gate regenerates it, so it
-// never rots (a stale file is caught by the compose:graph freshness check in CI/harness).
-const OUT = join(import.meta.dir, '..', 'site', 'src', 'data', 'compose-graph.json');
+// For whoever wants to look something up. It is made anew each time, so it is in no commit.
+const OUT = join(import.meta.dir, '..', 'build', 'compose-graph.json');
 
 // ── facsimile map: raw tag / role → the primitive it duplicates ──────────────
 // A file may render one of these ONLY if its component lists the key in `compose.owns`
@@ -328,14 +327,14 @@ if (JSON_ONLY) { console.log(JSON.stringify(graph, null, 2)); process.exit(0); }
 // ── console census ───────────────────────────────────────────────────────────
 console.log(`compose-graph · ${graph.counts.components} shipped components · ${graph.counts.withContract} with a contract`);
 console.log(`  tiers: ${tierCounts.leaf} leaf · ${tierCounts.optional} optional · ${tierCounts.required} required`);
-console.log(`  → site/src/data/compose-graph.json\n`);
+console.log(`  → build/compose-graph.json\n`);
 if (violations.length) {
   console.log(`✗ ${violations.length} violations:`);
   for (const [t, n] of Object.entries(byType).sort()) console.log(`    ${n.toString().padStart(4)}  ${t}`);
   console.log('');
   const shown = violations.slice(0, 50);
   for (const v of shown) console.log(`  [${v.type}] ${v.component}  ${v.detail}  (${v.file}:${v.line})`);
-  if (violations.length > shown.length) console.log(`  … +${violations.length - shown.length} more (see site/src/data/compose-graph.json)`);
+  if (violations.length > shown.length) console.log(`  … +${violations.length - shown.length} more (see build/compose-graph.json)`);
 } else {
   console.log('✓ no violations: every container composes real, approved children.');
 }

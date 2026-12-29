@@ -160,15 +160,7 @@ Menu {
 
 The entries are data. Each one is a `MenuItem`:
 
-- `id` names the entry, and `label` has its words. `icon` puts a sign in front of them, and `shortcut` a hint at the end.
-- `disabled` shows an entry that nobody can choose.
-- `href` makes a real link of it, which one can also open in a new tab. For the router of an app, call `event.preventDefault()` in
-  `onActivate(item, event)`.
-- `kind` is `'action'`, `'checkbox'` or `'radio'`. The last two have a check in front of them, and after a click on a
-  `checkbox` the menu stays open.
-- `submenu` has the entries of a list that opens beside it.
-- `danger` colors the entry red.
-- `sectionAbove` puts a heading above the entry, and `dividerAbove` a line.
+<PropsTable nameLabel="Field" component="MenuItem" of="MenuItem" />
 
 What else it does:
 

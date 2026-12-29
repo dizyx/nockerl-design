@@ -1,10 +1,11 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -126,15 +127,13 @@ class PhotosTest {
     @Test
     fun `without anything hidden, a swipe belongs to what is around it`() {
         photos = Photos.of(listOf(Photos.PHONE, Photos.PHONE))
-        val page = ScrollState(0)
+        var moved = 0f
         showInChat(content = {
-            Row(Modifier.width(400.dp).horizontalScroll(page)) {
-                Strip(300)
-                Spacer(Modifier.width(1000.dp).height(10.dp))
-            }
+            // Like a drawer at the side. Unlike a scroll, it gets nothing from a part that has taken the swipe.
+            Box(Modifier.draggable(rememberDraggableState { moved += it }, Orientation.Horizontal)) { Strip(300) }
         }) {
             strip { swipe(Offset(110f, 60f), Offset(10f, 60f), 200) }
-            assertTrue("the page has moved: ${page.value}", page.value > 60)
+            assertTrue("$moved", moved < -60)
         }
     }
 

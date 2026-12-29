@@ -13,7 +13,7 @@ import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDefinitionTriggerProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> {
-  /** The inline term (rendered as body text with a dotted underline). */
+  /** The word. It looks like the text around it, with a dotted line below. */
   children: ReactNode;
 }
 

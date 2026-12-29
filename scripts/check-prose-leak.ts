@@ -378,9 +378,8 @@ THEN CHECK THE SPACING, because the opt-out removes the cascade from everything 
 including anything that was quietly relying on it. If a child sets no margin of its own, it
 was being spaced by the very rule you just switched off, and it will collapse.
 
-  - If the subtree is layout, declare the margins you actually want.
-    Worked example: site/src/components/ComposeGraph.astro, where the headings, paragraphs
-    and tables set no margin at all and had to be given explicit ones in the same change.
+  - If the subtree is layout, declare the margins you actually want, also for headings,
+    paragraphs and tables that had none of their own until now.
 
   - If the subtree holds AUTHORED PROSE, do not tag the root. Prose is supposed to keep the
     cascade. Tag the layout row one level in instead. A tabbed component is the usual case:
