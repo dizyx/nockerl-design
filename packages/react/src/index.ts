@@ -29,7 +29,7 @@ export { NOCKERL_BANNER_STYLES, NockerlBanner, type NockerlBannerIntent, type No
 export { NOCKERL_BOTTOM_SHEET_STYLES, NockerlBottomSheet, type NockerlBottomSheetProps, type SheetDetent } from './composites/BottomSheet.js';
 export { NOCKERL_CALLOUT_STYLES, NockerlCallout, type NockerlCalloutProps, type NockerlCalloutTone } from './composites/Callout.js';
 export { NOCKERL_CHAT_INPUT_STYLES, NockerlChatInput, type NockerlChatInputProps } from './composites/ChatInput.js';
-export type { NockerlRunning } from './behaviors/RunningBox.js';
+export type { NockerlRunning } from './behaviors/MessageLine.js';
 export type { NockerlRunningJob } from './behaviors/RunningJob.js';
 export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGridProps } from './composites/ClusterGrid.js';
 export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';

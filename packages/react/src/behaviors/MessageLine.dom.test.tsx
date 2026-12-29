@@ -1,12 +1,13 @@
-// What still runs, in the edge of the message box: what the tag says, what opens and closes the list, and what happens
-// when a job comes or goes. How it moves is in peak.test.ts, and what only a browser knows in pictures/running.browser.ts.
+// The line of the message box: what the tags on it say, what opens and closes the list of what still runs, "Stop", and what
+// happens when something comes or goes. How it moves is in peak.test.ts, and what only a browser knows is in
+// pictures/running.browser.ts and pictures/stop.browser.ts.
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlChatInput, type NockerlChatInputProps, type NockerlRunning, type NockerlRunningJob } from '../index.js';
 import { lift } from '../layers.js';
-import { rowsAfter } from './runningMoment.js';
+import { keepGone } from './lineMoment.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
 let root: Root | undefined;
@@ -41,22 +42,34 @@ afterEach(() => {
 const job = (id: string, more: Partial<NockerlRunningJob> = {}): NockerlRunningJob => ({ id, line: `Job ${id}`, time: '4m 12s', ...more });
 const NOTHING = { value: '', onValueChange: () => {}, onSend: () => {}, onMic: () => {} };
 
-function mount(first: NockerlRunning) {
-  const host = document.createElement('div');
-  document.body.append(host);
+type Props = Partial<NockerlChatInputProps>;
+function mountBox(first: Props) {
+  const host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
-  const render = (running: NockerlRunning): void => act(() => root!.render(<NockerlChatInput {...NOTHING} running={running} />));
+  const render = (props: Props): void => act(() => root!.render(<NockerlChatInput {...NOTHING} {...props} />));
   render(first);
-  const tag = (): HTMLButtonElement | null => host.querySelector('.nk-run__tag');
   return {
     host,
     render,
+    field: () => host.querySelector('textarea')!,
+    /** What the tags say, in the order in which the keyboard reaches them, and which of them nobody can reach any more. */
+    tags: () => [...host.querySelectorAll('.nk-ci-tag')].map((one) => `${one.textContent}${one.hasAttribute('inert') ? ' goes' : ''}`),
+    stop: () => host.querySelector<HTMLButtonElement>('.nk-ci-tag[data-tag=stop]'),
+  };
+}
+
+function mount(first: NockerlRunning) {
+  const { host, field, render } = mountBox({ running: first });
+  const tag = (): HTMLButtonElement | null => host.querySelector('.nk-ci-tag');
+  return {
+    host,
+    render: (running: NockerlRunning) => render({ running }),
     tag,
     says: () => tag()?.getAttribute('aria-label'),
     click: () => act(() => tag()!.click()),
     /** The names of the jobs in the list, and nothing when it is closed. */
-    list: () => (host.querySelector('.nk-run__list') ? [...host.querySelectorAll('.nk-run__item')].map((one) => `${one.querySelector('.nk-job__line')!.textContent}${one.hasAttribute('inert') ? ' goes' : ''}`) : null),
-    field: () => host.querySelector('textarea')!,
+    list: () => (host.querySelector('.nk-ci-line__list') ? [...host.querySelectorAll('.nk-ci-line__item')].map((one) => `${one.querySelector('.nk-job__line')!.textContent}${one.hasAttribute('inert') ? ' goes' : ''}`) : null),
+    field,
   };
 }
 const press = (at: EventTarget, key: string): void => act(() => void at.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
@@ -65,20 +78,17 @@ test('without the option it is the same as without a job: the message box of bef
   const without = renderToStaticMarkup(<NockerlChatInput {...NOTHING} />);
   expect(without).toBe(renderToStaticMarkup(<NockerlChatInput {...NOTHING} running={{ jobs: [] }} />));
   // What stands behind the style sheets.
-  expect(without.split('</style>').at(-1)!.includes('nk-run__')).toBe(false);
+  expect(without.split('</style>').at(-1)!.includes('nk-ci-tag')).toBe(false);
 });
 
-test('whoever is writing goes on writing when something comes: a job, a picture or a chip', () => {
-  const host = document.body.appendChild(document.createElement('div'));
-  root = createRoot(host);
-  const render = (more: Partial<NockerlChatInputProps>): void => act(() => root!.render(<NockerlChatInput {...NOTHING} {...more} />));
-  render({});
-  const field = host.querySelector('textarea')!;
-  field.focus();
-  for (const more of [{ running: { line: '1 running', jobs: [job('a')] } }, { attachments: [{ src: 'x.png', alt: 'A picture' }] }, { contextAccessory: 'Reply to: the tests' }, {}]) {
+test('whoever is writing goes on writing when something comes: a job, "Stop", a picture or a chip', () => {
+  const { field, render } = mountBox({});
+  const first = field();
+  first.focus();
+  for (const more of [{ running: { line: '1 running', jobs: [job('a')] } }, { onStop: () => {} }, { attachments: [{ src: 'x.png', alt: 'A picture' }] }, { contextAccessory: 'Reply to: the tests' }, {}]) {
     render(more);
     // Another field in its place would look the same, and have no cursor.
-    expect([host.querySelector('textarea') === field, document.activeElement === field], Object.keys(more).join()).toEqual([true, true]);
+    expect([field() === first, document.activeElement === first], Object.keys(more).join()).toEqual([true, true]);
   }
 });
 
@@ -92,7 +102,7 @@ test.each<[string, NockerlRunning, string, string]>([
   const { says, tag } = mount(running);
   expect([says(), tag()!.textContent, tag()!.getAttribute('aria-expanded')]).toEqual([said, seen, 'false']);
   // The dot says that something runs. A time alone has none.
-  expect(tag()!.querySelectorAll('.nk-run__dot').length).toBe(said.startsWith('Next') ? 0 : 1);
+  expect(tag()!.querySelectorAll('.nk-ci-tag__dot').length).toBe(said.startsWith('Next') ? 0 : 1);
 });
 
 test('a click on the tag opens the list, and a second one closes it', () => {
@@ -160,13 +170,13 @@ test('Escape does nothing here when it belongs to something else', () => {
 test('a row says what it is, leads somewhere, and can be stopped', () => {
   const done: string[] = [];
   const { host, render } = mount({ line: '1 running', expanded: true, jobs: [job('a', { onOpen: () => done.push('open'), onStop: () => done.push('stop') })] });
-  const named = (): (string | null)[] => [...host.querySelectorAll('.nk-run__list button')].map((one) => one.getAttribute('aria-label'));
+  const named = (): (string | null)[] => [...host.querySelectorAll('.nk-ci-line__list button')].map((one) => one.getAttribute('aria-label'));
   expect(named()).toEqual(['Job a, 4 minutes 12 seconds', 'Stop: Job a']);
-  for (const one of host.querySelectorAll<HTMLButtonElement>('.nk-run__list button')) act(() => one.click());
+  for (const one of host.querySelectorAll<HTMLButtonElement>('.nk-ci-line__list button')) act(() => one.click());
   expect(done).toEqual(['open', 'stop']);
   // Stopped, and it has not answered yet.
   render({ line: '1 running', expanded: true, jobs: [job('a', { onStop: () => done.push('again'), stopping: true })] });
-  const stop = host.querySelector<HTMLButtonElement>('.nk-run__list button')!;
+  const stop = host.querySelector<HTMLButtonElement>('.nk-ci-line__list button')!;
   act(() => stop.click());
   expect([stop.textContent, stop.disabled, stop.getAttribute('aria-label'), done]).toEqual(['Stopping', true, 'Stopping: Job a', ['open', 'stop']]);
   // A timer has neither, and is only read.
@@ -188,8 +198,8 @@ test.each<[string, string[], string[], string[]]>([
   ['another order', ['a', 'b', 'c'], ['c', 'a'], ['c', 'a', 'b goes']],
 ])('a row that goes keeps its place: %s', (_name, before, after, expected) => {
   const jobs = (ids: string[]): NockerlRunningJob[] => ids.map((id) => job(id));
-  const rows = rowsAfter(rowsAfter([], jobs(before)), jobs(after));
-  expect(rows.map(({ job: { id }, gone }) => (gone ? `${id} goes` : id))).toEqual(expected);
+  const rows = keepGone(keepGone([], jobs(before)), jobs(after));
+  expect(rows.map(({ item: { id }, gone }) => (gone ? `${id} goes` : id))).toEqual(expected);
 });
 
 test('a job that ends takes its row along, and nobody can press anything in it any more', () => {
@@ -230,11 +240,11 @@ test('when the last job goes the box closes first, and then the tag goes with it
   expect([asked, says(), list()]).toEqual([[true, false], '1 running', ['Job a']]);
   // The tag is as large and as clear as before while the box closes.
   pass(48);
-  expect([host.querySelector<HTMLElement>('.nk-run__tag')!.style.height, host.querySelector<HTMLElement>('.nk-run__words')!.style.opacity]).toEqual(['22px', '1']);
+  expect([host.querySelector<HTMLElement>('.nk-ci-tag')!.style.height, host.querySelector<HTMLElement>('.nk-ci-tag__words')!.style.opacity]).toEqual(['22px', '1']);
   // Nobody can reach anything of it any more.
-  expect([host.querySelector('.nk-run__tag')!.hasAttribute('inert'), host.querySelector('.nk-run__slot')!.hasAttribute('inert')]).toEqual([true, true]);
+  expect([host.querySelector('.nk-ci-tag')!.hasAttribute('inert'), host.querySelector('.nk-ci-line__slot')!.hasAttribute('inert')]).toEqual([true, true]);
   pass(1200);
-  expect([says(), list(), host.querySelectorAll('.nk-run__draw').length, waiting.length]).toEqual([undefined, null, 0, 0]);
+  expect([says(), list(), host.querySelectorAll('.nk-ci-line__draw').length, waiting.length]).toEqual([undefined, null, 0, 0]);
   // The next one does not open the list again.
   render({ ...running, line: '1 running', jobs: [job('b')] });
   pass(1000);
@@ -257,12 +267,12 @@ test('at rest and closed, nothing of the movement is left', () => {
   const { click, host, tag } = mount({ line: '1 running', time: '3:30 PM', jobs: [job('a')] });
   click();
   pass(64);
-  expect([tag()!.hasAttribute('data-moves'), waiting.length]).toEqual([true, 1]);
+  expect([host.querySelector('.nk-ci-line')!.hasAttribute('data-moves'), waiting.length]).toEqual([true, 1]);
   // Closed again in the middle.
   click();
   pass(1200);
   const styles = [tag()!, ...tag()!.querySelectorAll<HTMLElement>('*')].map((one) => (one as HTMLElement).style?.cssText ?? '').filter(Boolean);
-  expect([styles, tag()!.hasAttribute('data-moves'), host.querySelector('.nk-run')!.className, waiting.length]).toEqual([[], false, 'nk-run nk-run--tagged', 0]);
+  expect([styles, host.querySelector('.nk-ci-line')!.hasAttribute('data-moves'), host.querySelector('.nk-ci-line')!.className, waiting.length]).toEqual([[], false, 'nk-ci-line nk-ci-line--tagged', 0]);
 });
 
 test('nothing goes on when it is taken away in the middle', () => {
@@ -280,10 +290,108 @@ test('whoever is in something that goes, with the keyboard, is at the tag then, 
   const stop = { onStop: () => {} };
   const { field, host, render, tag } = mount({ line: '2 running', expanded: true, jobs: [job('a', stop), job('b', stop)] });
   const focused = (): string => (document.activeElement === tag() ? 'tag' : document.activeElement === field() ? 'field' : document.activeElement?.getAttribute('aria-label') ?? document.activeElement!.tagName);
-  host.querySelector<HTMLElement>('.nk-run__item button')!.focus();
+  host.querySelector<HTMLElement>('.nk-ci-line__item button')!.focus();
   expect(focused()).toBe('Stop: Job a');
   render({ line: '1 running', expanded: true, jobs: [job('b', stop)] });
   expect(focused()).toBe('tag');
   render({ expanded: true, jobs: [] });
   expect(focused()).toBe('field');
+  // And straight from the last row, too.
+  render({ line: '1 running', expanded: true, jobs: [job('c', stop)] });
+  host.querySelector<HTMLElement>('.nk-ci-line__item button')!.focus();
+  expect(focused()).toBe('Stop: Job c');
+  render({ expanded: true, jobs: [] });
+  expect(focused()).toBe('field');
+});
+
+test('Escape in the list closes it, and whoever was there with the keyboard is at its tag then', () => {
+  const { click, host, list, tag } = mount({ line: '1 running', jobs: [job('a', { onStop: () => {} })] });
+  click();
+  const stop = host.querySelector<HTMLElement>('.nk-ci-line__item button')!;
+  stop.focus();
+  press(stop, 'Escape');
+  expect([list(), document.activeElement === tag()]).toEqual([null, true]);
+});
+
+test('"Stop" stands on the line while a reply is written, says when it is done, and opens nothing', () => {
+  const done: string[] = [];
+  const runs: Props = { onStop: () => done.push('stop'), running: { line: '1 running', jobs: [job('a')], onExpandedChange: () => done.push('opens') } };
+  const { host, render, stop, tags } = mountBox({ onStop: runs.onStop });
+  expect([tags(), stop()!.getAttribute('aria-label'), stop()!.hasAttribute('aria-expanded'), stop()!.disabled]).toEqual([['Stop'], 'Stop the reply', false, false]);
+  act(() => stop()!.click());
+  expect([done, host.querySelectorAll('.nk-ci-line__list').length]).toEqual([['stop'], 0]);
+  // The one that says what still runs comes first, wherever they stand.
+  render(runs);
+  expect(tags()).toEqual(['1 running', 'Stop']);
+  act(() => stop()!.click());
+  expect(done).toEqual(['stop', 'stop']);
+  // Somebody has pressed it, and the reply has not answered yet.
+  render({ ...runs, stopping: true });
+  act(() => stop()!.click());
+  expect([tags(), stop()!.getAttribute('aria-label'), stop()!.disabled, done.length]).toEqual([['1 running', 'Stopping'], 'Stopping the reply', true, 2]);
+  render({ running: runs.running });
+  expect(tags()).toEqual(['1 running']);
+});
+
+test('the keyboard reaches what still runs first, then the field, and "Stop" at the end', () => {
+  const { host } = mountBox({ onStop: () => {}, onAttach: () => {}, running: { line: '1 running', jobs: [job('a')] } });
+  expect([...host.querySelectorAll('button, textarea')].map((one) => one.getAttribute('aria-label'))).toEqual(['1 running', 'Attach', 'Message', 'Voice input', 'Stop the reply']);
+});
+
+test('a click on "Stop" leaves the focus in the field', () => {
+  const { stop } = mountBox({ onStop: () => {} });
+  const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+  stop()!.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+});
+
+test('when the reply is done "Stop" goes with its last words, and nobody can press it any more', () => {
+  lessMotion(false);
+  const done: string[] = [];
+  const { render, stop, tags } = mountBox({ onStop: () => done.push('stop'), stopping: true });
+  render({});
+  pass(32);
+  expect([tags(), stop()!.style.visibility]).toEqual([['Stopping goes'], 'visible']);
+  pass(1000);
+  expect([tags(), waiting.length, done]).toEqual([[], 0, []]);
+});
+
+test('whoever is at "Stop" with the keyboard is in the field when the reply is done, also when a job begins in the same moment', () => {
+  lessMotion(false);
+  const { field, render, stop, tags } = mountBox({ onStop: () => {} });
+  stop()!.focus();
+  render({ running: { line: '1 running', jobs: [job('a')] } });
+  expect([tags(), document.activeElement === field()]).toEqual([['1 running', 'Stop goes'], true]);
+  pass(1000);
+  expect(tags()).toEqual(['1 running']);
+});
+
+test('that is so while the list is open, too, and whoever was in the last row does not land on "Stop"', () => {
+  const running = { line: '1 running', expanded: true, jobs: [job('a', { onStop: () => {} })] };
+  const { field, host, render, stop } = mountBox({ onStop: () => {}, running });
+  stop()!.focus();
+  render({ running });
+  expect(document.activeElement === field()).toBe(true);
+  render({ onStop: () => {}, running });
+  host.querySelector<HTMLElement>('.nk-ci-line__item button')!.focus();
+  render({ onStop: () => {}, running: { ...running, jobs: [] } });
+  expect(document.activeElement === field()).toBe(true);
+});
+
+test('a reply that goes on right after the last one gets its "Stop" back in the middle', () => {
+  lessMotion(false);
+  const { render, tags } = mountBox({ onStop: () => {}, stopping: true });
+  render({});
+  pass(48);
+  render({ onStop: () => {} });
+  expect(tags()).toEqual(['Stop']);
+  pass(1000);
+  expect([tags(), waiting.length]).toEqual([['Stop'], 0]);
+});
+
+test('the same words say nothing new, so nothing moves', () => {
+  lessMotion(false);
+  const { render } = mountBox({ onStop: () => {}, running: { line: '1 running', time: '3:30 PM', jobs: [job('a')] } });
+  render({ onStop: () => {}, running: { line: '1 running', time: '3:30 PM', jobs: [job('a', { time: '4m 13s' })] } });
+  expect(waiting.length).toBe(0);
 });

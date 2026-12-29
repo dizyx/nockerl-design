@@ -181,6 +181,7 @@ shows that as a tag in the edge of the pill. A click on the tag opens a list, an
 
 - **It opens over the conversation and pushes nothing away.** The field stays where it is, and whoever writes can go on writing. A
   second click on the tag closes the list, and so does Escape.
+- **What stands above the pill goes up with the line,** like a picture that waits to be sent.
 - **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
   the line.
 - **Stop asks nothing.** Set `stopping` until your app knows that the job has ended. The button is off as long as that.
@@ -233,15 +234,51 @@ And each job in it:
 
 A screen reader hears "2 running, next at 3:30 PM" for the tag, and whether the list is open. That a job comes or goes is not read out.
 
+## Stop a reply
+
+While a reply is written, `onStop` puts "Stop" on the line, left of the round button. So that button stays what it is, and
+somebody can write or speak meanwhile. Send something in the example to see it.
+
+- **Pass `onStop` only while a reply is written.** Without it, "Stop" goes back into the line.
+- **Set `stopping` when somebody has pressed it,** until your app knows that the reply has ended. It says "Stopping" then, and nobody
+  can press it twice.
+- **It is only for the reply.** What still runs has a "Stop" of its own in each row of the list.
+- **With little room,** the tag beside it leaves out its time first, and then all words but the number. "Stop" always keeps its word,
+  and a screen reader hears everything.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  onStop={isWorking ? stopReply : undefined}
+  stopping={isStopping}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no "Stop" on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
 ## How it all floats together
 
 The example shows all of it at once. It lies over the messages, from the bottom to the top:
 
 1. **The pill.** It is always there.
-2. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
+2. **The tags on its line:** what still runs, and "Stop". When the list opens, it stands right above the pill, and everything else
+   goes up with it.
+3. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
-3. **The pictures,** only while some of them wait to be sent.
-4. **The list of what still runs,** while somebody looks at it. It opens over the pictures and the HUD.
+4. **The pictures,** only while some of them wait to be sent.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line.

@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 128,
-    "withContract": 128,
-    "leaf": 88,
+    "components": 129,
+    "withContract": 129,
+    "leaf": 89,
     "optional": 34,
     "required": 6,
     "violations": 0,
@@ -136,6 +136,7 @@
         "AppShell",
         "KeyValue",
         "Popover",
+        "StartPage",
         "TopBar"
       ]
     },
@@ -160,6 +161,7 @@
         "KeyValue",
         "LanguageBadge",
         "NodeCell",
+        "StartPage",
         "TopBar",
         "softInk.test",
         "unseen.dom.test"
@@ -275,6 +277,7 @@
         "Sidebar",
         "Skeleton",
         "Spinner",
+        "StartPage",
         "StatusDot",
         "Stepper",
         "Table",
@@ -422,12 +425,13 @@
         "Icon",
         "IconButton",
         "Message",
-        "RecordingHud",
-        "RunningBox"
+        "MessageLine",
+        "RecordingHud"
       ],
       "consumers": [
         "HowExample",
-        "RunningBox.dom.test"
+        "MessageLine.dom.test",
+        "StartPage"
       ]
     },
     "Checkbox": {
@@ -463,7 +467,8 @@
         "Chart",
         "Chip.dom.test",
         "Combobox",
-        "MultiSelect"
+        "MultiSelect",
+        "StartPage"
       ]
     },
     "CircularProgress": {
@@ -522,6 +527,7 @@
         "CopyButton.dom.test",
         "KeyValue",
         "Message",
+        "StartPage",
         "SubagentTool",
         "Subagents",
         "ToolCard",
@@ -859,6 +865,7 @@
         "Message",
         "Prose",
         "Sidebar",
+        "StartPage",
         "SystemLine",
         "Thinking",
         "ToolCard"
@@ -975,7 +982,8 @@
       "renders": [],
       "consumers": [
         "Chart",
-        "ContextGauge"
+        "ContextGauge",
+        "StartPage"
       ]
     },
     "Icon": {
@@ -1019,6 +1027,7 @@
         "IconButton",
         "JobRow",
         "JumpToLatest",
+        "LineTag",
         "Link",
         "List",
         "ListItem",
@@ -1027,6 +1036,7 @@
         "Menu",
         "MenuList",
         "Message",
+        "MessageLine",
         "MoreButton",
         "MultiSelect",
         "NavItem",
@@ -1037,7 +1047,6 @@
         "Popover",
         "ProgressBar",
         "RecordingHud",
-        "RunningBox",
         "RunningJob",
         "SearchField",
         "SegmentedControl",
@@ -1047,6 +1056,7 @@
         "SignChip",
         "Skeleton",
         "SplitButton",
+        "StartPage",
         "StatCard",
         "Stepper",
         "SubagentCall",
@@ -1237,6 +1247,21 @@
         "LineChart.dom.test"
       ]
     },
+    "LineTag": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon"
+      ],
+      "consumers": [
+        "MessageLine"
+      ]
+    },
     "Link": {
       "hierTier": "primitive",
       "tier": "leaf",
@@ -1253,6 +1278,7 @@
         "KeyValue",
         "Link.dom.test",
         "Popover",
+        "StartPage",
         "TopBar",
         "_Breadcrumbs",
         "_ReplyText"
@@ -1453,9 +1479,30 @@
         "FloatingPills",
         "Message.dom.test",
         "Prose",
+        "StartPage",
         "SystemLine",
         "Thinking",
         "ToolCard"
+      ]
+    },
+    "MessageLine": {
+      "hierTier": "behavior",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "LineTag",
+        "RunningJob"
+      ],
+      "consumers": [
+        "ChatInput"
       ]
     },
     "MoreButton": {
@@ -1776,27 +1823,6 @@
         "ChatInput"
       ]
     },
-    "RunningBox": {
-      "hierTier": "behavior",
-      "tier": "optional",
-      "slots": {
-        "default": {
-          "accepts": "*",
-          "required": false
-        }
-      },
-      "owns": [
-        "button"
-      ],
-      "hasContract": true,
-      "renders": [
-        "Icon",
-        "RunningJob"
-      ],
-      "consumers": [
-        "ChatInput"
-      ]
-    },
     "RunningJob": {
       "hierTier": "behavior",
       "tier": "leaf",
@@ -1810,7 +1836,7 @@
         "SmallButton"
       ],
       "consumers": [
-        "RunningBox"
+        "MessageLine"
       ]
     },
     "SearchField": {
@@ -1868,6 +1894,7 @@
         "SegmentedControl.dom.test",
         "Sidebar",
         "Skeleton",
+        "StartPage",
         "Table",
         "TimePicker",
         "ToolCard",
@@ -1998,7 +2025,8 @@
       "consumers": [
         "ContextGauge",
         "ProgressBar",
-        "Slider.dom.test"
+        "Slider.dom.test",
+        "StartPage"
       ]
     },
     "SmallButton": {
@@ -2026,6 +2054,7 @@
       "consumers": [
         "Chart",
         "NodeCell",
+        "StartPage",
         "StatCard"
       ]
     },
@@ -2101,6 +2130,7 @@
       "consumers": [
         "DevStatusBar",
         "NodeCell",
+        "StartPage",
         "StatusDot.dom.test",
         "TopBar"
       ]
@@ -2306,7 +2336,6 @@
         "DatePicker",
         "Dialog",
         "EmptyState",
-        "FeatureCards",
         "FormLayout",
         "HowExample",
         "KeyValue",
@@ -2321,6 +2350,7 @@
         "Select",
         "Sidebar",
         "Skeleton",
+        "StartPage",
         "StatCard",
         "SubagentCall",
         "SubagentCard",
@@ -2351,6 +2381,7 @@
         "FormLayout",
         "ListItem",
         "Message",
+        "StartPage",
         "Switch.dom.test"
       ]
     },
@@ -2375,6 +2406,7 @@
       ],
       "consumers": [
         "Conversation",
+        "StartPage",
         "SystemLine.dom.test"
       ]
     },
@@ -2521,6 +2553,7 @@
         "Surface"
       ],
       "consumers": [
+        "StartPage",
         "ToastHost",
         "ToastHost.dom.test",
         "textIsText.dom.test"
@@ -2587,6 +2620,7 @@
         "Conversation",
         "Diff",
         "KeyValue",
+        "StartPage",
         "ToolCard.dom.test",
         "unseen.dom.test"
       ]

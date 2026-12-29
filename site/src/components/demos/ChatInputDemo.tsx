@@ -8,7 +8,7 @@
  * messages scrolling UNDER the pill, which is what proves the §2 float) with the
  * pill pinned at the bottom. Type to watch the send↔mic morph; long-press the circle to
  * flip the mode manually; Enter sends (Shift+Enter breaks the line); sending appends a
- * real bubble to the feed. The + adds pending attachments, and the shipped
+ * real bubble to the feed, and a reply that somebody can stop. The + adds pending attachments, and the shipped
  * NockerlAttachmentPopover floats them directly ABOVE the pill on the same
  * layer (warm dismissable edge vs the pill's persistent cyan); X removes; send consumes.
  *
@@ -19,7 +19,7 @@
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token).
  */
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { RecordingHud, STYLES as hudStyles } from './RecordingHudDemo';
 
 import { NockerlChatInput, NockerlFacetedBackground, NockerlIcon, NockerlMessage, type NockerlAttachment, type NockerlRunningJob } from '@dizyx/nockerl-react';
@@ -41,7 +41,7 @@ function makeTile(index: number): NockerlAttachment {
   return { src: 'data:image/svg+xml,' + encodeURIComponent(svg), alt: 'Screenshot ' + String(index + 1) };
 }
 
-// What still runs. "Stop" takes a moment here, as it does in a real app, and every message that somebody sends begins a new one.
+// What still runs. "Stop" takes a moment here, as it does in a real app, and every reply begins a new job when it is done.
 const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
 const bot = <NockerlIcon path="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" />;
 const clock = (
@@ -56,6 +56,15 @@ const JOBS: NockerlRunningJob[] = [
   { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
 ];
 const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
+
+/** What somebody has sent, and how far the reply to it is. */
+interface Sent {
+  text: string;
+  reply: 'working' | 'stopping' | 'done' | 'stopped';
+}
+/** So long a reply takes here, and so long it takes until something has stopped. */
+const [WRITES, STOPS] = [6000, 700];
+const isWritten = ({ reply }: Sent): boolean => reply === 'working' || reply === 'stopping';
 
 // The wide-proof stage widths: real device extremes (Pixel Fold
 // folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
@@ -126,7 +135,9 @@ const STYLES = `
  */
 export default function ChatInputDemo() {
   const [value, setValue] = useState('');
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState<Sent[]>([]);
+  /** The replies that somebody has stopped, by their place. */
+  const stopped = useRef(new Set<number>());
   const [pending, setPending] = useState<NockerlAttachment[]>([]);
   const [jobs, setJobs] = useState(JOBS);
   // The RECORDING flow: mic starts it; the HUD pops above the pill with a live
@@ -165,10 +176,15 @@ export default function ChatInputDemo() {
   const send = () => {
     const msg = value.trim();
     if (!msg) return;
-    setSent((s) => [...s, msg]);
+    const place = sent.length;
+    setSent((s) => [...s, { text: msg, reply: 'working' }]);
     setValue('');
     setPending([]); // a send consumes the pending attachments (real-composer behavior)
-    setJobs((all) => [{ id: `message-${sent.length}`, line: `Look into it: ${msg}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
+    window.setTimeout(() => {
+      if (stopped.current.has(place)) return;
+      setSent((all) => all.map((one, i) => (i === place ? { ...one, reply: 'done' } : one)));
+      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${msg}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
+    }, WRITES);
     // keep the newest message in view (the feed scrolls under the pill)
     requestAnimationFrame(() => {
       const el = feedRef.current;
@@ -180,9 +196,15 @@ export default function ChatInputDemo() {
   // the moment the first one lands, floating directly ABOVE the pill.
   const attach = () => setPending((p) => (p.length >= 6 ? p : [...p, makeTile(p.length)]));
 
+  const stopReply = () => {
+    sent.forEach((one, i) => isWritten(one) && stopped.current.add(i));
+    setSent((all) => all.map((one) => (isWritten(one) ? { ...one, reply: 'stopping' } : one)));
+    window.setTimeout(() => setSent((all) => all.map((one) => (one.reply === 'stopping' ? { ...one, reply: 'stopped' } : one))), STOPS);
+  };
+
   const stop = (id: string) => {
     setJobs((all) => all.map((job) => (job.id === id ? { ...job, stopping: true } : job)));
-    window.setTimeout(() => setJobs((all) => all.filter((job) => job.id !== id)), 700);
+    window.setTimeout(() => setJobs((all) => all.filter((job) => job.id !== id)), STOPS);
   };
   const running = jobs.filter((job) => !isTimer(job)).length;
 
@@ -201,10 +223,15 @@ export default function ChatInputDemo() {
           <NockerlMessage from="agent">The chat input floats over the conversation, and the messages scroll below it.</NockerlMessage>
           <NockerlMessage from="user">And the thick cyan edge says that it floats?</NockerlMessage>
           <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
-          {sent.map((msg, i) => (
-            <NockerlMessage key={i} from="user" status="sent">
-              {msg}
-            </NockerlMessage>
+          {sent.map((one, i) => (
+            <Fragment key={i}>
+              <NockerlMessage from="user" status="sent">
+                {one.text}
+              </NockerlMessage>
+              <NockerlMessage from="agent" status={isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined}>
+                {one.reply === 'done' ? 'I look into it in the background. You see it on the line below.' : 'I look into it.'}
+              </NockerlMessage>
+            </Fragment>
           ))}
         </div>
 
@@ -226,6 +253,8 @@ export default function ChatInputDemo() {
                 <RecordingHud phase="recording" levels={levels} elapsed={elapsed} onCancel={() => setRecording(false)} />
               ) : undefined
             }
+            onStop={sent.some(isWritten) ? stopReply : undefined}
+            stopping={sent.some(({ reply }) => reply === 'stopping')}
             running={{
               line: running > 0 ? `${running} running` : undefined,
               time: jobs.some(isTimer) ? '3:30 PM' : undefined,
@@ -255,7 +284,8 @@ export default function ChatInputDemo() {
         <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
         {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
         The plus attaches a picture, the microphone records until you click on it again or on Cancel, and Enter sends. A long
-        press on the round button changes over between the two. The tag on the edge shows what still runs.
+        press on the round button changes over between the two. The tag on the line shows what still runs, and while a reply is written,
+        "Stop" stands beside it.
       </p>
     </div>
   );

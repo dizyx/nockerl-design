@@ -34,7 +34,7 @@
  */
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { RunningBox, type NockerlRunning } from '../behaviors/RunningBox.js';
+import { MessageLine, type NockerlRunning } from '../behaviors/MessageLine.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
@@ -71,9 +71,13 @@ export interface NockerlChatInputProps {
   contextAccessory?: ReactNode;
   /** What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different. */
   running?: NockerlRunning | undefined;
+  /** Shows "Stop" on the line of the pill, and is called when somebody clicks on it. Pass it while a reply is written, and leave it out when the reply is done. */
+  onStop?: (() => void) | undefined;
+  /** Somebody has stopped the reply, and it has not answered yet. The button is off then, and says "Stopping". */
+  stopping?: boolean | undefined;
   /** So many lines the field grows to before it scrolls. */
   maxLines?: number | undefined;
-  /** Extra class on the pill. */
+  /** Extra class on the frame around the pill, its line and what stands above them. So a width or a margin counts for all of it. */
   className?: string | undefined;
 }
 
@@ -91,11 +95,6 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
      (space-3) so the attach glyph breathes like the native start inset. */
   --nk-ci-gap: calc(var(--space-1) + var(--space-0-5));
   display: flex; align-items: center; width: 100%; box-sizing: border-box;
-  /* The ADAPTIVE cap (the pill had NO cap and stretched edge-to-edge
-     on unfolded/tablet/wide): clamp to the chat column's bubble width and CENTER, so the
-     input always aligns with the message column. Narrow surfaces are unaffected (100%
-     under the cap); the Compose input adopts the same size.chat.bubbleMax. */
-  max-width: var(--size-chat-bubble-max); margin-inline: auto;
   /* align-items: CENTER (the native Row's CenterVertically): the input text sits
      vertically centered in the pill, and everything stays centered as the
      field grows to five lines. */
@@ -131,12 +130,12 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
   max-height: calc(var(--font-line-height-20) * var(--nk-ci-max-lines, 5) + var(--space-4));
   overflow-y: auto; scrollbar-width: thin;
 }
-/* The column around the pill, with what stands above it: pictures that wait to be sent, and a chip or a recording. It is
+/* The frame around the pill and what stands above it: pictures that wait to be sent, and a chip or a recording. It is
    always there, also around a pill alone. If it came with the first picture, the field would get a new parent, and
-   whoever is writing would lose the cursor. */
-.nk-ci-host { display: flex; flex-direction: column; gap: var(--space-2); width: 100%;
-  max-width: var(--size-chat-bubble-max); margin-inline: auto; }
-.nk-ci-host .nk-ci { max-width: none; margin-inline: 0; }
+   whoever is writing would lose the cursor.
+   It is as wide as the messages above it and stands in the middle. A class of the app can change that, so it is weaker than any class. */
+.nk-ci-host { display: flex; flex-direction: column; gap: var(--space-2); }
+:where(.nk-ci-host) { width: 100%; max-width: var(--size-chat-bubble-max); margin-inline: auto; }
 .nk-ci-host > .nk-ap { align-self: flex-start; max-width: 100%; }
 .nk-ci-host__ctx { display: flex; justify-content: center; }
 .nk-ci__field::placeholder { color: var(--color-on-chrome-muted); }
@@ -225,6 +224,8 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onRemoveAttachment,
     contextAccessory,
     running,
+    onStop,
+    stopping,
     maxLines = 5,
     className,
   },
@@ -304,7 +305,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
   const pill = (
     <div
-      className={['nk-ci', disabled ? 'nk-ci--disabled' : '', className].filter(Boolean).join(' ')}
+      className={disabled ? 'nk-ci nk-ci--disabled' : 'nk-ci'}
       style={maxLines !== 5 ? ({ ['--nk-ci-max-lines' as string]: String(maxLines) } as React.CSSProperties) : undefined}
     >
       {leadingAccessory ??
@@ -353,7 +354,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
 
   const hasAttachments = attachments != null && attachments.length > 0;
   return (
-    <div className="nk-ci-host">
+    <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
       {hasAttachments && (
         <NockerlAttachmentPopover
           attachments={attachments}
@@ -362,7 +363,9 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
         />
       )}
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      <RunningBox running={running}>{pill}</RunningBox>
+      <MessageLine running={running} onStop={onStop} stopping={stopping}>
+        {pill}
+      </MessageLine>
     </div>
   );
 });

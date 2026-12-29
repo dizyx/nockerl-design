@@ -2,7 +2,7 @@
  * peak.ts: how the message box opens. The tag in its edge pulls the cyan line up into a peak with straight sides, as in
  * our logo. The shoulders follow, the peak gets wider, and at the end it is the upper edge of the box.
  *
- * Here is only the movement, and the outline of one moment. RunningBox draws it. Android has the same few lines with the
+ * Here is only the movement, and the outline of one moment. lineMoment.ts draws it. Android has the same few lines with the
  * same numbers, and both have the same test.
  */
 import { pull, rises, type Moving, type Spring } from './spring.js';
@@ -50,19 +50,37 @@ export interface BoxSize {
   tagWidth: number;
 }
 
+/** Where the summit ends. It is as wide as the tag at first, and becomes the whole upper edge while the right shoulder arrives. */
+const summitOf = ({ right }: Peak, { width, tagLeft, tagWidth }: BoxSize, inset = 0): number => {
+  const beside = tagLeft + tagWidth;
+  return beside + (width - inset - ROUND - beside) * rises(right.at);
+};
+
+/**
+ * How high the line is at one place, `x` from the left end of the box. What stands on the line rides along with it: level on
+ * the summit, and on the slopes that lead down to the shoulders.
+ */
+export function heightAt(x: number, peak: Peak, size: BoxSize): number {
+  const { tag, left, right } = peak;
+  const summit = summitOf(peak, size);
+  const slope = (from: number, to: number, part: number): number => size.lift * (from + (to - from) * Math.min(1, Math.max(0, part)));
+  if (x < size.tagLeft) return slope(left.at, tag.at, x / size.tagLeft);
+  return x <= summit ? size.lift * tag.at : slope(tag.at, right.at, (x - summit) / (size.width - summit));
+}
+
 /**
  * The outline of one moment, as the path of an svg. 0 is the upper edge of the closed box, and what lies above it is
  * negative. `inset` moves all of it inwards, like by half of its line, and `down` moves it down.
  */
-export function outline({ tag, left, right }: Peak, { width, height, lift, tagLeft, tagWidth }: BoxSize, inset: number, down = 0): string {
+export function outline(peak: Peak, size: BoxSize, inset: number, down = 0): string {
+  const { tag, left, right } = peak;
+  const { width, height, lift, tagLeft } = size;
   const above = (at: number): number => -lift * at + inset + down;
   const [from, to, bottom] = [inset, width - inset, height - inset + down];
   // Closed, its ends are half circles, however many lines somebody has written. Only the upper corners change, and only while it opens.
   const end = height / 2;
   const corner = (at: number): number => end + (ROUND - end) * rises(at) - inset;
-  const beside = tagLeft + tagWidth;
-  // The summit is as wide as the tag at first. It becomes the whole upper edge while the right shoulder arrives.
-  const summit = beside + (to - ROUND - beside) * rises(right.at);
+  const summit = summitOf(peak, size, inset);
   return polygon([
     { x: from, y: bottom, round: end - inset },
     { x: from, y: above(left.at), round: corner(left.at) },
