@@ -40,9 +40,7 @@ export const OPENING_ROW_STYLES = `
   color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); transition: background-color var(--motion-duration-fast); }
 .nk-opens__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-opens__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-/* The orange is too pale for a small sign on a light card. */
-.nk-opens__sign { flex: 0 0 auto; color: color-mix(in srgb, var(--color-family-agent) 65%, var(--color-on-card)); }
-:where(.dark, :root[data-theme='dark']) .nk-opens__sign { color: var(--color-family-agent); }
+.nk-opens__sign { flex: 0 0 auto; color: var(--color-on-card-muted); }
 .nk-opens__sign svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-opens__fact { min-width: 0; color: var(--color-on-card-muted); font-weight: var(--font-weight-light); overflow-wrap: anywhere; }
 .nk-opens__fact code { font-family: var(--font-family-mono); font-size: inherit; font-weight: var(--font-weight-regular); }

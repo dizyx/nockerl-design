@@ -10,8 +10,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
-- **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong. A `NockerlToast`, a `NockerlBadge`, a field that is right and a `NockerlDiff` keep their green.
-- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out. What an agent thinks stays purple.
+- **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong.
+- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out.
+- **What went well is gray, too:** a `NockerlToast` and a `NockerlBanner` with `success`, a `NockerlJobRow` that is done, a soft `NockerlBadge` like "Passed", and a field that is right. That one has the edge of any other field now, with a gray check and gray words. The lines of a `NockerlDiff` keep their green and red.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `success` is cyan, and a `NockerlProgressTrack` stays cyan when it is full. `ALERT_INTENT` and `TONE_FILL` say the same. A `NockerlSessionChip` has a gray dot when nothing happens there, also the open one.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
 - **What a button opens unfolds from there, and folds up again:** the card of a tool, Thinking, the steps of a subagent, a call of a model, and the rest of a long code, a diff or a text. Until now it was suddenly there. It takes a quarter of a second, and whoever changes his mind in between sees it turn around. For somebody who wants less motion it is there at once. While it folds up, what is in it still exists, and nobody can click on it. "Show less" stays below the mouse, and the page scrolls along.
 - **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
 
@@ -24,6 +27,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The number at a sign of a `NockerlNavLine` is only a number,** in cyan. It had a yellow ground.
 - **The words in a `NockerlBadge` end with dots when there is too little room for them.** They were cut off in the middle of a letter.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
+
+### Swift
+
+- **What went well is still green here:** a `NockerlBanner`, a `NockerlToast`, a `NockerlBadge`, a `NockerlStatusDot` and a `NockerlProgressBar` with `success`, a tip in a `NockerlCallout`, a number in a `NockerlStatCard` that got better, and an option of a `NockerlSelect`.
 
 ## 2.8.0
 

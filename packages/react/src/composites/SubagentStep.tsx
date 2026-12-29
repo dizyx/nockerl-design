@@ -50,9 +50,6 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-0-5) 0; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); --nk-sign-tone: var(--nk-step-tone); }
 .nk-step__sign svg { display: block; width: 100%; height: auto; }
-/* The purple is too pale for a small sign on a light card. */
-.nk-step__sign--thought { color: color-mix(in srgb, var(--color-thinking) 60%, var(--color-on-card)); }
-:where(.dark, :root[data-theme='dark']) .nk-step__sign--thought { color: var(--color-thinking); }
 .nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
 .nk-step__words--all { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-step__name, .nk-step__line { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
@@ -141,7 +138,7 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   const opens = !inFull && (there || cut);
 
   const tool = kind === 'tool' ? STATUS[status] : undefined;
-  const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [undefined, SIGNS.brain] : [CYAN, SIGNS.cog];
+  const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [MUTED, SIGNS.brain] : [CYAN, SIGNS.cog];
   const shown = (words: string): ReactNode => unseen(all ? words : firstLine(words));
   // Your own content is read as it stands there. Everything else is one sentence.
   const [spoken, own] = typeof text === 'string' ? [text, false] : [undefined, Boolean(text)];
@@ -149,7 +146,7 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   return (
     <div {...rest} ref={ref} className={['nk-step', className].filter(Boolean).join(' ')}>
       {opens ? <button type="button" className="nk-step__all" aria-expanded={open} aria-label={said} onClick={() => setOpen(!open)} /> : !own && <span className="nk-step__said">{said}</span>}
-      <span className={tone ? 'nk-step__sign' : 'nk-step__sign nk-step__sign--thought'} aria-hidden="true" style={tone ? ({ '--nk-step-tone': tone } as React.CSSProperties) : undefined}>
+      <span className="nk-step__sign" aria-hidden="true" style={{ '--nk-step-tone': tone } as React.CSSProperties}>
         {sign}
       </span>
       <span ref={words} className={all ? 'nk-step__words nk-step__words--all' : 'nk-step__words'} aria-hidden={own ? undefined : true}>

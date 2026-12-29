@@ -99,7 +99,7 @@ const STYLES = `
 .nk-lp-row__sec { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 /* the transient "did X" confirmation toast: pinned inside the stage, status tone (success / danger) */
 .nk-lp-toast { position: absolute; z-index: 40; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-card-surface3); color: var(--color-on-card); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-size: var(--font-size-12); font-weight: var(--font-weight-label); box-shadow: var(--nk-shadow-4), inset 0 var(--space-px) 0 var(--color-surface-highlight); animation: nk-lp-toast .22s cubic-bezier(.2,0,0,1) both; }
-.nk-lp-toast svg { display: block; width: 15px; height: 15px; flex: 0 0 auto; color: var(--color-status-success); }
+.nk-lp-toast svg { display: block; width: 15px; height: 15px; flex: 0 0 auto; color: var(--color-on-card-muted); }
 .nk-lp-toast--danger svg { color: var(--color-status-error); }
 .nk-lp-toast b { font-weight: var(--font-weight-semibold); }
 @keyframes nk-lp-toast { from { opacity: 0; transform: translate(-50%, var(--space-2)); } to { opacity: 1; transform: translate(-50%, 0); } }

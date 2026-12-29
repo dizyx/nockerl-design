@@ -67,7 +67,7 @@ const STYLES = `
 .nk-pb-meta { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2);
   font-size: var(--font-size-12); font-weight: var(--font-weight-label); }
 .nk-pb-meta svg { display: block; width: 14px; height: 14px; }
-.nk-pb-meta--success { color: var(--color-status-success); }
+.nk-pb-meta--success { color: var(--color-on-card-muted); }
 .nk-pb-meta--error { color: var(--color-status-error); }
 
 /* ── The interactive driver: a real slider + step / state buttons ───────────── */

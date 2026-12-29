@@ -2,7 +2,7 @@
  * NockerlThinking is what an agent thinks before it answers. It is a quiet card with a title, and the text stands
  * inside. So the answer comes first, and whoever wants to know why can open it.
  *
- * No other card is purple. The text may still be growing: an open card grows with it, and a closed one stays closed.
+ * The text may still be growing: an open card grows with it, and a closed one stays closed.
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
@@ -27,9 +27,7 @@ export interface NockerlThinkingProps extends Omit<HTMLAttributes<HTMLElement>, 
 }
 
 export const NOCKERL_THINKING_STYLES = `
-.nk-surface.nk-think { --nk-frame-line: color-mix(in srgb, var(--color-thinking) 22%, var(--color-card-hairline)); border-color: var(--nk-frame-line); background: color-mix(in srgb, var(--color-thinking) 8%, var(--color-card-alt)); }
-/* The only tile with a color, so its sign is dark. */
-.nk-think .nk-head__tile { background: var(--color-thinking); color: var(--color-core-black); }
+.nk-surface.nk-think { background: var(--color-card-alt); }
 /* Quieter than the title of a subagent. */
 .nk-think .nk-head__name--words { font-weight: var(--font-weight-light); }
 .nk-think__text { white-space: pre-wrap; tab-size: 4; }

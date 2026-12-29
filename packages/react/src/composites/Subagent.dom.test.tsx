@@ -202,13 +202,9 @@ test.each([
 });
 
 test('every sign can be seen, and every word read, also on the ground of a small card', () => {
-  /** The color of a sign. In the light theme it is darker, because the pure tone would be too pale. */
-  const inkOf = (css: string, part: string, theme: string): string => {
-    const [light, dark] = [...css.matchAll(new RegExp(`${part} \\{(?: flex: [^;]+;)? color: (.+?); \\}`, 'g'))].map((rule) => rule[1]!);
-    return theme === 'dark' ? dark! : light!;
-  };
+  const robot = /nk-opens__sign \{ flex: [^;]+; color: (.+?); \}/.exec(OPENING_ROW_STYLES)![1]!;
   for (const theme of THEMES) {
-    const signs = { robot: inkOf(OPENING_ROW_STYLES, 'nk-opens__sign', theme), brain: inkOf(NOCKERL_SUBAGENT_STEP_STYLES, 'nk-step__sign--thought', theme), cog: 'var(--color-accent-primary)', check: 'var(--color-on-card-muted)', x: 'var(--color-status-error)' };
+    const signs = { robot, cog: 'var(--color-accent-primary)', 'check and brain': 'var(--color-on-card-muted)', x: 'var(--color-status-error)' };
     for (const [sign, color] of Object.entries(signs)) expect(contrast(color, 'transparent', 'color-card-surface2', theme), `${sign} ${theme}`).toBeGreaterThan(3);
     const red = /nk-sub__red \{ color: (.+?); \}/.exec(NOCKERL_SUBAGENT_CARD_STYLES)![1]!;
     expect(contrast(red, 'transparent', 'color-card-surface2', theme), `error ${theme}`).toBeGreaterThan(4.5);
