@@ -37,11 +37,11 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlin.math.max
@@ -221,7 +221,7 @@ private fun StopJob(
             text = word,
             modifier = Modifier.clearAndSetSemantics {},
             style = small(12, 16),
-            fontWeight = FontWeight.Normal,
+            fontWeight = NockerlLabelWeight,
             color = ink,
             maxLines = 1,
             softWrap = false,

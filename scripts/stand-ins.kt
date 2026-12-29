@@ -84,7 +84,6 @@ object viewModel {
 val pendingPainters = listOf<Painter>()
 data class Job(val id: String, val what: String, val duration: String, val isStopping: Boolean)
 val jobs = listOf<Job>()
-var isOpen by mutableStateOf(false)
 val isWorking = true
 val isStopping = false
 

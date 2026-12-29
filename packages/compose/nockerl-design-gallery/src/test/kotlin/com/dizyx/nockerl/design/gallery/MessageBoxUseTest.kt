@@ -1,5 +1,8 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -213,6 +216,26 @@ class MessageBoxUseTest {
             stopTag().performKeyInput { pressKey(Key.Escape) }
             waitForIdle()
             assertEquals("closed", false, isOpen())
+        }
+    }
+
+    @Test
+    fun `Back closes it, and the next one belongs to the app again`() {
+        lateinit var back: OnBackPressedDispatcher
+        showInChat(content = {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            BackHandler { box.said += "back" }
+            box.Chat()
+        }) {
+            runningTag().performClick()
+            waitForIdle()
+            val seen =
+                List(2) {
+                    runOnIdle { back.onBackPressed() }
+                    waitForIdle()
+                    isOpen() to box.said.toList()
+                }
+            assertEquals(listOf(false to emptyList(), false to listOf("back")), seen)
         }
     }
 

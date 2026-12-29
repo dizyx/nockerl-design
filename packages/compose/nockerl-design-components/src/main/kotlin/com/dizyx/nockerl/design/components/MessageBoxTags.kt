@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlin.math.max
 
@@ -269,7 +269,7 @@ private fun Words(
 private val TagStyle: TextStyle
     @Composable get() =
         MaterialTheme.typography.bodySmall
-            .copy(lineHeight = 18.sp, fontWeight = FontWeight.Normal)
+            .copy(lineHeight = 18.sp, fontWeight = NockerlLabelWeight)
             .withFullLines()
 
 /** The number in "2 running". */

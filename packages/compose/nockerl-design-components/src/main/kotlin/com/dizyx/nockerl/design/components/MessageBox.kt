@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -103,6 +105,16 @@ internal fun MessageBox(
     )
     SideEffect { state.show(running, stop) }
     LaunchedEffect(state) { state.live() }
+    Back(isOpen) { onOpenChange(false) }
+}
+
+/** "Back" closes the box, as Escape does. In a preview there is no activity that could say it. */
+@Composable
+private fun Back(
+    isOpen: Boolean,
+    onClose: () -> Unit,
+) {
+    if (LocalOnBackPressedDispatcherOwner.current != null) BackHandler(isOpen, onClose)
 }
 
 /** Remembers whether the box is open, when the app does not do that. */

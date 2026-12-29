@@ -183,7 +183,7 @@ An agent can go on after its reply: with a test in the background, with a subage
 shows that as a tag in the edge of the pill. A click on the tag opens a list, and the cyan line rises and becomes its edge.
 
 - **It opens over the conversation and pushes nothing away.** The field stays where it is, and whoever writes can go on writing. A
-  second click on the tag closes the list, and so does Escape.
+  second click on the tag closes the list, and so does Escape, or "Back" on Android.
 - **What stands above the pill goes up with the line,** like a picture that waits to be sent.
 - **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
   the line.
@@ -246,13 +246,8 @@ NockerlChatInput(
         },
         line = "${jobs.size} running",
         time = "3:30 PM",                                // the next timer, ready to read
-        expanded = isOpen,
-        onExpandedChange = { isOpen = it },
     ),
 )
-
-// Keep track of it, as here, and "Back" can close the list.
-BackHandler(enabled = isOpen) { isOpen = false }
 ```
 
 </Fragment>
