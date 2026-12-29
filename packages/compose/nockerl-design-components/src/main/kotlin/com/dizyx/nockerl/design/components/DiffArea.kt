@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.Radius
+import com.dizyx.nockerl.design.tokens.softInk
 
 /** What everything in the box of a diff needs to know. */
 @Immutable
@@ -280,7 +281,7 @@ private fun DiffColumn.words(
             val (kind, start) = lines[row]?.kind to length
             withStyle(SpanStyle(color = kind?.ink(colors) ?: Color.Unspecified)) { append(words) }
             // What has changed in the line stands on a stronger wash, so it needs more ink.
-            val strong = kind?.tone(colors)?.let { SpanStyle(color = softInk(it, colors)) }
+            val strong = kind?.tone(colors)?.let { SpanStyle(color = colors.softInk(it)) }
             if (strong != null) {
                 for (part in words.getStringAnnotations(CHANGED, 0, words.length)) {
                     addStyle(strong, start + part.start, start + part.end)

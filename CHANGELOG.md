@@ -32,6 +32,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlEmptyState`,** for a list without entries, a search without a match, or something that could not be loaded: a sunken icon, a title, a text and buttons. It stands in the middle of the room that it gets, and `compact` is for a card or a narrow column.
 - **New: `NockerlSkeleton` and `NockerlSkeletonGroup`,** gray shapes in place of what is still loading. Each has the corners and the height of the real thing, so nothing moves when that is there. They pulse, or a light band runs across with `motion="shimmer"`. A screen reader hears the `label` of the group once, and none of the shapes.
 - **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
+- **A `NockerlButton` and a `NockerlIconButton` with an `href` are real links,** and look exactly like the buttons. So somebody can open one in a new tab or copy its address. One that is off or still loading leads nowhere.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.
@@ -47,7 +48,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
 - **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
+- **A `NockerlBadge` takes a `color` of your own,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
+- **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that our own parts use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.
 - **`NockerlFailedTurn` is deprecated** and goes with 3.0. `NockerlMessage` shows a reply that has failed, with the status `FAILED`.
+- **`NockerlAgentTranscriptPanel` is deprecated** and goes with 3.0. An app that shows a chat has more to do than this list can: it follows a reply that is still being written, holds the line that somebody is reading, and loads what is older. Build a `LazyColumn` of your own with `NockerlMessage` and the cards in it.
 
 ## 2.6.1
 

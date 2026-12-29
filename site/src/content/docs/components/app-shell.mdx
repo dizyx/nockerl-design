@@ -1,6 +1,6 @@
 ---
 title: App shell / scaffold
-description: The top-level Nockerl layout scaffold, with a top bar, a nav region, and content over the animated facet field.
+description: The frame of a whole app, with the places at the side and the page beside them. Only on Kotlin so far.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,21 +9,21 @@ import AppShellDemo from '../../../components/demos/AppShellDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
+The web package does not have this part yet. The example shows how it is drawn. Today, on the web and on Swift, you put the
+[faceted background](/components/faceted-background/) behind a [sidebar](/components/sidebar/) and your page, as in the code below.
+
+For a whole app: its places at the side, sometimes a [top bar](/components/top-bar/), and the page.
+
 <Example caption="Live · web">
   <AppShellDemo client:visible />
 </Example>
 
-<DocCallout tone="tip" title="One brand mark, and a layout for each platform">
-The app shell is made of parts that also have pages of their own: the
-[lockup](/components/brand-mark/), the navigation rows and the
-[faceted background](/components/faceted-background/). Three rules hold it together:
-
-- **The brand appears once,** in the top bar or in the left navigation, never in both. In the
-  demo above it is in the top bar for web and Android, and in the navigation for Voice.
-  `NockerlAppShell` on Kotlin always puts it in the navigation.
-- **Every platform has its own layout.** Web has a top bar and a wide navigation, Android a top
-  bar and a narrow rail of icons, and Voice only the navigation. The demo can switch between them.
-- **There is no bottom navigation,** on purpose.
+<DocCallout tone="tip" title="How the frame is made">
+- **The name of the app stands in one place:** in the top bar, or above the places at the side. On Kotlin, `NockerlAppShell` always
+  puts it at the side.
+- **The places have their names,** or they are a narrow column of icons, where there is less room.
+- **There is no navigation at the bottom.**
+- **Only the places at the side let the background through.** The top bar never does.
 </DocCallout>
 
 ## Code
@@ -32,28 +32,33 @@ The app shell is made of parts that also have pages of their own: the
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { useState } from 'react';
+import { NockerlFacetedBackground, NockerlNavItem } from '@dizyx/nockerl-react';
+import { Folder, MessagesSquare } from 'lucide-react';
 
 export function App() {
-  const [section, setSection] = useState('chat');
+  const [place, setPlace] = useState('chat');
   return (
-    <AppShell
-      preset="web"                     // 'web' | 'android' | 'voice' (platform chrome preset)
-      title="Chat"
-      layout="expanded"                // 'expanded' | 'rail'; bottom nav retired (preset sets the default)
-      destinations={[
-        { id: 'chat', label: 'Chat', icon: <ChatIcon />, dot: 'streaming' },
-        { id: 'tasks', label: 'Tasks', icon: <TasksIcon />, dot: 'attention' },
-        { id: 'files', label: 'Files', icon: <FilesIcon /> },
-        { id: 'cluster', label: 'Cluster', icon: <ClusterIcon /> },
-      ]}
-      selected={section}
-      onSelect={setSection}
-      actions={<><ClusterButton /><InboxButton count={3} /><NockerlAvatar /></>}
-    >
-      <SectionContent section={section} />   {/* the content region, over the facet field */}
-    </AppShell>
+    <div style={{ position: 'relative', display: 'flex', height: '100dvh' }}>
+      {/* It fills everything behind the places and the page. */}
+      <NockerlFacetedBackground bare aria-hidden="true" />
+
+      <nav
+        aria-label="Main"
+        style={{
+          position: 'relative', width: 232, padding: 'var(--space-2)',
+          background: 'var(--color-surface-translucency-sidebar)',
+          borderRight: 'var(--space-px) solid var(--color-chrome-hairline)',
+        }}
+      >
+        <NockerlNavItem label="Chat" icon={<MessagesSquare />} active={place === 'chat'} onSelect={() => setPlace('chat')} />
+        <NockerlNavItem label="Files" icon={<Folder />} active={place === 'files'} onSelect={() => setPlace('files')} />
+      </nav>
+
+      <main style={{ position: 'relative', flex: 1, minWidth: 0, overflow: 'auto' }}>
+        <Page of={place} />
+      </main>
+    </div>
   );
 }
 ```
@@ -74,8 +79,8 @@ NockerlAppShell(
             )
         }
     },
-    topBarTitle = "Sessions",      // null leaves the top bar out
-    product = "Voice",             // the shell puts the lockup above your rows
+    topBarTitle = "Sessions",      // without one there is no top bar
+    product = "Voice",             // stands above your rows, after "Nockerl"
 ) {
     SessionList()
 }
@@ -85,15 +90,15 @@ NockerlAppShell(
 <Fragment slot="swift">
 
 ```swift
-// There is no app shell on Swift. Put the faceted
-// background behind a sidebar and your content.
+// There is no app shell on Swift. This is the background with a
+// sidebar and a page on it.
 import NockerlDesign
 
 ZStack {
     NockerlFacetedBackground().ignoresSafeArea()
 
     HStack(spacing: 0) {
-        AppSidebar()               // built from NockerlNavRow, as the sidebar page shows
+        AppSidebar()               // from NockerlNavRow, see the page about the sidebar
         PageContent().frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -105,56 +110,25 @@ ZStack {
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'title', type: 'string', description: 'Title shown in the top bar (the active destination on small widths).' },
-    { name: 'destinations', type: 'ShellDestination[]', required: true, description: 'Nav entries: <code>{ id, label, icon, dot? }</code>. Each renders as one focusable button.' },
-    { name: 'selected', type: 'string', required: true, description: 'Active destination <code>id</code>. Drives the selected indicator + which content shows.' },
-    { name: 'onSelect', type: '(id: string) => void', required: true, description: 'Fired when a destination is activated (click / Enter / Space).' },
-    { name: 'preset', type: "'web' | 'android' | 'voice'", default: "'web'", description: 'Platform chrome preset. <code>web</code>: top bar + expanded nav · <code>android</code>: top bar (owns the brand) + icon rail · <code>voice</code>: left nav only, no title bar. Sets the default layout and where the brand sits.' },
-    { name: 'layout', type: "'expanded' | 'rail'", default: 'preset default', description: 'Nav presentation: full sidebar or icon rail. Defaults from the preset; bottom navigation is retired.' },
-    { name: 'actions', type: 'ReactNode', description: 'Trailing top-bar controls (cluster, inbox, avatar). Rendered after the title.' },
-    { name: 'children', type: 'ReactNode', required: true, description: 'The content region, rendered transparent so the facet field shows behind it.' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
   of="NockerlAppShell"
   nameLabel="Parameter"
   rows={[
-    { name: 'nav', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows of the sidebar. The shell puts the Nockerl lockup above them.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The shell normally fills the window.' },
-    { name: 'layout', type: 'NockerlAppShellLayout', default: 'EXPANDED', description: '<code>EXPANDED</code> for a full sidebar, <code>RAIL</code> for a narrow one. There is no bottom bar, on purpose.' },
-    { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. <code>null</code> leaves the top bar out.' },
-    { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the top bar.' },
-    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl" in the lockup, in cyan. One of our products brings its own sign, also in the narrow layout.' },
-    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still. With the animations of the system turned off, it stands still anyway.' },
-    { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background show through the sidebar. <code>SOLID</code> does not.' },
-    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page itself, on top of the faceted background.' },
+    { name: 'nav', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The places at the side. "Nockerl" with its sign stands above them by itself.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. It usually fills the window.' },
+    { name: 'layout', type: 'NockerlAppShellLayout', default: 'EXPANDED', description: '<code>EXPANDED</code> has room for the names, and <code>RAIL</code> is a narrow column.' },
+    { name: 'topBarTitle', type: 'String?', default: 'null', description: 'The title in the top bar. Without one there is no top bar.' },
+    { name: 'topBarActions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What stands at the end of the top bar.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl", in cyan. Our products bring their own sign.' },
+    { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still. When the animations of the system are off, it stands still by itself.' },
+    { name: 'navSurface', type: 'NockerlNavSurfaceStyle', default: 'TRANSLUCENT', description: '<code>TRANSLUCENT</code> lets the background through behind the places. <code>SOLID</code> doesn\'t.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The page. It stands on the faceted background.' },
   ]}
 />
 
-</Fragment>
-<Fragment slot="swift">
-
-There is no app shell on Swift. The parts are on their own pages: the
-[faceted background](/components/faceted-background/) and the [sidebar](/components/sidebar/).
+It is made from `NockerlNavSurface`, `NockerlTopBar` and `NockerlFacetedBackground`. You can also take each of them alone.
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-Everywhere the shell is a navigation area and a content area on top of the
-[faceted background](/components/faceted-background/).
-
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin:** ships `NockerlAppShell`. It is built from `NockerlNavSurface`, `NockerlTopBar` and
-  `NockerlFacetedBackground`, which you can also use on their own.
-- **Swift:** has no shell. Build it from the parts, as shown above.
-</DocCallout>

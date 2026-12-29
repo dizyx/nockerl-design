@@ -161,7 +161,6 @@ export default function LongPressPopDemo() {
   const activeTarget = useRef<string | null>(null);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<Toast | null>(null);
-  const [opens, setOpens] = useState(0);
   // Per-target press progress (0 → 1) drives the live scale dip; ripple = the touch
   // point (% within the target) + a bloom flag for the long-press ACK.
   const [progress, setProgress] = useState<Record<string, number>>({});
@@ -185,7 +184,6 @@ export default function LongPressPopDemo() {
       activeTarget.current = target;
       longFired.current = true;
       setProgress((p) => ({ ...p, [target]: 0 }));
-      setOpens((n) => n + 1);
       api.openAt(clientX, clientY, MENU_ITEMS, opener, viaKeyboard);
     },
     [],
@@ -331,12 +329,9 @@ export default function LongPressPopDemo() {
   return (
     <div className="nk-lp-demo nk-mn-demo">
       <style>{STYLES}</style>
-      <p className="nk-lp-demo__lbl">Press &amp; hold a target to pop its actions</p>
+      <p className="nk-lp-demo__lbl">Press the message or the row for a moment</p>
       <p className="nk-lp-demo__hint">
-        Hold ~0.5s (watch it dip), right-click, or focus it and press{' '}
-        <NockerlKbd>Enter</NockerlKbd> / <NockerlKbd>Menu</NockerlKbd> / <NockerlKbd>Shift</NockerlKbd>+<NockerlKbd>F10</NockerlKbd>{' '}
-        (or its ⋯). In the menu: <NockerlKbd>↑</NockerlKbd> <NockerlKbd>↓</NockerlKbd> move,{' '}
-        <NockerlKbd>Enter</NockerlKbd> runs, <NockerlKbd>Esc</NockerlKbd> closes.
+        The right button of the mouse does the same, and so does <NockerlKbd>Enter</NockerlKbd>, or the button with three dots.
       </p>
       <div className="nk-lp-stage" ref={stageRef}>
         {/* the REAL faceted chat ground */}
@@ -392,9 +387,7 @@ export default function LongPressPopDemo() {
       </div>
 
       <p className="nk-lp-demo__count">
-        NockerlMenu opened <b>{opens}</b> {opens === 1 ? 'time' : 'times'} · selected:{' '}
-        <b>{Object.entries(selected).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none'}</b>{' '}
-        · pointer, right-click, and keyboard all work; the island is live.
+        Selected: <b>{Object.entries(selected).filter(([, v]) => v).map(([k]) => (k === 'bubble' ? 'the message' : 'the row')).join(', ') || 'nothing'}</b>
       </p>
     </div>
   );

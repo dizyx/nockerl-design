@@ -43,6 +43,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.Space
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The line below a [NockerlMessage]: copy, how the message is doing, what else there is to say
@@ -107,7 +108,7 @@ private fun StatusWord(
 ) {
     val colors = LocalNockerlColors.current
     val tone = status.tone(colors)
-    val ink = softInk(tone, colors, on = colors.onCanvas)
+    val ink = colors.softInk(tone, on = colors.onCanvas)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

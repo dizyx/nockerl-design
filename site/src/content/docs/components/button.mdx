@@ -42,6 +42,9 @@ export function SessionToolbar() {
       <NockerlButton text="Archive all" variant="tertiary" onClick={archiveAll} />
       <NockerlButton text="Cancel" variant="ghost" onClick={dismiss} />
       <NockerlButton text="Delete" variant="destructive" onClick={confirmDelete} />
+
+      {/* With an address, it is a real link. */}
+      <NockerlButton text="Open the docs" variant="ghost" href="/docs" />
     </div>
   );
 }
@@ -89,6 +92,25 @@ NockerlButton("Delete", variant: .destructive) { confirmDelete() }
 
 <PropsTable nameLabel="Prop" component="NockerlButton" />
 
+**With an `href` it is a real link** that looks like the button. Somebody can open it in a new tab and copy its address, and a
+screen reader says "link". The [icon button](/components/icon-button/) can do the same. With your own router:
+
+```tsx
+import { NockerlButton } from '@dizyx/nockerl-react';
+
+<NockerlButton
+  text="All sessions"
+  href="/sessions"
+  onClick={(event) => {
+    event.preventDefault();
+    navigate('/sessions');
+  }}
+/>
+```
+
+Leave a click with Ctrl or Cmd to the browser, because that one opens a new tab. Most routers have a function that takes care
+of it.
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -134,4 +156,5 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 - **A sixth variant:** Swift has a gray outline, `.neutralOutline`, for something that is empty or not in use yet.
 - **Where one can tap it:** Kotlin and Swift make the area around a small button larger, to 48 and 44. On the web it is the button
   itself.
+- **A link:** `href`, only on the web.
 </DocCallout>

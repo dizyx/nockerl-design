@@ -1,164 +1,23 @@
 ---
 title: Command palette
-description: The ⌘K launcher, a centered modal that searches grouped commands.
+description: Finds a page or a command while somebody types, from everywhere in an app. Not in our packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import CommandPaletteDemo from '../../../components/demos/CommandPaletteDemo.tsx';
-import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+The web package does not have this part yet. The example shows how it is drawn. No other platform has it either, and nothing of ours
+does the same today. For a few things to do, take a [menu](/components/menu/).
+
+For somebody who would rather type than look for a button: a page, a command, or a session from yesterday.
 
 <Example caption="Live · web">
   <CommandPaletteDemo client:visible />
 </Example>
 
-## Code
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
-
-const commands = [
-  { id: 'new-session', label: 'New session', hint: 'Start a fresh session',
-    group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'], run: createSession },
-  { id: 'go-inbox', label: 'Go to Inbox', hint: '3 unread', group: 'Navigation',
-    icon: 'inbox', shortcut: ['G', 'I'], run: () => navigate('/inbox') },
-  { id: 'recent-design', label: 'nockerl-design · docs', group: 'Recent',
-    icon: 'doc', run: () => openSession('design') },
-];
-
-export function App() {
-  const [open, setOpen] = useState(false);
-  // ⌘K / Ctrl-K toggles the palette from anywhere.
-  useHotkey('mod+k', () => setOpen((v) => !v));
-
-  return (
-    <CommandPalette
-      open={open}
-      onOpenChange={setOpen}
-      commands={commands}
-      groupOrder={['Actions', 'Navigation', 'Recent']}
-      placeholder="Type a command or search…"
-    />
-  );
-}
-```
-
-</Fragment>
-<Fragment slot="kotlin">
-
-```kotlin
-// A proposal. There is no command palette on Kotlin yet. A
-// phone has no ⌘K, so it opens from a search button, in a bottom
-// sheet.
-CommandPalette(
-    visible = uiState.paletteOpen,
-    onDismissRequest = viewModel::closePalette,
-    query = uiState.query,
-    onQueryChange = viewModel::onQueryChange,
-    commands = uiState.commands,           // filtered + bucketed by group
-    groupOrder = listOf(
-        CommandGroup.ACTIONS,
-        CommandGroup.NAVIGATION,
-        CommandGroup.RECENT,
-    ),
-    onRun = viewModel::run,                 // ripple + haptic on tap
-    placeholder = "Type a command or search…",
-)
-```
-
-</Fragment>
-<Fragment slot="swift">
-
-```swift
-// A proposal. There is no command palette on Swift yet.
-struct RootView: View {
-    @State private var paletteOpen = false
-    @State private var query = ""
-
-    var body: some View {
-        WorkspaceView()
-            .background(
-                Button("") { paletteOpen.toggle() }
-                    .keyboardShortcut("k", modifiers: .command)   // ⌘K
-                    .hidden()
-            )
-            .sheet(isPresented: $paletteOpen) {
-                CommandPalette(
-                    query: $query,
-                    commands: commands,        // filtered + grouped (Actions / Navigation / Recent)
-                    placeholder: "Type a command or search…",
-                    onRun: { command in run(command); paletteOpen = false }
-                )
-            }
-    }
-}
-```
-
-</Fragment>
-</DocTabs>
-
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'open', type: 'boolean', required: true, description: 'Whether the palette is shown. Drops a scrim and floats the panel near top-center.' },
-    { name: 'onOpenChange', type: '(open: boolean) => void', required: true, description: 'Fired on Esc, scrim click, or after a command runs. Focus is restored to the trigger on close.' },
-    { name: 'commands', type: 'Command[]', required: true, description: 'The full set. Each: <code>{ id, label, hint?, group, icon, shortcut?, run, disabled? }</code>. Filtered live by what is typed (label + hint substring).' },
-    { name: 'groupOrder', type: 'string[]', default: "['Actions','Navigation','Recent']", description: 'Section order. Headers render above each non-empty bucket; ↑↓ flow across groups in this order.' },
-    { name: 'placeholder', type: 'string', default: "'Search…'", description: 'Search-field placeholder. The field is a persistent input, never a label.' },
-    { name: 'emptyLabel', type: 'string', default: "'No results'", description: 'Shown with the query when nothing matches, above a quiet “Try a different search.”' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'visible', type: 'Boolean', required: true, description: 'Whether the palette sheet is shown. Built on <code>NockerlBottomSheet</code> (elevated over the <code>scrim</code> token).' },
-    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Invoked on scrim tap, back gesture, or system dismiss.' },
-    { name: 'query', type: 'String', required: true, description: 'Current search text (recessed well). Pair with <code>onQueryChange</code> for live filtering.' },
-    { name: 'onQueryChange', type: '(String) -> Unit', required: true, description: 'Emits on each keystroke from a connected keyboard or IME.' },
-    { name: 'commands', type: 'List<Command>', required: true, description: 'Filtered + bucketed entries: <code>id, label, hint?, group, icon, shortcut?, enabled</code>.' },
-    { name: 'groupOrder', type: 'List<CommandGroup>', default: 'ACTIONS, NAVIGATION, RECENT', description: 'Section order; a quiet header precedes each non-empty bucket.' },
-    { name: 'onRun', type: '(Command) -> Unit', required: true, description: 'Invoked on row tap: ripple + haptic. No-op for a disabled row.' },
-    { name: 'placeholder', type: 'String', default: '"Search…"', description: 'Search-field placeholder for the recessed well.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no command palette on Swift yet. These are the parameters we propose. The view goes in a
-`.sheet`, and `.keyboardShortcut("k", modifiers: .command)` opens it.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'query', type: 'Binding<String>', description: 'Two-way bound search text in the recessed field. Filters via <code>localizedCaseInsensitiveContains</code> (the HistoryView idiom).' },
-    { name: 'commands', type: '[Command]', description: 'Filtered + grouped entries (<code>id, label, hint?, group, icon, shortcut?, isEnabled</code>); per-row <code>shortcut</code> renders as monospaced kbd hints.' },
-    { name: 'placeholder', type: 'String', description: 'Search-field prompt. The field carries a leading magnifier glyph.' },
-    { name: 'onRun', type: '(Command) -> Void', description: 'Closure run when a row is chosen (click or ↵). Dismiss the sheet inside it.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
-tabs are proposals.
-
-- **Opening it:** ⌘K on macOS, ⌘K or Ctrl+K on web, a search button on a phone.
-- **Where it appears:** at the top of the window on web and macOS, in a bottom sheet on a phone.
+<DocCallout tone="tip" title="The keys">
+- **⌘K or Ctrl K** opens it, and puts the focus into its field.
+- **The arrows** go through what was found, also from one group into the next.
+- **Enter** does it, and **Escape** closes the palette.
 </DocCallout>

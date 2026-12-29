@@ -1,6 +1,6 @@
 ---
 title: Sidebar / nav rail
-description: The navigation column that stays beside the content, with its rows, its sections, and a footer.
+description: The main places of an app, at its side. The packages have its rows or its panel, and you put it together.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,6 +8,12 @@ import Example from '../../../components/Example.astro';
 import SidebarDemo from '../../../components/demos/SidebarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+
+For the main places of an app. It stands beside the page and never covers it. What slides in over the page is a
+[drawer](/components/drawer/), and the frame around both is the [app shell](/components/app-shell/).
+
+No platform has all of it in one part. The web and Swift have the rows, and Kotlin has the panel around them. This example is put
+together from the rows of the web.
 
 <Example caption="Live · web">
   <SidebarDemo client:visible />
@@ -19,33 +25,33 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// `Sidebar` is a spec with a live demo. The package exports
-// its parts: `NockerlNavSurface`, the panel, and
-// `NockerlNavItem`, one row.
+import { useState } from 'react';
+import { NockerlLockup, NockerlNavItem } from '@dizyx/nockerl-react';
+import { Folder, ListChecks, MessagesSquare, Settings } from 'lucide-react';
 
-export function Shell() {
-  const [section, setSection] = useState('chat');
-  const [collapsed, setCollapsed] = useState(false);
+export function AppSidebar() {
+  const [place, setPlace] = useState('chat');
+  const row = (id: string) => ({ active: place === id, onSelect: () => setPlace(id) });
   return (
-    <div className="layout">
-      <Sidebar
-        collapsed={collapsed}                 // expanded ↔ icon-only rail
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        selected={section}
-        onSelect={setSection}
-        sections={[
-          { label: 'Workspace', items: [
-            { id: 'home', label: 'Home', icon: <HomeIcon /> },
-            { id: 'chat', label: 'Chat', icon: <ChatIcon />, dot: 'streaming' },
-            { id: 'tasks', label: 'Tasks', icon: <TasksIcon />, badge: { count: 3, tone: 'attention' },
-              children: [{ id: 'tasks-mine', label: 'Assigned to me' }, { id: 'tasks-review', label: 'In review' }] },
-            { id: 'files', label: 'Files', icon: <FilesIcon />, badge: { count: 12 } },
-          ] },
-        ]}
-        footer={<ProfileMenu name="Ada Lovelace" onSettings={openSettings} />}
-      />
-      <main>{/* the content region; the sidebar stays beside it, never over it */}</main>
-    </div>
+    <nav
+      aria-label="Main"
+      style={{
+        display: 'flex', flexDirection: 'column', gap: 'var(--space-0-5)',
+        width: 232, padding: 'var(--space-2)',
+        // Above the faceted background, this lets some of it through.
+        background: 'var(--color-surface-translucency-sidebar)',
+        borderRight: 'var(--space-px) solid var(--color-chrome-hairline)',
+      }}
+    >
+      <div style={{ padding: 'var(--space-2) var(--space-3) var(--space-4)' }}>
+        <NockerlLockup size={22} />
+      </div>
+      <NockerlNavItem label="Chat" icon={<MessagesSquare />} status="streaming" {...row('chat')} />
+      <NockerlNavItem label="Tasks" icon={<ListChecks />} count={{ value: 3, tone: 'attention' }} {...row('tasks')} />
+      <NockerlNavItem label="Files" icon={<Folder />} count={{ value: 12 }} {...row('files')} />
+      {/* At the bottom of the column. */}
+      <NockerlNavItem label="Settings" icon={<Settings />} style={{ marginTop: 'auto' }} {...row('settings')} />
+    </nav>
   );
 }
 ```
@@ -58,8 +64,8 @@ import com.dizyx.nockerl.design.components.NockerlLockup
 import com.dizyx.nockerl.design.components.NockerlNavSurface
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
 
-// The panel ships. The rows in it do not yet, so these are
-// Material's.
+// The panel is ours, and the rows in it are the ones of
+// Material.
 NockerlNavSurface {
     NockerlLockup(modifier = Modifier.padding(16.dp))
     destinations.forEach { destination ->
@@ -90,8 +96,8 @@ if (drawerOpen) {
 ```swift
 import NockerlDesign
 
-// The row ships. The panel around it does not yet, so this is a
-// plain stack.
+// The rows are ours, and the column around them is a plain
+// stack.
 VStack(alignment: .leading, spacing: NockerlSpace.space05) {
     NockerlLockup(product: "Voice")
         .padding(NockerlSpace.space4)
@@ -118,67 +124,57 @@ VStack(alignment: .leading, spacing: NockerlSpace.space05) {
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'sections', type: 'NavSection[]', required: true, description: 'Grouped nav: <code>{ label, items }</code>. Each item is <code>{ id, label, icon, badge?, dot?, children? }</code> and renders as one focusable button. <strong>Grouping is framework-original</strong> and ships on no platform yet: the Swift sidebar is a flat list.' },
-    { name: 'selected', type: 'string', required: true, description: 'Active destination <code>id</code> (a leaf, meaning a child id when a sub-item is active). Selection reads by outline (law §6): accent border + accent ink + the icon, with <strong>no wash</strong> and never a stripe.' },
-    { name: 'onSelect', type: '(id: string) => void', required: true, description: 'Fired when a (leaf) item is activated: click / Enter / Space.' },
-    { name: 'focus + keyboard', type: 'behavior', required: true, description: 'Every row <strong>stays in the focus chain</strong> and shows a visible focus ring, drawn with <code>outline</code> on <code>:focus-visible</code> (never a colored shadow, law §1). <strong>The shell owns roving <code>tabindex</code></strong>, not the row: one row is tabbable at a time, arrow keys move between rows, <code>Home</code> / <code>End</code> jump to the ends, and <code>Enter</code> / <code>Space</code> activate. Full keyboard operability is law §14, so the macOS focus stance is prohibited here.' },
-    { name: 'collapsed', type: 'boolean', default: 'false', description: 'Collapses the sidebar to the icon-only <strong>rail</strong>; labels + counts hide and each item exposes its label via tooltip / <code>aria-label</code>. <strong>Framework-original, not yet on Swift</strong>, whose panel is a fixed width with no rail.' },
-    { name: 'onToggleCollapse', type: '() => void', description: 'Toggles <code>collapsed</code> from the rail button. <strong>Framework-original, not yet on Swift.</strong>' },
-    { name: 'badge', type: "{ count: number; tone?: 'neutral' | 'attention' }", description: 'Per-item trailing count. <code>neutral</code> = mono chip; <code>attention</code> = warm count (status signal). Right-aligned; collapses to a corner dot on the rail. <strong>Framework-original, not yet on Swift.</strong>' },
-    { name: 'children', type: 'NavSubItem[]', description: 'Nested sub-items on an item, which turn its row into an expandable disclosure (<code>aria-expanded</code>), indented under the parent. <strong>Framework-original, not yet on Swift</strong>: <code>NockerlNavRow</code> is deliberately a strict subset with no children, chevron, or expansion state.' },
-    { name: 'footer', type: 'ReactNode', description: 'Pinned to the bottom. The settings entry is a <strong>peer destination</strong> held out of the main list, rendered by the same row component with the same selected treatment, so no separate footer vocabulary is needed. The profile (avatar + name) is <strong>framework-original</strong> and ships nowhere today.' },
-  ]}
-/>
+One row:
+
+<PropsTable nameLabel="Prop" component="NockerlNavItem" of="NockerlNavItem" />
+
+Its number:
+
+<PropsTable nameLabel="Field" component="NavItemCount" of="NavItemCount" />
 
 </Fragment>
 <Fragment slot="kotlin">
+
+The panel:
 
 <PropsTable
   of="NockerlNavSurface"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The panel is as tall as the space you give it. A drawer dims only that space, so give it <code>Modifier.fillMaxSize()</code>.' },
-    { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>INLINE</code> stays beside the content. <code>OVERLAY</code> is a drawer over a dimmed app.' },
-    { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'The edge it sits on: <code>LEFT</code> or <code>RIGHT</code>.' },
-    { name: 'width', type: 'Dp', default: '248.dp', description: 'Width of the panel.' },
-    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'mode.defaultSurface', description: 'A sidebar is <code>TRANSLUCENT</code>, and lets the faceted background show through. With <code>OVERLAY</code> it is <code>SOLID</code>, so the app does not show through a drawer.' },
-    { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app behind a drawer.' },
-    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows, with anything above and below them.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The panel is as high as the space that it gets. A drawer dims only that space, so give it <code>Modifier.fillMaxSize()</code>.' },
+    { name: 'mode', type: 'NockerlNavSurfaceMode', default: 'INLINE', description: '<code>INLINE</code> stays beside the page. <code>OVERLAY</code> is a drawer above the dimmed app.' },
+    { name: 'side', type: 'NockerlNavSurfaceSide', default: 'LEFT', description: 'At which side it stands: <code>LEFT</code> or <code>RIGHT</code>.' },
+    { name: 'width', type: 'Dp', default: '248.dp', description: 'How wide it is.' },
+    { name: 'surface', type: 'NockerlNavSurfaceStyle', default: 'mode.defaultSurface', description: '<code>TRANSLUCENT</code> lets the faceted background through, and a sidebar does that by itself. <code>SOLID</code> doesn\'t, and that is what a drawer is by itself.' },
+    { name: 'onScrimClick', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps the dimmed app beside a drawer.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The rows, and what stands above and below them.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
+One row:
+
 <PropsTable
   of="NockerlNavRow"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'The name of the destination. Passed without a label.' },
-    { name: 'selected', type: 'Bool', default: 'false', description: 'Whether this is the current destination.' },
-    { name: 'action', type: '() -> Void', required: true, description: 'Called when the row is clicked. The whole row is one button.' },
-    { name: 'icon', type: '() -> Icon', required: true, description: 'An icon before the name. Leave it out for a row of text only.' },
+    { name: 'label', type: 'String', required: true, description: 'Its name. Passed without a label.' },
+    { name: 'selected', type: 'Bool', default: 'false', description: 'Whether it is the current place.' },
+    { name: 'action', type: '() -> Void', required: true, description: 'Called when somebody clicks it. All of the row is one button.' },
+    { name: 'icon', type: '() -> Icon', required: true, description: 'An icon in front of the name. Leave it out for a row with only words.' },
   ]}
 />
-
-A row never gets a colored fill. Under the pointer it brightens and gets a gray edge. Selected, it gets
-a thin cyan edge, cyan text and medium weight. On macOS the rows stay out of the Tab order, on purpose.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-A sidebar stays in the layout and never covers the content. The [drawer](/components/drawer/) is the
-same panel sliding over it, and the [app shell](/components/app-shell/) puts everything together.
-
-- **The panel:** ships on web and Kotlin as `NockerlNavSurface`. Swift has none.
-- **A row:** ships on web as `NockerlNavItem` and on Swift as `NockerlNavRow`. Kotlin has none.
-- **Pointing at the selected row:** web brightens its cyan edge. Swift does nothing, as is usual on macOS.
-- **Keyboard:** on web every row can be reached with the keyboard. On macOS the rows cannot.
-- **What a row can show:** a name and an icon everywhere. On web also a count, a status dot, nested rows, or
-  only its icon.
-- **Sections, and a button that folds the sidebar down to icons:** only in the web spec.
+- **The panel:** only Kotlin has one, `NockerlNavSurface`. On the web, that name is another one for the [drawer](/components/drawer/).
+- **A row:** `NockerlNavItem` on the web and `NockerlNavRow` on Swift. Kotlin has none.
+- **What a row can show:** a name and an icon. On the web also a number, a dot for how it is doing, rows below it, or only the
+  icon.
+- **With the keyboard:** on the web, one gets to every row with the Tab key. In the example at the top, the arrow keys go from one to
+  the next. On macOS the rows are not among the stops of the Tab key.
 </DocCallout>

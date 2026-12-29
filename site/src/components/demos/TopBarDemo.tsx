@@ -89,7 +89,11 @@ const STYLES = `
 .nk-tb__brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; min-width: 0; color: var(--color-on-chrome); }
 /* On a phone, the name has no room beside all five actions. The sign alone says it as well. */
 .nk-tb-stage { container-type: inline-size; }
-@container (max-width: 25rem) { .nk-tb:has(.nk-tb__search) .nk-lock__words { display: none; } }
+@container (max-width: 25rem) {
+  .nk-tb:has(.nk-tb__search) .nk-lock__words { display: none; }
+  /* And a title or the way to the page counts more than the cluster. */
+  .nk-tb:has(.nk-tb__title--center, .nk-tb__crumbs) .nk-tb__cluster { display: none; }
+}
 
 /* ── Title slot: left-aligned default, or centered (the Android idiom) ── */
 .nk-tb__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -304,13 +308,13 @@ export default function TopBarDemo() {
 
       {/* ── LIVE: the primary app header you drive ─────────────────────────── */}
       <section className="nk-tb-demo__sec">
-        <p className="nk-tb-demo__lbl">Primary app header: drive it live (toggle search, push the inbox count, condense the bar)</p>
+        <p className="nk-tb-demo__lbl">The bar of an app. The buttons change it</p>
         <div className="nk-tb-demo__ctrls" role="group" aria-label="Top bar controls">
-          <NockerlButton variant="secondary" size="sm" text={searchOpen ? 'Collapse search' : 'Expand search'} onClick={() => setSearchOpen((v) => !v)} />
-          <NockerlButton variant="secondary" size="sm" text="Inbox +1" onClick={() => setCount((c) => clamp(c + 1))} />
-          <NockerlButton variant="secondary" size="sm" text="+25" onClick={() => setCount((c) => clamp(c + 25))} />
-          <NockerlButton variant="secondary" size="sm" text="Mark read" onClick={() => setCount(0)} />
-          <NockerlButton variant="secondary" size="sm" text={condensed ? 'Expand bar' : 'Condense bar'} onClick={() => setCondensed((v) => !v)} />
+          <NockerlButton variant="secondary" size="sm" text={searchOpen ? 'Close search' : 'Open search'} onClick={() => setSearchOpen((v) => !v)} />
+          <NockerlButton variant="secondary" size="sm" text="One message" onClick={() => setCount((c) => clamp(c + 1))} />
+          <NockerlButton variant="secondary" size="sm" text="25 messages" onClick={() => setCount((c) => clamp(c + 25))} />
+          <NockerlButton variant="secondary" size="sm" text="All read" onClick={() => setCount(0)} />
+          <NockerlButton variant="secondary" size="sm" text={condensed ? 'Higher' : 'Lower'} onClick={() => setCondensed((v) => !v)} />
         </div>
         <Stage
           lines={5}
@@ -323,14 +327,13 @@ export default function TopBarDemo() {
           }
         />
         <p className="nk-tb-demo__hint">
-          Inbox shows <b>{count === 0 ? 'an unseen dot' : count > 99 ? '99+' : `${count} unread`}</b>
-          {' '}· search is <b>{searchOpen ? 'expanded' : 'collapsed'}</b> · bar is <b>{condensed ? 'condensed' : 'full'}</b>. Tab through every action; the cyan boundary line closes the bar. The island is live.
+          Unread: <b>{count > 99 ? 'more than 99' : count}</b>{count === 0 && ', and a dot, because something is new'}
         </p>
       </section>
 
       {/* ── Variants ───────────────────────────────────────────────────────── */}
       <section className="nk-tb-demo__sec">
-        <p className="nk-tb-demo__lbl">Variants</p>
+        <p className="nk-tb-demo__lbl">With a title, with a way back, and with the way to this page</p>
         <div className="nk-tb-demo__grid">
 
           {/* Centered page title: the Android GlobalTopBar idiom (Box-centered) */}
@@ -383,7 +386,7 @@ export default function TopBarDemo() {
 
           {/* Compact / condensed scrolled state: the bar has shrunk in place */}
           <div>
-            <p className="nk-tb__scrollnote">Condensed: the same bar after scroll (height collapses; freezes under reduced motion)</p>
+            <p className="nk-tb__scrollnote">Lower, as after scrolling</p>
             <Stage
               lines={3}
               bar={

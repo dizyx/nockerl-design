@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
@@ -128,7 +129,7 @@ private fun AttachmentThumbnail(
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = null,
-                tint = pickOnAccent(colors.statusError, colors),
+                tint = colors.inkOn(colors.statusError),
                 modifier = Modifier.size(12.dp),
             )
         }

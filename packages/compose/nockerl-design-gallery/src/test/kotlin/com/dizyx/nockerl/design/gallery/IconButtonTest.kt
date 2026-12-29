@@ -131,6 +131,7 @@ class IconButtonTest {
     }
 
     @Test
+    @Suppress("DEPRECATION") // the panel for a whole chat stays until 3.0, and its button works until then
     fun `that is so in our own components, too`() {
         everywhere("banner", "Dismiss") {
             NockerlBanner(message = "Saved", actionLabel = "Undo", onAction = {}, onDismiss = { taps++ })

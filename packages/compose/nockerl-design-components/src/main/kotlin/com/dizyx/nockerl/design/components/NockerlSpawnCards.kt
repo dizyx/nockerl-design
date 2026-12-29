@@ -30,6 +30,7 @@ import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * How an agent is doing on a [NockerlAgentWidget]. The two old cards for subagents know only these three states, too.
@@ -217,7 +218,7 @@ private fun SpawnStatusChip(
             text = label ?: status.label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = softInk(status.color(colors), colors),
+            color = colors.softInk(status.color(colors)),
         )
         if (elapsed != null) {
             Text(

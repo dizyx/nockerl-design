@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The shared date/time picker CONTRACT on Compose,
@@ -148,7 +149,7 @@ fun NockerlDateRangePicker(
         // The days in between are words on a tint of their own color.
         colors =
             DatePickerDefaults.colors(
-                dayInSelectionRangeContentColor = softInk(colors.accentPrimary, colors),
+                dayInSelectionRangeContentColor = colors.softInk(colors.accentPrimary),
             ),
     )
 }
