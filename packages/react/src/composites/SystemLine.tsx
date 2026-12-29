@@ -163,8 +163,9 @@ function useBox(open: boolean, more: boolean): { there: boolean; row: RefObject<
     const end = (): void => {
       moving.current = { at: to, speed: 0 };
       row.current!.removeAttribute('style');
-      box.current!.removeAttribute('style');
-      if (!open) setThere(false);
+      if (open) box.current!.removeAttribute('style');
+      // React takes the box away a moment later. Without its style, it would be there in full until then.
+      else setThere(false);
     };
     // Only somebody's click is worth a movement. When the window gets so wide that nothing is hidden any more, the box is gone at once.
     if (!was.more || !more || wantsLessMotion()) return end();

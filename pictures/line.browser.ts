@@ -220,6 +220,28 @@ test('it opens like on a spring: the line stays in its place, nothing jumps, and
   for (const { below, height } of opens) expect(Math.abs(below - opens.at(-1)!.below - (height - full))).toBeLessThan(0.1);
 });
 
+test('when it is closed, the box does not come back for a last picture', async () => {
+  await show(NARROW, { ...check, fullText: 'The tests are done.', defaultExpanded: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // The height of the box in each picture, as soon as everything else has been done for it.
+  const heights = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const look = (): void => {
+          seen.push(document.querySelector('.nk-sys__in')?.parentElement!.offsetHeight ?? 0);
+          if (seen.length < 60) requestAnimationFrame(look);
+          else done(seen);
+        };
+        document.querySelector<HTMLElement>('.nk-sys__all')!.click();
+        // React answers a click after it.
+        setTimeout(() => requestAnimationFrame(look));
+      }),
+  );
+  expect([heights[0]! > 20, heights.at(-1)]).toEqual([true, 0]);
+  for (const [i, high] of heights.entries()) if (i > 0) expect([i, high <= heights[i - 1]!]).toEqual([i, true]);
+});
+
 test('somebody who opens it while it still closes sees it turn around where it is', async () => {
   await hold();
   await click();
