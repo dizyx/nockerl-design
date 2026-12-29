@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
@@ -193,7 +194,16 @@ private fun BoxScope.Mark(
     when {
         stop.mark == NockerlNavMark.ASKS -> Icon(HandSign, null, at.size(14.dp), tint = colors.statusWarning)
         stop.mark == NockerlNavMark.FAILED -> Icon(AlertSign, null, at.size(14.dp), tint = colors.statusError)
-        stop.count > 0 -> NockerlBadge(stop.count, colors.statusWarning, at)
+        stop.count > 0 ->
+            Text(
+                text = nockerlBadgeCountText(stop.count),
+                modifier = at,
+                color = colors.accentPrimary,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                fontWeight = NockerlLabelWeight,
+                maxLines = 1,
+                softWrap = false,
+            )
         else ->
             Spacer(
                 Modifier

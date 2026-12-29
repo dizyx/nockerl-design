@@ -35,7 +35,6 @@ import com.dizyx.nockerl.design.components.NockerlNavMark.FAILED
 import com.dizyx.nockerl.design.components.NockerlNavMark.NEW
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -191,8 +190,8 @@ private fun Messages(few: Boolean = false) {
         }
         NockerlMessage(AGENT, onCopy = {}, meta = listOf("3:13 PM", "Large 2.1", "41s")) {
             Text("I look at the log of yesterday first.")
-            NockerlToolCard("Read", FileIcon, line = "heating.ts", family = SHELL_FS, status = DONE, time = "0.3s")
-            NockerlToolCard("Bash", TerminalIcon, line = LOG, family = SHELL_FS, status = DONE, time = "4.2s")
+            NockerlToolCard("Read", FileIcon, line = "heating.ts", status = DONE, time = "0.3s")
+            NockerlToolCard("Bash", TerminalIcon, line = LOG, status = DONE, time = "4.2s")
             Text(
                 "The sensor at the door said -40 for two minutes, and the heating believed it. One wrong value is " +
                     "enough today. Shall it wait for three in a row?",
@@ -209,7 +208,6 @@ private fun Messages(few: Boolean = false) {
             "Bash",
             TerminalIcon,
             line = "bun test heating",
-            family = SHELL_FS,
             status = RUNNING,
             time = "6s",
         )

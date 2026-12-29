@@ -39,7 +39,6 @@ import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.EXTERNAL
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.nockerlProseStyle
 
@@ -71,7 +70,7 @@ fun GalleryProseTablet() = ChatStage { NockerlMessage(from = AGENT) { Everything
 fun GalleryProseInCard() {
     ChatStage {
         NockerlMessage(from = AGENT) {
-            NockerlToolCard("Fetch", GlobeIcon, line = LINK, family = EXTERNAL, status = DONE, defaultExpanded = true) {
+            NockerlToolCard("Fetch", GlobeIcon, line = LINK, status = DONE, defaultExpanded = true) {
                 Everything(NockerlProseDensity.COMPACT)
             }
         }

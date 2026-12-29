@@ -73,9 +73,8 @@ enum class NockerlSubagentStatus(
     internal fun tone(colors: NockerlColors): Color =
         when (this) {
             RUNNING -> colors.accentPrimary
-            DONE -> colors.statusSuccess
             FAILED, RATE_LIMITED, TIMED_OUT, DEPTH_GATE, INVALID_SPEC -> colors.statusError
-            QUEUED, ABORTED, STOPPED_BY_YOU, TRUNCATED, UNKNOWN -> colors.onCardMuted
+            QUEUED, DONE, ABORTED, STOPPED_BY_YOU, TRUNCATED, UNKNOWN -> colors.onCardMuted
         }
 }
 

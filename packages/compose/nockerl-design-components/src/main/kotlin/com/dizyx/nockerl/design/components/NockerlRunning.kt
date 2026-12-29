@@ -24,6 +24,7 @@ data class NockerlRunning(
 )
 
 /** One thing that runs, or a timer, in the list of a [NockerlRunning]. */
+@Suppress("DEPRECATION") // the family
 @Immutable
 data class NockerlRunningJob(
     /** What it is called for the app. It has to stay the same, so that its row does while the [time] counts. */
@@ -32,7 +33,7 @@ data class NockerlRunningJob(
     val line: String,
     /** The sign in the tile. */
     val icon: ImageVector,
-    /** What it is for. It decides the color of the tile. */
+    /** Outdated: the tile of every tool is gray, so this changes nothing any more. */
     val family: NockerlToolFamily = NockerlToolFamily.DEFAULT,
     /** How long it runs, or when it comes, ready to read: "4m 12s", "in 10 min". */
     val time: String? = null,
