@@ -120,8 +120,8 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--selected .nk-msg__bubble { outline-offset: var(--space-0-5);
   outline: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 
-/* The line below. Each row of it is 20px high: 16 for the words, and 2 above and below. */
-.nk-msg__line { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; max-width: ${WIDEST}; padding: 0 var(--space-2);
+/* The line below. Each row of it is 20px high: 16 for the words, and 2 above and below. Words may reach the other side, so that they need only one row on a phone, too. */
+.nk-msg__line { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; max-width: min(100%, var(--size-chat-column-max)); padding: 0 var(--space-2);
   font: var(--type-body-small-font-weight) var(--type-body-small-font-size)/var(--type-body-small-line-height) var(--type-body-small-font-family);
   color: var(--color-on-canvas-muted); overflow-wrap: anywhere; }
 .nk-msg__words, .nk-msg__about { display: flex; flex-wrap: wrap; min-width: 0; }

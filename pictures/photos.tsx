@@ -38,12 +38,12 @@ const photosOf = (all: Drawn[]): NockerlPhoto[] =>
 function Alone({ photos }: { photos: NockerlPhoto[] }) {
   const [at, setAt] = useState<string>();
   return (
-    <>
+    <div>
       <button type="button" onClick={() => setAt('p0')}>
         Show it
       </button>
       <NockerlPhotoViewer photos={photos} shown={at} onShow={setAt} onDismiss={() => setAt(undefined)} />
-    </>
+    </div>
   );
 }
 async function showAlone(photos: Drawn[]): Promise<void> {

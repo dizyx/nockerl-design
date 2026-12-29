@@ -250,8 +250,8 @@ internal fun ChatStage(content: @Composable ColumnScope.() -> Unit) {
         Column(
             modifier =
                 Modifier
-                    .widthIn(max = NockerlSize.chatColumnMax)
-                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
+                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp)
+                    .widthIn(max = NockerlSize.chatColumnMax),
             content = content,
         )
     }

@@ -39,10 +39,10 @@ for a page.
 </DocCallout>
 
 <DocCallout tone="note" title="A chat has a width of its own">
-A message and the [message box](/components/chat-input/) grow to `--size-chat-bubble-max`, and no further:
-730px on web, and 760 dp on an Android tablet (`NockerlSize.chatBubbleMax`). It is one width for text and
-for code, so a message does not change it with what is in it. On a phone and on a folded screen they take
-the whole width.
+A chat grows to `--size-chat-column-max`, and no further: 794px on web, and 826 dp on an Android tablet
+(`NockerlSize.chatColumnMax`). The [message box](/components/chat-input/) is as wide as all of it. A
+[message](/components/message/) takes 92 % of it, for text and for code, so one always sees from which side it
+comes. On a phone the chat takes the whole width.
 </DocCallout>
 
 ## In a wider window
@@ -70,7 +70,7 @@ Four examples:
 
 | | What it shows | How it is divided |
 | --- | --- | --- |
-| **Phone** | A chat | One column. Messages and the message box go up to the 16 at the edge |
+| **Phone** | A chat | One column. The message box goes up to the 16 at the edge, and a message stops short of the other side |
 | **Tablet** | Settings | One column, 768 wide. Two short fields may stand beside each other |
 | **Desktop** | A list of sessions, and one of them | A [table](/components/table/) over 8 columns, and a [card](/components/card/) over 4 |
 | **Wide** | An overview | Four [numbers](/components/data-display/) over 3 columns each, and two charts below them over 6 each |

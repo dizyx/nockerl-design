@@ -131,7 +131,7 @@ test('a trackpad moves it, and it comes to rest with a whole photo at the left',
 });
 
 test('the keyboard stops there once, and the arrows lead from one to the next and bring it into view', async () => {
-  await page.setViewportSize({ width: 560, height: 700 });
+  await page.setViewportSize({ width: 610, height: 700 });
   await show(TEN);
   const at = (): Promise<string | null> => page.evaluate(() => document.activeElement!.getAttribute('data-photo') ?? document.activeElement!.textContent);
   await page.keyboard.press('Tab');
@@ -784,7 +784,7 @@ test('a line of text and a long page are not cut off, neither in their place nor
 }, 40_000);
 
 test('a wider window shows more of them, and the ones at the left stay', async () => {
-  await page.setViewportSize({ width: 560, height: 700 });
+  await page.setViewportSize({ width: 610, height: 700 });
   await show(TEN);
   await more('after').click();
   const [before, first] = [await numbers(), (await strip()).all.findIndex(([from, to], i) => from === i * 10 && to - from > 40)];

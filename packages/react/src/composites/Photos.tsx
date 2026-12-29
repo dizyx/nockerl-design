@@ -185,8 +185,10 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
   useLayoutEffect(() => {
     const box = strip.current!;
     const look = (): void => {
-      moving.current.room = box.clientWidth;
-      goTo(Math.min(moving.current.to, mostOf(all.split(',').map(Number), box.clientWidth)), true);
+      // To a part of a pixel. `clientWidth` rounds up, and then the last photo sticks out.
+      const room = parseFloat(getComputedStyle(box).width) || 0;
+      moving.current.room = room;
+      goTo(Math.min(moving.current.to, mostOf(all.split(',').map(Number), room)), true);
     };
     look();
     const sizes = new ResizeObserver(look);
