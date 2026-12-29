@@ -337,6 +337,39 @@ const prose: Scene = {
   ),
 };
 
+/** Every heading that a reply can have, right below another one, and with something in it. */
+const proseHeadings: Scene = {
+  name: 'prose-headings',
+  widths: [411],
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent">
+      <NockerlProse density="compact">
+        <p>The login works again.</p>
+        <h1>The whole report</h1>
+        <h2>What was wrong</h2>
+        <p>The app asked for a new token too early.</p>
+        <h3>In the app</h3>
+        <p>The wait between two tries grew without a limit.</p>
+        <h4>Only on the phone</h4>
+        <p>It never woke up.</p>
+        <h2>
+          <a href="#link">The notes</a>, <strong>twice</strong> and in <code>login.md</code>
+        </h2>
+        <h3>
+          1. <a href="#link">A pull request</a>, <strong>stressed</strong> and <code>reconnect.ts</code>
+        </h3>
+        <p>A long heading breaks, and its lines stand close together:</p>
+        <h2>What is still left to do before the next release goes out</h2>
+        <h5>Small</h5>
+        <p>Words.</p>
+        <h6>Smaller</h6>
+        <p>The end.</p>
+      </NockerlProse>
+    </NockerlMessage>
+  ),
+};
+
 const prosePage: Scene = {
   name: 'prose-page',
   widths: [720],
@@ -447,4 +480,4 @@ const proseKinds: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];

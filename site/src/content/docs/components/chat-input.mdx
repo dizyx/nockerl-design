@@ -105,6 +105,9 @@ NockerlChatInput(
     { name: 'attachContentDescription', type: 'String', default: '"Attach"', description: 'The accessible name of the attach button.' },
     { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
     { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
+    { name: 'running', type: 'NockerlRunning?', default: 'null', description: 'What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different.' },
+    { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop" on the line of the pill, and is called when it is tapped. Pass it while a reply is written, and leave it out when the reply is done.' },
+    { name: 'stopping', type: 'Boolean', default: 'false', description: 'Somebody has stopped the reply, and it has not answered yet. "Stop" is off then, and says "Stopping".' },
   ]}
 />
 
@@ -180,7 +183,7 @@ An agent can go on after its reply: with a test in the background, with a subage
 shows that as a tag in the edge of the pill. A click on the tag opens a list, and the cyan line rises and becomes its edge.
 
 - **It opens over the conversation and pushes nothing away.** The field stays where it is, and whoever writes can go on writing. A
-  second click on the tag closes the list, and so does Escape.
+  second click on the tag closes the list, and so does Escape, or "Back" on Android.
 - **What stands above the pill goes up with the line,** like a picture that waits to be sent.
 - **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
   the line.
@@ -218,19 +221,80 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no list of running jobs on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlRunning
+import com.dizyx.nockerl.design.components.NockerlRunningJob
+import com.dizyx.nockerl.design.components.NockerlToolFamily
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    running = NockerlRunning(
+        jobs = jobs.map { job ->
+            NockerlRunningJob(
+                id = job.id,
+                line = job.what,
+                icon = Icons.Filled.Terminal,
+                family = NockerlToolFamily.SHELL_FS,     // its color, as on a tool card
+                time = job.duration,                     // you count it
+                onStop = { viewModel.stop(job) },
+                stopping = job.isStopping,
+                onOpen = { viewModel.showInChat(job) },  // where it began
+            )
+        },
+        line = "${jobs.size} running",
+        time = "3:30 PM",                                // the next timer, ready to read
+    ),
+)
 ```
 
 </Fragment>
 </DocTabs>
 
-What `running` takes:
+What `running` takes, and each job in it:
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 <PropsTable nameLabel="Field" component="NockerlRunning" of="NockerlRunning" />
 
-And each job in it:
-
 <PropsTable nameLabel="Field" component="NockerlRunningJob" of="NockerlRunningJob" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlRunning"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'jobs', type: 'List<NockerlRunningJob>', required: true, description: 'What stands in the list. Without any of them, there is no tag.' },
+    { name: 'line', type: 'String?', default: 'null', description: 'The words of the tag: "2 running". Leave them out when there are only timers, and the tag says just the time.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'When the next one goes on, ready to read: "3:30 PM".' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the list is open, when the app keeps track of it.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the list, and when it closes because the last job is gone.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlRunningJob"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'The same one as long as it runs, so that its row stays while its time counts.' },
+    { name: 'line', type: 'String', required: true, description: 'What it does. Words that have no room end with "…", and a tap shows all of them.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
+    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'What it is for, as on a tool card. It decides the color of the sign. Without it, that is gray.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'Ready to read: "4m 12s", or "in 10 min" for something that comes later.' },
+    { name: 'repeats', type: 'Boolean', default: 'false', description: 'Something that comes again and again. A small sign stands beside its time.' },
+    { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", and is called when it is tapped.' },
+    { name: 'stopping', type: 'Boolean', default: 'false', description: 'Somebody has stopped it, and it has not answered yet. The button is off then, and says "Stopping".' },
+    { name: 'onOpen', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody taps on the row, to lead to the place where the job began. Without it, the row is no button.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
 
 A screen reader hears "2 running, next at 3:30 PM" for the tag, and whether the list is open. That a job comes or goes is not read out.
 
@@ -263,7 +327,16 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no "Stop" on the line on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlChatInput
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    onStop = if (isWorking) viewModel::stopReply else null,
+    stopping = isStopping,
+)
 ```
 
 </Fragment>

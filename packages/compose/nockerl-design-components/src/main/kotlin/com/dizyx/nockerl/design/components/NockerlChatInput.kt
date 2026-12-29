@@ -9,12 +9,12 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,53 +56,39 @@ import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
- * The **chat input**: the canonical FLOATING PILL bottom-of-chat input, brought
- * up from the Android app (chat/ui/ChatInputBar.kt) as design-system truth.
- * The praised design is KEPT verbatim: a large, fully-rounded pill that
- * FLOATS above the message cards (chrome plane + a crisp accent edge + the L3
- * lift, never a glow), laid out `[attach] [text field] [send/mic]`.
+ * Where somebody writes a message: a pill that floats over the conversation, with a button for files, a field that
+ * grows with the text, and one round button. That one sends when there is a text, and records when there is none. A long
+ * press changes over by hand.
  *
- * **The one refinement: a CLEAN send↔mic switch.** The trailing 48dp
- * accent circle is a single toggle: SEND when there's text (auto), MIC when
- * empty; a long-press flips a manual override. The glyph CROSS-FADES + scales
- * between mic and send on the fast/standard motion tokens.
+ * **Above the pill** stand the [attachments] that wait to be sent, and then the [contextAccessory], like a chip or a
+ * recording. **In its edge** stand what still runs and "Stop". A tap on what runs opens a list: the edge rises and
+ * becomes the edge of that. It lies over the conversation and pushes nothing away, and whatever stands above the pill
+ * goes up with it. All of this counts for nothing in the height of the pill, so nothing around it may cut it off.
  *
- * **The adoption contract (mirrors the react API 1:1).** Generic over
- * app-specific, one shared contract on both platforms:
- * - [leadingAccessory] is a generic slot that REPLACES the built-in attach button
- *   entirely when provided (any control cluster; the caller owns its a11y).
- *   Precedence: `leadingAccessory ?: (onAttach → built-in attach button)`.
- * - [attachments] + [onRemoveAttachment] are the pending-attachments MODEL:
- *   non-empty renders the real [NockerlAttachmentPopover] directly ABOVE the
- *   pill (the canonical integration) inside the component.
- * - [contextAccessory] is a generic slot riding above the pill, BELOW the
- *   attachments (stack order: attachments → context → pill). Session chips and
- *   the Recording HUD ride here, deliberately untyped, never session-typed.
- * - With NO accessories the component renders the BARE PILL, byte-identical to
- *   the pre-2682 output. With ANY accessory a self-contained HOST STACK owns
- *   the chat-column cap (the pill defers its own cap, so no double-cap).
- * - [maxLines] + [onHaptic] are the compose-side NEEDS-PARAM additions ([onHaptic]
- *   is compose-only per the contract; the default is a no-op).
+ * It only knows how it looks. The microphone, the upload and the sending belong to the app.
  *
- * @param value the message text.
- * @param onValueChange text edits.
- * @param onSend fired when the action button is in SEND mode and tapped.
- * @param onMic fired when the action button is in MIC mode and tapped.
- * @param modifier outer modifier (the host places the composite).
- * @param placeholder the empty-field hint.
- * @param enabled when `false`, dimmed + inert.
- * @param onAttach zero-config built-in attach button; ignored when
- *   [leadingAccessory] is provided.
- * @param attachIcon the built-in attach glyph (default `+`).
- * @param leadingAccessory generic leading slot that REPLACES the built-in attach.
- * @param attachments pending attachments; non-empty renders the popover above.
- * @param onRemoveAttachment remove tapped on an attachment thumbnail.
- * @param contextAccessory generic slot above the pill, below the attachments.
- * @param maxLines max visible text lines before the field scrolls (default 5).
- * @param onHaptic compose-only haptic hook, fired per interaction (no-op default).
- * @param attachContentDescription the built-in attach button's a11y name.
- * @param sendContentDescription the action circle's a11y name in SEND mode.
- * @param micContentDescription the action circle's a11y name in MIC mode.
+ * @param value the text in the field.
+ * @param onValueChange called when the text changes.
+ * @param onSend called when the round button is tapped while it shows the arrow.
+ * @param onMic called when the round button is tapped while it shows the microphone.
+ * @param modifier outer modifier, for placing the pill.
+ * @param placeholder shown while the field is empty.
+ * @param enabled `false` dims the pill and stops it from responding. What stands in its edge still works.
+ * @param onAttach shows the attach button, and is called when it is tapped.
+ * @param attachIcon the sign of that button.
+ * @param leadingAccessory your own control in place of the attach button.
+ * @param attachments pictures that wait to be sent. They stand above the pill, as a [NockerlAttachmentPopover].
+ * @param onRemoveAttachment called with the place of a picture in the list, when somebody takes it away.
+ * @param contextAccessory something between the pictures and the pill, like a chip or a [NockerlRecordingHud].
+ * @param maxLines so many lines the field grows to before it scrolls.
+ * @param onHaptic called when somebody sends, records or changes over with a long press, so that the app can add a
+ *   vibration. A long press already has one.
+ * @param attachContentDescription what a screen reader calls the attach button.
+ * @param sendContentDescription what it calls the round button while that sends.
+ * @param micContentDescription what it calls the round button while that records.
+ * @param running what still runs, also after the reply. Without a job in it, the pill looks as always.
+ * @param onStop stops the reply that is written right now. Without it, there is no "Stop".
+ * @param stopping somebody has tapped on "Stop", and the answer is not there yet.
  */
 @Composable
 fun NockerlChatInput(
@@ -123,87 +110,71 @@ fun NockerlChatInput(
     attachContentDescription: String = "Attach",
     sendContentDescription: String = "Send",
     micContentDescription: String = "Voice input",
+    running: NockerlRunning? = null,
+    onStop: (() -> Unit)? = null,
+    stopping: Boolean = false,
 ) {
-    val hasAccessories = attachments.isNotEmpty() || contextAccessory != null
-
-    if (!hasAccessories) {
-        // BARE PILL: byte-identical to the pre-2682 render (cap + center).
-        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            ChatInputPill(
-                value = value,
-                onValueChange = onValueChange,
-                onSend = onSend,
-                onMic = onMic,
-                placeholder = placeholder,
-                enabled = enabled,
-                onAttach = onAttach,
-                attachIcon = attachIcon,
-                leadingAccessory = leadingAccessory,
-                maxLines = maxLines,
-                onHaptic = onHaptic,
-                attachContentDescription = attachContentDescription,
-                sendContentDescription = sendContentDescription,
-                micContentDescription = micContentDescription,
-                capWidth = true,
-            )
-        }
-        return
-    }
-
-    // HOST STACK: the self-contained integration column. It owns the
-    // chat-column cap; attachments align start, the context slot centers, and
-    // the pill defers its own cap (no double-cap).
+    val stop = onStop?.let { StopReply(stopping, it) }
+    val (box, onOpenChange) = rememberMessageBox(running, stop)
+    // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
+    // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax).fillMaxWidth()) {
             if (attachments.isNotEmpty()) {
                 NockerlAttachmentPopover(
                     attachments = attachments,
                     onRemove = { onRemoveAttachment?.invoke(it) },
+                    modifier = Modifier.ridesOn(box),
                     enabled = enabled,
                 )
+                Spacer(modifier = Modifier.height(GAP))
             }
             if (contextAccessory != null) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    contextAccessory()
+                    Box(modifier = Modifier.ridesOn(box)) { contextAccessory() }
                 }
+                Spacer(modifier = Modifier.height(GAP))
             }
-            ChatInputPill(
-                value = value,
-                onValueChange = onValueChange,
-                onSend = onSend,
-                onMic = onMic,
-                placeholder = placeholder,
-                enabled = enabled,
-                onAttach = onAttach,
-                attachIcon = attachIcon,
-                leadingAccessory = leadingAccessory,
-                maxLines = maxLines,
-                onHaptic = onHaptic,
-                attachContentDescription = attachContentDescription,
-                sendContentDescription = sendContentDescription,
-                micContentDescription = micContentDescription,
-                capWidth = false,
-            )
+            if (attachments.isNotEmpty() || contextAccessory != null) RoomForTags(box)
+            MessageBox(running, stop, box, onOpenChange) { isBare ->
+                ChatInputPill(
+                    value = value,
+                    onValueChange = onValueChange,
+                    onSend = onSend,
+                    onMic = onMic,
+                    placeholder = placeholder,
+                    enabled = enabled,
+                    onAttach = onAttach,
+                    attachIcon = attachIcon,
+                    leadingAccessory = leadingAccessory,
+                    maxLines = maxLines,
+                    onHaptic = onHaptic,
+                    attachContentDescription = attachContentDescription,
+                    sendContentDescription = sendContentDescription,
+                    micContentDescription = micContentDescription,
+                    isBare = isBare,
+                )
+            }
         }
     }
 }
 
-/** The compose-only haptic hook's interaction events. */
+/** Between two things in the column above the message row. */
+private val GAP = 8.dp
+
+/** What somebody has done with the round button. */
 enum class NockerlChatInputHapticEvent {
-    /** The send action fired. */
+    /** Sent a message. */
     SEND,
 
-    /** The mic action fired. */
+    /** Begun to record. */
     MIC,
 
-    /** The long-press send↔mic mode toggle fired. */
+    /** Changed over between the two, with a long press. */
     MODE_TOGGLE,
 }
 
-/** The floating pill itself, shared by the bare and host-stack paths. */
+/** @param isBare whether somebody else draws the ground, the edge and the shadow. */
 @Composable
 private fun ChatInputPill(
     value: String,
@@ -220,7 +191,7 @@ private fun ChatInputPill(
     attachContentDescription: String,
     sendContentDescription: String,
     micContentDescription: String,
-    capWidth: Boolean,
+    isBare: Boolean,
 ) {
     val colors = LocalNockerlColors.current
     val accent = colors.accentPrimary
@@ -230,17 +201,13 @@ private fun ChatInputPill(
     var override by remember { mutableStateOf<Boolean?>(null) }
     val sendMode = override ?: value.isNotBlank()
 
+    val lifted = Modifier.nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape)
     Surface(
-        color = colors.chromeSurface,
+        color = if (isBare) Color.Transparent else colors.chromeSurface,
         shape = NockerlPillShape,
-        // The signature THICK cyan edge (design-laws §2) trains the eye that
-        // this pill is a fixed layer floating over the scrolling cards below.
-        border = BorderStroke(NockerlFloatingBorderWidth, accent),
-        modifier =
-            (if (capWidth) Modifier.widthIn(max = NockerlSize.chatBubbleMax) else Modifier)
-                .fillMaxWidth()
-                // L3: floating chrome the message cards scroll UNDER.
-                .nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape),
+        // The thick cyan edge says that this lies above what scrolls below it.
+        border = if (isBare) null else BorderStroke(NockerlFloatingBorderWidth, accent),
+        modifier = Modifier.fillMaxWidth().then(if (isBare) Modifier else lifted),
     ) {
         Row(
             // The pill's rounded ends eat horizontal space, so the trailing circle
@@ -280,8 +247,9 @@ private fun ChatInputPill(
                         focusedTextColor = colors.onChrome,
                         unfocusedTextColor = colors.onChrome,
                         cursorColor = accent,
-                        focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent,
+                        disabledBorderColor = Color.Transparent,
                     ),
             )
 
@@ -397,5 +365,5 @@ private val NockerlMicIcon: ImageVector =
                         "M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" +
                             "m5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z",
                     ).toNodes(),
-            fill = SolidColor(androidx.compose.ui.graphics.Color.Black),
+            fill = SolidColor(Color.Black),
         ).build()

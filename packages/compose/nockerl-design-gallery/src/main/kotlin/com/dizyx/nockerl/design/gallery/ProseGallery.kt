@@ -26,10 +26,12 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlProseBlock
 import com.dizyx.nockerl.design.components.NockerlProseBlock.BOX
+import com.dizyx.nockerl.design.components.NockerlProseBlock.CHAPTER
 import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
 import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
 import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
 import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseStyle
@@ -72,6 +74,53 @@ fun GalleryProseInCard() {
             NockerlToolCard("Fetch", GlobeIcon, line = LINK, family = EXTERNAL, status = DONE, defaultExpanded = true) {
                 Everything(NockerlProseDensity.COMPACT)
             }
+        }
+    }
+}
+
+/** Every heading that a reply can have, with a link, stressed words and code in it. */
+@ShowkaseComposable(name = "Prose · Headings", group = GROUP, heightDp = TALL)
+@Preview
+@Composable
+fun GalleryProseHeadings() {
+    ChatStage {
+        NockerlMessage(from = AGENT) {
+            val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+
+            fun words(text: String): Pair<NockerlProseBlock, @Composable () -> Unit> =
+                TEXT to { Text(text, style = prose.text) }
+
+            fun mixed(
+                start: String,
+                link: String,
+                file: String,
+            ) = buildAnnotatedString {
+                append(start)
+                withLink(LinkAnnotation.Url(LINK, prose.link)) { append(link) }
+                append(", ")
+                withStyle(prose.strong) { append("stressed") }
+                append(" and ")
+                withStyle(prose.code) { append(file) }
+            }
+            Blocks(
+                prose,
+                words("The login works again."),
+                CHAPTER to { Heading("The whole report", 1, prose) },
+                CHAPTER to { Heading("What was wrong", 2, prose) },
+                words("The app asked for a new token too early."),
+                HEADING to { Heading("In the app", 3, prose) },
+                words("The wait between two tries grew without a limit."),
+                HEADING to { Heading("Only on the phone", 4, prose) },
+                words("It never woke up."),
+                CHAPTER to { NockerlProseHeading(mixed("", "The notes", "login.md"), 2, style = prose) },
+                HEADING to { NockerlProseHeading(mixed("1. ", "A pull request", "reconnect.ts"), 3, style = prose) },
+                words("A long heading breaks, and its lines stand close together:"),
+                CHAPTER to { Heading("What is still left to do before the next release goes out", 2, prose) },
+                HEADING to { Heading("Small", 5, prose) },
+                words("Words."),
+                HEADING to { Heading("Smaller", 6, prose) },
+                words("The end."),
+            )
         }
     }
 }
@@ -124,7 +173,7 @@ fun GalleryProseLargeFont() {
                 val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
                 Blocks(
                     prose,
-                    HEADING to { Text("What is left", style = prose.h1) },
+                    CHAPTER to { Heading("What is left", 1, prose) },
                     LIST to {
                         Points(prose, TEXT, TEXT) {
                             NockerlProsePoint("9.", style = prose) { Text("The ninth") }
@@ -145,13 +194,13 @@ private fun Everything(density: NockerlProseDensity) {
     val prose = nockerlProseStyle(density)
     Blocks(
         prose,
-        HEADING to { Text("The title", style = prose.h1) },
+        CHAPTER to { Heading("The title", 1, prose) },
         TEXT to { NockerlProseText(prose.paragraph(), style = prose.text) },
-        HEADING to { Text("A second heading", style = prose.h2) },
-        HEADING to { Text("and a third one right below it", style = prose.h3) },
+        CHAPTER to { Heading("A second heading", 2, prose) },
+        HEADING to { Heading("and a third one right below it", 3, prose) },
         LIST to { Dots(prose) },
         LIST to { Numbers(prose) },
-        HEADING to { Text("What is left", style = prose.h4) },
+        HEADING to { Heading("What is left", 4, prose) },
         LIST to { Tasks(prose) },
         BOX to {
             NockerlProseQuote {
@@ -161,12 +210,19 @@ private fun Everything(density: NockerlProseDensity) {
         },
         BOX to { NockerlCodeBlock(KOTLIN, language = "Kotlin") },
         BOX to { Files(prose) },
-        HEADING to { Text("A small heading", style = prose.h5) },
+        HEADING to { Heading("A small heading", 5, prose) },
         TEXT to { Text("Text below it.", style = prose.text) },
         TEXT to { HorizontalDivider(color = prose.line) },
         TEXT to { Text("The end.", style = prose.text) },
     )
 }
+
+@Composable
+private fun Heading(
+    words: String,
+    level: Int,
+    prose: NockerlProseStyle,
+) = NockerlProseHeading(AnnotatedString(words), level, style = prose)
 
 @Composable
 private fun Dots(prose: NockerlProseStyle) {

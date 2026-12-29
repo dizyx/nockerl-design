@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.dizyx.nockerl.design.components.NockerlProseBlock.BOX
+import com.dizyx.nockerl.design.components.NockerlProseBlock.CHAPTER
 import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
 import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
 import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
@@ -27,9 +28,9 @@ class ProseStyleTest {
         val table =
             """
             text      | 14/20 300       | 16/26 300
-            h1        | 16/24 500       | 24/32 500
-            h2        | 14/20 500       | 20/28 500
-            h3        | 14/20 500       | 18/26 500
+            h1        | 24/32 200       | 24/32 500
+            h2        | 20/28 200       | 20/28 500
+            h3        | 16/24 300       | 18/26 500
             h4        | 14/20 500 muted | 16/24 500
             h5        | 12/16 500 muted | 14/20 500 muted
             h6        | 12/16 500 muted | 14/20 500 muted
@@ -61,22 +62,35 @@ class ProseStyleTest {
     }
 
     @Test
-    fun `only the letters of a heading are closer to each other`() {
-        for (style in listOf(chat, page)) {
+    fun `only the letters of a bold heading are closer to each other`() {
+        val inCard = proseStyle(NockerlProseDensity.COMPACT, INK, DarkColors, NockerlTypography, inCard = true)
+        for ((style, bold) in listOf(chat to 3, page to 6, inCard to 6)) {
             val headings = style.run { listOf(h1, h2, h3, h4, h5, h6) }
-            assertEquals(setOf((-0.02).em), headings.map { it.letterSpacing }.toSet())
+            assertEquals(List(6) { it >= 6 - bold }, headings.map { it.letterSpacing == (-0.02).em })
             val others = style.run { listOf(text, quote, table, tableHead, listMark) }
             assertTrue(others.none { it.letterSpacing.isEm })
         }
     }
 
     @Test
+    fun `in a card there is no room for large headings`() {
+        val style = proseStyle(NockerlProseDensity.COMPACT, INK, DarkColors, NockerlTypography, inCard = true)
+        val headings = style.run { listOf(h1, h2, h3) }.map { it.inWords() }
+        assertEquals(listOf("14/20 500", "12/18 500", "12/18 500"), headings)
+        assertEquals(listOf(12.dp, 12.dp), listOf(style.aboveChapter, style.aboveHeading))
+    }
+
+    @Test
     fun `the space above a block depends on what comes before it`() {
-        for ((style, block, heading) in listOf(Triple(chat, 12.dp, 20.dp), Triple(page, 16.dp, 24.dp))) {
+        for ((style, block, headings) in listOf(
+            Triple(chat, 12.dp, 28.dp to 18.dp),
+            Triple(page, 16.dp, 24.dp to 24.dp),
+        )) {
             for (after in NockerlProseBlock.entries) {
-                assertEquals("a heading after $after", heading, style.spaceAbove(HEADING, after))
+                val above = style.spaceAbove(CHAPTER, after) to style.spaceAbove(HEADING, after)
+                assertEquals("a heading after $after", headings, above)
                 for (next in listOf(TEXT, LIST, BOX)) {
-                    val space = if (after == HEADING) 8.dp else block
+                    val space = if (after == CHAPTER || after == HEADING) 8.dp else block
                     assertEquals("$next after $after", space, style.spaceAbove(next, after))
                 }
             }
