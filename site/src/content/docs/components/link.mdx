@@ -37,7 +37,7 @@ export function Footnotes() {
 
 <NockerlLink href="/app.apk" leadingIcon={<DownloadIcon />}>Download the app</NockerlLink>
 
-// With a router of your own.
+// With the router of an app.
 <NockerlLink href="/sessions" onClick={(event) => { event.preventDefault(); navigate('/sessions'); }}>
   All sessions
 </NockerlLink>
@@ -48,7 +48,7 @@ export function Footnotes() {
 
 ```kotlin
 // There is no NockerlLink on Kotlin. This is Compose's own
-// link in our cyan.
+// link in the cyan of Nockerl.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 val linkStyles = TextLinkStyles(
@@ -73,7 +73,7 @@ Text(
 
 ```swift
 // There is no NockerlLink on Swift. This is SwiftUI's own
-// link in our cyan.
+// link in the cyan of Nockerl.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -99,17 +99,17 @@ Text("Read the [docs](https://design.nockerl.ai) first.")
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no link of ours on Kotlin. `TextLinkStyles` gives the one of Compose its color and its line, and can change both while
+There is no `NockerlLink` on Kotlin. `TextLinkStyles` gives the one of Compose its color and its line, and can change both while
 somebody points at it or presses it.
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no link of ours on Swift. SwiftUI's `Link` and a markdown link in a `Text` both take their color from `.tint(_:)`.
+There is no `NockerlLink` on Swift. SwiftUI's `Link` and a markdown link in a `Text` both take their color from `.tint(_:)`.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Only the web has a link of ours, `NockerlLink`. On Kotlin and Swift you take the one of the platform, in our cyan.
+Only the web has `NockerlLink`. On Kotlin and Swift there is the one of the platform, in the cyan of Nockerl.
 </DocCallout>

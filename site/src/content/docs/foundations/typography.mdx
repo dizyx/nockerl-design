@@ -15,7 +15,7 @@ mapping any `title2` / `headline` / `body` to this ramp.
 
 The Nockerl typeface is **Outfit** (a clean geometric sans) for all UI text, and
 **Space Mono** for code, ticket IDs, and technical metadata. The system is **thin-forward**:
-hierarchy comes from *size*, not weight; the heaviest weight we ever set is **500**; and
+hierarchy comes from *size*, not weight; the heaviest weight is **500**; and
 emphasis is made by *contrast*, never by piling on bold. The typeface and every weight are
 **tokens** (`type.*` → `font.*`). A type remodel is one edit and every surface follows.
 
@@ -62,7 +62,7 @@ Emphasis jumps to the **far weight pole**, never to "a bit bolder." There are tw
   snaps to the lightest word, not the heaviest.
 
 Thin-inversion is **heading-only**; body always steps up (thin-100 body is too faint to read
-as emphasis at small sizes). You never stack a semibold with a heavier bold. That path is
+as emphasis at small sizes). A semibold is never stacked with a heavier bold. That path is
 closed by the 500 cap.
 
 ## Capitals are for small headings
@@ -84,9 +84,9 @@ of `Nockerl`, and every product brings a sign of its own: `Nockerl Voice`, `Nock
 
 ## Letter-spacing (tracking)
 
-Tracking is a **token**, never an inline literal, and the system has one firm rule: **we tighten,
-we never spread.** The textbook tracks capitals *out* for legibility, but spread out they read
-gappy and off-brand to us. So no value is positive:
+Tracking is a **token**, never an inline literal, and the system has one firm rule: **letters stand
+closer together, and never further apart.** The textbook tracks capitals *out* for legibility, but spread
+out they read gappy and off-brand. So no value is positive:
 
 | Token | Value | Where |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ sets in `@dizyx/nockerl-tokens`. On web, Outfit and Space Mono load as web fonts
 
 **Android:** the `design-tokens` package brings both fonts, Outfit in the five weights above and Space
 Mono with its italic, under the OFL-1.1 license. `NockerlTheme` sets Outfit for all text. `nockerlMono()`
-gives you any style in the other one, with the same size and line height:
+gives any style in the other one, with the same size and line height:
 
 ```kotlin
 import com.dizyx.nockerl.design.tokens.nockerlMono

@@ -61,9 +61,9 @@ const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 /** Shared pass-through props every track form forwards to its rendered root. */
 interface TrackRootProps {
-  /** A class of your own. */
+  /** A class for the bar. */
   className?: string | undefined;
-  /** Styles of your own. */
+  /** Styles for the bar. */
   style?: CSSProperties | undefined;
   /** `progressbar`. It has no role by itself. */
   role?: string | undefined;
@@ -86,7 +86,7 @@ export interface NockerlProgressTrackProps extends HTMLAttributes<HTMLDivElement
   buffer?: number | undefined;
   /** Nobody knows how long it takes. A piece of the bar runs along it, and `value` does nothing. */
   indeterminate?: boolean | undefined;
-  /** Something of your own on the bar. With `indeterminate`, it takes the place of the piece that runs. */
+  /** Something else on the bar. With `indeterminate`, it takes the place of the piece that runs. */
   children?: ReactNode;
 }
 

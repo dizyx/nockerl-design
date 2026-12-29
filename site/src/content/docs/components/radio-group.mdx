@@ -35,7 +35,7 @@ export function EngineChoice() {
       onChange={setEngine}
       options={[
         { value: 'cloud-agent', label: 'Cloud Agent', description: 'Runs in the cloud' },
-        { value: 'local', label: 'Local Engine', description: 'Runs on your own machines' },
+        { value: 'local', label: 'Local Engine', description: 'Runs on own machines' },
       ]}
     />
   );
@@ -81,7 +81,7 @@ NockerlRadioGroup(
 ```swift
 import NockerlDesign
 
-// One for each option. What is chosen, you keep yourself.
+// One for each option. The app keeps what is chosen.
 NockerlRadio(
     selected: engine == .cloud,
     onSelect: { engine = .cloud },
@@ -156,5 +156,5 @@ stand beside each other as long as each of them has 160 dp, and below each other
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** `NockerlRadioGroup` is the whole group, and the options can stand in cards. On the web, the arrow keys choose.
-- **Swift:** `NockerlRadio` is one option. The group is yours.
+- **Swift:** `NockerlRadio` is one option. The app makes the group.
 </DocCallout>

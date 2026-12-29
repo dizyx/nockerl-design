@@ -114,7 +114,7 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
 
 <PropsTable nameLabel="Prop" component="NockerlSurface" of="NockerlSurface" />
 
-A card in the example moves when somebody points at it or presses it. `NockerlSurface` doesn't, so that is yours.
+A card in the example moves when somebody points at it or presses it. `NockerlSurface` doesn't, so that is up to the app.
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -157,7 +157,7 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **The part:** Kotlin and Swift have `NockerlCard`. The web has only the ground of it, with the same four heights.
-- **To choose one of several cards:** Swift has `selected`. On Kotlin, you pass the cyan as `border`. On the web, a
+- **To choose one of several cards:** Swift has `selected`. On Kotlin, the cyan goes into `border`. On the web, a
   [radio group](/components/radio-group/) can look like cards.
 - **Another color or another line:** a parameter on Kotlin, and `style` on the web. On Swift, take `NockerlSurface`, which is on the
   page about the [panel](/components/panel/).

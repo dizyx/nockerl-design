@@ -9,7 +9,7 @@ import FormLayoutDemo from '../../../components/demos/FormLayoutDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, you put our fields into a
+The web package does not have this part yet. The example shows how it is drawn. Today, the fields go into a
 [card](/components/card/), as in the code below.
 
 For settings, and for everything that somebody fills in and saves. Fields that belong together stand in one section.
@@ -25,7 +25,7 @@ For settings, and for everything that somebody fills in and saves. Fields that b
 
 ```tsx
 // There are no sections for a form on the web yet. This is a
-// surface of ours, with a heading above it.
+// NockerlSurface, with a heading above it.
 import { useState } from 'react';
 import { NockerlButton, NockerlDivider, NockerlSurface, NockerlSwitch, NockerlTextField } from '@dizyx/nockerl-react';
 
@@ -190,5 +190,5 @@ with `.nockerlFieldWell()`.
 - **A section:** Kotlin and Swift have `NockerlFormSection`. The web has none yet.
 - **A row with a setting:** Kotlin has `NockerlSettingsRow`. On the web and on Swift, a [switch](/components/switch/) with words is
   such a row already.
-- **A text field:** the web and Kotlin have `NockerlTextField`. On Swift it is SwiftUI's own, in the look of ours.
+- **A text field:** the web and Kotlin have `NockerlTextField`. On Swift it is SwiftUI's own, in the look of Nockerl.
 </DocCallout>

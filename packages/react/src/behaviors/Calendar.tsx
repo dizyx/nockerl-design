@@ -147,7 +147,7 @@ export interface NockerlCalendarProps
   max?: Day | undefined;
   /** Called with the day that somebody chooses. */
   onPick: (d: Day) => void;
-  /** Called with the day that somebody points at, and with `null` after that. It gives you the `preview`. */
+  /** Called with the day that somebody points at, and with `null` after that. The `preview` follows from it. */
   onHover?: ((d: Day | null) => void) | undefined;
   /** Which of the 42 days the keyboard is on, counted from 0. Only for an app that moves on to another month with the keyboard. It needs `setFocusIdx` and `onKey` as well. */
   focusIdx?: number | undefined;
@@ -155,7 +155,7 @@ export interface NockerlCalendarProps
   setFocusIdx?: ((i: number) => void) | undefined;
   /** Called for each key, instead of what the calendar does by itself. */
   onKey?: ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined;
-  /** For the element with the days, when your app moves the keyboard in it. */
+  /** For the element with the days, when the app moves the keyboard in it. */
   gridRef?: Ref<HTMLDivElement> | undefined;
   /** Which day is today. It has a cyan ring. Without it, no day has one. */
   today?: Day | undefined;
@@ -165,7 +165,7 @@ export interface NockerlCalendarProps
   outsideOpacity?: number | undefined;
   /** What the calendar is for, for a screen reader. */
   ariaLabel?: string | undefined;
-  /** A class of your own for the element with the days. */
+  /** A class for the element with the days. */
   className?: string | undefined;
 }
 

@@ -9,7 +9,7 @@ import DividerDemo from '../../../components/demos/DividerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 
 For two things that stand close to each other and need a line between them, like two groups of settings. The rows of a list need none:
-our [list items](/components/list-item/) bring their own.
+[list items](/components/list-item/) bring their own.
 
 <Example caption="Live · web">
   <DividerDemo client:visible />
@@ -28,7 +28,7 @@ export function SignIn() {
     <NockerlSurface level={2} style={{ padding: 'var(--space-4)' }}>
       {/* A small heading, with the line behind it. */}
       <NockerlDivider label="Sign in" sectionLabel />
-      <p>With your password</p>
+      <p>With a password</p>
 
       {/* A word in the middle. */}
       <NockerlDivider label="or" />
@@ -36,7 +36,7 @@ export function SignIn() {
 
       {/* Only a line, and not all the way to the sides. */}
       <NockerlDivider inset="var(--space-4)" />
-      <p>Nobody else sees your address.</p>
+      <p>Nobody else sees the address.</p>
     </NockerlSurface>
   );
 }
@@ -54,8 +54,8 @@ export function SignIn() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no divider of ours on Kotlin. This is the one of
-// Material, in our colors.
+// There is no NockerlDivider on Kotlin. This is the one of
+// Material, in the colors of Nockerl.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 val colors = LocalNockerlColors.current
@@ -76,8 +76,8 @@ HorizontalDivider(thickness = 1.5.dp, color = colors.accentPrimary)
 <Fragment slot="swift">
 
 ```swift
-// There is no divider of ours on Swift. This is a thin
-// rectangle, in our colors.
+// There is no NockerlDivider on Swift. This is a thin
+// rectangle, in the colors of Nockerl.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -109,7 +109,7 @@ Rectangle().fill(palette.accentPrimary).frame(height: 1.5)
 </Fragment>
 <Fragment slot="kotlin">
 
-`HorizontalDivider` and `VerticalDivider` of Material take a `modifier`, a `thickness` and a `color`. Our colors are in
+`HorizontalDivider` and `VerticalDivider` of Material take a `modifier`, a `thickness` and a `color`. The colors of Nockerl are in
 `LocalNockerlColors`.
 
 </Fragment>

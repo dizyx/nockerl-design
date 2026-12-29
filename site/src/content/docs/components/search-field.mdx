@@ -95,7 +95,7 @@ The magnifier is there by itself, and the ✕ as soon as there is a text.
     { name: 'contentDescription', type: 'String', default: 'placeholder', description: 'What it looks for, for a screen reader, because the field has no label.' },
     { name: 'onSearch', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody presses the search key on the keyboard.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field, and nobody can write in it.' },
-    { name: 'loading', type: 'Boolean', default: 'false', description: 'A ring turns where the ✕ is, while you look for something.' },
+    { name: 'loading', type: 'Boolean', default: 'false', description: 'A ring turns where the ✕ is, while the app looks for something.' },
     { name: 'shape', type: 'Shape', default: 'NockerlControlShape', description: 'Its corners. <code>NockerlPillShape</code> is only for a field in a toolbar.' },
   ]}
 />
@@ -112,7 +112,7 @@ The magnifier is there by itself, and the ✕ as soon as there is a text.
     { name: 'text', type: 'Binding<String>', required: true, description: 'The text in the field.' },
     { name: 'placeholder', type: 'String', default: '"Search"', description: 'Stands in the field while it is empty.' },
     { name: 'accessibilityLabel', type: 'String?', default: 'nil', description: 'What it looks for, for a screen reader, because the field has no label. With <code>nil</code> it is the placeholder.' },
-    { name: 'loading', type: 'Bool', default: 'false', description: 'A ring turns where the ✕ is, while you look for something.' },
+    { name: 'loading', type: 'Bool', default: 'false', description: 'A ring turns where the ✕ is, while the app looks for something.' },
     { name: 'onSubmit', type: '((String) -> Void)?', default: 'nil', description: 'Called with the text when somebody presses Return.' },
   ]}
 />

@@ -416,7 +416,7 @@ export default function OtpInputDemo() {
         ? 'Verified. You are signed in.'
         : live === 'error'
           ? 'That code is incorrect. Try 424242.'
-          : 'Enter the 6-digit code we sent you.';
+          : 'Enter the 6-digit code from the message.';
 
   return (
     <div className="nk-otp-demo">

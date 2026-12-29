@@ -61,15 +61,15 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   id?: string | undefined;
   /** How it is doing, as a sign, a word and a color. */
   status?: NockerlSubagentStatus | undefined;
-  /** Another word than ours for the status. */
+  /** Another word for the status. */
   statusText?: string | undefined;
   /** How long it took, ready to read: "2m 5s". */
   time?: string | undefined;
   /** How much it used, ready to read: "8.4k tok". */
   tokens?: string | undefined;
-  /** What it was asked to do, as text or as your own content. Only alone. */
+  /** What it was asked to do, as text or as any other content. Only alone. */
   prompt?: ReactNode;
-  /** What it found, as text or as your own content. */
+  /** What it found, as text or as any other content. */
   result?: ReactNode;
   /** Why it did not end well. */
   error?: ReactNode;

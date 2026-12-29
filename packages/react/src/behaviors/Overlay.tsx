@@ -58,7 +58,7 @@ export interface NockerlOverlayRenderApi {
 export interface NockerlOverlayProps {
   /** Whether the overlay is presented. */
   open: boolean;
-  /** Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless you put it somewhere here. */
+  /** Dismiss handler: scrim tap + Esc call this. The focus goes back by itself, unless the app puts it somewhere here. */
   onDismiss: () => void;
   /** Leave it out, and the overlay lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;

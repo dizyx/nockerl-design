@@ -77,7 +77,7 @@ Every component has a page at **[design.nockerl.ai](https://design.nockerl.ai)**
 parameters and the code for each platform that has it. Most have a live example. The same pages
 as plain text are in [llms.txt](https://design.nockerl.ai/llms.txt).
 
-To build the website yourself:
+To build the website:
 
 ```bash
 bun install

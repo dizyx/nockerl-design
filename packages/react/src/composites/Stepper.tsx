@@ -1,6 +1,6 @@
 /**
  * NockerlStepper - the Tier-1 STEP-PROGRESS INDICATOR primitive. ONE home for the status
- * discs + connectors that show where you are in a multi-step flow - so a future
+ * discs + connectors that show where somebody is in a multi-step flow - so a future
  * stepper change is ONE edit, not many. Composes ONLY tokens.
  *
  * This is the step *tracker* primitive - the numbered/icon discs + connectors. It is

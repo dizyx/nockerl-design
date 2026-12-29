@@ -19,7 +19,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// The host stands once, at the end of your app. nockerlToast()
+// The host stands once, at the end of the app. nockerlToast()
 // shows a message from anywhere: from a component, or from a file
 // that only talks to a server.
 import { NockerlButton, NockerlToastHost, nockerlToast } from '@dizyx/nockerl-react';
@@ -56,7 +56,7 @@ import com.dizyx.nockerl.design.components.NockerlToast
 import com.dizyx.nockerl.design.components.NockerlToastDuration
 
 // NockerlToast is the card. Showing it, timing it and taking it
-// away is up to you.
+// away is up to the app.
 Box(Modifier.fillMaxSize()) {
     if (showsToast) {
         LaunchedEffect(Unit) {
@@ -83,7 +83,7 @@ Box(Modifier.fillMaxSize()) {
 import NockerlDesign
 
 // NockerlToast is the card. Showing it, timing it and taking it
-// away is up to you.
+// away is up to the app.
 ZStack(alignment: .bottomTrailing) {
     PageContent()
 
@@ -153,7 +153,7 @@ import { NockerlToast } from '@dizyx/nockerl-react';
     { name: 'showIcon', type: 'Boolean', default: 'true', description: 'Shows the round status icon at the start.' },
     { name: 'actionLabel', type: 'String?', default: 'null', description: 'Label of an action button. Pass <code>onAction</code> with it.' },
     { name: 'onAction', type: '(() -> Unit)?', default: 'null', description: 'Called when the action is tapped. Take the toast away afterwards.' },
-    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'When set, the toast shows a ✕. Taking the toast away is up to you.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'When set, the toast shows a ✕. Taking the toast away is up to the app.' },
   ]}
 />
 
@@ -173,7 +173,7 @@ Show at most three toasts at once, with the newest on top (`NockerlToastDefaults
     { name: 'showIcon', type: 'Bool', default: 'true', description: 'Shows the round status icon at the start.' },
     { name: 'actionLabel', type: 'String?', default: 'nil', description: 'Label of an action button. Pass <code>onAction</code> with it.' },
     { name: 'onAction', type: '(() -> Void)?', default: 'nil', description: 'Called when the action is clicked. Take the toast away afterwards.' },
-    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'When set, the toast shows a ✕. Taking the toast away is up to you.' },
+    { name: 'onDismiss', type: '(() -> Void)?', default: 'nil', description: 'When set, the toast shows a ✕. Taking the toast away is up to the app.' },
   ]}
 />
 
@@ -197,12 +197,12 @@ Three feedback surfaces, three jobs. Don't reach for the wrong one:
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Timing:** the web toast has a `duration` and closes itself. On Kotlin and Swift you take the toast
-  away yourself.
-- **Placing and stacking:** `NockerlToastHost` does it on web. On Kotlin and Swift it is up to you.
+- **Timing:** the web toast has a `duration` and closes itself. On Kotlin and Swift the app takes the toast
+  away.
+- **Placing and stacking:** `NockerlToastHost` does it on web. On Kotlin and Swift it is up to the app.
 - **Message:** web takes text or JSX, for a bold word or a link. HTML in a string is shown as text.
   Kotlin and Swift take plain text.
 - **Intents:** the serious one is `error` on web and `danger` on Kotlin and Swift.
 - **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
-- **Closing:** web always shows a ✕. Kotlin and Swift show one when you pass `onDismiss`.
+- **Closing:** web always shows a ✕. Kotlin and Swift show one with `onDismiss`.
 </DocCallout>

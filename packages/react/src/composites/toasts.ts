@@ -78,6 +78,6 @@ export function nockerlToast(options: NockerlToastOptions): () => void {
     makeRoom(message.place ?? usual);
   }
   if (process.env.NODE_ENV !== 'production' && listeners.size === 0)
-    console.warn('[nockerl-design] nockerlToast() waits for a <NockerlToastHost />. Put one at the end of your app.');
+    console.warn('[nockerl-design] nockerlToast() waits for a <NockerlToastHost />. One belongs at the end of the app.');
   return () => close(key);
 }

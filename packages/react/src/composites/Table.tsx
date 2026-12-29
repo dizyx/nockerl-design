@@ -93,7 +93,7 @@ export interface NockerlTableColumn<Row> {
 export interface NockerlTableProps<Row> {
   /** The columns, from left to right. */
   columns: NockerlTableColumn<Row>[];
-  /** The rows, in the order in which they are shown. You sort them, and of a long list you give it one page. */
+  /** The rows, in the order in which they are shown. The app sorts them, and of a long list it passes one page. */
   rows: Row[];
   /**
    * The id of a row. Without it, that is its place in the list. A table with `selectable` needs it, or another row is chosen after somebody has

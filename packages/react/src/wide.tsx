@@ -25,8 +25,8 @@ const itself = (text: string): ReactNode => text;
  * emoji the room of two. A command draws its tables for that. So they have as much here, and what stands behind them is
  * in its column. `show` is what else happens to a text that can break.
  *
- * Space Mono has no lines, no Greek and no Russian. They come from another font and are made as wide as a letter of
- * ours. Nothing that Space Mono has may be in such an element: it comes in several files, and in most of them a browser
+ * Space Mono has no lines, no Greek and no Russian. They come from another font and are made as wide as one of its
+ * letters. Nothing that Space Mono has may be in such an element: it comes in several files, and in most of them a browser
  * does not find out how wide a letter is. `.nk-code__wide`, `.nk-code__emoji` and `.nk-code__other` belong to CodeFrame.
  */
 export function wide(text: string, show: (text: string) => ReactNode = itself): ReactNode {

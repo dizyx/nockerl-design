@@ -62,8 +62,8 @@ export default function TextFieldDemo() {
           leadingIcon="@"
           value={email}
           onChange={setEmail}
-          placeholder="you@example.com"
-          helperText="We send run summaries here."
+          placeholder="name@example.com"
+          helperText="Run summaries go here."
           {...(emailError ? { errorText: emailError } : {})}
         />
       </div>

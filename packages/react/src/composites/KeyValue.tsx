@@ -6,7 +6,7 @@
  * in a code box. A long one is cut after a few lines, with "Show all" below.
  *
  * On a surface of its own, an id or a long text can be copied, and the button for that comes out under the mouse. In a
- * card there is none, unless you ask for it.
+ * card there is none, unless the app asks for it.
  *
  * What a tool was given has to stand here exactly as it is, because somebody may have to allow it.
  */

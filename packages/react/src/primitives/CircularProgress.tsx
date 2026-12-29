@@ -51,9 +51,9 @@ export interface NockerlCircularProgressProps extends HTMLAttributes<HTMLSpanEle
   label: string;
   /** Shows the percentage in the middle. */
   showValue?: boolean | undefined;
-  /** A text of your own in the middle, like "3/5". Only text, because it stands in a drawing. */
+  /** Another text in the middle, like "3/5". Only text, because it stands in a drawing. */
   centerContent?: ReactNode;
-  /** A class of your own. */
+  /** A class for the ring. */
   className?: string | undefined;
 }
 

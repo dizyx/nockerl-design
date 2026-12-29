@@ -64,8 +64,8 @@ NockerlTextField(
 <Fragment slot="swift">
 
 ```swift
-// There is no text area of ours on Swift. It is SwiftUI's
-// own field, in the look of ours. Growing with the text needs
+// There is no NockerlTextArea on Swift. It is SwiftUI's own
+// field, in the look of Nockerl. Growing with the text needs
 // macOS 13 or iOS 16.
 import NockerlDesign
 
@@ -98,14 +98,14 @@ There is no separate text area on Kotlin. [`NockerlTextField`](/components/text-
 </Fragment>
 <Fragment slot="swift">
 
-There is no text area of ours on Swift. `.nockerlFieldWell()` gives SwiftUI's own field the look of ours, and takes no
-parameters. The number of letters is a text of your own.
+There is no `NockerlTextArea` on Swift. `.nockerlFieldWell()` gives SwiftUI's own field the look of Nockerl, and takes no
+parameters. The number of letters is a text of the app.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** `NockerlTextArea` counts the letters by itself, with `maxLength`.
-- **Kotlin:** `NockerlTextField` with `singleLine = false`. You count the letters.
-- **Swift:** SwiftUI's own field, in the look of ours. You count the letters.
+- **Kotlin:** `NockerlTextField` with `singleLine = false`. The app counts the letters.
+- **Swift:** SwiftUI's own field, in the look of Nockerl. The app counts the letters.
 </DocCallout>

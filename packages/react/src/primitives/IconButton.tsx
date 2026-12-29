@@ -40,7 +40,7 @@ export interface NockerlIconButtonProps
   /** Its width and its height. */
   size?: number | undefined;
   /**
-   * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
+   * Makes a real link of it that looks like the button. For a router, call `event.preventDefault()` in `onClick`. One that is off
    * leads nowhere.
    */
   href?: string | undefined;

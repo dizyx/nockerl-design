@@ -328,7 +328,7 @@ export interface NockerlTreeProps {
   selectable?: NockerlTreeSelectable | undefined;
   /** What it is, for a screen reader. */
   ariaLabel: string;
-  /** The ids of the open folders. You keep them, so you also say which ones are open in the beginning. */
+  /** The ids of the open folders. The app keeps them, so it also says which ones are open in the beginning. */
   expandedIds: Set<string>;
   /** Called with the ids of all open folders when somebody opens or closes one. */
   onToggleExpand?: ((next: Set<string>) => void) | undefined;

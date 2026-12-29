@@ -38,7 +38,7 @@ NockerlRecordingHUD(phase: .transcribing)
 NockerlRecordingHUD(phase: .result(pasted: true))
 NockerlRecordingHUD(phase: .error, errorMessage: "Mic unavailable")
 
-// With the sign of your product instead of the logo of Nockerl.
+// With the sign of a product instead of the logo of Nockerl.
 NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels, mark: NockerlProductMark(.voice))
 ```
 
@@ -92,7 +92,7 @@ export function DictationOverlay({ rec }: { rec: RecorderState }) {
 <DocTabs surface={false}>
 <Fragment slot="swift">
 
-The HUD only draws the pill. Recording, timing and placing it are up to you.
+The HUD only draws the pill. Recording, timing and placing it are up to the app.
 
 <PropsTable
   of="NockerlRecordingHUD"
@@ -122,7 +122,7 @@ The HUD only draws the pill. Recording, timing and placing it are up to you.
 </Fragment>
 <Fragment slot="kotlin">
 
-The HUD only draws the pill. Recording, timing and placing it are up to you.
+The HUD only draws the pill. Recording, timing and placing it are up to the app.
 
 <PropsTable
   of="NockerlRecordingHud"
@@ -177,6 +177,6 @@ Kotlin and Swift ship the same pill with the same five phases. On web it is a sp
 and `@dizyx/nockerl-react` does not export it yet.
 
 - **Controls:** Kotlin and Swift can show a cancel button. Pause and stop are only in the web spec.
-- **The sign of your product:** on Swift and in the web spec, as `mark`.
+- **The sign of a product:** on Swift and in the web spec, as `mark`.
 - **A style switcher and the way it appears:** only on Swift.
 </DocCallout>

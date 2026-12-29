@@ -1,6 +1,6 @@
 /**
  * peak.ts: how the message box opens. The tag in its edge pulls the cyan line up into a peak with straight sides, as in
- * our logo. The shoulders follow, the peak gets wider, and at the end it is the upper edge of the box.
+ * the logo. The shoulders follow, the peak gets wider, and at the end it is the upper edge of the box.
  *
  * Here is only the movement, and the outline of one moment. lineMoment.ts draws it. Android has the same few lines with the
  * same numbers, and both have the same test.

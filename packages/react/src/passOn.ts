@@ -5,8 +5,8 @@ type Props = Record<string, unknown>;
 type Handler = (...args: unknown[]) => void;
 
 /**
- * Gives a button some props of ours, for a part that stands around it. What the button does by itself stays: its own
- * handlers run first, a screen reader hears its own description before ours, and it keeps its `id`.
+ * Gives a button some more props, for a part that stands around it. What the button does by itself stays: its own
+ * handlers run first, a screen reader hears its own description before the other one, and it keeps its `id`.
  */
 export function passOn(button: ReactElement, ours: Props): ReactElement {
   const its = button.props as Props;
@@ -26,9 +26,9 @@ export function passOn(button: ReactElement, ours: Props): ReactElement {
 }
 
 /**
- * A button with something of ours beside it, like a layer. A row often gives each of its children a margin, except the last
+ * A button with something beside it, like a layer. A row often gives each of its children a margin, except the last
  * one. So nothing may come behind the last one. The button is always the second of three, or it would be a new one whenever
- * ours comes or goes.
+ * the other thing comes or goes.
  */
 export function beside(button: ReactElement, ours: ReactNode, isLast: boolean): ReactElement {
   return createElement(Fragment, null, isLast && ours, button, !isLast && ours);

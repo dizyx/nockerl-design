@@ -32,7 +32,7 @@ export function RunSettings() {
   const [share, setShare] = useState({ low: 20, high: 70 });
   return (
     <>
-      {/* The words and the number above it are yours. */}
+      {/* The app writes the words and the number above it. */}
       <p>Temperature: {temperature}</p>
       <NockerlSlider label="Temperature" value={temperature} onChange={setTemperature} min={0.1} max={2} step={0.05} />
 
@@ -59,7 +59,7 @@ export function RunSettings() {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlSlider
 
-// The words and the number above it are yours.
+// The app writes the words and the number above it.
 Text("Temperature: $temperature")
 NockerlSlider(
     value = temperature,
@@ -133,7 +133,7 @@ The one with two handles:
   rows={[
     { name: 'value', type: 'Float', required: true, description: 'The value.' },
     { name: 'onValueChange', type: '(Float) -> Unit', required: true, description: 'Called with the new value for each step.' },
-    { name: 'contentDescription', type: 'String', required: true, description: 'What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What the value is, for a screen reader. Nobody sees it, so the app writes the words beside the slider.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'valueRange', type: 'ClosedFloatingPointRange<Float>', default: '0f..100f', description: 'The smallest and the largest value.' },
     { name: 'step', type: 'Float', default: '1f', description: 'How large one step is. With 0 it moves freely.' },
@@ -172,6 +172,6 @@ Use SwiftUI's own `.disabled(_:)` to turn the slider off.
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** `NockerlSlider` looks the same. The number shows over the handle while somebody drags it, and on the web also
   while somebody points at it.
-- **Swift:** `NockerlSlider` is the one of the system in our cyan, with a label above it.
+- **Swift:** `NockerlSlider` is the one of the system in the cyan of Nockerl, with a label above it.
 - **Two handles:** `NockerlRangeSlider` on the web, and `RangeSlider` of Material on Kotlin. Swift has none.
 </DocCallout>

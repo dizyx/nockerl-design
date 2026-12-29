@@ -53,7 +53,7 @@ export interface NockerlLinkProps
   /** An icon before the words. */
   leadingIcon?: React.ReactNode | undefined;
   /**
-   * Runs before the browser goes to `href`. To go there with your own router, call
+   * Runs before the browser goes to `href`. To go there with a router, call
    * `event.preventDefault()` in it.
    */
   onClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;

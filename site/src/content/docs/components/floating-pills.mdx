@@ -45,8 +45,8 @@ import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSes
 // gauge right rail):
 <NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
 
-// The way back to the newest message. Put it where you want it,
-// above the end of the feed.
+// The way back to the newest message. It stands above the end
+// of the feed, wherever the app puts it.
 <NockerlJumpToLatest hidden={isAtTheEnd} count={3} onClick={toTheEnd} />
 ```
 
@@ -54,7 +54,7 @@ import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSes
 <Fragment slot="kotlin">
 
 ```kotlin
-// A proposal, taken from our own Android app. There is no
+// A proposal, from the Android app of Nockerl. There is no
 // row of session chips on Kotlin yet. The chips float over the
 // chat and scroll sideways, with a cyan plus at the end. Each has
 // a status dot, a name and a thin line that shows how full its
@@ -131,7 +131,7 @@ There is no row of floating pills on Swift. The parameters of the pill above are
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships the row of session chips as `NockerlSessionChipsBar`.
-- **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
+- **Kotlin:** has none yet. The tab is a proposal, taken from the app of Nockerl.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web. On Kotlin and Swift, the
   [transcript panel](/components/transcript-panel/) has the button by itself.

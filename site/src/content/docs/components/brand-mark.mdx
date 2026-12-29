@@ -69,7 +69,7 @@ import com.dizyx.nockerl.design.components.NockerlProductMark
 NockerlLockup()
 NockerlLockup(product = "Voice")
 
-// The logo on its own. It follows the theme unless you force a
+// The logo on its own. It follows the theme, unless it gets a
 // tone.
 NockerlLogo(size = 20.dp)
 NockerlLogo(size = 20.dp, tone = NockerlLogoTone.ON_DARK)   // on a surface that is always dark
@@ -139,7 +139,7 @@ Image(nsImage: NockerlLogo.statusItemImage())
     { name: 'size', type: 'Dp', default: '28.dp', description: 'Height of the sign. The words are sized from it.' },
     { name: 'tone', type: 'NockerlLogoTone?', default: 'null', description: 'For a surface that is always dark or always light. It sets the colors of the sign and of the words. <code>null</code> follows the theme.' },
     { name: 'stacked', type: 'Boolean', default: 'false', description: 'Puts the words under the sign instead of beside it.' },
-    { name: 'mark', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something of your own in front, instead of our sign. Draw it at the height you pass as <code>size</code>.' },
+    { name: 'mark', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something else in front, instead of the sign. Draw it at the height of <code>size</code>.' },
   ]}
 />
 
@@ -169,8 +169,8 @@ Image(nsImage: NockerlLogo.statusItemImage())
   ]}
 />
 
-A second `NockerlLockup` initializer also takes a `mark`, for a sign of your own. Draw it as high as the
-`size` you pass, and in the colors that fit the surface.
+A second `NockerlLockup` initializer also takes a `mark`, for any other sign. Draw it as high as the
+`size`, and in the colors that fit the surface.
 
 <PropsTable
   of="NockerlLogo"
@@ -203,10 +203,10 @@ The system gives all of it one color there, also the line.
 Every platform has the same three parts, and all of them come from the same drawings.
 
 - **The name of a sign for a screen reader:** on web and Kotlin a sign that stands alone is called
-  "Nockerl Voice". On Swift it is decoration until you give it a name.
+  "Nockerl Voice". On Swift it is decoration until it gets a name.
 - **The image for a menu bar:** only on Swift.
 - **All in one color:** only on web, with `mono`.
-- **Without our packages,** for a README or a slide: every name with its sign as an SVG, the logo alone,
+- **Without the packages,** for a README or a slide: every name with its sign as an SVG, the logo alone,
   favicons and app icons are in [`logos`](https://github.com/dizyx/nockerl-design/tree/main/logos) in the
-  repository. The words are drawings there, so nobody needs our font.
+  repository. The words are drawings there, so nobody needs the font.
 </DocCallout>

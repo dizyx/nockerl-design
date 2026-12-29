@@ -34,7 +34,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 import { NockerlCodeBlock } from '@dizyx/nockerl-react';
 import type { NockerlCodePiece } from '@dizyx/nockerl-react';
 
-// The colors come from your highlighter: a list of lines, and each
+// The colors come from a highlighter: a list of lines, and each
 // line is a list of pieces. A piece without a kind is plain text.
 const file: NockerlCodePiece[][] = [
   [
@@ -80,7 +80,7 @@ import com.dizyx.nockerl.design.components.NockerlCodeBlockTone
 import com.dizyx.nockerl.design.components.NockerlCodeKind
 import com.dizyx.nockerl.design.components.NockerlCodePiece
 
-// The colors come from your highlighter: a list of lines, and each
+// The colors come from a highlighter: a list of lines, and each
 // line is a list of pieces. A piece without a kind is plain text.
 val file = listOf(
     listOf(
@@ -101,7 +101,7 @@ NockerlCodeBlock(
     highlightLines = listOf(12), // by the number that stands in front of it
 )
 
-// Your highlighter gives you an AnnotatedString? Then pass that.
+// A highlighter that gives an AnnotatedString? Then pass that.
 // Plain text is fine as well.
 NockerlCodeBlock(code = highlighted, filename = "Backoff.kt")
 NockerlCodeBlock(code = output, filename = "Output", maxLines = 12)

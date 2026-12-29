@@ -157,7 +157,7 @@ what is next to it.
   ]}
 />
 
-A second `NockerlCopyButton` takes `copied` and `onClick`, for when you keep that state yourself.
+A second `NockerlCopyButton` takes `copied` and `onClick`, for an app that keeps that state by itself.
 
 </Fragment>
 <Fragment slot="swift">
@@ -170,7 +170,7 @@ A second `NockerlCopyButton` takes `copied` and `onClick`, for when you keep tha
     { name: 'label', type: 'String', required: true, description: 'What it does, for a screen reader. Nobody sees it.' },
     { name: 'style', type: 'NockerlIconButtonStyle', default: '.plain', description: '<code>.plain</code> is only the icon. <code>.filledCircle</code> is the round one for sending and stopping. <code>.outline</code> has a gray edge, and <code>.accentOutline</code> a cyan one with a cyan icon.' },
     { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code> is 40 large. <code>.compact</code> is 32, for narrow rows. Both can be hit on 44.' },
-    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'The color of the icon: <code>.neutral</code>, <code>.destructive</code> or one of your own with <code>.custom</code>. <code>.accentOutline</code> and <code>.filledCircle</code> ignore it.' },
+    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'The color of the icon: <code>.neutral</code>, <code>.destructive</code> or any other one with <code>.custom</code>. <code>.accentOutline</code> and <code>.filledCircle</code> ignore it.' },
     { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
   ]}
 />
@@ -181,9 +181,9 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Its size:** `size` on the web and on Kotlin. On Swift you choose a `density`.
-- **Showing the name:** Kotlin does it by itself, on a long press. On the web and on Swift you add a
-  [tooltip](/components/tooltip/).
+- **Its size:** `size` on the web and on Kotlin. On Swift there is `density`.
+- **Showing the name:** Kotlin does it by itself, on a long press. On the web and on Swift, a
+  [tooltip](/components/tooltip/) does that.
 - **With an edge:** only Swift has the two outlines.
 - **One that stays on:** only the web has `pressed`.
 - **Copying:** the web and Kotlin have a finished `NockerlCopyButton`.

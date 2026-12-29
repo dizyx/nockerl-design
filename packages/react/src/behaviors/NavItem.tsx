@@ -70,11 +70,11 @@ export interface NockerlNavItemProps
   count?: NavItemCount | undefined;
   /** `false` hides the name, and only a screen reader still says it. */
   showLabel?: boolean | undefined;
-  /** A smaller row without an icon, for something below another row. How far it is set in is up to you. */
+  /** A smaller row without an icon, for something below another row. How far it is set in is up to the app. */
   sub?: boolean | undefined;
   /** It has rows below it. So it gets an arrow, and a click calls `onToggle`. */
   expandable?: boolean | undefined;
-  /** Whether the rows below it are shown. You show them yourself. */
+  /** Whether the rows below it are shown. The app shows them. */
   expanded?: boolean | undefined;
   /** Called when somebody clicks a row that is `expandable`. */
   onToggle?: (() => void) | undefined;

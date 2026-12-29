@@ -19,7 +19,7 @@ npm install @dizyx/nockerl-react @dizyx/nockerl-tokens
 
 ## Use
 
-Import the tokens **once** at your app root (they define the `--color-*` / `--font-*` /
+Import the tokens **once** at the root of the app (they define the `--color-*` / `--font-*` /
 `--space-*` custom properties every component reads), then use components anywhere:
 
 ```tsx
@@ -41,7 +41,7 @@ React puts each sheet into the page once, however many of these components there
 Every component and its parameters are at [design.nockerl.ai](https://design.nockerl.ai), and as
 plain text in [llms.txt](https://design.nockerl.ai/llms.txt).
 
-To change how a component looks, give it a class of your own and name both classes in your CSS.
+To change how a component looks, give it another class and name both classes in the CSS.
 That wins wherever the two sheets stand in the page:
 
 ```css
@@ -50,23 +50,23 @@ That wins wherever the two sheets stand in the page:
 
 ## With Tailwind 4
 
-Import the tokens in your style sheet and not in a script, above Tailwind and in a layer of their own:
+Import the tokens in the style sheet and not in a script, above Tailwind and in a layer of their own:
 
 ```css
 @import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);
 @import "tailwindcss";
 ```
 
-Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in our tokens, 600 and 700 in Tailwind. In the
-layer, your own bold text is as bold as Tailwind says, as long as `dark` is on `<html>`. Our components don't use
-the two, and they go from our tokens with 3.0.
+Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in these tokens, 600 and 700 in Tailwind. In
+the layer, the bold text of the app is as bold as Tailwind says, as long as `dark` is on `<html>`. The components don't
+use the two, and they go from the tokens with 3.0.
 
 ## Load the brand fonts
 
 The tokens name **Outfit** (`--font-family-sans`) and **Space Mono** (`--font-family-mono`),
-but a token file cannot ship a typeface. If you don't load the fonts, every component
+but a token file cannot ship a typeface. Without the fonts, every component
 silently falls back to system fonts (off-brand, no error). Self-host with
-[Fontsource](https://fontsource.org) and import once at your app entry:
+[Fontsource](https://fontsource.org) and import once at the start of the app:
 
 ```bash
 npm install @fontsource/outfit @fontsource/space-mono
@@ -90,7 +90,7 @@ family is `Outfit Variable` and won't match the token). Any other Outfit / Space
 delivery works too, whether Google Fonts or a local `@font-face`, as long as the loaded
 family names match.
 
-Then give your page this font. Many components take it from the page around them, like the
+Then give the page this font. Many components take it from the page around them, like the
 words in a list, a tab or a card. Without this rule they are in the font of the system:
 
 ```css
@@ -99,7 +99,7 @@ body { font-family: var(--font-family-sans); font-weight: var(--font-weight-ligh
 
 ## Theming & dark mode
 
-**Dark is the brand default.** The tokens define both themes; you choose which is active by a
+**Dark is the brand default.** The tokens define both themes, and which one is active says a
 class or attribute on a high ancestor (usually `<html>`):
 
 ```html
@@ -107,7 +107,7 @@ class or attribute on a high ancestor (usually `<html>`):
 ```
 
 `tokens.css` scopes the dark values to `.dark` **and** `[data-theme='dark']`, so either works.
-Light is the `:root` default and dark overrides it. Nothing switches until you set one of them.
+Light is the `:root` default and dark overrides it. Nothing switches until one of them is set.
 
 Paint the page surface with the canvas token so the app isn't components-on-white:
 
@@ -132,7 +132,7 @@ a page for almost every component, with a live example and its props.
 ## Developing against a checkout (local path)
 
 Consuming the **published** package (registry install or a packed tarball) is the happy path
-and needs nothing special. But if you point at a **local checkout** (`file:../nockerl-design/packages/react`,
+and needs nothing special. But with a **local checkout** (`file:../nockerl-design/packages/react`,
 `bun link` / `npm link`, a git submodule, or a monorepo), a production build can crash with:
 
 ```
@@ -140,9 +140,9 @@ TypeError: Cannot read properties of null (reading 'useId')
 ```
 
 That's **two copies of React** in one bundle: the bundler resolves the library's `import 'react'`
-by realpath, which walks into *this repo's* `node_modules`, while your app bundles its own
+by realpath, which walks into *this repo's* `node_modules`, while the app bundles its own
 React. `vite dev` hides it (esbuild dedupes); `vite build` surfaces it. Fix it by forcing a
-single React in your consumer config:
+single React in the config of the app:
 
 ```ts title="vite.config.ts"
 export default defineConfig({
@@ -151,7 +151,7 @@ export default defineConfig({
 ```
 
 (`react`/`react-dom` are peer dependencies for exactly this reason. The component library must
-use *your* React instance, not one of its own.)
+use the React instance of the app, not one of its own.)
 
 ---
 

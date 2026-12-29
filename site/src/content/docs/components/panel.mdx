@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: An area of the page with a heading, a body and sometimes buttons below it. Not in our packages yet.
+description: An area of the page with a heading, a body and sometimes buttons below it. Not in the packages yet.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -8,8 +8,8 @@ import Example from '../../../components/Example.astro';
 import PanelDemo from '../../../components/demos/PanelDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, you put it
-together on our surface, as in the code below.
+The web package does not have this part yet. The example shows how it is drawn. Today, on every platform, it is put
+together on a surface, as in the code below.
 
 For an area that stays where it is and has a heading of its own, like the settings of a session or the details of a file. One thing
 in it is a [card](/components/card/). What slides in over the page is a [drawer](/components/drawer/).
@@ -64,8 +64,8 @@ export function SettingsPanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no panel on Kotlin. This is our card, with smaller
-// corners. Its heading opens and closes it.
+// There is no panel on Kotlin. This is a NockerlCard, with
+// smaller corners. Its heading opens and closes it.
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
@@ -96,7 +96,7 @@ NockerlCard(
 <Fragment slot="swift">
 
 ```swift
-// There is no panel on Swift. This is our surface, with a
+// There is no panel on Swift. This is a NockerlSurface, with a
 // heading and a body.
 import NockerlDesign
 

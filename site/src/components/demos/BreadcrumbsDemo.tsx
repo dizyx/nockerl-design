@@ -69,7 +69,7 @@ export default function BreadcrumbsDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-bc-demo__block">
-        <p className="nk-bc-demo__lbl">The way to this page. The last one is where you are</p>
+        <p className="nk-bc-demo__lbl">The way to this page. The last one is the page itself</p>
         <Breadcrumbs items={trail} onNavigate={setLast} />
       </div>
 

@@ -10,7 +10,7 @@ Icons are **stroke-first, monochrome, and token-colored**. There is one home for
 `currentColor` inheritance, and a system-wide change is one edit, not a sweep through hand-rolled
 `<svg>` tags. An icon is a **shape**, never a halo: it carries meaning through silhouette and
 (where paired) a status color, never through a glow or a colored shadow (see
-[How we design](/getting-started/how-we-design/)).
+[How it's designed](/getting-started/how-its-designed/)).
 
 ## The set
 
@@ -73,7 +73,7 @@ situation: as a **knockout**, a solid shape cut out of a colored surface. That i
 family's grammar (Design laws §6): severity and categorical family ride in a **filled status /
 family disc or tile**, with the glyph knocked out to the canvas ink. So the same `check` is an
 outline stroke inline, and a knockout inside a success disc. One geometry, two treatments,
-chosen by the surface, not by a separate "filled" icon set. We do **not** ship a parallel filled
+chosen by the surface, not by a separate "filled" icon set. There is **no** parallel filled
 icon library; filled is a compositing decision, not a glyph variant.
 
 ## Illustrations vs utility glyphs
@@ -82,22 +82,22 @@ icon library; filled is a compositing decision, not a glyph variant.
 There are **two** classes of mark, and they source differently:
 
 - **Illustrations:** the larger, brand-expressive art in **empty states** (an empty inbox, a
-  no-results panel, a first-run canvas). These are **our stroke-SVG brand set on every platform**.
+  no-results panel, a first-run canvas). These are **one stroke-SVG brand set on every platform**.
   Web, Android, and Swift render the *same* Nockerl-drawn illustration so an empty state reads
-  as unmistakably ours, not as a stock OS graphic.
+  as unmistakably Nockerl, not as a stock OS graphic.
 - **Utility glyphs:** the small functional icons on controls (a chevron, a close, a search, a
   trash). These **stay platform-native**: Material Symbols on Android, SF Symbols on Swift, the
   Lucide-geometry `NockerlIcon` on web. They match the OS the user already knows, and the
   cross-platform geometry is close enough that the brand still reads as one system.
 
 The line is **size and role**, not taste: a functional control glyph is native; a brand
-illustration is ours. Iconography never forks the brand on the small stuff and never cedes the
+illustration is Nockerl's. Iconography never forks the brand on the small stuff and never cedes the
 brand on the big stuff.
 </DocCallout>
 
 ## Interactivity reads from treatment
 
-**An icon's treatment tells you whether it is interactive**, before any hover or focus.
+**An icon's treatment says whether it is interactive**, before any hover or focus.
 
 - **Interactive:** a **flat / plain glyph** (a control's own icon) or a **filled-circle-with-height**
   (an icon button / FAB coin). Both sit *up* and read as pressable.

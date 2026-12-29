@@ -1,11 +1,11 @@
 /**
  * NockerlLockup is the name beside its sign: the logo and "Nockerl", or the sign of a product and
- * "Nockerl Voice". It is the one way to write our name, on every surface.
+ * "Nockerl Voice". It is the one way to write the name, on every surface.
  *
  * "Nockerl" is very light (200), the word of the product regular (400) and cyan. Both are in normal
  * words, close together, and a little smaller than the sign (design-laws section 11).
  *
- * The sign comes by itself. A word that is one of our products brings its own, and any other word, or
+ * The sign comes by itself. A word that is a product of Nockerl brings its own, and any other word, or
  * none, keeps the peaks. "Nockerl" takes the text color around it. A tone sets all colors, for a surface
  * that does not follow the theme.
  */
@@ -26,7 +26,7 @@ export interface NockerlLockupProps extends Omit<HTMLAttributes<HTMLSpanElement>
   tone?: NockerlLogoTone | undefined;
   /** Puts the words below the sign. */
   stacked?: boolean | undefined;
-  /** Your own sign instead of ours. Draw it as high as `size`. */
+  /** Another sign instead of the one that comes by itself. It is drawn as high as `size`. */
   mark?: ReactNode;
 }
 
@@ -88,7 +88,7 @@ export const NockerlLockup = forwardRef<HTMLSpanElement, NockerlLockupProps>(fun
   );
 });
 
-/** LEAF: the sign and the words. `mark` takes a drawing, not one of our components. Owns nothing. */
+/** LEAF: the sign and the words. `mark` takes a drawing, not a component. Owns nothing. */
 export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default NockerlLockup;

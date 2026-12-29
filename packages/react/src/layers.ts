@@ -3,7 +3,7 @@
  *
  *   - Escape closes one of them, and nothing else happens with that key.
  *   - Behind a dialog, the rest of the page is asleep: no click, no Tab, no focus, and a screen reader does not find it.
- *     The browser's own `<dialog>` does that too, but it puts our toasts to sleep as well.
+ *     The browser's own `<dialog>` does that too, but it puts the toasts to sleep as well.
  *   - The page holds still.
  *   - The toasts lie above all of them.
  */

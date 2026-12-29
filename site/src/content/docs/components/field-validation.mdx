@@ -9,7 +9,7 @@ import FieldValidationDemo from '../../../components/demos/FieldValidationDemo.t
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-How a field says that something is wrong, or that all is well. It is no part of its own: our fields can do it, like the
+How a field says that something is wrong, or that all is well. It is no part of its own: the fields can do it, like the
 [text field](/components/text-field/) and the [text area](/components/text-area/). Only the list of rules in the last example is
 drawn for this page.
 
@@ -42,7 +42,7 @@ export function NotifyForm() {
         type="email"
         value={email}
         onChange={setEmail}
-        helperText="We send a summary of each run here."
+        helperText="A summary of each run goes here."
         errorText={wrong ? 'Enter an address with an @.' : undefined}
       />
 
@@ -66,7 +66,7 @@ NockerlTextField(
     value = email,
     onValueChange = { email = it },
     label = "Notify email",
-    helperText = "We send run summaries here.",
+    helperText = "A summary of each run goes here.",
     errorText = emailError,          // anything but null turns the field red, and takes the place of the line below it
     modifier = Modifier.fillMaxWidth(),
 )
@@ -83,18 +83,18 @@ import NockerlDesign
 VStack(alignment: .leading, spacing: NockerlSpace.space1) {
     Text("Notify email").nockerlType(.labelMedium)
 
-    TextField("you@example.com", text: $email)
+    TextField("name@example.com", text: $email)
         .textFieldStyle(.plain)
         .nockerlFieldWell()
 
-    // The words are a view of your own. With an icon, nobody
+    // The words are a view of the app. With an icon, nobody
     // needs the color.
     if let emailError {
         Label(emailError, systemImage: "exclamationmark.triangle.fill")
             .nockerlType(.bodySmall)
             .foregroundStyle(NockerlPalette.resolve(colorScheme).statusError)
     } else {
-        NockerlHint("We send run summaries here.")
+        NockerlHint("A summary of each run goes here.")
     }
 }
 ```
@@ -138,7 +138,7 @@ or `statusSuccess` of the palette.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **An error:** `errorText` on the web and on Kotlin. On Swift, it is a view of your own.
+- **An error:** `errorText` on the web and on Kotlin. On Swift, it is a view of the app.
 - **A warning, or that all is well:** only on the web, with `status` and `statusText`.
 - **A star for a field that can't stay empty, and counting the letters:** only on the web.
 </DocCallout>

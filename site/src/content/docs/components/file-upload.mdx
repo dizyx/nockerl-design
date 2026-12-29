@@ -1,6 +1,6 @@
 ---
 title: File upload / dropzone
-description: Takes files that somebody drops or chooses. Not in our packages yet.
+description: Takes files that somebody drops or chooses. Not in the packages yet.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -46,7 +46,7 @@ export function AddFiles({ onFiles }: { onFiles: (files: File[]) => void }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no file upload of ours on Kotlin. This is the picker
+// There is no file upload for Kotlin. This is the picker
 // of Android, for pictures and videos. For other files, the
 // contract is OpenMultipleDocuments.
 import com.dizyx.nockerl.design.components.NockerlIconButton
@@ -66,7 +66,7 @@ NockerlIconButton(
 <Fragment slot="swift">
 
 ```swift
-// There is no file upload of ours on Swift. These two are from
+// There is no file upload for Swift. These two are from
 // the system. Dropping files needs macOS 13 or iOS 16.
 .fileImporter(
     isPresented: $showImporter,

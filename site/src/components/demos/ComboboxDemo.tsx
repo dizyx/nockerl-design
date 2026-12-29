@@ -401,7 +401,7 @@ export default function ComboboxDemo() {
       <div className="nk-cmb-demo__group">
         <p className="nk-cmb-demo__lbl">In groups</p>
         <Combobox label="Model" options={MODELS} value={model} onSelect={choose(setModel)} grouped
-          placeholder="Search models…" helperText="From the cloud, and your own." />
+          placeholder="Search models…" helperText="From the cloud, and from the cluster." />
       </div>
 
       <div className="nk-cmb-demo__group">

@@ -41,7 +41,7 @@ const nameTabs = (list: typeof tabs) =>
       <div class="starlight-aside__content">
         <p>
           The <strong>{nameTabs(published)}</strong> on this page {published.length > 1 ? 'use' : 'uses'} the
-          package you install:{' '}
+          published package:{' '}
           {published.map((tab, index) => (
             <Fragment>{index > 0 && ', and '}<code>{tab.pkg}</code> {tab.from}</Fragment>
           ))}.
@@ -57,7 +57,7 @@ const nameTabs = (list: typeof tabs) =>
       <div class="starlight-aside__content">
         <p>
           The <strong>{nameTabs(reference)}</strong> on this page {reference.length > 1 ? 'show' : 'shows'} how
-          one of our apps builds this, or how we plan to. {reference.length > 1 ? 'They are' : 'It is'} not the
+          an app of Nockerl builds this, or how it will. {reference.length > 1 ? 'They are' : 'It is'} not the
           published package's API, and {reference.length > 1 ? 'they are' : 'it is'} not compiled or checked in
           this repo.
         </p>

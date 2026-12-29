@@ -25,7 +25,7 @@ import type { ComposeContract } from '../compose-contract.js';
 export interface NockerlLanguageBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'> {
   /** The name of the language, however it is written. Without one there is no badge. */
   language?: string | null | undefined;
-  /** A color of your own for this language. Without it, the badge is gray. */
+  /** A color for this language. Without it, the badge is gray. */
   color?: string | undefined;
   /** `sm` is 16 high, and `md` 20. */
   size?: NockerlBadgeSize | undefined;
