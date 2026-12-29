@@ -17,8 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,9 +26,14 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsCompat.Type.statusBars
 import com.dizyx.nockerl.design.components.NockerlNavMark.ASKS
 import com.dizyx.nockerl.design.components.NockerlNavMark.FAILED
 import com.dizyx.nockerl.design.components.NockerlNavMark.NEW
@@ -328,13 +333,15 @@ class NavLineTest {
     @Test
     fun `nothing stands under the bars of the system, and the page gets what is left of them`() {
         val garden = Garden()
-        var bar = 0
+        val bar = 64
         showInChat(content = {
             garden.insets = WindowInsets.systemBars
-            bar = garden.insets.getTop(LocalDensity.current)
             garden.App { Box(Modifier.fillMaxSize().systemBarsPadding().testTag(Garden.PAGE)) }
         }) {
-            assertTrue("this screen has a bar at its top: $bar", bar > 0)
+            val view = (onRoot().fetchSemanticsNode().root as ViewRootForTest).view
+            val insets = WindowInsetsCompat.Builder().setInsets(statusBars(), Insets.of(0, bar, 0, 0)).build()
+            runOnIdle { ViewCompat.dispatchApplyWindowInsets(view, insets) }
+            waitForIdle()
             assertEquals(132f + bar, signs().values.first().y)
             assertEquals("beside the line, the bar is above the page, too", 0f + bar, page().top)
             garden.size = 411 to 860
