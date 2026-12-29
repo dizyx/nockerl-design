@@ -179,7 +179,7 @@ test('one can hit it like something of 48, and what lies beside and below it sta
   await click();
   expect([await at(stop, 0.5, -11), await at(stop, 0.5, -24)]).toEqual(Array(2).fill('stop the reply'));
   // The "Stop" of a job stands right below it.
-  expect(await at('.nk-job .nk-small', 0.2, -20)).toBe('stop a');
+  expect(await at('.nk-job .nk-btn--xs', 0.2, -20)).toBe('stop a');
   expect(await count('.nk-ci-line__list')).toBe(1);
 });
 

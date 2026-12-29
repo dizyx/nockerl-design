@@ -206,7 +206,7 @@ function signaturesOf(sf: ts.SourceFile): Sig[] {
 }
 
 // ── types that are a name for some words ─────────────────────────────────────────
-/** `type NockerlButtonSize = 'sm' | 'md' | 'lg'`, wherever it stands in the package. */
+/** `type NockerlButtonSize = 'xs' | 'sm' | 'md' | 'lg'`, wherever it stands in the package. */
 const WORDS = new Map<string, string[]>();
 for (const rel of new Glob('**/*.{ts,tsx}').scanSync(SRC_ROOT)) {
   if (rel.includes('.test.')) continue;

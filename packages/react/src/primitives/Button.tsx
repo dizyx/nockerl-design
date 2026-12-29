@@ -20,7 +20,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export type NockerlButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'destructive';
-export type NockerlButtonSize = 'sm' | 'md' | 'lg';
+export type NockerlButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
  * NockerlButton extends the native button attributes (minus the ones it owns) so it is fully
@@ -38,7 +38,10 @@ export interface NockerlButtonProps
   text: string;
   /** From the strongest to the quietest: `primary`, `secondary`, `tertiary`, `ghost`. And `destructive`, in red. */
   variant?: NockerlButtonVariant | undefined;
-  /** `sm` is 32 high, `md` 40 and `lg` 48. */
+  /**
+   * `sm` is 32 high, `md` 40 and `lg` 48. `xs` is 22 high, for a row of small words in a card, like "Stop" or "Refresh". It always has the same
+   * quiet look, with a thin gray edge, so the `variant` does not count there.
+   */
   size?: NockerlButtonSize | undefined;
   /** Shows a turning ring before the words, and nobody can click it again. */
   loading?: boolean | undefined;
@@ -122,6 +125,17 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn--destructive:hover:not(:disabled) { background: color-mix(in srgb, var(--color-status-error) 12%, transparent); transform: translateY(-1px); }
 .nk-btn--destructive:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-status-error) 6%, transparent); }
 .nk-btn--destructive:disabled { color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
+/* xs - a button among small words in a card. It has this one look, and none of the variants. */
+.nk-btn--xs { position: relative; flex: 0 0 auto; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 var(--space-2); border-color: var(--color-card-hairline); border-radius: var(--space-2);
+  background: transparent; font-size: var(--font-size-12); font-weight: var(--font-weight-regular); line-height: var(--font-line-height-16); white-space: nowrap; transition: background-color var(--motion-duration-fast); }
+.nk-btn--xs, .nk-btn--xs .nk-btn__stack > .nk-btn__face { gap: calc(var(--space-1) + var(--space-px)); }
+.nk-btn--xs .nk-btn__icon { width: calc(var(--space-3) - var(--space-px)); height: calc(var(--space-3) - var(--space-px)); }
+.nk-btn--xs .nk-btn__icon > svg { width: 100%; height: 100%; }
+/* A finger or a mouse needs 24. */
+.nk-btn--xs::after { content: ""; position: absolute; inset: calc(-1 * var(--space-0-5)); }
+.nk-btn--xs:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
+.nk-btn--xs:focus-visible { outline-offset: 0; }
+.nk-btn--xs:disabled { cursor: default; color: var(--color-on-card-muted); }
 /* pressed (toggle ON) reads by OUTLINE, not fill (design-laws section 6, reduce-fills):
    the selection-weight cyan border plus cyan ink, with no wash. Toggle ON is a STATE, so it
    converts, and the border already existed, so the box is unchanged. Sits after the variant
@@ -181,7 +195,7 @@ export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(f
   const everLoaded = useRef(false);
   if (loading) everLoaded.current = true;
   const reserve = loadingText !== undefined || loading || everLoaded.current;
-  const cls = ['nk-btn', `nk-btn--${variant}`, `nk-btn--${size}`, fullWidth ? 'nk-btn--full' : '', pressed && !isLink ? 'is-pressed' : '', className]
+  const cls = ['nk-btn', size !== 'xs' && `nk-btn--${variant}`, `nk-btn--${size}`, fullWidth ? 'nk-btn--full' : '', pressed && !isLink ? 'is-pressed' : '', className]
     .filter(Boolean)
     .join(' ');
   const inside = (

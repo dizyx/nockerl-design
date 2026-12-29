@@ -16,7 +16,7 @@
  * self-contained and does not depend on the docs theme CSS.
  */
 import { useState } from 'react';
-import { NockerlButton, type NockerlButtonVariant } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlIcon, type NockerlButtonVariant } from '@dizyx/nockerl-react';
 
 // One control radius (--radius-control) and a static fill per variant. Feedback
 // never tweens the fill; only brightness/transform/shadow move. Every visual
@@ -31,6 +31,12 @@ const STYLES = `
 .nk-btn-demo__count b { color: var(--color-accent-primary); }
 `;
 
+const Square = (
+  <NockerlIcon>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+  </NockerlIcon>
+);
+
 const VARIANTS: NockerlButtonVariant[] = ['primary', 'secondary', 'tertiary', 'ghost', 'destructive'];
 
 /**
@@ -40,6 +46,7 @@ const VARIANTS: NockerlButtonVariant[] = ['primary', 'secondary', 'tertiary', 'g
  */
 export default function ButtonDemo() {
   const [clicks, setClicks] = useState(0);
+  const [wraps, setWraps] = useState(true);
   return (
     <div className="nk-btn-demo">
       <style>{STYLES}</style>
@@ -71,6 +78,13 @@ export default function ButtonDemo() {
         <NockerlButton text="Small" variant="primary" size="sm" onClick={() => setClicks((c) => c + 1)} />
         <NockerlButton text="Medium" variant="primary" size="md" onClick={() => setClicks((c) => c + 1)} />
         <NockerlButton text="Large" variant="primary" size="lg" onClick={() => setClicks((c) => c + 1)} />
+      </div>
+
+      <p className="nk-btn-demo__lbl" style={{ marginTop: '20px' }}>The smallest size, among small words in a card</p>
+      <div className="nk-btn-demo__row">
+        <NockerlButton text="Refresh" size="xs" onClick={() => setClicks((c) => c + 1)} />
+        <NockerlButton text="Stop" size="xs" leadingIcon={Square} onClick={() => setClicks((c) => c + 1)} />
+        <NockerlButton text="Wrap lines" size="xs" pressed={wraps} onClick={() => setWraps(!wraps)} />
       </div>
 
       <p className="nk-btn-demo__count">

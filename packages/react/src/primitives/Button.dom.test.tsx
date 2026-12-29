@@ -97,6 +97,20 @@ test('icons live on the resting face only; both compositions stay reserved with 
   m.unmount();
 });
 
+test('the smallest size has one quiet look, whatever variant somebody asks for, and is a button like the others', () => {
+  let clicks = 0;
+  for (const variant of [undefined, 'primary', 'destructive'] as const) {
+    const m = mount(<NockerlButton size="xs" text="Stop" ariaLabel="Stop the tests" variant={variant} className="mine" onClick={() => { clicks += 1; }} />);
+    const button = m.host.querySelector('button')!;
+    act(() => button.click());
+    expect([button.className, button.type, button.getAttribute('aria-label')]).toEqual(['nk-btn nk-btn--xs mine', 'button', 'Stop the tests']);
+    m.render(<NockerlButton size="xs" text="Wrap lines" pressed variant={variant} />);
+    expect(m.host.querySelector('button')!.className).toBe('nk-btn nk-btn--xs is-pressed');
+    m.unmount();
+  }
+  expect(clicks).toBe(3);
+});
+
 test('with an address it is a real link, and somebody\'s own router can take the click', () => {
   const heard: boolean[] = [];
   const ref = React.createRef<HTMLButtonElement>();
