@@ -173,15 +173,16 @@ private fun PhotoStage(
                 .fillMaxSize()
                 .wakes(quiet)
                 .onPreviewKeyEvent {
-                    val way =
-                        when (it.key) {
-                            Key.DirectionRight -> 1
-                            Key.DirectionLeft -> -1
-                            else -> 0
-                        }
                     quiet.wake()
-                    if (way != 0 && it.type == KeyEventType.KeyDown) go(way)
-                    way != 0
+                    val does =
+                        when (it.key) {
+                            Key.DirectionRight -> ({ go(1) })
+                            Key.DirectionLeft -> ({ go(-1) })
+                            Key.Escape -> onDismiss
+                            else -> null
+                        }
+                    if (isOpen && it.type == KeyEventType.KeyDown) does?.invoke()
+                    does != null
                 },
     ) {
         Box(

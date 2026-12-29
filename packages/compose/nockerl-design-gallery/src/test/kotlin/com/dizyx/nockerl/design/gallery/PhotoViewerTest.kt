@@ -1,8 +1,11 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.activity.ComponentDialog
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,6 +40,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlPhoto
 import com.dizyx.nockerl.design.components.NockerlPhotoViewer
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.nockerlPhotoPlace
@@ -148,15 +152,22 @@ class PhotoViewerTest {
 
     @Test
     fun `a double tap goes closer to what lies below the finger, and back`() {
-        photos = Photos.of(listOf(1280 to 800))
+        val halves: @Composable () -> Unit = {
+            Row(Modifier.fillMaxSize()) {
+                for (i in 0..1) Spacer(Modifier.weight(1f).fillMaxHeight().background(Photos.color(i)))
+            }
+        }
+        photos = listOf(NockerlPhoto("0", "Photo 0", 1280, 800, content = halves))
         showLarge(0) {
             val all = screen().photosDown(200f).getValue(0)
             assertEquals("all of it is 257 high", 257f, all.endInclusive - all.start, 2f)
-            touch { doubleClick(Offset(100f, 445f)) }
-            // As close as it has pixels: 1280 of them on 411.
-            val near = screen().photosDown(200f).getValue(0)
-            assertEquals(800f, near.endInclusive - near.start, 3f)
             touch { doubleClick(Offset(300f, 445f)) }
+            // As close as it has pixels: 1280 of them on 411.
+            val near = screen().photosDown(200f).getValue(1)
+            assertEquals(800f, near.endInclusive - near.start, 3f)
+            // Its middle was 95 at the left of the finger, and is three times as far away now.
+            assertEquals(300 - 94.5f * 1280 / 411, screen().photosAt(445f).getValue(1).start, 2f)
+            touch { doubleClick(Offset(100f, 445f)) }
             assertEquals(all, screen().photosDown(200f).getValue(0))
         }
     }
