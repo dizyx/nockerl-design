@@ -59,7 +59,7 @@
       "bubbleMax": {
         "$type": "dimension",
         "$value": "730px",
-        "$description": "Max width of a chat message AND of the chat-input pill, so that the two line up. One width for text and for code: a message does not change its width with what is in it. Android has a value of its own, in platform/android/size.json."
+        "$description": "Max width of a chat message. One width for text and for code: a message does not change its width with what is in it. It is 92 % of columnMax, so that one sees from which side a message comes. Android has a value of its own, in platform/android/size.json."
       },
       "toolCardMax": {
         "$type": "dimension",
@@ -73,8 +73,8 @@
       },
       "columnMax": {
         "$type": "dimension",
-        "$value": "1040px",
-        "$description": "The whole chat COLUMN's cap on very wide surfaces. Tokenizes Android's proven TABLET_LANDSCAPE_COLUMN_CAP_DP (1040)."
+        "$value": "794px",
+        "$description": "Max width of a whole chat: a message, and what is free at the side of the other one. The message box is as wide as all of it. Android has a value of its own, in platform/android/size.json."
       }
     }
   }

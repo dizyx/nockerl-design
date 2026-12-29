@@ -435,7 +435,7 @@ public enum NockerlSize {
     public static let chatBubbleMax: CGFloat = 730
     public static let chatToolCardMax: CGFloat = 560
     public static let chatBannerMax: CGFloat = 540
-    public static let chatColumnMax: CGFloat = 1040
+    public static let chatColumnMax: CGFloat = 794
 }
 
 public struct NockerlTextStyle {
