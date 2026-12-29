@@ -355,6 +355,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
       said={file ? `Changes in ${file}` : 'Changes'}
       name={name || changes}
       language={language}
+      file={file}
       facts={
         <>
           {fresh}

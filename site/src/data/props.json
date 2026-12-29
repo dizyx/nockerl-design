@@ -1139,7 +1139,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The name of the language, in any spelling. It stands in the head like a <code>filename</code>, and beside one in a small label."
+          "description": "The name of the language, in any spelling. It stands in the head like a <code>filename</code>, and beside one in a small label. Its sign stands in front, as far as we have one."
         },
         {
           "name": "showLineNumbers",
