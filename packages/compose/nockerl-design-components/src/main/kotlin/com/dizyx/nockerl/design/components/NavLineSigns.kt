@@ -41,7 +41,6 @@ import kotlinx.coroutines.delay
 internal fun NavLineSigns(
     model: NavLineModel,
     grown: Float,
-    onNew: (() -> Unit)?,
 ) {
     val colors = LocalNockerlColors.current
     val names = rememberNavLineNames()
@@ -61,8 +60,16 @@ internal fun NavLineSigns(
                         }
                     }
                 },
-                { if (hasNames && isSide) NavLineHead(model, onNew, Modifier.behindLine(model, from = NAMES)) },
-                { if (hasNames && !isSide) NavLineList(model, grown, onNew) },
+                { if (hasNames && isSide) NavLineHead(Modifier.behindLine(model, from = NAMES)) },
+                {
+                    if (hasNames && isSide) {
+                        for (state in model.signs) {
+                            if (!state.isSeen || !state.sign.leads) continue
+                            key(state.sign.id) { NavGoesOn(state.sign.stop, grown, Modifier.layoutId(state)) }
+                        }
+                    }
+                },
+                { if (hasNames && !isSide) NavLineList(model, grown) },
                 { if (hasAll) NavLineAll(model, grown) },
             ),
         modifier =
@@ -128,7 +135,7 @@ private fun NavLineSign(
             modifier
                 .semantics {
                     contentDescription = sign.said()
-                    if (sign.id == model.shown || sign.kind == NavSignKind.HEAD) onClick(does, action = null)
+                    if (sign.id == model.shown) onClick(does, action = null)
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
                 }.then(nothing)
                 .then(model.keys.reaches(state, isSide, isMirrored))
@@ -144,6 +151,7 @@ private fun NavLineSign(
             // At the side, the peak of the open one is where its mark would be.
             isMarkAtStart = isOpen && isSide,
             ring = if (state.hasRing) ({ model.frame.let { state.ring.at.toFloat() } }) else null,
+            mark = { model.frame.let { 1 - model.namesStay.toFloat() } },
         )
     }
 }

@@ -237,7 +237,8 @@ class AskedBeforehandTest {
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
             },
-            "the frame of an app" to { NockerlNavLine("pond", {}, NockerlNavStop("pond", "Pond")) { LazyColumn {} } },
+            "the frame of an app" to
+                { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
         )
 
     @Test

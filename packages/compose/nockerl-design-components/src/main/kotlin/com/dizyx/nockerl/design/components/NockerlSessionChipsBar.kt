@@ -282,9 +282,7 @@ private fun WideTool(
     ) {
         Icon(tool.icon, null, Modifier.size(Space.space5.grownWith(14.sp)), tint = ink)
         Text(tool.label, color = ink, style = words, maxLines = 1)
-        if (tool.count >
-            0
-        ) {
+        if (tool.count > 0) {
             Text("${tool.count}", color = if (isOpen) ink else colors.onChromeMuted, style = words, maxLines = 1)
         }
     }

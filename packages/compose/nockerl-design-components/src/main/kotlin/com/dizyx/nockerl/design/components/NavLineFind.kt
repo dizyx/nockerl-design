@@ -6,11 +6,12 @@ internal class NavGroup(
     val projects: List<NavSign>,
 )
 
-/** Something in the list of all projects, and where it belongs when that is not clear by itself. */
+/** Something in the list of all projects. */
 internal class NavFound(
     val sign: NavSign,
+    /** Its organization, when that is not clear by itself. */
     val where: String?,
-    /** It only stands here because it has no room on the line. */
+    /** It stands above all others, because it has no room on the line. */
     val isHidden: Boolean = false,
 )
 
@@ -27,13 +28,13 @@ internal fun findAll(
 ): List<NavFound> {
     if (words.isBlank()) {
         val projects = groups.firstOrNull { it.name == chosen }?.projects.orEmpty()
-        val known = groups.flatMap { it.projects }.mapTo(mutableSetOf()) { it.id }
-        return hidden.filter { it.id !in known }.map { NavFound(it, it.project, isHidden = true) } +
-            projects.map { NavFound(it, null) }
+        val above = hidden.mapTo(mutableSetOf()) { it.id }
+        return hidden.map { NavFound(it, it.group, isHidden = true) } +
+            projects.filter { it.id !in above }.map { NavFound(it, null) }
     }
     val all =
         groups.flatMap { group -> group.projects.map { NavFound(it, group.name) } } +
-            (on.sessions + on.places).map { NavFound(it, it.project) }
+            (on.projects + on.places).map { NavFound(it, it.group) }
     return all
         .filter { it.sign.isMeantBy(words) }
         .sortedByDescending { it.sign.howWell(words) }
