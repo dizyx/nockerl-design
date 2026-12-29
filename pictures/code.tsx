@@ -9,7 +9,7 @@ import { NockerlCodeBlock, NockerlMessage, type NockerlCodeBlockProps } from '..
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
-const root = createRoot(picture);
+let root = createRoot(picture);
 
 /** Shows a box, and waits until the browser has drawn it. With another `key` it is a new one. */
 async function show(props: NockerlCodeBlockProps, key = 'box'): Promise<void> {
@@ -40,7 +40,7 @@ async function showFromServer(props: NockerlCodeBlockProps): Promise<void> {
   const box = <NockerlCodeBlock {...props} />;
   picture.innerHTML = renderToString(box);
   await frames();
-  hydrateRoot(picture, box);
+  root = hydrateRoot(picture, box);
   await frames();
 }
 

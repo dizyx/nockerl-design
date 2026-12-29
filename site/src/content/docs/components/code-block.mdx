@@ -20,6 +20,7 @@ import DocCallout from '../../../components/DocCallout.astro';
   shown.
 - **A small gray sign says which language it is,** for 33 of them. It goes by the `language`, in any spelling, or by the ending of
   the `filename`.
+- **The words have [colors](#colors),** in the languages of every day. What a command prints stays gray.
 - **A long line scrolls sideways,** or breaks with `wrap`. That is better for a command, and it never breaks after a
   hyphen. So `--tests` stays in one piece.
 - **A long output is cut after `maxLines`,** and a click shows all of it. There is never a second scroll bar in the page.
@@ -32,33 +33,20 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 ```tsx
 import { NockerlCodeBlock } from '@dizyx/nockerl-react';
-import type { NockerlCodePiece } from '@dizyx/nockerl-react';
-
-// The colors come from a highlighter: a list of lines, and each
-// line is a list of pieces. A piece without a kind is plain text.
-const file: NockerlCodePiece[][] = [
-  [
-    { text: 'const', kind: 'keyword' },
-    { text: ' limit = ' },
-    { text: '30_000', kind: 'number' },
-    { text: ';' },
-  ],
-  [{ text: '// in milliseconds', kind: 'comment' }],
-];
 
 export function Reply() {
   return (
     <>
+      {/* The words get their colors by the language. */}
       <NockerlCodeBlock
         filename="src/net/backoff.ts"
         language="TypeScript"
-        code={file}
+        code={source}
         showLineNumbers
         firstLine={12}
         highlightLines={[12]}   // by the number that stands in front of it
       />
 
-      {/* Plain text is fine as well. */}
       <NockerlCodeBlock filename="Output" code={output} maxLines={12} />
       <NockerlCodeBlock filename="Command" code={command} wrap />
 
@@ -194,10 +182,42 @@ The header also has a copy button. The code is set in the system's monospaced fo
 </Fragment>
 </DocTabs>
 
+## Colors
+
+On the web, the words of a code get their colors by themselves in TypeScript, JavaScript, React, Kotlin, Swift, Python,
+Rust, Go, SQL, Bash, JSON, YAML, CSS, HTML, Astro, Svelte, Vue and XML. The `language` says which one it is, in any
+spelling, or the ending of the `filename`. In every other language the code stays gray, and `colors={false}` turns the
+colors off.
+
+- **They come from short lists of rules,** and nothing really reads the code. So at an odd place a word can have the
+  wrong color. The text is always the right one.
+- **A line gets its colors when it is finished,** while the code is still being written. So no color jumps.
+- **In a `console`** only what stands behind a `$` has colors. The rest is what came back.
+- **A line with 2,000 letters or more** stays gray, as in a file that a program has made smaller.
+
+An app that has the colors already passes the code in pieces. Their kinds are `keyword`, `function`, `string`, `number`,
+`type` and `comment`, and they have the six [colors for code](/foundations/color/#colors-for-code):
+
+```tsx
+import { NockerlCodeBlock, type NockerlCodePiece } from '@dizyx/nockerl-react';
+
+// A list of lines, and each line is a list of pieces.
+// A piece without a kind is gray.
+const limit: NockerlCodePiece[][] = [
+  [
+    { text: 'const', kind: 'keyword' },
+    { text: ' limit = ' },
+    { text: '30_000', kind: 'number' },
+    { text: ';' },
+  ],
+  [{ text: '// in milliseconds', kind: 'comment' }],
+];
+
+export const Limit = () => <NockerlCodeBlock filename="limit.ts" code={limit} />;
+```
+
 ## Good to know
 
-- **The kinds of a piece** are `keyword`, `function`, `string`, `number`, `type` and `comment`. They have the six
-  [colors for code](/foundations/color/#colors-for-code).
 - **Tables and trees from a command are straight.** Space Mono has no lines for them, so they come from another font, where
   they are a little wider or narrower. On the web, that font is made exactly as wide. On Android, each sign gets the room of
   one letter. A Chinese letter and an emoji have the room of two, as in a terminal.
@@ -212,8 +232,8 @@ The header also has a copy button. The code is set in the system's monospaced fo
   [code panel](/components/code-panel/).
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On Kotlin, `code` can also be an
-  `AnnotatedString`.
+- **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On the web, a text gets them by itself.
+  On Kotlin they come along with it, in pieces or as an `AnnotatedString`.
 - **Swift:** has no signs of languages yet.
 - **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
 - **Font:** the web and Kotlin use Space Mono, and Swift the monospaced font of the system.

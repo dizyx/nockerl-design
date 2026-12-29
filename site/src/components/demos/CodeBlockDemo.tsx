@@ -4,7 +4,6 @@
  */
 import { useState } from 'react';
 import { NockerlCodeBlock, NockerlFacetedBackground, NockerlMessage, NockerlSurface, NockerlSwitch } from '@dizyx/nockerl-react';
-import { colored } from './_colored';
 
 const STYLES = `
 .nk-cbd { display: flex; flex-direction: column; gap: var(--space-6); font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
@@ -19,16 +18,16 @@ const STYLES = `
 .nk-cbd__card p { margin: 0; font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 
-const KOTLIN = colored(`k|suspend fun| f|reconnect|(attempt: t|Int|) {
-  delay(nextDelay(attempt)) c|// at most 30 s|
-}`);
+const KOTLIN = `suspend fun reconnect(attempt: Int) {
+  delay(nextDelay(attempt)) // at most 30 s
+}`;
 
-const TYPESCRIPT = colored(`k|import| { nextDelay } k|from| s|'./backoff'|;
+const TYPESCRIPT = `import { nextDelay } from './backoff';
 
-k|export async function| f|reconnect|(attempt: t|number|) {
-  k|await| f|sleep|(f|nextDelay|(attempt)); c|// at most 30 s, and a little randomness, so that not every client comes back at once|
-  k|if| (attempt > n|12|) k|throw new| t|Error|(s|'The gateway does not answer'|);
-}`);
+export async function reconnect(attempt: number) {
+  await sleep(nextDelay(attempt)); // at most 30 s, and a little randomness, so that not every client comes back at once
+  if (attempt > 12) throw new Error('The gateway does not answer');
+}`;
 
 const TABLE = `┌─────────────────┬─────────┬────────┐
 │ test            │ time    │ result │
@@ -42,7 +41,7 @@ src/net
 const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
 const OUTPUT = ['> Task :app:compileDebugKotlin', '> Task :app:testDebugUnitTest', ...Array.from({ length: 211 }, (_, i) => `ChatListTest > case ${i + 1} PASSED`), 'BUILD SUCCESSFUL in 18s'].join('\n');
 
-const LONG_FILE = Array.from({ length: 5000 }, (_, i) => colored(`k|export const| f|delay${i + 1}| = (attempt: t|number|) => f|nextDelay|(attempt) + n|${i + 1}|;`)[0]!);
+const LONG_FILE = Array.from({ length: 5000 }, (_, i) => `export const delay${i + 1} = (attempt: number) => nextDelay(attempt) + ${i + 1};`).join('\n');
 
 export default function CodeBlockDemo() {
   const [breaks, setBreaks] = useState(false);

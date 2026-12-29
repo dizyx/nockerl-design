@@ -5,9 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   NockerlAvatar, NockerlBadge, NockerlButton, NockerlChatInput, NockerlChip, NockerlCodeBlock, NockerlFacetedBackground, NockerlGauge, NockerlIcon, NockerlLink,
   NockerlMessage, NockerlSegmentedControl, NockerlSlider, NockerlSparkline, NockerlStatusDot, NockerlSurface, NockerlSwitch, NockerlSystemLine, NockerlToast, NockerlToolCard,
-  type NockerlRunningJob,
+  type NockerlCodePiece, type NockerlRunningJob,
 } from '@dizyx/nockerl-react';
-import { colored } from './demos/_colored';
 
 const nothing = (): void => {};
 const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
@@ -96,7 +95,15 @@ export function StartStage(): ReactNode {
   );
 }
 
-const CODE = colored(`k|export function| f|peaks|(line: t|number|) {\n  k|return| [n|1|, n|2|, n|3|].f|map|((n) => n * line);\n}`);
+/** A box without a head does not say its language, so the colors come along with the code. */
+const CODE: NockerlCodePiece[][] = [
+  [{ text: 'export function', kind: 'keyword' }, { text: ' ' }, { text: 'peaks', kind: 'function' }, { text: '(line: ' }, { text: 'number', kind: 'type' }, { text: ') {' }],
+  [
+    { text: '  ' }, { text: 'return', kind: 'keyword' }, { text: ' [' }, { text: '1', kind: 'number' }, { text: ', ' }, { text: '2', kind: 'number' }, { text: ', ' },
+    { text: '3', kind: 'number' }, { text: '].' }, { text: 'map', kind: 'function' }, { text: '((n) => n * line);' },
+  ],
+  [{ text: '}' }],
+];
 
 function View(): ReactNode {
   const [view, setView] = useState('chat');
