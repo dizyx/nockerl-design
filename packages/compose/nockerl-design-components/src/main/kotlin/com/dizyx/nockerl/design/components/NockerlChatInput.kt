@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -132,7 +131,7 @@ fun NockerlChatInput(
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.widthIn(max = NockerlSize.chatBubbleMax).fillMaxWidth()) {
+        Column(modifier = Modifier.atMostWide(NockerlSize.chatBubbleMax).fillMaxWidth()) {
             if (attachments.isNotEmpty()) {
                 NockerlAttachmentPopover(
                     attachments = attachments,

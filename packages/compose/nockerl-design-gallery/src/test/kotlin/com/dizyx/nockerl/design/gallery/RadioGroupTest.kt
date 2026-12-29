@@ -14,6 +14,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -153,6 +154,11 @@ class RadioGroupTest {
             waitForIdle()
             val said = onNode(words).fetchSemanticsNode().config
             assertEquals("Select an option to continue", said.getOrNull(SemanticsProperties.Error))
+            assertEquals(
+                "a screen reader hears it",
+                LiveRegionMode.Polite,
+                said.getOrNull(SemanticsProperties.LiveRegion),
+            )
         }
     }
 

@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
  * @param label its name for a screen reader, when the keyboard stops at it.
  * @param shape the line that shows where the keyboard is follows this shape.
  * @param edge so much room does the frame around it need.
+ * @param place tells what scrolls how wide its place is, when somebody asks beforehand how high it will be.
  */
 @Composable
 internal fun Modifier.scrollsSideways(
@@ -44,7 +45,8 @@ internal fun Modifier.scrollsSideways(
     label: String,
     shape: Shape,
     edge: Dp,
-): Modifier = reachedByKeys(state, label, shape).padding(edge).horizontalScroll(state)
+    place: PlaceToScroll,
+): Modifier = reachedByKeys(state, label, shape).padding(edge).then(place.modifier).horizontalScroll(state)
 
 /** The part of it for the keyboard, when only something inside of this scrolls. */
 @Composable

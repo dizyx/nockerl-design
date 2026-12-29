@@ -30,6 +30,7 @@ import com.dizyx.nockerl.design.components.NockerlAvatar
 import com.dizyx.nockerl.design.components.NockerlAvatarSize
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
+import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -59,6 +60,9 @@ import com.dizyx.nockerl.design.components.NockerlRadioVariant
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
+import com.dizyx.nockerl.design.components.NockerlStep
+import com.dizyx.nockerl.design.components.NockerlStepper
+import com.dizyx.nockerl.design.components.NockerlStepperOrientation.VERTICAL
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
@@ -133,6 +137,11 @@ class AskedBeforehandTest {
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "a table with much to say" to {
+                val rows = listOf(listOf("backoff.ts", REASON), listOf(REASON, "12"))
+                NockerlProseTable(listOf("File", "What it does"), rows)
+            },
+            "a table that scrolls" to { NockerlProseTable(List(9) { "Column" }, listOf(List(9) { REASON })) },
             "a plain table" to { Settings() },
             "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
             "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
@@ -214,23 +223,43 @@ class AskedBeforehandTest {
                     )
                 },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
+            "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
+            "steps below each other" to {
+                NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
+            },
         )
 
     @Test
-    fun `every part says beforehand how high it will be`() {
+    fun `every part says beforehand how high it will be`() = asked(1f, 1.3f, 2f)
+
+    @Test
+    fun `it does so when it gets all of the room, too`() = asked(1f, takesAll = true)
+
+    /** Some parts are never wider than their words can be read. They have to ask for that width, and not for all the room. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xxhdpi")
+    fun `and on a wide screen`() = asked(1f, takesAll = true)
+
+    /** @param takesAll all of the room is for the part. Without it, a row first asks how wide it wants to be. */
+    private fun asked(
+        vararg fontScales: Float,
+        takesAll: Boolean = false,
+    ) {
+        val wrong = mutableListOf<String>()
         for ((name, part) in parts) {
-            for (fontScale in listOf(1f, 1.3f, 2f)) {
+            for (fontScale in fontScales) {
                 showInChat(density = 2.625f, fontScale = fontScale, content = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Beside(Modifier.testTag("alone"), part)
-                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                        Beside(Modifier.testTag("alone"), takesAll, part)
+                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), takesAll, part)
                     }
                 }) {
                     val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
-                    assertEquals("$name, letters $fontScale times as large", alone, asked)
+                    if (alone != asked) wrong += "$name, letters $fontScale times as large: $alone, but it said $asked"
                 }
             }
         }
+        assertEquals(emptyList<String>(), wrong)
     }
 
     @Test
@@ -261,8 +290,8 @@ class AskedBeforehandTest {
     ) {
         showInChat(density = 2.625f, content = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Beside(Modifier.testTag("alone"), part)
-                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                Beside(Modifier.testTag("alone"), takesAll = false, part)
+                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), takesAll = false, part)
                 // What a finger hits can reach a little below the last part. Without some room there, `performScrollTo`
                 // never ends.
                 Box(Modifier.height(50.dp))
@@ -304,10 +333,11 @@ class AskedBeforehandTest {
     @Composable
     private fun Beside(
         modifier: Modifier,
+        takesAll: Boolean,
         part: @Composable () -> Unit,
     ) = Row(modifier) {
         Box(Modifier.width(2.dp).fillMaxHeight())
-        Box { part() }
+        Box(if (takesAll) Modifier.weight(1f) else Modifier) { part() }
     }
 
     private companion object {
