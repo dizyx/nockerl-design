@@ -22,6 +22,12 @@ export function pull(one: Moving, to: number, { stiffness, damping }: Spring): v
   one.at += one.speed / 1000;
 }
 
+/** 0 up to `from`, 1 from `to` on, and a soft way up in between. For what follows a movement, like how much one sees of something. */
+export const rises = (value: number, from = 0, to = 1): number => {
+  const part = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return part * part * (3 - 2 * part);
+};
+
 /** Whether nobody can see it move any more. `pixels` is how far it is from 0 to 1. */
 export const isStill = (one: Moving, to: number, pixels: number): boolean => Math.abs(one.at - to) * pixels < 0.25 && Math.abs(one.speed) * pixels < 2.5;
 

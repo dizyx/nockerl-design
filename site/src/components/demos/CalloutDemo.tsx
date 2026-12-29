@@ -16,7 +16,7 @@ const STYLES = `
 .nk-co-demo { font-family: var(--font-family-sans); display: flex; flex-direction: column; gap: var(--space-6); max-width: 620px; }
 .nk-co-demo__group { display: flex; flex-direction: column; gap: var(--space-4); }
 .nk-co-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 /* faux body copy around a callout, proving the embedded-in-content feel */
 .nk-co-demo__prose { color: var(--color-on-canvas-muted); font-size: var(--font-size-14);
   line-height: var(--font-line-height-20); margin: 0; }

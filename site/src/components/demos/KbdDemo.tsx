@@ -17,7 +17,7 @@ import { NockerlKbd } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-kbd-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-kbd-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-kbd-demo__lbl:not(:first-child) { margin-top: var(--space-6); }
 /* a row of caps: single keys sit in a wrapping row; a chord is a TIGHT flex group so the
    caps read as one shortcut (the same .nk-cmd__keys idiom the command palette uses). */

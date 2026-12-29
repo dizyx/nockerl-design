@@ -76,7 +76,7 @@ export const NOCKERL_PROSE_STYLES = `
 .nk-prose-table.nk-prose-table--plain { border: 0; border-radius: 0; }
 .nk-prose-table.nk-prose-table--plain > table { border-collapse: collapse; color: var(--color-on-card); font: var(--font-weight-regular) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-mono); }
 .nk-prose-table.nk-prose-table--plain > table :is(th, td) { box-sizing: border-box; padding: calc(var(--space-1) + var(--space-px)) var(--space-2) calc(var(--space-1) + var(--space-px)) 0; border: 0; border-bottom: var(--space-px) solid var(--color-card-hairline); background: none; text-align: left; vertical-align: top; overflow-wrap: normal; }
-.nk-prose-table.nk-prose-table--plain > table th { padding-block: var(--space-1); color: var(--color-on-card-muted); font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); }
+.nk-prose-table.nk-prose-table--plain > table th { padding-block: var(--space-1); color: var(--color-on-card-muted); font-family: var(--font-family-sans); font-weight: var(--font-weight-label); }
 .nk-prose-table.nk-prose-table--plain > table td:nth-child(n + 3) { color: var(--color-on-card-muted); }
 
 /* The rest ends where another part of ours begins. It stands inside of :scope for the same reason. */
@@ -108,7 +108,7 @@ export const NOCKERL_PROSE_STYLES = `
   ol:not([type]) { list-style: decimal; }
   li { padding-left: var(--nk-prose-beside); }
   li::marker { color: var(--nk-prose-point-ink); font-variant-numeric: tabular-nums; }
-  ol > li::marker { font-weight: var(--font-weight-medium); }
+  ol > li::marker { font-weight: var(--font-weight-label); }
 
   a { color: var(--nk-lnk-ink); font-weight: var(--nk-prose-link); text-underline-offset: var(--nk-prose-link-below);
     text-decoration: underline var(--space-px) var(--nk-prose-link-line); }
@@ -130,7 +130,7 @@ export const NOCKERL_PROSE_STYLES = `
   th, td { padding: var(--space-2) var(--space-3); border: 0 solid var(--color-divider); border-width: 0 0 var(--space-px) var(--space-px); vertical-align: top; }
   :is(th, td):first-child { border-left-width: 0; }
   tbody > :last-child > * { border-bottom-width: 0; }
-  th { background: var(--color-card-surface3); font-weight: var(--font-weight-medium); }
+  th { background: var(--color-card-surface3); font-weight: var(--font-weight-label); }
   th:not([align]) { text-align: left; }
   table:not(.nk-prose-table > table) { ${FRAME} display: block; width: fit-content; max-width: 100%; }
 

@@ -152,7 +152,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   width: 28px; height: 28px; border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label);
 }
 .nk-li__lead--avatar { width: 28px; }
 /* leading ICON (action rows), sized like the row's other glyphs; tints via currentColor. */
@@ -163,7 +163,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li--danger .nk-li__lead { color: var(--color-status-error); }
 /* text block */
 .nk-li__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); color: var(--color-on-card);
+.nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-li__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

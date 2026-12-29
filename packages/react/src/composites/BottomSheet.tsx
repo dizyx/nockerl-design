@@ -103,7 +103,8 @@ export interface NockerlBottomSheetProps {
 // takes both classes.
 export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-panel.nk-surface {
-  width: 100%; display: flex; flex-direction: column; color: var(--color-on-card-alt);
+  /* As wide as the window on a phone. In a wide one it stands in the middle. */
+  width: 100%; max-width: var(--size-sheet-max); display: flex; flex-direction: column; color: var(--color-on-card-alt);
   border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card);
   border-bottom-left-radius: 0; border-bottom-right-radius: 0;
   border: 0; border-top: var(--space-px) solid var(--color-alt-hairline); will-change: transform;

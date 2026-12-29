@@ -43,6 +43,15 @@ Nockerl type is **never set heavier than 500** (medium). There is no 600 or 700 
 Nockerl, means 500. The older names `semibold` and `bold` are 500 as well. On the web they go with
 3.0, because Tailwind has the same two names with 600 and 700. Take `--font-weight-medium`.
 
+## Small words are 400
+
+500 begins at a size of 16. The name of a field, an entry of a menu, a tag, a tab, a state, the title of a toast: everything
+that is smaller and no running text is **400**. On the web it is `--font-weight-label`, and in Swift `Font.Weight.nockerlLabel`,
+so one line changes all of them.
+
+- What is chosen has the same weight as its neighbors, so nothing moves when somebody chooses.
+- In a running text, a stressed word, a heading and a link keep their 500 at any size. There they have to be found.
+
 ## Emphasis by contrast, never additive bold
 
 Emphasis jumps to the **far weight pole**, never to "a bit bolder." There are two poles:

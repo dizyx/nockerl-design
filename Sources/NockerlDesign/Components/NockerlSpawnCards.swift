@@ -85,7 +85,7 @@ public struct NockerlSpawnBlockCard<Children: View>: View {
                 SpawnFamilyTile()
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                         .foregroundColor(palette.onCard)
                     if let subtitle {
                         Text(subtitle)
@@ -216,7 +216,7 @@ struct NockerlSpawnStatusChip: View {
                 pulse: animate && status == .running
             )
             Text(label ?? status.label)
-                .font(.nockerl(size: NockerlFontSize.size10, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
                 .foregroundColor(NockerlContrast.softInk(status.color(in: palette), in: palette))
             if let elapsed {
                 Text(elapsed)

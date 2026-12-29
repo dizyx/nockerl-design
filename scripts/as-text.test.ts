@@ -3,6 +3,7 @@ import { Glob } from 'bun';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { allPages, listOfPages, pageAsText, type Page, type Site } from '../site/src/as-text';
+import { wip } from '../site/src/wip';
 
 const DOCS = join(import.meta.dir, '../site/src/content/docs');
 const FENCE = /^([ \t]*)(`{3,})[^\n]*\n[\s\S]*?^\1\2[ \t]*$/gm;
@@ -125,8 +126,11 @@ describe('all of our pages', () => {
     const all = allPages(site);
     for (const { id, title } of pages) {
       expect(list.split(`](https://design.example/${id}.txt): `)).toHaveLength(2);
-      expect(all.split(`# ${title}\n\n`).length).toBeGreaterThan(1);
+      expect([title, `${title} (WIP)`].filter((name) => all.includes(`# ${name}\n\n`))).toHaveLength(1);
     }
     expect(list).toContain('This is version 1.2.3.');
+    // The parts that are not finished say so there, too.
+    expect(list.match(/^- \[.* \(WIP\)\]/gm)).toHaveLength(wip.size);
+    expect(all.match(/^# .* \(WIP\)$/gm)).toHaveLength(wip.size);
   });
 });

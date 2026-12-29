@@ -17,6 +17,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { CardLabel } from '../primitives/CardLabel.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { unseen, unseenSaid } from '../unseen.js';
@@ -114,7 +115,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .nk-head__fact { min-width: 0; overflow-wrap: anywhere; color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-head__code { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
-.nk-head__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-head__said { ${ONLY_SAID} }
 @media (prefers-reduced-motion: reduce) { .nk-head__all, .nk-head__arrow svg { transition: none; } }
 `;
 

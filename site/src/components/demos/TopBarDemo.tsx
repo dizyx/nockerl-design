@@ -96,7 +96,7 @@ const STYLES = `
 }
 
 /* ── Title slot: left-aligned default, or centered (the Android idiom) ── */
-.nk-tb__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.nk-tb__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .nk-tb__title--lead { flex: 1 1 auto; }
 /* centered: absolutely centered to the BAR so side clusters don't shift it (Box idiom) */
 .nk-tb__title--center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 50%; text-align: center; }
@@ -106,7 +106,7 @@ const STYLES = `
 .nk-tb__crumbs { display: inline-flex; align-items: center; gap: var(--space-1); flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .nk-tb__crumb-sep { color: var(--color-on-chrome-muted); display: inline-flex; flex: 0 0 auto; opacity: .6; }
 .nk-tb__crumb-sep svg { width: 14px; height: 14px; }
-.nk-tb__crumb--here { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nk-tb__crumb--here { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-chrome); white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .nk-tb__spacer { flex: 1 1 auto; min-width: var(--space-2); }
 
@@ -145,7 +145,7 @@ const STYLES = `
 
 /* ── CONTEXTUAL / selection top bar: replaces the chrome with a cyan-tinted bar ── */
 .nk-tb-demo .nk-tb--select { background: color-mix(in srgb, var(--color-accent-primary) 14%, var(--color-chrome-surface)); }
-.nk-tb__sel-count { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; }
+.nk-tb__sel-count { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-chrome); white-space: nowrap; }
 .nk-tb__sel-actions { display: inline-flex; align-items: center; gap: var(--space-1); }
 
 /* ── Mock content region under the bar (so the boundary reads as the divide) ──── */
@@ -160,7 +160,7 @@ const STYLES = `
 
 /* ── showcase scaffolding ── */
 .nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-tb-demo__sec + .nk-tb-demo__sec { margin-top: var(--space-6); }
 .nk-tb-demo__grid { display: grid; gap: var(--space-5); }
 /* the demo scaffolding controls are now real <NockerlButton>s; this row only lays them out */

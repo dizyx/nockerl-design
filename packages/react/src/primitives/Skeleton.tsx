@@ -8,6 +8,7 @@ import { createContext, forwardRef, useContext } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 export type NockerlSkeletonShape = 'line' | 'heading' | 'avatar' | 'thumb' | 'button' | 'chip';
 export type NockerlSkeletonMotion = 'pulse' | 'shimmer';
@@ -54,7 +55,7 @@ export const NOCKERL_SKELETON_STYLES = `
 .nk-sk--shimmer::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 60%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-on-card) 14%, transparent), transparent); transform: translateX(-120%); animation: nk-sk-sweep 1.6s cubic-bezier(.4,0,.2,1) infinite; }
 @keyframes nk-sk-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(280%); } }
 .nk-sk-group { position: relative; }
-.nk-sk-group__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-sk-group__said { ${ONLY_SAID} }
 @media (prefers-reduced-motion: reduce) {
   .nk-sk--pulse { animation: none; opacity: .85; }
   .nk-sk--shimmer::after { animation: none; opacity: 0; }

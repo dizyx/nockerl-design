@@ -14,7 +14,7 @@ const STYLES = `
 .nk-lkd { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 .nk-lkd__sec + .nk-lkd__sec { margin-top: var(--space-8); }
 .nk-lkd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-4); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-4); }
 .nk-lkd__row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-end; }
 /* The names stand below each other, so that every "Nockerl" starts at the same place. */
 .nk-lkd__col { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }

@@ -141,11 +141,11 @@ export const NOCKERL_TREE_STYLES = `
 /* Label: folders read heavier than files (the canonical weight split). */
 .nk-tree__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-13); line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-tree__label--folder { font-weight: var(--font-weight-medium); }
+.nk-tree__label--folder { font-weight: var(--font-weight-label); }
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
 
 /* Trailing count badge: accent-soft wash + a cyan label mixed with the card's ink (modified-child / done-total). */
-.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-medium);
+.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   font-family: var(--font-family-mono); line-height: 1; padding: var(--space-0-5) var(--space-1);
   border-radius: var(--radius-track); color: ${softInk('var(--color-accent-primary)')}; background: var(--color-accent-primary-soft);
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 26%, transparent); }

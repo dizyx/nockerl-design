@@ -66,9 +66,9 @@ const STYLES = `
 .nk-cb-demo__grid { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: flex-start; }
 .nk-cb-demo__cell { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .nk-cb-demo__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-cb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cb-demo__sect { margin-top: var(--space-6); }
 .nk-cb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-cb-demo__count b { color: var(--color-accent-primary); }

@@ -40,7 +40,7 @@ const STYLES = `
 
 /* ── Realistic mini-contexts so alignment is provable ────────────────────── */
 .nk-dv-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-dv-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-5); }
 .nk-dv-demo__grid + .nk-dv-demo__grid { margin-top: var(--space-6); }
 
@@ -62,7 +62,7 @@ const STYLES = `
 .nk-dv-pad { padding: var(--space-4); }
 .nk-dv-pad + .nk-dv-pad { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-dv-copy { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
-.nk-dv-copy--head { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium);
+.nk-dv-copy--head { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-label);
   margin: 0 0 var(--space-2); }
 
 /* Inline row proving the VERTICAL rule matches text height. */
@@ -76,7 +76,7 @@ const STYLES = `
 .nk-dv-chrome { background: var(--color-chrome-surface); border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   border: var(--space-px) solid var(--color-chrome-hairline); border-bottom: 0; overflow: hidden; }
 .nk-dv-chrome__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
-.nk-dv-chrome__title { font-size: var(--font-size-13); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); }
+.nk-dv-chrome__title { font-size: var(--font-size-13); font-weight: var(--font-weight-label); color: var(--color-on-chrome); }
 .nk-dv-chrome__sub { font-size: var(--font-size-12); color: var(--color-on-chrome-muted); }
 .nk-dv-chrome__below { padding: var(--space-4); background: var(--color-canvas);
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
@@ -184,7 +184,7 @@ export default function DividerDemo() {
             <div className="nk-dv-pad">
               {/* The cyan vertical anchor: the RecordingHUD pill idiom. */}
               <div className="nk-dv-inline">
-                <span className="nk-dv-inline__item" style={{ fontWeight: 'var(--font-weight-semibold)' }}>Nockerl</span>
+                <span className="nk-dv-inline__item" style={{ fontWeight: 'var(--font-weight-label)' }}>Nockerl</span>
                 <NockerlDivider orientation="vertical" tone="accent" />
                 <span className="nk-dv-inline__item--muted">listening…</span>
               </div>

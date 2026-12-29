@@ -40,7 +40,7 @@ import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlKbd, NockerlMenu,
 
 const STYLES = `
 .nk-mn-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-mn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-mn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-mn-demo__hint { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: var(--space-1) 0 var(--space-3); }
 /* key hints in the caption are now the shared NockerlKbd primitive (self-styled raised keycap). */
 .nk-mn-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
@@ -53,7 +53,7 @@ const STYLES = `
 .nk-mn-bar { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); min-height: 320px; }
 .nk-mn-bar__col { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
 .nk-mn-bar__col--end { align-items: flex-end; }
-.nk-mn-bar__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+.nk-mn-bar__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 /* the LABELLED triggers (Actions / View) are now the real NockerlButton primitive (secondary
    idiom): text + a trailing chevron riding NockerlButton's trailingIcon slot; NockerlButton owns the
    resting / hover / press / focus recipe. The kebab overflow trigger is the PLAIN

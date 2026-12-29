@@ -24,6 +24,7 @@ import { NockerlSpinner } from '../primitives/Spinner.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
 
@@ -61,7 +62,7 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
   font-family: var(--font-family-sans);
 }
 .nk-tw__head { display: flex; align-items: center; gap: var(--space-2); }
-.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
+.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-tw__count { flex-shrink: 0; margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tw__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -80,10 +81,8 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw__item--done .nk-tw__label { color: var(--color-on-card-muted); }
 /* BLOCKED voices the reason warm; the label stays neutral ink (color never alone). */
 .nk-tw__item--blocked .nk-tw__detail { color: var(--color-status-warning); }
-/* visually-hidden state words for assistive tech (self-contained, no docs-theme dep) */
-.nk-tw .nk-tw__sr { position: absolute; width: var(--space-px); height: var(--space-px);
-  margin: calc(-1 * var(--space-px)); padding: 0; overflow: hidden; clip-path: inset(50%);
-  white-space: nowrap; border: 0; }
+/* How a step is doing, for a screen reader. */
+.nk-tw .nk-tw__sr { ${ONLY_SAID} }
 `;
 
 const GLYPH: Record<Exclude<NockerlTodoState, 'running'>, ReactNode> = {

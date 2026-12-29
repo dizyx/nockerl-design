@@ -60,12 +60,12 @@ const STYLES = `
 .nk-pg-tones { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-pg-tone { display: flex; align-items: center; gap: var(--space-4); }
 .nk-pg-tone__tag { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); min-width: var(--space-16); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); min-width: var(--space-16); }
 
 /* demo chrome */
 .nk-pg-demo__block + .nk-pg-demo__block { margin-top: var(--space-6); }
 .nk-pg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-pg-demo__note { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-pg-demo__note b { color: var(--color-accent-primary); }
 `;

@@ -58,7 +58,7 @@ const STYLES = `
 /* controls row (density + a live readout chip) */
 .nk-tb-demo__ctl { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
 .nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 .nk-tb-demo__bulk { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2);
   min-height: var(--space-8); font-size: var(--font-size-12); color: var(--color-on-canvas-muted); }
 .nk-tb-demo__bulk b { color: var(--color-accent-primary); font-variant-numeric: tabular-nums; }
@@ -66,16 +66,16 @@ const STYLES = `
 
 /* The primary (name) cell: leading dot + name, text-left. */
 .nk-tb-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
-.nk-tb-name__t { font-weight: var(--font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.nk-tb-name__t { font-weight: var(--font-weight-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .nk-tb-name__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); flex: 0 0 auto; } /* 7px: glyph geometry */
 /* STATUS cell: warm token + dot + text (never color alone, never cyan). */
 .nk-tb-status { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: var(--space-2); border-radius: var(--radius-pill); padding: var(--space-0-5) var(--space-2);
   vertical-align: middle;
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); }
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); }
 .nk-tb-status__dot { width: 6px; height: 6px; border-radius: var(--radius-pill); flex: 0 0 auto; }   /* 6px: glyph geometry */
 .nk-tb-status__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* footer summary cells */
-.nk-tb-foot-total { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-tb-foot-total { color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-tb-foot-num { text-align: right; color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12); font-variant-numeric: tabular-nums; }
 
 /* pagination row beneath the table */
@@ -223,7 +223,7 @@ export default function TableDemo() {
         loadingRows={3}
         empty={
           <>
-            <span style={{ fontSize: 'var(--font-size-14)', color: 'var(--color-on-card)', fontWeight: 'var(--font-weight-medium)' }}>No sessions found</span>
+            <span style={{ fontSize: 'var(--font-size-14)', color: 'var(--color-on-card)', fontWeight: 'var(--font-weight-label)' }}>No sessions found</span>
             <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--color-on-card-muted)' }}>Try a different filter or start a new session.</span>
           </>
         }

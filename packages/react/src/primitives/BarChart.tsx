@@ -58,7 +58,7 @@ export const NOCKERL_BAR_CHART_STYLES = `
 .nk-bar__fill::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-highlight) 90%, transparent), transparent 42%); }
 @keyframes nk-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.nk-bar__val { font-size: var(--font-size-12); font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-medium); white-space: nowrap; }
+.nk-bar__val { font-size: var(--font-size-12); font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-label); white-space: nowrap; }
 .nk-bar__lbl { justify-self: center; font-size: var(--font-size-10); color: var(--color-on-card-muted); }
 @media (prefers-reduced-motion: reduce) {
   .nk-bar__fill { animation: none; }

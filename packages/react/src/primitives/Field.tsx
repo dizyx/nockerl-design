@@ -123,7 +123,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-field + .nk-field) { margin-top: var(--space-5); }
-.nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-field__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-field__input {
   box-sizing: border-box;
@@ -148,7 +148,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
+.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
 `;
 
 // The recessed WELL recipe (fill / border / radius / inner shadow / focus OUTLINE /
@@ -160,7 +160,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-area + .nk-area) { margin-top: var(--space-6); }
-.nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-area__input {
   display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5);
@@ -178,7 +178,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-medium); }
+.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
 `;
 
 /** A single Nockerl text field, the unit the spec documents. */

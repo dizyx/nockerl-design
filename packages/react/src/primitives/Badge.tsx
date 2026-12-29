@@ -114,7 +114,7 @@ export const NOCKERL_BADGE_STYLES = `
 .nk-badge {
   box-sizing: border-box;
   font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums;   /* counts don't jitter as digits change */
   line-height: 1;
   display: inline-flex;

@@ -33,6 +33,7 @@ import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 // The semantic state set: success/online, warning/idle-or-pending, error/busy,
 // info/live, neutral/offline. These map 1:1 to the app's dot + status tokens.
@@ -147,14 +148,11 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 /* a dot paired with a visible label, baseline / center aligned and evenly spaced */
 .nk-sd-pair { display: inline-flex; align-items: center; gap: var(--nk-sd-gap, var(--space-2)); }
 .nk-sd-pair__label { font-size: var(--nk-sd-label-font); line-height: 1; color: var(--color-on-card);
-  font-weight: var(--font-weight-medium); white-space: nowrap; }
+  font-weight: var(--font-weight-label); white-space: nowrap; }
 .nk-sd-pair__label--muted { color: var(--color-on-card-muted); }
 
 /* visually-hidden text alternative (state announced, not conveyed by color alone) */
-.nk-sd-sr {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
+.nk-sd-sr { ${ONLY_SAID} }
 `;
 
 // Dot diameter + notch-ring width as locals (geometry derived from the size token;

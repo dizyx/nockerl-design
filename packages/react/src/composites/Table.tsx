@@ -150,7 +150,7 @@ export const NOCKERL_TABLE_STYLES = `
 /* ── HEADER: a recessed strong band; sticky so it stays flush while rows scroll. ── */
 .nk-tbl-table thead th { box-sizing: border-box; background: var(--color-card-alt2);
   color: var(--color-on-card-muted); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-medium); text-align: left; white-space: nowrap; padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-label); text-align: left; white-space: nowrap; padding: var(--space-3) var(--space-4);
   border-bottom: var(--space-px) solid var(--color-divider); }
 .nk-tbl-table thead th.nk-tbl-end { text-align: right; }     /* numeric header aligns to its data edge */
 .nk-tbl-table thead th.nk-tbl-center { text-align: center; } /* chip/badge header centers over its column */

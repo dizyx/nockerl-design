@@ -63,7 +63,7 @@ const STYLES = `
 .nk-ls__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-6); }
 .nk-ls__grid + .nk-ls__grid { margin-top: var(--space-6); }
 .nk-ls__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 
 /* ── The GROUPED-CARD (inset) container: depth lives HERE (Voice idiom). Bg / hairline /
    radius / shadow come from the NockerlSurface primitive; only overflow stays. ──── */
@@ -86,9 +86,9 @@ const STYLES = `
   display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-2);
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-semibold); color: var(--color-on-card-muted);
+  font-weight: var(--font-weight-label); color: var(--color-on-card-muted);
 }
-.nk-ls-sec__count { color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-medium); }
+.nk-ls-sec__count { color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-label); }
 .nk-ls-plain .nk-ls-sec { color: var(--color-on-canvas-muted); }
 .nk-ls-sec--sticky { position: sticky; top: 0; z-index: 1;
   background: color-mix(in srgb, var(--color-card-surface1) 92%, transparent);
@@ -114,7 +114,7 @@ const STYLES = `
 .nk-ls-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   text-align: center; padding: var(--space-8) var(--space-4); color: var(--color-on-card-muted); }
 .nk-ls-empty svg { width: 28px; height: 28px; opacity: .5; }
-.nk-ls-empty__t { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-ls-empty__t { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-ls-empty__s { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 
 /* ── A scrollable region (proves the sticky header). ────────────────────── */

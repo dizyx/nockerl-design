@@ -107,7 +107,7 @@ const STYLES = `
 .nk-search-demo .nk-search__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden;
   transform-origin: top center; animation: nk-search-pop .14s cubic-bezier(.2,0,0,1); }
 @keyframes nk-search-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
-.nk-search__pop-head { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-3) var(--space-1); }
+.nk-search__pop-head { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-3) var(--space-1); }
 .nk-search__recents { list-style: none; margin: 0; padding: var(--space-1); }
 /* a recent ROW is the NockerlListboxOption primitive (.nk-opt recipe, self-injected). It REPLAYS
    a query, so it passes only the active state (the keyboard highlight + cyan ring), never
@@ -119,19 +119,19 @@ const STYLES = `
 .nk-search__row + .nk-search__row { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-search__row-dot { width: 9px; height: 9px; border-radius: var(--radius-pill); flex: 0 0 auto; }
 .nk-search__row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-search__row-primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-search__row-primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-search__row-primary mark { background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }
 .nk-search__row-secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* empty / no-results: quiet, centered, never an error color (matches Swift ContentUnavailableView) */
 .nk-search__empty { padding: var(--space-6) var(--space-4); text-align: center; color: var(--color-on-card-muted); }
-.nk-search__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-search__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-search__empty-body { font-size: var(--font-size-12); margin-top: var(--space-1); }
 .nk-search__empty-body b { color: var(--color-on-card); }
 @media (prefers-reduced-motion: reduce) {
   .nk-search__spin { animation-duration: 1.4s; }
   .nk-search__pop { animation: none; }
 }
-.nk-search-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-search-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-search-demo__group + .nk-search-demo__group { margin-top: var(--space-8); }
 .nk-search-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-6); }
 .nk-search-demo__count b { color: var(--color-accent-primary); }

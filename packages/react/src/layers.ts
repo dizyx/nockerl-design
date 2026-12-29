@@ -34,6 +34,9 @@ export function lift(layer: Layer): () => void {
   };
 }
 
+/** Whether anything lies above the page. */
+export const hasLayers = (): boolean => layers.length > 0;
+
 /** Keeps the layer with the toasts above all the others, and awake. */
 export function keepOnTop(element: HTMLElement): () => void {
   toasts = element;

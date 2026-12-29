@@ -107,7 +107,7 @@ export const NOCKERL_TABS_STYLES = `
 /* A TAB: centered both axes; inactive = muted, no cyan; only the color cross-fades. */
 .nk-tb__tab { box-sizing: border-box; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: 0; background: transparent; cursor: pointer; white-space: nowrap;
-  font: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
+  font: inherit; color: var(--color-on-card-muted); font-weight: var(--font-weight-label);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
   transition: color .2s, background-color .2s; }
 .nk-tb--underline .nk-tb__tab[aria-selected="true"] { color: var(--color-accent-primary); }
@@ -129,7 +129,7 @@ export const NOCKERL_TABS_STYLES = `
 /* count badge: soft-accent treatment (NOT a status color); brightens on the active tab. */
 .nk-tb__badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border-radius: var(--radius-pill);
-  font-size: var(--font-size-10); font-weight: var(--font-weight-medium); line-height: 1;
+  font-size: var(--font-size-10); font-weight: var(--font-weight-label); line-height: 1;
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent); color: var(--color-on-card-muted);
   transition: background-color .2s, color .2s; }
 .nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }

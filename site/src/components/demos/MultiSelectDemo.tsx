@@ -40,7 +40,7 @@ const STYLES = `
 .nk-ms-demo { font-family: var(--font-family-sans); max-width: 480px; position: relative; }
 .nk-ms { display: flex; flex-direction: column; gap: var(--space-1); }
 .nk-ms + .nk-ms { margin-top: var(--space-5); }
-.nk-ms__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-ms__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* ── The TRIGGER is a recessed WELL (fields sink); it is a BUTTON, not an input
    (selection management, not typing): inner shadow + a faint top catch-light. ── */
 .nk-ms__trigger { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; min-height: var(--size-min-touch); cursor: pointer; color: var(--color-on-card); font: inherit;
@@ -61,13 +61,13 @@ const STYLES = `
 .nk-ms__placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 /* COUNT-summary mode: a soft-cyan pill stating the running total (management at a glance) */
 .nk-ms__summary { display: inline-flex; align-items: center; gap: var(--space-1); background: var(--color-accent-primary-soft); color: color-mix(in srgb, var(--color-accent-primary) 50%, var(--color-on-card));
-  border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); line-height: 1; }
+  border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: 1; }
 .nk-ms__summary b { font-weight: var(--font-weight-bold); }
 /* The removable TOKEN is now the NockerlChip primitive in token mode (.nk-chip--token, self
    injected). The bespoke .nk-ms__token / .nk-ms__token-x recipe is gone. */
 /* overflow "+N more": a quiet neutral pill, NOT cyan (it is not itself a selection) */
 .nk-ms__more { flex: 0 0 auto; background: color-mix(in srgb, var(--color-on-card) 8%, transparent); color: var(--color-on-card-muted);
-  border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); line-height: 1; }
+  border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: 1; }
 /* trailing cluster: clear-all (✕) then the chevron */
 .nk-ms__trail { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-ms__clear { all: unset; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: var(--space-6); height: var(--space-6);
@@ -86,9 +86,9 @@ const STYLES = `
 .nk-ms__shell { overflow: hidden; border-radius: inherit; }
 /* the HEADER is the management surface (the multi-select's signature): live count + Select-all / Clear-all. */
 .nk-ms__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
-.nk-ms__count { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); color: var(--color-on-card); white-space: nowrap; }
+.nk-ms__count { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); white-space: nowrap; }
 .nk-ms__count b { color: var(--color-accent-primary); }
-.nk-ms__count em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-ms__count em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-ms__actions { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* Select-all / Clear-all are the NockerlButton primitive (ghost · sm). The base recipe
    (transparent, disabled, focus ring) comes from .nk-btn--ghost; these demo-scoped
@@ -117,7 +117,7 @@ const STYLES = `
 @media (prefers-reduced-motion: reduce) {
   .nk-ms__trigger, .nk-ms__chev, .nk-ms__clear, .nk-ms__action { transition: none; }
 }
-.nk-ms-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-ms-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-ms-demo__group + .nk-ms-demo__group { margin-top: var(--space-8); }
 .nk-ms-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-8); }
 .nk-ms-demo__count b { color: var(--color-accent-primary); }

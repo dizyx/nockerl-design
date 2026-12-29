@@ -46,7 +46,7 @@ import { SEGMENT_ICONS, NockerlSegmentedControl, NockerlSurface, type Segment } 
 const STYLES = `
 .nk-sg-demo { font-family: var(--font-family-sans); }
 .nk-sg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-sg-demo__group + .nk-sg-demo__group { margin-top: var(--space-6); }
 .nk-sg-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-sg-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
@@ -68,7 +68,7 @@ const STYLES = `
 .nk-sg-preview__tile svg { width: 20px; height: 20px; }
 .nk-sg-preview__board { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .nk-sg-preview__col { display: flex; flex-direction: column; gap: var(--space-2); }
-.nk-sg-preview__colhd { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+.nk-sg-preview__colhd { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sg-preview__chip { height: var(--space-8); border-radius: var(--radius-control); background: var(--color-card-surface2); border: var(--space-px) solid var(--color-card-hairline); }
 `;
 

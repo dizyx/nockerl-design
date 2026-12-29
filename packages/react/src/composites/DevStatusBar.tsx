@@ -64,7 +64,7 @@ export const NOCKERL_DEV_STATUS_BAR_STYLES = `
   border-top: var(--space-px) solid var(--color-chrome-hairline);
   color: var(--color-on-chrome-muted);
   font-family: var(--font-family-sans); font-size: var(--font-size-10);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
 }
 .nk-dsb__side { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .nk-dsb__side--end { justify-content: flex-end; }

@@ -5,11 +5,11 @@
 //
 //   - REDUCE-FILLS (ratified: "state by OUTLINE, not fill"): selection and
 //     hover carry NO wash. Selection = the thin cyan `accentPrimary`@45% BORDER + cyan
-//     ink + a MEDIUM label weight. Hover (unselected) = an ink raise (`onChromeMuted`→
+//     ink + the weight of every small word. Hover (unselected) = an ink raise (`onChromeMuted`→
 //     `onChrome`) + a NEUTRAL GRAY `divider` hairline border (never cyan: cyan is
 //     reserved for selection). At rest: muted ink, LIGHT weight, no border.
 //   - resting ink is `onChromeMuted`; the label weight rides selection (light at rest →
-//     medium when selected; the §11 ramp caps at 500, so never `.semibold`).
+//     `.nockerlLabel` when selected, never more).
 //   - canon keeps the press feedback (scale 0.985: a transform, law §7).
 //
 // Depth is FLAT. The chrome panel the rows sit on carries the shadow, never the
@@ -72,7 +72,7 @@ public struct NockerlNavRow<Icon: View>: View {
                     // §11 ramp caps weight at 500: selected is MEDIUM (was `.semibold`
                     // 600, over-cap); unselected drops one tick to `.light`, so selection
                     // reads by weight, not a fill.
-                    .font(.nockerl(size: NockerlFontSize.size14, weight: selected ? .medium : .light))
+                    .font(.nockerl(size: NockerlFontSize.size14, weight: selected ? .nockerlLabel : .light))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)

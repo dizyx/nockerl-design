@@ -15,6 +15,7 @@ import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { halves, linesOf, MOST_LINES, numbered, rowsOf, sections, wordsOf, type Band, type NockerlDiffLine, type Row } from '../diffRows.js';
 import { glued } from '../glued.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
@@ -77,7 +78,7 @@ const DIFF_STYLES = `
 .nk-diff__counts { display: flex; gap: var(--space-2); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-diff__new { color: ${lineInk(SUCCESS)}; }
 .nk-diff__old { color: ${lineInk(ERROR)}; }
-.nk-diff__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-diff__said { ${ONLY_SAID} }
 
 /* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them.
    The label of a letter that nobody sees has the ground of the box. On two washes of green, amber could not be read. */
