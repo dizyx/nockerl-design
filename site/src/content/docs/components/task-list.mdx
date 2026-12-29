@@ -20,6 +20,8 @@ For the tasks of a project, in a pane beside the chat, on a page of their own, o
 <DocCallout tone="tip" title="What one sees">
 - **The line above the list is the whole project.** Mountains are done, a peak is a task that somebody works on, and the flat line lies
   ahead. It is there from three tasks on.
+- **Yellow waits for somebody.** The line of such a task is yellow, a hand stands at the end of its row, and its peak is yellow in the line of
+  the project, too.
 - **Nothing jumps.** A row that gets another place slides there, a new one unfolds, and one that is gone folds up. Whoever has scrolled
   down reads on, whatever happens above.
 - **A tap opens a task.** A long press, the right button of the mouse and the menu key ask for what one can do with it.
@@ -37,9 +39,12 @@ For the tasks of a project, in a pane beside the chat, on a page of their own, o
 | `backlog` | The line in pieces | For some day |
 | `todo` | The flat line | Nobody has begun |
 | `inProgress` | A peak | Somebody works on it. It rises with every one of its `steps` that is done |
-| `inReview` | The highest peak, with a dot in it | It waits for a look |
+| `inReview` | The highest peak, with a dot in it | The work is done, and somebody looks at it |
 | `done` | A gray mountain | There is nothing more to do |
 | `cancelled` | The flat line, with an x above it | Nobody will do it |
+
+A task with `waits` needs an answer, or a decision, from whoever reads the list. Every open one can have it, whatever its `state`. As soon as it is
+done or cancelled, it waits for nobody.
 
 ## The four parts
 
@@ -67,6 +72,14 @@ const TASKS: NockerlTask[] = [
     steps: { done: 3, of: 5 },
     flag: 'high',
     number: '#12',
+  },
+  {
+    id: '38',
+    name: 'New windows for the loft',
+    state: 'inProgress',
+    steps: { done: 6, of: 9 },
+    waits: true,
+    number: '#38',
   },
   { id: '9', name: 'A bench at the lake', state: 'inReview', number: '#9' },
   { id: '22', name: 'Clean the spring', state: 'todo', note: 'in May' },

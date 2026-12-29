@@ -6,8 +6,9 @@ import { createRoot } from 'react-dom/client';
 import { NockerlTaskList, type NockerlTask, type NockerlTaskCounts, type NockerlTaskState } from '../packages/react/src/index';
 
 const STATES: NockerlTaskState[] = ['inProgress', 'inReview', 'todo', 'todo', 'backlog', 'done'];
-/** Every fifth name needs two lines. */
-export const task = (i: number): NockerlTask => ({ id: `${i}`, name: i % 5 ? `Task ${i}` : `Task ${i} has a name that is so long that it needs a second line, and a third one that nobody sees`, state: STATES[i % 6]!, number: `#${i}` });
+/** Every fifth name needs two lines, and the third one just fits into one, as long as there is no hand beside it. */
+const nameOf = (i: number): string => (i === 3 ? 'Task 3 has just enough room for this one' : i % 5 ? `Task ${i}` : `Task ${i} has a name that is so long that it needs a second line, and a third one that nobody sees`);
+export const task = (i: number): NockerlTask => ({ id: `${i}`, name: nameOf(i), state: STATES[i % 6]!, number: `#${i}` });
 
 interface Shown {
   tasks: NockerlTask[];
@@ -48,9 +49,9 @@ Object.assign(globalThis, {
   rest,
   show: (count: number, width = 400) => flushSync(() => set({ tasks: Array.from({ length: count }, (_, i) => task(i)), width })),
   /** The list after a change: where each row is in the same moment, and where it is when everything has come to rest. */
-  async change(order: number[], states: Record<number, NockerlTaskState> = {}): Promise<{ before: Places; at: Places; after: Places }> {
+  async change(order: number[], changes: Record<number, Partial<NockerlTask>> = {}): Promise<{ before: Places; at: Places; after: Places }> {
     const before = places();
-    flushSync(() => set({ tasks: order.map((i) => ({ ...task(i), ...(states[i] && { state: states[i] }) })), width: 400 }));
+    flushSync(() => set({ tasks: order.map((i) => ({ ...task(i), ...changes[i] })), width: 400 }));
     const at = places();
     await rest();
     return { before, at, after: places() };

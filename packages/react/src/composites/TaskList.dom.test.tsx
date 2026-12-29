@@ -75,6 +75,44 @@ test('a screen reader hears the name, the state, and everything that the small l
   expect([alone.getAttribute('role'), alone.getAttribute('aria-label')]).toEqual(['img', 'In progress, 3 of 5 done']);
 });
 
+test('a task that waits says so, and one that is over waits for nobody', () => {
+  const waiting = TASKS.map((task) => ({ ...task, waits: true }));
+  const { host, range, render } = mount(<List tasks={[...waiting, { id: 'e', name: 'Mend the gutter', state: 'done', waits: true }]} />);
+  const rows = [...host.querySelectorAll('.nk-tr')];
+  expect([rows[0]!.textContent, rows[4]!.textContent]).toEqual(['The new trail map, in progress, waits for you, High priority, 3 of 5 done, #41', 'Mend the gutter, done']);
+  expect(rows.map((row) => [row.querySelectorAll('.nk-tr__hand').length, row.querySelectorAll('.nk-ts--waits').length])).toEqual([[1, 1], [1, 1], [1, 1], [1, 1], [0, 0]]);
+  expect(host.querySelector('.nk-tr__hand svg')!.getAttribute('aria-hidden')).toBe('true');
+  expect(range()).toBe('1 done, 1 in progress, 1 in review, 1 to do, 1 in the backlog, 4 wait for you');
+  render(<NockerlTaskSign state="inReview" waits />);
+  expect(host.querySelector('svg')!.getAttribute('aria-label')).toBe('In review, waits for you');
+});
+
+test('the hand grows at the end of a row and gets small again, and its peak turns yellow and back', () => {
+  const [first, ...others] = TASKS as [NockerlTask, ...NockerlTask[]];
+  const { host, render } = mount(<List />);
+  const now = () => {
+    const hand = host.querySelector<HTMLElement>('.nk-tr__hand');
+    const [cyan, yellow] = ['.nk-trg__worked', '.nk-trg__waits'].map((name) => host.querySelector(name));
+    // Below a yellow peak there is no cyan one, or its color would shine through at the edges.
+    return { hand: hand && Number(hand.style.opacity || 1), yellow: yellow && Number(yellow.getAttribute('opacity')), cyan: (cyan!.getAttribute('d')!.match(/L/g) ?? []).length / 2 };
+  };
+  expect(now()).toEqual({ hand: null, yellow: null, cyan: 2 });
+  render(<List tasks={[{ ...first, waits: true }, ...others]} />);
+  pass(64);
+  const halfway = now();
+  expect([halfway.hand! > 0.1, halfway.hand! < 0.9, halfway.yellow! > 0.1, halfway.yellow! < 0.9, halfway.cyan]).toEqual([true, true, true, true, 2]);
+  pass(1000);
+  expect([now(), waiting.size]).toEqual([{ hand: 1, yellow: 1, cyan: 1 }, 0]);
+  render(<List />);
+  // The words have their room back at once, and the hand still goes.
+  expect([host.querySelectorAll('.nk-tr--waits').length, now().hand]).toEqual([0, 1]);
+  pass(1000);
+  expect(now()).toEqual({ hand: null, yellow: null, cyan: 2 });
+  lessMotion(true);
+  render(<List tasks={[{ ...first, waits: true }, ...others]} />);
+  expect([now(), waiting.size]).toEqual([{ hand: 1, yellow: 1, cyan: 1 }, 0]);
+});
+
 test('the line of the project is there from three tasks on, and it says how many there are of each', () => {
   lessMotion(true);
   const { render, range } = mount(<List tasks={TASKS.slice(0, 2)} />);

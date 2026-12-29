@@ -20,6 +20,8 @@ export interface NockerlTask {
   state: NockerlTaskState;
   /** How many of its steps are done, and how many there are. The more are done, the higher its peak is. */
   steps?: NockerlTaskSteps | undefined;
+  /** It waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row. One that is done or cancelled waits for nobody. */
+  waits?: boolean | undefined;
   /** A task that matters more than others. `urgent` is red, `high` is orange. */
   flag?: 'high' | 'urgent' | undefined;
   /** Its number, as the app writes it, like "#12". */
@@ -42,6 +44,9 @@ export const STATE_SAID: Record<NockerlTaskState, string> = {
   cancelled: 'cancelled',
 };
 
+/** Whether anybody still has to do something about it. */
+export const isWaiting = ({ state, waits }: Pick<NockerlTask, 'state' | 'waits'>): boolean => Boolean(waits) && state !== 'done' && state !== 'cancelled';
+
 /** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
 export const shareOf = (steps: NockerlTaskSteps | undefined): number | undefined => (steps && steps.of > 0 ? Math.min(1, Math.max(0, steps.done / steps.of)) : undefined);
 
@@ -54,9 +59,9 @@ export const stepsOf = ({ state, steps }: Pick<NockerlTask, 'state' | 'steps'>):
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
 
 /** The sign alone, in words. */
-export function signSaid(state: NockerlTaskState, steps?: NockerlTaskSteps): string {
-  const some = stepsOf({ state, steps });
-  return capital(STATE_SAID[state]) + (some ? `, ${some} done` : '');
+export function signSaid(task: Pick<NockerlTask, 'state' | 'steps' | 'waits'>): string {
+  const some = stepsOf(task);
+  return capital(STATE_SAID[task.state]) + (isWaiting(task) ? ', waits for you' : '') + (some ? `, ${some} done` : '');
 }
 
 const IN_ORDER = ['done', 'inProgress', 'inReview', 'todo', 'backlog'] as const;
@@ -69,12 +74,10 @@ export function countOf(tasks: readonly Pick<NockerlTask, 'state'>[], more: Nock
   return all;
 }
 
-/** All of them in one sentence, like "4 done, 2 in progress, 7 to do". */
-export const countsSaid = (counts: Record<NockerlTaskState, number>): string =>
-  IN_ORDER.filter((state) => counts[state])
-    .map((state) => `${counts[state]} ${STATE_SAID[state]}`)
-    .join(', ');
+/** All of them in one sentence, like "4 done, 2 in progress, 7 to do, 1 waits for you". */
+export const countsSaid = (counts: Record<NockerlTaskState, number>, waiting = 0): string =>
+  [...IN_ORDER.filter((state) => counts[state]).map((state) => `${counts[state]} ${STATE_SAID[state]}`), ...(waiting ? [`${waiting} ${waiting === 1 ? 'waits' : 'wait'} for you`] : [])].join(', ');
 
 /** Whether a row would look the same with both. An app that asks its server gets every task anew, and most of them say what they said before. */
 export const sameTask = (one: NockerlTask, other: NockerlTask): boolean =>
-  one === other || ((['id', 'name', 'state', 'flag', 'number', 'note', 'href'] as const).every((name) => one[name] === other[name]) && one.steps?.done === other.steps?.done && one.steps?.of === other.steps?.of);
+  one === other || ((['id', 'name', 'state', 'waits', 'flag', 'number', 'note', 'href'] as const).every((name) => one[name] === other[name]) && one.steps?.done === other.steps?.done && one.steps?.of === other.steps?.of);

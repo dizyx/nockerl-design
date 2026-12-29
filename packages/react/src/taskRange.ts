@@ -10,6 +10,7 @@ export interface Running {
   /** From 0 to 1, as high as its sign. */
   rise: number;
   review?: boolean | undefined;
+  waits?: boolean | undefined;
 }
 
 export interface Peak {
@@ -18,6 +19,7 @@ export interface Peak {
   x: number;
   high: number;
   review: boolean;
+  waits: boolean;
 }
 
 export interface Range {
@@ -77,7 +79,7 @@ export function rangeOf(running: readonly Running[], counts: Omit<Rooms, 'runs'>
   const peaks = Array.from({ length: m }, (_, i): Peak => {
     const mine = running.slice(Math.floor((i * running.length) / m), Math.floor(((i + 1) * running.length) / m));
     const rise = mine.reduce((sum, one) => sum + one.rise, 0) / mine.length;
-    return { id: mine[0]!.id, x: rooms.done + slot * (i + 0.5), high: 49 * small * rise, review: mine.some((one) => one.review) };
+    return { id: mine[0]!.id, x: rooms.done + slot * (i + 0.5), high: 49 * small * rise, review: mine.some((one) => one.review), waits: mine.some((one) => one.waits) };
   });
 
   const worked = rooms.done + rooms.runs;

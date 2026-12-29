@@ -10,7 +10,7 @@ import { NockerlTaskRow } from '../behaviors/TaskRow.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
 import { NockerlTaskRange } from '../primitives/TaskRange.js';
 import { Slides } from '../slides.js';
-import { countOf, sameTask, type NockerlTask, type NockerlTaskCounts } from '../tasks.js';
+import { countOf, isWaiting, sameTask, type NockerlTask, type NockerlTaskCounts } from '../tasks.js';
 import type { NockerlHoldPlace } from '../useHold.js';
 import { scrollerOf, useUnfolds, viewOf } from '../unfolds.js';
 
@@ -133,7 +133,8 @@ export const NockerlTaskList = forwardRef<HTMLDivElement, NockerlTaskListProps>(
   return (
     <div {...rest} ref={ref} className={['nk-tl', className].filter(Boolean).join(' ')}>
       <Unfolds open={all >= ENOUGH}>{() => <NockerlTaskRange tasks={tasks} more={more} />}</Unfolds>
-      <Slides order={JSON.stringify(rows.map(({ task, comes }) => [task.id, comes]))} list={list}>
+      {/* A hand takes some room from the name beside it. That can need one line more then, and the rows below it slide. */}
+      <Slides order={JSON.stringify(rows.map(({ task, comes }) => [task.id, comes, isWaiting(task)]))} list={list}>
         <ul ref={list} className="nk-tl__rows" aria-label={label}>
           {rows.map((row) => (
             <Place key={`${row.comes} ${row.task.id}`} {...row} open={row.task.id === open} opens={Boolean(onOpen)} holds={Boolean(onHold)} calls={calls} onDone={onDone} />

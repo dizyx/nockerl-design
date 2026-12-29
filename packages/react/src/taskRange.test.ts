@@ -24,6 +24,14 @@ test.each<[string, Running[], { done: number; todo: number; backlog: number }, n
   expect(inShort(rangeOf(running, counts, width))).toEqual(result);
 });
 
+test('with very many, one peak stands for several, and it says when one of them waits', () => {
+  const running = half.map((one, i) => ({ ...one, waits: i === 3 }));
+  const waiting = (width: number): boolean[] => rangeOf(running, { done: 330, todo: 30, backlog: 32 }, width).peaks.map(({ waits }) => waits);
+  expect(waiting(396)).toEqual([false, false, false, true, false, false, false, false]);
+  // Three have room here. The one in the middle stands for the third to the fifth task, and the fourth one waits.
+  expect(waiting(140)).toEqual([false, true, false]);
+});
+
 /** The same numbers each time, so a failure can be repeated. */
 function* chances(): Generator<number, never> {
   for (let seed = 7; ; seed = (seed * 48271) % 2147483647) yield seed / 2147483647;

@@ -13,7 +13,7 @@ const STYLES = `
 
 const HUT: NockerlTask[] = [
   { id: '12', name: 'The new trail map', state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: '#12' },
-  { id: '14', name: 'Paint the shutters', state: 'inProgress', steps: { done: 1, of: 9 }, number: '#14' },
+  { id: '38', name: 'New windows for the loft', state: 'inProgress', steps: { done: 6, of: 9 }, waits: true, number: '#38' },
   { id: '9', name: 'A bench at the lake, there where the old one stood until last winter', state: 'inReview', steps: { done: 4, of: 4 }, number: '#9' },
   { id: '21', name: 'Order wood for the stove', state: 'todo', steps: { done: 0, of: 3 }, flag: 'urgent', number: '#21' },
   { id: '22', name: 'Clean the spring', state: 'todo', number: '#22', note: 'in May' },
@@ -32,7 +32,9 @@ const ORDER: NockerlTaskState[] = ['inProgress', 'inReview', 'todo', 'backlog', 
 const inOrder = (tasks: NockerlTask[]): NockerlTask[] => ORDER.flatMap((state) => tasks.filter((task) => task.state === state));
 
 function further(task: NockerlTask): NockerlTask {
-  const { state, steps = { done: 0, of: 3 } } = task;
+  const { state, steps = { done: 0, of: 3 }, waits } = task;
+  // Somebody has answered, so the work goes on.
+  if (waits) return { ...task, waits: false };
   if (state === 'backlog') return { ...task, state: 'todo' };
   if (state === 'todo') return { ...task, state: 'inProgress', steps: { ...steps, done: 1 } };
   if (state !== 'inProgress') return { ...task, state: 'done' };
@@ -41,7 +43,7 @@ function further(task: NockerlTask): NockerlTask {
 
 export default function TaskListDemo() {
   const [tasks, setTasks] = useState(HUT);
-  const [open, setOpen] = useState<string | undefined>('14');
+  const [open, setOpen] = useState<string | undefined>('12');
   const [added, setAdded] = useState(0);
   const held = useRef('');
 
@@ -52,7 +54,7 @@ export default function TaskListDemo() {
     setTasks((all) => inOrder([...all, { id: `${number}`, name: NEW[added % NEW.length]!, state: 'todo', number: `#${number}` }]));
     setAdded(added + 1);
   };
-  const state = tasks.find(({ id }) => id === open)?.state;
+  const { state, waits = false } = tasks.find(({ id }) => id === open) ?? {};
 
   return (
     <div className="nk-tld">
@@ -75,7 +77,7 @@ export default function TaskListDemo() {
         </NockerlMenu>
       </NockerlSurface>
       <div className="nk-tld__buttons">
-        <NockerlButton variant="secondary" size="sm" text="One step further" disabled={!state || state === 'done' || state === 'cancelled'} onClick={() => open && act('further', open)} />
+        <NockerlButton variant="secondary" size="sm" text={waits ? 'Answer it' : 'One step further'} disabled={!state || state === 'done' || state === 'cancelled'} onClick={() => open && act('further', open)} />
         <NockerlButton variant="tertiary" size="sm" text="A new task" onClick={add} />
       </div>
     </div>

@@ -53,17 +53,22 @@ test('between any two states, everything moves only a little from one picture to
 });
 
 test('what it says', () => {
-  expect(STATES.map((state) => signSaid(state))).toEqual(['In the backlog', 'To do', 'In progress', 'In review', 'Done', 'Cancelled']);
-  expect([signSaid('inProgress', { done: 3, of: 5 }), signSaid('done', { done: 5, of: 5 }), signSaid('done', { done: 4, of: 5 }), signSaid('todo', { done: 0, of: 0 })]).toEqual(['In progress, 3 of 5 done', 'Done', 'Done, 4 of 5 done', 'To do']);
+  expect(STATES.map((state) => signSaid({ state }))).toEqual(['In the backlog', 'To do', 'In progress', 'In review', 'Done', 'Cancelled']);
+  const some: [NockerlTaskState, NockerlTaskSteps][] = [['inProgress', { done: 3, of: 5 }], ['done', { done: 5, of: 5 }], ['done', { done: 4, of: 5 }], ['todo', { done: 0, of: 0 }]];
+  expect(some.map(([state, steps]) => signSaid({ state, steps }))).toEqual(['In progress, 3 of 5 done', 'Done', 'Done, 4 of 5 done', 'To do']);
+  // What is over waits for nobody, also when the app has not told it yet.
+  expect(STATES.map((state) => signSaid({ state, waits: true }))).toEqual(['In the backlog, waits for you', 'To do, waits for you', 'In progress, waits for you', 'In review, waits for you', 'Done', 'Cancelled']);
+  expect(signSaid({ state: 'inProgress', steps: { done: 3, of: 5 }, waits: true })).toBe('In progress, waits for you, 3 of 5 done');
   expect(stepsOf({ state: 'todo', steps: { done: 0, of: 4 } })).toBe('0 of 4');
   const counts = countOf([{ state: 'done' }, { state: 'inReview' }, { state: 'cancelled' }], { done: 240, backlog: 12 });
   expect([countsSaid(counts), counts.cancelled]).toEqual(['241 done, 1 in review, 12 in the backlog', 1]);
+  expect([1, 2].map((waiting) => countsSaid(countOf([], { inProgress: 3 }), waiting))).toEqual(['3 in progress, 1 waits for you', '3 in progress, 2 wait for you']);
   expect(countsSaid(countOf([]))).toBe('');
 });
 
 test('a task that an app has asked for again is still the same one, and any change makes it another one', () => {
   const task: NockerlTask = { id: '1', name: 'Paint the boat', state: 'todo', steps: { done: 0, of: 2 }, flag: 'high', number: '#1', note: 'Mina', href: '/1' };
   expect(sameTask(task, structuredClone(task))).toBe(true);
-  const others: Partial<NockerlTask>[] = [{ id: '2' }, { name: 'Paint' }, { state: 'done' }, { steps: { done: 1, of: 2 } }, { steps: { done: 0, of: 3 } }, { steps: undefined }, { flag: 'urgent' }, { number: undefined }, { note: '' }, { href: '/2' }];
+  const others: Partial<NockerlTask>[] = [{ id: '2' }, { name: 'Paint' }, { state: 'done' }, { steps: { done: 1, of: 2 } }, { steps: { done: 0, of: 3 } }, { steps: undefined }, { waits: true }, { flag: 'urgent' }, { number: undefined }, { note: '' }, { href: '/2' }];
   expect(others.filter((other) => sameTask(task, { ...task, ...other }))).toEqual([]);
 });

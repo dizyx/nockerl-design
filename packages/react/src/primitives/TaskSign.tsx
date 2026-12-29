@@ -9,7 +9,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
 import type { Spring } from '../spring.js';
 import { drawSign, SIGN_HIGH, SIGN_WIDE, signOf, type SignShape } from '../taskSign.js';
-import { signSaid, type NockerlTaskState, type NockerlTaskSteps } from '../tasks.js';
+import { isWaiting, signSaid, type NockerlTaskState, type NockerlTaskSteps } from '../tasks.js';
 import { markA11y } from './Logo.js';
 
 export type NockerlTaskSignSize = 'sm' | 'md' | 'lg';
@@ -23,6 +23,7 @@ export const NOCKERL_TASK_SIGN_STYLES = `
 .nk-ts { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-miterlimit: 8; color: var(--color-on-card-muted); transition: color .25s var(--motion-easing-standard); }
 .nk-ts--todo { color: var(--color-on-card); }
 .nk-ts--inProgress, .nk-ts--inReview { color: var(--color-accent-primary); }
+.nk-ts.nk-ts--waits { color: var(--color-status-warning); }
 /* The light comes from the left, so that side of a mountain is the lighter one in both themes. */
 .nk-ts__light, .nk-ts__shade, .nk-ts__dot { fill: currentColor; stroke: none; }
 .nk-ts__light { opacity: .62; }
@@ -36,6 +37,8 @@ export interface NockerlTaskSignProps extends Omit<SVGAttributes<SVGSVGElement>,
   state: NockerlTaskState;
   /** How much of it is done, like `{ done: 3, of: 5 }`. The more it is, the higher the peak stands. Only a task in progress shows it. */
   steps?: NockerlTaskSteps | undefined;
+  /** The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody. */
+  waits?: boolean | undefined;
   /** `sm` is 24 wide, for beside a word. `md` is 36, as in the list, and `lg` 72. */
   size?: NockerlTaskSignSize | undefined;
   /** What a screen reader says. By default the state, such as "In progress, 3 of 5 done". `null` hides the sign, for one that stands beside these words. */
@@ -48,7 +51,7 @@ export interface NockerlTaskSignProps extends Omit<SVGAttributes<SVGSVGElement>,
  * @example
  * <NockerlTaskSign state="inProgress" steps={{ done: 3, of: 5 }} />
  */
-export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(function NockerlTaskSign({ state, steps, size = 'md', ariaLabel, className, ...rest }, ref) {
+export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(function NockerlTaskSign({ state, steps, waits, size = 'md', ariaLabel, className, ...rest }, ref) {
   const { wide, line: thick } = SIZES[size];
   const { line, ground, sides, dot, cross } = drawSign(useFollows(signOf(state, steps), PEAKS, { pixels: (20 * wide) / SIGN_WIDE }) as unknown as SignShape);
   return (
@@ -56,12 +59,12 @@ export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(f
       <svg
         {...rest}
         ref={ref}
-        className={['nk-ts', `nk-ts--${state}`, className].filter(Boolean).join(' ')}
+        className={['nk-ts', `nk-ts--${state}`, isWaiting({ state, waits }) ? 'nk-ts--waits' : '', className].filter(Boolean).join(' ')}
         viewBox={`0 0 ${SIGN_WIDE} ${SIGN_HIGH}`}
         width={wide}
         height={(wide * SIGN_HIGH) / SIGN_WIDE}
         strokeWidth={thick}
-        {...markA11y(ariaLabel === undefined ? signSaid(state, steps) : ariaLabel)}
+        {...markA11y(ariaLabel === undefined ? signSaid({ state, steps, waits }) : ariaLabel)}
       >
         {sides && (
           <>

@@ -5527,6 +5527,13 @@
           "description": "How much of it is done, like <code>{ done: 3, of: 5 }</code>. The more it is, the higher the peak stands. Only a task in progress shows it."
         },
         {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody."
+        },
+        {
           "name": "size",
           "type": "NockerlTaskSignSize",
           "optional": true,
@@ -7160,6 +7167,13 @@
           "optional": true,
           "default": null,
           "description": "How many of its steps are done, and how many there are. The more are done, the higher its peak is."
+        },
+        {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row. One that is done or cancelled waits for nobody."
         },
         {
           "name": "flag",

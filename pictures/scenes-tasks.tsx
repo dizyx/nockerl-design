@@ -9,9 +9,9 @@ const nothing = (): void => undefined;
 const HUT: NockerlTask[] = [
   { id: '1', name: 'The new trail map', state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: '#12' },
   { id: '2', name: 'Paint the shutters', state: 'inProgress', steps: { done: 1, of: 9 }, number: '#14' },
-  { id: '3', name: 'A bench at the lake, there where the old one stood until the storm of last winter', state: 'inReview', steps: { done: 4, of: 4 }, number: '#9', note: 'since Friday' },
+  { id: '3', name: 'A bench at the lake, there where the old one stood until the storm of last winter', state: 'inReview', waits: true, steps: { done: 4, of: 4 }, number: '#9', note: 'since Friday' },
   { id: '4', name: 'Order wood for the stove', state: 'todo', flag: 'urgent', number: '#21' },
-  { id: '5', name: 'Coffee', state: 'todo' },
+  { id: '5', name: 'Coffee', state: 'todo', waits: true },
   { id: '6', name: 'A second room under the roof', state: 'backlog', number: '#30' },
   { id: '7', name: 'A lock for the back door', state: 'done', steps: { done: 2, of: 2 }, number: '#7' },
   { id: '8', name: 'A bell', state: 'cancelled', number: '#8' },
@@ -35,13 +35,15 @@ const tasks: Scene = {
 const STATES: NockerlTaskState[] = ['backlog', 'todo', 'inProgress', 'inReview', 'done', 'cancelled'];
 const SIZES: NockerlTaskSignSize[] = ['sm', 'md', 'lg'];
 const some = (count: number, state: NockerlTaskState): NockerlTask[] => Array.from({ length: count }, (_, i) => ({ id: `${state} ${i}`, name: 'A task', state, steps: { done: (i * 5) % 9, of: 9 } }));
+/** The second one waits. */
+const oneWaits = (tasks: NockerlTask[]): NockerlTask[] => tasks.map((task, i) => ({ ...task, waits: i === 1 }));
 const RANGES: { tasks: NockerlTask[]; more?: NockerlTaskCounts }[] = [
   { tasks: some(1, 'inProgress') },
   { tasks: [...some(1, 'inProgress'), ...some(1, 'inReview'), ...some(1, 'todo')], more: { done: 2 } },
   { tasks: some(3, 'todo'), more: { done: 1, backlog: 2 } },
-  { tasks: [...some(4, 'inProgress'), ...some(2, 'inReview')], more: { done: 22, todo: 5, backlog: 7 } },
+  { tasks: [...oneWaits(some(4, 'inProgress')), ...oneWaits(some(2, 'inReview'))], more: { done: 22, todo: 5, backlog: 7 } },
   { tasks: [...some(9, 'inProgress'), ...some(3, 'inReview')], more: { done: 310, todo: 40, backlog: 38 } },
-  { tasks: some(40, 'inProgress') },
+  { tasks: oneWaits(some(40, 'inProgress')) },
   { tasks: [], more: { done: 7 } },
   { tasks: [], more: { backlog: 4 } },
 ];
@@ -57,6 +59,11 @@ const signs: Scene = {
           ))}
         </div>
       ))}
+      <div className="row" style={{ gap: 20 }}>
+        {STATES.slice(0, 4).map((state) => (
+          <NockerlTaskSign key={state} state={state} waits />
+        ))}
+      </div>
       {(['sm', 'md'] as const).map((size) => (
         <div key={size} className="row" style={{ gap: 20 }}>
           {[0, 1, 4, 8, 9].map((done) => (
