@@ -189,22 +189,45 @@ internal class RowsLayout(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val gap = gap.roundToPx()
-        val rows = inRows(parts.single().map { it.fit(width) }, width, gap)
+        val rows = Rows(parts.single(), width, gap.roundToPx(), betweenRows.roundToPx(), atEnd, fills)
+        rows.at(0, 0)
+        return rows.size
+    }
+}
+
+/** The same in the middle of another layout: parts in rows, with a size of their own. */
+internal class Rows(
+    parts: List<Part>,
+    room: Int,
+    gap: Int,
+    betweenRows: Int,
+    atEnd: Boolean = false,
+    fills: Boolean = atEnd,
+) {
+    private val places = mutableListOf<Pair<Part, IntOffset>>()
+    val size: IntSize
+
+    init {
+        val rows = inRows(parts.map { it.fit(room) }, room, gap)
         val needed = rows.map { row -> row.sumOf { it.width } + gap * (row.size - 1) }
         val widest = needed.maxOrNull() ?: 0
-        val wide = if (fills && width != Constraints.Infinity) maxOf(width, widest) else widest
+        val wide = if (fills && room != Constraints.Infinity) maxOf(room, widest) else widest
         var y = 0
         rows.forEachIndexed { i, row ->
-            if (i > 0) y += betweenRows.roundToPx()
+            if (i > 0) y += betweenRows
             val high = row.maxOf { it.height }
             var x = if (atEnd) wide - needed[i] else 0
             for (part in row) {
-                part.at(x, y + (high - part.height) / 2)
+                places += part to IntOffset(x, y + (high - part.height) / 2)
                 x += part.width + gap
             }
             y += high
         }
-        return IntSize(wide, y)
+        size = IntSize(wide, y)
     }
+
+    fun at(
+        left: Int,
+        top: Int,
+    ) = places.forEach { (part, place) -> part.at(left + place.x, top + place.y) }
 }

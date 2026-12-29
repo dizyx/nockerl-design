@@ -46,7 +46,7 @@
  *     aria-labelledby (group label) + aria-describedby (error), >=24px hit target.
  */
 import { forwardRef, useId, useRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -73,7 +73,7 @@ export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivEleme
   onChange?: ((next: string) => void) | undefined;
   /** What there is to choose. It stands above the options. */
   label: string;
-  /** `horizontal` puts the options beside each other. */
+  /** `horizontal` puts the options beside each other. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other. */
   orientation?: 'vertical' | 'horizontal' | undefined;
   /** `sm` has circles of 16, and `md` of 20. */
   size?: RadioSize | undefined;
@@ -91,6 +91,9 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-rg { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-rg--horizontal { flex-direction: row; flex-wrap: wrap; gap: var(--space-5); }
 .nk-rg--cards, .nk-rg--cards.nk-rg--horizontal { gap: var(--space-3); }
+/* Cards stand beside each other only when each of them has at least 160. Otherwise all of them stand below each other, and never two and one:
+   as long as the row is too narrow, each card wants far more than there is. */
+.nk-rg--cards.nk-rg--horizontal > .nk-ro--card { flex-basis: calc((var(--nk-rg-cards) * (2.5 * var(--space-16) + var(--space-3)) - var(--space-3) - 100%) * 999); }
 
 /* ── A single option ROW: the whole label is the target (one a11y unit) ─────── */
 .nk-ro {
@@ -104,21 +107,16 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro--sm { --rd-circle: 16px; --rd-dot: 6px; }
 .nk-ro--disabled { cursor: not-allowed; }
 
-/* The hit area: padding pushes the pressable region to ≥24px so the 16/20px
-   circle still clears the target law; negative margin keeps the circle's visual
-   edge aligned with the label's first line (circle box == label line-height). */
+/* The part that takes the click is larger than the circle, and lies over the free space around it.
+   The circle itself begins where the row begins, so that it stands right below the name of the group. */
 .nk-ro__hit {
   box-sizing: border-box;
   position: relative; flex: 0 0 auto; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--rd-circle); height: var(--rd-circle);
-  padding: var(--space-1); margin: calc(var(--space-1) * -1);
-  /* circle box == label line-height, so flex-start already centers the disc on the first
-     line, no offset. (The old calc double-counted the hit padding and pulled the disc up;
-     measured -2px above the label center. Verified delta 0 with margin-top: 0.) */
-  margin-top: 0;
+  /* The circle is as high as the first line of the words, so it needs no offset at the top. */
+  padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
 }
-.nk-ro--sm .nk-ro__hit { margin-top: 0; }
 
 /* The CIRCLE is a recessed well (fields sink): darker than the card + inner shadow.
    flex:0 0 auto + box-sizing:border-box keep it a true 1:1 disc: as a flex child of
@@ -310,6 +308,7 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
         ]
           .filter(Boolean)
           .join(' ')}
+        style={{ '--nk-rg-cards': options.length } as CSSProperties}
       >
         {options.map((opt, i) => {
           const checked = opt.value === value;

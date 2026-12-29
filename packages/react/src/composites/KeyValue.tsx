@@ -117,7 +117,7 @@ function Value({ label, value, mono, copyText, maxLines, slim }: NockerlKeyValue
         </CutText>
       )}
       {copy !== undefined && (
-        <NockerlCopyButton className="nk-kv__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 20} label={`Copy ${label}`} onCopy={() => navigator.clipboard.writeText(copy)} />
+        <NockerlCopyButton className="nk-kv__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label={`Copy ${label}`} onCopy={() => navigator.clipboard.writeText(copy)} />
       )}
     </>
   );

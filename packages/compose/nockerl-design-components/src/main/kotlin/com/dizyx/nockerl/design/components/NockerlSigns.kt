@@ -60,6 +60,10 @@ internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M
 /** It failed. */
 internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
 
+/** The error of a code box, in front of its name. */
+internal val CrossInCircleSign: ImageVector =
+    sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
+
 /** It waits for an answer. */
 internal val HandSign: ImageVector =
     sign(
@@ -121,7 +125,7 @@ internal val ChipSign: ImageVector =
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 
-/** Copies a code or a message. It fills more of the same room than the one of `NockerlCopyButton`. */
+/** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
     sign(
         name = "CopyText",

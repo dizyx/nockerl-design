@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -71,15 +70,13 @@ internal fun NockerlMessageLine(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (onCopy != null) {
-            CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
-                NockerlCopyButton(
-                    onCopy = onCopy,
-                    modifier = Modifier.size(width = SIGN.grown(), height = LINE.grown() + LINE_ROOM * 2),
-                    size = 28.dp,
-                    copyContentDescription = "Copy message",
-                    iconSize = SIGN.grown(),
-                )
-            }
+            NockerlCopyButton(
+                onCopy = onCopy,
+                modifier = Modifier.size(width = SIGN.grown(), height = LINE.grown() + LINE_ROOM * 2),
+                size = 28.dp,
+                copyContentDescription = "Copy message",
+                iconSize = SIGN.grown(),
+            )
         }
         val hasWord = waits != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {

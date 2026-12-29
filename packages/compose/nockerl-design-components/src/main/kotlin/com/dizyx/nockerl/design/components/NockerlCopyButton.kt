@@ -11,12 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -192,7 +188,7 @@ private fun CopyButton(
     modifier: Modifier = Modifier,
 ) {
     NockerlIconButton(
-        icon = if (copied) Icons.Filled.Check else LocalCopySign.current,
+        icon = if (copied) Icons.Filled.Check else CopyTextSign,
         contentDescription = name,
         onClick = onClick,
         modifier = modifier,
@@ -206,33 +202,5 @@ private fun CopyButton(
     )
 }
 
-/** The sign on a copy button. A box for code and a message were drawn with another one, [CopyTextSign]. */
-internal val LocalCopySign = staticCompositionLocalOf { NockerlCopyIcon }
-
 /** How long the bare cyan check lingers after a copy before reverting. */
 private const val COPY_CONFIRM_MS = 2000L
-
-/**
- * The **copy glyph** as a self-contained [ImageVector] (the standard Material
- * `content_copy` path). `Icons.Filled.ContentCopy` lives in the BANNED
- * icons-extended artifact, so it's built here to keep the module on icons-core.
- * Material Icons: content_copy.
- */
-private val NockerlCopyIcon: ImageVector =
-    ImageVector
-        .Builder(
-            name = "NockerlCopy",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).addPath(
-            pathData =
-                PathParser()
-                    .parsePathString(
-                        "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1z" +
-                            "m3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2z" +
-                            "m0 16H8V7h11v14z",
-                    ).toNodes(),
-            fill = SolidColor(Color.Black),
-        ).build()
