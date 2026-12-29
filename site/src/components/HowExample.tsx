@@ -17,22 +17,23 @@ const STYLES = `
 .nk-how__one { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-how__block { width: clamp(5rem, 26%, 7rem); height: 5.25rem; display: grid; place-items: center; font-size: var(--font-size-16); font-weight: var(--font-weight-light); color: var(--color-on-card); }
 .nk-how__hollow { width: var(--space-12); height: var(--space-12); display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--color-on-card-muted); background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
-.nk-how__hollow svg { width: 22px; height: 22px; }
+.nk-how__hollow svg { width: var(--icon-xl); height: var(--icon-xl); }
 .nk-how__page { position: absolute; inset: 0 0 auto; display: grid; gap: var(--space-3); opacity: .35; }
 .nk-how__page i { height: var(--space-3); border-radius: var(--radius-pill); background: var(--color-on-canvas-muted); }
 .nk-how__over { width: min(100%, 30rem); align-self: flex-end; }
 .nk-how__bar { display: flex; width: 100%; height: 5.5rem; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-control); overflow: hidden; }
 .nk-how__letters { display: grid; gap: var(--space-4); width: 100%; }
 .nk-how__letters b { font-size: 3.75rem; line-height: 1; font-weight: var(--font-weight-thin); letter-spacing: var(--font-tracking-snug); }
-.nk-how__letters s { font: 700 1.5rem/1.2 Arial, sans-serif; color: var(--color-on-card-muted); text-decoration-color: var(--color-status-error); text-decoration-thickness: 2px; }
+.nk-how__letters s { font: 700 1.5rem/1.2 Arial, sans-serif; color: var(--color-on-card-muted); text-decoration-color: var(--color-status-error); text-decoration-thickness: var(--space-0-5); }
 .nk-how__choice { width: min(100%, 20rem); display: grid; gap: var(--space-4); justify-items: center; }
 .nk-how__no { position: relative; width: 4.75rem; height: 5.75rem; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--color-card-surface1); font-size: var(--font-size-12); overflow: visible; }
-.nk-how__no::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: var(--color-status-error); transform: rotate(-38deg); }
-.nk-how__no--stripe { border-left: 5px solid var(--color-accent-primary); }
-.nk-how__no--glow { background: var(--color-canvas-alt); box-shadow: 0 0 26px 4px color-mix(in srgb, var(--color-accent-primary) 65%, transparent); }
-.nk-how__no--glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-on-card) 30%, transparent), color-mix(in srgb, var(--color-on-card) 6%, transparent)); border: 1px solid color-mix(in srgb, var(--color-on-card) 35%, transparent); }
-.nk-how__no--wide { letter-spacing: .22em; font-weight: 700; color: var(--color-on-card-muted); }
-.nk-how__no--red { background: var(--color-status-error); font-weight: 700; color: var(--color-on-accent); }
+.nk-how__no::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: var(--space-0-5); background: var(--color-status-error); transform: rotate(-38deg); }
+.nk-how__no--stripe { border-left: var(--space-1) solid var(--color-accent-primary); }
+.nk-how__no--glow { background: var(--color-canvas-alt); box-shadow: 0 0 var(--space-6) var(--space-1) color-mix(in srgb, var(--color-accent-primary) 65%, transparent); }
+.nk-how__no--glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-on-card) 30%, transparent), color-mix(in srgb, var(--color-on-card) 6%, transparent)); border: var(--space-px) solid color-mix(in srgb, var(--color-on-card) 35%, transparent); }
+.nk-how__no--wide, .nk-how__no--red { font-weight: bold; }   /* on purpose not one of our weights */
+.nk-how__no--wide { color: var(--color-on-card-muted); }
+.nk-how__no--red { background: var(--color-status-error); color: var(--color-on-accent); }
 .nk-how__no--red::after { background: var(--color-on-accent); }
 `;
 
@@ -54,7 +55,7 @@ function Chosen(): ReactNode {
   const [view, setView] = useState('chat');
   const [size, setSize] = useState('large');
   return (
-    <div className="nk-how__choice">
+    <div className="nk-how__choice not-content">
       <NockerlSegmentedControl
         label="View" value={view} onChange={setView}
         segments={[{ value: 'chat', label: 'Chat' }, { value: 'tasks', label: 'Tasks' }, { value: 'files', label: 'Files' }]}
@@ -72,7 +73,7 @@ function Floats(): ReactNode {
   return (
     <>
       <Facets />
-      <div className="nk-how__page" aria-hidden="true"><i style={{ width: '82%' }} /><i style={{ width: '64%' }} /><i style={{ width: '74%' }} /><i style={{ width: '91%' }} /><i style={{ width: '58%' }} /></div>
+      <div className="nk-how__page not-content" aria-hidden="true"><i style={{ width: '82%' }} /><i style={{ width: '64%' }} /><i style={{ width: '74%' }} /><i style={{ width: '91%' }} /><i style={{ width: '58%' }} /></div>
       <div className="nk-how__over"><NockerlChatInput value={text} onValueChange={setText} onSend={nothing} onMic={nothing} placeholder="Message Nockerl" /></div>
     </>
   );
@@ -113,12 +114,12 @@ const EXAMPLES = {
   floats: Floats,
   opens: Opens,
   colors: () => <div className="nk-how__bar" role="img" aria-label="Mostly gray, a tenth cyan, and a narrow line of orange">{COLORS.map(([name, share]) => <span key={name} style={{ background: `var(${name})`, flex: share }} />)}</div>,
-  letters: () => <div className="nk-how__letters"><b>Sessions</b><s>Sessions</s></div>,
+  letters: () => <div className="nk-how__letters not-content"><b>Sessions</b><s>Sessions</s></div>,
   chosen: Chosen,
   signs: () => <>{SIGNS.map(([name, path]) => <NockerlIconButton key={name} label={name} icon={<NockerlIcon path={path} />} size={48} onClick={nothing} />)}</>,
   others: () => (
     <>
-      {([['a stripe', 'stripe', ''], ['a glow', 'glow', ''], ['glass', 'glass', ''], ['wide capitals', 'wide', 'MENU'], ['a red box', 'red', 'Error']] as const).map(([name, kind, word]) => (
+      {([['a stripe', 'stripe', ''], ['a glow', 'glow', ''], ['glass', 'glass', ''], ['wide capitals', 'wide', 'M E N U'], ['a red box', 'red', 'Error']] as const).map(([name, kind, word]) => (
         <div key={kind} className="nk-how__one"><span className={`nk-how__no nk-how__no--${kind}`}>{word}</span>{name}</div>
       ))}
     </>
