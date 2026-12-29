@@ -89,7 +89,7 @@ NockerlChatInput(
   rows={[
     { name: 'value', type: 'String', required: true, description: 'The text in the field.' },
     { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called when the text changes.' },
-    { name: 'onSend', type: '() -> Unit', required: true, description: 'Called when the round button is tapped while it shows the send arrow.' },
+    { name: 'onSend', type: '() -> Unit', required: true, description: 'Called when the round button is tapped while it shows the send arrow, and with <code>keyboardSends</code> also by the key of the keyboard.' },
     { name: 'onMic', type: '() -> Unit', required: true, description: 'Called when the round button is tapped while it shows the microphone.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the pill.' },
     { name: 'placeholder', type: 'String', default: '"Message Nockerl…"', description: 'Shown while the field is empty.' },
@@ -111,8 +111,32 @@ NockerlChatInput(
     { name: 'question', type: 'NockerlQuestion?', default: 'null', description: 'Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers.' },
     { name: 'notice', type: 'NockerlNotice?', default: 'null', description: 'Something that somebody should know, like a recording that gave no text. Its tag stands in the place of <code>running</code>.' },
     { name: 'action', type: 'NockerlChatAction?', default: 'null', description: 'Something else that the round button does right now, like finishing a recording, or trying again. Without it, the button sends or records.' },
+    { name: 'keyboardSends', type: 'Boolean', default: 'false', description: 'Whether the key of the keyboard on the screen says "Send" and does that. As long as there is nothing to send, it does nothing. Without it, that key begins a new line.' },
   ]}
 />
+
+</Fragment>
+</DocTabs>
+
+## The text as a state
+
+On Android there is a second `NockerlChatInput`, with a `state` in place of `value` and `onValueChange`. The field and the app can both
+change that at any time, and nothing gets lost: the words of a recording come while somebody is typing, for example, or a message comes back
+because he wants to change it. Everything else is the same.
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChatInput
+
+NockerlChatInput(
+    state = viewModel.text,             // a TextFieldState
+    onSend = viewModel::sendText,       // takes the text out of it
+    onMic = viewModel::startRecording,
+    keyboardSends = true,               // the key of the keyboard says "Send"
+)
+```
 
 </Fragment>
 </DocTabs>
@@ -570,7 +594,8 @@ The example shows all of it at once. It lies over the messages, from the bottom 
 4. **The pictures,** only while some of them wait to be sent.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line.
+- **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line. With `keyboardSends`, the keyboard on
+  the screen has a key in its place that sends.
 - **A long press on the round button:** works on both, with a finger and with a mouse. With the keyboard, the button always does
   what fits the text.
 - **Swift:** has none, because Nockerl Voice has no chat.

@@ -77,6 +77,8 @@ fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 var draft by mutableStateOf("")
 var picksAttachment by mutableStateOf(false)
 object viewModel {
+    val text = TextFieldState()
+    fun sendText() {}
     fun send(s: String) {}
     fun startRecording() {}
     fun removeAttachment(i: Int) {}
