@@ -40,20 +40,22 @@ const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); backgr
 const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin;';
 
 export const NOCKERL_PROSE_STYLES = `
-/* gap: between two blocks. above: over a heading. item: between two points of a list. in: how far a list is set in. beside: between a point and its words. */
-.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2);
+/* gap: between two blocks. chapter: over a h1 and a h2. above: over the other headings. item: between two points of a list. in: how far a list is set in.
+   beside: between a point and its words. */
+.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-chapter: var(--space-6); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2);
   --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
   --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
-  --nk-prose-h1: var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-size-20)/var(--font-line-height-28);
-  --nk-prose-h3: var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor;
+  --nk-prose-h1: var(--font-weight-medium) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-medium) var(--font-size-20)/var(--font-line-height-28);
+  --nk-prose-h3: var(--font-weight-medium) var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor; --nk-prose-tight: var(--font-tracking-snug);
   /* The pure cyan cannot be read everywhere: in the light theme it has 4.3 on a message of the user, and 4.5 in a quote. */
   --nk-lnk-ink: color-mix(in srgb, var(--color-accent-primary) 85%, currentColor);
   min-width: 0; font: var(--font-weight-light) var(--nk-prose-text) var(--font-family-sans); overflow-wrap: break-word; }
-.nk-prose--compact { --nk-prose-gap: var(--space-3); --nk-prose-above: var(--space-5); --nk-prose-item: var(--space-1);
+/* In a chat, the size says what is a chapter, and not the weight. So the larger a heading is, the thinner it is. Thin letters need all of their space. */
+.nk-prose--compact { --nk-prose-gap: var(--space-3); --nk-prose-chapter: calc(var(--space-6) + var(--space-1)); --nk-prose-above: calc(var(--space-4) + var(--space-0-5)); --nk-prose-item: var(--space-1);
   --nk-prose-line: var(--font-line-height-20); --nk-prose-text: var(--font-size-14)/var(--nk-prose-line); --nk-prose-small: var(--font-size-12)/var(--font-line-height-16); --nk-prose-table: var(--font-size-12)/var(--font-line-height-20);
-  --nk-prose-h1: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h2: var(--nk-prose-text); --nk-prose-h3: var(--nk-prose-text);
-  --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); }
+  --nk-prose-h1: var(--font-weight-extralight) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-extralight) var(--font-size-20)/var(--font-line-height-28); --nk-prose-h3: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24);
+  --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); --nk-prose-tight: var(--font-tracking-normal); }
 
 /* The space stands above a block. So there is none above the first one, and none below the last one. It goes up to our own parts,
    but not into them. [class] makes these rules stronger than the ones that a page has for its own text, and :where() makes all of them
@@ -63,6 +65,7 @@ export const NOCKERL_PROSE_STYLES = `
   > * + * { margin-top: var(--nk-prose-gap); }
   > :where(${HEADINGS}) + * { margin-top: var(--space-2); }
   > * + :where(${HEADINGS}) { margin-top: var(--nk-prose-above); }
+  > * + :where(h1, h2) { margin-top: var(--nk-prose-chapter); }
   :where(li, blockquote) > * + * { margin-top: var(--space-2); }
   :where(li) + *, :where(li) > :where(ul, ol) { margin-top: var(--nk-prose-item); }
   /* A box needs more room, also right below the words of its point. They are no element there, so the box is the first one. */
@@ -84,14 +87,17 @@ export const NOCKERL_PROSE_STYLES = `
   ul, ol, li, code, pre, blockquote, table, th, td { box-sizing: border-box; }
   ${HEADINGS} { font: var(--font-weight-medium) var(--nk-prose-small) var(--font-family-sans); color: var(--color-on-card-muted); }
   h1, h2, h3 { color: inherit; }
-  h1 { font: var(--font-weight-medium) var(--nk-prose-h1) var(--font-family-sans); }
-  h2 { font: var(--font-weight-medium) var(--nk-prose-h2) var(--font-family-sans); }
-  h3 { font: var(--font-weight-medium) var(--nk-prose-h3) var(--font-family-sans); }
+  h1 { font: var(--nk-prose-h1) var(--font-family-sans); }
+  h2 { font: var(--nk-prose-h2) var(--font-family-sans); }
+  h3 { font: var(--nk-prose-h3) var(--font-family-sans); }
   h4 { font: var(--font-weight-medium) var(--nk-prose-h4) var(--font-family-sans); color: var(--nk-prose-h4-ink); }
   ${HEADINGS} { letter-spacing: var(--font-tracking-snug); }
+  h1, h2, h3 { letter-spacing: var(--nk-prose-tight); }
 
   strong, b { font-weight: var(--font-weight-medium); }
   em, i { font-style: italic; }
+  /* A heading has one weight. Many models put stars around all of it, and then it would be the thickest thing in the text. */
+  :is(h1, h2, h3) :is(strong, b, a) { font-weight: inherit; }
   del, s { color: var(--color-on-card-muted); }
   sup, sub { position: relative; font-size: .75em; line-height: 0; vertical-align: baseline; }
   sup { top: -.5em; }

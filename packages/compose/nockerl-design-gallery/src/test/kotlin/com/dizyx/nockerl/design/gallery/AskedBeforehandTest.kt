@@ -40,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -110,6 +111,7 @@ class AskedBeforehandTest {
                 NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
             },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
+            "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
