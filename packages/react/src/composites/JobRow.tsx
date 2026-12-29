@@ -49,7 +49,7 @@ export interface NockerlJobRowProps {
   unread?: boolean | undefined;
   /** How many messages it stands for. Only a row that is `unread` shows it. */
   count?: number | undefined;
-  /** What stands at the end, like a button. */
+  /** What else stands at the end, like a small label. Nothing that somebody can click, because the whole row is one button. */
   trailing?: ReactNode;
   /** Called when somebody clicks the row. */
   onSelect?: (() => void) | undefined;
@@ -143,7 +143,7 @@ export function NockerlJobRow({
 }
 
 // THIN SHELL: a fixed composition of NockerlListItem + NockerlSpinner + NockerlBadge +
-// NockerlIcon with one open slot for extra trailing content (a chip, an action).
+// NockerlIcon with one open slot for extra trailing content (a chip).
 export const compose = {
   slots: { trailing: { accepts: '*', required: false } },
 } satisfies ComposeContract;

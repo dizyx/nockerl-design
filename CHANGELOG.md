@@ -12,11 +12,13 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
 - **The words in a `NockerlTable`, a `NockerlTree` and in "Page 3 of 12" have a size of their own,** 14 in lines of 20, like in all other lists. They were as large as the text of the app, so mostly 16. In a tree, the lower ends of some letters were cut off then.
 - **A `NockerlCodeBlock` colors the words of a code by itself,** in TypeScript, JavaScript, React, Kotlin, Swift, Python, Rust, Go, SQL, Bash, JSON, YAML, CSS, HTML, Astro, Svelte, Vue and XML. It goes by the `language`, or by the ending of the `filename`. A long file only gets its colors near the screen, and one that is still being written gets them line by line, so no color jumps. Every other language stays gray, and so does what a command prints. `colors={false}` turns the colors off, and an app that passes colored pieces keeps them.
+- **A picture is a message, also without a text.** With one waiting, the round button of a `NockerlChatInput` sends, and so does Enter. Until now it showed the microphone, and Enter did nothing. A long press brings the microphone back, and as soon as the words have come, the button sends again.
 
 ### Android
 
 - **A `NockerlDateRangePicker` in a column that scrolls does not crash any more.** Its months scroll by themselves, and there is no end to the height there. So it is 568 high, like a dialog with a calendar. Everywhere else it is as high as before.
 - **Wherever something runs, the same thin ring turns:** in a `NockerlJobRow`, a `NockerlTodoWidget`, a `NockerlSearchField` and the recording HUD. They still had the one of Material, which is thicker and gets longer and shorter while it turns. It is `NockerlSpinner`, as on the web. And a screen reader says "Running" for a job that runs, or what the app gives as `stateDescription`.
+- **A `NockerlCodeBlock` colors the words of a code by itself,** with the same rules as on the web and in the same languages. It goes by the `language`, or by the ending of the `filename`. A code that is still being written gets its colors line by line, and a long file only near the screen. The rules are read beside the app, so nothing waits for them. `colors = false` turns them off, and an `AnnotatedString` with colors of its own keeps those.
 - **A picture is a message, also without a text,** as on the web. With one waiting, the round button of a `NockerlChatInput` sends. Until now it showed the microphone. A long press brings that back, and as soon as the words have come, the button sends again.
 
 ## 2.7.0
