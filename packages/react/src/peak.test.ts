@@ -1,6 +1,6 @@
 // How the message box opens. Android has the same table in a test of its own, so both of them move in the same way.
 import { expect, test } from 'bun:test';
-import { movePeak, outline, peakAt, type Peak } from './peak';
+import { heightAt, movePeak, outline, peakAt, type Peak } from './peak';
 
 const SIZE = { width: 387, height: 62, lift: 142, tagLeft: 34, tagWidth: 130 };
 /** So many thousandths of a second after the click. */
@@ -55,6 +55,23 @@ test('with several lines it begins as round as the closed box is, and only the u
   expect(corners(outline(peakAt(1), tall, 0))).toEqual([51, 31, 31, 51]);
   // The tag begins within the curve of the corner then, and nothing goes back to it.
   expect(outline(peakAt(0), tall, 0)).toBe('M51 102A51 51 0 0 1 0 51L0 51A51 51 0 0 1 51 0L164 0L336 0A51 51 0 0 1 387 51L387 51A51 51 0 0 1 336 102Z');
+});
+
+test('what stands on the line rides along with it, on the summit and on both slopes', () => {
+  // Closed it lies on the line, and open on the upper edge, wherever it stands.
+  for (const x of [10, 34, 100, 290, 380]) expect([heightAt(x, peakAt(0), SIZE), heightAt(x, peakAt(1), SIZE)]).toEqual([0, 142]);
+  const peak = after(100);
+  const { tag, left, right } = peak;
+  // On the tag that pulls the line up, and beside it.
+  expect(heightAt(100, peak, SIZE)).toBeCloseTo(142 * tag.at, 6);
+  expect(heightAt(0, peak, SIZE)).toBeCloseTo(142 * left.at, 6);
+  expect(heightAt(17, peak, SIZE)).toBeCloseTo((142 * (left.at + tag.at)) / 2, 6);
+  expect(heightAt(387, peak, SIZE)).toBeCloseTo(142 * right.at, 6);
+  // From the left to the right it goes up once and down once, and nowhere it jumps.
+  const line = Array.from({ length: 388 }, (_, x) => heightAt(x, peak, SIZE));
+  const highest = line.indexOf(Math.max(...line));
+  for (const [x, high] of line.entries()) if (x > 0) expect(x <= highest ? high >= line[x - 1]! : high <= line[x - 1]! + 1e-9, `${x}`).toBe(true);
+  expect(Math.max(...line.map((high, x) => Math.abs(high - (line[x - 1] ?? high))))).toBeLessThan(2);
 });
 
 test('from the left to the right it never turns back, however many lines somebody has written', () => {

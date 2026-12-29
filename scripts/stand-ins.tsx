@@ -63,6 +63,9 @@ interface BackgroundJob { id: string; what: string; duration: string; isStopping
 declare const jobs: BackgroundJob[];
 declare function stop(job: BackgroundJob): void;
 declare function showInChat(job: BackgroundJob): void;
+declare const isWorking: boolean;
+declare const isStopping: boolean;
+declare function stopReply(): void;
 declare function TerminalIcon(): ReactNode;
 
 // == chip

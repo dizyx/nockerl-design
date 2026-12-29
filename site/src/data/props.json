@@ -869,6 +869,20 @@
           "description": "What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different."
         },
         {
+          "name": "onStop",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows \"Stop\" on the line of the pill, and is called when somebody clicks on it. Pass it while a reply is written, and leave it out when the reply is done."
+        },
+        {
+          "name": "stopping",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Somebody has stopped the reply, and it has not answered yet. The button is off then, and says \"Stopping\"."
+        },
+        {
           "name": "maxLines",
           "type": "number",
           "optional": true,
@@ -880,7 +894,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Extra class on the pill."
+          "description": "Extra class on the frame around the pill, its line and what stands above them. So a width or a margin counts for all of it."
         }
       ]
     },
@@ -6151,7 +6165,7 @@
       ]
     },
     "NockerlRunning": {
-      "file": "packages/react/src/behaviors/RunningBox.tsx",
+      "file": "packages/react/src/behaviors/MessageLine.tsx",
       "propsType": "NockerlRunning",
       "extendsClause": null,
       "props": [

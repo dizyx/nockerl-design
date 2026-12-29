@@ -12,13 +12,19 @@ document.getElementById('picture')!.className = 'chat';
 const icon = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
 let shown = 0;
 
-/** Without functions, so that a test can send it. `stops` and `opens` say what they were called for, in `called`. */
+/** Without functions, so that a test can send it. What was called stands in `called`. */
 export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'> {
-  /** Whether something stands above the box. */
+  /** Whether something stands above the box: a chip in its middle, or a picture at its left. */
   chip?: boolean;
+  picture?: boolean;
+  /** Whether a reply is written, or somebody has stopped it. */
+  reply?: 'runs' | 'stopping';
+  /** A class of the app. */
+  className?: string;
   jobs: { id: string; line: string; time?: string; stops?: boolean; opens?: boolean }[];
 }
 const called: string[] = [];
+const PICTURE = [{ src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"/>', alt: 'A picture' }];
 
 function Chat({ given, text }: { given: Given | undefined; text: string }) {
   const [value, setValue] = useState(text);
@@ -32,7 +38,7 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
       <div>
         <NockerlMessage from="agent">This one stands right above the box.</NockerlMessage>
         <div style={{ height: 24 }} />
-        <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} contextAccessory={given?.chip ? 'Reply to: the tests' : undefined} />
+        <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} onStop={given?.reply ? () => void called.push('stop the reply') : undefined} stopping={given?.reply === 'stopping'} attachments={given?.picture ? PICTURE : undefined} contextAccessory={given?.chip ? 'Reply to: the tests' : undefined} className={given?.className} />
       </div>
     </div>
   );
@@ -54,7 +60,7 @@ async function show(given: Given | undefined, text = ''): Promise<void> {
   called.length = 0;
   await render(given, text);
 }
-/** Other jobs in the same chat. */
+/** Something else in the same chat. */
 const change = (given: Given): Promise<void> => render(given, '');
 
 Object.assign(globalThis, { show, change, drawn, called });
