@@ -29,14 +29,11 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
- * One transcript entry for [NockerlAgentTranscriptPanel].
+ * One row of a [NockerlAgentTranscriptPanel]. It goes with 3.0, together with the panel.
  *
- * @param key the STABLE identity (drives lazy-item keys, the virtualization
- *   contract; never an index).
- * @param epochMillis optional timestamp; consecutive items crossing a UTC day
- *   boundary get a day marker between them. `null` = no marker logic.
- * @param content the row: any shipped chat cell (bubble, agent message,
- *   tool-call card, spawn card, the failure grammar).
+ * @param key what this row is called in the list. It has to stay the same, so never its place in the list.
+ * @param epochMillis when it was. A line stands between two rows of different days (UTC). `null` leaves it out of that.
+ * @param content the row: a message, a tool card, a card for a subagent.
  */
 data class NockerlTranscriptItem(
     val key: String,
@@ -45,30 +42,21 @@ data class NockerlTranscriptItem(
 )
 
 /**
- * The **agent transcript panel** is the first-class composition
- * SHELL for agent/chat feeds (the verdict: every ROW ships; the scroll +
- * grouping + day markers + auto-follow shell was the gap). It owns:
+ * A list for a whole chat. **Deprecated:** an app that shows a chat has more to do than this list can, so build one of
+ * your own with a `LazyColumn`, and put [NockerlMessage], [NockerlToolCard] and [NockerlSubagentCard] into it.
  *
- * - **Virtualization**: a [LazyColumn] keyed on [NockerlTranscriptItem.key];
- *   the [listState] is the HOOK POINT (callers own/observe/restore it, drive
- *   paging from it, or swap scroll behavior around it).
- * - **Day markers**: a hairline-flanked muted label whenever consecutive
- *   items cross a UTC day boundary ([dayLabel] formats it).
- * - **Auto-follow**: new items keep the panel pinned to the bottom while the
- *   reader is AT the bottom; scrolling away suspends following (the chat
- *   contract), and the floating scroll-to-bottom affordance appears: a solid
- *   accent circle (the §2 floating-layer signal) that jumps back + resumes.
+ * It goes to a new row as long as somebody is at the bottom. It does not follow a row that grows, like a reply that is
+ * still being written. Whoever has scrolled up stays where he is, and a round button brings him back.
  *
- * Same-sender grouping lives in the ROWS (the bubble grammar), not the shell.
- *
- * @param items the transcript, in order.
- * @param modifier outer modifier (give the panel a bounded height).
- * @param listState the lazy state: the virtualization/scroll hook point.
- * @param autoFollow keep pinned to the newest item while at the bottom.
- * @param dayLabel formats a day marker from the first millis of that day.
- * @param contentPadding the list's padding (default 12dp vertical).
- * @param jumpToLatestLabel the jump affordance's a11y name (1.0 strings stance).
+ * @param items the rows, in order.
+ * @param modifier outer modifier. Give the panel a limited height.
+ * @param listState the scroll state. Pass your own to read or restore the position, or to load older rows.
+ * @param autoFollow goes to a new row while somebody is at the bottom.
+ * @param dayLabel turns the first moment of a day into the words on the line between two days.
+ * @param contentPadding the padding around the rows.
+ * @param jumpToLatestLabel what a screen reader says for the round button.
  */
+@Deprecated("Put NockerlMessage and the cards into a LazyColumn of your own. This one goes with 3.0.")
 @Composable
 fun NockerlAgentTranscriptPanel(
     items: List<NockerlTranscriptItem>,
@@ -142,8 +130,7 @@ fun NockerlAgentTranscriptPanel(
             }
         }
 
-        // The floating jump-back affordance: a solid accent circle (the cyan
-        // floating-layer identity, §2) shown only while scrolled away.
+        // The round button that leads back, only while somebody has scrolled away.
         if (!atBottom && rows.isNotEmpty()) {
             var jump by remember { mutableStateOf(false) }
             if (jump) {
