@@ -1,7 +1,6 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,7 +19,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import kotlinx.coroutines.flow.first
 
 /** What an entry of a [NockerlMenu] is. */
@@ -129,7 +127,7 @@ fun NockerlMenu(
     LaunchedEffect(expanded) {
         // It only comes when it knows where it belongs. Otherwise one would miss the beginning.
         if (expanded) snapshotFlow { placing.high }.first { it > 0 }
-        shown.animateTo(if (expanded) 1f else 0f, tween(MENU_MS, easing = NockerlMotionEasing.standard))
+        shown.animateTo(if (expanded) 1f else 0f, SMALL_WINDOW)
         if (!expanded) placing.forget()
     }
     Box(modifier = modifier.menuArea(placing), propagateMinConstraints = true) {
@@ -169,6 +167,3 @@ private fun Modifier.menuArea(placing: MenuPlacing): Modifier =
                 }
             }
         }
-
-/** How long a menu takes to come, in milliseconds. */
-private const val MENU_MS = 160
