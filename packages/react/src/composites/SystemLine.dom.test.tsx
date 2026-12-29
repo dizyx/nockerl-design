@@ -150,7 +150,7 @@ test('the button that copies stands at the first text of the box, and says what 
   const props = { onCopy: () => void copied++, line: 'Look at it' };
   const { host, render } = mount({ ...props, fullText: 'Look at it, and go on' });
   const buttons = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>('.nk-copies')];
-  expect(buttons()).toEqual([]);
+  expect(buttons().length).toBe(0);
   render({ ...props, fullText: 'Look at it, and go on', expanded: true });
   expect(buttons().map((one) => [one.getAttribute('aria-label'), one.parentElement!.textContent])).toEqual([['Copy: Check-in', 'Look at it, and go on']]);
   act(() => buttons()[0]!.click());

@@ -57,18 +57,18 @@ test('it can come from a parser, and a button copies it', () => {
   });
   const inside = (): Element | null => document.querySelector('.nk-think__text');
   const copy = (): HTMLButtonElement | null => document.querySelector('.nk-copies');
-  expect(copy()).toBeNull();
+  expect(copy() === null).toBe(true);
   act(() => button()!.click());
   // A paragraph cannot hold another one.
   expect([inside()!.tagName, inside()!.querySelector('strong')!.textContent, copy()!.getAttribute('aria-label')]).toEqual(['DIV', 'Read', 'Copy: Thinking']);
   // The lines go around it, so it stands in front of them.
-  expect(inside()!.firstElementChild).toBe(copy());
+  expect(inside()!.firstElementChild === copy()).toBe(true);
   act(() => copy()!.click());
   expect(copied).toBe(1);
   // Without any words there is nothing to copy either.
   for (const text of [undefined, null, '', ' \n', [false, '']]) {
     render({ text, onCopy: () => {}, expanded: true });
-    expect([opens(), copy()], JSON.stringify(text)).toEqual([false, null]);
+    expect([opens(), copy() === null], JSON.stringify(text)).toEqual([false, true]);
   }
 });
 
