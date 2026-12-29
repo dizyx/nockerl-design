@@ -26,6 +26,11 @@
       "$value": "400px",
       "$description": "Max height of the NockerlSelect popover list before it caps + scrolls; grows to fit short lists (Voice's provider picker clipped one row at the old 300)."
     },
+    "sheetMax": {
+      "$type": "dimension",
+      "$value": "640px",
+      "$description": "Max width of a sheet from the bottom. In a wider window it stands in the middle."
+    },
     "container": {
       "$description": "Comfortable container widths for self-clamped overlays / narrow layout columns: the menu / tooltip / popover / stepper footprints. Off the 4px grid on purpose (ergonomic reading widths, not spacing).",
       "xs": {

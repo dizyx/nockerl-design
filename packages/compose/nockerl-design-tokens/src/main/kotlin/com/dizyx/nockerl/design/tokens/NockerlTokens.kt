@@ -433,6 +433,7 @@ object NockerlSize {
     val chartMin = 92.dp
     val panelMin = 132.dp
     val selectMaxHeight = 400.dp
+    val sheetMax = 640.dp
     val containerXs = 216.dp
     val containerSm = 220.dp
     val containerMd = 264.dp

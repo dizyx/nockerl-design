@@ -115,6 +115,12 @@ check('kt NockerlSize.chatBubbleMax', ktDim('NockerlSize','chatBubbleMax'), '760
 check('swift NockerlSize.chatBubbleMax',
   swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let chatBubbleMax: CGFloat = ([0-9.]+)/)?.[1], '730');
 
+console.log('--- Width of a sheet from the bottom (one for all) ---');
+check('web --size-sheet-max', cssVar(':root','--size-sheet-max'), '640px');
+check('kt NockerlSize.sheetMax', ktDim('NockerlSize','sheetMax'), '640.dp');
+check('swift NockerlSize.sheetMax',
+  swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let sheetMax: CGFloat = ([0-9.]+)/)?.[1], '640');
+
 console.log('--- Border (design-laws §2: cyan-stroke weight is SEMANTIC) ---');
 // The three weights must stay DISTINCT and must agree across all three platforms: collapsing
 // selection onto floating is exactly the drift this check normalizes away.
