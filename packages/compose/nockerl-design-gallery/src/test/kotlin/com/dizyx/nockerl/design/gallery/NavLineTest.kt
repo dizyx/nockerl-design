@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -305,6 +306,10 @@ class NavLineTest {
                     "Files, something new",
                 )
             assertEquals("the line first, and then the page", all + "The page", readingOrder())
+            val does = { name: String -> sign(name).fetchSemanticsNode().config[SemanticsActions.OnClick].label }
+            assertEquals(listOf("Show the names", null), listOf(does("Main"), does("PM")))
+            sign("Main").performClick()
+            assertEquals("Hide the names", does("Main"))
         }
     }
 

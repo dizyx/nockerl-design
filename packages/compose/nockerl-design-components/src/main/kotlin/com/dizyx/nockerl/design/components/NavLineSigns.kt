@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -118,6 +119,8 @@ private fun NavLineSign(
         } else {
             Modifier.clickable(source, indication = null, role = Role.Button) { model.tap(sign) }
         }
+    // Where a tap leads to no other page, a screen reader says what it does.
+    val does = if (model.isOut) "Hide the names" else "Show the names"
     // A tap on something that is off is no tap on the line between two signs either.
     val nothing = if (sign.stop.enabled) Modifier else Modifier.pointerInput(Unit) { detectTapGestures {} }
     Box(
@@ -125,6 +128,7 @@ private fun NavLineSign(
             modifier
                 .semantics {
                     contentDescription = sign.said()
+                    if (sign.id == model.shown || sign.kind == NavSignKind.HEAD) onClick(does, action = null)
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
                 }.then(nothing)
                 .then(model.keys.reaches(state, isSide, isMirrored))

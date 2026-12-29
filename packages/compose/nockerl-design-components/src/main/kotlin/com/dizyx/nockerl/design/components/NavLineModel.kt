@@ -114,10 +114,11 @@ internal class NavLineModel(
         open: String,
         beside: String?,
     ) {
-        if (open != this.open || beside != second.id) chosen = null
+        val next = beside.takeIf { it != open }
+        if (open != this.open || next != second.id) chosen = null
         this.all = all
         this.open = open
-        second.id = beside.takeIf { it != open }
+        second.id = next
         val now = on.fromStart()
         val ids = now.mapTo(mutableSetOf()) { it.id }
         for (state in signs) state.isThere = state.sign.id in ids
