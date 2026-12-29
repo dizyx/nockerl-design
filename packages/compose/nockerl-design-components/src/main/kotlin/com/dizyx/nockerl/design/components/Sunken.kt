@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
@@ -38,10 +39,13 @@ import kotlinx.coroutines.flow.filter
  * whole edge, as on the web. `nockerlRecessedSurface` has one along the top only, which is enough for a box.
  */
 @Composable
-internal fun Modifier.sunkenWell(shape: Shape = NockerlPillShape): Modifier {
+internal fun Modifier.sunkenWell(
+    shape: Shape = NockerlPillShape,
+    edge: Color = LocalNockerlColors.current.divider,
+): Modifier {
     val colors = LocalNockerlColors.current
     return background(colors.cardSurface3, shape)
-        .border(EDGE, colors.divider, shape)
+        .border(EDGE, edge, shape)
         .padding(EDGE)
         .sunkenShade(shape)
 }
@@ -61,8 +65,11 @@ internal fun Modifier.sunkenShade(
  * `nockerlLitSurface` has a straight one, which is right for a card.
  */
 @Composable
-internal fun Modifier.litFromAbove(shape: Shape = NockerlPillShape): Modifier {
-    val light = LocalNockerlColors.current.surfaceHighlight
+internal fun Modifier.litFromAbove(
+    shape: Shape = NockerlPillShape,
+    strength: Float = 1f,
+): Modifier {
+    val light = LocalNockerlColors.current.surfaceHighlight.let { it.copy(alpha = it.alpha * strength) }
     return drawWithCache {
         val whole = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         val lower = Path().apply { addPath(whole, Offset(0f, 1.dp.toPx())) }
