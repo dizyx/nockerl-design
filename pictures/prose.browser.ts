@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain' | 'showCode' | 'showCodeInCard' | 'showTask', how: number | string = ''): Promise<void> =>
+const show = (what: 'showTable' | 'showHeadings' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain' | 'showCode' | 'showCodeInCard' | 'showTask', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -42,6 +42,28 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
   });
   expect(rows).toEqual(Array<number>(8).fill(1));
   expect(hidden).toBeGreaterThan(0);
+});
+
+test.each([
+  ['compact', ['24/32 200', '20/28 200', '16/24 300', '14/20 500', '12/16 500', '12/16 500'], [28, 18, 18, 18, 18]],
+  ['comfortable', ['24/32 500', '20/28 500', '18/26 500', '16/24 500', '14/20 500', '14/20 500'], [24, 24, 24, 24, 24]],
+  ['card', ['14/20 500', '12/18 500', '12/18 500', '12/18 500', '12/16 500', '12/16 500'], [12, 12, 12, 12, 12]],
+] as const)('a heading has one weight, and the space above it says what it is: %s', async (where, looks, above) => {
+  await show('showHeadings', where);
+  const found = await page.evaluate(() => {
+    const headings = [...document.querySelectorAll('.nk-prose :is(h1, h2, h3, h4, h5, h6)')].slice(-6);
+    const weight = (one: Element | null): string => getComputedStyle(one!).fontWeight;
+    return {
+      looks: headings.map((one) => {
+        const { fontSize, lineHeight, fontWeight } = getComputedStyle(one);
+        return `${parseFloat(fontSize)}/${parseFloat(lineHeight)} ${fontWeight}`;
+      }),
+      // In the first three, strong words and a link are as thick as the heading.
+      odd: headings.slice(0, 3).flatMap((one) => ['strong', 'a'].filter((name) => weight(one.querySelector(name)) !== weight(one))),
+      above: headings.slice(1).map((one, i) => Math.round(one.getBoundingClientRect().top - headings[i]!.getBoundingClientRect().bottom)),
+    };
+  });
+  expect(found).toEqual({ looks: [...looks], odd: [], above: [...above] });
 });
 
 test('points, numbers, a picture in a sentence and a heading in a quote are the same with and without the reset of Tailwind', async () => {

@@ -8,11 +8,12 @@
 # `packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/`.
 #
 # ── UPDATING GOLDENS ──────────────────────────────────────────────────────────
-# A DELIBERATE design change re-records the goldens locally and commits them:
+# A DELIBERATE design change needs new goldens. Either take the `android-pictures`
+# artifact of the failed run and put it into `gallery/`, or record them locally:
 #   ./gradlew :nockerl-design-gallery:recordRoborazziDebug
 #   git add nockerl-design-gallery/src/test/screenshots
-# On a regression, download the `roborazzi-diff-report` artifact for the
-# *_compare.png diffs.
+# Look at each one before you commit it. On a regression, download the
+# `roborazzi-diff-report` artifact for the *_compare.png diffs.
 #
 # Determinism note: goldens are recorded on linux-x86_64 (the authoring box) and
 # verified on ubuntu runners with the same Robolectric android-all jar and native
@@ -107,7 +108,31 @@ jobs:
       # Renders every Showkase gallery entry (dark + light) via Robolectric and
       # fails on any diff vs the committed goldens. This is the visual-regression gate.
       - name: Verify Roborazzi gallery (visual regression gate)
+        id: gallery
         run: ./gradlew :nockerl-design-gallery:verifyRoborazziDebug --stacktrace
+
+      # Whoever has changed a look on purpose takes the new pictures from here, and needs no
+      # Android build of his own. The diff report below has only one theme of each picture.
+      # The pixels are the same as on the authoring box, and so are the files.
+      - name: Draw the new pictures
+        id: drawn
+        if: failure() && steps.gallery.outcome == 'failure'
+        run: |
+          ./gradlew :nockerl-design-gallery:recordRoborazziDebug --tests '*ScreenshotTest*'
+          screenshots=nockerl-design-gallery/src/test/screenshots/gallery
+          git ls-files --modified --others --exclude-standard -- "$screenshots" | while read -r picture; do
+            install -D "$picture" "$RUNNER_TEMP/new-pictures/${picture#"$screenshots"/}"
+          done
+          find "$RUNNER_TEMP/new-pictures" -name '*.png' | sort
+
+      - name: Upload the new pictures
+        if: failure() && steps.drawn.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-pictures
+          path: ${{ runner.temp }}/new-pictures
+          if-no-files-found: ignore
+          retention-days: 14
 
       # On failure, publish the *_compare.png / *_actual.png diffs so reviewers
       # can see exactly what changed.

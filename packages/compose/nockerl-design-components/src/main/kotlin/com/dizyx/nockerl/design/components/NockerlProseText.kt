@@ -180,7 +180,7 @@ private fun AnnotatedString.withLinksStruckOut(): AnnotatedString {
 }
 
 /** The same text, with another [look] of the links that have a line below them. */
-private fun AnnotatedString.withLinks(look: (TextLinkStyles) -> TextLinkStyles): AnnotatedString =
+internal fun AnnotatedString.withLinks(look: (TextLinkStyles) -> TextLinkStyles): AnnotatedString =
     mapAnnotations { part ->
         val link = part.item as? LinkAnnotation
         val styles = link?.styles
