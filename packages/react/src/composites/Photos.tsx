@@ -147,7 +147,9 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
       (piece.firstElementChild as HTMLElement).style.transform = shift ? `translateX(${shift}px)` : '';
     });
     const most = mostOf(sizes, room);
-    const shown = { before: rises(at, 2, 30), after: rises(most - at, 2, 30) };
+    // A button fades on the last way to its end. When the whole way is shorter than that, it still begins in full.
+    const fades = Math.max(3, Math.min(30, most));
+    const shown = { before: rises(at, 2, fades), after: rises(most - at, 2, fades) };
     for (const [side, part] of Object.entries(shown)) {
       const button = box.querySelector<HTMLElement>(`.nk-photos__more--${side}`)!;
       button.style.opacity = `${part}`;
