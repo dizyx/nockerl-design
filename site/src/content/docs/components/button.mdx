@@ -34,6 +34,9 @@ export function SessionToolbar() {
       <NockerlButton text="Archive all" variant="tertiary" onClick={archiveAll} />
       <NockerlButton text="Cancel" variant="ghost" onClick={dismiss} />
       <NockerlButton text="Delete" variant="destructive" onClick={confirmDelete} />
+
+      {/* With an address, it is a real link. */}
+      <NockerlButton text="Open the docs" variant="ghost" href="/docs" />
     </div>
   );
 }
@@ -86,6 +89,25 @@ NockerlButton("Delete", variant: .destructive) { confirmDelete() }
 
 <PropsTable nameLabel="Prop" component="NockerlButton" />
 
+**With an `href` it is a real link** that looks like the button. Somebody can open it in a new tab and copy its address, and a
+screen reader says "link". The [icon button](/components/icon-button/) can do the same. With your own router:
+
+```tsx
+import { NockerlButton } from '@dizyx/nockerl-react';
+
+<NockerlButton
+  text="All sessions"
+  href="/sessions"
+  onClick={(event) => {
+    event.preventDefault();
+    navigate('/sessions');
+  }}
+/>
+```
+
+Leave a click with Ctrl or Cmd to the browser, because that one opens a new tab. Most routers have a function that takes care
+of it.
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -130,4 +152,5 @@ The five variants and the three sizes are the same everywhere.
 - **Icon:** `leadingIcon` and `trailingIcon` on web, `leadingContent` on Kotlin. Swift has none yet.
 - **Loading:** only web has `loading`.
 - **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
+- **A link:** `href`, only on web.
 </DocCallout>

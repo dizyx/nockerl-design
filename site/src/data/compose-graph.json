@@ -237,7 +237,8 @@
       "tier": "leaf",
       "slots": {},
       "owns": [
-        "button"
+        "button",
+        "a"
       ],
       "hasContract": true,
       "renders": [],
@@ -1059,7 +1060,8 @@
       "tier": "leaf",
       "slots": {},
       "owns": [
-        "button"
+        "button",
+        "a"
       ],
       "hasContract": true,
       "renders": [

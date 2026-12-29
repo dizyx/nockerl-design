@@ -529,7 +529,7 @@
     "NockerlButton": {
       "file": "packages/react/src/primitives/Button.tsx",
       "propsType": "NockerlButtonProps",
-      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>",
+      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes",
       "props": [
         {
           "name": "text",
@@ -591,6 +591,13 @@
           "optional": true,
           "default": null,
           "description": "Label shown WHILE loading (e.g. \"Saving…\"); falls back to <code>text</code>."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes a real link of it that looks like the button. For your own router, call <code>event.preventDefault()</code> in <code>onClick</code>. One that is off or still loading leads nowhere."
         },
         {
           "name": "type",
@@ -2081,7 +2088,7 @@
     "NockerlIconButton": {
       "file": "packages/react/src/primitives/IconButton.tsx",
       "propsType": "NockerlIconButtonProps",
-      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>",
+      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes",
       "props": [
         {
           "name": "icon",
@@ -2121,6 +2128,13 @@
           "optional": true,
           "default": "40",
           "description": "Touch-target dimension in px. Defaults to 40 (Compose default)."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes a real link of it that looks like the button. For your own router, call <code>event.preventDefault()</code> in <code>onClick</code>. One that is off leads nowhere."
         },
         {
           "name": "pressed",
