@@ -208,7 +208,7 @@ test('every sign can be seen, and every word read, also on the ground of a small
     return theme === 'dark' ? dark! : light!;
   };
   for (const theme of THEMES) {
-    const signs = { robot: inkOf(OPENING_ROW_STYLES, 'nk-opens__sign', theme), brain: inkOf(NOCKERL_SUBAGENT_STEP_STYLES, 'nk-step__sign--thought', theme), cog: 'var(--color-accent-primary)', check: 'var(--color-status-success)', x: 'var(--color-status-error)' };
+    const signs = { robot: inkOf(OPENING_ROW_STYLES, 'nk-opens__sign', theme), brain: inkOf(NOCKERL_SUBAGENT_STEP_STYLES, 'nk-step__sign--thought', theme), cog: 'var(--color-accent-primary)', check: 'var(--color-on-card-muted)', x: 'var(--color-status-error)' };
     for (const [sign, color] of Object.entries(signs)) expect(contrast(color, 'transparent', 'color-card-surface2', theme), `${sign} ${theme}`).toBeGreaterThan(3);
     const red = /nk-sub__red \{ color: (.+?); \}/.exec(NOCKERL_SUBAGENT_CARD_STYLES)![1]!;
     expect(contrast(red, 'transparent', 'color-card-surface2', theme), `error ${theme}`).toBeGreaterThan(4.5);

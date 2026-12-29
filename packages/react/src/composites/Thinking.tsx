@@ -28,6 +28,8 @@ export interface NockerlThinkingProps extends Omit<HTMLAttributes<HTMLElement>, 
 
 export const NOCKERL_THINKING_STYLES = `
 .nk-surface.nk-think { --nk-frame-line: color-mix(in srgb, var(--color-thinking) 22%, var(--color-card-hairline)); border-color: var(--nk-frame-line); background: color-mix(in srgb, var(--color-thinking) 8%, var(--color-card-alt)); }
+/* The only tile with a color, so its sign is dark. */
+.nk-think .nk-head__tile { background: var(--color-thinking); color: var(--color-core-black); }
 /* Quieter than the title of a subagent. */
 .nk-think .nk-head__name--words { font-weight: var(--font-weight-light); }
 .nk-think__text { white-space: pre-wrap; tab-size: 4; }
@@ -48,7 +50,7 @@ export const NockerlThinking = forwardRef<HTMLElement, NockerlThinkingProps>(fun
         ref={ref}
         flat
         className={['nk-think', className].filter(Boolean).join(' ')}
-        head={{ color: 'var(--color-thinking)', icon: SIGNS.brain, name: label, line: detail, letters: 'words', said: detail ? `${label}, ${detail}` : label }}
+        head={{ icon: SIGNS.brain, name: label, line: detail, letters: 'words', said: detail ? `${label}, ${detail}` : label }}
         filled={thoughts !== ''}
         expanded={expanded}
         defaultExpanded={defaultExpanded}

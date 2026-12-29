@@ -27,8 +27,8 @@ const clock = (
   </NockerlIcon>
 );
 const JOBS: NockerlRunningJob[] = [
-  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s', onStop: nothing },
-  { id: 'storage', line: 'Find all uses of the storage', icon: bot, family: 'agent', time: '1m 5s', onStop: nothing },
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s', onStop: nothing },
+  { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s', onStop: nothing },
   { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
 ];
 const RUNNING = { line: '2 running', time: '3:30 PM', jobs: JOBS };

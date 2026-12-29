@@ -16,7 +16,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
-import { TOOL_FAMILY, type NockerlToolFamily } from '../toolFamily.js';
+import type { NockerlToolFamily } from '../toolFamily.js';
 import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
@@ -33,7 +33,10 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   line?: string | undefined;
   /** The sign in the tile, an svg. */
   icon: ReactNode;
-  /** What the tool is for. It decides the color of the tile. */
+  /**
+   * Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.
+   * @deprecated The tile of every tool is gray.
+   */
   family?: NockerlToolFamily | undefined;
   /** Short facts beside the name: "in 10 min". */
   labels?: string[] | undefined;
@@ -71,13 +74,13 @@ export const NOCKERL_TOOL_CARD_STYLES = `
  * One call of a tool.
  *
  * @example
- * <NockerlToolCard name="Bash" line="bun test" family="shellFs" icon={<TerminalIcon />} status="running" time="6s" fullText={command} />
+ * <NockerlToolCard name="Bash" line="bun test" icon={<TerminalIcon />} status="running" time="6s" fullText={command} />
  */
 export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(function NockerlToolCard({
   name,
   line,
   icon,
-  family = 'default',
+  family,
   labels = [],
   secondLine,
   status = 'unknown',
@@ -112,7 +115,6 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
       ref={ref}
       className={['nk-tool', className].filter(Boolean).join(' ')}
       head={{
-        color: TOOL_FAMILY[family],
         icon,
         name,
         line,

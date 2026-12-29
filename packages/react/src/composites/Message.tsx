@@ -137,7 +137,8 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__status--waits:not([data-now]) .nk-msg__dot { animation: none; }
 
 .nk-msg__status--sending, .nk-msg__status--waits, .nk-msg__status--stopped { ${tone('var(--color-on-canvas-muted)')} }
-.nk-msg__status--sent { ${tone('var(--color-status-success)')} }
+/* It has arrived, so it is as quiet as the time beside it. */
+.nk-msg__status--sent { --nk-msg-word: var(--color-on-canvas-muted); }
 .nk-msg__status--unsure { ${tone('var(--color-status-warning)')} }
 .nk-msg__status--notSent, .nk-msg__status--failed { ${tone('var(--color-status-error)')} }
 .nk-msg__status--working { ${tone('var(--color-accent-primary)')} }

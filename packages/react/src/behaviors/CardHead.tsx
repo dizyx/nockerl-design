@@ -12,7 +12,7 @@
  * says what.
  */
 import { useLayoutEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -47,8 +47,7 @@ export interface CardCut {
 export const NOTHING_CUT: CardCut = { name: false, line: false, labels: [], secondLine: false };
 
 export interface CardHeadProps {
-  /** The color of the tile. */
-  color: string;
+  /** The sign in the tile. The tile is gray, and only the card of what an agent thinks gives it a color. */
   icon: ReactNode;
   name: string;
   /** Behind the name, in gray. */
@@ -75,7 +74,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head__all { all: unset; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; border-radius: var(--radius-control); transition: background-color var(--motion-duration-fast); }
 .nk-head__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-head__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-head__tile { flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--nk-head-tile); color: var(--color-core-black);
+.nk-head__tile { flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--color-card-surface3); color: var(--color-on-card);
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-head__tile svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 
@@ -133,7 +132,7 @@ export const SecondWords = ({ text, href, code }: CardSecondLine) =>
     </>
   );
 
-export function CardHead({ color, icon, name, line, letters = 'code', labels = [], secondLine, end, actions, said, open, onToggle, onCut }: CardHeadProps) {
+export function CardHead({ icon, name, line, letters = 'code', labels = [], secondLine, end, actions, said, open, onToggle, onCut }: CardHeadProps) {
   const words = useRef<HTMLSpanElement>(null);
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
@@ -166,7 +165,7 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
 
   const arrow = <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>;
   return (
-    <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')} style={{ '--nk-head-tile': color } as CSSProperties}>
+    <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')}>
       {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={unseenSaid(said)} onClick={onToggle} /> : <span className="nk-head__said">{unseenSaid(said)}</span>}
       <span className="nk-head__rest">
         <span className="nk-head__tile" aria-hidden="true">

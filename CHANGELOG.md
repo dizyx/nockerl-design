@@ -4,8 +4,14 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.9.0
 
+### Every platform
+
+- **`dotUnread` is the cyan of the accent,** in both themes. It was a blue of its own.
+
 ### React
 
+- **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong. A `NockerlToast`, a `NockerlBadge`, a field that is right and a `NockerlDiff` keep their green.
+- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out. What an agent thinks stays purple.
 - **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
 
 ### Android

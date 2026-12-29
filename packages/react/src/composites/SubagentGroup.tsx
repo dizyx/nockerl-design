@@ -42,7 +42,6 @@ export const NockerlSubagentGroup = forwardRef<HTMLElement, NockerlSubagentGroup
   return (
     <NockerlSurface {...rest} ref={ref} variant="panel" level={1} className={['nk-frame', 'nk-subs', className].filter(Boolean).join(' ')}>
       <CardHead
-        color="var(--color-family-agent)"
         icon={SIGNS.branch}
         letters="words"
         name={title}
