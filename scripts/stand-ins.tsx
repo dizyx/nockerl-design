@@ -209,8 +209,9 @@ declare const model: string;
 declare function setModel(next: string): void;
 
 // == recording-hud
-interface RecorderState { phase: 'recording' | 'paused' | 'transcribing' | 'result' | 'error'; levels: number[]; elapsedSeconds: number; pasted: boolean; error: string }
-declare function RecordingHud(props: Omit<RecorderState, 'elapsedSeconds'> & { elapsed: number; mark?: ReactNode }): ReactNode;
+interface Recorder { isOn: boolean; phase: import('@dizyx/nockerl-react').NockerlRecordingHudPhase; time: string; levels: number[]; wasPasted: boolean; problem: string; start(): void; finish(): void; cancel(): void }
+declare const recorder: Recorder;
+declare const composer: Pick<import('@dizyx/nockerl-react').NockerlChatInputProps, 'value' | 'onValueChange' | 'onSend'>;
 
 // == search-field
 interface Session { id: string; name: string }

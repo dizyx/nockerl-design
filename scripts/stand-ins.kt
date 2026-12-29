@@ -265,6 +265,16 @@ var selected by mutableStateOf<Engine?>(null)
 // == recording-hud
 val levels = listOf(0.1f)
 fun cancelRecording() {}
+var draft by mutableStateOf("")
+fun send() {}
+object recorder {
+    val isOn = true
+    val time = "0:07"
+    val levels = listOf(0.1f)
+    fun start() {}
+    fun finish() {}
+    fun cancel() {}
+}
 
 // == search-field
 val isSearching = false

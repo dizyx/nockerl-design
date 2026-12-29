@@ -1,6 +1,6 @@
 ---
 title: Recording HUD
-description: The Nockerl Voice live-recording heads-up display with meter, timer, status, and controls.
+description: A pill that says how a recording is doing. The time and how loud it is while somebody speaks, and then what became of the words.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -13,14 +13,43 @@ import DocCallout from '../../../components/DocCallout.astro';
   <RecordingHudDemo client:visible />
 </Example>
 
-On **Voice** (macOS) this floating command pill *is* the top-of-window surface. Voice is a
-menu-bar utility with **no title bar**, so the pill (not a [`TopBar`](/components/top-bar/)) is
-its brand-anchored header: the mark, a divider, and the morphing status content in a capsule
-with the 1.5pt cyan outline. Android and web carry a real top bar; Voice uses this pill.
+<DocCallout tone="tip" title="One pill, from the first word to the last">
+- **It begins with whose it is:** the logo of Nockerl, or the sign of an app. A place that shows that already leaves it out.
+- **While somebody speaks,** a red dot pulses, the time goes on, and a few bars show how loud it is. The dot is the only thing in it that
+  is red.
+- **After that, it says what becomes of the words:** they are on their way, they were pasted or copied, or something went wrong. An error has
+  a sign, a sentence and a yellow edge.
+- **It is equally high in every phase,** and only its width goes along with what stands in it.
+- **It only knows how it looks.** The microphone, the clock and the words belong to the app.
+</DocCallout>
+
+In Nockerl Voice the pill floats over the screen by itself. In a chat it stands [above the message box](#in-a-chat).
 
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlProductMark, NockerlRecordingHud } from '@dizyx/nockerl-react';
+
+export function Dictation({ recorder }: { recorder: Recorder }) {
+  return (
+    <NockerlRecordingHud
+      phase={recorder.phase}           // from 'recording' to 'result'
+      elapsedLabel={recorder.time}     // "0:07"
+      amplitudes={recorder.levels}     // one value from 0 to 1 for each bar
+      pasted={recorder.wasPasted}      // for 'result'
+      errorMessage={recorder.problem}  // for 'error'
+      onCancel={recorder.cancel}
+      // The sign of a product instead of the logo of Nockerl.
+      mark={<NockerlProductMark product="voice" size={16} ariaLabel={null} />}
+    />
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="swift">
 
 ```swift
@@ -63,25 +92,74 @@ NockerlRecordingHud(phase = NockerlRecordingHudPhase.ERROR, errorMessage = "Mic 
 ```
 
 </Fragment>
+</DocTabs>
+
+## In a chat
+
+There it stands above the [message box](/components/chat-input/), as its `contextAccessory`. Meanwhile the round button finishes the
+recording, which is its `action`.
+
+<DocTabs surface={false}>
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
-import { NockerlProductMark } from '@dizyx/nockerl-react';
+import { NockerlChatInput, NockerlIcon, NockerlRecordingHud } from '@dizyx/nockerl-react';
 
-export function DictationOverlay({ rec }: { rec: RecorderState }) {
-  return (
-    <RecordingHud
-      phase={rec.phase}            // 'recording' | 'paused' | 'transcribing' | 'result' | 'error'
-      levels={rec.levels}          // number[] (0…1), one per meter bar
-      elapsed={rec.elapsedSeconds} // drives the m:ss mono timer
-      pasted={rec.pasted}          // result phase: true → "Pasted", false → "Copied to clipboard"
-      error={rec.error}            // shown in the error row when phase === 'error'
-      mark={<NockerlProductMark product="voice" size={16} ariaLabel={null} />}
-    />
-  );
-}
+<NockerlChatInput
+  {...composer}
+  onMic={recorder.start}
+  contextAccessory={
+    recorder.isOn && (
+      <NockerlRecordingHud
+        elapsedLabel={recorder.time}
+        amplitudes={recorder.levels}
+        onCancel={recorder.cancel}
+      />
+    )
+  }
+  action={
+    recorder.isOn
+      ? { icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: recorder.finish }
+      : undefined
+  }
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlRecordingHud
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = ::send,
+    onMic = recorder::start,
+    contextAccessory = if (recorder.isOn) {
+        {
+            NockerlRecordingHud(
+                elapsedLabel = recorder.time,
+                amplitudes = recorder.levels,
+                showCancel = true,
+                onCancel = recorder::cancel,
+            )
+        }
+    } else {
+        null
+    },
+    action = if (recorder.isOn) {
+        NockerlChatAction(
+            icon = Icons.Filled.Check,
+            contentDescription = "Finish the recording",
+            onClick = recorder::finish,
+        )
+    } else {
+        null
+    },
+)
 ```
 
 </Fragment>
@@ -90,9 +168,14 @@ export function DictationOverlay({ rec }: { rec: RecorderState }) {
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="swift">
+<Fragment slot="typescript">
 
-The HUD only draws the pill. Recording, timing and placing it are up to the app.
+<PropsTable nameLabel="Prop" component="NockerlRecordingHud" />
+
+A screen reader hears every phase once, and never the seconds. Whoever looks for the pill finds the time in its name.
+
+</Fragment>
+<Fragment slot="swift">
 
 <PropsTable
   of="NockerlRecordingHUD"
@@ -122,8 +205,6 @@ The HUD only draws the pill. Recording, timing and placing it are up to the app.
 </Fragment>
 <Fragment slot="kotlin">
 
-The HUD only draws the pill. Recording, timing and placing it are up to the app.
-
 <PropsTable
   of="NockerlRecordingHud"
   nameLabel="Parameter"
@@ -148,35 +229,13 @@ The HUD only draws the pill. Recording, timing and placing it are up to the app.
 />
 
 </Fragment>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'phase', type: "'recording' | 'paused' | 'transcribing' | 'result' | 'error'", required: true, description: 'Which surface the HUD shows. <code>recording</code> animates the meter; <code>paused</code> freezes it; <code>transcribing</code> shows the indeterminate spinner; <code>result</code> shows the success check + "Pasted"/"Copied to clipboard"; <code>error</code> shows the warning row.' },
-    { name: 'levels', type: 'number[]', required: true, description: 'Audio levels (0…1), one per meter bar (5 to match native). Mapped through the same <code>ln(raw+1)/ln(32768)</code> curve; only bar <em>height</em> animates.' },
-    { name: 'elapsed', type: 'number', required: true, description: 'Elapsed seconds, rendered <code>m:ss</code> in the <code>font.family.mono</code> token, tabular, in the warm record color.' },
-    { name: 'pasted', type: 'boolean', description: 'For <code>phase === "result"</code>: <code>true</code> → check + "Pasted"; <code>false</code> → clipboard + "Copied to clipboard"; omit → generic "Done". Mirrors Voice <code>result(pasted: Bool)</code>. The mark carries the earned brand cyan (not green), a genuine success beat.' },
-    { name: 'dismissing', type: 'boolean', description: 'Plays the result <strong>dismiss</strong>. After the ~1.8s success beat the pill shoots straight down and fades (constant height; width already shrunk to the check + word). Motion, eyeball-gated; VRT captures the resting still only.' },
-    { name: 'error', type: 'string', description: 'Message shown in the error row (color + icon + text, never color alone) when <code>phase === "error"</code>.' },
-    { name: 'mark', type: 'ReactNode', default: '<NockerlLogo size={16} />', description: 'The sign at the start. A product passes its own, such as <code>&lt;NockerlProductMark product="voice" size={16} /&gt;</code>.' },
-    { name: 'showBrand', type: 'boolean', default: 'true', description: '<code>false</code> leaves out the sign and the line after it.' },
-  ]}
-/>
-
-Stop / pause / cancel are real, keyboard-operable icon buttons (each with an
-`aria-label`); the meter play/pause is a separate control. The surface carries
-`role="status"` with an off-screen live label so the phase + elapsed are announced
-without re-announcing on every meter frame.
-
-</Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship the same pill with the same five phases. On web it is a spec with a live demo,
-and `@dizyx/nockerl-react` does not export it yet.
-
-- **Controls:** Kotlin and Swift can show a cancel button. Pause and stop are only in the web spec.
-- **The sign of a product:** on Swift and in the web spec, as `mark`.
-- **A style switcher and the way it appears:** only on Swift.
+- **The button for "Cancel":** on the web it is there as soon as there is an `onCancel`. Kotlin has `showCancel` for it, and Swift
+  `showsCancel`.
+- **The sign of an app:** on the web and on Swift, as `mark`. On Kotlin it is always the logo of Nockerl.
+- **A long error:** it breaks on the web, and nothing of it is cut off. On Kotlin and Swift it has one line.
+- **The sign of a good end:** cyan on the web and on Swift, and green on Kotlin.
+- **The way it appears, and a switch for the style of a dictation:** only on Swift, as `entrance` and `styleSelector`.
 </DocCallout>
