@@ -25,7 +25,7 @@ internal fun NameAndFacts(
 ) {
     val least = 88.dp.grownWith(12.sp)
     Layout(
-        contents = listOf(name, { InRows(Facts, facts) }, copy),
+        contents = listOf(name, { InRows(Facts, content = facts) }, copy),
         modifier = Modifier.fillMaxWidth(),
         measurePolicy = remember(least) { NameLayout(least) },
     )

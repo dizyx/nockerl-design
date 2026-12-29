@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,21 +66,21 @@ fun NockerlApprovalContent(
 }
 
 /**
- * The **approval actions** row is exported SEPARATELY (mirror of the react
- * export) so sheet hosts can PIN it in [NockerlSheetFooter] while panel/dialog
- * hosts render it INLINE with no wrapper required (freeze triage: the former
- * RowScope receiver was vestigial friction and is gone pre-1.0). The ratified CTA grammar (Dialog canon): OUTLINE
- * confirm ([NockerlButtonVariant.TERTIARY], or [NockerlButtonVariant.DESTRUCTIVE]
- * outline-red when [destructive]) + GHOST cancel, never a filled primary.
+ * **The answers to a question,** beside each other: no, whatever else there is, and yes. None of them is filled,
+ * because they stand on something raised. The quiet one says no, and the one with an edge says yes.
  *
- * @param confirmLabel the confirm CTA label.
- * @param onConfirm confirm tapped.
- * @param onCancel cancel tapped.
+ * They stand at the end of a [NockerlApprovalContent], in a [NockerlSheetFooter], where they are always in view, or in
+ * the `actions` of a [NockerlQuestion].
+ *
+ * @param confirmLabel the words on the button that says yes: "Allow".
+ * @param onConfirm called when somebody says yes.
+ * @param onCancel called when somebody says no.
  * @param modifier outer modifier.
- * @param cancelLabel the cancel label (default "Cancel").
- * @param destructive `true` renders the confirm as outline-red.
- * @param confirmDisabled gates the confirm (e.g. until options are answered) and
- *   wires cross-slot when the row is pinned in a sheet footer.
+ * @param cancelLabel the words on the button that says no.
+ * @param destructive gives the button that says yes a red edge, in a sheet or a dialog.
+ * @param confirmDisabled blocks the button that says yes, for example until somebody has chosen something.
+ * @param others more answers between the two, like "Always allow".
+ * @param neutral both look the same, for something that cannot be undone. Then neither of them is the one to take.
  */
 @Composable
 fun NockerlApprovalActions(
@@ -88,25 +91,43 @@ fun NockerlApprovalActions(
     cancelLabel: String = "Cancel",
     destructive: Boolean = false,
     confirmDisabled: Boolean = false,
+    others: List<NockerlApprovalAnswer> = emptyList(),
+    neutral: Boolean = false,
 ) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        NockerlButton(
-            text = cancelLabel,
-            onClick = onCancel,
-            variant = NockerlButtonVariant.GHOST,
-        )
-        NockerlButton(
-            text = confirmLabel,
-            onClick = onConfirm,
-            enabled = !confirmDisabled,
-            variant =
-                if (destructive) NockerlButtonVariant.DESTRUCTIVE else NockerlButtonVariant.TERTIARY,
-        )
+    val answers = listOf(NockerlApprovalAnswer(cancelLabel, onCancel)) + others
+    if (neutral) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        ) {
+            // All of them are equally wide, too.
+            val wide = Modifier.weight(1f, fill = false).width(192.dp)
+            for (answer in answers) NeutralButton(answer.label, answer.onClick, wide)
+            NeutralButton(confirmLabel, onConfirm, wide, enabled = !confirmDisabled)
+        }
+    } else {
+        InRows(Answers, modifier) {
+            for (answer in answers) NockerlButton(answer.label, answer.onClick, variant = NockerlButtonVariant.GHOST)
+            NockerlButton(
+                text = confirmLabel,
+                onClick = onConfirm,
+                enabled = !confirmDisabled,
+                variant = if (destructive) NockerlButtonVariant.DESTRUCTIVE else NockerlButtonVariant.TERTIARY,
+            )
+        }
     }
 }
+
+/** With large letters, an answer without room goes into the next row. A finger has some room between two rows anyway. */
+private val Answers = RowsLayout(gap = 8.dp, betweenRows = 0.dp, atEnd = true, fills = false)
+
+/** One more answer in [NockerlApprovalActions]. */
+@Immutable
+data class NockerlApprovalAnswer(
+    /** The words on its button. */
+    val label: String,
+    val onClick: () -> Unit,
+)
 
 /**
  * The **approval sheet** is the ANDROID-IDIOM host (the RATIFIED hosting

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +26,11 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlApprovalActions
+import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
 import com.dizyx.nockerl.design.components.NockerlToolFamily
@@ -45,6 +50,9 @@ internal class BoxOverChat {
     var photos by mutableStateOf(0)
     var chip by mutableStateOf(false)
     var enabled by mutableStateOf(true)
+    var question by mutableStateOf<NockerlQuestion?>(null)
+    var notice by mutableStateOf<NockerlNotice?>(null)
+    var action by mutableStateOf<NockerlChatAction?>(null)
 
     fun job(
         id: String,
@@ -72,9 +80,37 @@ internal class BoxOverChat {
                 running = running,
                 onStop = if (stops) ({ said += "stop the reply" }) else null,
                 stopping = stopping,
+                question = question,
+                notice = notice,
+                action = action,
             )
         }
     }
+
+    /** Whether a command may run. What somebody answers stands in [said]. */
+    fun asks(
+        id: String,
+        of: Int = 1,
+        content: String = "bun run test",
+        riskNote: String? = null,
+    ) = NockerlQuestion(
+        id = id,
+        line = "$of question" + if (of > 1) "s" else "",
+        title = "Run this command?",
+        content = { Text(content) },
+        actions = {
+            NockerlApprovalActions(
+                "Allow",
+                { said += "allow $id" },
+                { said += "deny $id" },
+                cancelLabel = "Deny",
+            )
+        },
+        riskNote = riskNote,
+        of = of,
+        onMove = { said += "to $it" },
+        onExpandedChange = { said += if (it) "opens" else "closes" },
+    )
 
     companion object {
         const val BEHIND = "behind"
@@ -82,8 +118,11 @@ internal class BoxOverChat {
     }
 }
 
-/** The tag for what runs. */
-internal val RunningTag = SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
+private val OpensSomething = SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
+
+/** The tag for what runs, and the one for a question. */
+internal val RunningTag = OpensSomething and !hasContentDescription("question", substring = true)
+internal val QuestionTag = OpensSomething and hasContentDescription("question", substring = true)
 
 /** The tag with "Stop" for the reply. */
 internal val StopTag = hasContentDescription("Stop the reply") or hasContentDescription("Stopping the reply")
@@ -93,7 +132,10 @@ internal val StopTag = hasContentDescription("Stop the reply") or hasContentDesc
 internal fun ComposeUiTest.pill(tag: SemanticsMatcher): Rect {
     val node = onNode(tag).fetchSemanticsNode()
     val dp = node.layoutInfo.density.density
-    val states = onAllNodes(RunningTag).fetchSemanticsNodes().map { it.config[SemanticsProperties.StateDescription] }
+    val states =
+        onAllNodes(
+            OpensSomething,
+        ).fetchSemanticsNodes().map { it.config[SemanticsProperties.StateDescription] }
     val (above, below) = if ("Expanded" in states) 26 to 0 else 16 to 10
     return node.place.run { Rect(left + 4 * dp, top + above * dp, right - 4 * dp, bottom - below * dp) }
 }
@@ -110,13 +152,13 @@ internal fun ComposeUiTest.field(): SemanticsNodeInteraction =
     onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText))
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.isOpen(): Boolean =
-    runningTag().fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == "Expanded"
+internal fun ComposeUiTest.isOpen(tag: SemanticsMatcher = RunningTag): Boolean =
+    onNode(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == "Expanded"
 
 /** What a screen reader reads for each job in the list. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.jobs(): List<String> {
-    val named = SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription) and !RunningTag
+    val named = SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription) and !OpensSomething
     val rows = onAllNodes(named and !hasContentDescription("Stop", substring = true)).fetchSemanticsNodes()
     val seen = rows.filter { it.layoutInfo.isPlaced && it.place.bottom <= messageRow() + 1 }
     return seen.map { it.config[SemanticsProperties.ContentDescription].single() }
