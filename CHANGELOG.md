@@ -2,6 +2,13 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.10.0
+
+### React
+
+- **A `NockerlSessionChipsBar` takes the `sessions` of a project as a list,** as on Android. So it knows who waits for an answer out of view, and a yellow hand stands at that edge. The open one always stays in view, and the others go by behind it. In the upper edge of the pill stands the name of the project, in the lower one what the open session runs on, yellow when its budget runs low, and at the end what belongs to the whole project, like its tasks. On a phone the pill is as wide as it can be, and otherwise at most 680. The plus stands right behind the last session and scrolls along. Chips of one's own as `children` still work.
+- **A `NockerlSessionChip` says with a sign what its session does:** a yellow hand, a red sign for the new `dot="failed"`, a thin ring that turns, or a dot. Until now, two dots blinked. It can show how many `subagents` run for it, `onHold` is for a long press and the right button of the mouse, and with an `href` it is a link. The `engineGlyph` can be left out, a screen reader hears all of it, and the chip is 40 high now, and was 42.
+
 ## 2.9.0
 
 Released 2026-12-29. What is done is gray now, on the web and on Android. So a color says that something runs, that it waits for somebody, or that it went wrong. What a button opens unfolds from there. Android gets a menu, and one pill with all sessions of a project above the chat. What to look at in an app that updates:

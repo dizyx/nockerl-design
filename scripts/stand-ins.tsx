@@ -129,13 +129,13 @@ declare function reload(): void;
 declare function load(): void;
 
 // == floating-pills
-declare const sessions: { slug: string; name: string; engine: 'nockerl' | 'cloud'; dot: import('@dizyx/nockerl-react').NockerlSessionChipDot; ratio: number | null }[];
-declare const active: string;
+declare function Chat(props: { of: string }): ReactNode;
+declare const cloudIcon: ReactNode;
+declare const tasksIcon: ReactNode;
+declare const filesIcon: ReactNode;
 declare function createSession(): void;
-declare function selectSession(slug: string): void;
-declare const chipGlyph: ReactNode;
-declare const cloudGlyph: ReactNode;
-declare const checkGlyph: ReactNode;
+declare function showActions(id: string): void;
+declare function openPm(): void;
 declare const isAtTheEnd: boolean;
 declare function toTheEnd(): void;
 
