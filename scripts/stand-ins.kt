@@ -66,11 +66,9 @@ fun copy(text: String) {}
 fun openMenu() {}
 fun retry() {}
 fun discard() {}
-data class SentMessage(val text: String, val isRead: Boolean, val waits: com.dizyx.nockerl.design.components.NockerlWaits)
-val message = SentMessage("", false, com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP)
-object viewModel {
-    fun readsIt(message: SentMessage, waits: com.dizyx.nockerl.design.components.NockerlWaits) {}
-}
+data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?)
+val sent = Sent("", "", null)
+fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 
 // == conversation
 @Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}

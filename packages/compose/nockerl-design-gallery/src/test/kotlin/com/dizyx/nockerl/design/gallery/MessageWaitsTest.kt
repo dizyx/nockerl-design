@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
@@ -20,12 +22,14 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -44,6 +48,7 @@ import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
 import com.dizyx.nockerl.design.components.NockerlWaits.NOW
 import com.dizyx.nockerl.design.components.NockerlWaits.WHEN_DONE
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -60,6 +65,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-mdpi")
 class MessageWaitsTest {
     private var waits by mutableStateOf<NockerlWaits?>(NEXT_STEP)
+    private var reason by mutableStateOf<String?>(null)
     private val chosen = mutableListOf<NockerlWaits>()
 
     @Before
@@ -71,7 +77,7 @@ class MessageWaitsTest {
             mapOf(
                 NEXT_STEP to listOf("Reads it at the next step", NOW_DOES, DONE_DOES),
                 WHEN_DONE to listOf("Reads it when done", NOW_DOES, NEXT_DOES),
-                NOW to listOf("Reads it now"),
+                NOW to listOf("Stops the reply and reads it"),
             )
         turnScreenReaderOn()
         for ((way, said) in expected) {
@@ -86,54 +92,68 @@ class MessageWaitsTest {
     fun `a tap chooses, and the second tap of a quick one does not count`() =
         showInChat(content = { Waiting() }) {
             mainClock.autoAdvance = false
-            val place = button(DONE_DOES).fetchSemanticsNode().place.center
-            for (does in listOf(DONE_DOES, NEXT_DOES)) {
+
+            fun tap(does: String) {
                 button(does).performTouchInput { click() }
                 repeat(4) { frame() }
             }
+            tap(DONE_DOES)
+            assertEquals("it has only just appeared", emptyList<NockerlWaits>(), chosen)
+            mainClock.advanceTimeBy(HALF_A_SECOND)
+            val place = button(DONE_DOES).fetchSemanticsNode().place.center
+            tap(DONE_DOES)
+            tap(NEXT_DOES)
             assertEquals("once", listOf(WHEN_DONE), chosen)
             val other = button(NEXT_DOES).fetchSemanticsNode().place
             assertTrue("another button stands there now: $place, $other", other.contains(place))
-            repeat(30) { frame() }
-            button(NEXT_DOES).performTouchInput { click() }
+            mainClock.advanceTimeBy(HALF_A_SECOND)
+            tap(NEXT_DOES)
             assertEquals("a little later it counts", listOf(WHEN_DONE, NEXT_STEP), chosen)
+            mainClock.advanceTimeBy(HALF_A_SECOND)
+            waits = WHEN_DONE
+            frame()
+            tap(NEXT_DOES)
+            assertEquals("the app has just changed it", 2, chosen.size)
         }
 
     @Test
-    fun `an app that does not answer can be asked again, and it can take a choice back`() {
+    fun `an app that does not answer can be asked again`() =
         showInChat(content = {
             NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = { chosen += it }) { Text("a") }
         }) {
             for (i in 1..2) {
-                button(NOW_DOES).performClick()
-                waitForIdle()
-                mainClock.advanceTimeBy(500)
+                choose(NOW_DOES)
                 assertEquals("$i", i, chosen.size)
             }
         }
-        waits = NOW
+
+    @Test
+    fun `when Now is not possible, the buttons are there again, and the reason stands in the place of the word`() =
         showInChat(content = { Waiting() }) {
+            choose(NOW_DOES)
             assertEquals("nothing to choose", 0, buttons())
+            reason = "Next step, subagents still work"
             waits = NEXT_STEP
             waitForIdle()
-            assertEquals("the app could not do it", 2, buttons())
-            button(DONE_DOES).performClick()
-            assertEquals(WHEN_DONE, chosen.last())
+            assertEquals("instead of the word", 1, onAllNodes(hasContentDescription("step", true)).count())
+            assertEquals(LiveRegionMode.Polite, announced("Next step, subagents still work"))
+            assertEquals(2, buttons())
+            choose(DONE_DOES)
+            assertEquals(listOf(NOW, WHEN_DONE), chosen)
         }
-    }
 
     @Test
     fun `it stands in the place of the status, and only for the user`() {
         showInChat(content = { Waiting(status = NockerlMessageStatus.SENT) }) {
-            assertEquals(0, onAllNodes(hasText("Sent")).fetchSemanticsNodes().size)
+            assertEquals(0, onAllNodes(hasText("Sent")).count())
             waits = null
             waitForIdle()
-            assertEquals("it was read", 1, onAllNodes(hasText("Sent")).fetchSemanticsNodes().size)
+            assertEquals("it was read", 1, onAllNodes(hasText("Sent")).count())
             assertEquals(0, buttons())
         }
         waits = NEXT_STEP
         showInChat(content = { Waiting(from = AGENT, status = NockerlMessageStatus.WORKING) }) {
-            assertEquals(1, onAllNodes(hasText("Working")).fetchSemanticsNodes().size)
+            assertEquals(1, onAllNodes(hasText("Working")).count())
             assertEquals(0, buttons())
         }
     }
@@ -166,27 +186,66 @@ class MessageWaitsTest {
     }
 
     @Test
-    fun `whoever chooses with the keyboard is at the first button then, and at the message after the last one`() {
+    fun `whoever chooses with the keyboard stays in the same place, and is at the message when the buttons go`() {
+        val hands = Hands(InputMode.Keyboard)
+        showInChat(content = {
+            CompositionLocalProvider(LocalInputModeManager provides hands) { Waiting() }
+        }) { colors ->
+            button(DONE_DOES).requestFocus()
+            press(DONE_DOES)
+            button(NEXT_DOES).assertIsFocused()
+            button(NOW_DOES).requestFocus()
+            press(NOW_DOES)
+            assertEquals(listOf(WHEN_DONE, NOW), chosen)
+            val words = onNode(hasText("Leave the login alone")).fetchSemanticsNode().place
+            val bubble = focused().single()
+            assertTrue("the bubble around the words: $bubble, $words", bubble.contains(words.center))
+
+            fun ring() =
+                screenshot().getPixel(bubble.center.x.toInt(), bubble.top.toInt() - 3) == colors.accentPrimary.toArgb()
+            assertTrue("one sees where it is", ring())
+            waits = null
+            waitForIdle()
+            assertEquals("it was read, and nothing else happens to the focus", listOf(bubble), focused())
+            hands.inputMode = InputMode.Touch
+            waitForIdle()
+            assertFalse("a finger does not see that", ring())
+        }
+    }
+
+    @Test
+    fun `whoever is at a button of a message that is read right then is at the message`() {
         lateinit var input: InputModeManager
         showInChat(content = {
             input = LocalInputModeManager.current
             Waiting()
         }) {
             runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+            waits = null
+            waitForIdle()
+            assertEquals("nobody was there", emptyList<Rect>(), focused())
+            waits = NEXT_STEP
+            waitForIdle()
             button(DONE_DOES).requestFocus()
-            button(DONE_DOES).performKeyInput { pressKey(Key.Enter) }
+            waits = null
             waitForIdle()
-            button(NOW_DOES).assertIsFocused()
-            mainClock.advanceTimeBy(500)
-            button(NOW_DOES).performKeyInput { pressKey(Key.Enter) }
-            waitForIdle()
-            assertEquals(listOf(WHEN_DONE, NOW), chosen)
-            val focused = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true))
-            val place = focused.fetchSemanticsNodes().single().place
-            val words = onNode(hasText("Leave the login alone")).fetchSemanticsNode().place
-            assertTrue("the bubble around the words: $place, $words", place.contains(words.center))
+            assertEquals(1, focused().size)
         }
     }
+
+    /** Whether somebody uses a keyboard, or a finger. */
+    private class Hands(
+        now: InputMode,
+    ) : InputModeManager {
+        override var inputMode by mutableStateOf(now)
+
+        override fun requestInputMode(inputMode: InputMode): Boolean {
+            this.inputMode = inputMode
+            return true
+        }
+    }
+
+    private fun ComposeUiTest.focused(): List<Rect> = onAllNodes(isFocused()).fetchSemanticsNodes().map { it.place }
 
     @Test
     fun `a tap takes the focus away from nobody who is writing`() =
@@ -196,24 +255,29 @@ class MessageWaitsTest {
         }) {
             onNode(hasSetTextAction()).performClick()
             for (way in listOf(DONE_DOES, NOW_DOES)) {
-                button(way).performTouchInput { click() }
-                mainClock.advanceTimeBy(500)
-                waitForIdle()
+                choose(way)
                 onNode(hasSetTextAction()).assertIsFocused()
             }
             assertEquals(listOf(WHEN_DONE, NOW), chosen)
         }
 
     @Test
-    fun `a change is read out once, and not what was like that from the beginning`() =
+    fun `a change is read out once, and neither what was like that from the beginning nor words that go`() =
         showInChat(content = { Waiting() }) {
-            fun announced(said: String) =
-                onNodeWithContentDescription(said).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
             assertEquals(null, announced("Reads it at the next step"))
             waits = WHEN_DONE
             waitForIdle()
             assertEquals(LiveRegionMode.Polite, announced("Reads it when done"))
+            for ((words, isNews) in listOf("Not now" to true, null to false, "Later" to true)) {
+                reason = words
+                waitForIdle()
+                val expected = if (isNews) LiveRegionMode.Polite else null
+                assertEquals("$words", expected, announced(words ?: "Reads it when done"))
+            }
         }
+
+    private fun ComposeUiTest.announced(said: String): LiveRegionMode? =
+        onNodeWithContentDescription(said).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
     @Test
     fun `the dot moves only for the moment until it is read, and the bubble is paler as long as it waits`() =
@@ -223,11 +287,14 @@ class MessageWaitsTest {
             fun dots(way: NockerlWaits): Set<List<Int>> {
                 waits = way
                 repeat(60) { frame() }
-                val word = onNodeWithContentDescription("Reads it", substring = true).fetchSemanticsNode().place
-                val dot = Rect(word.left - 14, word.top, word.left - 5, word.bottom)
+                // The word begins with its dot, and that is 7 wide.
+                val line = onNode(hasContentDescription("reads it", true, true)).fetchSemanticsNode().place
+                val dot = Rect(line.left, line.top, line.left + 7, line.bottom)
                 return List(4) { repeat(12) { frame() }.run { screenshot().colors(dot) } }.toSet()
             }
-            assertEquals("next step", 1, dots(NEXT_STEP).size)
+            val still = dots(NEXT_STEP)
+            assertEquals("next step", 1, still.size)
+            assertTrue("there is a dot", still.single().distinct().size > 1)
             assertEquals("when done", 1, dots(WHEN_DONE).size)
             assertTrue("now", dots(NOW).size > 1)
             val words = onNode(hasText("Leave the login alone")).fetchSemanticsNode().place
@@ -256,6 +323,7 @@ class MessageWaitsTest {
     ) = NockerlMessage(
         from = from,
         status = status,
+        statusText = reason,
         waits = waits,
         onWaitsChange = {
             chosen += it
@@ -272,9 +340,25 @@ class MessageWaitsTest {
 
     private fun ComposeUiTest.button(does: String) = onNode(hasText(does) and hasClickAction())
 
+    /** A tap, as soon as it counts. */
+    private fun ComposeUiTest.choose(does: String) {
+        mainClock.advanceTimeBy(HALF_A_SECOND)
+        button(does).performTouchInput { click() }
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.press(does: String) {
+        mainClock.advanceTimeBy(HALF_A_SECOND)
+        button(does).performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+    }
+
+    private fun SemanticsNodeInteractionCollection.count(): Int = fetchSemanticsNodes().size
+
     private fun ComposeUiTest.buttons() = onAllNodes(hasClickAction()).fetchSemanticsNodes().size
 
     private companion object {
+        const val HALF_A_SECOND = 520L
         const val NOW_DOES = "Now: stops the reply and reads it"
         const val NEXT_DOES = "Next step: reads it and goes on"
         const val DONE_DOES = "When done: finishes the reply first"

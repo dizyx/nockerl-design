@@ -39,6 +39,7 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -64,6 +65,7 @@ import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
+import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -102,6 +104,9 @@ class AskedBeforehandTest {
                 NockerlMessage(AGENT, status = FAILED, meta = listOf("12:41"), onCopy = {}, actions = listOf(AGAIN)) {
                     Text("It is enough.")
                 }
+            },
+            "a message that waits" to {
+                NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = {}, statusText = REASON) { Text("Wait") }
             },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
             "one with more to say" to

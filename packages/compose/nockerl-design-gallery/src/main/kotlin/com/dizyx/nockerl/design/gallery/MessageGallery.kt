@@ -127,6 +127,12 @@ fun GalleryMessageWaits() {
             meta = listOf("3:20 PM"),
             actions = listOf(Discard),
         ) { Text("With the time, and with something of the app") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+            statusText = "Next step, subagents still work",
+        ) { Text("Now was not possible") }
         NockerlMessage(from = USER, waits = NockerlWaits.WHEN_DONE) { Text("Nothing to choose") }
         NockerlMessage(
             from = USER,

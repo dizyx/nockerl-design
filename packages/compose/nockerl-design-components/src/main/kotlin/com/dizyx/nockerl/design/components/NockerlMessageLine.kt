@@ -60,7 +60,7 @@ internal fun NockerlMessageLine(
     statusText: String?,
     waits: NockerlWaits?,
     onWaitsChange: ((NockerlWaits) -> Unit)?,
-    message: MessageFocus,
+    focus: MessageFocus,
     meta: List<String>,
     onCopy: (() -> Unit)?,
     actions: List<NockerlMessageAction>,
@@ -95,13 +95,13 @@ internal fun NockerlMessageLine(
                         horizontalArrangement = Arrangement.spacedBy(6.dp, side),
                     ) {
                         when {
-                            waits != null -> WaitsWord(waits)
+                            waits != null -> WaitsWord(waits, text = statusText)
                             status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
                         }
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
                     }
                 }
-                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, message)
+                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, side, focus)
                 for (action in actions) ActionWord(action)
             }
         }
@@ -164,7 +164,6 @@ private fun MetaText(text: String) {
 @Composable
 internal fun ActionWord(
     action: NockerlMessageAction,
-    modifier: Modifier = Modifier,
     said: String = action.label,
 ) {
     val colors = LocalNockerlColors.current
@@ -197,7 +196,6 @@ internal fun ActionWord(
                     .matchParentSize()
                     .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
                     .semantics { text = AnnotatedString(said) }
-                    .then(modifier)
                     .clickable(
                         interactionSource = touches,
                         indication = null,
