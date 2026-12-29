@@ -6,6 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### React
 
+- **A `NockerlSystemLine` can say more, and opens.** With a `line`, a `time`, a `fullText` or `children` its words stand at the left, and a click turns the line into a box: both ends bend down and become its edge. Words that have no room end with "…", and the box has them in full. Of a long `fullText` it shows 12 lines and a button for the rest. With only a `text` and an `icon` it looks as before.
 - **An app with Tailwind 4 gets its own bold text back.** Our tokens have two names that Tailwind has, too, with other values: `--font-weight-semibold` and `--font-weight-bold` are 500 here, and 600 and 700 there. Whoever imported the tokens as our README said got all of his own bold text at 500. Import them above Tailwind and in a layer: `@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);`. No component of ours uses the two names any more, so they look the same whichever wins.
 - **`--font-weight-semibold` and `--font-weight-bold` go with 3.0.** Take `--font-weight-medium` instead, it is 500 on both sides.
 - **Load all five weights of Outfit,** 100 to 500. Our README named only 300, 400 and 500. Without 100 and 200, large headings and the name beside a logo are thicker than they should be.

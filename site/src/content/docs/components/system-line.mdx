@@ -1,6 +1,6 @@
 ---
 title: System line
-description: A short, quiet line between the messages of a conversation, about the conversation itself.
+description: A short, quiet line between the messages of a conversation, about the conversation itself. With more to say, it opens and becomes a box.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -13,9 +13,17 @@ import DocCallout from '../../../components/DocCallout.astro';
   <SystemLineDemo client:visible />
 </Example>
 
+It is for something that happened to the conversation itself: its older part was summarized, a timer went off, another session has
+written. What an agent does by itself has a card: a [tool](/components/tool-card/), a [subagent](/components/subagents/), or
+[Thinking](/components/thinking/).
+
 <DocCallout tone="tip" title="Quiet, because nobody has to do anything">
-- **Always gray.** Amber means that something waits for an answer, and here nothing does.
-- **Normal words,** no capitals: "Context compacted".
+- **Always gray.** Amber means that something waits for an answer, and here nothing does. Something that went wrong is no system
+  line either, because nobody would look for it behind an arrow. Take a [callout](/components/callout/).
+- **With only a text and a sign, the words stand in the middle.** With more to say they stand at the left, and the time at the right.
+- **An arrow means that there is something to see:** a longer text, or words that have no room in the line. It finds that out by
+  itself, and again when the width changes. Without an arrow, nothing is hidden.
+- **The line becomes the box.** Its ends bend down, and nothing jumps, also when somebody closes it halfway.
 - **It brings its space along,** 16 above it, like a [message](/components/message/). Both belong into the
   same list, which leaves nothing free between its items.
 </DocCallout>
@@ -32,8 +40,17 @@ export function Conversation() {
   return (
     <>
       <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
-      <NockerlSystemLine text="Context compacted" icon={<CompactIcon />} />
+
+      {/* With more to say. You format the time. */}
+      <NockerlSystemLine
+        text="Context compacted"
+        icon={<CompactIcon />}
+        line="Earlier conversation summarized"
+        time="3:12 PM"
+        fullText={summary}
+      />
       <NockerlMessage from="user">Then commit it.</NockerlMessage>
+      <NockerlSystemLine text="Context cleared" icon={<EraserIcon />} />
     </>
   );
 }
@@ -93,4 +110,17 @@ LazyColumn {
 </Fragment>
 </DocTabs>
 
-A screen reader reads the words like any other text. The lines beside them say nothing.
+## What stands in the box
+
+- **The words of the line that have no room,** in full. While the box is open they are gone from the line, so nobody reads them twice.
+- **`fullText`, exactly as it was written,** with every line break and every space, and without markup. When it begins with the words of
+  the line, it stands there alone. Of a long one it shows 12 lines, with "Show all 214 lines" below them.
+- **`children`, anything else,** below that. It is only created while the box is open, so a long conversation stays fast.
+
+A screen reader hears one sentence, like "Check-in, Look whether the tests are done, 3:30 PM", and whether the line is open. Whoever
+wants less motion gets the open box at once.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Kotlin:** has the text and its sign, and nothing opens yet.
+- **Swift:** has no system line, because Nockerl Voice has no chat.
+</DocCallout>

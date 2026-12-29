@@ -3,8 +3,8 @@
   "counts": {
     "components": 126,
     "withContract": 126,
-    "leaf": 88,
-    "optional": 32,
+    "leaf": 87,
+    "optional": 33,
     "required": 6,
     "violations": 0,
     "byType": {}
@@ -635,7 +635,8 @@
       ],
       "consumers": [
         "KeyValue",
-        "SubagentCard"
+        "SubagentCard",
+        "SystemLine"
       ]
     },
     "DatePicker": {
@@ -2312,12 +2313,20 @@
       ]
     },
     "SystemLine": {
-      "hierTier": "primitive",
-      "tier": "leaf",
-      "slots": {},
-      "owns": [],
+      "hierTier": "composite",
+      "tier": "optional",
+      "slots": {
+        "default": {
+          "accepts": "*",
+          "required": false
+        }
+      },
+      "owns": [
+        "button"
+      ],
       "hasContract": true,
       "renders": [
+        "CutText",
         "FacetedBackground",
         "Icon",
         "Message"
