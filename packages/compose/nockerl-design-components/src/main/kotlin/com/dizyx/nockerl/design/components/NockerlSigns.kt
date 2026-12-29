@@ -49,6 +49,10 @@ internal val ClockSign: ImageVector = sign("Clock", "M22 12a10 10 0 1 1-20 0a10 
 /** It failed. */
 internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
 
+/** The error of a code box, in front of its name. */
+internal val CrossInCircleSign: ImageVector =
+    sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
+
 /** It waits for an answer. */
 internal val HandSign: ImageVector =
     sign(

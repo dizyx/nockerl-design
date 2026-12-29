@@ -145,7 +145,7 @@ NockerlDiff(
     { name: 'after', type: 'String', required: true, description: 'The new text.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'path', type: 'String?', default: 'null', description: 'The file. Its folder is gray, and its name is not.' },
-    { name: 'language', type: 'String?', default: 'null', description: 'A small label in the bar, in any spelling.' },
+    { name: 'language', type: 'String?', default: 'null', description: 'What language it is, in any spelling. It stands as a small label beside the <code>path</code>, or in its place, and decides the sign.' },
     { name: 'view', type: 'NockerlDiffView', default: 'NockerlDiffView.UNIFIED', description: '<code>SPLIT</code> has the old text at the left and the new one at the right. Below 640dp it is always <code>UNIFIED</code>.' },
     { name: 'collapseContext', type: 'Int', default: '3', description: 'So many unchanged lines stay beside a change. When more than that are behind them, they fold up. <code>Int.MAX_VALUE</code> folds nothing.' },
     { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top, less space, and no numbers.' },
