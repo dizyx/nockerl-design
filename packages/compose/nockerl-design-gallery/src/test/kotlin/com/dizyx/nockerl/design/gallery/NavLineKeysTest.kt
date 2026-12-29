@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
@@ -146,6 +147,23 @@ class NavLineKeysTest {
             onRoot().performMouseInput { moveTo(Offset(500f, 500f)) }
             repeat(3) { frame() }
             assertEquals(before, beside())
+        }
+
+    @Test
+    fun `where a mouse is, the signs are larger, as in a dock`() =
+        show {
+            mainClock.autoAdvance = false
+            val (pond, seeds) = signs().run { getValue("Pond") to getValue("Seeds") }
+            val rest = wide("Pond")
+
+            fun after(does: MouseInjectionScope.() -> Unit): List<Float> {
+                onRoot().performMouseInput(does)
+                repeat(40) { frame() }
+                return listOf("Pond", "Seeds").map { Math.round(wide(it) / rest * 100) / 100f }
+            }
+            assertEquals(listOf(1.3f, 1.08f), after { moveTo(pond) })
+            assertEquals(listOf(1.08f, 1.3f), after { moveTo(seeds) })
+            assertEquals("and it leaves nothing behind", listOf(1f, 1f), after { moveTo(Offset(500f, 500f)) })
         }
 
     private fun show(then: ComposeUiTest.(NockerlColors) -> Unit) {

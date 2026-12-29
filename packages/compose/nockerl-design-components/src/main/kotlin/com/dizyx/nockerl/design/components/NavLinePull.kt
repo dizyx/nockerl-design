@@ -5,9 +5,14 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.unit.Dp
+import kotlin.math.abs
 import kotlin.math.max
 
 /**
@@ -78,11 +83,23 @@ internal class NavLinePull {
     private val NavLinePoint.pulled get() = max(0.0, away - NAV_PEAK_DEEP)
 }
 
+/** Where something on the strip of the line is, seen from the line. */
+internal fun PointerInputScope.onLine(
+    position: Offset,
+    room: NavLineRoom,
+    isMirrored: Boolean,
+): NavLinePoint {
+    val x = Dp((if (isMirrored) size.width - position.x else position.x) / density).value.toDouble()
+    val y = Dp(position.y / density).value.toDouble()
+    return if (room.shape == NavLineShape.SIDE) NavLinePoint(y, x - room.base) else NavLinePoint(x, y - room.base)
+}
+
 /**
- * A finger that goes away from the line pulls it. A tap stays a tap, and so does a finger that is not quite still. It can
- * begin anywhere on the strip that belongs to the line.
+ * A finger on the line. The first movement decides what it does: away from the line **it pulls,** and along the line **it
+ * slides.** Then the tip comes out by itself, so that a thumb can stay on the strip. A tap stays a tap, and so does a finger
+ * that is not quite still. It can begin anywhere on the strip that belongs to the line.
  *
- * When the line stays out, a finger pushes it back in the same way.
+ * When the line stays out, a finger pushes it back.
  *
  * @param isMirrored whether the line is at the right side, for a language that is read from there.
  * @param onSign called when the finger gets to another sign.
@@ -94,42 +111,72 @@ internal suspend fun PointerInputScope.pullsLine(
 ) = awaitEachGesture {
     val down = awaitFirstDown(requireUnconsumed = false)
     val room = model.room ?: return@awaitEachGesture
-    val isOut = model.isOut || model.isAll
 
-    /** Where the finger is, seen from the line. */
-    fun PointerInputChange.onLine(): NavLinePoint {
-        val x = Dp((if (isMirrored) size.width - position.x else position.x) / density).value.toDouble()
-        val y = Dp(position.y / density).value.toDouble()
-        return if (room.shape == NavLineShape.SIDE) NavLinePoint(y, x - room.base) else NavLinePoint(x, y - room.base)
+    fun PointerInputChange.onLine() = onLine(position, room, isMirrored)
+    if (model.isOut || model.isAll) return@awaitEachGesture pushesBack(down, model, isMirrored) { it.onLine().away }
+
+    val start = awaitFirstMove(down) ?: return@awaitEachGesture
+    val (from, to) = down.onLine() to start.onLine()
+    val away = to.away - from.away
+    var slides = away <= 0 || away < STEEP * abs(to.along - from.along)
+
+    /** A finger that is further away than the tip has come out by itself pulls it from then on. */
+    fun PointerInputChange.tip(): NavLinePoint {
+        val at = onLine()
+        slides = slides && at.away <= room.shape.comesOut
+        return if (slides) at.copy(away = room.shape.comesOut) else at
     }
+    model.pullFrom(start.tip())
+    var next: PointerInputChange? = start
+    while (next != null && next.pressed && !next.isConsumed) {
+        if (model.pullTo(next.tip())) onSign()
+        next.consume()
+        next = awaitOnly(down.id)
+    }
+    model.letGo(isTakenBack = next?.isConsumed != false, slides)
+}
 
+/** Another finger changes nothing meanwhile, wherever on the line it comes down. So no sign hears of that either. */
+private suspend fun AwaitPointerEventScope.awaitOnly(finger: PointerId): PointerInputChange? {
+    val (own, others) = awaitPointerEvent(PointerEventPass.Initial).changes.partition { it.id == finger }
+    others.forEach { it.consume() }
+    return own.firstOrNull()
+}
+
+/** Waits until this finger has moved so far that it is no tap any more. Then nobody else gets it. */
+private suspend fun AwaitPointerEventScope.awaitFirstMove(down: PointerInputChange): PointerInputChange? {
+    while (true) {
+        val next = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+        if (next == null || !next.pressed || next.isConsumed) return null
+        if ((next.position - down.position).getDistance() >= viewConfiguration.touchSlop) return next
+    }
+}
+
+/** A finger that goes toward the edge of the screen pushes the line back. The names are above it then, and can be moved. */
+private suspend fun AwaitPointerEventScope.pushesBack(
+    down: PointerInputChange,
+    model: NavLineModel,
+    isMirrored: Boolean,
+    away: (PointerInputChange) -> Double,
+) {
     val start =
-        if (room.shape == NavLineShape.SIDE) {
+        if (model.room?.shape == NavLineShape.SIDE) {
             awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
-                if ((over > 0) != isMirrored != isOut) change.consume()
+                if ((over > 0) == isMirrored) change.consume()
             }
         } else {
-            awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if ((over > 0) != isOut) change.consume() }
-        } ?: return@awaitEachGesture
-    if (isOut) {
-        var by = 0.0
-        val hasPushed =
-            drag(start.id) { change ->
-                by = max(0.0, start.onLine().away - change.onLine().away)
-                model.push(by)
-                change.consume()
-            }
-        model.push(null)
-        if (hasPushed && by >= NAV_LEAST_PULL) model.pushBack()
-        return@awaitEachGesture
-    }
-    model.pullFrom(start.onLine())
-
-    fun goesTo(change: PointerInputChange) {
-        if (model.pullTo(change.onLine())) onSign()
-        change.consume()
-    }
-    goesTo(start)
-    val hasLetGo = drag(start.id, ::goesTo)
-    model.letGo(isTakenBack = !hasLetGo)
+            awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0) change.consume() }
+        } ?: return
+    var by = 0.0
+    val hasPushed =
+        drag(start.id) { change ->
+            by = max(0.0, away(start) - away(change))
+            model.push(by)
+            change.consume()
+        }
+    model.push(null)
+    if (hasPushed && by >= NAV_LEAST_PUSH) model.pushBack()
 }
+
+/** So far a finger has to go away from the line for each step along it. Otherwise it slides. */
+private const val STEEP = 0.8

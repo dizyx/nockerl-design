@@ -46,8 +46,12 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * **Everything stands in the order of the app, and nobody changes his place by himself.** What has no room leaves, and
  * whoever says least leaves first. The dots say what waits among all that.
  *
+ * **A finger pulls the line,** or goes along it, and where it lets go, that page opens. The sign that it is at gets larger, and
+ * its name stands beside it. Across the top, that stands in the peak.
+ *
  * **All names come beside the signs** with a tap on the open sign or on the line itself, and when a finger pulls the line
- * out. On a wide screen they stay there and the page gets narrower. On all others they lie above it.
+ * out and lets go of it at the open one. On a wide screen they stay there and the page gets narrower. On all others they lie
+ * above it.
  *
  * It draws the [NockerlFacetedBackground] by itself, behind the line and behind the page. The page gets what is left of the
  * insets, so `Modifier.safeDrawingPadding()` is right in there. On a small screen, the peak reaches 27dp into it.

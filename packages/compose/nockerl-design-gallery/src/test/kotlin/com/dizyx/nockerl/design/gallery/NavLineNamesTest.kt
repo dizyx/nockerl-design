@@ -122,7 +122,7 @@ class NavLineNamesTest {
         for ((size, at) in listOf((852 to 883) to Offset(330f, 84f), (1280 to 800) to Offset(330f, 560f))) {
             val garden = Garden(size.first, size.second)
             show(garden) {
-                onRoot().performTouchInput { swipe(Offset(50f, 200f), at, durationMillis = 300) }
+                onRoot().performTouchInput { swipe(at.copy(x = 50f), at, durationMillis = 300) }
                 waitForIdle()
                 assertTrue("$size", areNamesThere())
                 assertEquals(emptyList<String>(), garden.tapped)

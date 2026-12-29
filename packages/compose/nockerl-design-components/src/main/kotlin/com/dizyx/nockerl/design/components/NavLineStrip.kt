@@ -59,7 +59,7 @@ internal class NavLineStrip(
             transformOrigin = TransformOrigin(if (isMirrored) 1 - middle else middle, 0.5f)
             val part = state.part.at.toFloat()
             alpha = part.coerceIn(0f, 1f) * if (isSide) 1f else seen { acrossSeen }
-            scaleX = GROWS_FROM + (1 - GROWS_FROM) * part
+            scaleX = (GROWS_FROM + (1 - GROWS_FROM) * part) * model.sizeAt(state.along.at).toFloat()
             scaleY = scaleX
         }
         return layout(constraints.maxWidth, constraints.maxHeight) {

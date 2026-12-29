@@ -12,6 +12,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.coroutineContext
+import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -63,14 +64,19 @@ internal class NavLineModel(
     /** Counts how often a finger has come or gone, so that the clock hears of it. */
     private var fingers by mutableIntStateOf(0)
 
-    /** The sign that the finger is at. */
+    /** The sign that the finger is at, and whether that is far enough away from the line to say so in cyan. */
     private var touched by mutableStateOf<String?>(null)
+    private var isFar by mutableStateOf(false)
+
+    /** The one whose name stands in the peak across the top. It goes back with the line after the finger has let go. */
+    var named: NavSignState? = null
+        private set
 
     /** Where a finger has let go. The peak goes there at once, and not only when the app has opened that page. */
     private var chosen by mutableStateOf<String?>(null)
 
     /** The sign whose name is cyan. */
-    val lit: String? get() = touched ?: chosen
+    val lit: String? get() = touched.takeIf { isFar } ?: chosen
 
     /** Whether the line stays pulled out, with all names. */
     val isOut: Boolean get() = room?.let(out::isOut) == true
@@ -92,6 +98,11 @@ internal class NavLineModel(
 
     /** The sign that a mouse stands on. */
     var hovered by mutableStateOf<String?>(null)
+
+    /** Where a mouse is, along the line, and how much of what it does is there. */
+    private var mouse = 0.0
+    private var isMouseThere by mutableStateOf(false)
+    private val near = Moving(0.0)
 
     init {
         show(all, open, beside)
@@ -172,6 +183,7 @@ internal class NavLineModel(
             out = out.now,
             all = out.allNow,
             shape = room.shape,
+            wide = room.screen.width,
             isBeside = room.isBeside,
             second = second.at,
             secondPart = second.now,
@@ -180,6 +192,24 @@ internal class NavLineModel(
     /** How much one sees of the names that stay beside their signs. */
     val namesStay: Double
         get() = room?.takeIf { it.shape == NavLineShape.SIDE }?.let { now(it).namesStay } ?: 0.0
+
+    /**
+     * How large a sign is that stands there, as in a dock: larger at the finger that pulls, or at a mouse that is only there.
+     * Its neighbors are a little larger, too.
+     */
+    fun sizeAt(along: Double): Double {
+        val grown = room?.screen?.grown ?: 1.0
+        val atFinger = largeAt((along - pull.along(peak.at)) / grown) * softly(pull.pulled, 0.0, ALL_LARGE)
+        val atMouse = largeAt((along - mouse) / grown) * max(0.0, near.at)
+        return 1 + GROWS * max(atFinger, atMouse)
+    }
+
+    /** A mouse is there, along the line, or it has gone. */
+    fun mouseAt(along: Double?) {
+        if (along != null) mouse = along
+        isMouseThere = along != null
+        frame++
+    }
 
     /** Somebody wants to see this page. Whatever lies above the page has done its work with that. */
     fun goTo(id: String) {
@@ -270,24 +300,25 @@ internal class NavLineModel(
         pull.goOn(at)
         val before = touched
         val choice = signs.filter { it.sign.canBeChosen && it.sign.stop.enabled && it.sign.id in room.at }
-        touched =
-            if (at.away < NAV_LEAST_PULL) {
-                null
-            } else {
-                signAt(at.along, choice.associate { it.sign.id to it.along.at }, last = before)
-            }
+        touched = signAt(at.along, choice.associate { it.sign.id to it.along.at }, last = before)
+        isFar = at.away >= FAR
+        named = choice.firstOrNull { it.sign.id == touched }
         frame++
         return touched != null && touched != before
     }
 
     /**
      * The finger has let go, or it has been taken away from here. Then everything is as before. At the open sign, and
-     * where there is none, the line stays pulled out.
+     * where there is none, the line stays pulled out, but not after a finger that has only gone along it.
      */
-    fun letGo(isTakenBack: Boolean) {
+    fun letGo(
+        isTakenBack: Boolean,
+        slides: Boolean = false,
+    ) {
         val room = room
         if (room == null || !pull.isHeld) return
-        val end = if (isTakenBack) NavLineLetsGo.Back else letsGo(pull.away, touched) { it == shown }
+        val end =
+            if (isTakenBack) NavLineLetsGo.Back else room.shape.letsGo(pull.away, slides, touched) { it == shown }
         val staysOut = end == NavLineLetsGo.StaysOut
         if (staysOut) out.go(true, room)
         // Somebody can be gone while the finger is still there.
@@ -333,6 +364,7 @@ internal class NavLineModel(
         val room = room ?: return true
         fingers
         return pull.isStill() &&
+            near.isStill(if (isMouseThere) 1.0 else 0.0) &&
             out.isStill(room) &&
             second.isStill(room) &&
             (pull.isHeld || peak.isStill(goal(room), close = 0.05)) &&
@@ -346,6 +378,7 @@ internal class NavLineModel(
     private fun step() {
         val room = room ?: return
         pull.step()
+        near.step(if (isMouseThere) 1.0 else 0.0, NAV_RUNS_ALONG)
         out.step(room)
         second.step(room)
         peak.step(goal(room), NAV_RUNS_ALONG)
@@ -356,6 +389,8 @@ internal class NavLineModel(
     private fun rest() {
         val room = room ?: return
         pull.rest()
+        near.rest(if (isMouseThere) 1.0 else 0.0)
+        if (!pull.isHeld) named = null
         out.rest(room)
         second.rest(room)
         peak.rest(goal(room))
@@ -376,6 +411,15 @@ internal class NavLineModel(
 
 /** Everything on the line, in its order. */
 private fun OnNavLine<NavSign>.fromStart(): List<NavSign> = listOf(NAV_LOGO) + projects + NAV_DOTS + NAV_PLUS + places
+
+/** So much larger a sign is at the finger. With more, a ring would have no room in the line across the top. */
+private const val GROWS = 0.3
+
+/** The signs come with the first part of a pull. */
+private const val ALL_LARGE = 44.0
+
+/** From here on a finger has clearly left the line, and what it is at gets cyan. */
+private const val FAR = 53.0
 
 /** One picture is never longer than that, in thousandths of a second. */
 private const val LONGEST = 64.0

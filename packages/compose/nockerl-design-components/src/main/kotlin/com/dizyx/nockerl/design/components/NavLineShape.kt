@@ -19,12 +19,18 @@ internal enum class NavLineShape(
     val reach: Double,
     /** How far the feet are away then. */
     val farthest: Double,
+    /** With less than 1 they run apart early, so that a name has room after a short pull already. */
+    val sooner: Double,
+    /** Less than that is no pull. Across the top, one can't read a long name before, and nobody should let go of that. */
+    val leastPull: Double,
+    /** So far the tip comes out by itself when a finger slides along the line. */
+    val comesOut: Double,
 ) {
     /** There, a name stands beside each sign. So the peak gets nearly flat, and has room for all of them. */
-    SIDE(311.0, 1700.0),
+    SIDE(reach = 311.0, farthest = 1700.0, sooner = 1.0, leastPull = NAV_LEAST_PUSH, comesOut = 320.0),
 
     /** There, only one name has room, in the peak itself. So one still sees that it is a peak. */
-    TOP(131.0, 560.0),
+    TOP(reach = 131.0, farthest = 560.0, sooner = 0.45, leastPull = 56.0, comesOut = 158.0),
 }
 
 /** The peak at rest: how far its tip is away from the line, and how far its feet are away from the tip, along the line. */
@@ -33,7 +39,7 @@ internal const val NAV_PEAK_HALF = 24.0
 
 /** How far the feet of the peak are away from its tip, when that is pulled by so much from its place at rest. */
 internal fun NavLineShape.feetAt(pulled: Double): Double =
-    NAV_PEAK_HALF * (farthest / NAV_PEAK_HALF).pow((pulled / reach).coerceIn(0.0, 1.0))
+    NAV_PEAK_HALF * (farthest / NAV_PEAK_HALF).pow((pulled / reach).coerceIn(0.0, 1.0).pow(sooner))
 
 /** A piece of the line, from where to where. */
 internal data class NavLinePiece(
@@ -62,14 +68,37 @@ internal data class NavLinePoint(
     val away: Double,
 )
 
-/** A peak of the line: where its tip is, along the line, how far that is away, and how far its feet are away from the tip. */
+/**
+ * A peak of the line: where its tip is, along the line, how far that is away, and how far the foot in front of the tip and
+ * the one behind it are away from that.
+ */
 internal data class NavLinePeak(
     val at: Double,
     val deep: Double = NAV_PEAK_DEEP,
-    val half: Double = NAV_PEAK_HALF,
+    val before: Double = NAV_PEAK_HALF,
+    val after: Double = before,
 ) {
     /** What it takes of the line. */
-    val span: NavLinePiece get() = NavLinePiece(at - half, at + half)
+    val span: NavLinePiece get() = NavLinePiece(at - before, at + after)
+}
+
+/**
+ * The peak across the top of a screen that is so [wide], with its feet [half] away. Close to an edge, one half of it is
+ * outside. As long as it is small, the other half gets what is missing there, so that a name has room in it.
+ */
+internal fun peakAcross(
+    at: Double,
+    pulled: Double,
+    half: Double,
+    wide: Double,
+): NavLinePeak {
+    val gives = 1 - softly(pulled, 60.0, NavLineShape.TOP.reach)
+    return NavLinePeak(
+        at = at,
+        deep = NAV_PEAK_DEEP + pulled,
+        before = half + max(0.0, half - (wide - at)) * gives,
+        after = half + max(0.0, half - at) * gives,
+    )
 }
 
 /**
@@ -105,8 +134,9 @@ internal fun NavLinePeak.secondBeside(
     first: NavLinePeak,
     part: Double,
 ): NavLinePeak? {
-    val left = part * softly(abs(at - first.at), first.half, first.half + NAV_PEAK_HALF)
-    return if (left > 0.01) copy(deep = deep * left, half = half * left) else null
+    val foot = if (at < first.at) first.before else first.after
+    val left = part * softly(abs(at - first.at), foot, foot + NAV_PEAK_HALF)
+    return if (left > 0.01) copy(deep = deep * left, before = before * left, after = after * left) else null
 }
 
 /**
@@ -119,11 +149,9 @@ internal fun <T> signAt(
     last: T?,
 ): T? {
     val (closest, at) = places.minByOrNull { abs(it.value - finger) } ?: return null
-    val (away, awayFromLast) =
-        abs(at - finger) to
-            (last?.let { places[it] }?.let { abs(it - finger) } ?: Double.MAX_VALUE)
-    val sign = if (awayFromLast < away + STAYS) last else closest
-    return sign.takeIf { min(away, awayFromLast) <= NAV_PEAK_HALF + if (sign == last) STAYS else 0.0 }
+    val away = abs(at - finger)
+    val awayFromLast = places[last]?.let { abs(it - finger) } ?: Double.MAX_VALUE
+    return (if (awayFromLast < away + STAYS) last else closest).takeIf { away <= CLOSE }
 }
 
 /** How large a name is, from 0, as in a list, to 1, when the finger is right at it. Its neighbors are a quarter of the way. */
@@ -146,17 +174,25 @@ internal sealed interface NavLineLetsGo<out T> {
     ) : NavLineLetsGo<T>
 }
 
-/** [pulled] is how far the finger is away from the line. Whoever brings it back takes everything back. */
-internal fun <T> letsGo(
-    pulled: Double,
+/**
+ * Whoever brings the finger back takes everything back.
+ *
+ * @param away how far the finger is away from the line.
+ * @param slides whether it goes along the line. Then the names come by themselves, and stay with nobody.
+ */
+internal fun <T> NavLineShape.letsGo(
+    away: Double,
+    slides: Boolean,
     sign: T?,
     isOpen: (T) -> Boolean,
-): NavLineLetsGo<T> =
-    when {
-        pulled < NAV_LEAST_PULL -> NavLineLetsGo.Back
-        sign == null || isOpen(sign) -> NavLineLetsGo.StaysOut
-        else -> NavLineLetsGo.To(sign)
+): NavLineLetsGo<T> {
+    val goal = sign?.takeUnless(isOpen)
+    return when {
+        if (slides) goal == null else away < leastPull -> NavLineLetsGo.Back
+        goal == null -> NavLineLetsGo.StaysOut
+        else -> NavLineLetsGo.To(goal)
     }
+}
 
 /**
  * The line right after somebody has let go of it: the tip swings back to its place at rest, a little too far and back, like
@@ -196,11 +232,12 @@ private val FEET = Pull(900.0, 1.0)
 internal val NAV_RUNS_ALONG = Pull(420.0, 0.9)
 internal val NAV_STAYS_OUT = Pull(380.0, 0.9)
 
-/** How much closer another sign has to be than the last one. */
+/** How far a finger can be away from a sign, and how much closer another one has to be than the last one. */
+private const val CLOSE = 38.0
 private const val STAYS = 4.0
 
 /** The neighbors of what the finger is at are larger than the other names, so that one sees where it goes. */
 private const val NEIGHBOR = 0.25
 
-/** Less than that is no pull, only a finger that was not still. */
-internal const val NAV_LEAST_PULL = 40.0
+/** Less than that is no push, only a finger that was not still. */
+internal const val NAV_LEAST_PUSH = 40.0

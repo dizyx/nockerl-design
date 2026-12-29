@@ -121,6 +121,10 @@ internal fun ComposeUiTest.signs(): Map<String, Offset> =
 private val SemanticsNode.said: String
     get() = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
 
+/** How wide a sign is right now. It gets larger when something comes close to it. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.wide(name: String): Float = sign(name).fetchSemanticsNode().boundsInRoot.width
+
 /** The names alone, in the order of the line. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.names(): List<String> =
