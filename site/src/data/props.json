@@ -3319,6 +3319,76 @@
         }
       ]
     },
+    "NockerlPhotoViewer": {
+      "file": "packages/react/src/composites/PhotoViewer.tsx",
+      "propsType": "NockerlPhotoViewerProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "photos",
+          "type": "NockerlPhoto[]",
+          "optional": false,
+          "default": null,
+          "description": "All photos that somebody can go to from here."
+        },
+        {
+          "name": "shown",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the one that is shown. Without it, the viewer is closed."
+        },
+        {
+          "name": "onShow",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of the next one, when somebody goes on."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody closes it: with the cross, with Escape, or by pulling the photo down."
+        },
+        {
+          "name": "placeOf",
+          "type": "(id: string) => HTMLElement | null | undefined",
+          "optional": true,
+          "default": null,
+          "description": "Where a photo stands on the page. It grows out of there and goes back to it, and the place is empty meanwhile. Without it, the photo only comes and goes in the middle."
+        }
+      ]
+    },
+    "NockerlPhotos": {
+      "file": "packages/react/src/composites/Photos.tsx",
+      "propsType": "NockerlPhotosProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "photos",
+          "type": "NockerlPhoto[]",
+          "optional": false,
+          "default": null,
+          "description": "The photos, from the first to the last."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a photo when somebody clicks on it. Without it, the photo opens as large as the window."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Extra class on the strip."
+        }
+      ]
+    },
     "NockerlPopover": {
       "file": "packages/react/src/behaviors/Popover.tsx",
       "propsType": "NockerlPopoverProps",
@@ -6224,6 +6294,55 @@
           "optional": false,
           "default": null,
           "description": "Spread onto the panel: the data-shown flag, a -1 tabindex fallback target, and the trap keydown."
+        }
+      ]
+    },
+    "NockerlPhoto": {
+      "file": "packages/react/src/photo.ts",
+      "propsType": "NockerlPhoto",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The same one as long as it is the same photo."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it shows, for somebody who can't see it."
+        },
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The picture itself, usually an <code>&lt;img&gt;</code>. It fills the place of the photo, also when that is as large as the window."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How wide it is in pixels. With both, nothing moves when the photo arrives. Without them, its place is square until then."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How high it is in pixels."
+        },
+        {
+          "name": "isGone",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It is no longer stored. A photo that cannot be loaded says the same by itself."
         }
       ]
     },
