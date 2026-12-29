@@ -110,6 +110,7 @@ const COMPOSE = [
   'androidx.activity.result.contract.*', 'androidx.compose.animation.*', 'androidx.compose.animation.core.*',
   'androidx.compose.foundation.*', 'androidx.compose.foundation.layout.*', 'androidx.compose.foundation.lazy.*',
   'androidx.compose.foundation.selection.*', 'androidx.compose.foundation.shape.*', 'androidx.compose.foundation.text.*',
+  'androidx.compose.foundation.text.input.*',
   'androidx.compose.material.icons.Icons', 'androidx.compose.material.icons.automirrored.filled.*',
   'androidx.compose.material.icons.filled.*', 'androidx.compose.material.icons.outlined.*',
   'androidx.compose.material3.*', 'androidx.compose.runtime.*', 'androidx.compose.runtime.saveable.*',

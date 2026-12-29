@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -202,6 +204,8 @@ class AskedBeforehandTest {
                 val question = NockerlQuestion("1", "1 question", "Run this?", actions = {}, content = { Text(SCRIPT) })
                 NockerlChatInput("A text", {}, {}, {}, question = question, onStop = {})
             },
+            "a message box with its text in a state" to
+                { NockerlChatInput(remember { TextFieldState("A text") }, {}, {}) },
             "segments" to { NockerlSegmented(listOf("List", "Grid"), "List", onSelect = {}, label = { it }) },
             "segments with signs, and one with many words" to {
                 NockerlSegmented(listOf("a", REASON, "b"), "a", {}, { it }, segmentIcon = { ClockIcon })

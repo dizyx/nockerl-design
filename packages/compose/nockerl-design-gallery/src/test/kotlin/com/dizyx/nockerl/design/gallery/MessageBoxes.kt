@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +48,10 @@ internal class BoxOverChat {
     var stops by mutableStateOf(false)
     var stopping by mutableStateOf(false)
     var text by mutableStateOf("")
+
+    /** With one, the app keeps the text in there, and not in [text]. */
+    var draft by mutableStateOf<TextFieldState?>(null)
+    var keyboardSends by mutableStateOf(false)
     var photos by mutableStateOf(0)
     var chip by mutableStateOf(false)
     var enabled by mutableStateOf(true)
@@ -67,15 +72,31 @@ internal class BoxOverChat {
     fun Chat(wide: Int = 387) {
         Box(Modifier.fillMaxSize()) {
             Spacer(Modifier.fillMaxSize().testTag(BEHIND).clickable { said += "chat" })
+            val place = Modifier.align(Alignment.BottomCenter).padding(12.dp).width(wide.dp)
+            val attachments = List(photos) { ColorPainter(Color.Magenta) }
+            val draft = draft
+            if (draft != null) {
+                return@Box NockerlChatInput(
+                    state = draft,
+                    onSend = { said += "send ${draft.text}".trim() },
+                    onMic = { said += "mic" },
+                    modifier = place,
+                    enabled = enabled,
+                    attachments = attachments,
+                    running = running,
+                    action = action,
+                    keyboardSends = keyboardSends,
+                )
+            }
             NockerlChatInput(
                 value = text,
                 onValueChange = { text = it },
                 onSend = { said += "send" },
                 onMic = { said += "mic" },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).width(wide.dp),
+                modifier = place,
                 enabled = enabled,
                 onAttach = { said += "attach" },
-                attachments = List(photos) { ColorPainter(Color.Magenta) },
+                attachments = attachments,
                 contextAccessory = if (chip) ({ Spacer(Modifier.size(60.dp, 20.dp).testTag(CHIP)) }) else null,
                 running = running,
                 onStop = if (stops) ({ said += "stop the reply" }) else null,
@@ -83,6 +104,7 @@ internal class BoxOverChat {
                 question = question,
                 notice = notice,
                 action = action,
+                keyboardSends = keyboardSends,
             )
         }
     }
