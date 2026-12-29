@@ -42,7 +42,7 @@ fun NockerlSubagentGroup(
         Column {
             CardHead(
                 behind = { CardSentence(said, isNews = false) },
-                tile = { CardTile(colors.family.agent, BranchSign) },
+                tile = { CardTile(BranchSign) },
                 title = {
                     HeadTitle(title)
                     if (label != null) FactPill(label)

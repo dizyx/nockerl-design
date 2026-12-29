@@ -188,7 +188,7 @@ private fun TodoStepRow(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = null, // the box around it says that
-                        tint = colors.statusSuccess,
+                        tint = colors.onCardMuted,
                         modifier = Modifier.size(14.dp),
                     )
                 NockerlTodoState.RUNNING ->

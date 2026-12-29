@@ -74,7 +74,6 @@ export function Calls() {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 
@@ -85,7 +84,6 @@ NockerlToolCard(
     name = "Bash",
     icon = Icons.Outlined.Terminal,
     line = command,
-    family = NockerlToolFamily.SHELL_FS,
     status = NockerlToolStatus.RUNNING,
     time = "6s",
     fullText = script,
@@ -97,7 +95,6 @@ NockerlToolCard(
 NockerlToolCard(
     name = "Wake-up",
     icon = Icons.Outlined.Schedule,
-    family = NockerlToolFamily.SCHEDULING,
     labels = listOf("in 10 min"),
     secondLine = NockerlToolSecondLine("to look at the build again"),
     status = NockerlToolStatus.DONE,
@@ -105,7 +102,6 @@ NockerlToolCard(
 NockerlToolCard(
     name = "Fetch",
     icon = Icons.Outlined.Language,
-    family = NockerlToolFamily.EXTERNAL,
     secondLine = NockerlToolSecondLine("nockerl.ai/docs", url = "https://nockerl.ai/docs"),
     status = NockerlToolStatus.DONE,
     time = "1.2s",
@@ -133,7 +129,7 @@ NockerlToolCard(
     { name: 'icon', type: 'ImageVector', required: true, description: 'The sign in the tile.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'line', type: 'String?', default: 'null', description: 'What it does, behind the name: the command, or the file. Of several lines, the row shows the first, and all of them stand inside.' },
-    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'What the tool is for. It decides the color of the tile.' },
+    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.' },
     { name: 'labels', type: 'List<String>', default: 'emptyList()', description: 'Short facts beside the name: "in 10 min".' },
     { name: 'secondLine', type: 'NockerlToolSecondLine?', default: 'null', description: 'Stands below the name.' },
     { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing, as a sign, a word and a color.' },
@@ -168,7 +164,7 @@ up. What opens may be higher than the screen.
 
 ## How a call is doing
 
-On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWER` and `NockerlToolFamily.SHELL_FS`.
+On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWER`.
 
 | Status | What it says | |
 | --- | --- | --- |
@@ -218,7 +214,5 @@ effect any more, and the text around it stands in its normal order.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlToolCard`. Its row is 40 high on the web, and 48 on Kotlin, for a finger.
-- **Kotlin:** a tile still has the color of its `family`: cyan for files and commands, orange for subagents, indigo for timers,
-  light blue for plans, pink for the web, and gray for everything else. And what is done is green.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>
