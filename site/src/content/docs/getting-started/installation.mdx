@@ -7,8 +7,8 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import { Steps } from '@astrojs/starlight/components';
 
-Clients **consume Nockerl Design as versioned packages**. They never copy values in by
-hand. Pin a version, upgrade deliberately, and a remodel in the framework reaches you on
+Apps **consume Nockerl Design as versioned packages**. They never copy values in by
+hand. Pin a version, upgrade deliberately, and a remodel in the framework arrives with
 the next bump. All three platforms ship from **one version line** (currently `2.6.1`): the
 web npm packages, the Android Maven artifacts, and the Swift package are published in
 lockstep from the same `vX.Y.Z` tag.
@@ -28,8 +28,8 @@ dependency.
 
 Both are published from CI by [trusted
 publishing](https://docs.npmjs.com/trusted-publishers/), so every release carries a
-provenance attestation linking it back to the commit and workflow that built it. You can
-check one yourself with `npm audit signatures` after installing.
+provenance attestation linking it back to the commit and workflow that built it. `npm audit signatures`
+checks it after installing.
 
 <Steps>
 
@@ -40,10 +40,10 @@ check one yourself with `npm audit signatures` after installing.
    ```
 
    `react` (>=19) is a peer dependency: the components use React 19 APIs (`useId` and
-   friends) and read your app's copy of React. Tokens-only consumers can install just
+   friends) and read the app's copy of React. For the tokens alone, install just
    `@dizyx/nockerl-tokens`.
 
-2. **Import the CSS variables** once, at your app's style entry point:
+2. **Import the CSS variables** once, at the app's style entry point:
 
    ```css title="src/styles/global.css"
    @import '@dizyx/nockerl-tokens/tokens.css';
@@ -60,14 +60,14 @@ check one yourself with `npm audit signatures` after installing.
    @import 'tailwindcss';
    ```
 
-   Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in our tokens, 600 and 700 in
-   Tailwind. In the layer, your own bold text is as bold as Tailwind says, as long as `dark` is on
-   `<html>`. Our components don't use the two. They go from our tokens with 3.0, so take
+   Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in these tokens, 600 and 700 in
+   Tailwind. In the layer, the app's own bold text is as bold as Tailwind says, as long as `dark` is on
+   `<html>`. No component uses the two. They go from the tokens with 3.0, so take
    `--font-weight-medium` for 500.
 
 3. **Load the brand fonts.** The tokens name **Outfit** (`--font-family-sans`) and **Space
    Mono** (`--font-family-mono`), but a token file cannot ship a typeface. Load the fonts
-   yourself once, or every surface silently falls back to system fonts. Self-host with
+   once, or every surface silently falls back to system fonts. Self-host with
    [Fontsource](https://fontsource.org) (no CDN runtime dependency; this docs site loads
    them the exact same way):
 
@@ -75,7 +75,7 @@ check one yourself with `npm audit signatures` after installing.
    bun add @fontsource/outfit @fontsource/space-mono
    ```
 
-   ```ts title="src/main.tsx (your app entry)"
+   ```ts title="src/main.tsx (the entry of the app)"
    import '@fontsource/outfit/100.css';         // Outfit (sans)
    import '@fontsource/outfit/200.css';
    import '@fontsource/outfit/300.css';
@@ -116,7 +116,7 @@ check one yourself with `npm audit signatures` after installing.
    }
    ```
 
-5. **Reference tokens, never raw values** in your own chrome. Bind to the variables,
+5. **Reference tokens, never raw values** in the app's own chrome. Bind to the variables,
    including the depth recipe: a neutral drop shadow **plus** the inset top catch-light,
    never a glow.
 
@@ -151,16 +151,16 @@ dependency.
 
 ## Theming & dark mode
 
-**Dark is the brand default.** Both themes live in the tokens; you activate one with a class
-or attribute on a high ancestor (usually `<html>`):
+**Dark is the brand default.** Both themes live in the tokens. A class or an attribute on a high
+ancestor (usually `<html>`) activates one:
 
 ```html
 <html class="dark">        <!-- or: <html data-theme="dark"> -->
 ```
 
 Light is the `:root` default; `.dark` **and** `[data-theme='dark']` both override it, so use
-whichever your framework toggles. Nothing switches until one is set. Paint the page surface
-with the canvas token (otherwise you get components on default white), and tell the browser that the
+whichever the framework of the app toggles. Nothing switches until one is set. Paint the page surface
+with the canvas token (otherwise the components stand on default white), and tell the browser that the
 page is dark. It draws a few things itself, like the scroll bars and the icon in a date field:
 
 ```css
@@ -193,7 +193,7 @@ components.
   and the agent and chat surfaces). Both resolve from **`mavenCentral()`**, like any other
   public dependency: no account, no token, no extra repository.
 
-  Your app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
+  The app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
 
   ```kotlin title="settings.gradle.kts"
   dependencyResolutionManagement {
@@ -211,7 +211,7 @@ components.
   }
   ```
 
-  Then wrap your app in `NockerlTheme` and use the components; the bundled Outfit font
+  Then wrap the app in `NockerlTheme` and use the components; the bundled Outfit font
   needs no wiring:
 
   ```kotlin
@@ -235,7 +235,7 @@ components.
   <Fragment slot="swift">
 
   **Status: available.** Library `NockerlDesign` (tokens **and** views). The repo is itself
-  a Swift Package (root `Package.swift`), so you consume it by pinning a git tag on the repo
+  a Swift Package (root `Package.swift`), so an app consumes it by pinning a git tag on the repo
   URL. SPM resolves it straight from GitHub, no separate registry and no authentication: the
   repository is public.
 
@@ -248,11 +248,11 @@ components.
     .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.6.1")
   ],
   targets: [
-    .target(name: "YourApp", dependencies: ["NockerlDesign"])
+    .target(name: "MyApp", dependencies: ["NockerlDesign"])
   ]
   ```
 
-  Use the shipped components; they compose the tokens for you:
+  Use the shipped components; they bring the tokens with them:
 
   ```swift
   import SwiftUI
@@ -265,7 +265,7 @@ components.
   }
   ```
 
-  And read the tokens directly for your own chrome, never hardcode values:
+  And read the tokens directly for the app's own chrome, never hardcode values:
 
   ```swift
   import NockerlDesign
@@ -286,7 +286,7 @@ components.
 
 Token and component releases follow **semver with a CHANGELOG**, and all platforms move on
 one version line. Patch and minor bumps are drop-in; a major bump signals a breaking rename
-or value change you should review. Pin a version, read the
-[CHANGELOG](https://github.com/dizyx/nockerl-design/releases), and upgrade on your own cadence. The framework never force-pushes a value into a client. Keep
+or value change to review. Pin a version, read the
+[CHANGELOG](https://github.com/dizyx/nockerl-design/releases), and upgrade when it suits. The framework never force-pushes a value into a client. Keep
 `@dizyx/nockerl-react` and `@dizyx/nockerl-tokens` on the **same version** (they ship in
 lockstep).

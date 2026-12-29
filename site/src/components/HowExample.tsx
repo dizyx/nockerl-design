@@ -1,5 +1,5 @@
 /**
- * HowExample: the small examples on the page "How we design", one for each sentence. They are made of the real parts, except for the
+ * HowExample: the small examples on the page "How it's designed", one for each sentence. They are made of the real parts, except for the
  * last one, which shows what we don't do.
  */
 import { useState, type ReactNode } from 'react';
