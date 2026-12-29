@@ -179,13 +179,16 @@ test('on its straight way to the list beside an entry, the mouse does not lose i
   expect([await opened(), await focused(), await ground()]).toEqual([2, 'Markdown', 'rgba(0, 0, 0, 0)']);
   await page.waitForFunction(() => document.activeElement?.textContent === 'Delete');
   expect([await opened(), (await ground()) === 'rgba(0, 0, 0, 0)']).toEqual([1, false]);
+  // From now on it counts, also when somebody goes on with the keys.
+  await page.keyboard.press('ArrowUp');
+  expect([await focused(), (await ground()) === 'rgba(0, 0, 0, 0)']).toEqual(['Export as', false]);
   await page.keyboard.press('Escape');
   await gone();
   // And straight down is no way to a list at the right.
   await start();
   await page.mouse.move(from.x - 40, below.y, { steps: 10 });
   expect([await opened(), await focused()]).toEqual([1, 'Delete']);
-});
+}, 20_000);
 
 test('an entry with an address is a real link, for the mouse and the keys', async () => {
   const address = (): string => page.url().split('#')[1] ?? '';
