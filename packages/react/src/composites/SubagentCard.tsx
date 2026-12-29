@@ -27,7 +27,7 @@ import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
 import { CYAN, ERROR, MUTED } from './toolStatus.js';
-import { unseen } from '../unseen.js';
+import { unseen, unseenSaid } from '../unseen.js';
 import type { NockerlMessageAction } from './Message.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
 
@@ -93,6 +93,8 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   onStop?: (() => void) | undefined;
   /** It is stopping already. Then there is nothing to press. */
   stopping?: boolean | undefined;
+  /** Why it goes on although somebody has stopped it: "Could not be stopped. The gateway did not answer." One red line below the title says it, and "Stop" is there for another try. */
+  stopError?: string | undefined;
 }
 
 const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
@@ -120,6 +122,9 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub { box-sizing: border-box; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
 .nk-sub__gray { color: var(--color-on-card-muted); }
 .nk-sub__red { color: ${softInk(ERROR)}; }
+/* Why it could not be stopped. Its sign stands below the first letter of the title. */
+.nk-sub__why { display: flex; gap: calc(var(--space-2) - var(--space-px)); margin-top: var(--space-0-5); overflow-wrap: anywhere; }
+.nk-sub__why > svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: calc(var(--space-0-5) + .5px); }
 .nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
 
 /* Alone: one part below the other, each with a line above it. */
@@ -178,6 +183,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     callsActions,
     onStop,
     stopping = false,
+    stopError,
     className,
     ...rest
   },
@@ -195,6 +201,9 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     before.current = status;
     if (tone === ERROR) announce(`${title}: ${shownWord}`);
   }, [announce, shownWord, status, title, tone]);
+  useEffect(() => {
+    if (stopError) announce(unseenSaid(`${title}: ${stopError}`));
+  }, [announce, stopError, title]);
 
   const text = (what: string, content: ReactNode, ink: string): ReactNode =>
     isFilled(content) && (
@@ -222,6 +231,12 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     </>
   );
   const chip = <SignChip tone={tone} sign={sign} word={shownWord} time={time} />;
+  const goesOn = stopError && (
+    <div className="nk-sub__why nk-sub__red">
+      {SIGNS.x}
+      <span>{unseen(stopError)}</span>
+    </div>
+  );
   const ending = [shownWord, time && spokenTime(time)].filter(Boolean).join(', ');
   const stop = (onStop || stopping) && <StopButton about={title} onStop={() => onStop?.()} stopping={stopping} />;
 
@@ -245,6 +260,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
           </span>
         </div>
         <div className="nk-sub__title">{unseen(title)}</div>
+        {goesOn}
         {text('result', result, 'nk-sub__gray')}
         {why}
         {short}
@@ -280,6 +296,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
         said={[title, type, model, place, id && `Subagent ${id}`, tokens, ending].filter(Boolean).join(', ')}
         open
       />
+      {goesOn && <div className="nk-sub__part">{goesOn}</div>}
       {part('Prompt', text('prompt', prompt, 'nk-sub__gray'))}
       {(last || hasSteps || hasCalls) && (
         <div className="nk-sub__part nk-sub__part--steps">

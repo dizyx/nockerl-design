@@ -17,6 +17,7 @@ const globe = drawing('M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20',
 const clock = drawing('M12 6v6l4 2', <circle cx="12" cy="12" r="10" />);
 const star = drawing('M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z');
 
+const nothing = (): void => {};
 const COMMAND = './gradlew :app:testDebugUnitTest --tests "com.nockerl.app.chat.*" --no-daemon --stacktrace';
 const SCRIPT = 'cd packages/react\nbun run build\nbun test --only-failures';
 const OUTPUT = '> Task :app:compileDebugKotlin\n> Task :app:testDebugUnitTest';
@@ -180,7 +181,32 @@ const valueKinds: Scene = {
 const THOUGHTS =
   'The wait doubles with every attempt, and nothing stops it. After ten attempts that is seventeen minutes, and nobody waits that long.\n\nI could cap it at 30 seconds. Then the first attempts stay as quick as they are, and the server still gets its rest. Is there a test for it? I look at backoff.test.ts before I change anything.';
 
-/** What an agent thinks, closed and open, beside a text and a card. The last one has nothing to open. */
+const PARSED = (
+  <NockerlProse density="compact">
+    <p>
+      The loop hammers the server because nobody looks at the clock. <strong>Two things</strong> can go wrong:
+    </p>
+    <ul>
+      <li>the wait doubles without an end</li>
+      <li>
+        every client comes back at once, as in <code>backoff.ts</code>
+      </li>
+    </ul>
+    <p>
+      The test only notices the first one. <strong>So I look at both.</strong> This is what is left:
+    </p>
+    <ul>
+      <li>
+        <input type="checkbox" checked disabled readOnly /> read the test
+      </li>
+      <li>
+        <input type="checkbox" disabled readOnly /> cap the wait
+      </li>
+    </ul>
+  </NockerlProse>
+);
+
+/** What an agent thinks, closed and open, beside a text and a card. One comes from a parser and can be copied, and the last one has nothing to open. */
 const thinking: Scene = {
   name: 'thinking',
   widths: SCREENS,
@@ -195,6 +221,7 @@ const thinking: Scene = {
         {output}
       </NockerlToolCard>
       <NockerlThinking label="Reasoning" detail="61 words" text={THOUGHTS} defaultExpanded />
+      <NockerlThinking detail="58 words" text={PARSED} onCopy={nothing} defaultExpanded />
       <NockerlThinking />
     </NockerlMessage>
   ),

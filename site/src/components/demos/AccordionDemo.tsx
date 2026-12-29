@@ -135,9 +135,8 @@ const IconLock = (
 const IconTrash = <NockerlIcon path="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />;
 const IconFolder = <NockerlIcon path="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />;
 
-// The header pill is the NockerlBadge primitive (soft variant: a tint + a hue label + a
-// hairline, the app's inline status-pill idiom). The AccordionPill tones map 1:1 to
-// NockerlBadge tones; `accent` stays the cyan "modified" mark, the rest are warm status.
+// The header pill is the NockerlBadge primitive (soft variant). The AccordionPill tones map 1:1
+// to NockerlBadge tones. Only `warning` has a color, because nobody can press a label.
 const PILL_TONE: Record<NonNullable<AccordionPill>['tone'], NockerlBadgeTone> = {
   accent: 'accent',
   success: 'success',

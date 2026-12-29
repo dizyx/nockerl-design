@@ -41,7 +41,7 @@ export function InboxBell({ unread }: { unread: number }) {
 
 // Alone. A number says nothing by itself, so a screen reader
 // needs words.
-<NockerlBadge label="research" tone="warning" variant="soft" />
+<NockerlBadge label="Draft" variant="soft" />
 <NockerlBadge count={12} tone="accent" ariaLabel="12 items" />
 ```
 
@@ -199,7 +199,7 @@ A badge with text:
 <DocCallout tone="note" title="Where the platforms differ">
 - **What it looks like by itself:** on the web full and cyan. On Kotlin and Swift a number is red, and a word is soft and needs a
   `tone`.
-- **What went well:** soft, it is gray on the web, and green on Kotlin and Swift.
+- **A soft one:** on the web only `warning` and `danger` have a color, and all others are gray. On Kotlin and Swift each `tone` has its own.
 - **The dot:** `dot` on the web, `NockerlBadgeDot` on Kotlin, `NockerlBadge.dot(…)` on Swift.
 - **The language:** `NockerlLanguageBadge` on the web and on Kotlin, `NockerlBadge.language(…)` on Swift.
 - **On a corner:** only the web puts it there by itself, with `anchored`.
