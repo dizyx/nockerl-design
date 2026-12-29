@@ -4119,7 +4119,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Only a ring instead of the full dot. It needs <code>surface</code>."
+          "description": "Only a ring instead of the full dot."
         },
         {
           "name": "surface",
@@ -5643,88 +5643,6 @@
         }
       ]
     },
-    "MenuItem": {
-      "file": "packages/react/src/behaviors/Menu.tsx",
-      "propsType": "MenuItem",
-      "extendsClause": null,
-      "props": [
-        {
-          "name": "id",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "icon",
-          "type": "ReactNode",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "shortcut",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "kind",
-          "type": "ItemKind",
-          "optional": true,
-          "default": null,
-          "description": "",
-          "words": [
-            "action",
-            "checkbox",
-            "radio"
-          ]
-        },
-        {
-          "name": "group",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "danger",
-          "type": "boolean",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "submenu",
-          "type": "MenuItem[]",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "sectionAbove",
-          "type": "string",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "dividerAbove",
-          "type": "boolean",
-          "optional": true,
-          "default": null,
-          "description": ""
-        }
-      ]
-    },
     "MenuTriggerApi": {
       "file": "packages/react/src/behaviors/Menu.tsx",
       "propsType": "MenuTriggerApi",
@@ -5735,42 +5653,42 @@
           "type": "(trigger: string, data: MenuItem[], el: HTMLButtonElement, viaKeyboard: boolean) => void",
           "optional": false,
           "default": null,
-          "description": "Open anchored to a trigger (its rect, stage-local). Keyboard open focuses item 1."
+          "description": "Opens it at a button. With a key, the focus begins on the first entry."
         },
         {
           "name": "openAt",
           "type": "(x: number, y: number, data: MenuItem[], restoreEl: HTMLElement | null, viaKeyboard: boolean) => void",
           "optional": false,
           "default": null,
-          "description": "Open at a POINT (client x,y) instead of a trigger rect: a point-anchored / long-press contextual menu. <code>restoreEl</code> gets focus back on close. Keyboard open focuses item 1."
+          "description": "Opens it at a point of the window, like the one of a click. <code>restoreEl</code> gets the focus afterwards."
         },
         {
           "name": "close",
           "type": "(restore?: boolean) => void",
           "optional": false,
           "default": null,
-          "description": "Close the open menu; <code>restore</code> returns focus to the trigger."
+          "description": "Closes it. With <code>false</code>, the focus stays where it is."
         },
         {
           "name": "toggle",
-          "type": "(trigger: string, data: MenuItem[], e: React.MouseEvent<HTMLButtonElement>) => void",
+          "type": "(trigger: string, data: MenuItem[], e: MouseEvent<HTMLButtonElement>) => void",
           "optional": false,
           "default": null,
-          "description": "toggle: same trigger closes, otherwise (re)open."
+          "description": "For the <code>onClick</code> of a button: opens it, or closes it when it is open already."
         },
         {
           "name": "triggerKey",
-          "type": "(trigger: string, data: MenuItem[]) => (e: React.KeyboardEvent<HTMLButtonElement>) => void",
+          "type": "(trigger: string, data: MenuItem[]) => (e: KeyboardEvent<HTMLButtonElement>) => void",
           "optional": false,
           "default": null,
-          "description": "trigger keyboard: Enter/Space/↓ opens (focusing the first item)."
+          "description": "For the <code>onKeyDown</code> of a button: Enter, Space and the arrow down open it."
         },
         {
           "name": "openTrigger",
           "type": "string | null",
           "optional": false,
           "default": null,
-          "description": "The trigger id of the currently-open menu (so the trigger can set aria-expanded)."
+          "description": "Which one is open, for the <code>aria-expanded</code> of its button."
         }
       ]
     },

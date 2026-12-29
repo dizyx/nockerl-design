@@ -55,7 +55,7 @@ export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
   pulse?: boolean | undefined;
   /** A ring grows out of the dot and fades. It says the same as `pulse`, only louder. */
   ping?: boolean | undefined;
-  /** Only a ring instead of the full dot. It needs `surface`. */
+  /** Only a ring instead of the full dot. */
   outline?: boolean | undefined;
   /**
    * The color of what is below the dot, like `var(--color-card-surface1)` on a card. It makes a thin ring of that color around the dot, which
