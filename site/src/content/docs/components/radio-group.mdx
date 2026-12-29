@@ -50,31 +50,29 @@ export function EngineChoice() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlRadio on Kotlin. This is the one of
-// Material, in our cyan.
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.components.NockerlRadioGroup
+import com.dizyx.nockerl.design.components.NockerlRadioOrientation
+import com.dizyx.nockerl.design.components.NockerlRadioVariant
 
-Column(Modifier.selectableGroup()) {
-    engines.forEach { engine ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectable(
-                    selected = engine == selected,
-                    onClick = { selected = engine },
-                    role = Role.RadioButton,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(
-                selected = engine == selected,
-                onClick = null,   // the row handles the tap, so row and button are one control
-                colors = RadioButtonDefaults.colors(selectedColor = LocalNockerlColors.current.accentPrimary),
-            )
-            Text(engine.label, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
+NockerlRadioGroup(
+    label = "Session engine",
+    options = engines,
+    selected = selected,                 // null as long as nobody has chosen
+    onSelect = { selected = it },
+    optionLabel = { it.label },
+    optionDescription = { it.description },
+)
+
+// The same in cards that stand beside each other.
+NockerlRadioGroup(
+    label = "Session engine",
+    options = engines,
+    selected = selected,
+    onSelect = { selected = it },
+    optionLabel = { it.label },
+    variant = NockerlRadioVariant.CARD,
+    orientation = NockerlRadioOrientation.HORIZONTAL,
+)
 ```
 
 </Fragment>
@@ -115,9 +113,28 @@ Each option is a `RadioOption`:
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no `NockerlRadio` on Kotlin. Put `Modifier.selectableGroup()` on the column and
-`Modifier.selectable(…, role = Role.RadioButton)` on each row, and pass `null` as the `onClick` of the button. Then a tap on the
-whole row counts, and a screen reader knows that the rows belong together.
+<PropsTable
+  of="NockerlRadioGroup"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What there is to choose. It stands above the options.' },
+    { name: 'options', type: 'List<T>', required: true, description: 'What there is to choose from, in this order.' },
+    { name: 'selected', type: 'T?', required: true, description: 'The chosen one, or <code>null</code> as long as nobody has chosen.' },
+    { name: 'onSelect', type: '(T) -> Unit', required: true, description: 'Called with the one that somebody chooses.' },
+    { name: 'optionLabel', type: '(T) -> String', required: true, description: 'The words of an option.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'optionDescription', type: '(T) -> String?', default: '{ null }', description: 'A smaller line below them that explains it.' },
+    { name: 'optionEnabled', type: '(T) -> Boolean', default: '{ true }', description: '<code>false</code> for an option that everybody sees and nobody can choose.' },
+    { name: 'variant', type: 'NockerlRadioVariant', default: 'NockerlRadioVariant.LIST', description: '<code>CARD</code> puts each option into a card of its own.' },
+    { name: 'orientation', type: 'NockerlRadioOrientation', default: 'NockerlRadioOrientation.VERTICAL', description: '<code>HORIZONTAL</code> puts the options beside each other.' },
+    { name: 'size', type: 'NockerlRadioSize', default: 'NockerlRadioSize.MD', description: '<code>SM</code> has circles of 16 dp, and <code>MD</code> of 20.' },
+    { name: 'invalid', type: 'Boolean', default: 'false', description: 'For a group in which somebody has to choose. The circles turn red, and "Select an option to continue" stands below.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims all of it, and nobody can choose.' },
+  ]}
+/>
+
+The whole row counts, and a finger can hit it 48 dp high. A screen reader says which one is chosen, and how many there are. Cards
+stand beside each other as long as each of them has 160 dp, and below each other otherwise.
 
 </Fragment>
 <Fragment slot="swift">
@@ -138,7 +155,6 @@ whole row counts, and a screen reader knows that the rows belong together.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlRadioGroup` is the whole group. The arrow keys choose, and the options can stand in cards.
+- **Web and Kotlin:** `NockerlRadioGroup` is the whole group, and the options can stand in cards. On the web, the arrow keys choose.
 - **Swift:** `NockerlRadio` is one option. The group is yours.
-- **Kotlin:** has none.
 </DocCallout>

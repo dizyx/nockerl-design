@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -78,11 +78,27 @@ internal class CodeHead(
     /** For a slim box that stands close to another one: a little more room between its lines. */
     private val isAiry: Boolean = false,
 ) {
-    val language: String? = language?.let(::nockerlLanguageLabel)
+    private val language: String? = language?.let(::nockerlLanguageLabel)
+
+    /** At the start of the head: the name of the code, or its language when it has none. */
+    val title: String? = filename?.takeIf { it.isNotEmpty() } ?: this.language
+
+    /** The language in a small label at the end, beside a name. */
+    val badge: String? = this.language.takeIf { !filename.isNullOrEmpty() }
     val isSlim: Boolean get() = size == NockerlCodeBlockSize.SLIM
-    val isEmpty: Boolean = !hasFacts && filename.isNullOrEmpty() && this.language == null
+    val isEmpty: Boolean = !hasFacts && title == null
     val hasBar: Boolean get() = !isEmpty && !isSlim
     val isError: Boolean get() = tone == NockerlCodeBlockTone.ERROR
+
+    /** Before the title: what language it is, or that something went wrong. */
+    val sign: ImageVector?
+        get() =
+            when {
+                title == null -> null
+                isError -> CrossInCircleSign
+                isSlim -> null
+                else -> languageSign(language, filename.orEmpty())
+            }
 
     /** Free at the left and at the right of the code. */
     val side: Dp get() = if (isSlim) 10.dp else Space.space3
@@ -118,6 +134,13 @@ internal class CodeHead(
     /** In a card, what stands above the code is quiet. */
     val color: Color
         @Composable get() = LocalNockerlColors.current.run { if (isSlim) onCardMuted else onCard }
+
+    /** The title of something that went wrong is red, mixed with the color of the words. */
+    val titleColor: Color
+        @Composable get() =
+            LocalNockerlColors.current.let {
+                if (isError) it.statusError.copy(alpha = 0.78f).compositeOver(it.onCard) else color
+            }
 
     /** What a screen reader calls the box. Red is no word. */
     val label: String
@@ -173,7 +196,7 @@ internal fun CodeFrame(
     place: KeepsItsPlace,
     copyText: () -> String,
     modifier: Modifier,
-    name: @Composable (Modifier, TextStyle) -> Unit = { place, style -> Filename(head, place, style) },
+    name: @Composable (Modifier, TextStyle) -> Unit = { place, style -> CodeTitle(head, place, style) },
     facts: (@Composable () -> Unit)? = null,
     body: @Composable (radius: Dp) -> Unit,
 ) {
@@ -283,51 +306,76 @@ private fun Head(
             .line(colors.cardHairline, atTop = false)
             .padding(horizontal = Space.space3, vertical = BAR)
             .padding(bottom = EDGE)
-    Row(
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 // What a finger can hit reaches over the code below.
                 .zIndex(1f)
                 .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = head.aboveName, end = 10.dp) else bar),
-        horizontalArrangement = Arrangement.spacedBy(Space.space2),
     ) {
         val line = Modifier.height(style.lineInDp())
-        if (facts != null) {
-            NameAndFacts(
-                name = { name(Modifier, style) },
-                facts = {
-                    if (head.language != null) NockerlLanguageBadge(head.language)
-                    facts()
-                },
-                copy = { Row(line, verticalAlignment = Alignment.CenterVertically) { CopyCode(head, copyText) } },
-            )
-            return@Row
+        val inLine = @Composable { what: @Composable () -> Unit ->
+            Box(line, contentAlignment = Alignment.Center) { what() }
         }
-        name(Modifier.weight(1f), style)
-        Row(
-            modifier = line,
-            horizontalArrangement = Arrangement.spacedBy(Space.space2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (head.language != null) NockerlLanguageBadge(head.language)
-            CopyCode(head, copyText)
+        val copy = @Composable { inLine { CopyCode(head, copyText) } }
+        // With very little room, or very large letters, the sign alone says which language it is.
+        if (facts == null) {
+            NameAndBadge(
+                name = { Signed(head, style) { name(Modifier, style) } },
+                badge = { if (head.badge != null) inLine { NockerlLanguageBadge(head.badge) } },
+                copy = copy,
+                canDoWithout = head.sign != null,
+            )
+        } else {
+            NameAndFacts(
+                name = { Signed(head, style) { name(Modifier, style) } },
+                badge = { if (head.badge != null) NockerlLanguageBadge(head.badge) },
+                facts = facts,
+                copy = copy,
+                canDoWithout = head.sign != null,
+            )
         }
     }
 }
 
+/** What stands at the start of the head, and its sign. When it breaks, the sign stays beside its first line. */
 @Composable
-private fun Filename(
+private fun Signed(
+    head: CodeHead,
+    style: TextStyle,
+    title: @Composable () -> Unit,
+) {
+    val sign = head.sign ?: return title()
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Box(modifier = Modifier.height(style.lineInDp()), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = sign,
+                contentDescription = null,
+                modifier = Modifier.size((if (head.isError) 14.dp else 15.dp).grownWith(LETTERS)),
+                tint = if (head.isError) head.titleColor else LocalNockerlColors.current.onCardMuted,
+            )
+        }
+        title()
+    }
+}
+
+/** The title as it is: a name, or a language. */
+@Composable
+internal fun CodeTitle(
     head: CodeHead,
     modifier: Modifier,
     style: TextStyle,
 ) {
-    val name = remember(head.filename) { AnnotatedString(head.filename.orEmpty()).withLabels() }
+    val name = remember(head.title) { AnnotatedString(head.title.orEmpty()).withLabels() }
     Text(
         text = name,
-        modifier = modifier.then(if (head.isError) Modifier.saying(head.label) else Modifier.sayingLabels(name)),
+        modifier =
+            modifier.then(
+                if (head.isError) Modifier.saying("${name.said()}, error") else Modifier.sayingLabels(name),
+            ),
         style = style,
-        color = head.color,
+        color = head.titleColor,
         inlineContent = labelsIn(name),
     )
 }
@@ -356,16 +404,14 @@ private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp
 private fun CopyCode(
     head: CodeHead,
     copyText: () -> String,
-) = CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
-    CopySign(
-        text = copyText,
-        name = "Copy code",
-        color = head.color,
-        sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
-        size = copySize(head).grownWith(LETTERS),
-        modifier = Modifier.semantics { group(COPY) },
-    )
-}
+) = CopySign(
+    text = copyText,
+    name = "Copy code",
+    color = head.color,
+    sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
+    size = copySize(head).grownWith(LETTERS),
+    modifier = Modifier.semantics { group(COPY) },
+)
 
 /** The last row of the box: a button as wide as it. */
 @Composable

@@ -50,6 +50,10 @@ import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlQuestion
+import com.dizyx.nockerl.design.components.NockerlRadioGroup
+import com.dizyx.nockerl.design.components.NockerlRadioOrientation
+import com.dizyx.nockerl.design.components.NockerlRadioVariant
+import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlSubagentCall
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
@@ -179,6 +183,22 @@ class AskedBeforehandTest {
             "a switch" to { NockerlSwitch(true, {}) },
             "a switch with its words" to
                 { NockerlSwitch(true, {}, label = SCRIPT, description = REASON, loading = true) },
+            "one of several" to
+                { NockerlRadioGroup("Where", listOf(SCRIPT, REASON), SCRIPT, {}, { it }, invalid = true) },
+            "one of several cards" to
+                {
+                    NockerlRadioGroup(
+                        label = "Where",
+                        options = listOf(SCRIPT, REASON),
+                        selected = SCRIPT,
+                        onSelect = {},
+                        optionLabel = { it },
+                        optionDescription = { REASON },
+                        variant = NockerlRadioVariant.CARD,
+                        orientation = NockerlRadioOrientation.HORIZONTAL,
+                    )
+                },
+            "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
         )
 
     @Test

@@ -57,16 +57,30 @@ export function RunSettings() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlSlider on Kotlin. The one of Material
-// takes its cyan from NockerlTheme.
-Slider(
+import com.dizyx.nockerl.design.components.NockerlSlider
+
+// The words and the number above it are yours.
+Text("Temperature: $temperature")
+NockerlSlider(
     value = temperature,
     onValueChange = { temperature = it },
-    valueRange = 0.1f..2.0f,
-    steps = 37,                       // the stops between the two ends: (2.0 - 0.1) / 0.05 - 1
+    contentDescription = "Temperature",
+    valueRange = 0.1f..2f,
+    step = 0.05f,
+    onValueChangeFinished = { save(temperature) },   // when somebody lets go
 )
 
-// Two handles, for a range.
+// With a mark for each step.
+NockerlSlider(
+    value = quality,
+    onValueChange = { quality = it },
+    contentDescription = "Quality",
+    valueRange = 0f..6f,
+    ticks = true,
+)
+
+// Two handles, for a range. This is the one of Material,
+// and it takes its cyan from NockerlTheme.
 RangeSlider(
     value = low..high,
     onValueChange = {
@@ -113,8 +127,26 @@ The one with two handles:
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no slider of ours on Kotlin. Two things to know about the one of Material: `steps` counts the stops between the two
-ends, without the ends, and `0` means that it moves freely.
+<PropsTable
+  of="NockerlSlider"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'Float', required: true, description: 'The value.' },
+    { name: 'onValueChange', type: '(Float) -> Unit', required: true, description: 'Called with the new value for each step.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'valueRange', type: 'ClosedFloatingPointRange<Float>', default: '0f..100f', description: 'The smallest and the largest value.' },
+    { name: 'step', type: 'Float', default: '1f', description: 'How large one step is. With 0 it moves freely.' },
+    { name: 'unit', type: 'String', default: '""', description: 'What stands behind the number over the handle, like "%".' },
+    { name: 'size', type: 'NockerlSliderSize', default: 'NockerlSliderSize.MD', description: '<code>SM</code> is thinner. A finger can hit both 48 dp high.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the slider, and nobody can move it.' },
+    { name: 'ticks', type: 'Boolean', default: 'false', description: 'A small mark for each step, and the smallest and the largest value below.' },
+    { name: 'onValueChangeFinished', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody lets go, for something that should not happen with each step.' },
+  ]}
+/>
+
+A tap goes there, and a finger that moves sideways takes the handle along. One that moves up or down scrolls the page. With a
+screen reader, the volume keys move it by a step.
 
 </Fragment>
 <Fragment slot="swift">
@@ -138,8 +170,8 @@ Use SwiftUI's own `.disabled(_:)` to turn the slider off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlSlider`. The number shows over the handle while somebody drags or points at it.
+- **Web and Kotlin:** `NockerlSlider` looks the same. The number shows over the handle while somebody drags it, and on the web also
+  while somebody points at it.
 - **Swift:** `NockerlSlider` is the one of the system in our cyan, with a label above it.
-- **Kotlin:** has none. The one of Material is cyan in our theme.
 - **Two handles:** `NockerlRangeSlider` on the web, and `RangeSlider` of Material on Kotlin. Swift has none.
 </DocCallout>

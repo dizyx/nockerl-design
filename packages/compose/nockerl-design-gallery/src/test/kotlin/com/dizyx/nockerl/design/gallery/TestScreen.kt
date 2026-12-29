@@ -101,8 +101,9 @@ internal val SemanticsNode.letters: Rect
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.cutOff(): List<String> {
     val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+    val shown = texts.fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
     val tooLarge =
-        texts.fetchSemanticsNodes().map { it.lines }.filter { lines ->
+        shown.map { it.lines }.filter { lines ->
             lines.didOverflowHeight || (0 until lines.lineCount).maxOf { lines.getLineRight(it) } > lines.size.width
         }
     return tooLarge.map { it.layoutInput.text.text }
