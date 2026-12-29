@@ -4,12 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +26,14 @@ import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSegmentedSize
 import com.dizyx.nockerl.design.components.NockerlSettingsRow
+import com.dizyx.nockerl.design.components.NockerlSpinner
+import com.dizyx.nockerl.design.components.NockerlSpinnerSize
+import com.dizyx.nockerl.design.components.NockerlSwitch
+import com.dizyx.nockerl.design.components.NockerlSwitchSize
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
+import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlSurface
 
 /**
  * Gallery entries for the **control family**: the chip ([NockerlChip]), the
@@ -305,6 +318,59 @@ fun GallerySegmentedExtensions() {
                 size = NockerlSegmentedSize.SM,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+}
+
+/** The switch as a row: with a second line, off, off limits, and while the app is still at it. Then both sizes alone. */
+@ShowkaseComposable(name = "Switch · Rows + sizes", group = GROUP)
+@Preview
+@Composable
+fun GallerySwitches() {
+    GalleryGroupFullWidth {
+        NockerlCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                NockerlSwitch(
+                    checked = true,
+                    onCheckedChange = {},
+                    label = "Push notifications",
+                    description = "When an agent needs an answer",
+                )
+                NockerlSwitch(checked = false, onCheckedChange = {}, label = "Haptic feedback")
+                NockerlSwitch(checked = true, onCheckedChange = {}, label = "Enable thinking", enabled = false)
+                NockerlSwitch(checked = false, onCheckedChange = {}, label = "Local models", enabled = false)
+                NockerlSwitch(checked = false, onCheckedChange = {}, label = "Parallel tool calls", loading = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    for (size in NockerlSwitchSize.entries) {
+                        for (on in listOf(false, true)) NockerlSwitch(on, onCheckedChange = {}, size = size)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The spinner in all sizes, with the ring behind it, and in the color of the words on a button. */
+@ShowkaseComposable(name = "Spinner · Sizes + ring", group = GROUP)
+@Preview
+@Composable
+fun GallerySpinners() {
+    val cyan = LocalNockerlColors.current.accentPrimary
+    GalleryGroup {
+        for (track in listOf(false, true)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                for (size in NockerlSpinnerSize.entries) NockerlSpinner(size = size, track = track)
+            }
+        }
+        NockerlSurface(shape = NockerlControlShape, color = cyan) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NockerlSpinner(size = NockerlSpinnerSize.SM, color = LocalContentColor.current)
+                Text("Saving", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
