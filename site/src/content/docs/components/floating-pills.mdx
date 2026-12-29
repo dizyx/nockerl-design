@@ -24,7 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 // cluster of keycaps OVER content, distinct from the inline
 // NockerlChip. Positioning is HOST-owned (place it absolutely
 // over the feed, top or bottom, exactly like native).
-import { NockerlContextChip, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
+import { NockerlContextChip, NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar } from '@dizyx/nockerl-react';
 
 <NockerlSessionChipsBar ariaLabel="Sessions" onAdd={createSession}>
   {sessions.map((s) => (
@@ -44,6 +44,10 @@ import { NockerlContextChip, NockerlSessionChip, NockerlSessionChipsBar } from '
 // The same pill, read-only, for an inline strip (the Context
 // gauge right rail):
 <NockerlContextChip engineGlyph={cloudGlyph} name="docs site" ratio={0.42} />
+
+// The way back to the newest message. Put it where you want it,
+// above the end of the feed.
+<NockerlJumpToLatest hidden={isAtTheEnd} count={3} onClick={toTheEnd} />
 ```
 
 </Fragment>
@@ -96,9 +100,7 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 
 <PropsTable nameLabel="Prop" component="NockerlContextChip" of="NockerlContextChip" />
 
-The scroll-to-bottom key on this page is the site-level `_ScrollToBottom` composition
-(a lifted circle + the same floating border + an unread-count badge), not yet a
-package export.
+<PropsTable nameLabel="Prop" component="NockerlJumpToLatest" of="NockerlJumpToLatest" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -131,4 +133,6 @@ There is no row of floating pills on Swift. The parameters of the pill above are
 - **Web:** ships the row of session chips as `NockerlSessionChipsBar`.
 - **Kotlin:** has none yet. The tab is a proposal, taken from our own app.
 - **Swift:** has no such row.
+- **The way back to the newest message:** `NockerlJumpToLatest` on the web. On Kotlin and Swift, the
+  [transcript panel](/components/transcript-panel/) has the button by itself.
 </DocCallout>

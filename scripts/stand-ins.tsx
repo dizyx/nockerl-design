@@ -108,8 +108,6 @@ declare function FilesIcon(): ReactNode;
 
 // == empty-state
 declare module 'lucide-react';
-declare function EmptyState(props: { icon: ReactNode; tone?: 'neutral' | 'brand' | 'error'; title: string; description: string; actions: ReactNode }): ReactNode;
-declare const query: string;
 declare function createSession(): void;
 declare function clearFilter(): void;
 declare function reload(): void;
@@ -132,6 +130,8 @@ declare function selectSession(slug: string): void;
 declare const chipGlyph: ReactNode;
 declare const cloudGlyph: ReactNode;
 declare const checkGlyph: ReactNode;
+declare const isAtTheEnd: boolean;
+declare function toTheEnd(): void;
 
 // == form-layout
 declare function Form(props: { onSubmit: (e: import('react').FormEvent) => void; maxWidth: 'sm' | 'md' | 'lg' | number; 'aria-label': string; children: ReactNode }): ReactNode;
@@ -232,6 +232,10 @@ declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
+
+// == skeleton
+interface Session { id: string }
+declare function SessionRow(props: { session: Session }): ReactNode;
 
 // == slider
 declare const topP: number;

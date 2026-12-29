@@ -223,6 +223,8 @@ test('nobody can choose an entry that is off, neither with the mouse nor with th
     seen.push(focused());
   }
   expect(seen).toEqual(['Second', 'Fourth', 'Second', 'Fourth', 'Second', 'Fourth']);
+  await press('f'); // the next one would be "First"
+  expect(focused()).toBe('Fourth');
   await point(rows()[2]!);
   expect([focused(), rows()[2]!.tagName, rows().map((row) => row.getAttribute('aria-disabled')), lists()[0]!.querySelectorAll('[data-active]').length]).toEqual(['the menu', 'BUTTON', ['true', null, 'true', null], 0]);
   await click(rows()[2]!);
