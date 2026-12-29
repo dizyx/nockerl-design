@@ -30,6 +30,7 @@ import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 export type NockerlLinkVariant = 'default' | 'muted';
 
@@ -121,6 +122,7 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk__icon svg { width: 1em; height: 1em; display: block; }
 .nk-lnk__icon--lead { margin-right: 0.3em; }
 .nk-lnk__icon--ext  { margin-left: 0.18em; }
+.nk-lnk__said { ${ONLY_SAID} }
 /* the external glyph keeps full opacity but never underlines (it's not text) */
 .nk-lnk { text-decoration-skip-ink: auto; }
 
@@ -202,9 +204,7 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
           <span className="nk-lnk__icon nk-lnk__icon--ext" aria-hidden="true">
             {IconExternal}
           </span>
-          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-            (opens in a new tab)
-          </span>
+          <span className="nk-lnk__said">(opens in a new tab)</span>
         </>
       )}
       <ComponentStyles name="link" css={NOCKERL_LINK_STYLES} />

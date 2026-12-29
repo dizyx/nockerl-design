@@ -9,6 +9,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { MoreButton } from '../primitives/MoreButton.js';
 import { SignChip } from '../primitives/SignChip.js';
@@ -66,7 +67,7 @@ export const NOCKERL_SUBAGENT_CALL_STYLES = `
 /* The words begin where everything else begins, and end where their arrow ends. */
 .nk-call__record { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: calc(-1 * (var(--space-1) + var(--space-0-5))); }
 .nk-call__record > :not(.nk-more) { align-self: stretch; min-width: 0; }
-.nk-call__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-call__said { ${ONLY_SAID} }
 @media (prefers-reduced-motion: reduce) { .nk-call__all, .nk-call__arrow { transition: none; } }
 `;
 

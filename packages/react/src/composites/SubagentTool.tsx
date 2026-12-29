@@ -6,6 +6,7 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
@@ -45,7 +46,7 @@ export const NOCKERL_SUBAGENT_TOOL_STYLES = `
 .nk-subtool .nk-code.nk-code--slim { --nk-code-line: calc(var(--font-line-height-16) + var(--space-px)); }
 .nk-subtool .nk-code.nk-code--slim .nk-code__head { padding-top: calc(var(--space-1) + var(--space-px)); }
 .nk-subtool .nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding: var(--space-px) 0 calc(var(--space-2) - var(--space-px)); }
-.nk-subtool__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-subtool__said { ${ONLY_SAID} }
 `;
 
 /**

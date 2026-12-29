@@ -17,6 +17,7 @@ import { CutText } from '../behaviors/CutText.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { spokenTime } from '../spokenTime.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Moving, type Spring } from '../spring.js';
@@ -70,7 +71,7 @@ export const NOCKERL_SYSTEM_LINE_STYLES = `
 .nk-sys__all { all: unset; position: absolute; top: calc(-1 * var(--space-2)); left: 0; width: 100%; height: calc(var(--type-body-small-line-height) + var(--space-4)); border-radius: var(--radius-control); cursor: pointer; }
 .nk-sys__all ~ * { pointer-events: none; }
 .nk-sys__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-sys__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-sys__said { ${ONLY_SAID} }
 
 .nk-sys__row .nk-sys__sign { flex: 0 0 auto; margin-right: 0; }
 /* The words behind it give way first, and it only when those have no room at all. */

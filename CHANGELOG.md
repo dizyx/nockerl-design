@@ -42,6 +42,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **New: `NockerlJumpToLatest`,** the round button that leads back to the newest message of a chat, with the number of new ones at its corner.
 - **A `NockerlButton` and a `NockerlIconButton` with an `href` are real links,** and look exactly like the buttons. So somebody can open one in a new tab or copy its address. One that is off or still loading leads nowhere.
 - **The head of a `NockerlCodeBlock` says more.** With `tone="error"`, the name is red and has a sign before it, and until now only the thin edge was red. A `language` without a `filename` stands at the left, in the place of the name. Beside a `filename` it is a small label, as before.
+- **Whoever copies a text gets only what one sees.** A sentence with a link that opens in a new tab had "(opens in a new tab)" in it, and a card its whole sentence for a screen reader.
 - **A `NockerlStatusDot` with `outline` can be seen in every app.** Without a `surface` there was nothing at all.
 - **A `NockerlDivider` with a `label` keeps its `id`, its `ref`, `aria-hidden` and everything else that you give it,** at the element around the word. It lost all of that.
 - **The bars of a `NockerlBarChart` are as high as their values.** A bar of half the value is half as high now. In a chart of the usual height, every bar above about 60 percent of the largest value was as high as the largest one. And all of them stand on one line, also when a label needs two.

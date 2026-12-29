@@ -11,6 +11,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { TOOL_FAMILY, type NockerlToolFamily } from '../toolFamily.js';
 import { cutOff } from '../oneLine.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { SmallButton } from '../primitives/SmallButton.js';
@@ -46,7 +47,7 @@ export const RUNNING_JOB_STYLES = `
 .nk-job__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-2)); width: calc(100% + var(--space-4)); height: 100%; border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--motion-duration-fast); }
 .nk-job__all:hover { background: color-mix(in srgb, var(--color-on-chrome) 5%, transparent); }
 .nk-job__all:focus-visible, .nk-job__more:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-job__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-job__said { ${ONLY_SAID} }
 .nk-job__all ~ :is(.nk-job__sign, .nk-job__time), .nk-job__all ~ .nk-job__words .nk-job__line { pointer-events: none; }
 
 .nk-job__sign { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); color: var(--color-core-black); }
