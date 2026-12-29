@@ -154,7 +154,7 @@ NockerlCodeBlock(longLine, wrap: true)
     { name: 'code', type: 'CharSequence', required: true, description: 'The code, shown exactly as it is. In an <code>AnnotatedString</code> it brings its colors along. A second <code>NockerlCodeBlock</code> takes lines of colored pieces here, a <code>List&lt;List&lt;NockerlCodePiece&gt;&gt;</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'filename', type: 'String?', default: 'null', description: 'Stands in the bar at the top: the name of the file, or a word like "Output" or "Command".' },
-    { name: 'language', type: 'String?', default: 'null', description: 'A small label in the bar, in any spelling. Without it and a <code>filename</code> there is no bar.' },
+    { name: 'language', type: 'String?', default: 'null', description: 'What language it is, in any spelling. It stands in the place of the name, or as a small label beside one, and decides the sign. Without it and a <code>filename</code> there is no bar.' },
     { name: 'showLineNumbers', type: 'Boolean', default: 'false', description: 'Numbers in front of the lines. They stay where they are when the code scrolls sideways.' },
     { name: 'firstLine', type: 'Int', default: '1', description: 'The number of the first line, for a part of a file.' },
     { name: 'highlightLines', type: 'List<Int>', default: 'emptyList()', description: 'The lines to point out, by the numbers that stand in front of them.' },
@@ -164,7 +164,7 @@ NockerlCodeBlock(longLine, wrap: true)
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody taps "Show all" or "Show less".' },
     { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the code.' },
     { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top and less space, for where many of them stand below each other.' },
-    { name: 'tone', type: 'NockerlCodeBlockTone', default: 'NockerlCodeBlockTone.NEUTRAL', description: '<code>ERROR</code> draws the edge in a thin red, and a screen reader says "error" after the name.' },
+    { name: 'tone', type: 'NockerlCodeBlockTone', default: 'NockerlCodeBlockTone.NEUTRAL', description: '<code>ERROR</code> makes the name red, with a sign before it, and the edge a thin red. A screen reader says "error" after the name.' },
   ]}
 />
 
@@ -214,7 +214,7 @@ The header also has a copy button. The code is set in the system's monospaced fo
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On Kotlin, `code` can also be an
   `AnnotatedString`.
-- **Kotlin and Swift:** have no signs of languages yet.
+- **Swift:** has no signs of languages yet.
 - **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
 - **Font:** the web and Kotlin use Space Mono, and Swift the monospaced font of the system.
 </DocCallout>

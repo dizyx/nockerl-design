@@ -32,8 +32,6 @@ const WEB = [
 const ANDROID = [
   'floating-pills',
   'photos',
-  'radio-group',
-  'slider',
   'tree',
 ];
 

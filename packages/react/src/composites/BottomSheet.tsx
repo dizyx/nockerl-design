@@ -40,6 +40,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { betweenFields } from '../fields.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { awake } from '../layers.js';
 import { dropShadow } from '../dropShadow.js';
@@ -155,6 +156,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
   padding: 0 var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
 /* A paragraph has the same distance as everything else, and not the one of the browser on top of it. */
 .nk-bs-body > p { margin: 0; }
+${betweenFields('nk-bs-body', 'var(--space-2)')}
 /* the body tightens its bottom gap when a pinned footer follows (the footer owns the
    landing space) */
 .nk-bs-body--footed { padding-bottom: var(--space-3); }

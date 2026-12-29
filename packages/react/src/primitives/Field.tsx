@@ -120,9 +120,6 @@ export interface NockerlTextAreaProps
 // .nk-field__well class (passed through NockerlWell) so this selector still matches.
 export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
-/* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
-   rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
-:where(.nk-field + .nk-field) { margin-top: var(--space-5); }
 .nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-field__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-field__input {
@@ -157,20 +154,18 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 // keeps its .nk-area__well class (passed through NockerlWell) so the DOM stays byte-identical.
 export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
-/* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
-   rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
-:where(.nk-area + .nk-area) { margin-top: var(--space-6); }
 .nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-area__input {
-  display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5);
+  /* Nothing at its sides, so that its words begin where the ones of every other field begin. */
+  display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5) 0;
   background: transparent; border: 0; outline: none; resize: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   overflow-y: auto;
 }
 .nk-area__input::placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 70%, transparent); }
 .nk-area__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
-/* the footer row: helper / error on the left, counter on the right. */
+/* the footer row, when there is something in it: helper / error on the left, counter on the right. */
 .nk-area__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-area__help { overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-area__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
@@ -415,25 +410,27 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
           }}
         />
       </NockerlWell>
-      <div className="nk-area__footer">
-        {message ? (
-          <p
-            id={helpId}
-            className={`nk-area__help${effectiveStatus ? ` is-${effectiveStatus}` : ''}`}
-            role={invalid ? 'alert' : undefined}
-          >
-            {effectiveStatus && <span aria-hidden="true">{glyph}</span>}
-            {message}
-          </p>
-        ) : (
-          <span />
-        )}
-        {maxLength != null && (
-          <span className={`nk-area__count${overCap ? ' is-error' : ''}`} aria-hidden="true">
-            {value.length} / {maxLength}
-          </span>
-        )}
-      </div>
+      {(message || maxLength != null) && (
+        <div className="nk-area__footer">
+          {message ? (
+            <p
+              id={helpId}
+              className={`nk-area__help${effectiveStatus ? ` is-${effectiveStatus}` : ''}`}
+              role={invalid ? 'alert' : undefined}
+            >
+              {effectiveStatus && <span aria-hidden="true">{glyph}</span>}
+              {message}
+            </p>
+          ) : (
+            <span />
+          )}
+          {maxLength != null && (
+            <span className={`nk-area__count${overCap ? ' is-error' : ''}`} aria-hidden="true">
+              {value.length} / {maxLength}
+            </span>
+          )}
+        </div>
+      )}
       <ComponentStyles name="text-area" css={NOCKERL_TEXT_AREA_STYLES} />
     </div>
   );

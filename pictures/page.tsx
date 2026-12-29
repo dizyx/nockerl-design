@@ -19,6 +19,11 @@ async function show(name: string, theme: string): Promise<void> {
   // Two frames, for a part that measures itself first.
   await frame();
   await frame();
+  // What moves for ever stands at its beginning, and everything else at its end. A sign that turns has a layer of its own in the browser, and so has all that comes
+  // after it. Such a layer cuts off the finest edge of a letter, but only in some of the pictures, depending on how quick the machine is.
+  for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime === Infinity) one.cancel(); else one.finish();
+  await frame();
+  await frame();
 }
 
 Object.assign(globalThis, { show });

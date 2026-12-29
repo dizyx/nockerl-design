@@ -13,7 +13,7 @@ import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { nockerlLanguageLabel } from '../languageLabel.js';
 import { languageSign } from '../languageSign.js';
-import { COPY_TEXT, CopySign, NockerlCopyButton } from '../primitives/CopyButton.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
 import { useScrollsSideways } from '../scrollsSideways.js';
@@ -141,11 +141,7 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
   const head = Boolean(title) || Boolean(facts);
   const path = slim || !title ? undefined : languageSign(language, file);
   const look = { slim, long, error, bare: !head };
-  const button = (
-    <CopySign.Provider value={COPY_TEXT}>
-      <NockerlCopyButton className="nk-code__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label="Copy code" onCopy={() => navigator.clipboard.writeText(copy())} />
-    </CopySign.Provider>
-  );
+  const button = <NockerlCopyButton className="nk-code__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label="Copy code" onCopy={() => navigator.clipboard.writeText(copy())} />;
   return (
     <div {...rest} ref={frame} className={['nk-code', ...Object.entries(look).map(([part, on]) => (on ? `nk-code--${part}` : '')), className].filter(Boolean).join(' ')}>
       {head ? (
