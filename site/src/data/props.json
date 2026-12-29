@@ -862,6 +862,13 @@
           "description": "Something between the pictures and the pill, like a chip or the recording HUD."
         },
         {
+          "name": "running",
+          "type": "NockerlRunning",
+          "optional": true,
+          "default": null,
+          "description": "What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different."
+        },
+        {
           "name": "maxLines",
           "type": "number",
           "optional": true,
@@ -6140,6 +6147,126 @@
           "optional": false,
           "default": null,
           "description": "Which one is open, for the <code>aria-expanded</code> of its button."
+        }
+      ]
+    },
+    "NockerlRunning": {
+      "file": "packages/react/src/behaviors/RunningBox.tsx",
+      "propsType": "NockerlRunning",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "line",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The words of the tag: \"2 running\". Leave them out when there are only timers, and the tag says just the time."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When the next one goes on, ready to read: \"3:30 PM\"."
+        },
+        {
+          "name": "jobs",
+          "type": "NockerlRunningJob[]",
+          "optional": false,
+          "default": null,
+          "description": "What stands in the list. Without any of them, there is no tag."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the list is open, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes the list, and when it closes because the last job is gone."
+        }
+      ]
+    },
+    "NockerlRunningJob": {
+      "file": "packages/react/src/behaviors/RunningJob.tsx",
+      "propsType": "NockerlRunningJob",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The same one as long as it runs, so that its row stays while its time counts."
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it does. Words that have no room end with \"…\", and a click on them shows all of them."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Its sign, an svg."
+        },
+        {
+          "name": "family",
+          "type": "NockerlToolFamily",
+          "optional": true,
+          "default": null,
+          "description": "What it is for, as on a tool card. It decides the color of the sign. Without it, that is gray.",
+          "words": [
+            "shellFs",
+            "agent",
+            "scheduling",
+            "planning",
+            "external",
+            "default"
+          ]
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Ready to read: \"4m 12s\", or \"in 10 min\" for something that comes later."
+        },
+        {
+          "name": "repeats",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something that comes again and again. A small sign stands beside its time."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows \"Stop\", and is called when somebody clicks on it."
+        },
+        {
+          "name": "stopping",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Somebody has stopped it, and it has not answered yet. The button is off then, and says \"Stopping\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody clicks on the row, to lead to the place where the job began. Without it, the row is no button."
         }
       ]
     },

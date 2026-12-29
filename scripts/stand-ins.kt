@@ -280,6 +280,9 @@ fun loadMore() {}
 var pushEnabled by mutableStateOf(false)
 var haptics by mutableStateOf(false)
 
+// == system-line
+val summary = ""
+
 // == table
 data class Session(val id: String, val name: String, val tokens: String)
 val sessions = listOf<Session>()
