@@ -102,7 +102,7 @@ export function RunningJob({ line, icon, time, repeats = false, onStop, stopping
           {time}
         </span>
       )}
-      {onStop && <NockerlButton size="xs" text={stopping ? 'Stopping' : 'Stop'} leadingIcon={SIGNS.square} ariaLabel={unseenSaid(`${stopping ? 'Stopping' : 'Stop'}: ${line}`)} disabled={stopping} onClick={onStop} />}
+      {onStop && <NockerlButton size="xs" text={stopping ? 'Stopping' : 'Stop'} leadingIcon={SIGNS.stop} ariaLabel={unseenSaid(`${stopping ? 'Stopping' : 'Stop'}: ${line}`)} disabled={stopping} onClick={onStop} />}
       <ComponentStyles name="running-job" css={RUNNING_JOB_STYLES} />
     </div>
   );

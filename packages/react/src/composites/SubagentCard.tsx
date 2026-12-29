@@ -97,7 +97,7 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
 
 const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
   queued: { tone: MUTED, sign: SIGNS.clock, word: 'Queued' },
-  running: { tone: CYAN, sign: SIGNS.dot, word: 'Running' },
+  running: { tone: CYAN, sign: SIGNS.ring, word: 'Running' },
   done: { tone: MUTED, sign: SIGNS.check, word: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, word: 'Failed' },
   rateLimited: { tone: ERROR, sign: SIGNS.x, word: 'Rate-limited' },

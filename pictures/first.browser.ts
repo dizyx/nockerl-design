@@ -280,6 +280,20 @@ test.each(['stopped', 'failed'] as const)('%s without a single word is no box, a
   expect((await look()).line!.seen).toBe(1);
 });
 
+test('while it waits for somebody, the line stays and its peak stands still, and after the answer both go on', async () => {
+  await waits();
+  const before = await look();
+  await show({ status: 'needsAnswer' });
+  const seen = new Set<string>();
+  for await (const { high, words, next, line } of each(20)) seen.add(JSON.stringify([high, words, next, line!.seen, Math.round(line!.peak)]));
+  const [only] = [...seen].map((one) => JSON.parse(one) as [number, number, number, number, number]);
+  expect([seen.size, only!.slice(0, 4)]).toEqual([1, [0, before.words, before.next, 1]]);
+  expect(await page.evaluate(() => document.querySelector('.nk-first__strip')!.getAnimations().map((one) => one.playState))).toEqual(['paused']);
+  await show({ status: 'working' });
+  expect(await page.evaluate(() => document.querySelector('.nk-first__strip')!.getAnimations().map((one) => one.playState))).toEqual(['running']);
+  expect((await look()).line!.seen).toBe(1);
+});
+
 test('the first word comes before the line is there, and it still ends as every other one', async () => {
   const run = (): Promise<number> => page.evaluate(() => 100 - Number(/inset\(\S+ ([\d.]+)%/.exec(document.querySelector<HTMLElement>('.nk-first__view')!.style.clipPath)?.[1] ?? 0));
   await show({ status: 'working' }, true);

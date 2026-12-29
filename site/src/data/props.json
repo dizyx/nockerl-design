@@ -2168,7 +2168,7 @@
           "type": "NockerlJobState",
           "optional": false,
           "default": null,
-          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a sign that turns, <code>success</code> a gray check, and <code>warning</code> and <code>error</code> have their signs in yellow and red."
+          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a ring that turns, <code>needsAnswer</code> a yellow hand, because it goes on when somebody has answered, <code>success</code> a gray check, <code>warning</code> a yellow triangle, and <code>error</code> a red x."
         },
         {
           "name": "time",
@@ -2927,7 +2927,7 @@
           "type": "NockerlMessageStatus",
           "optional": true,
           "default": null,
-          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box."
+          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>needsAnswer</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box, and it stays there with <code>needsAnswer</code>."
         },
         {
           "name": "statusText",

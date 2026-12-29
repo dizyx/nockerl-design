@@ -30,8 +30,8 @@ import { softInk } from '../softInk.js';
 export type NockerlMessageFrom = 'user' | 'agent';
 /** Where a message stands in a run, which is several in a row from the same side. */
 export type NockerlMessagePosition = 'alone' | 'first' | 'middle' | 'last';
-/** How a message is doing. The first four are for the user, the last three for the agent. */
-export type NockerlMessageStatus = 'sending' | 'sent' | 'unsure' | 'notSent' | 'working' | 'stopped' | 'failed';
+/** How a message is doing. The first four are for the user, the last four for the agent. */
+export type NockerlMessageStatus = 'sending' | 'sent' | 'unsure' | 'notSent' | 'working' | 'needsAnswer' | 'stopped' | 'failed';
 
 /** Something that can be done about a message, like "Retry". */
 export interface NockerlMessageAction {
@@ -51,7 +51,7 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   fromLabel?: string | undefined;
   /** Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above. */
   position?: NockerlMessagePosition | undefined;
-  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box. */
+  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `needsAnswer`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box, and it stays there with `needsAnswer`. */
   status?: NockerlMessageStatus | undefined;
   /** Other words for `status` or `waits`, such as "Not sent: no connection". For `waits`, they can say why "Now" is not possible. */
   statusText?: string | undefined;
@@ -99,6 +99,8 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--agent .nk-msg__bubble { width: 100%; }
 /* With nothing in it, there is no box. In its place stands the line of FirstWord.tsx, or nothing, when the reply has ended without a word. */
 .nk-msg--agent .nk-msg__bubble:is(:empty, [data-empty]) { height: 0; min-height: 0; margin-bottom: ${BELOW}px; padding-block: 0; border-block-width: 0; box-shadow: none; overflow: clip; }
+/* It waits for somebody, so nothing moves. */
+.nk-msg--asks .nk-first__strip { animation-play-state: paused; }
 /* With its first word it opens down from that line, as round as its height allows. What is in it stands still, below a curtain that goes away. */
 .nk-msg--first-word { isolation: isolate; }
 .nk-msg__bubble[data-opens] { position: relative; isolation: isolate; height: var(--nk-first-high); min-height: 0; padding-top: clamp(0px, var(--nk-first-high) - 2 * var(--space-px), var(--space-3)); padding-bottom: 0;
@@ -140,7 +142,8 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__status--sending, .nk-msg__status--waits, .nk-msg__status--stopped { ${tone('var(--color-on-canvas-muted)')} }
 /* It has arrived, so it is as quiet as the time beside it. */
 .nk-msg__status--sent { --nk-msg-word: var(--color-on-canvas-muted); }
-.nk-msg__status--unsure { ${tone('var(--color-status-warning)')} }
+.nk-msg__status--unsure, .nk-msg__status--needsAnswer { ${tone('var(--color-status-warning)')} }
+.nk-msg__status--needsAnswer .nk-msg__sign { color: var(--nk-msg-tone); }
 .nk-msg__status--notSent, .nk-msg__status--failed { ${tone('var(--color-status-error)')} }
 .nk-msg__status--working { ${tone('var(--color-accent-primary)')} }
 
@@ -160,20 +163,22 @@ export const NOCKERL_MESSAGE_STYLES = `
 }
 `;
 
+/** It is on its way, or in line. */
 const dot = <span className="nk-msg__dot" />;
 
 const STATUS: Record<NockerlMessageStatus, { word: string; sign: ReactNode }> = {
   sending: { word: 'Sending', sign: dot },
   sent: { word: 'Sent', sign: <NockerlIcon name="check" /> },
   unsure: { word: 'May not have sent', sign: SIGNS.risk },
-  notSent: { word: 'Not sent', sign: SIGNS.alert },
-  working: { word: 'Working', sign: dot },
+  notSent: { word: 'Not sent', sign: SIGNS.x },
+  working: { word: 'Working', sign: SIGNS.ring },
+  needsAnswer: { word: 'Waits for you', sign: SIGNS.hand },
   stopped: { word: 'Stopped', sign: SIGNS.square },
-  failed: { word: 'Reply failed', sign: SIGNS.alert },
+  failed: { word: 'Reply failed', sign: SIGNS.x },
 };
 
 /** A change to one of these is read out. Somebody who can't see it would wait for nothing otherwise. */
-const WORTH_HEARING: NockerlMessageStatus[] = ['unsure', 'notSent', 'stopped', 'failed'];
+const WORTH_HEARING: NockerlMessageStatus[] = ['unsure', 'notSent', 'needsAnswer', 'stopped', 'failed'];
 
 /**
  * One message.
@@ -229,9 +234,9 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   });
 
   const bubble = useRef<HTMLDivElement>(null);
-  const firstWord = useFirstWord(bubble, from === 'agent', status === 'working');
+  const firstWord = useFirstWord(bubble, from === 'agent', status === 'working' || status === 'needsAnswer');
 
-  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, firstWord.isThere ? 'nk-msg--first-word' : '', waits || status === 'sending' ? 'nk-msg--sending' : '', selected ? 'nk-msg--selected' : '', className];
+  const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, firstWord.isThere ? 'nk-msg--first-word' : '', waits || status === 'sending' ? 'nk-msg--sending' : '', status === 'needsAnswer' ? 'nk-msg--asks' : '', selected ? 'nk-msg--selected' : '', className];
   const about = !!state || meta.length > 0;
   return (
     <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>

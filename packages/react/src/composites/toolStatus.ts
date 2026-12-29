@@ -14,7 +14,7 @@ export const ERROR = 'var(--color-status-error)';
  */
 export const TOOL_STATUS: Record<NockerlToolStatus, { tone: string; sign?: ReactNode; word?: string | undefined; said?: string | undefined }> = {
   waiting: { tone: MUTED, sign: SIGNS.clock, word: 'Waiting' },
-  running: { tone: CYAN, sign: SIGNS.dot, word: 'Running' },
+  running: { tone: CYAN, sign: SIGNS.ring, word: 'Running' },
   done: { tone: MUTED, sign: SIGNS.check, said: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, word: 'Failed' },
   stopped: { tone: MUTED, sign: SIGNS.square, word: 'Stopped' },

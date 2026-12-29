@@ -50,6 +50,7 @@ const consoles: Scene = {
         <NockerlJobRow title="Build" detail="Running for two minutes" state="running" time="now" unread />
         <NockerlJobRow title="Tests" detail="Two of them" state="error" time="3m" unread count={2} />
         <NockerlJobRow title="Pictures" detail="One is different" state="warning" time="5m" unread />
+        <NockerlJobRow title="Notes" detail="Waits for an answer" state="needsAnswer" time="6m" unread />
         <NockerlJobRow title="Types" state="success" time="8m" />
         <NockerlJobRow title="Website" detail="Waits for the others" state="queued" />
         <NockerlJobRow title="Release" state="queued" disabled />
