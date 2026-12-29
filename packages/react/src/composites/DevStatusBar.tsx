@@ -113,7 +113,7 @@ export function NockerlDevStatusSegment({ label, icon, dot, kbd, onSelect, ariaL
     );
   }
   return (
-    <span className="nk-dsb__seg" aria-label={ariaLabel}>
+    <span className="nk-dsb__seg" {...(ariaLabel && { role: 'img', 'aria-label': ariaLabel })}>
       {body}
     </span>
   );
@@ -125,7 +125,7 @@ export function NockerlDevStatusSegment({ label, icon, dot, kbd, onSelect, ariaL
  */
 export function NockerlDevStatusBar({ start, end, ariaLabel = 'Status bar', className }: NockerlDevStatusBarProps) {
   return (
-    <div className={['nk-dsb', className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
+    <div className={['nk-dsb', className].filter(Boolean).join(' ')} role="group" aria-label={ariaLabel}>
       <div className="nk-dsb__side">{start}</div>
       <div className="nk-dsb__side nk-dsb__side--end">{end}</div>
       <ComponentStyles name="dev-status-bar" css={NOCKERL_DEV_STATUS_BAR_STYLES} />

@@ -96,7 +96,7 @@ export function NockerlNodeCell({ name, status, statusLabel, badge, metrics, foo
   return (
     <div className={['nk-nc', className].filter(Boolean).join(' ')}>
       <div className="nk-nc__head">
-        <NockerlStatusDot status={status} size="sm" ariaLabel={statusLabel} />
+        <NockerlStatusDot status={status} size="sm" />
         <span className="nk-nc__name">{name}</span>
         {statusLabel && <span className="nk-nc__state">{statusLabel}</span>}
         <span className="nk-nc__head-gap" />
@@ -113,7 +113,7 @@ export function NockerlNodeCell({ name, status, statusLabel, badge, metrics, foo
               {m.series ? (
                 <NockerlSparkline className="nk-nc__spark" data={m.series} width={120} height={24} pad={2} showLast />
               ) : typeof m.ratio === 'number' ? (
-                <NockerlProgressTrack value={m.ratio * 100} size="thin" tone={pressureTone(m.ratio)} aria-label={`${m.label} ${m.value}`} />
+                <NockerlProgressTrack value={m.ratio * 100} size="thin" tone={pressureTone(m.ratio)} aria-hidden="true" />
               ) : null}
             </div>
           ))}
