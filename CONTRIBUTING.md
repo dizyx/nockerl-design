@@ -63,6 +63,11 @@ only semantic tokens, and come with a docs page under `site/src/content/docs/com
 showing live examples and a props table. Props tables are extracted from the source, so
 run `bun run props:extract` rather than writing them by hand.
 
+**Changing a color in code.** Which word gets which color stands in `packages/react/src/codeRules.ts`.
+Run `bun run code:rules` afterwards, which writes the same rules for Android. The place it is about
+belongs into `code-examples.txt`, with the color of each letter below its line. Both platforms
+have that file as their test, and the test prints the lines to copy.
+
 **Writing an example in the docs.** Every example that imports a package from here is compiled in CI,
 also one in a README. Write it for a reader: call `openSession()` without explaining it, and
 leave out the imports of React's hooks, Compose and SwiftUI. Then give each made-up name a

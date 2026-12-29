@@ -1,0 +1,816 @@
+Code in color, letter by letter. The web and Android read this file as their test, so the same code looks the same on both.
+
+Below each line of code stands which color its letters get: k is a keyword, f a function, s a string, n a number, t a type
+and c a comment. Everything else is gray. An example begins with its language and what is special about it.
+
+== typescript: a function that waits
+/** Waits longer after each try, but never longer than half a minute. */
+ccc ccccc cccccc ccccc cccc cccc ccc ccccc cccccc cccc cccc c ccccccc cc
+export async function reconnect(attempt: number, signal?: AbortSignal): Promise<void> {
+kkkkkk kkkkk kkkkkkkk fffffffff          tttttt           ttttttttttt   ttttttt kkkk
+  const wait = Math.min(1000 * 2 ** attempt, 30_000);
+  kkkkk        tttt fff nnnn   n             nnnnnn
+  if (signal?.aborted) throw new Error(`stopped after ${attempt} tries`);
+  kk                   kkkkk kkk fffff ssssssss sssss ssssssssss ssssss
+  await sleep(wait + Math.random() * 250); // not all at once
+  kkkkk fffff        tttt ffffff     nnn   cc ccc ccc cc cccc
+  return connect({ url: 'wss://localhost:3500', retry: true });
+  kkkkkk fffffff        ssssssssssssssssssssss         nnnn
+}
+
+
+== typescript: a text in a text
+const line = `${count} of ${all.map((one) => `<${one.name}>`).join(', ')} // no comment`;
+kkkkk        sssssssss ss sssssssssssssss ss ssssssssssssssssssssssss sss ss ss ssssssss
+const path = 'C:\\temp\\'; // the text is over
+kkkkk        ssssssssssss  cc ccc cccc cc cccc
+const open = 'it\'s "fine"' + "it's fine";
+kkkkk        ssssss sssssss   sssss sssss
+const styles = `
+kkkkk          s
+  .card { color: red }
+  sssss s ssssss sss s
+`;
+s
+
+== typescript: a slash that divides, and one that begins a regular expression
+const half = width / 2 / scale;
+kkkkk                n
+const words = text.split(/[\s/"]+/g).filter((word) => !/^\/\//.test(word));
+kkkkk              fffff ssssssssss  ffffff            sssssss ffff
+const site = 'https://nockerl.ai'; /* a comment
+kkkkk        ssssssssssssssssssss  cc c ccccccc
+  over two lines */ const after = 1;
+  cccc ccc ccccc cc kkkkk         n
+
+== typescript: words that are also names
+import { type Options, default as run } from './run';
+kkkkkk   kkkk ttttttt  kkkkkkk kk       kkkk sssssss
+import type { Kind } from './kind';
+kkkkkk kkkk   tttt   kkkk ssssssss
+import * as all from "./all";
+kkkkkk   kk     kkkk sssssss
+const type = options.type ?? 'none';
+kkkkk                        ssssss
+const from = { default: 1, case: 2, type, of: [of], as: null };
+kkkkk                   n        n                      nnnn
+for (const get of getters) get.set(type as string);
+kkk  kkkkk     kk              fff      kk tttttt
+switch (type) {
+kkkkkk
+  case null:
+  kkkk nnnn
+  case 'small':
+  kkkk sssssss
+    return from.default;
+    kkkkkk
+  default:
+  kkkkkkk
+    throw new TypeError(type);
+    kkkkk kkk fffffffff
+}
+
+
+== typescript: types
+export type Size = 'small' | `${number}px`;
+kkkkkk kkkk tttt   sssssss   sssssssssssss
+interface Props<T extends object = object> extends Base<T> {
+kkkkkkkkk ttttt t kkkkkkk          tttttt  kkkkkkk tttt t
+  readonly size?: number; // in letters
+  kkkkkkkk        tttttt  cc cc ccccccc
+  onChange(value: string | undefined): void;
+  ffffffff        tttttt   nnnnnnnnn   kkkk
+}
+
+abstract class Store<K, V = unknown> implements Reader<K> {
+kkkkkkkk kkkkk ttttt t  t   ttttttt  kkkkkkkkkk tttttt t
+  private readonly map = new Map<K, V>();
+  kkkkkkk kkkkkkkk       kkk fff t  t
+  constructor(protected size: number = 10) { super(); }
+  kkkkkkkkkkk kkkkkkkkk       tttttt   nn    kkkkk
+  get first(): V | undefined { return this.map.values().next().value; }
+  kkk fffff    t   nnnnnnnnn   kkkkkk kkkk     ffffff   ffff
+  static async *all<T>(items: AsyncIterable<T>) { yield* items; }
+  kkkkkk kkkkk  fff t         ttttttttttttt t     kkkkk
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string';
+kkkkk ffffff           ttttttt         kk tttttt    kkkkkk           ssssssss
+const sizes = { width: 1 } as const satisfies Record<string, number>;
+kkkkk                  n   kk kkkkk kkkkkkkkk tttttt tttttt  tttttt
+
+== typescript: numbers, in a script
+#!/usr/bin/env bun
+cccccccccccccc ccc
+const sizes = [0, -1, 1.5, .5, 1e-3, 0xff, 1_000n, a1, b.c2];
+kkkkk          n   n  nnn  nn  nnnn  nnnn  nnnnnn
+const isBig = Number.MAX_VALUE > Infinity && value !== undefined;
+kkkkk         tttttt             nnnnnnnn              nnnnnnnnn
+
+== typescript: a comment that is still being written
+const a = 1;
+kkkkk     n
+/* It goes on
+cc cc cccc cc
+  const and on
+  ccccc ccc cc
+
+== typescript: a text that is still being written
+const css = `
+kkkkk       s
+  .card { color: ${red
+  sssss s ssssss sssss
+
+== react: a part with others in it
+export function Reply({ text, isDone }: ReplyProps) {
+kkkkkk kkkkkkkk fffff                   tttttttttt
+  const [open, setOpen] = useState(false);
+  kkkkk                   ffffffff nnnnn
+  return (
+  kkkkkk
+    <NockerlMessage from="agent" status={isDone ? undefined : 'working'}>
+     tttttttttttttt      sssssss                  nnnnnnnnn   sssssssss
+      <p className="lead">Wait for it, and then go on</p>
+       k           ssssss                              k
+      {open && <Details rows={12} onClose={() => setOpen(false)} />}
+                ttttttt       nn                 fffffff nnnnn
+    </NockerlMessage>
+      tttttttttttttt
+  );
+
+}
+
+
+== react: the words between two tags are no code
+export const Note = ({ name, count = 0 }: { name: string; count?: number }) => (
+kkkkkk kkkkk ffff                    n            tttttt          tttttt
+  <p className="note" hidden={count === 0}>
+   k           ssssss                   n
+    Wait for it, and don't stop if this takes <b>a while</b>, {name}.
+                                               k          k
+    {count > 0 && <>There {count === 1 ? 'is one' : `are ${count}`} in here</>}
+             n                       n   sss ssss   ssss sssssssss
+    <Icon name="check" {...rest} /> <br />
+     tttt      sssssss               kk
+  </p>
+    k
+);
+
+
+== react: a type in angle brackets is no tag
+const [names, setNames] = useState<string[]>([]);
+kkkkk                     ffffffff tttttt
+const found = new Set<string>(), isWide = a < b && c > d;
+kkkkk         kkk fff tttttt
+
+== kotlin: a part of the screen
+@Composable
+ttttttttttt
+fun Reply(text: String, isDone: Boolean, modifier: Modifier = Modifier) {
+kkk fffff       tttttt          ttttttt            tttttttt   tttttttt
+    var open by remember { mutableStateOf(false) }
+    kkk      kk ffffffff   ffffffffffffff nnnnn
+    // A tap opens it, and another one closes it.
+    cc c ccc ccccc ccc ccc ccccccc ccc cccccc ccc
+    NockerlMessage(from = NockerlMessageFrom.AGENT, modifier = modifier) {
+    ffffffffffffff        tttttttttttttttttt
+        Text(if (isDone) text else "Working…", maxLines = 12)
+        ffff kk               kkkk ssssssssss             nn
+    }
+
+}
+
+
+== kotlin: words that are also names
+package com.nockerl.app
+kkkkkkk
+
+
+import kotlinx.coroutines.flow.Flow as Stream
+kkkkkk                         tttt kk tttttt
+
+
+data class Session(val id: Long, val data: String? = null, vararg val tags: String)
+kkkk kkkkk ttttttt kkk     tttt  kkk       tttttt    nnnn  kkkkkk kkk       tttttt
+
+
+sealed interface State {
+kkkkkk kkkkkkkkk ttttt
+    data object Idle : State
+    kkkk kkkkkk tttt   ttttt
+    class Failed(val value: Throwable) : State
+    kkkkk tttttt kkk        ttttttttt    ttttt
+}
+
+
+
+suspend inline fun <reified T : Any> List<T>.first(crossinline block: (T) -> Boolean): T? {
+kkkkkkk kkkkkk kkk  kkkkkkk t   ttt  tttt t  fffff kkkkkkkkkkk         t     ttttttt   t
+    for ((i, value) in withIndex()) if (block(value) && i !in 0..9) return value
+    kkk             kk fffffffff    kk  fffff              kk n     kkkkkk
+    return null
+    kkkkkk nnnn
+}
+
+
+== kotlin: texts and numbers
+val text = "It has ${names.size} names: ${names.joinToString { "<$it>" }} and \"quotes\""
+kkk        sss sss sssssssssssss ssssss ssssssssssssssssssss s sssssss ss sss sssssssssss
+val raw = """
+kkk       sss
+    No // comment, and a "quote" in it.
+    ss ss ssssssss sss s sssssss ss sss
+    """.trimIndent()
+    sss ffffffffff
+val letter = '"'
+kkk          sss
+
+
+@Test
+ttttt
+fun `a name with words, if they fit`() = runTest { assertEquals(0xFF, 1_000L, .5f) }
+kkk ff ffff ffff ffffff ff ffff ffff     fffffff   ffffffffffff nnnn  nnnnnn  nnn
+
+== kotlin: calls with a block behind them
+val json = Json { ignoreUnknownKeys = true }
+kkk        ffff                       nnnn
+Column {
+ffffff
+    Row(Modifier.padding(12.dp)) { Text("Hi") }
+    fff tttttttt fffffff nn        ffff ssss
+    items.forEach { item ->
+          fffffff
+        when (item) {
+        kkkk
+            is Header -> Title(item.text)
+            kk tttttt    fffff
+            else -> Unit
+            kkkk    tttt
+        }
+
+    }
+
+}
+
+
+== swift: a view
+struct RecordingView: View {
+kkkkkk ttttttttttttt  tttt
+    @State private var level: CGFloat = 0.4
+    tttttt kkkkkkk kkk        ttttttt   nnn
+    let onStop: () -> Void
+    kkk               tttt
+
+
+    var body: some View {
+    kkk       kkkk tttt
+        HStack(spacing: 12) {
+        ffffff          nn
+            NockerlVoiceIndicator(level: level)
+            fffffffffffffffffffff
+            Button("Stop") { onStop() } // the timer stays
+            ffffff ssssss    ffffff     cc ccc ccccc ccccc
+        }
+
+        .frame(maxWidth: 320)
+         fffff           nnn
+    }
+
+}
+
+
+== swift: words that are also names
+@MainActor
+tttttttttt
+final class Recorder: ObservableObject {
+kkkkk kkkkk tttttttt  tttttttttttttttt
+    @Published private(set) var level: CGFloat = .zero
+    tttttttttt kkkkkkk      kkk        ttttttt
+    static let shared = Recorder()
+    kkkkkk kkk          ffffffff
+    var isOn: Bool { get { level > 0 } set { level = newValue ? 1 : 0 } }
+    kkk       tttt                 n                            n   n
+
+
+    init?(name: String, for view: some View) throws {
+    kkkk        tttttt            kkkk tttt  kkkkkk
+        guard let first = name.first, !name.isEmpty else { return nil }
+        kkkkk kkk                                   kkkk   kkkkkk nnn
+        #if os(macOS)
+        kkk ff
+        try await move(for: first, in: view, where: isOn)
+        kkk kkkkk ffff
+        #endif
+        kkkkkk
+    }
+
+}
+
+
+== swift: texts
+let path = #"C:\temp\"#, all = "\(names.map { "\($0)" }.joined(separator: ", ")) in all"
+kkk        ssssssssssss        ssssssssssss s sssssss sssssssssssssssssss ss sss ss ssss
+let long = """
+kkk        sss
+    A text over // two "lines"
+    s ssss ssss ss sss sssssss
+    """
+    sss
+
+== swift: calls with a block behind them
+VStack {
+ffffff
+    ForEach(names.filter { $0.isOn }) { name in Label(name, systemImage: "mic") }
+    fffffff       ffffff                     kk fffff                    sssss
+        .overlay { Border() }
+         fffffff   ffffff
+    if isOn { Text("On") }
+    kk        ffff ssss
+}
+
+
+== python: a class
+@dataclass
+tttttttttt
+class Batch:
+kkkkk ttttt
+    """A few requests that run together."""
+    ssss sss ssssssss ssss sss ssssssssssss
+    size: int = 8
+          ttt   n
+    names: list[str] | None = None
+           tttt ttt    nnnn   nnnn
+
+
+    def split(self, rows: list[dict]) -> Iterator[list[dict]]:
+    kkk fffff kkkk        tttt tttt      tttttttt tttt tttt
+        for start in range(0, len(rows), self.size):
+        kkk       kk fffff n  fff        kkkk
+            yield rows[start : start + self.size]  # the last one may be shorter
+            kkkkk                      kkkk        c ccc cccc ccc ccc cc ccccccc
+print(f"{len(rows)} rows, {size:.1f} each")
+fffff sssssssssssss sssss ssssssssss sssss
+
+== python: words that are also names
+from __future__ import annotations
+kkkk            kkkkkk
+import re, sys as system
+kkkkkk         kk
+
+
+async def load(path: str, *, limit: int = 10, **rest: object) -> int:
+kkkkk kkk ffff       ttt            ttt   nn          tttttt     ttt
+    with open(path, encoding="utf8") as file:
+    kkkk ffff                ssssss  kk
+        match file.read().split():
+        kkkkk      ffff   fffff
+            case [first, *_] if first != "":
+            kkkk             kk          ss
+                return {first: 0x1F, "list": 1_000.5e-3}
+                kkkkkk         nnnn  ssssss  nnnnnnnnnn
+            case _:
+            kkkk
+                raise ValueError(f"nothing in {path}")
+                kkkkk ffffffffff sssssssss ss sssssss
+    match = list = None
+                   nnnn
+
+== python: texts
+PATTERN = re.compile(r"^\d+\"(?:#|')", re.M)  # the text is over
+             fffffff ssssssssssssssss     t   c ccc cccc cc cccc
+text = f'{len(names)} names' + '''
+       ssssssssssssss ssssss   sss
+a text # over two "lines"
+s ssss s ssss sss sssssss
+'''
+sss
+
+== rust: a function that reads a file
+/// Reads the file once, and keeps what it has read.
+ccc ccccc ccc cccc ccccc ccc ccccc cccc cc ccc ccccc
+pub fn load(path: &Path, limit: usize) -> Result<Vec<String>, Error> {
+kkk kk ffff        tttt         ttttt     tttttt ttt tttttt   ttttt
+    let text = fs::read_to_string(path)?;
+    kkk            ffffffffffffff
+    let lines: Vec<String> = text.lines().take(limit).map(str::to_owned).collect();
+    kkk        ttt tttttt         fffff   ffff        fff ttt            fffffff
+    if lines.is_empty() {
+    kk       ffffffff
+        return Err(Error::new(ErrorKind::InvalidData, "nothing in it"));
+        kkkkkk ttt ttttt  fff ttttttttt  ttttttttttt  ssssssss ss sss
+    }
+
+    println!("{} lines", lines.len());
+    ffffffff sss ssssss        fff
+    Ok(lines)
+    tt
+}
+
+
+== rust: lifetimes, texts and numbers
+#[derive(Debug, Clone)]
+ttttttttttttttt ttttttt
+pub struct Batch<'a, T: Send + 'static> {
+kkk kkkkkk ttttt tt  t  tttt   ttttttt
+    name: &'a str,
+           tt ttt
+    rows: Vec<T>,
+          ttt t
+}
+
+
+
+impl<'a, T> Iterator for Batch<'a, T> where T: Copy {
+kkkk tt  t  tttttttt kkk ttttt tt  t  kkkkk t  tttt
+    type Item = T;
+    kkkk tttt   t
+    fn next(&mut self) -> Option<Self::Item> {
+    kk ffff  kkk kkkk     tttttt kkkk  tttt
+        let quote = '"'; let raw = r#"a "quote" // in it"#;
+        kkk         sss  kkk       ssss sssssss ss ss ssss
+        match self.rows.pop() {
+        kkkkk kkkk      fff
+            Some(row) if row != 0xff_u8 => Some(row),
+            tttt      kk        nnnnnnn    tttt
+            _ => None,
+                 tttt
+        }
+
+    }
+
+}
+
+async fn main() { let body = get(url).await?; vec![1.5f32, 2e3]; }
+kkkkk kk ffff     kkk        fff      kkkkk   ffff nnnnnn  nnn
+
+== go: a server
+// Serve answers until the context ends.
+cc ccccc ccccccc ccccc ccc ccccccc ccccc
+func Serve(ctx context.Context, addr string) error {
+kkkk fffff             ttttttt       tttttt  ttttt
+	server := &http.Server{Addr: addr, ReadTimeout: 5 * time.Second}
+	                tttttt                          n        tttttt
+	go func() {
+	kk kkkk
+		<-ctx.Done()
+		      ffff
+		_ = server.Shutdown(context.Background())
+		           ffffffff         ffffffffff
+	}()
+
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+	kk               ffffffffffffff           nnn                ttttttttttttttt
+		return fmt.Errorf("serve %s: %w", addr, err)
+		kkkkkk     ffffff ssssss sss sss
+	}
+
+	return nil
+	kkkkkk nnn
+}
+
+
+== go: types, texts and numbers
+import (
+kkkkkk
+	"fmt"
+	sssss
+	web "net/http"
+	    ssssssssss
+)
+
+
+
+type Store[K comparable, V any] struct {
+kkkk ttttt t             t ttt  kkkkkk
+	mu    sync.Mutex
+	           ttttt
+	Names map[string][]V `json:"names,omitempty"`
+	ttttt kkk tttttt   t ssssssssssssssssssssssss
+}
+
+
+
+var limit int = 1 << 10
+kkk       ttt   n    nn
+
+
+func (s *Store[K, V]) Get(key K) (V, error) {
+kkkk     ttttt t  t   fff     t   t  ttttt
+	defer s.mu.Unlock()
+	kkkkk      ffffff
+	switch string := fmt.Sprint(key); {
+	kkkkkk               ffffff
+	case nil:
+	kkkk nnn
+		go func(all ...string) { ch <- 'x' }()
+		kk kkkk        tttttt          sss
+	default:
+	kkkkkkk
+		return make([]V, 0), fmt.Errorf("%w: %q // no comment", err, `raw
+		kkkkkk ffff   t  n       ffffff ssss ss ss ss ssssssss       ssss
+"text"`)
+sssssss
+	}
+
+}
+
+
+== sql: what costs the most
+-- The ten sessions that cost the most this week.
+cc ccc ccc cccccccc cccc cccc ccc cccc cccc ccccc
+SELECT s.name, count(*) AS runs, sum(r.tokens) / 1000.0 AS thousand
+kkkkkk         fffff    kk       fff             nnnnnn kk
+FROM sessions s
+kkkk
+JOIN runs r ON r.session_id = s.id
+kkkk        kk
+WHERE r.started_at > now() - interval '7 days' AND s.archived IS NOT TRUE
+kkkkk                fff              ss sssss kkk            kk kkk nnnn
+GROUP BY s.name
+kkkkk kk
+ORDER BY thousand DESC
+kkkkk kk          kkkk
+LIMIT 10;
+kkkkk nn
+
+== sql: a table, and small letters
+CREATE TABLE IF NOT EXISTS runs (
+kkkkkk kkkkk kk kkk kkkkkk
+  id bigserial PRIMARY KEY,
+     ttttttttt kkkkkkk kkk
+  "name" varchar(80) NOT NULL DEFAULT 'it''s new', -- a quote in a text
+         ttttttt nn  kkk kkkk kkkkkkk ssssss ssss  cc c ccccc cc c cccc
+  started_at timestamptz DEFAULT now(),
+             ttttttttttt kkkkkkk fff
+  FOREIGN KEY (session_id) REFERENCES sessions (id) ON DELETE CASCADE
+  kkkkkkk kkk              kkkkkkkkkk               kk kkkkkk kkkkkkk
+);
+
+/* Only the ones
+cc cccc ccc cccc
+   that are over. */
+   cccc ccc ccccc cc
+select r.date, coalesce(max(r.tokens), 0) from runs as r
+kkkkkk         ffffffff fff            n  kkkk      kk
+where r.name in ('a', 'b') and not exists (select 1 from sessions where id = r.id)
+kkkkk        kk  sss  sss  kkk kkk kkkkkk  kkkkkk n kkkk          kkkkk
+order by 1 desc nulls last;
+kkkkk kk n kkkk kkkkk kkkk
+
+== bash: a script
+#!/usr/bin/env bash
+cccccccccccccc cccc
+set -euo pipefail
+kkk
+# Builds once, and copies only what is new.
+c cccccc ccccc ccc cccccc cccc cccc cc cccc
+for name in web app docs; do
+kkk      kk               kk
+  if [ -d "dist/$name" ]; then
+  kk      ssssssssssss    kkkk
+    rsync -a --delete "dist/$name/" "server:/opt/$name/"
+    fffff             sssssssssssss ssssssssssssssssssss
+  fi
+  kk
+done
+kkkk
+git log --oneline -4 | grep "fix" && echo "done in ${SECONDS}s"
+fff               nn   ffff sssss    ffff sssss ss ssssssssssss
+
+== bash: where a command begins
+NAME="web" PORT=3500 ./run.sh --port=$PORT "${FLAGS[@]}" >out.log 2>&1 &
+     sssss      nnnn                 ttttt sssssssssssss
+if ! curl -fsS http://localhost:3500/health | grep -q ok; then exit 1; fi
+kk   ffff                                     ffff        kkkk kkkk n  kk
+docker run --rm \
+ffffff
+  -v "$PWD":/app \
+     ssssss
+  node:26 sh -c 'cd /app && npm test'
+                sss ssss ss sss sssss
+build() {
+fffff
+  local out=${1:-dist}
+  kkkkk     tttttttttt
+  case "$out" in
+  kkkk ssssss kk
+    dist) rm -rf -- "$out" ;;
+          ff        ssssss
+    *) return 2 ;;
+       kkkkkk n
+  esac
+  kkkk
+}
+
+while read -r line; do echo $line; done < names.txt
+kkkkk ffff          kk ffff ttttt  kkkk
+
+== bash: a text in a text, and one of several lines
+echo "$(git log -1 --format='%h "%s"' | head -c 20) and \"quotes\" # no comment" # a comment
+ffff ssssss sss ss ssssssssssss sssss s ssss ss sss sss ssssssssss s ss ssssssss c c ccccccc
+cat > conf.yml <<'EOF'
+fff            sssssss
+name: $NAME # no comment
+sssss sssss s ss sssssss
+for: me
+ssss ss
+EOF
+sss
+echo done
+ffff
+
+== console: only what somebody has typed is a command
+$ bun add @dizyx/nockerl-react
+  fff
+installed @dizyx/nockerl-react@2.7.0 for you
+
+2 packages installed [1.2s]
+
+$ git push \
+  fff
+    --force-with-lease
+
+Everything up-to-date
+
+
+== json: a package
+{
+
+  "name": "nockerl",
+  kkkkkk  sssssssss
+  "private": true,
+  kkkkkkkkk  nnnn
+  "retries": 3,
+  kkkkkkkkk  n
+  "limits": { "cpu": 0.5, "memory": "4G", "swap": null },
+  kkkkkkkk    kkkkk  nnn  kkkkkkkk  ssss  kkkkkk  nnnn
+  "hosts": ["node1", "node2"]
+  kkkkkkk   sssssss  sssssss
+}
+
+
+== json: comments, and quotes in a text
+{
+
+  // As in tsconfig.json.
+  cc cc cc cccccccccccccc
+  "paths": { "@/*": ["./src/*"], "a\"b": "c: \"d\"" },
+  kkkkkkk    kkkkk   sssssssss   kkkkkk  sss ssssss
+  "size": -1.5e3, "on": false /* for now */
+  kkkkkk  nnnnnn  kkkk  nnnnn cc ccc ccc cc
+}
+
+
+== yaml: a workflow
+# Runs on every pull request.
+c cccc cc ccccc cccc cccccccc
+name: Pictures
+kkkk
+on:
+kk
+  pull_request: { paths: ["packages/**"] }
+  kkkkkkkkkkkk    kkkkk   sssssssssssss
+jobs:
+kkkk
+  draw:
+  kkkk
+    runs-on: ubuntu-latest
+    kkkkkkk
+    timeout-minutes: 15
+    kkkkkkkkkkkkkkk  nn
+    steps:
+    kkkkk
+      - uses: actions/checkout@v5
+        kkkk
+      - run: bun run pictures
+        kkk
+        continue-on-error: false
+        kkkkkkkkkkkkkkkkk  nnnnn
+
+== yaml: texts of several lines, and signs
+env: &env
+kkk  tttt
+  NODE_ENV: "production" # the text is over
+  kkkkkkkk  ssssssssssss c ccc cccc cc cccc
+  url: https://nockerl.ai:3500/#top
+  kkk
+steps:
+kkkkk
+  - name: Build once
+    kkkk
+    <<: *env
+        tttt
+    if: ${{ github.ref == 'refs/heads/main' }}
+    kk                    sssssssssssssssss
+    run: |
+    kkk
+      # no comment
+
+      echo "name: $NAME"
+
+
+
+      bun test
+
+    with: { node: 26, cache: ~, flags: [yes, 'no', 1.5] }
+    kkkk    kkkk  nn  kkkkk  n  kkkkk   nnn  ssss  nnn
+  - "a: b": c
+    kkk kk
+
+== css: a card
+/* A card lies on the ground, with light from above. */
+cc c cccc cccc cc ccc ccccccc cccc ccccc cccc cccccc cc
+.card:hover > .title {
+ttttttttttt   tttttt
+  color: var(--color-on-card);
+  kkkkk  fff
+  padding: 12px 1.5rem;
+  kkkkkkk  nnnn nnnnnn
+  background: #2d3039 url("noise.png");
+  kkkkkkkkkk  nnnnnnn fff sssssssssss
+  transition: opacity .2s ease-out;
+  kkkkkkkkkk          nnn
+}
+
+@media (min-width: 640px) {
+kkkkkk             nnnnn
+  #page { display: grid; margin: 0 auto !important; }
+  ttttt   kkkkkkk        kkkkkk  n      kkkkkkkkkk
+}
+
+
+== css: everything that has a colon
+:root { --size: 12px; --on: color-mix(in srgb, var(--a) 40%, #fff); }
+ttttt   kkkkkk  nnnn  kkkk  fffffffff          fff      nnn  nnnn
+a[href^="https://"]:not(.btn, :hover)::after { content: "/* no */"; inset: -1px auto 0 calc(50% - 1.5em); }
+        ssssssssss tttt tttt  tttttt ttttttt   kkkkkkk  sss ss sss  kkkkk  nnnn      n ffff nnn   nnnnn
+.card {
+ttttt
+  &:hover, .dark & { color: red; }
+  ttttttt  ttttt t   kkkkk
+  // As in Sass.
+  cc cc cc ccccc
+  @media screen and (width >= 40rem) { grid-area: 1 / 2; }
+  kkkkkk                      nnnnn    kkkkkkkkk  n   n
+}
+
+
+== html: a page
+<!-- Only what a browser needs. -->
+cccc cccc cccc c ccccccc cccccc ccc
+<!doctype html>
+  kkkkkkk
+<html lang="en" class="dark">
+ kkkk ffff ssss fffff ssssss
+  <head>
+   kkkk
+    <meta name="viewport" content="width=device-width" />
+     kkkk ffff ssssssssss fffffff ssssssssssssssssssss
+    <title>Nockerl &amp; friends</title>
+     kkkkk         nnnnn          kkkkk
+  </head>
+    kkkk
+  <body><main id="app" data-ready="false">Loading…</main></body>
+   kkkk  kkkk ff sssss ffffffffff sssssss           kkkk   kkkk
+</html>
+  kkkk
+
+== html: other languages in it
+<button type="button" @click="open = !open" :class="{ on: open }" disabled>Don't "stop" if a &lt; b</button>
+ kkkkkk ffff ssssssss ffffff sssss s ssssss ffffff ss sss ssss ss                            nnnn    kkkkkk
+<style>
+ kkkkk
+  .card { color: red; }
+  ttttt   kkkkk
+</style>
+  kkkkk
+<script type="module">
+ kkkkkk ffff ssssssss
+  // It runs once.
+  cc cc cccc ccccc
+  const el = document.querySelector('#app');
+  kkkkk               fffffffffffff ssssss
+</script>
+  kkkkkk
+<p title="two
+ k fffff ssss
+lines">It = "it"</p>
+ssssss            k
+<svg viewBox="0 0 24 24"><path d="M3 4h9"/></svg>
+ kkk fffffff ss s ss sss  kkkk f sss ssss    kkk
+
+== astro: TypeScript above and HTML below
+---
+
+import Layout from '../layouts/Layout.astro';
+kkkkkk tttttt kkkk sssssssssssssssssssssssss
+const { title = 'Home' } = Astro.props;
+kkkkk           ssssss     ttttt
+---
+
+<Layout title={title} class="wide">
+ tttttt fffff         fffff ssssss
+  <h1>const is no word here</h1>
+   kk                        kk
+</Layout>
+  tttttt

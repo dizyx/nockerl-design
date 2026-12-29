@@ -42,7 +42,13 @@ const BY_NAME = new Map<string, Language>(
 /** What stands behind the last dot of a file. "Dockerfile" has none, and says it by itself. */
 const endOf = (file: string): string => file.split(/[\\/]/).at(-1)!.split('.').at(-1)!;
 
-export function languageSign(language: string | null | undefined, file = ''): string | undefined {
-  const name = BY_NAME.get(nockerlLanguageLabel(language) ?? endOf(file).toLowerCase());
+/** What a language is called: as somebody has written it, and as it is called here. */
+export function languageNames(language: string | null | undefined, file = ''): [written: string, known: Language | undefined] {
+  const name = nockerlLanguageLabel(language) ?? endOf(file).toLowerCase();
+  return [name, BY_NAME.get(name)];
+}
+
+export function languageSign(language: string | null | undefined, file?: string): string | undefined {
+  const [, name] = languageNames(language, file);
   return name && LANGUAGE_PATHS[name];
 }

@@ -81,6 +81,7 @@ declare function removeTag(tag: string): void;
 interface Node { name: string; online: boolean; gpuLastHour: number[] }
 
 // == code-block
+declare const source: string;
 declare const output: string;
 declare const command: string;
 declare const input: string;

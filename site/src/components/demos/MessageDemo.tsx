@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { NockerlButton, NockerlCodeBlock, NockerlFacetedBackground, NockerlIcon, NockerlMessage, NockerlSwitch, NockerlTodoWidget, type NockerlMessageAction } from '@dizyx/nockerl-react';
-import { colored } from './_colored';
 
 const STYLES = `
 .nk-msgd { font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
@@ -38,7 +37,7 @@ const copy = (text: string) => () => navigator.clipboard.writeText(text);
 const REPLY =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
 const WORDS = REPLY.split(' ');
-const CODE = colored('k|fun| f|nextDelay|(attempt: t|Int|): t|Long| = minOf(n|30_000|, n|1_000| shl attempt) + Random.nextLong(n|250|)');
+const CODE = 'fun nextDelay(attempt: Int): Long = minOf(30_000, 1_000 shl attempt) + Random.nextLong(250)';
 /** How long the first word takes, and every other one, in milliseconds. */
 const [FIRST, PACE] = [3000, 80];
 
