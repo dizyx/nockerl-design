@@ -19,6 +19,7 @@ import { AFTER_SLASHES, breakable } from '../breakable.js';
 import { addPiece, rulesFor, type CodeColors, type NockerlCodePiece } from '../codeColors.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { glued } from '../glued.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 import { unseen } from '../unseen.js';
 import { useCodeColors } from '../useCodeColors.js';
 import { useNear } from '../useNear.js';
@@ -219,7 +220,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
   const [ownOpen, setOwnOpen] = useState(false);
   const open = expanded ?? ownOpen;
 
-  const scroller = useRef<HTMLPreElement>(null);
+  const { there, box: scroller } = useUnfolds<HTMLPreElement>(open, { closed: (box) => linesHigh(box, maxLines ?? Infinity, box.firstElementChild!), button: (box) => box.nextElementSibling });
   // Only the browser knows how many rows a line takes when it breaks.
   const [tall, setTall] = useState(false);
   useLayoutEffect(() => {
@@ -230,11 +231,11 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
     const sizes = new ResizeObserver(look);
     sizes.observe(content);
     return () => sizes.disconnect();
-  }, [lines, wrap, maxLines]);
+  }, [lines, wrap, maxLines, scroller]);
 
   const more = maxLines !== undefined && lines.length > maxLines;
-  const cut = (more || tall) && !open;
-  const shown = more && !open ? lines.slice(0, maxLines) : lines;
+  const cut = (more || tall) && !there;
+  const shown = more && !there ? lines.slice(0, maxLines) : lines;
   const long = shown.length > SHORT;
   const columns = useMemo(() => (long ? lines.reduce((most, line) => Math.max(most, lengthOf(line)), 0) : 0), [long, lines]);
 
@@ -279,6 +280,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
       scroller={scroller}
       more={more || tall ? (open ? 'Show less' : more ? `Show all ${lines.length.toLocaleString('en')} lines` : 'Show all') : undefined}
       open={open}
+      there={there}
       onToggle={toggle}
     >
       {parts}

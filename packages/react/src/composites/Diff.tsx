@@ -19,6 +19,7 @@ import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
+import { useUnfolds } from '../unfolds.js';
 import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
 import { wide } from '../wide.js';
@@ -252,6 +253,24 @@ function inParts(groups: Group[], most: number): Group[] {
   return parts;
 }
 
+/** How high a diff is with only its first rows. The bands between them are not counted, and take their room all the same. */
+function rowsHigh(box: HTMLElement, most: number): number {
+  const lines = box.firstElementChild as HTMLElement;
+  const around = box.offsetHeight - lines.offsetHeight;
+  let left = most;
+  for (const part of lines.children) {
+    const rows = Number((part as HTMLElement).style.getPropertyValue('--nk-code-part'));
+    if (rows <= left) {
+      left -= rows;
+      if (left > 0 || !part.nextElementSibling) continue;
+    }
+    const { top, height } = part.getBoundingClientRect();
+    const end = rows > left && left > 0 ? (part.children[left - 1]?.getBoundingClientRect().bottom ?? top + (height * left) / rows) : top + height;
+    return end - lines.getBoundingClientRect().top + around;
+  }
+  return box.offsetHeight;
+}
+
 /**
  * What has changed in a text.
  *
@@ -267,7 +286,9 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
   const rows = useMemo(() => compared ?? linesOf(after).map((text, i): Row => ({ kind: 'same', text, after: i + 1 })), [compared, after]);
   const counts = useMemo(() => ({ added: rows.filter((row) => row.kind === 'added').length, removed: rows.filter((row) => row.kind === 'removed').length }), [rows]);
 
-  const scroller = useRef<HTMLPreElement>(null);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = expanded ?? ownOpen;
+  const { there, box: scroller } = useUnfolds<HTMLPreElement>(open, { closed: (box) => rowsHigh(box, maxLines ?? Infinity), button: (box) => box.nextElementSibling });
   const [wide, setWide] = useState(false);
   useLayoutEffect(() => {
     const frame = scroller.current!.parentElement!;
@@ -276,7 +297,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     const sizes = new ResizeObserver(look);
     sizes.observe(frame);
     return () => sizes.disconnect();
-  }, []);
+  }, [scroller]);
   const split = view === 'split' && wide;
 
   const [opened, setOpened] = useState<number[]>([]);
@@ -284,11 +305,9 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     () => sections(rows, { context: collapseContext, opened: new Set(opened), where: showLineNumbers && compared !== null }).map((section): Group => ('band' in section ? section : { items: split ? halves(section.rows) : section.rows })),
     [rows, collapseContext, opened, showLineNumbers, compared, split],
   );
-  const [ownOpen, setOwnOpen] = useState(false);
-  const open = expanded ?? ownOpen;
   const length = groups.reduce((sum, group) => sum + ('items' in group ? group.items.length : 0), 0);
   const more = maxLines !== undefined && length > maxLines;
-  const parts = useMemo(() => inParts(groups, more && !open ? maxLines : Infinity), [groups, more, open, maxLines]);
+  const parts = useMemo(() => inParts(groups, more && !there ? maxLines : Infinity), [groups, more, there, maxLines]);
 
   // Whoever opened some lines with the keyboard goes on from there. The button is gone by then.
   const last = useRef<number | null>(null);
@@ -300,7 +319,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     if (!part) return;
     part.tabIndex = -1;
     part.focus({ preventScroll: true });
-  }, [parts]);
+  }, [parts, scroller]);
 
   const long = length > SHORT;
   const digits = String(rows.reduce((most, row) => Math.max(most, row.before ?? 0, row.after ?? 0), 10)).length;
@@ -369,6 +388,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
       scroller={scroller}
       more={more ? (open ? 'Show less' : `Show all ${count(length, 'line')}`) : undefined}
       open={open}
+      there={there}
       onToggle={() => {
         setOwnOpen(!open);
         onExpandedChange?.(!open);

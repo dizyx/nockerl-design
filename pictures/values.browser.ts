@@ -6,7 +6,7 @@ import type { Fact } from './values';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
-beforeAll(async () => void ({ page, close } = await open('values.tsx')));
+beforeAll(async () => void ({ page, close } = await open('values.tsx', [], { reducedMotion: 'reduce' })));
 afterAll(() => close());
 
 type OnPage = { show: (width: number, items: Fact[], props?: Omit<NockerlKeyValueProps, 'items'>) => Promise<void>; resize: (width: number) => Promise<void> };

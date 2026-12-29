@@ -5,7 +5,7 @@
  * What has no room in the line opens in full with a click. In the opened list of all steps there is room, and every
  * step stands there in full from the beginning. Only the task stays closed there, because it is often long.
  */
-import { forwardRef, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useContext, useLayoutEffect, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { Opened } from '../behaviors/OpeningRow.js';
@@ -15,6 +15,7 @@ import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { smallProse } from '../smallProse.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 import { CYAN, ERROR, MUTED } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
@@ -86,23 +87,25 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-task__all, .nk-task__arrow { transition: none; } }
 `;
 
+const oneLine = (box: HTMLElement): number => linesHigh(box, 1);
+
 /** What it was asked to do: one line in a frame. A click shows all of it. */
 const Task = forwardRef<HTMLDivElement, Omit<NockerlSubagentStepProps, 'kind' | 'status' | 'line' | 'icon'>>(function Task({ name = 'Task', text, className, ...rest }, ref) {
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
-  const words = useRef<HTMLDivElement>(null);
+  const { there, box: words } = useUnfolds<HTMLDivElement>(open, { closed: oneLine });
   useLayoutEffect(() => {
-    if (open) return;
+    if (there) return;
     const box = words.current!;
     const look = (): void => setCut(box.scrollHeight > box.clientHeight + 1 || cutOff(box));
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(box);
     return () => sizes.disconnect();
-  }, [open, text]);
-  const opens = open || cut;
+  }, [there, text, words]);
+  const opens = there || cut;
   return (
-    <div {...rest} ref={ref} className={['nk-task', open ? 'nk-task--open' : '', className].filter(Boolean).join(' ')}>
+    <div {...rest} ref={ref} className={['nk-task', there ? 'nk-task--open' : '', className].filter(Boolean).join(' ')}>
       {opens && <button type="button" className="nk-task__all" aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)} />}
       <span className="nk-task__word" aria-hidden={opens}>
         {name}
@@ -124,8 +127,8 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   const inFull = useContext(Opened);
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
-  const words = useRef<HTMLSpanElement>(null);
-  const all = inFull || open;
+  const { there, box: words } = useUnfolds<HTMLSpanElement>(open, { closed: oneLine });
+  const all = inFull || there;
   const more = goesOn(line) || (typeof text === 'string' && goesOn(text));
   useLayoutEffect(() => {
     if (all) return;
@@ -134,8 +137,8 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
     const sizes = new ResizeObserver(look);
     sizes.observe(words.current!);
     return () => sizes.disconnect();
-  }, [all, more, name, line, text]);
-  const opens = !inFull && (open || cut);
+  }, [all, more, name, line, text, words]);
+  const opens = !inFull && (there || cut);
 
   const tool = kind === 'tool' ? STATUS[status] : undefined;
   const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [undefined, SIGNS.brain] : [CYAN, SIGNS.cog];

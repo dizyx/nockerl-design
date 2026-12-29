@@ -43,6 +43,8 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** The words of the button below, when not everything is shown at first. */
   more?: string | undefined;
   open: boolean;
+  /** All of it is there, also while it closes. */
+  there: boolean;
   onToggle: () => void;
   children: ReactNode;
 }
@@ -128,12 +130,12 @@ export const CODE_FRAME_STYLES = `
 `;
 
 export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function CodeFrame(
-  { said, name, language, file, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, onToggle, className, children, ...rest },
+  { said, name, language, file, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, there, onToggle, className, children, ...rest },
   ref,
 ) {
   const frame = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => frame.current!, []);
-  const comesBack = useBackIntoView(frame, open);
+  const comesBack = useBackIntoView(frame, there);
   const scrolls = useScrollsSideways(scroller);
 
   const known = nockerlLanguageLabel(language);
