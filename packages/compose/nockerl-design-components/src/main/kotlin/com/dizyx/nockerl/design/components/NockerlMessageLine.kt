@@ -6,7 +6,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -57,6 +56,9 @@ internal fun NockerlMessageLine(
     status: NockerlMessageStatus?,
     isNews: Boolean,
     statusText: String?,
+    waits: NockerlWaits?,
+    onWaitsChange: ((NockerlWaits) -> Unit)?,
+    focus: MessageFocus,
     meta: List<String>,
     onCopy: (() -> Unit)?,
     actions: List<NockerlMessageAction>,
@@ -76,26 +78,40 @@ internal fun NockerlMessageLine(
                 iconSize = SIGN.grown(),
             )
         }
-        if (status != null || meta.isNotEmpty() || actions.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Space.space4, side),
-                verticalArrangement = Arrangement.spacedBy(Space.space2),
-            ) {
-                if (status != null || meta.isNotEmpty()) {
-                    FlowRow(
-                        // One stop for a screen reader: "Sent, 10:25 AM".
-                        modifier = Modifier.semantics(mergeDescendants = true) {},
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, side),
-                    ) {
-                        if (status != null) StatusWord(status, isNews, text = statusText ?: status.label)
+        val hasWord = waits != null || status != null
+        if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
+            val rows = if (side == Alignment.End) AtEnd else AtStart
+            InRows(rows.things) {
+                if (hasWord || meta.isNotEmpty()) {
+                    // One stop for a screen reader: "Sent, 10:25 AM".
+                    InRows(rows.words, Modifier.semantics(mergeDescendants = true) {}) {
+                        when {
+                            waits != null -> WaitsWord(waits, text = statusText)
+                            status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
+                        }
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
                     }
                 }
+                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, rows.things, focus)
                 for (action in actions) ActionWord(action)
             }
         }
     }
 }
+
+/** How what stands in the line breaks into rows, on the side of the one who wrote the message. */
+private class LineRows(
+    atEnd: Boolean,
+) {
+    /** What belongs together, like a word with a time, or one button. */
+    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, atEnd, fills = false)
+
+    /** A word, and what else there is to say. */
+    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, atEnd, fills = false)
+}
+
+private val AtStart = LineRows(atEnd = false)
+private val AtEnd = LineRows(atEnd = true)
 
 /** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
 @Composable
@@ -115,7 +131,13 @@ private fun StatusWord(
         Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
             when (val sign = status.sign) {
                 // A dot has the pure tone. It pulses, because something is going on.
-                null -> NockerlStatusDot(color = tone, contentDescription = null, size = DOT.grown(), pulse = true)
+                null ->
+                    NockerlStatusDot(
+                        color = tone,
+                        contentDescription = null,
+                        size = STATUS_DOT.grown(),
+                        pulse = true,
+                    )
                 else -> LineSign(sign, ink)
             }
         }
@@ -139,9 +161,16 @@ private fun MetaText(text: String) {
     )
 }
 
-/** One thing that can be done. It takes only the room of its sign and its word. */
+/**
+ * One thing that can be done. It takes only the room of its sign and its word.
+ *
+ * @param said what a screen reader says for it.
+ */
 @Composable
-private fun ActionWord(action: NockerlMessageAction) {
+internal fun ActionWord(
+    action: NockerlMessageAction,
+    said: String = action.label,
+) {
     val colors = LocalNockerlColors.current
     val ink = if (action.enabled) colors.onCanvas else colors.onCanvas.copy(alpha = DISABLED_ALPHA)
     val touches = remember { MutableInteractionSource() }
@@ -171,7 +200,7 @@ private fun ActionWord(action: NockerlMessageAction) {
                 Modifier
                     .matchParentSize()
                     .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
-                    .semantics { text = AnnotatedString(action.label) }
+                    .semantics { text = AnnotatedString(said) }
                     .clickable(
                         interactionSource = touches,
                         indication = null,
@@ -183,7 +212,7 @@ private fun ActionWord(action: NockerlMessageAction) {
     }
 }
 
-private val LineStyle: TextStyle
+internal val LineStyle: TextStyle
     @Composable get() = MaterialTheme.typography.bodySmall.withFullLines()
 
 @Composable
@@ -259,19 +288,19 @@ private val NockerlMessageStatus.sign: ImageVector?
         }
 
 @Composable
-private fun Dp.grown(): Dp = grownWith(LETTERS)
+internal fun Dp.grown(): Dp = grownWith(LETTERS)
 
 private val LETTERS = 12.sp
 
 /** One line of them. */
-private val LINE = 16.dp
+internal val LINE = 16.dp
 
 /** Free above and below it, so that the whole line is 20dp high. */
-private val LINE_ROOM = 2.dp
+internal val LINE_ROOM = 2.dp
 
 private val SIGN = 13.dp
 
-private val DOT = 7.dp
+internal val STATUS_DOT = 7.dp
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp
