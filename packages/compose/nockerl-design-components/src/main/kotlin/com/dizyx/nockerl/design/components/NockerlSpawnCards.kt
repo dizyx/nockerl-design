@@ -66,6 +66,17 @@ enum class NockerlSpawnStatus(
         }
 }
 
+/** The dot of such a state. "Done" keeps its green here, because the cyan of [NockerlStatusDotStatus] says that it runs. */
+@Composable
+internal fun SpawnDot(
+    status: NockerlSpawnStatus,
+    animate: Boolean,
+) = NockerlStatusDot(
+    color = status.color(LocalNockerlColors.current),
+    contentDescription = status.dotStatus.accessibleName,
+    pulse = animate && status == NockerlSpawnStatus.RUNNING,
+)
+
 /**
  * The parent **spawn block** card.
  *
@@ -169,10 +180,7 @@ fun NockerlSpawnChildCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            NockerlStatusDot(
-                status = status.dotStatus,
-                pulse = animate && status == NockerlSpawnStatus.RUNNING,
-            )
+            SpawnDot(status, animate)
             Text(
                 text = name,
                 style = MaterialTheme.typography.bodySmall,
@@ -210,10 +218,7 @@ private fun SpawnStatusChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        NockerlStatusDot(
-            status = status.dotStatus,
-            pulse = animate && status == NockerlSpawnStatus.RUNNING,
-        )
+        SpawnDot(status, animate)
         Text(
             text = label ?: status.label,
             style = MaterialTheme.typography.labelSmall,

@@ -280,12 +280,12 @@ private fun HudContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The success glyph: statusSuccess (color + icon + text). No
-                // dot/timer/meter, like transcribing.
+                // The check is cyan, as on the web and on the Mac. No dot, no time and no
+                // meter, like transcribing.
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = colors.statusSuccess,
+                    tint = colors.accentPrimary,
                     modifier = Modifier.size(16.dp),
                 )
                 StatusWord(if (pasted) resultPastedLabel else resultCopiedLabel)
