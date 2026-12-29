@@ -95,7 +95,7 @@ function loopIsAlive(): boolean {
 // The token rules are real CSS, on the two selectors the shipped tokens.css uses,
 // and the test DOM matches them itself. It lacks three things a browser has, so
 // each is supplied: custom properties that inherit, a 2D context, and layout.
-const LIGHT = '#c9ced5';
+const LIGHT = '#d5dae1';
 const DARK = '#181b20';
 const TOKENS = `:root { --color-surface-facet-base: ${LIGHT}; }
 .dark, :root[data-theme='dark'] { --color-surface-facet-base: ${DARK}; }`;
