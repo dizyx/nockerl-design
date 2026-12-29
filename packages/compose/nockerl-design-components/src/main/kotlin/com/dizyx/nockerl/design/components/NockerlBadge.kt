@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlMono
@@ -81,7 +82,7 @@ fun NockerlBadge(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = TagWeight,
+            fontWeight = NockerlLabelWeight,
             color = LocalNockerlColors.current.inkOn(color),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -136,7 +137,7 @@ fun NockerlBadge(
             text = label,
             style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
             // The letters for code have only one weight.
-            fontWeight = if (mono) null else TagWeight,
+            fontWeight = if (mono) null else NockerlLabelWeight,
             color = if (solid) colors.inkOn(color) else colors.softInk(color),
             maxLines = 1,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),

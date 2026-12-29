@@ -6,7 +6,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Every platform
 
-- **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, and in Swift `Font.Weight.nockerlLabel`, for the small words of your own.
+- **All small words are a step thinner,** 400 in place of 500: names of fields, entries, tags, chips, tabs, states, and the title of a toast or a banner. 500 begins at a size of 16. In a running text, a stressed word, a heading and a link keep it. On the web it is the new token `--font-weight-label`, in Swift `Font.Weight.nockerlLabel`, and in Kotlin `NockerlLabelWeight`, for the small words of your own. The two styles `title.small` and `eyebrow` have it, too, on Android `titleSmall` and `NockerlEyebrow`. So what you have written with one of them gets thinner.
 
 ### React
 
@@ -57,7 +57,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Android
 
 - **A screen reader says how each step of a `NockerlTodoWidget` is doing,** together with its words: "Running, Write the tests". It said nothing about a step that runs or is still to come.
-- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 500,** as on the web and on the Mac. They were 300, because both took the style of our buttons.
+- **The words on a `NockerlBadge` and a `NockerlChip` have the weight 400,** like all small words now. They were 300, because both took the style of our buttons.
 - **Nobody gets a bold any more that was never drawn.** Our boldest weight is 500. For a text with `FontWeight.Bold`, Android drew the letters twice, a little beside each other. Now it takes 500.
 - **A `NockerlBadge` takes a `color` of your own,** like one that somebody has given to a label, and so does `NockerlBadgeDot`. The words are mixed with the color of the card, as on the web.
 - **New: `NockerlColors.softInk(tone)` and `NockerlColors.inkOn(fill)`,** the two colors that our own parts use: for small words in a tone, and for words on a full color. `LocalNockerlColors.current.softInk(tone)` is the way there.

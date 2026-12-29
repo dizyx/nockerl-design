@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.softInk
 
@@ -125,7 +126,7 @@ private fun StatusWord(
             text = text,
             modifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
             style = LineStyle,
-            fontWeight = FontWeight.Medium,
+            fontWeight = NockerlLabelWeight,
             color = ink,
         )
     }

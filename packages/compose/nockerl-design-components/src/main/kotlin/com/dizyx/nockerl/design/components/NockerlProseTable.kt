@@ -32,13 +32,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
@@ -175,7 +175,7 @@ private fun plainLook(): TableLook {
         TableLook(
             frame = Modifier,
             shape = RectangleShape,
-            head = style.copy(fontWeight = FontWeight.Medium, color = colors.onCardMuted),
+            head = style.copy(fontWeight = NockerlLabelWeight, color = colors.onCardMuted),
             headGround = Color.Transparent,
             words = code.copy(color = colors.onCard),
             more = code.copy(color = colors.onCardMuted),

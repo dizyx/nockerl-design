@@ -37,13 +37,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.Space
@@ -116,7 +116,7 @@ fun NockerlSwitch(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium.withFullLines(),
-                fontWeight = FontWeight.Medium,
+                fontWeight = NockerlLabelWeight,
                 color = if (enabled) colors.onCard else colors.onCardMuted,
             )
             if (description != null) {
