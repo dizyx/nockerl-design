@@ -11,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
@@ -268,16 +268,16 @@ class MessageBoxQuestionTest {
 
     @Test
     fun `a tag that grows makes the next one go aside, and lies neither over it nor below it`() {
-        showInChat(content = { box.Chat() }) { colors ->
+        showInChat(content = { box.Chat() }) {
             mainClock.autoAdvance = false
             box.question = box.asks("one").copy(expanded = false)
-            val yellow = colors.statusWarning.toArgb()
             val ends =
                 List(30) {
                     val picture = frame().screenshot()
                     val next = pill(RunningTag)
                     val row = picture.colors(Rect(0f, next.center.y, picture.width.toFloat(), next.center.y + 1))
-                    row.indexOfLast { it == yellow } to next.left
+                    // The last thing in yellow is its edge. It is pale at first, and so is half a pixel of it.
+                    row.indexOfLast { Color(it).run { red - blue > 0.2f } } to next.left
                 }
             val seen = ends.filter { (end, _) -> end > 0 }
             assertTrue("one sees it grow: $ends", seen.size > 10)
@@ -533,6 +533,7 @@ class MessageBoxQuestionTest {
     }
 
     @Test
+    @Config(qualifiers = "w800dp-h600dp-mdpi")
     fun `two neutral answers look the same, and are equally wide`() {
         for ((wide, each) in listOf(387 to 171.5f, 740 to 192f)) {
             showInChat(content = {
