@@ -217,6 +217,7 @@ declare function refresh(): void;
 declare function loadMore(): void;
 declare function stop(): void;
 declare const stopping: boolean;
+declare const whyNot: string | undefined;
 declare const task: string;
 declare const request: string;
 declare const endpoint: string;
@@ -225,6 +226,7 @@ declare const endpoint: string;
 declare function CompactIcon(): ReactNode;
 declare function EraserIcon(): ReactNode;
 declare const summary: string;
+declare const reason: string;
 
 // == table
 interface Session { id: string; name: string; state: string; cost: number }

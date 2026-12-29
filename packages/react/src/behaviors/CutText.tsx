@@ -25,6 +25,8 @@ export interface CutTextProps {
   about?: string | undefined;
   /** No button below while it is closed. The text itself is what somebody clicks on. */
   quiet?: boolean | undefined;
+  /** What stands in its top right corner, like the button that copies. A short text goes around it. A long one is narrower, so that no word moves when it opens. */
+  corner?: ReactNode;
   children: ReactNode;
 }
 
@@ -33,6 +35,9 @@ export const CUT_TEXT_STYLES = `
 /* Every space stays, also at the beginning and several in a row. */
 .nk-cut__text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .nk-cut__text--cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
+.nk-cut--corner { position: relative; }
+.nk-cut--corner > .nk-cut__text { box-sizing: border-box; padding-right: calc(var(--space-6) + var(--space-1)); }
+.nk-cut--corner > .nk-cut__text > .nk-ico { position: absolute; top: 0; right: 0; }
 /* The text is the button. It lies over the words and does not contain them. */
 .nk-cut--quiet { position: relative; }
 .nk-cut__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
@@ -41,7 +46,7 @@ export const CUT_TEXT_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-cut__all { transition: none; } }
 `;
 
-export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, children }: CutTextProps) {
+export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, corner, children }: CutTextProps) {
   const frame = useRef<HTMLDivElement>(null);
   /** How many lines the text has, as one sees them. */
   const [count, setCount] = useState(0);
@@ -74,8 +79,9 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
   const label = about && `${word}: ${about}`;
 
   return (
-    <div ref={frame} className={quiet ? 'nk-cut nk-cut--quiet' : 'nk-cut'} style={{ '--nk-cut-lines': lines } as CSSProperties}>
+    <div ref={frame} className={['nk-cut', quiet && 'nk-cut--quiet', tall && corner && 'nk-cut--corner'].filter(Boolean).join(' ')} style={{ '--nk-cut-lines': lines } as CSSProperties}>
       <div ref={box} className={tall && !there ? 'nk-cut__text nk-cut__text--cut' : 'nk-cut__text'}>
+        {corner}
         {children}
       </div>
       {tall && (quiet && !open ? <button ref={button} type="button" className="nk-cut__all" aria-expanded={false} aria-label={label ?? word} onClick={toggle} /> : <MoreButton ref={button} words={word} label={label} open={open} onClick={toggle} />)}

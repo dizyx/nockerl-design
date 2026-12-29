@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +54,9 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * Behind the last session stands a plus for a new one, and at the end of the pill what belongs to the whole project, like
  * its tasks and its files. On a narrow screen those are only signs, and the pill is as wide as it can be.
+ *
+ * One that comes grows into the row, and one that goes makes room for the others. With another [title] it is another project,
+ * and all of its sessions are simply there.
  *
  * With more sessions than have room, they scroll. The open one never leaves: it stays at the edge, and the others go by
  * behind it. When somebody waits for an answer who is out of view, a yellow hand stands at that edge, and a tap on it
@@ -115,15 +119,18 @@ fun NockerlSessionChipsBar(
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SessionChips(
-                        sessions = sessions,
-                        open = open,
-                        onOpen = onOpen,
-                        onHold = onHold,
-                        onAdd = onAdd,
-                        isTight = isNarrow,
-                        modifier = Modifier.weight(1f, fill = isNarrow),
-                    )
+                    // In another project all of them are other ones, and those are simply there.
+                    key(title) {
+                        SessionChips(
+                            sessions = sessions,
+                            open = open,
+                            onOpen = onOpen,
+                            onHold = onHold,
+                            onAdd = onAdd,
+                            isTight = isNarrow,
+                            modifier = Modifier.weight(1f, fill = isNarrow),
+                        )
+                    }
                     if (tools.isNotEmpty()) Tools(tools, tool, onTool, isNarrow)
                 }
             }
