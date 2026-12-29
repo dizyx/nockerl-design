@@ -8,7 +8,7 @@ import { OPENING_ROW_STYLES } from '../behaviors/OpeningRow.js';
 import { NockerlSubagentCall } from './SubagentCall.js';
 import { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './SubagentCard.js';
 import { NockerlSubagentGroup } from './SubagentGroup.js';
-import { NOCKERL_SUBAGENT_STEP_STYLES, NockerlSubagentStep, type NockerlSubagentStepProps } from './SubagentStep.js';
+import { NockerlSubagentStep, type NockerlSubagentStepProps } from './SubagentStep.js';
 import { NockerlSubagentTool } from './SubagentTool.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;

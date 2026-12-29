@@ -21,7 +21,7 @@ test.each([
   ['a larger field that is right', <NockerlTextArea label="Notes" value="Water it" status="success" statusText="Saved" />],
   ['something that is online', <NockerlStatusDot status="success" label="Online" />],
   ['a bar that is full', <NockerlProgressTrack value={100} tone="success" />],
-  ['the open session', <NockerlSessionChip active dot="active" engineGlyph={null} name="Builder 1" ratio={0.4} onClick={nothing} />],
+  ['the open session', <NockerlSessionChip active dot="active" engineGlyph={null} name="Builder 1" ratio={0.4} onSelect={nothing} />],
   ['what an agent thinks', <NockerlThinking text="So" defaultExpanded />],
   ['a subagent, its steps and its calls', <NockerlSubagentCard title="Look around" latest={<NockerlSubagentStep kind="thought" text="Two more." />} steps={<p>One</p>} calls={<p>One</p>} />],
   ['a tool of a subagent', <NockerlSubagentTool name="grep" icon={null} status="done" />],
