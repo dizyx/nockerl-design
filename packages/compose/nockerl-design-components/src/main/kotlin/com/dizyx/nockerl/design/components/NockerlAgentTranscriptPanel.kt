@@ -1,5 +1,13 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,13 +28,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import kotlinx.coroutines.launch
 
 /**
  * One row of a [NockerlAgentTranscriptPanel]. It goes with 3.0, together with the panel.
@@ -67,8 +77,6 @@ fun NockerlAgentTranscriptPanel(
     contentPadding: PaddingValues = PaddingValues(vertical = 12.dp),
     jumpToLatestLabel: String = "Jump to latest",
 ) {
-    val colors = LocalNockerlColors.current
-
     // Rows + day markers, resolved once per items change.
     val rows =
         remember(items) {
@@ -130,28 +138,42 @@ fun NockerlAgentTranscriptPanel(
             }
         }
 
-        // The round button that leads back, only while somebody has scrolled away.
-        if (!atBottom && rows.isNotEmpty()) {
-            var jump by remember { mutableStateOf(false) }
-            if (jump) {
-                LaunchedEffect(Unit) {
-                    listState.animateScrollToItem(rows.lastIndex)
-                    jump = false
-                }
-            }
-            NockerlIconButton(
-                icon = Icons.Filled.KeyboardArrowDown,
-                contentDescription = jumpToLatestLabel,
-                onClick = { jump = true },
-                style = NockerlIconButtonStyle.FILLED_CIRCLE,
-                accent = colors.accentPrimary,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp)
-                        .size(40.dp),
-            )
-        }
+        // It goes as soon as one sees the last row, and that is before the list is there.
+        val scope = rememberCoroutineScope()
+        LeadsBack(
+            isThere = !atBottom && rows.isNotEmpty(),
+            label = jumpToLatestLabel,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { listState.animateScrollToItem(rows.lastIndex) } },
+        )
+    }
+}
+
+/** The round button, only while somebody has scrolled away. It comes up from the chat, and goes back down there. */
+@Composable
+private fun LeadsBack(
+    isThere: Boolean,
+    label: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val lift = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val moves = tween<IntOffset>(SMALL_WINDOW.durationMillis, easing = SMALL_WINDOW.easing)
+    AnimatedVisibility(
+        visible = isThere,
+        modifier = modifier,
+        enter = fadeIn(SMALL_WINDOW) + scaleIn(SMALL_WINDOW, SMALLER) + slideInVertically(moves) { lift },
+        exit = fadeOut(SMALL_WINDOW) + scaleOut(SMALL_WINDOW, SMALLER) + slideOutVertically(moves) { lift },
+    ) {
+        NockerlIconButton(
+            icon = Icons.Filled.KeyboardArrowDown,
+            contentDescription = label,
+            onClick = onClick,
+            // The space around it belongs to what fades, so that its shadow does, too.
+            modifier = Modifier.padding(8.dp).size(40.dp),
+            style = NockerlIconButtonStyle.FILLED_CIRCLE,
+            accent = LocalNockerlColors.current.accentPrimary,
+        )
     }
 }
 
@@ -199,3 +221,6 @@ private fun DayMarkerRow(label: String) {
 
 /** One UTC day in millis: the day-marker bucket size. */
 private const val DAY_MILLIS = 86_400_000L
+
+/** How much smaller the round button is in the moment when it comes. */
+private const val SMALLER = 0.8f
