@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.8.0
+
+### Android
+
+- **Wherever something runs, the same thin ring turns:** in a `NockerlJobRow`, a `NockerlTodoWidget`, a `NockerlSearchField` and the recording HUD. They still had the one of Material, which is thicker and gets longer and shorter while it turns. It is `NockerlSpinner`, as on the web. And a screen reader says "Running" for a job that runs, or what the app gives as `stateDescription`.
+
 ## 2.7.0
 
 Released 2026-12-29. A chat gets everything around it, on the web and on Android: a message box that shows what still runs, stops a reply and opens by itself when Nockerl asks something, the photos of a message in one strip, a moment before the first word that is no empty box any more, and a message that says when it will be read. All small words are a step thinner, and the headings in a chat are large and thin. What to look at in an app that updates:

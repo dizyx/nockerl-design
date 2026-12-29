@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,9 +81,6 @@ enum class NockerlTodoState {
  *   in the warm status ink.
  *
  * Laws: the card lifts; state lives in the GLYPH, never a rail or a row wash.
- *
- * NOTE (goldens): the RUNNING spinner is motion, deliberately NOT captured
- * (the search-field precedent); snapshot the other states.
  *
  * @param items the plan steps, in order.
  * @param modifier outer modifier (typically `fillMaxWidth()`).
@@ -196,11 +192,7 @@ private fun TodoStepRow(
                         modifier = Modifier.size(14.dp),
                     )
                 NockerlTodoState.RUNNING ->
-                    CircularProgressIndicator(
-                        color = colors.accentPrimary,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(12.dp),
-                    )
+                    NockerlSpinner(size = NockerlSpinnerSize.XS)
                 NockerlTodoState.BLOCKED ->
                     Icon(
                         imageVector = Icons.Filled.Warning,

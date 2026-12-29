@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -80,11 +79,7 @@ fun NockerlSearchField(
             when {
                 loading -> {
                     {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            color = colors.accentPrimary,
-                            strokeWidth = 2.dp,
-                        )
+                        NockerlSpinner(modifier = Modifier.size(16.dp), size = NockerlSpinnerSize.SM)
                     }
                 }
                 value.isNotEmpty() -> {
