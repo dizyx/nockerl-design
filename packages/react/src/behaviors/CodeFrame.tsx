@@ -23,6 +23,7 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   said: string;
   /** Stands at the left in the head. */
   name?: ReactNode;
+  /** Stands at the left when there is no name, and in a small label at the right beside one. */
   language?: string | undefined;
   /** Stands between the language and the copy button. */
   facts?: ReactNode;
@@ -63,6 +64,9 @@ export const CODE_FRAME_STYLES = `
 .nk-code__head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
   background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.nk-code__name--error { display: flex; gap: calc(var(--space-2) - var(--space-px)); color: color-mix(in srgb, var(--color-status-error) 78%, var(--color-on-card)); }
+.nk-code__name--error > :first-child { flex: 0 0 auto; display: grid; place-items: center; height: var(--font-line-height-20); }
+.nk-code__name--error > :last-child { min-width: 0; }
 .nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
 /* The sign takes only its own room, and what a mouse or a finger hits is larger. */
 .nk-ico.nk-code__copy { flex: 0 0 auto; margin: 0 calc(-1 * var(--nk-code-hit)); }
@@ -123,7 +127,8 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
   const scrolls = useScrollsSideways(scroller);
 
   const label = nockerlLanguageLabel(language);
-  const head = Boolean(name) || Boolean(facts) || label !== null;
+  const title = name || label;
+  const head = Boolean(title) || Boolean(facts);
   const look = { slim, long, error, bare: !head };
   const button = (
     <CopySign.Provider value={COPY_TEXT}>
@@ -134,9 +139,16 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
     <div {...rest} ref={frame} className={['nk-code', ...Object.entries(look).map(([part, on]) => (on ? `nk-code--${part}` : '')), className].filter(Boolean).join(' ')}>
       {head ? (
         <div className="nk-code__head">
-          <span className="nk-code__name">{name}</span>
+          {error && title ? (
+            <span className="nk-code__name nk-code__name--error">
+              <NockerlIcon className="nk-code__sign" size="sm" path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6" />
+              <span>{title}</span>
+            </span>
+          ) : (
+            <span className="nk-code__name">{title}</span>
+          )}
           <span className="nk-code__tools">
-            <NockerlLanguageBadge language={label} />
+            {name && <NockerlLanguageBadge language={label} />}
             {facts}
             {button}
           </span>
