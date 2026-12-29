@@ -113,7 +113,7 @@ internal fun TextWithCode(
     Text(
         text = words,
         modifier =
-            modifier.drawBehind {
+            modifier.saysItsLines { layout?.let(::TextLines) }.drawBehind {
                 val shown = layout ?: return@drawBehind
                 for (box in boxes) drawBox(shown, box, look, style.fontSize.takeOrElse { 14.sp }.toPx())
                 for (link in links) drawLineBelow(shown, link.start, link.end, colors.accentPrimary)
