@@ -27,7 +27,7 @@ import { softInk } from '../softInk.js';
 export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   /** Visible label. Bound to the label type role. */
   text: string;
-  /** Whether this chip is the active selection (filter idiom). */
+  /** Whether it is chosen, and so filled with cyan. Pass `false` for one that somebody can choose, because a screen reader says that, too. */
   selected?: boolean | undefined;
   /** Toggle/tap handler. Ignored while disabled. */
   onClick?: (() => void) | undefined;
@@ -135,7 +135,7 @@ export const NOCKERL_CHIP_STYLES = `
 /** A single Nockerl chip - the unit the spec documents. In `token` mode it renders as a
  * <span> (not a <button>) so a removable token can nest inside another interactive
  * element without a nested real button. */
-export const NockerlChip = forwardRef<HTMLButtonElement, NockerlChipProps>(function NockerlChip({ text, selected = false, onClick, disabled = false, leadingIcon, swatch, onRemove, token = false, className, ...rest }, ref) {
+export const NockerlChip = forwardRef<HTMLButtonElement, NockerlChipProps>(function NockerlChip({ text, selected, onClick, disabled = false, leadingIcon, swatch, onRemove, token = false, className, ...rest }, ref) {
   // Shared inner content (identical in both modes): swatch, leading glyph, label, remove x.
   const body = (
     <>
@@ -191,8 +191,8 @@ export const NockerlChip = forwardRef<HTMLButtonElement, NockerlChipProps>(funct
       ref={ref}
       type="button"
       className={`nk-chip ${selected ? 'nk-chip--on' : 'nk-chip--off'}${className ? ` ${className}` : ''}`}
-      // selectable chips expose their on/off state to assistive tech
-      aria-pressed={selected}
+      // Only one that somebody can choose is "pressed" or "not pressed" for a screen reader, and one with nothing but an X is not.
+      aria-pressed={onRemove && !onClick ? undefined : selected}
       disabled={disabled}
       onClick={disabled ? undefined : onClick}
     >

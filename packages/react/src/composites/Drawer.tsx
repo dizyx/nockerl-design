@@ -25,8 +25,7 @@
  * prefers-reduced-motion freezes both. Cyan is the only brand accent; warm = status only.
  *
  * A11y: close is a real <button> (NockerlIconButton); a MODAL panel is role="dialog" aria-modal +
- * aria-labelledby (focus moves in, traps, restores to the opener via the consumer's close
- * handler), an INLINE panel is a role="region" that does NOT trap (app stays live); Esc +
+ * aria-labelledby (focus moves in, traps, and goes back by itself), an INLINE panel is a role="region" that does NOT trap (app stays live); Esc +
  * scrim tap close; rings are an OUTLINE. TOKEN-REACTIVE: every color / font / radius / spacing
  * is a var(--token); literals remain only for geometry (width, slide, icon size).
  *
@@ -39,6 +38,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 
 export type DrawerEdge = 'left' | 'right';
 /** The ONE nav-surface presentation mode. 'inline' = the persistent, in-layout
@@ -65,8 +65,8 @@ export interface NockerlDrawerProps {
   subtitle?: string | undefined;
   /** Optional right-aligned action row pinned to the panel footer. */
   footer?: React.ReactNode | undefined;
-  /** The contained stage element, which gates rendering so the drawer never escapes it. */
-  stage: HTMLElement | null;
+  /** Leave it out, and the drawer lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /** Panel body: a nav list (left) or detail content (right). */
   children: React.ReactNode;
 }
@@ -120,14 +120,13 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 
 /**
  * A single Nockerl drawer is the unit the spec documents: a panel anchored flush to
- * the left or right vertical edge of the contained stage, FULL stage height, with a
+ * the left or right edge of the window, or of its `stage`, in full height, with a
  * header (title/subtitle + close), a scrolling body, and an optional pinned footer.
- * MODAL composes the shared NockerlOverlay (flat scrim + focus trap + Esc + initial focus);
+ * MODAL composes the shared NockerlOverlay (flat scrim + focus trap + Esc + focus in and back);
  * this composite keeps only the edge panel + its slide-X transform (keyed off NockerlOverlay's
  * data-shown). INLINE/PUSH omits NockerlOverlay entirely: no scrim, no trap. It shifts the
  * app aside (via the consumer's own layout) so it stays live; it runs a light local
- * mount/slide lifecycle and renders a role="region". Esc + scrim tap dismiss the modal;
- * focus is restored to the opener by the consumer's close handler.
+ * mount/slide lifecycle and renders a role="region". Esc + scrim tap dismiss the modal.
  */
 export function NockerlDrawer({
   open, onDismiss, edge = 'left', mode = 'overlay', title, subtitle, footer, stage, children,
@@ -144,7 +143,7 @@ export function NockerlDrawer({
           <h2 className="nk-dw-title" id={titleId}>{title}</h2>
           {subtitle && <span className="nk-dw-sub">{subtitle}</span>}
         </div>
-        <NockerlIconButton icon={IconClose} label="Close" onClick={onDismiss} variant="plain" size={32} />
+        <NockerlIconButton icon={IconClose} label="Close" onClick={() => awake(onDismiss)} variant="plain" size={32} />
       </div>
       <div className="nk-dw-rule" />
       <div className="nk-dw-body">{children}</div>

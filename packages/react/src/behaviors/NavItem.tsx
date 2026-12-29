@@ -165,7 +165,8 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav--stack { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-0-5);
   min-height: var(--space-12); padding: var(--space-1) var(--space-2); }
 .nk-nav--stack .nk-nav__label { flex: 0 0 auto; max-width: 100%; font-size: var(--font-size-10); line-height: var(--font-line-height-14); text-align: center; }
-.nk-nav--stack .nk-nav__count { position: absolute; top: var(--space-1); right: calc(50% - var(--space-4)); }
+/* The number begins where the icon ends, and grows away from it. */
+.nk-nav--stack .nk-nav__count { position: absolute; top: var(--space-1); left: calc(50% + var(--space-2)); }
 
 /* ── SUB: a denser, icon-less nested row (the shell indents + draws the guide) ── */
 .nk-nav--sub { min-height: var(--space-8); font-size: var(--font-size-12); padding-block: var(--space-1); }

@@ -19,12 +19,14 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { useRef, useState } from 'react';
+// It lies above the whole page, and takes care of the keys and
+// the focus by itself.
+import { useState } from 'react';
 import { NockerlIconButton, NockerlMenu, type MenuItem } from '@dizyx/nockerl-react';
 
 const ACTIONS: MenuItem[] = [
   { id: 'rename', label: 'Rename', shortcut: '⌘R' },
-  { id: 'fork', label: 'Fork' },
+  { id: 'project', label: 'Open the project', href: '/projects/nockerl' },
   { id: 'wrap', label: 'Wrap lines', kind: 'checkbox', sectionAbove: 'View' },
   {
     id: 'export',
@@ -38,34 +40,19 @@ const ACTIONS: MenuItem[] = [
 ];
 
 export function SessionActions() {
-  const stageRef = useRef<HTMLDivElement>(null);   // the menu never leaves this element
-  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [checks, setChecks] = useState<Record<string, boolean>>({ wrap: true });
+  const [wrap, setWrap] = useState(true);
 
   return (
-    <div ref={stageRef} style={{ position: 'relative' }}>
-      <NockerlMenu
-        stageRef={stageRef}
-        triggerRefs={triggerRefs}
-        checks={checks}
-        onActivate={(item) => {
-          if (item.kind === 'checkbox') setChecks((c) => ({ ...c, [item.id]: !c[item.id] }));
-          else run(item.id);
-        }}
-      >
-        {(menu) => (
-          <NockerlIconButton
-            ref={(el) => { triggerRefs.current['actions'] = el; }}
-            icon={<MoreIcon />}
-            label="Session actions"
-            aria-haspopup="menu"
-            aria-expanded={menu.openTrigger === 'actions'}
-            onClick={(e) => menu.toggle('actions', ACTIONS, e)}
-            onKeyDown={menu.triggerKey('actions', ACTIONS)}
-          />
-        )}
-      </NockerlMenu>
-    </div>
+    <NockerlMenu
+      items={ACTIONS}
+      checks={{ wrap }}
+      onActivate={(item) => {
+        if (item.id === 'wrap') setWrap(!wrap);
+        else run(item.id);
+      }}
+    >
+      <NockerlIconButton icon={<MoreIcon />} label="Session actions" />
+    </NockerlMenu>
   );
 }
 ```
@@ -171,13 +158,46 @@ Menu {
 
 <PropsTable nameLabel="Prop" component="NockerlMenu" />
 
-The entries are data, not children. Each one is a `MenuItem`:
+The entries are data. Each one is a `MenuItem`:
 
-- `id` and `label` are required. `icon` and `shortcut` are optional.
-- `kind` is `'action'`, `'checkbox'` or `'radio'`. Radio items with the same `group` belong together.
-- `submenu` holds the entries of a nested menu.
+- `id` names the entry, and `label` has its words. `icon` puts a sign in front of them, and `shortcut` a hint at the end.
+- `disabled` shows an entry that nobody can choose.
+- `href` makes a real link of it, which one can also open in a new tab. For your own router, call `event.preventDefault()` in
+  `onActivate(item, event)`.
+- `kind` is `'action'`, `'checkbox'` or `'radio'`. The last two have a check in front of them, and after a click on a
+  `checkbox` the menu stays open.
+- `submenu` has the entries of a list that opens beside it.
 - `danger` colors the entry red.
 - `sectionAbove` puts a heading above the entry, and `dividerAbove` a line.
+
+What else it does:
+
+- **It opens below its button,** or above it when there is no room, and scrolls when there is none anywhere. The page holds
+  still meanwhile, and a click beside the menu only closes it.
+- **The focus is back on the button before `onActivate` is called.** So you can put it into a field from there, and a dialog
+  that an entry opens gives it back to the button.
+- **A tooltip for the same button goes inside:** the menu around the tooltip, and the tooltip around the button.
+- **A button that is only seen under the mouse** needs `[aria-expanded="true"]` in its rule, too. While the menu is open, the
+  row below it does not count as "under the mouse" in Chrome and Safari.
+
+For several buttons, or for a menu that opens where somebody clicks, `children` is a function:
+
+```tsx
+import { NockerlMenu } from '@dizyx/nockerl-react';
+
+<NockerlMenu onActivate={(item) => run(item.id)}>
+  {(menu) => (
+    <div
+      onContextMenu={(e) => {
+        e.preventDefault();
+        menu.openAt(e.clientX, e.clientY, entries, e.currentTarget, false);
+      }}
+    >
+      A session
+    </div>
+  )}
+</NockerlMenu>
+```
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -219,16 +239,15 @@ structure comes from `Section`, `Divider`, nested `Menu`, and `Button(role:)`.
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Menu vs. long-press-pop vs. command-palette">
-Three sibling surfaces, three triggers. Don't mix them:
-- **Menu** (this page) is **click-triggered** and **anchored to a control** (a kebab ⋯ or actions button). Non-modal, no dim, positioned under/beside its trigger.
-- **[Long-press pop](/components/long-press-pop/)** is **press-and-hold ON content** (a bubble, a row): it dims the ground, lifts the target, and pops the same item vocabulary beside it.
-- **[Command palette](/components/command-palette/)** is the **modal ⌘K** centered overlay with **type-to-search**, a global launcher, not a per-control action list. (The [combobox](/components/combobox/) is the type-to-filter *select*, not a menu.)
+<DocCallout tone="note" title="When to take another one">
+- For choosing a value, like a model or a language, a [select](/components/select/). It shows what is chosen.
+- For anything else than a list, a [popover](/components/popover/).
+- For the same entries after a long press on a message or a row, a [long-press pop](/components/long-press-pop/).
+- For everything that the whole app can do, a [command palette](/components/command-palette/).
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlMenu`, with submenus, shortcuts, checkboxes and radio items. It can also open at
-  a point, with `openAt`.
+- **Web:** ships `NockerlMenu`, with submenus, shortcuts, checkboxes, radio items and links. It can also open at a point.
 - **Kotlin:** has none of its own. Material's `DropdownMenu` has plain rows, so a checked row gets a check
   icon at its end.
 - **Swift:** has none of its own. SwiftUI's `Menu` has submenus and a red item for deleting.
