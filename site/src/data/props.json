@@ -1727,6 +1727,55 @@
         }
       ]
     },
+    "NockerlEmptyState": {
+      "file": "packages/react/src/composites/EmptyState.tsx",
+      "propsType": "NockerlEmptyStateProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What is missing, in a few words: \"No matches\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign for it, an svg. A screen reader does not hear it."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Why nothing is there, or what somebody can do about it."
+        },
+        {
+          "name": "tone",
+          "type": "NockerlEmptyStateTone",
+          "optional": true,
+          "default": "'neutral'",
+          "description": "The color of the icon: <code>neutral</code> is gray, <code>brand</code> is cyan, for somebody who is there for the first time, and <code>error</code> is red."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Buttons below the words."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Smaller, for a card or a narrow column."
+        }
+      ]
+    },
     "NockerlFacetedBackground": {
       "file": "packages/react/src/primitives/FacetedBackground.tsx",
       "propsType": "NockerlFacetedBackgroundProps",
@@ -2134,6 +2183,27 @@
           "optional": true,
           "default": null,
           "description": ""
+        }
+      ]
+    },
+    "NockerlJumpToLatest": {
+      "file": "packages/react/src/primitives/JumpToLatest.tsx",
+      "propsType": "NockerlJumpToLatestProps",
+      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'>",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": "0",
+          "description": "How many new messages there are. Above 99 it shows \"99+\", and at 0 nothing."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Jump to latest'",
+          "description": "What a screen reader says. With a <code>count</code>, it says that as well."
         }
       ]
     },
@@ -3898,6 +3968,87 @@
           "optional": true,
           "default": null,
           "description": ""
+        }
+      ]
+    },
+    "NockerlSkeleton": {
+      "file": "packages/react/src/primitives/Skeleton.tsx",
+      "propsType": "NockerlSkeletonProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>",
+      "props": [
+        {
+          "name": "shape",
+          "type": "NockerlSkeletonShape",
+          "optional": true,
+          "default": "'line'",
+          "description": "What comes in its place. Each has the corners and the height of the real one: a <code>line</code> of text, a <code>heading</code>, which is higher, a round <code>avatar</code>, a <code>thumb</code> for a picture, a <code>button</code> and a <code>chip</code>."
+        },
+        {
+          "name": "width",
+          "type": "number | string",
+          "optional": true,
+          "default": null,
+          "description": "How wide it is, in pixels or as a length in CSS, like <code>\"60%\"</code>."
+        },
+        {
+          "name": "height",
+          "type": "number | string",
+          "optional": true,
+          "default": null,
+          "description": "How high it is, in the same way."
+        },
+        {
+          "name": "size",
+          "type": "number | string",
+          "optional": true,
+          "default": null,
+          "description": "Its width and its height in one, for an <code>avatar</code>."
+        },
+        {
+          "name": "lines",
+          "type": "number",
+          "optional": true,
+          "default": "1",
+          "description": "Several lines below each other. The last one is shorter, as in a real text."
+        },
+        {
+          "name": "motion",
+          "type": "NockerlSkeletonMotion",
+          "optional": true,
+          "default": null,
+          "description": "<code>pulse</code> fades out and in, and with <code>shimmer</code> a light band runs across. Without it, the one of the group counts, or <code>pulse</code>."
+        }
+      ]
+    },
+    "NockerlSkeletonGroup": {
+      "file": "packages/react/src/primitives/Skeleton.tsx",
+      "propsType": "NockerlSkeletonGroupProps",
+      "extendsClause": "HTMLAttributes<HTMLDivElement>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What is loading, like \"Loading the sessions\". A screen reader hears that once, and none of the shapes."
+        },
+        {
+          "name": "motion",
+          "type": "NockerlSkeletonMotion",
+          "optional": true,
+          "default": "'pulse'",
+          "description": "How everything in it moves.",
+          "words": [
+            "pulse",
+            "shimmer"
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The shapes. How they stand to each other is up to you, with <code>className</code> or <code>style</code>."
         }
       ]
     },

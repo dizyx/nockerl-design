@@ -46,6 +46,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * @param onRetry optional retry callback; renders a trailing ghost action.
  * @param retryLabel the retry action label (default "Retry").
  */
+@Deprecated("Use NockerlMessage with the status FAILED. This one goes with 3.0.")
 @Composable
 fun NockerlFailedTurn(
     modifier: Modifier = Modifier,
