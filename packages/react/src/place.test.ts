@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { dropdown, place, type Box, type Dropdown, type Side, type Size, type Wish } from './place';
+import { alongside, besideMenu, dropdown, place, type Box, type Dropdown, type Place, type Side, type Size, type Wish } from './place';
 
 const SIDES: Side[] = ['top', 'bottom', 'left', 'right'];
 const tooltip = (side: Side, inStage = false): Wish => ({ side, gap: 8, edge: 8, corner: 10, inStage });
 
-/** How the tooltip did it by itself up to 2.6.1. */
-function before(button: Box, part: Size, room: Size, wished: Side): ReturnType<typeof place> {
+/** How the tooltip and the popover did it by themselves up to 2.6.1. */
+function before(button: Box, part: Size, room: Size, wished: Side, { gap, edge, corner }: Pick<Wish, 'gap' | 'edge' | 'corner'>): Omit<Place, 'high'> {
   const { left: ax, top: ay, width: aw, height: ah } = button;
   const { width: w, height: h } = part;
-  const fits = { top: ay - 8 - h >= 8, bottom: ay + ah + 8 + h <= room.height - 8, left: ax - 8 - w >= 8, right: ax + aw + 8 + w <= room.width - 8 };
+  const fits = { top: ay - gap - h >= edge, bottom: ay + ah + gap + h <= room.height - edge, left: ax - gap - w >= edge, right: ax + aw + gap + w <= room.width - edge };
   const opposite = ({ top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const)[wished];
   const side = !fits[wished] && fits[opposite] ? opposite : wished;
   const across = side === 'top' || side === 'bottom';
-  let left = across ? ax + aw / 2 - w / 2 : side === 'right' ? ax + aw + 8 : ax - 8 - w;
-  let top = across ? (side === 'bottom' ? ay + ah + 8 : ay - 8 - h) : ay + ah / 2 - h / 2;
-  left = Math.min(Math.max(8, left), room.width - w - 8);
-  top = Math.min(Math.max(8, top), room.height - h - 8);
-  const beak = across ? Math.min(Math.max(10, ax + aw / 2 - left), w - 10) : Math.min(Math.max(10, ay + ah / 2 - top), h - 10);
+  let left = across ? ax + aw / 2 - w / 2 : side === 'right' ? ax + aw + gap : ax - gap - w;
+  let top = across ? (side === 'bottom' ? ay + ah + gap : ay - gap - h) : ay + ah / 2 - h / 2;
+  left = Math.min(Math.max(edge, left), room.width - w - edge);
+  top = Math.min(Math.max(edge, top), room.height - h - edge);
+  const beak = across ? Math.min(Math.max(corner, ax + aw / 2 - left), w - corner) : Math.min(Math.max(corner, ay + ah / 2 - top), h - corner);
   return { side, left, top, beak };
 }
 
-test('in a stage, a tooltip stands to the pixel where it stood in 2.6.1', () => {
+test('in a stage, a tooltip and a popover stand to the pixel where they stood in 2.6.1', () => {
   const room = { width: 640, height: 300 };
   let compared = 0;
   for (const side of SIDES)
@@ -29,7 +29,11 @@ test('in a stage, a tooltip stands to the pixel where it stood in 2.6.1', () => 
         for (let left = -30; left < 660; left += 16.5)
           for (let top = -30; top < 320; top += 9.75) {
             const button = { left, top, width, height };
-            expect(place(button, part, room, tooltip(side, true))).toEqual(before(button, part, room, side));
+            const { high: _, ...at } = place(button, part, room, tooltip(side, true));
+            expect(at).toEqual(before(button, part, room, side, { gap: 8, edge: 8, corner: 10 }));
+            const popover = { gap: 12, edge: 10, corner: 14 };
+            const { high: __, ...its } = place(button, part, room, { side, inStage: true, ...popover });
+            expect(its).toEqual(before(button, part, room, side, popover));
             compared += 1;
           }
   expect(compared).toBeGreaterThan(50_000);
@@ -51,7 +55,7 @@ test('in the window, it takes every side that has room, first the opposite one',
 test('without room anywhere, it goes where there is the most and stays inside', () => {
   const room = { width: 300, height: 100 };
   const at = place({ left: 0, top: 30, width: 300, height: 60 }, { width: 120, height: 24 }, room, tooltip('bottom'));
-  expect(at).toEqual({ side: 'top', left: 90, top: 8, beak: 60 });
+  expect(at).toEqual({ side: 'top', left: 90, top: 8, beak: 60, high: 14 });
 });
 
 test('the beak points at the button also when the tooltip had to slide, and never stands in a round corner', () => {
@@ -69,4 +73,24 @@ test('a list opens below its button, else above it, else where there is more roo
   expect([at(100, 250, 300), at(150, 250, 300)]).toEqual([{ side: 'bottom', from: 164, high: 128 }, { side: 'top', from: 146, high: 138 }]);
   // The button is outside of the window: something above it has grown, or the page was scrolled.
   expect([at(900, 250), at(-200, 250)]).toEqual([{ side: 'top', from: 692, high: 684 }, { side: 'bottom', from: 8, high: 684 }]);
+});
+
+test('a part that is too high for its side says how high it may be, and never higher than the window', () => {
+  const high = (top: number, side: Side, height = 900): number => place({ left: 0, top, width: 300, height: 40 }, { width: 200, height }, { width: 300, height: 700 }, { side, gap: 12, edge: 10, corner: 14, inStage: false }).high;
+  // Below, above although it should be below, and with the button outside of the window.
+  expect([high(100, 'bottom'), high(500, 'bottom'), high(2000, 'bottom')]).toEqual([538, 478, 680]);
+});
+
+test('a menu begins with its button, ends with it when there is no room, and never leaves the window', () => {
+  const at = (left: number, inStage = false): number => alongside({ left, width: 40 }, 200, 800, 8, inStage);
+  expect([at(100), at(592), at(593), at(755), at(790), at(-90)]).toEqual([100, 592, 433, 592, 592, 8]);
+  expect(at(755, true)).toBe(595); // as in 2.6.1
+  expect(alongside({ left: 40, width: 40 }, 200, 210, 8, false)).toBe(8); // a window that is too narrow for it
+});
+
+test('the list of an entry stands 10 beside its menu and 5 below the entry, on the side that has room', () => {
+  const at = (left: number, entry: number, room = 800): number[] => Object.values(besideMenu({ left, width: 200 }, entry, { width: 180, height: 120 }, { width: room, height: 600 }, 8));
+  expect([at(100, 200), at(402, 200), at(403, 200)]).toEqual([[310, 205], [612, 205], [213, 205]]);
+  // In a corner it slides up. And on a phone it lies over its menu, on the side that has more room.
+  expect([at(590, 560), at(20, 100, 411), at(180, 100, 411)]).toEqual([[400, 472], [223, 105], [8, 105]]);
 });

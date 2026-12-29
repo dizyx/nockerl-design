@@ -204,6 +204,7 @@ declare function TrashIcon(): ReactNode;
 // == menu
 declare function run(id: string): void;
 declare function MoreIcon(): ReactNode;
+declare const entries: import('@dizyx/nockerl-react').MenuItem[];
 
 // == message
 declare const reply: string;

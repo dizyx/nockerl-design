@@ -8,6 +8,8 @@ import { NockerlDrawer } from '../composites/Drawer.js';
 import { NockerlSelect } from '../composites/Select.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
+import { NockerlMenu } from './Menu.js';
+import { NockerlPopover } from './Popover.js';
 import { NockerlTooltip } from './Tooltip.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -185,10 +187,12 @@ test('a server sends only the button, and React takes it over without a word', a
   complaints.mockRestore();
 });
 
-test('a button with a tooltip is still a button for the foot of a drawer', async () => {
+test('a button with a tooltip, a menu or a popover is still a button for the foot of a drawer', async () => {
   const warnings = spyOn(console, 'warn').mockImplementation(() => {});
   const foot = (tag: ReactNode): ReactNode => <NockerlDrawer open mode="inline" stage={null} title="Files" onDismiss={() => {}} footer={tag}>x</NockerlDrawer>;
   await show(foot(<NockerlTooltip text="Copy link"><NockerlIconButton icon="x" label="Copy" /></NockerlTooltip>));
+  await show(foot(<NockerlMenu items={[]}><NockerlTooltip text="More"><NockerlIconButton icon="x" label="More of it" /></NockerlTooltip></NockerlMenu>));
+  await show(foot(<NockerlPopover content="Some words"><NockerlButton text="More" /></NockerlPopover>));
   expect(warnings.mock.calls.length).toBe(0);
   await show(foot(<NockerlTooltip text="Copy link"><NockerlSelect label="Model" options={[]} value={null} onChange={() => {}} /></NockerlTooltip>));
   expect(warnings.mock.calls.length).toBe(1);

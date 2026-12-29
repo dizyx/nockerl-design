@@ -13,8 +13,10 @@ export interface Layer {
   element: HTMLElement;
   /** What Escape does when the focus is nowhere, or on the button. With the focus inside, the layer hears the key by itself. */
   close: () => void;
-  /** What a list or a menu belongs to. It may keep the focus, so the page stays awake. A layer without one is a dialog. */
-  button?: HTMLElement | undefined;
+  /** A dialog takes the place of the page. Behind a list, a menu or a popover, the page only holds still. */
+  isDialog: boolean;
+  /** What a list, a menu or a popover belongs to. It may keep the focus. */
+  button?: HTMLElement | null | undefined;
 }
 
 const layers: Layer[] = [];
@@ -88,7 +90,7 @@ function appOf(layer: HTMLElement): Element {
 }
 
 function settle(): void {
-  const dialog = layers.filter((one) => !one.button).at(-1);
+  const dialog = layers.filter((one) => one.isDialog).at(-1);
   // What has opened since then may be used, too. "Copied" has to be read out in a dialog as well, and somebody has to be
   // able to close a toast.
   const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one) => !!one);
@@ -153,8 +155,10 @@ function onEscape(e: KeyboardEvent): void {
     held = true;
     // Whoever has the focus inside comes first, and then the layer. On its way there, nobody outside gets to know the
     // key. Radix listens on the document, and would close the dialog around our layer.
+    const own = Object.getOwnPropertyDescriptor(e, 'key'); // a real browser has it on the prototype
     Object.defineProperty(e, 'key', { configurable: true, value: 'Unidentified' });
-    top.element.addEventListener('keydown', () => Reflect.deleteProperty(e, 'key'), { capture: true, once: true });
+    const back = (): unknown => (own ? Object.defineProperty(e, 'key', own) : Reflect.deleteProperty(e, 'key'));
+    top.element.addEventListener('keydown', back, { capture: true, once: true });
   } else if (at === document.body || at === document.documentElement || top.button?.contains(at)) {
     held = true;
     spend(e);

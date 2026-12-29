@@ -1,9 +1,9 @@
 {
   "generated": "scripts/compose-graph.ts",
   "counts": {
-    "components": 123,
-    "withContract": 123,
-    "leaf": 86,
+    "components": 124,
+    "withContract": 124,
+    "leaf": 87,
     "optional": 31,
     "required": 6,
     "violations": 0,
@@ -259,12 +259,14 @@
         "FileUpload",
         "FormLayout",
         "Menu",
+        "Menu.dom.test",
         "Message",
         "MultiSelect",
         "Overlay.dom.test",
         "Pagination",
         "Panel",
         "Popover",
+        "Popover.dom.test",
         "ProgressBar",
         "RecordingHud",
         "Sidebar",
@@ -1008,6 +1010,7 @@
         "ListboxOption",
         "LongPressPop",
         "Menu",
+        "MenuList",
         "Message",
         "MoreButton",
         "MultiSelect",
@@ -1333,9 +1336,7 @@
       "tier": "leaf",
       "slots": {},
       "owns": [
-        "button",
-        "role=menu",
-        "role=menuitem"
+        "button"
       ],
       "hasContract": true,
       "renders": [
@@ -1343,12 +1344,33 @@
         "Icon",
         "IconButton",
         "Kbd",
-        "Surface"
+        "MenuList"
       ],
       "consumers": [
         "LongPressPop",
+        "Menu.dom.test",
         "SplitButton",
-        "Toolbar"
+        "Toolbar",
+        "Tooltip.dom.test"
+      ]
+    },
+    "MenuList": {
+      "hierTier": "behavior",
+      "tier": "leaf",
+      "slots": {},
+      "owns": [
+        "button",
+        "a",
+        "role=menu",
+        "role=menuitem"
+      ],
+      "hasContract": true,
+      "renders": [
+        "Icon",
+        "Surface"
+      ],
+      "consumers": [
+        "Menu"
       ]
     },
     "Message": {
@@ -1595,7 +1617,9 @@
       "consumers": [
         "DatePicker",
         "MultiSelect",
-        "TimePicker"
+        "Popover.dom.test",
+        "TimePicker",
+        "Tooltip.dom.test"
       ]
     },
     "ProductMark": {
@@ -2194,7 +2218,7 @@
         "KeyValue",
         "List",
         "ListItem",
-        "Menu",
+        "MenuList",
         "Panel",
         "Popover",
         "Prose",
@@ -2327,6 +2351,7 @@
         "FieldValidation",
         "FormLayout",
         "Popover",
+        "Popover.dom.test",
         "Wizard",
         "compose-contract.test"
       ]
@@ -2506,6 +2531,7 @@
         "SegmentedControl"
       ],
       "consumers": [
+        "Menu.dom.test",
         "Tooltip.dom.test"
       ]
     },

@@ -139,11 +139,13 @@ function warnOnceCompose(key: string, message: string): void {
   console.warn(message);
 }
 
-/** A button with a tooltip around it is still that button. */
-function insideOfTooltip(child: ReactNode): ReactNode {
+const AROUND_A_BUTTON = ['NockerlTooltip', 'NockerlMenu', 'NockerlPopover'];
+
+/** A button with a tooltip, a menu or a popover around it is still that button. */
+function theButtonIn(child: ReactNode): ReactNode {
   if (!isValidElement<{ children?: ReactNode }>(child)) return child;
-  const isTooltip = typeof child.type === 'function' && child.type.name === 'NockerlTooltip';
-  return isTooltip && isValidElement(child.props.children) ? child.props.children : child;
+  const isAround = typeof child.type === 'function' && AROUND_A_BUTTON.includes(child.type.name);
+  return isAround && isValidElement(child.props.children) ? theButtonIn(child.props.children) : child;
 }
 
 /**
@@ -164,7 +166,7 @@ export function assertComposeChildren(
 ): void {
   if (process.env.NODE_ENV === 'production') return;
   Children.forEach(children, (each) => {
-    const child = insideOfTooltip(each);
+    const child = theButtonIn(each);
     if (!isValidElement(child)) return;
     const type = child.type as string | { displayName?: string | undefined; name?: string | undefined };
     if (typeof type === 'string') {

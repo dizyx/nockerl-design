@@ -2733,81 +2733,88 @@
       "extendsClause": null,
       "props": [
         {
-          "name": "stageRef",
-          "type": "RefObject<HTMLDivElement | null>",
-          "optional": false,
+          "name": "items",
+          "type": "MenuItem[]",
+          "optional": true,
           "default": null,
-          "description": "The contained STAGE the menu opens INSIDE + is clamped to (the trigger host)."
+          "description": "The entries, for the form around one button."
         },
         {
-          "name": "triggerRefs",
-          "type": "RefObject<Record<string, HTMLButtonElement | null>>",
-          "optional": false,
+          "name": "onActivate",
+          "type": "(item: MenuItem, event: MouseEvent<HTMLElement>) => void",
+          "optional": true,
           "default": null,
-          "description": "The trigger element map (id → button), shared with the host's trigger buttons."
+          "description": "Called with the entry that somebody has chosen, and with the click. Then the menu closes, except for a <code>checkbox</code>."
         },
         {
           "name": "checks",
           "type": "Record<string, boolean>",
           "optional": true,
           "default": null,
-          "description": "Which checkbox rows are checked (id → boolean). Optional in <code>onActivate</code> mode."
+          "description": "Which entries of the kind <code>checkbox</code> are on, by their <code>id</code>."
         },
         {
           "name": "radio",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The selected radio id (one per group). Optional in <code>onActivate</code> mode."
-        },
-        {
-          "name": "setChecks",
-          "type": "(updater: (c: Record<string, boolean>) => Record<string, boolean>) => void",
-          "optional": true,
-          "default": null,
-          "description": "Activation side-effects (state writes) owned by the host showcase. Optional in <code>onActivate</code> mode."
-        },
-        {
-          "name": "setRadio",
-          "type": "(id: string) => void",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "setLast",
-          "type": "(label: string) => void",
-          "optional": true,
-          "default": null,
-          "description": ""
+          "description": "The <code>id</code> of the chosen entry of the kind <code>radio</code>."
         },
         {
           "name": "current",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Mark ONE item with a leading check: the CURRENT / default choice (a split-button's active action). Reserves the leading-check column so action labels align. Used with <code>onActivate</code>."
+          "description": "The <code>id</code> of an entry that gets a check in front of it, because it is the current one."
+        },
+        {
+          "name": "children",
+          "type": "ReactElement | ((api: MenuTriggerApi) => ReactNode)",
+          "optional": false,
+          "default": null,
+          "description": "The one button that it belongs to. Or a function for several of them, which gets <code>{ open, openAt, close, toggle, triggerKey, openTrigger }</code>."
+        },
+        {
+          "name": "stageRef",
+          "type": "RefObject<HTMLDivElement | null>",
+          "optional": true,
+          "default": null,
+          "description": "An element that the menu never leaves. Without it, the menu lies above the whole page."
+        },
+        {
+          "name": "triggerRefs",
+          "type": "RefObject<Record<string, HTMLButtonElement | null>>",
+          "optional": true,
+          "default": null,
+          "description": "The buttons by their names, when they may become other elements while the menu is open."
         },
         {
           "name": "dim",
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Dim the ground with a modal scrim (a point-anchored contextual menu that reads as a focused surface, as in long-press-pop), instead of the default transparent non-modal outside-click catcher."
+          "description": "Dims the page behind it, as for a menu that comes up after a long press."
         },
         {
-          "name": "onActivate",
-          "type": "(item: MenuItem) => void",
+          "name": "setChecks",
+          "type": "(updater: (c: Record<string, boolean>) => Record<string, boolean>) => void",
           "optional": true,
           "default": null,
-          "description": "Host-owned activation: called on any item activation so the host runs the side-effect (e.g. run the action AND promote it to the new default). The menu then closes (a <code>checkbox</code> stays open, toggled in place). When omitted, the built-in showcase checks/radio model is used."
+          "description": "Without <code>onActivate</code>: gets the change of a <code>checkbox</code>."
         },
         {
-          "name": "children",
-          "type": "(api: MenuTriggerApi) => ReactNode",
-          "optional": false,
+          "name": "setRadio",
+          "type": "(id: string) => void",
+          "optional": true,
           "default": null,
-          "description": "The host's TRIGGER buttons, authored as a render function so they stay demo-owned scaffolding yet re-render with the menu's open/close state. The menu surface + scrim render after them (inside the same stage)."
+          "description": "Without <code>onActivate</code>: gets the <code>id</code> of a chosen <code>radio</code>."
+        },
+        {
+          "name": "setLast",
+          "type": "(label: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Without <code>onActivate</code>: gets the words of the chosen entry."
         }
       ]
     },
@@ -3293,67 +3300,88 @@
       "extendsClause": null,
       "props": [
         {
-          "name": "boundaryRef",
-          "type": "RefObject<HTMLElement | null>",
-          "optional": false,
-          "default": null,
-          "description": "The element the panel is clamped INTO: anchor rects are read relative to it and the panel never crosses its 10px inset. Pass the contained stage / a positioned host."
-        },
-        {
-          "name": "renderContent",
-          "type": "(id: string, titleId: string) => ReactNode",
-          "optional": false,
-          "default": null,
-          "description": "Render the rich body for the open popover. Receives the open id + the title id to wire <code>aria-labelledby</code>."
-        },
-        {
-          "name": "getWidth",
-          "type": "(id: string) => string | undefined",
+          "name": "content",
+          "type": "ReactNode | ((close: () => void) => ReactNode)",
           "optional": true,
           "default": null,
-          "description": "Per-id panel width (the <code>--nk-pp-w</code> local). Defaults are applied by the CSS if omitted."
+          "description": "What is in it, for the form around one button. A function gets <code>close</code>, for a button like \"Save\"."
         },
         {
-          "name": "arrow",
-          "type": "boolean",
+          "name": "label",
+          "type": "string",
           "optional": true,
-          "default": "true",
-          "description": "Show the directional arrow/beak pointing at the trigger."
+          "default": null,
+          "description": "Its name for a screen reader. Without one, it has the name of its button."
+        },
+        {
+          "name": "children",
+          "type": "ReactElement",
+          "optional": true,
+          "default": null,
+          "description": "The one button that it belongs to."
         },
         {
           "name": "place",
           "type": "'auto' | Side",
           "optional": true,
           "default": "'auto'",
-          "description": "Force a placement, or 'auto' to prefer the side the trigger requested (still flips/clamps)."
+          "description": "The side on which it stands, as long as there is room. <code>auto</code> is below, or what <code>handleRef</code> says."
         },
         {
-          "name": "bare",
+          "name": "arrow",
           "type": "boolean",
           "optional": true,
-          "default": "false",
-          "description": "BARE panel: padding 0, NO arrow, and NO baked <code>role=\"dialog\"</code>. The consumer's content (a listbox, a calendar grid, a time dial) owns the shell padding + its own ARIA role. For anchored dropdowns / pickers that want the shared anchor→flip→clamp + outside-click + Esc machinery but NOT the padded rich-panel shell. The elevated surface (lift + shadow) stays."
+          "default": "true",
+          "description": "<code>false</code> takes the beak away."
         },
         {
           "name": "autoFocus",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Move focus INTO the panel on open (default true, the rich-panel contract). Set false when the consumer manages its OWN initial focus: a calendar's roving <code>focusIdx</code>, or a combobox that keeps focus in its external input and drives the list via <code>aria-activedescendant</code>. The Tab focus-TRAP still applies once focus is inside the panel; this only governs the initial focus move."
+          "description": "<code>false</code> leaves the focus where it is, for something that takes care of it by itself, like a calendar."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Only the panel, without a space inside, a beak or a role. For a list or a calendar that brings all of that."
+        },
+        {
+          "name": "getWidth",
+          "type": "(id: string) => string | undefined",
+          "optional": true,
+          "default": null,
+          "description": "How wide it is, as a length in CSS. The <code>id</code> is the one that you opened, or the <code>label</code>."
         },
         {
           "name": "onOpenChange",
           "type": "(id: string | null) => void",
           "optional": true,
           "default": null,
-          "description": "Notified whenever the open id changes (null when closed). Drives trigger aria-expanded + active state."
+          "description": "Called with the <code>id</code> when it opens, and with <code>null</code> when it is gone."
         },
         {
           "name": "handleRef",
           "type": "RefObject<NockerlPopoverHandle | null>",
           "optional": true,
           "default": null,
-          "description": "Imperative handle so triggers can call open/close + read openId."
+          "description": "Opens and closes it by hand, from several buttons."
+        },
+        {
+          "name": "renderContent",
+          "type": "(id: string, titleId: string) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is in it when you open it with <code>handleRef</code>. Give the <code>titleId</code> to its heading, and a screen reader reads that as its name."
+        },
+        {
+          "name": "boundaryRef",
+          "type": "RefObject<HTMLElement | null>",
+          "optional": true,
+          "default": null,
+          "description": "An element that it never leaves. Without it, the popover lies above the whole page."
         }
       ]
     },
@@ -5986,21 +6014,21 @@
           "type": "(id: string, side: Side, el: HTMLElement, viaKeyboard: boolean) => void",
           "optional": false,
           "default": null,
-          "description": "Open anchored to a trigger (its rect is read stage-local). Keyboard open focuses inside."
+          "description": "Opens it at a button, on that side as long as there is room. With a key, the focus begins in the first field."
         },
         {
           "name": "close",
           "type": "(restore?: boolean) => void",
           "optional": false,
           "default": null,
-          "description": "Close the open panel; pass restore=false to skip returning focus to the trigger."
+          "description": "Closes it. With <code>false</code>, the focus stays where it is."
         },
         {
           "name": "openId",
           "type": "string | null",
           "optional": false,
           "default": null,
-          "description": "The id of the currently-open popover (or null), read by the trigger for aria-expanded."
+          "description": "Which one is open, for the <code>aria-expanded</code> of its button."
         }
       ]
     },

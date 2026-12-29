@@ -32,7 +32,16 @@ export interface Wish {
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 const within = (low: number, wanted: number, high: number): number => Math.min(Math.max(low, wanted), high);
 
-export function place(button: Box, part: Size, room: Size, wish: Wish): { side: Side; left: number; top: number; beak: number } {
+export interface Place {
+  side: Side;
+  left: number;
+  top: number;
+  beak: number;
+  /** The most that the part can have there. One that is higher gets lower, and scrolls. */
+  high: number;
+}
+
+export function place(button: Box, part: Size, room: Size, wish: Wish): Place {
   const { side: wished, gap, edge, corner, inStage } = wish;
   // What is left over on each side. Below zero, there is no room for it.
   const over: Record<Side, number> = {
@@ -57,7 +66,8 @@ export function place(button: Box, part: Size, room: Size, wish: Wish): { side: 
   const top = within(edge, across ? beside : middle - part.height / 2, room.height - part.height - edge);
   // The beak points at the middle of the button, also when the part had to slide.
   const beak = across ? within(corner, middle - left, part.width - corner) : within(corner, middle - top, part.height - corner);
-  return { side, left, top, beak };
+  const most = room.height - 2 * edge;
+  return { side, left, top, beak, high: across ? Math.min(part.height + over[side], most) : most };
 }
 
 /** Where a list opens: below its button, or above it when it has more room there. */
@@ -78,22 +88,44 @@ export function dropdown(button: Pick<Box, 'top' | 'height'>, list: number, room
   return list <= under || under >= over ? { side: 'bottom', from: below, high: under } : { side: 'top', from: above, high: over };
 }
 
-/** Where the button is in the window, as one text. Undefined while it is hidden, because a hidden thing is nowhere. */
-function whereabouts(button: Element): string | undefined {
-  const { left, top, width, height } = button.getBoundingClientRect();
-  return width === 0 && height === 0 ? undefined : [left, top, width, height, window.innerWidth, window.innerHeight].join();
+/**
+ * Where a menu begins from the left: in line with its button, or with both of their right edges in line when it would
+ * leave the room. In a stage, that may be nearer to its edge.
+ */
+export function alongside(button: Pick<Box, 'left' | 'width'>, menu: number, room: number, edge: number, inStage: boolean): number {
+  const left = button.left + menu + edge > room ? button.left + button.width - menu : button.left;
+  return Math.max(edge, Math.min(left, room - menu - (inStage ? 0 : edge)));
 }
 
 /**
- * Calls `moved` whenever the button is somewhere else, or the window has another size. It looks once in each frame,
- * because there are too many reasons for that: a reply above it grows, a column opens, somebody scrolls. A tab in the
- * background has no frames. When the button leaves the page it calls `gone`, once. What it returns ends it.
+ * Where the list of an entry stands: 10 beside its menu, and 5 below the top of the entry. It takes the left side when there
+ * is no room at the right, and lies over its menu when there is none at the left either.
  */
-export function follow(button: Element, moved: () => void, gone: () => void): () => void {
-  let before = whereabouts(button);
+export function besideMenu(menu: Pick<Box, 'left' | 'width'>, entry: number, list: Size, room: Size, edge: number): { left: number; top: number } {
+  const [right, left] = [menu.left + menu.width + 10, menu.left - 10 - list.width];
+  const over = room.width - edge - right - list.width;
+  return {
+    left: Math.max(edge, Math.min(over >= 0 || over >= left - edge ? right : left, room.width - edge - list.width)),
+    top: Math.max(edge, Math.min(entry + 5, room.height - edge - list.height)),
+  };
+}
+
+/** Where the button is and how large its part is, as one text. Undefined while the button is hidden, because a hidden thing is nowhere. */
+function whereabouts(button: Element, part: HTMLElement): string | undefined {
+  const { left, top, width, height } = button.getBoundingClientRect();
+  return width === 0 && height === 0 ? undefined : [left, top, width, height, window.innerWidth, window.innerHeight, part.offsetWidth, part.offsetHeight].join();
+}
+
+/**
+ * Calls `moved` whenever the button is somewhere else, or when its part or the window has another size. It looks once in
+ * each frame, because there are too many reasons for that: a reply above it grows, a column opens, somebody scrolls. A tab
+ * in the background has no frames. When the button leaves the page it calls `gone`, once. What it returns ends it.
+ */
+export function follow(button: Element, part: HTMLElement, moved: () => void, gone: () => void): () => void {
+  let before = whereabouts(button, part);
   let frame = requestAnimationFrame(function look() {
     if (!button.isConnected) return gone();
-    const now = whereabouts(button) ?? before;
+    const now = whereabouts(button, part) ?? before;
     if (now !== before) moved();
     before = now;
     frame = requestAnimationFrame(look);
