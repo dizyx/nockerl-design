@@ -252,7 +252,7 @@ private class Piece(
     ): Outline {
         val isLtr = layoutDirection == LayoutDirection.Ltr
         val (left, right) = if (isLtr) from to to else size.width - to to size.width - from
-        val round = with(density) { minOf(CORNER.toPx(), (to - from) / 2, size.height / 2) }
+        val round = with(density) { minOf(PHOTO_CORNER.toPx(), (to - from) / 2, size.height / 2) }
         return Outline.Rounded(RoundRect(left, 0f, right, size.height, CornerRadius(round)))
     }
 }

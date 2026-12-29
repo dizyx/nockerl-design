@@ -151,7 +151,7 @@ private fun PhotoStage(
         places?.empty = shown.id
         val (was, id) = before.value
         // Another one: it stands where the next one stood, and comes from there.
-        if (id != shown.id) look.comesFrom(sign((at - was).toDouble()) * (hand.room.width + APART * pixels))
+        if (id != shown.id) look.comesFrom(sign((at - was).toDouble()) * (hand.room.width + BESIDE_ANOTHER * pixels))
         before.value = at to shown.id
         hand.hasOther = { way -> at + way in photos.indices }
         hand.onGo = { way -> go(way) }
@@ -252,9 +252,14 @@ private fun LargePhotos(
                 picture.placeWithLayer(0, 0) {
                     look.frame
                     val place = if (offset == 0) places?.seen(photos[at].id)?.from(origin[0]) else null
-                    val (piece, whole) = look.frames(sizes[i], place, offset, room, APART * density.toDouble())
+                    val (piece, whole) = look.frames(sizes[i], place, offset, room, BESIDE_ANOTHER * density.toDouble())
                     val part = if (place == null) 1.0 else look.part
-                    cutTo(piece, whole, IntSize(picture.width, picture.height), CORNER.toPx() * max(0.0, 1 - part))
+                    cutTo(
+                        piece,
+                        whole,
+                        IntSize(picture.width, picture.height),
+                        PHOTO_CORNER.toPx() * max(0.0, 1 - part),
+                    )
                     if (offset == 0 && place == null) alpha = softly(look.part, 0.0, 0.6).toFloat()
                 }
             }
@@ -353,7 +358,7 @@ private fun SeenPhoto.from(origin: Offset): SeenPhoto {
 private val NearlyBlack = lerp(NockerlDarkColors.coreBlack, NockerlDarkColors.chromeSurface, 0.25f)
 
 /** Free between two photos while one takes the place of the other, in dp. */
-private const val APART = 20.0
+private const val BESIDE_ANOTHER = 20.0
 
 /** Nothing is drawn larger than that, because not every phone could. */
 private const val MOST_PIXELS = 4096.0

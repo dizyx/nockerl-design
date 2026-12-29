@@ -152,12 +152,12 @@ internal fun PhotoTools(
                     .align(Alignment.TopEnd)
                     .padding(10.dp)
                     .focusRequester(close)
-                    .floats(CROSS),
-            ring = CROSS / 2 + 3.dp,
+                    .floats(CROSS_HIGH),
+            ring = CROSS_HIGH / 2 + 3.dp,
         )
         if (of > 1) {
             Row(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).floats(PLACE),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).floats(PLACE_HIGH),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FloatingSign(ChevronSign, "The photo before", isOn && at > 0, { onGo(-1) }, turn = 90f)
@@ -232,5 +232,5 @@ private fun Modifier.floats(high: Dp): Modifier =
     }
 
 /** How high the cross and the place are, as one sees them. */
-private val CROSS = 44.dp
-private val PLACE = 36.dp
+private val CROSS_HIGH = 44.dp
+private val PLACE_HIGH = 36.dp

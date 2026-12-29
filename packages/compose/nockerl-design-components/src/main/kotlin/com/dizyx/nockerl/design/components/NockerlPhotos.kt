@@ -248,7 +248,7 @@ private fun Modifier.photoEdge(
         drawContent()
         val (from, to) = (piece?.invoke(this) ?: (0f to size.width)).let { mirrored(it) }
         val thick = wide.toPx()
-        val round = minOf(CORNER.toPx(), (to - from) / 2, size.height / 2)
+        val round = minOf(PHOTO_CORNER.toPx(), (to - from) / 2, size.height / 2)
         drawRoundRect(
             color = color,
             topLeft = Offset(from + thick / 2, thick / 2),
@@ -286,8 +286,8 @@ private fun PhotoIsGone() {
 }
 
 /** The corners of a photo in its place. */
-internal val CORNER = 10.dp
-private val PhotoCorners = RoundedCornerShape(CORNER)
+internal val PHOTO_CORNER = 10.dp
+private val PhotoCorners = RoundedCornerShape(PHOTO_CORNER)
 
 /** How wide the place of a photo is that is no longer stored. */
 private const val GONE_WIDE = 120.0
