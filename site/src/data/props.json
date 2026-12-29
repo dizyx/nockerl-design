@@ -5663,21 +5663,21 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The message, which is also the toast's accessible text. A string is shown exactly as it is. For a bold word or a link, pass JSX."
+          "description": "What it says, also to a screen reader. A text is shown exactly as it is. For a bold word or a link, pass JSX."
         },
         {
           "name": "onClose",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked."
+          "description": "Called when its time is over, and when somebody closes it with the X or with Escape."
         },
         {
           "name": "intent",
           "type": "NockerlToastIntent",
           "optional": true,
           "default": "'info'",
-          "description": "Drives the status color, the default icon, and the live role.",
+          "description": "What kind of message it is. It gives the color and the sign, and says how soon a screen reader reads it.",
           "words": [
             "info",
             "success",
@@ -5691,35 +5691,35 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional bold heading above the message (one short line)."
+          "description": "A few words above the message, on one line."
         },
         {
           "name": "icon",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Show the leading status disc (defaults to on)."
+          "description": "Whether its sign stands in front. It does by default."
         },
         {
           "name": "actionLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional quiet text button in the status color (right-aligned; e.g. Undo)."
+          "description": "The words of a small button for the one thing that somebody may want to do now, like \"Undo\"."
         },
         {
           "name": "onAction",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Action handler (ignored when no actionLabel)."
+          "description": "Called when somebody presses that button."
         },
         {
           "name": "duration",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Auto-dismiss after this many ms. 0, undefined or Infinity → PERSISTENT (no timeout); the toast then shows a \"pinned\" marker instead of the ring and waits for close."
+          "description": "How long it stays, in milliseconds. Without it, and with <code>0</code>, it stays until somebody closes it, and has a pin in place of the ring."
         }
       ]
     },

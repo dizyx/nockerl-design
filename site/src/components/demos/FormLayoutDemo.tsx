@@ -60,7 +60,7 @@ const STYLES = `
 .nk-form-demo__legend b { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
 
 /* The FORM has a bounded width (Voice's maxWidth: 640) so sections, the grid, and the footer share one edge. */
-.nk-form { max-width: 560px; display: flex; flex-direction: column; gap: var(--space-5); position: relative; }
+.nk-form { container-type: inline-size; max-width: 560px; display: flex; flex-direction: column; gap: var(--space-5); position: relative; }
 
 /* ── A SECTION = a lifted CARD (depth lives here, lit from above) ──────────────
    NockerlSurface (card variant, level 2) supplies the fill, hairline, 16px card radius and shadow. */
@@ -100,8 +100,9 @@ const STYLES = `
    Single-column (and the mobile collapse) unwraps via display:contents, so the pair flows
    into the stack exactly as before. */
 .nk-frow { display: contents; }
-@media (min-width: 561px) {
-  .nk-fstack--two { grid-template-columns: 1fr 1fr; }
+/* By the width of the form, not of the window: beside a menu, a form can be narrow on a wide screen. */
+@container (min-width: 460px) {
+  .nk-fstack--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nk-fstack--two .nk-frow {
     display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
     grid-template-rows: auto auto auto; row-gap: var(--space-1); align-items: start;

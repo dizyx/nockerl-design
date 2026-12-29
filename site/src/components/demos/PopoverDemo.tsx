@@ -214,10 +214,10 @@ export default function PopoverDemo() {
   return (
     <div className="nk-pp-demo">
       <style>{STYLES}</style>
-      <p className="nk-pp-demo__lbl">Click a trigger to float its panel: anchored, with a beak, clamped to the stage</p>
+      <p className="nk-pp-demo__lbl">Each of them opens a box of its own, and its arrow points at the button</p>
       <p className="nk-pp-demo__hint">
-        Open with a click or <NockerlKbd>Enter</NockerlKbd> / <NockerlKbd>Space</NockerlKbd>; focus moves into the panel.{' '}
-        <NockerlKbd>Tab</NockerlKbd> cycles inside, <NockerlKbd>Esc</NockerlKbd> closes (focus returns to the trigger), click outside dismisses. Non-modal, so the page stays live.
+        With the keyboard: <NockerlKbd>Enter</NockerlKbd> opens it, <NockerlKbd>Tab</NockerlKbd> goes through what is in it, and <NockerlKbd>Esc</NockerlKbd> closes it and
+        goes back to the button. A click beside it closes it, too. Everything else on the page still works meanwhile.
       </p>
 
       <div className="nk-pp-toolbar">
@@ -226,7 +226,7 @@ export default function PopoverDemo() {
           size="sm"
           value={arrow ? 'on' : 'off'}
           onChange={(v) => setArrow(v === 'on')}
-          segments={[{ value: 'on', label: 'With beak' }, { value: 'off', label: 'No beak' }]}
+          segments={[{ value: 'on', label: 'With an arrow' }, { value: 'off', label: 'Without' }]}
         />
         <NockerlSegmentedControl
           label="Placement"
@@ -317,7 +317,7 @@ export default function PopoverDemo() {
       </div>
 
       <p className="nk-pp-demo__count">
-        Last action: <b>{last}</b> · {activeFilters} filter{activeFilters === 1 ? '' : 's'} on · placement {place} · pointer + keyboard both work; the island is live.
+        Last action: <b>{last}</b> · {activeFilters} filter{activeFilters === 1 ? '' : 's'} on · placement {place}
       </p>
     </div>
   );

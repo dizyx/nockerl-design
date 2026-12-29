@@ -61,7 +61,7 @@ const TEAM = [
   { name: 'Sam Okafor' },
   { name: 'Jordan Lee' },
   { name: 'Riya Sharma' },
-  { name: 'Chris Danull' },
+  { name: 'Chris Novak' },
   { name: 'Mina Park' },
 ];
 
@@ -79,18 +79,18 @@ export default function AvatarDemo() {
       <style>{STYLES}</style>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Fallback ladder: image → initials → icon</p>
+        <p className="nk-av-demo__lbl">A picture, or two letters, or an icon</p>
         <div className="nk-av-demo__row">
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="xl" /></div><p className="nk-av-demo__cap">Image</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Alex Rivera" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Mina Park" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">Icon</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src="https://invalid.example/x.png" name="Sam Okafor" size="xl" /></div><p className="nk-av-demo__cap">Broken src → initials</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="xl" /></div><p className="nk-av-demo__cap">A picture</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Alex Rivera" size="xl" /></div><p className="nk-av-demo__cap">Letters</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Mina Park" size="xl" /></div><p className="nk-av-demo__cap">Letters</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">An icon</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src="https://invalid.example/x.png" name="Sam Okafor" size="xl" /></div><p className="nk-av-demo__cap">No picture there</p></div>
         </div>
       </section>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Sizes: xs · sm · md · lg · xl</p>
+        <p className="nk-av-demo__lbl">The five sizes</p>
         <div className="nk-av-demo__row">
           {SIZES.map((s) => <NockerlAvatar key={s} src={IMG_PAT} name="Ada Lovelace" size={s} />)}
           {SIZES.map((s) => <NockerlAvatar key={`i${s}`} name="Riya Sharma" size={s} />)}
@@ -98,7 +98,7 @@ export default function AvatarDemo() {
       </section>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Shape: circle (Android default) vs rounded square</p>
+        <p className="nk-av-demo__lbl">Round, and with round corners</p>
         <div className="nk-av-demo__row">
           <NockerlAvatar src={IMG_ALEX} name="Alex Rivera" size="lg" shape="circle" />
           <NockerlAvatar name="Jordan Lee" size="lg" shape="circle" />
@@ -108,19 +108,19 @@ export default function AvatarDemo() {
       </section>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Presence: status dot, bottom-right (streaming pulses)</p>
+        <p className="nk-av-demo__lbl">The dot says how somebody is doing. While they write, it pulses</p>
         <div className="nk-av-demo__row">
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="lg" presence="active" /></div><p className="nk-av-demo__cap">active</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="lg" presence="streaming" /></div><p className="nk-av-demo__cap">streaming</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Riya Sharma" size="lg" presence="attention" /></div><p className="nk-av-demo__cap">attention</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Sam Okafor" size="lg" presence="idle" /></div><p className="nk-av-demo__cap">idle</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Chris Daull" size="lg" presence="offline" /></div><p className="nk-av-demo__cap">offline</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Chris Novak" size="lg" presence="offline" /></div><p className="nk-av-demo__cap">offline</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_ALEX} name="Alex Rivera" size="lg" disabled presence="idle" /></div><p className="nk-av-demo__cap">disabled</p></div>
         </div>
       </section>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Interactive: the top-bar avatar (tab to it, click it)</p>
+        <p className="nk-av-demo__lbl">As buttons, for example in the bar at the top</p>
         <div className="nk-av-demo__row nk-av-card nk-av-demo__card" style={{ display: 'inline-flex', gap: 'var(--space-3)' }}>
           <NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="md" presence="active" onClick={() => setTaps((t) => t + 1)} />
           <NockerlAvatar name="Jordan Lee" size="md" onClick={() => setTaps((t) => t + 1)} />
@@ -129,7 +129,7 @@ export default function AvatarDemo() {
       </section>
 
       <section className="nk-av-demo__sec">
-        <p className="nk-av-demo__lbl">Group / stack: overlap + “+N” overflow chip</p>
+        <p className="nk-av-demo__lbl">Several beside each other. The number says how many more there are</p>
         <div className="nk-av-demo__row">
           <NockerlAvatarStack people={TEAM} max={4} size="md" />
           <NockerlAvatarStack people={TEAM} max={6} size="sm" />
@@ -138,7 +138,7 @@ export default function AvatarDemo() {
       </section>
 
       <p className="nk-av-demo__count">
-        NockerlAvatar tapped <b>{taps}</b> {taps === 1 ? 'time' : 'times'}. The island is live.
+        Clicked <b>{taps}</b> {taps === 1 ? 'time' : 'times'}
       </p>
     </div>
   );
