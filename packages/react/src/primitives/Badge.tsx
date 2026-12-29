@@ -44,40 +44,34 @@ export type NockerlBadgeVariant = 'solid' | 'soft';
 export type NockerlBadgeSize = 'sm' | 'md';
 
 export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
-  /** Numeric count. Clamped to `max`, rendering e.g. `99+` past it. */
-  count?: number;
-  /** Free-text label (use instead of `count` for a status badge). */
-  label?: string;
-  /** Render a bare dot: no number, no text (the "unseen" indicator). */
-  dot?: boolean;
-  /** Status / accent hue. Cyan is `accent`; the rest are warm status + neutral. */
-  tone?: NockerlBadgeTone;
-  /** `solid` = filled hue + contrast label; `soft` = low-alpha tint + a label in the same tone. */
-  variant?: NockerlBadgeVariant;
+  /** A number. */
+  count?: number | undefined;
+  /** A word instead of a number, like "Draft". */
+  label?: string | undefined;
+  /** Only a dot, for something new that has no number. */
+  dot?: boolean | undefined;
+  /** Its color: `accent` and `info` are cyan, `success` is green, `warning` yellow, `danger` red and `neutral` gray. */
+  tone?: NockerlBadgeTone | undefined;
+  /** `solid` has a full fill, and `soft` a light one. */
+  variant?: NockerlBadgeVariant | undefined;
+  /** A color of your own instead of `tone`. */
+  color?: string | undefined;
+  /** In the letters for code, for a version or a type of file. */
+  mono?: boolean | undefined;
+  /** `sm` is 16 high, and `md` 20. */
+  size?: NockerlBadgeSize | undefined;
+  /** The largest number that it shows. Above it, there is a plus: "99+". */
+  max?: number | undefined;
   /**
-   * Override the tone hue with an ARBITRARY color (e.g. a per-language code color the
-   * 6 fixed tones can't express). Drives the soft tint/label/border (or the solid fill).
-   * Falls back to `tone` when unset.
+   * Puts it on the top right corner of what is around it. That needs the class `nk-badge-anchor`, or
+   * `position: relative` of its own. Without it, the badge ends up in the corner of the page.
    */
-  color?: string;
-  /** Render the label in the monospace family (for code / file-type / version pills). */
-  mono?: boolean;
-  /** NockerlBadge scale. */
-  size?: NockerlBadgeSize;
-  /** Overflow ceiling for `count` (e.g. 99 → `99+`). */
-  max?: number;
+  anchored?: boolean | undefined;
   /**
-   * Pin to the parent host's top-right corner (overlapping, ringed). The parent
-   * must be the positioned host (the demo's `Anchored` wrapper provides it).
-   * Else the badge renders inline.
+   * What a screen reader says, like "3 unread", when the badge stands alone. On a corner, say it in the name of the button
+   * below it instead.
    */
-  anchored?: boolean;
-  /**
-   * Accessible name announced for the badge when it stands alone (e.g.
-   * "3 unread"). When the badge is anchored, name the HOST instead and leave
-   * this unset. The count is decorative there.
-   */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // SOLID per tone: a flat status/accent fill + a contrast label. The cyan fill
@@ -118,8 +112,9 @@ const DOT: Record<NockerlBadgeTone, string> = {
 // anchor circle, the corner overlap offsets) carry a why-comment.
 export const NOCKERL_BADGE_STYLES = `
 .nk-badge {
+  box-sizing: border-box;
   font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums;   /* counts don't jitter as digits change */
   line-height: 1;
   display: inline-flex;

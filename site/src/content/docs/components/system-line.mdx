@@ -1,26 +1,29 @@
 ---
 title: System line
-description: A short, quiet line between the messages of a conversation, about the conversation itself.
-status: approved
-platforms: [web, android]
+description: A short, quiet line between the messages of a conversation, about the conversation itself. With more to say, it opens and becomes a box.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import SystemLineDemo from '../../../components/demos/SystemLineDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
-
 <Example caption="Live · web">
   <SystemLineDemo client:visible />
 </Example>
 
+It is for something that happened to the conversation itself: its older part was summarized, a timer went off, another session has
+written. What an agent does by itself has a card: a [tool](/components/tool-card/), a [subagent](/components/subagents/), or
+[Thinking](/components/thinking/).
+
 <DocCallout tone="tip" title="Quiet, because nobody has to do anything">
-- **Always gray.** Amber means that something waits for an answer, and here nothing does.
-- **Normal words,** no capitals: "Context compacted".
+- **Always gray.** Amber means that something waits for an answer, and here nothing does. Something that went wrong is no system
+  line either, because nobody would look for it behind an arrow. Take a [callout](/components/callout/).
+- **With only a text and a sign, the words stand in the middle.** With more to say they stand at the left, and the time at the right.
+- **An arrow means that there is something to see:** a longer text, or words that have no room in the line. It finds that out by
+  itself, and again when the width changes. Without an arrow, nothing is hidden.
+- **The line becomes the box.** Its ends bend down, and nothing jumps, also when somebody closes it halfway.
 - **It brings its space along,** 16 above it, like a [message](/components/message/). Both belong into the
   same list, which leaves nothing free between its items.
 </DocCallout>
@@ -37,8 +40,17 @@ export function Conversation() {
   return (
     <>
       <NockerlMessage from="agent">All 48 tests pass again.</NockerlMessage>
-      <NockerlSystemLine text="Context compacted" icon={<CompactIcon />} />
+
+      {/* With more to say. You format the time. */}
+      <NockerlSystemLine
+        text="Context compacted"
+        icon={<CompactIcon />}
+        line="Earlier conversation summarized"
+        time="3:12 PM"
+        fullText={summary}
+      />
       <NockerlMessage from="user">Then commit it.</NockerlMessage>
+      <NockerlSystemLine text="Context cleared" icon={<EraserIcon />} />
     </>
   );
 }
@@ -59,9 +71,13 @@ LazyColumn {
         }
     }
     item {
+        // With more to say. You format the time.
         NockerlSystemLine(
             text = "Context compacted",
             icon = Icons.Filled.CloseFullscreen,
+            line = "Earlier conversation summarized",
+            time = "3:12 PM",
+            fullText = summary,
         )
     }
     item {
@@ -69,6 +85,7 @@ LazyColumn {
             Text("Then commit it.")
         }
     }
+    item { NockerlSystemLine(text = "Context cleared", icon = Icons.Filled.CleaningServices) }
 }
 ```
 
@@ -92,10 +109,31 @@ LazyColumn {
     { name: 'text', type: 'String', required: true, description: 'What happened, in normal words.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A small sign in front of the text. It grows with the letters.' },
+    { name: 'line', type: 'String?', default: 'null', description: 'A few words about it, behind the text. Of several lines, the row shows the first.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'When it was, ready to read, like "3:12 PM".' },
+    { name: 'fullText', type: 'String?', default: 'null', description: 'What stands in the box, exactly as it was written. Of a long text it shows the first 12 lines, and a button for the rest.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether it is open, when the app keeps track of it.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether it is open in the beginning.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Anything else in the box, below the <code>fullText</code>. Without anything to show, pass <code>null</code>, so that there is no arrow.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
 
-A screen reader reads the words like any other text. The lines beside them say nothing.
+## What stands in the box
+
+- **The words of the line that have no room,** in full. While the box is open they are gone from the line, so nobody reads them twice.
+- **`fullText`, exactly as it was written,** with every line break and every space, and without markup. When it begins with the words of
+  the line, it stands there alone. Of a long one it shows 12 lines, with "Show all 214 lines" below them.
+- **`children`, anything else,** below that. On Kotlin it is `content`. It is only created while the box is open, so a long
+  conversation stays fast.
+
+A screen reader hears one sentence, like "Check-in, Look whether the tests are done, 3:30 PM", and whether the line is open. Whoever
+wants less motion gets the open box at once.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web and Kotlin:** `NockerlSystemLine` looks the same and moves the same. On Kotlin, a finger can hit it 48 dp high.
+- **Swift:** has no system line, because Nockerl Voice has no chat.
+</DocCallout>

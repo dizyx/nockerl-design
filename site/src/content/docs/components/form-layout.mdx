@@ -1,18 +1,18 @@
 ---
 title: Form layout
-description: The Nockerl form scaffold, with grouped sections, label+field rows, single vs two-column, and a right-aligned actions footer.
-status: approved
-platforms: [web, android, swift]
+description: Puts the fields of a form into sections, with its buttons at the end. Not on the web yet.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import FormLayoutDemo from '../../../components/demos/FormLayoutDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, you put our fields into a
+[card](/components/card/), as in the code below.
+
+For settings, and for everything that somebody fills in and saves. Fields that belong together stand in one section.
 
 <Example caption="Live · web">
   <FormLayoutDemo client:visible />
@@ -24,37 +24,29 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. The sections, rows and footer are the spec. The
-// fields in them are published components.
-import { NockerlButton, NockerlSelect, NockerlSwitch, NockerlTextField } from '@dizyx/nockerl-react';
+// There are no sections for a form on the web yet. This is a
+// surface of ours, with a heading above it.
+import { useState } from 'react';
+import { NockerlButton, NockerlDivider, NockerlSurface, NockerlSwitch, NockerlTextField } from '@dizyx/nockerl-react';
 
 export function AccountForm() {
+  const [name, setName] = useState('Ada Lovelace');
+  const [email, setEmail] = useState('');
+  const [digest, setDigest] = useState(true);
   return (
-    <Form onSubmit={save} aria-label="Account settings" maxWidth="md">
-      <FormSection title="Profile" description="Shown on your sessions and in the directory.">
-        <FormRow columns={2}>
-          <NockerlTextField label="Full name" required value={name} onChange={setName} />
-          <NockerlTextField label="Handle" required leadingIcon="@" value={handle} onChange={setHandle} />
-          <NockerlTextField label="Work email" type="email" required value={email} onChange={setEmail} />
-          <NockerlSelect label="Role" value={role} onChange={setRole} options={roles} />
-        </FormRow>
-      </FormSection>
+    <form onSubmit={save} style={{ display: 'grid', gap: 'var(--space-4)', maxWidth: 640 }}>
+      <NockerlDivider label="Profile" sectionLabel />
+      <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-3)', padding: 'var(--space-4)' }}>
+        <NockerlTextField label="Full name" required value={name} onChange={setName} />
+        <NockerlTextField label="Work email" type="email" required value={email} onChange={setEmail} />
+        <NockerlSwitch label="Weekly digest" description="A summary every Monday" checked={digest} onChange={setDigest} />
+      </NockerlSurface>
 
-      <FormSection title="Preferences" optional description="Defaults for new sessions and how we reach you.">
-        <SettingRow label="Weekly digest" description="A Monday summary of every session.">
-          <NockerlSwitch checked={digest} onChange={setDigest} ariaLabel="Weekly digest" />
-        </SettingRow>
-        <SettingRow label="Mentions" description="Notify me when an agent needs a decision.">
-          <NockerlSwitch checked={mentions} onChange={setMentions} ariaLabel="Mentions" />
-        </SettingRow>
-      </FormSection>
-
-      <FormActions sticky={false}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
         <NockerlButton text="Cancel" variant="ghost" onClick={cancel} />
-        <NockerlButton text="Save changes" variant="primary" type="submit" loading={saving} />
-      </FormActions>
-    </Form>
+        <NockerlButton text="Save" type="submit" />
+      </div>
+    </form>
   );
 }
 ```
@@ -68,6 +60,7 @@ import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlFormSection
 import com.dizyx.nockerl.design.components.NockerlInfoTip
 import com.dizyx.nockerl.design.components.NockerlSettingsRow
+import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlTextField
 
 Column(
@@ -84,12 +77,13 @@ Column(
         modifier = Modifier.fillMaxWidth(),
         headerAccessory = { NockerlInfoTip(text = "These apply to every project.") },
     ) {
-        NockerlSettingsRow(
+        NockerlSwitch(
+            checked = digest,
+            onCheckedChange = { digest = it },
             label = "Weekly digest",
-            value = "A Monday summary of every session",
-            onClick = { digest = !digest },
-            trailingContent = { Switch(checked = digest, onCheckedChange = null) },   // the row handles the tap
+            description = "A Monday summary of every session",
         )
+        NockerlSettingsRow(label = "Time zone", value = "Vienna", onClick = ::chooseTimeZone)
     }
 
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) {
@@ -136,47 +130,25 @@ ScrollView {
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'Form · onSubmit', type: '(e: FormEvent) => void', description: 'Submit handler on the underlying <code>&lt;form&gt;</code>. Wire the primary action’s <code>type="submit"</code> to it so Enter submits.' },
-    { name: 'Form · maxWidth', type: "'sm' | 'md' | 'lg' | number", default: "'md'", description: 'Bounded content width so sections, the two-column grid, and the footer all align to one edge.' },
-    { name: 'FormSection · title', type: 'string', required: true, description: 'Section header, rendered uppercase + tracked in the muted token (the Voice <code>SettingsCard</code> idiom).' },
-    { name: 'FormSection · description', type: 'string', description: 'One muted help line under the header.' },
-    { name: 'FormSection · optional', type: 'boolean', default: 'false', description: 'Marks a whole section optional with an <code>Optional</code> tag beside the title.' },
-    { name: 'FormSection · headerAccessory', type: 'ReactNode', description: 'Optional slot trailing the header, center-aligned: the ⓘ <b>InfoTip seat</b> (settings grammar). Empty → the header renders exactly as before.' },
-    { name: 'FormSection · footer', type: 'ReactNode', description: 'Optional card footer INSIDE the section under a full-bleed hairline, for muted hints or quiet section actions (settings grammar).' },
-    { name: 'FormRow · columns', type: '1 | 2', default: '1', description: 'Single-column (stacked) or two-column grid. Fields stay aligned to the grid; collapses to one column when narrow.' },
-    { name: 'field · span', type: 'boolean', default: 'false', description: 'In a two-column row, makes a field span both columns (e.g. email, bio).' },
-    { name: 'field · required', type: 'boolean', default: 'false', description: 'Adds a status-colored <code>*</code> and sets the control <code>required</code>. Paired with a form-level legend, never color alone.' },
-    { name: 'field · optional', type: 'boolean', default: 'false', description: 'Adds an <code>Optional</code> marker for forms that mark optional rather than required.' },
-    { name: 'SettingRow · label / description', type: 'string', required: true, description: 'The settings-style row: label + description on the LEFT, a control (its child) on the RIGHT. The control is a separate focusable target.' },
-    { name: 'FormActions · sticky', type: 'boolean', default: 'false', description: 'Pins the right-aligned Cancel/Save footer to the bottom of the scroll area on long forms.' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
-A form is a scrolling `Column` of sections. Each section is a lifted card with its title above it.
+A form is a `Column` of sections that scrolls. Each section is a card with its title above it.
 
 <PropsTable
   of="NockerlFormSection"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'The section title. It is shown in capitals.' },
+    { name: 'title', type: 'String', required: true, description: 'What the fields are about. It is shown in capitals.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'description', type: 'String?', default: 'null', description: 'A line under the title.' },
-    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How far the card lifts. Raise it when the section floats over other content.' },
-    { name: 'headerAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end of the title row, such as a <code>NockerlInfoTip</code>.' },
-    { name: 'footer', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'A footer inside the card, under a hairline, for a hint or for actions.' },
-    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The fields. They are stacked with 12 dp between them.' },
+    { name: 'description', type: 'String?', default: 'null', description: 'A line below the title.' },
+    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How far the card stands out. More of it is for a section that lies above something else.' },
+    { name: 'headerAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the end of the line with the title, like a <code>NockerlInfoTip</code>.' },
+    { name: 'footer', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Something at the bottom of the card, below a thin line, like an explanation or a button.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The fields, one below the other with 12 between them.' },
   ]}
 />
 
-A setting that has a control at the end of its row is a `NockerlSettingsRow`:
+A row with a setting, and something at its end that changes it, is a `NockerlSettingsRow`:
 
 <PropsTable
   of="NockerlSettingsRow"
@@ -185,28 +157,28 @@ A setting that has a control at the end of its row is a `NockerlSettingsRow`:
     { name: 'label', type: 'String', required: true, description: 'The name of the setting.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the row is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'value', type: 'String?', default: 'null', description: 'A second line under the label.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the row and stops it from responding.' },
+    { name: 'value', type: 'String?', default: 'null', description: 'A second line below the name.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the row, and nobody can tap it.' },
     { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues(horizontal = 16.dp, vertical = 12.dp)', description: 'Padding inside the row.' },
-    { name: 'trailingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The control at the end, such as a switch or a chevron.' },
+    { name: 'trailingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands at the end, like a switch or an arrow.' },
   ]}
 />
 
 </Fragment>
 <Fragment slot="swift">
 
-A form is a scrolling `VStack` of sections. Each section is a lifted card with its title above it. For
-a text field, use SwiftUI's own with `.nockerlFieldWell()`.
+A form is a `VStack` of sections that scrolls. Each section is a card with its title above it. A text field is SwiftUI's own
+with `.nockerlFieldWell()`.
 
 <PropsTable
   of="NockerlFormSection"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'The section title. It is shown in capitals. Passed without a label.' },
-    { name: 'description', type: 'String?', default: 'nil', description: 'A line under the title.' },
-    { name: 'elevation', type: 'NockerlCardElevation', default: '.level2', description: 'How far the card lifts. Raise it when the section floats over other content.' },
-    { name: 'headerAccessory', type: 'AnyView?', default: 'nil', description: 'Something at the end of the title row, such as a <code>NockerlInfoTip</code>. Wrap it in <code>AnyView</code>.' },
-    { name: 'footer', type: 'AnyView?', default: 'nil', description: 'A footer inside the card, under a hairline, for a hint or for actions. Wrap it in <code>AnyView</code>.' },
+    { name: 'title', type: 'String', required: true, description: 'What the fields are about. It is shown in capitals. Passed without a label.' },
+    { name: 'description', type: 'String?', default: 'nil', description: 'A line below the title.' },
+    { name: 'elevation', type: 'NockerlCardElevation', default: '.level2', description: 'How far the card stands out. More of it is for a section that lies above something else.' },
+    { name: 'headerAccessory', type: 'AnyView?', default: 'nil', description: 'Something at the end of the line with the title, like a <code>NockerlInfoTip</code>, in an <code>AnyView</code>.' },
+    { name: 'footer', type: 'AnyView?', default: 'nil', description: 'Something at the bottom of the card, below a thin line, like an explanation or a button, in an <code>AnyView</code>.' },
     { name: 'content', type: '() -> Content', required: true, description: 'The fields.' },
   ]}
 />
@@ -215,11 +187,8 @@ a text field, use SwiftUI's own with `.nockerlFieldWell()`.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-Kotlin and Swift ship `NockerlFormSection`. On web the form parts are a spec with a live demo, and
-`@dizyx/nockerl-react` does not export them yet.
-
-- **Settings row:** Kotlin has `NockerlSettingsRow`. On Swift, a `NockerlToggle` with a label already
-  is one.
-- **Text fields:** Kotlin has `NockerlTextField`. Swift uses SwiftUI's own field in our recessed well.
-- **Required and optional marks, two columns, a footer that stays in view:** only in the web spec.
+- **A section:** Kotlin and Swift have `NockerlFormSection`. The web has none yet.
+- **A row with a setting:** Kotlin has `NockerlSettingsRow`. On the web and on Swift, a [switch](/components/switch/) with words is
+  such a row already.
+- **A text field:** the web and Kotlin have `NockerlTextField`. On Swift it is SwiftUI's own, in the look of ours.
 </DocCallout>

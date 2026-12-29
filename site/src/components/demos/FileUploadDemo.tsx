@@ -63,7 +63,7 @@ const STYLES = `
 .nk-up-demo { font-family: var(--font-family-sans); max-width: 460px; }
 .nk-up-demo__group + .nk-up-demo__group { margin-top: var(--space-8); }
 .nk-up-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── The DROPZONE is the signature recessed WELL with a DASHED border. It SINKS
    (inner shadow), never lifts; the faint top line is the catch-light, NOT a glow. */
@@ -87,7 +87,7 @@ const STYLES = `
 .nk-up-zone__icon { color: var(--color-on-card-muted); display: inline-flex; transition: color .14s, transform .14s cubic-bezier(.2,0,0,1); }
 .nk-up-zone.is-drag .nk-up-zone__icon { color: var(--color-accent-primary); transform: translateY(-2px); }
 .nk-up-zone__icon svg { display: block; width: 30px; height: 30px; }
-.nk-up-zone__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); }
+.nk-up-zone__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); }
 .nk-up-zone__hint { font-size: var(--font-size-12); color: var(--color-on-card-muted); line-height: var(--font-line-height-16); }
 .nk-up-zone__hint b { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
 
@@ -114,7 +114,7 @@ const STYLES = `
 }
 .nk-up-row__icon svg { display: block; width: 16px; height: 16px; }
 .nk-up-row__text { min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-up-row__name { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card);
+.nk-up-row__name { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: var(--font-line-height-16); }
 .nk-up-row__meta { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-10);
   line-height: var(--font-line-height-14); color: var(--color-on-card-muted); }
@@ -378,7 +378,7 @@ export default function FileUploadDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-up-demo__group">
-        <p className="nk-up-demo__lbl">Dropzone: tab to it (Enter / Space), click Browse, or toggle drag-over</p>
+        <p className="nk-up-demo__lbl">Drop files here, or choose them</p>
 
         {/* The dropzone is a focusable button: keyboard opens browse; real drag
             events flip the cyan highlight (no real upload happens). */}
@@ -435,17 +435,17 @@ export default function FileUploadDemo() {
             </div>
           </>
         ) : (
-          <p className="nk-up-empty">No files selected yet. Drop files above or click Browse.</p>
+          <p className="nk-up-empty">No files yet.</p>
         )}
       </div>
 
       <div className="nk-up-demo__group">
-        <p className="nk-up-demo__lbl">Drag-over highlight: force the active state</p>
+        <p className="nk-up-demo__lbl">How it looks while somebody holds files over it</p>
         <NockerlButton
-          text={dragForced ? 'Drag-over: ON' : 'Drag-over: OFF'}
+          text={dragForced ? 'Files over it: on' : 'Files over it: off'}
           variant={dragForced ? 'primary' : 'tertiary'}
           size="sm"
-          ariaLabel={`Toggle forced drag-over highlight (currently ${dragForced ? 'on' : 'off'})`}
+          ariaLabel={`Show how it looks with files over it (now ${dragForced ? 'on' : 'off'})`}
           onClick={() => setDragForced((v) => !v)}
         />
       </div>

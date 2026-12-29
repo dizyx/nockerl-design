@@ -64,13 +64,13 @@ const mod = (h24: number, m: number) => h24 * 60 + m;
 const STYLES = `
 .nk-tp-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-tp-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(248px, max-content)); gap: var(--space-8) var(--space-10); align-items: start; }
-.nk-tp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-tp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-tp-demo__out { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-3); }
 .nk-tp-demo__out b { color: var(--color-accent-primary); font-family: var(--font-family-mono); }
 
 /* The recessed trigger FIELD (it sinks, mirroring the date-picker trigger). */
 .nk-tp-field { display: flex; flex-direction: column; gap: var(--space-1); max-width: 248px; }
-.nk-tp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-tp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-tp-trigger {
   display: flex; align-items: center; gap: var(--space-2);
   width: 100%; text-align: left; cursor: pointer; font: inherit;
@@ -122,7 +122,7 @@ const STYLES = `
 .nk-tp-spin.is-active { border-width: var(--border-width-selection); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); } /* the chosen unit is a selection: same softened EDGE. */
 .nk-tp-spin__num { font-family: var(--font-family-mono); font-size: var(--font-size-28); font-weight: var(--font-weight-semibold); line-height: var(--font-line-height-32); color: var(--color-on-card); font-variant-numeric: tabular-nums; }
 .nk-tp-spin.is-active .nk-tp-spin__num { color: var(--color-accent-primary); }
-.nk-tp-spin__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin-top: var(--space-0-5); }
+.nk-tp-spin__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin-top: var(--space-0-5); }
 .nk-tp-colon { font-family: var(--font-family-mono); font-size: var(--font-size-28); font-weight: var(--font-weight-semibold); color: var(--color-on-card-muted); align-self: flex-start; line-height: var(--font-line-height-32); padding-top: var(--space-1); }
 .nk-tp-readout__mer { display: flex; align-items: center; }
 
@@ -149,7 +149,7 @@ const STYLES = `
   display: inline-flex; align-items: center; justify-content: center;
   border: 0; background: transparent; cursor: pointer; padding: 0;
   border-radius: var(--radius-pill); font-family: var(--font-family-mono);
-  font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card);
   transition: background-color .12s, color .12s, transform .12s cubic-bezier(.2,0,0,1);
 }
 .nk-tp-num:hover:not(.is-on) { background: color-mix(in srgb, var(--color-on-card) 10%, transparent); }
@@ -157,14 +157,14 @@ const STYLES = `
 .nk-tp-num:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 /* the selected number has NO own fill. The SVG knob disc behind it is the fill; the number
    just switches to on-accent ink so it knocks out of that one coherent disc. */
-.nk-tp-num.is-on { background: transparent; color: var(--color-on-accent); font-weight: var(--font-weight-semibold); }
+.nk-tp-num.is-on { background: transparent; color: var(--color-on-accent); font-weight: var(--font-weight-label); }
 .nk-tp-num.is-minor { font-size: var(--font-size-10); color: var(--color-on-card-muted); }
 /* inner ring of the 24h dual face (00 + 13-23): a compacter, quieter mark so the two
    rings read as distinct; selection still promotes it to the full on-accent disc. */
 .nk-tp-num--inner { width: var(--space-6); height: var(--space-6); margin: calc(var(--space-6) / -2) 0 0 calc(var(--space-6) / -2); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 
 /* phase hint under the dial */
-.nk-tp-phase { text-align: center; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+.nk-tp-phase { text-align: center; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-tp-phase b { color: var(--color-accent-primary); }
 
 /* The AM/PM + 12h/24h toggles compose the real NockerlSegmentedControl: horizontal for
@@ -422,7 +422,7 @@ export default function TimePickerDemo() {
       <div className="nk-tp-demo__grid">
         {/* ── Field + popover (single, 12h) ── */}
         <div>
-          <p className="nk-tp-demo__lbl">Field + popover · 12-hour · AM / PM</p>
+          <p className="nk-tp-demo__lbl">A field that opens the clock</p>
           <div className="nk-tp-pop" ref={stageRef}>
             <div className="nk-tp-field">
               <span className="nk-tp-field__label" id="tp-trigger-lbl">Reminder time</span>
@@ -452,31 +452,31 @@ export default function TimePickerDemo() {
                   <div className="nk-tp-toolbar">
                     <ModeToggle use24={aMode} onChange={setAMode} />
                   </div>
-                  <div className="nk-tp-foot">Type or scroll a field · dial the hour then minute · Esc closes</div>
+                  <div className="nk-tp-foot">Type it, or choose the hour and then the minute. Esc closes</div>
                 </div>
               )}
             />
           </div>
-          <p className="nk-tp-demo__out">Selected: <b>{fmt(a.h24, a.minute, aMode)}</b></p>
+          <p className="nk-tp-demo__out">Chosen: <b>{fmt(a.h24, a.minute, aMode)}</b></p>
         </div>
 
         {/* ── Inline · 24h switch · 5-min step · min bound ── */}
         <div>
-          <p className="nk-tp-demo__lbl">Inline · 12 / 24h · 5-min step · no past times</p>
+          <p className="nk-tp-demo__lbl">Always open, in steps of 5 minutes</p>
           <NockerlSurface level={2} className="nk-tp-panel">
             <Clock h24={b.h24} minute={b.minute} use24={bMode} minuteStep={STEP}
               inBounds={bInBounds} onPick={(next) => { if (bInBounds(next.h24, next.minute)) setB(next); }} />
             <div className="nk-tp-toolbar">
               <ModeToggle use24={bMode} onChange={setBMode} />
             </div>
-            <div className="nk-tp-foot">Step {STEP} min · selectable from {fmt(NOW.h24, NOW.m, bMode)} onward</div>
+            <div className="nk-tp-foot">From {fmt(NOW.h24, NOW.m, bMode)} on, in steps of {STEP} minutes</div>
           </NockerlSurface>
-          <p className="nk-tp-demo__out">Selected: <b>{fmt(b.h24, b.minute, bMode)}</b></p>
+          <p className="nk-tp-demo__out">Chosen: <b>{fmt(b.h24, b.minute, bMode)}</b></p>
         </div>
 
         {/* ── States: empty placeholder + disabled ── */}
         <div>
-          <p className="nk-tp-demo__lbl">States · empty placeholder · disabled</p>
+          <p className="nk-tp-demo__lbl">Empty, and turned off</p>
           <div className="nk-tp-field" style={{ marginBottom: 'var(--space-4)' }}>
             <span className="nk-tp-field__label">Snooze until</span>
             <button type="button" className="nk-tp-trigger" aria-haspopup="dialog">
@@ -485,7 +485,7 @@ export default function TimePickerDemo() {
             </button>
           </div>
           <div className="nk-tp-field">
-            <span className="nk-tp-field__label">Locked (server-set)</span>
+            <span className="nk-tp-field__label">Backup</span>
             <button type="button" className="nk-tp-trigger" disabled aria-disabled="true">
               <span className="nk-tp-trigger__val">06:00 AM</span>
               <span className="nk-tp-trigger__icon">{IconClock}</span>

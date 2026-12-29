@@ -689,9 +689,9 @@ final class ComponentTests: XCTestCase {
         // decided by its luminance.
         for scheme in [ColorScheme.dark, .light] {
             let palette = NockerlPalette.resolve(scheme)
-            XCTAssertEqual(NockerlContrast.pickOn(palette.accentPrimary, in: palette), palette.onAccent)
-            XCTAssertEqual(NockerlContrast.pickOn(palette.statusInfo, in: palette), palette.onAccent)
-            XCTAssertEqual(NockerlContrast.pickOn(palette.statusError, in: palette), NockerlContrast.inkLight)
+            XCTAssertEqual(palette.inkOn(palette.accentPrimary), palette.onAccent)
+            XCTAssertEqual(palette.inkOn(palette.statusInfo), palette.onAccent)
+            XCTAssertEqual(palette.inkOn(palette.statusError), NockerlContrast.inkLight)
             XCTAssertGreaterThan(contrast(palette.onAccent, palette.accentPrimary), 4.5)
         }
     }
@@ -705,10 +705,33 @@ final class ComponentTests: XCTestCase {
                 for tone in tones {
                     let hue = tone.color(in: palette)
                     let wash = NockerlContrast.mix(hue, into: card, fraction: NockerlBadge.softWashAlpha)
-                    let words = NockerlContrast.softInk(hue, in: palette)
+                    let words = palette.softInk(hue)
                     XCTAssertGreaterThan(contrast(words, wash), 4.5, "\(tone) in the \(scheme) theme")
                 }
             }
+        }
+    }
+
+    func testSoftInkMixesWithTheWordsBesideIt() {
+        let palette = NockerlPalette.resolve(.dark)
+        let onCard = NockerlContrast.mix(palette.statusError, into: palette.onCard, fraction: 0.5)
+        let besideBlack = NockerlContrast.mix(palette.statusError, into: .black, fraction: 0.5)
+        XCTAssertEqual(palette.softInk(palette.statusError), onCard)
+        XCTAssertEqual(palette.softInk(palette.statusError, on: .black), besideBlack)
+        XCTAssertNotEqual(onCard, besideBlack)
+    }
+
+    func testTheColorsOfToolsCanBeReadAsWordsOnceTheyAreMixed() {
+        // They are made for the ground of a tile with a dark sign on it. On a white card, none of them reaches 3.
+        let light: [Color] = [
+            NockerlLightColors.familyShellFs, NockerlLightColors.familyAgent, NockerlLightColors.familyScheduling,
+            NockerlLightColors.familyPlanning, NockerlLightColors.familyExternal, NockerlLightColors.familyDefault,
+        ]
+        let palette = NockerlPalette.resolve(.light)
+        for color in light {
+            XCTAssertLessThan(contrast(color, palette.cardSurface1), 3)
+            XCTAssertGreaterThan(contrast(palette.softInk(color), palette.cardSurface1), 4.5)
+            XCTAssertGreaterThan(contrast(NockerlContrast.signOnTile, color), 4.5)
         }
     }
 

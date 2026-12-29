@@ -32,7 +32,7 @@ const STYLES = `
 
 /* demo chrome */
 .nk-av-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-av-demo__sec + .nk-av-demo__sec { margin-top: var(--space-6); }
 .nk-av-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-av-demo__card {
@@ -84,7 +84,7 @@ export default function AvatarDemo() {
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src={IMG_PAT} name="Ada Lovelace" size="xl" /></div><p className="nk-av-demo__cap">Image</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Alex Rivera" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar name="Mina Park" size="xl" /></div><p className="nk-av-demo__cap">Initials</p></div>
-          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">NockerlIcon</p></div>
+          <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar size="xl" /></div><p className="nk-av-demo__cap">Icon</p></div>
           <div><div style={{ display: 'flex', justifyContent: 'center' }}><NockerlAvatar src="https://invalid.example/x.png" name="Sam Okafor" size="xl" /></div><p className="nk-av-demo__cap">Broken src → initials</p></div>
         </div>
       </section>

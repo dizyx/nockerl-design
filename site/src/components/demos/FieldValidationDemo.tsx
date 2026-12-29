@@ -123,7 +123,7 @@ const STYLES = `
 
 /* ── Showcase scaffolding ────────────────────────────────────────────────────── */
 .nk-fv-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-fv-demo__group + .nk-fv-demo__group { margin-top: var(--space-8); }
 .nk-fv-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-fv-demo__count b { color: var(--color-accent-primary); }
@@ -307,7 +307,7 @@ export default function FieldValidationDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-fv-demo__group">
-        <p className="nk-fv-demo__lbl">The vocabulary: one tone per state, never color alone</p>
+        <p className="nk-fv-demo__lbl">The four kinds of words below a field</p>
         <div className="nk-fv__vocab">
           <VocabRow status="neutral">Shown in the session list. Optional.</VocabRow>
           <VocabRow status="success">Saved. This name is available.</VocabRow>
@@ -317,7 +317,7 @@ export default function FieldValidationDemo() {
       </div>
 
       <div className="nk-fv-demo__group">
-        <p className="nk-fv-demo__lbl">On the field: required, error, warning, success</p>
+        <p className="nk-fv-demo__lbl">The same at a field</p>
         <ValidatedField
           label="Session name"
           required
@@ -344,7 +344,7 @@ export default function FieldValidationDemo() {
       </div>
 
       <div className="nk-fv-demo__group">
-        <p className="nk-fv-demo__lbl">Live: type the email, watch it validate</p>
+        <p className="nk-fv-demo__lbl">Try it: an address, and too many letters</p>
         <ValidatedField
           label="Notify email"
           type="email"
@@ -373,7 +373,7 @@ export default function FieldValidationDemo() {
       </div>
 
       <div className="nk-fv-demo__group">
-        <p className="nk-fv-demo__lbl">Multiple rules: the checklist resolves as you type</p>
+        <p className="nk-fv-demo__lbl">Several rules. Each gets a check while somebody types</p>
         <ValidatedField
           label="New password"
           type="password"
@@ -389,8 +389,8 @@ export default function FieldValidationDemo() {
       </div>
 
       <p className="nk-fv-demo__count">
-        Edited <b>{edits}</b> {edits === 1 ? 'time' : 'times'} · email {emailValid ? 'valid' : 'invalid'} · password{' '}
-        {pwdOk ? 'meets all rules' : `${rules.filter((r) => r.ok).length}/${rules.length} rules`}. The island is live.
+        Changed <b>{edits}</b> {edits === 1 ? 'time' : 'times'} · the address is {emailValid ? 'fine' : 'wrong'} · the password has{' '}
+        {rules.filter((r) => r.ok).length} of {rules.length} rules
       </p>
     </div>
   );

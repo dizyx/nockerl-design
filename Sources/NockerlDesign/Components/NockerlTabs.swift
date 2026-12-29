@@ -293,9 +293,9 @@ public struct NockerlTabs<Panel: View>: View {
                 icon.foregroundStyle(ink)
             }
             Text(item.label)
-                // Outfit token face, uniform .medium (law §11 caps weight at 500). Selection
+                // Outfit token face, the weight of every small word. Selection
                 // reads via the cyan ink + the sliding underline, never via extra weight.
-                .font(.nockerl(size: size.fontSize, weight: .medium))
+                .font(.nockerl(size: size.fontSize, weight: .nockerlLabel))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .fixedSize()
@@ -341,8 +341,8 @@ public struct NockerlTabs<Panel: View>: View {
 
     private func countBadge(_ count: Int, isSelected: Bool, palette: NockerlPalette) -> some View {
         Text("\(count)")
-            .font(.system(size: NockerlFontSize.size10, weight: .semibold))
-            .foregroundStyle(isSelected ? NockerlContrast.softInk(palette.accentPrimary, in: palette) : palette.onCardMuted)
+            .font(.nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
+            .foregroundStyle(isSelected ? palette.softInk(palette.accentPrimary) : palette.onCardMuted)
             .padding(.horizontal, NockerlSpace.space1)
             .frame(minWidth: NockerlSpace.space4, minHeight: NockerlSpace.space4)
             // Soft-accent when active (NOT a status color); a quiet neutral wash at rest.
@@ -500,7 +500,7 @@ struct NockerlTabs_Previews: PreviewProvider {
                 label: "Project sections"
             ) { value in
                 Text("Panel: \(value)")
-                    .font(.system(size: NockerlFontSize.size14))
+                    .nockerlType(.bodyMedium)
             }
             .padding(NockerlSpace.space6)
             .frame(width: 460)

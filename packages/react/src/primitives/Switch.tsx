@@ -52,22 +52,22 @@ export type NockerlSwitchSize = 'sm' | 'md';
  */
 export interface NockerlSwitchProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
-  /** Controlled checked state. */
+  /** Whether it is on. */
   checked: boolean;
-  /** Fired with the next checked value. Ignored while disabled or loading. */
-  onChange?: (next: boolean) => void;
+  /** Called with `true` or `false` when somebody switches. */
+  onChange?: ((next: boolean) => void) | undefined;
   /** The words of the setting. They stand at the start of the row and the switch at its end, and a click on them switches, too. */
-  label?: string;
+  label?: string | undefined;
   /** A second line below the label. */
-  description?: string;
-  /** Track + thumb scale. `md` matches the Material/system default. */
-  size?: NockerlSwitchSize;
-  /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
-  /** Awaiting async confirmation. Shows a spinner in the thumb and blocks re-toggle. */
-  loading?: boolean;
+  description?: string | undefined;
+  /** `sm` is 22 high, and `md` 26. */
+  size?: NockerlSwitchSize | undefined;
+  /** Dims the switch, and nobody can change it. */
+  disabled?: boolean | undefined;
+  /** For the moment in which your app saves the setting. A ring turns in the switch, and nobody can change it. */
+  loading?: boolean | undefined;
   /** The name for a screen reader, for a switch without a `label`. */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 // The track is a recessed WELL when off and a static cyan gradient when on; the
@@ -88,6 +88,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* The TRACK is a recessed well (fields sink): darker than the card + inner shadow. */
 .nk-sw__track {
+  box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   background: var(--color-card-surface3);
   border: var(--space-px) solid var(--color-divider);
@@ -137,6 +138,7 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* While loading, a spinner rides inside the thumb; rotation is interpolatable. */
 .nk-sw__spin {
+  box-sizing: border-box;
   width: calc(var(--sw-thumb) - var(--space-2)); height: calc(var(--sw-thumb) - var(--space-2));
   border-radius: var(--radius-pill); border: var(--space-px) solid var(--color-card-surface3);
   border-top-color: var(--color-accent-primary); animation: nk-sw-spin .7s linear infinite;
@@ -145,8 +147,8 @@ export const NOCKERL_SWITCH_STYLES = `
 
 /* With a label it is a row: the words at the start, the switch at the end. */
 .nk-sw-row { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-family-sans); color: var(--color-on-card); }
-.nk-sw-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); cursor: pointer; }
+.nk-sw-row__text { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-0-5); }
+.nk-sw-row__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); cursor: pointer; }
 .nk-sw-row__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-sw-row:has(> .nk-sw:disabled) .nk-sw-row__label { cursor: not-allowed; }
 .nk-sw-row--disabled .nk-sw-row__label { color: var(--color-on-card-muted); }

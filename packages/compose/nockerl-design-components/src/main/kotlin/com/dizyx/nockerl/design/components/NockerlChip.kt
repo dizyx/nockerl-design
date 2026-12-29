@@ -15,7 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
+import com.dizyx.nockerl.design.tokens.inkOn
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The standardized **chip**: a filled keycap **pill** (the session-chip /
@@ -58,7 +61,7 @@ fun NockerlChip(
     val colors = LocalNockerlColors.current
     val fill = if (selected) colors.accentPrimary else colors.accentPrimarySoft
     val resolvedFill = if (enabled) fill else fill.copy(alpha = fill.alpha * DISABLED_ALPHA)
-    val content = if (selected) pickOnAccent(resolvedFill, colors) else softInk(colors.accentPrimary, colors)
+    val content = if (selected) colors.inkOn(resolvedFill) else colors.softInk(colors.accentPrimary)
     val resolvedContent = if (enabled) content else content.copy(alpha = DISABLED_ALPHA)
 
     NockerlControlContainer(
@@ -79,6 +82,7 @@ fun NockerlChip(
             Text(
                 text = text,
                 style = NockerlControlTextStyle,
+                fontWeight = NockerlLabelWeight,
                 color = resolvedContent,
             )
             if (onRemove != null) {

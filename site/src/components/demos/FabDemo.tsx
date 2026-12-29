@@ -73,7 +73,7 @@ const STYLES = `
    sheen is a catch-light, NOT a glow). Level3 floating-chrome elevation. */
 .nk-fab {
   font-family: inherit;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
   cursor: pointer;
   border: var(--space-px) solid transparent;
   display: inline-flex;
@@ -137,14 +137,14 @@ const STYLES = `
   overflow: hidden;
 }
 /* Skeleton "content" lines so the FAB is visibly floating ABOVE a scroll region. */
-.nk-fab-stage__content { position: absolute; inset: 0; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.nk-fab-stage__content { position: absolute; inset: 0; padding: var(--space-10) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-fab-stage__line { height: var(--space-3); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-on-card) 8%, transparent); }
 .nk-fab-stage__line--w1 { width: 86%; } .nk-fab-stage__line--w2 { width: 64%; } .nk-fab-stage__line--w3 { width: 92%; }
 .nk-fab-stage__line--w4 { width: 48%; } .nk-fab-stage__line--w5 { width: 76%; }
 .nk-fab-stage__caption {
   position: absolute; top: var(--space-3); left: var(--space-4);
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold);
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label);
 }
 /* The pinned slot: consistent inset from the corner; items right-align to it. */
 .nk-fab-anchor {
@@ -199,7 +199,7 @@ const STYLES = `
 
 .nk-fab-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
 .nk-fab-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-fab-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-fab-demo__count b { color: var(--color-accent-primary); }
 `;
@@ -281,7 +281,7 @@ export default function FabDemo() {
       <div className="nk-fab-demo__grid">
         {/* Round FAB pinned bottom-right of a content region */}
         <div>
-          <p className="nk-fab-demo__lbl">Round: pinned to the corner, floating above content</p>
+          <p className="nk-fab-demo__lbl">Round, in the corner above the content</p>
           <Stage caption="Session feed">
             <div className="nk-fab-anchor">
               <Fab icon={IconEdit} label="New session" onClick={() => bump('new session')} />
@@ -291,7 +291,7 @@ export default function FabDemo() {
 
         {/* Extended FAB: icon + label */}
         <div>
-          <p className="nk-fab-demo__lbl">Extended: icon + label for the headline action</p>
+          <p className="nk-fab-demo__lbl">With words</p>
           <Stage caption="Tasks">
             <div className="nk-fab-anchor">
               <Fab icon={IconPlus} label="New task" extendedLabel="New task" onClick={() => bump('new task')} />
@@ -301,7 +301,7 @@ export default function FabDemo() {
       </div>
 
       <p className="nk-fab-demo__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        Sizes: small (40) · standard (56) · large (72)
+        Three sizes: small (40), standard (56) and large (72)
       </p>
       <Stage caption="Sizes" tall>
         <div className="nk-fab-anchor" style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
@@ -314,7 +314,7 @@ export default function FabDemo() {
       <div className="nk-fab-demo__grid" style={{ marginTop: 'var(--space-5)' }}>
         {/* Speed-dial */}
         <div>
-          <p className="nk-fab-demo__lbl">Speed-dial: expands to mini actions (Enter/Space · Esc to close)</p>
+          <p className="nk-fab-demo__lbl">One that opens a few actions. Esc closes it</p>
           <Stage caption="Create" tall stageRef={dialStageRef}>
             {/* SpeedDial renders its own corner anchor (the trigger) + the NockerlOverlay
                 (the dimming scrim + the mini-action stack), both bounded to this stage. */}
@@ -329,7 +329,7 @@ export default function FabDemo() {
 
         {/* Lowered / disabled */}
         <div>
-          <p className="nk-fab-demo__lbl">Lowered / disabled: sheds its lift, stays visible</p>
+          <p className="nk-fab-demo__lbl">Turned off, without its shadow</p>
           <Stage caption="Read-only view" tall>
             <div className="nk-fab-anchor">
               <Fab icon={IconEdit} label="New session (unavailable)" disabled />
@@ -339,7 +339,7 @@ export default function FabDemo() {
       </div>
 
       <p className="nk-fab-demo__count">
-        Last action: <b>{last}</b> · fired <b>{taps}</b> {taps === 1 ? 'time' : 'times'}. The island is live.
+        Last action: <b>{last}</b> · clicked <b>{taps}</b> {taps === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

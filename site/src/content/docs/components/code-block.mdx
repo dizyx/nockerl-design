@@ -1,18 +1,13 @@
 ---
 title: Code block
 description: Code, and what a command has printed, in one dark box that looks the same everywhere.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import CodeBlockDemo from '../../../components/demos/CodeBlockDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <CodeBlockDemo client:visible />
@@ -23,6 +18,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   step darker than the card around it.
 - **The copy button is always there,** at the top right, also on a phone. It copies the whole code, never only what is
   shown.
+- **A small gray sign says which language it is,** for 33 of them. It goes by the `language`, in any spelling, or by the ending of
+  the `filename`.
 - **A long line scrolls sideways,** or breaks with `wrap`. That is better for a command, and it never breaks after a
   hyphen. So `--tests` stays in one piece.
 - **A long output is cut after `maxLines`,** and a click shows all of it. There is never a second scroll bar in the page.
@@ -65,7 +62,7 @@ export function Reply() {
       <NockerlCodeBlock filename="Output" code={output} maxLines={12} />
       <NockerlCodeBlock filename="Command" code={command} wrap />
 
-      {/* Input and result inside a card. */}
+      {/* Where many of them stand below each other. */}
       <NockerlCodeBlock size="slim" filename="Input" code={input} />
       <NockerlCodeBlock size="slim" filename="Result" tone="error" code={problem} />
     </>
@@ -110,7 +107,7 @@ NockerlCodeBlock(code = highlighted, filename = "Backoff.kt")
 NockerlCodeBlock(code = output, filename = "Output", maxLines = 12)
 NockerlCodeBlock(code = command, filename = "Command", wrap = true)
 
-// Input and result inside a card.
+// Where many of them stand below each other.
 NockerlCodeBlock(input, filename = "Input", size = NockerlCodeBlockSize.SLIM)
 NockerlCodeBlock(
     code = problem,
@@ -166,7 +163,7 @@ NockerlCodeBlock(longLine, wrap: true)
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether all lines are shown, when the app keeps track of it.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody taps "Show all" or "Show less".' },
     { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the code.' },
-    { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top and less space, for the input and the result inside a card.' },
+    { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top and less space, for where many of them stand below each other.' },
     { name: 'tone', type: 'NockerlCodeBlockTone', default: 'NockerlCodeBlockTone.NEUTRAL', description: '<code>ERROR</code> draws the edge in a thin red, and a screen reader says "error" after the name.' },
   ]}
 />
@@ -217,6 +214,7 @@ The header also has a copy button. The code is set in the system's monospaced fo
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlCodeBlock`, with colors for the code. On Kotlin, `code` can also be an
   `AnnotatedString`.
+- **Kotlin and Swift:** have no signs of languages yet.
 - **Swift:** ships `NockerlCodeBlock` without colored code, highlighted lines or `maxLines`.
 - **Font:** the web and Kotlin use Space Mono, and Swift the monospaced font of the system.
 </DocCallout>

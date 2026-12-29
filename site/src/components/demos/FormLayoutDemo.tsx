@@ -73,7 +73,7 @@ const STYLES = `
 .nk-fsec__title b { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; color: var(--color-on-card-muted); }
 .nk-fsec__opt { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-fsec__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 /* MIRROR: the settings-grammar slots, API-aligned with compose/swift.
    headerAccessory: trailing the header, center-aligned (the InfoTip seat). The header
@@ -129,7 +129,7 @@ const STYLES = `
 .nk-srow + .nk-srow { margin-top: var(--space-3); padding-top: var(--space-3);
   border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-srow__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-srow__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
+.nk-srow__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-srow__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-srow__ctl { flex: 0 0 auto; display: inline-flex; align-items: center; }
 
@@ -289,15 +289,15 @@ export default function FormLayoutDemo() {
       <div className="nk-form-demo__bar">
         <NockerlSegmentedControl
           segments={[
-            { value: 'single', label: 'Single column' },
-            { value: 'two', label: 'Two column' },
+            { value: 'single', label: 'One column' },
+            { value: 'two', label: 'Two columns' },
           ]}
           value={layout}
           onChange={(n) => setLayout(n as 'single' | 'two')}
           label="Form columns"
           size="sm"
         />
-        <NockerlCheckbox checked={sticky} onChange={setSticky} label="Sticky actions footer" size="sm" />
+        <NockerlCheckbox checked={sticky} onChange={setSticky} label="The buttons stay in view" size="sm" />
         <span className="nk-form-demo__legend">
           <b aria-hidden="true">*</b> Required
         </span>

@@ -1,18 +1,15 @@
 ---
 title: Pagination
-description: Numeric page navigation with prev/next, numbered pages, page size, and a results summary.
-status: approved
-platforms: [web, android, swift]
+description: Leads through a long list page by page. Only on the web.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import PaginationDemo from '../../../components/demos/PaginationDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For a long [table](/components/table/) on a large screen, where somebody wants to go to a certain page. On a phone, a list that loads
+more is easier.
 
 <Example caption="Live · web">
   <PaginationDemo client:visible />
@@ -24,8 +21,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// This is only the row of pages. The page size and the "1
-// to 20 of 95" text are yours.
+// This is the row of pages. The words beside it are yours.
+import { useState } from 'react';
 import { NockerlPagination } from '@dizyx/nockerl-react';
 
 export function TaskListFooter({ total }: { total: number }) {
@@ -48,8 +45,8 @@ export function TaskListFooter({ total }: { total: number }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There are no page numbers on Kotlin. A list on a phone
-// loads more as you go.
+// There is no pagination on Kotlin. This is a list with a
+// button at its end that loads more.
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 
@@ -73,15 +70,15 @@ LazyColumn {
 <Fragment slot="swift">
 
 ```swift
-// There is no pagination on Swift. A list builds its rows
-// as somebody scrolls, so it needs no pages.
+// There is no pagination on Swift. This list makes its rows
+// while somebody scrolls, so it needs no pages.
 struct HistorySection: View {
     @Query(sort: \TranscriptionRecord.createdAt, order: .reverse)
     private var records: [TranscriptionRecord]
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 0) {          // builds a row when it comes into view
+            LazyVStack(spacing: 0) {          // makes a row when it comes into view
                 ForEach(records) { row($0) }
             }
         }
@@ -94,27 +91,7 @@ struct HistorySection: View {
 
 ## Parameters
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
 <PropsTable nameLabel="Prop" component="NockerlPagination" />
 
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no pagination on Kotlin, and page numbers do not suit a phone. Load the next part when somebody
-reaches the end, or asks for it.
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no pagination on Swift. `LazyVStack` builds a row only when it comes into view. The rows can come
-from anywhere. In the example they come from SwiftData's `@Query`, which needs macOS 14 or iOS 17.
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-Page numbers are for a table on a large screen, so only web ships `NockerlPagination`. On Kotlin and
-Swift, let the list load more as somebody scrolls.
-</DocCallout>
+The current page has a gray ground, and nobody can press it. With the focus on one of the buttons, the arrow keys go one page back or
+forward, and Home and End to the first and the last one.

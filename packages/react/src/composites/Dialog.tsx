@@ -1,16 +1,16 @@
 /**
  * NockerlDialog is the Tier-3 CENTERED-modal-dialog composite. ONE home for the lifted card
- * pinned to the stage centre over a flat scrim: title (left) → body (text and/or a form
+ * in the middle of the window, over a flat scrim: title (left) → body (text and/or a form
  * field) → right-aligned action row (Cancel/ghost + Confirm/primary|destructive). It is the
  * platform-neutral confirm / short-form surface, distinct from the edge-anchored
  * NockerlBottomSheet (grip, slides from the bottom) and the edge NockerlDrawer.
  *
  * It COMPOSES the real controls: NockerlOverlay (the scrim + mount/shown/unmount lifecycle +
- * focus TRAP + Esc + initial focus + stage-gating), NockerlSurface (the card hairline + 16px
+ * focus TRAP + Esc + initial focus and the way back), NockerlSurface (the card hairline + 16px
  * card radius), NockerlButton (Cancel + Confirm), NockerlIconButton (the close X), and, for the
  * optional header mark, the shared NockerlStatusDisc coin. This component supplies only the
  * centered card, its scale-in motion (keyed off NockerlOverlay's data-shown), and the
- * Enter=confirm shortcut. Focus is restored to the trigger by the consumer's close handler.
+ * Enter=confirm shortcut. With a `stage` it stays inside of that element, for a live example.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - the CARD LIFTS: card-surface ground + neutral drop shadow + top catch-light
@@ -31,9 +31,9 @@
  *
  * A11y: every action is a real <button>; role="dialog" aria-modal + aria-labelledby (title) +
  * aria-describedby (body); opening focuses a sensible control (the field, else the confirm);
- * Esc cancels; Enter fires the default action (unless typing a multi-line field or
- * confirmDisabled); focus is trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE:
- * every color/font/radius/spacing is a var(--token); literals remain only for pure geometry.
+ * Esc cancels; Enter confirms from a field, and on a button it presses that button; focus is
+ * trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE: every color/font/radius/spacing
+ * is a var(--token); literals remain only for pure geometry.
  */
 import { useCallback, useId, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
@@ -44,28 +44,29 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 
 export interface NockerlDialogProps {
   /** Whether the dialog is presented. */
   open: boolean;
   /** Dismiss handler: scrim tap, Esc, Cancel, or the close (X) button. */
   onDismiss: () => void;
-  /** Default-action handler: the confirm button + Enter. */
+  /** Default-action handler: the confirm button, and Enter in a field. */
   onConfirm: () => void;
   /** Accessible title; carries the dialog name (aria-labelledby). */
   title: string;
   /** Confirm-button label. */
-  confirmLabel?: string;
+  confirmLabel?: string | undefined;
   /** Cancel-button label. `null` hides Cancel (a single-action alert). */
-  cancelLabel?: string | null;
+  cancelLabel?: string | null | undefined;
   /** Emphasis of the default action: primary cyan or destructive red. */
-  tone?: 'primary' | 'destructive';
+  tone?: 'primary' | 'destructive' | undefined;
   /** Optional leading header glyph key (warning for destructive, fork for branch). */
-  icon?: 'warning' | 'fork';
+  icon?: 'warning' | 'fork' | undefined;
   /** Disable the confirm action (e.g. an unsatisfied form). */
-  confirmDisabled?: boolean;
-  /** The contained stage element, which gates rendering so the dialog never escapes it. */
-  stage: HTMLElement | null;
+  confirmDisabled?: boolean | undefined;
+  /** Leave it out, and the dialog lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /** Body: supporting text and/or a form field. */
   children: React.ReactNode;
 }
@@ -87,14 +88,20 @@ export const NOCKERL_DIALOG_STYLES = `
    A header icon (destructive OR fork) renders the shared NockerlStatusDisc coin, ONE
    circular grammar with the alert family (Banner / Callout / Toast); the intent color
    rides only in the coin (error = red, fork = info cyan). No bespoke square plate. */
-.nk-dlg-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
-.nk-dlg-head__txt { flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
-.nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card); }
+.nk-dlg-head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
+.nk-dlg-head__txt { box-sizing: border-box; flex: 1 1 auto; min-width: 0; padding-top: var(--space-0-5); }
+.nk-dlg-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-24); color: var(--color-on-card); }
 /* BODY: supporting copy + optional form field, title-aligned (left). */
-.nk-dlg-body { padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
+.nk-dlg-body { box-sizing: border-box; padding: 0 var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
+/* A paragraph has the same distance as everything else, and not the one of the browser on top of it. */
+.nk-dlg-body > p { margin: 0; }
 /* ACTIONS: right-aligned row of Cancel (ghost) + Confirm OUTLINE (tertiary cyan | destructive
    red). A lifted modal keeps OUTLINE actions (the emphasis budget), never a filled CTA. */
-.nk-dlg-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
+.nk-dlg-actions { box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); }
+/* Above the page, it is never higher than the window: the middle scrolls, and the head and the buttons stay. The
+   step up gives the ring around a first field its room. */
+.nk-above .nk-dlg-card { max-height: 100%; }
+.nk-above .nk-dlg-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: calc(-1 * var(--space-1)); padding-top: var(--space-1); }
 @media (prefers-reduced-motion: reduce) {
   .nk-dlg-card { transition: none; transform: scale(1); }   /* no scale pop: appear in place */
 }
@@ -120,13 +127,16 @@ const IconForkKnockout = (
   </svg>
 );
 
+/** The fields in which Enter has no meaning of its own. */
+const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"])';
+
 /**
- * A single Nockerl centered modal dialog: a lifted card pinned to the stage centre over
+ * A single Nockerl centered modal dialog: a lifted card in the middle of the window, over
  * a flat scrim, with a left-aligned title (+ optional NockerlStatusDisc coin), body text and/or a
  * form field, and a right-aligned action row (Cancel ghost + Confirm primary|destructive).
- * The SCRIM + open/close lifecycle + focus-trap + Esc + initial focus are the shared
+ * The SCRIM + open/close lifecycle + focus-trap + Esc + focus in and back are the shared
  * NockerlOverlay primitive; this component supplies the centered card, its scale-in motion, and
- * the Enter=confirm shortcut. Focus is restored to the trigger by the consumer's close handler.
+ * the Enter=confirm shortcut.
  *
  * No forwardRef (API convention): NockerlDialog composes NockerlOverlay via a render-prop (which owns
  * the panel ref), so there is no single root element a forwarded ref could point to.
@@ -139,17 +149,15 @@ export function NockerlDialog({
   const bodyId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  // Enter fires the default action (unless typing a multi-line field or the confirm is
-  // disabled). NockerlOverlay owns Esc + the Tab focus-trap; this only adds Enter=confirm.
+  // Enter confirms from a field, and when nothing in the dialog has the focus. On anything else it does what it
+  // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        const tag = (e.target as HTMLElement).tagName;
-        if (tag !== 'TEXTAREA' && !confirmDisabled) {
-          e.preventDefault();
-          onConfirm();
-        }
-      }
+      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || e.nativeEvent.isComposing || confirmDisabled) return;
+      const at = e.target as HTMLElement;
+      if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
+      e.preventDefault();
+      awake(onConfirm);
     },
     [onConfirm, confirmDisabled],
   );
@@ -204,7 +212,7 @@ export function NockerlDialog({
             <NockerlIconButton
               icon={<NockerlIcon path="M18 6 6 18M6 6l12 12" />}
               label="Close"
-              onClick={onDismiss}
+              onClick={() => awake(onDismiss)}
               variant="plain"
               size={32}
             />
@@ -216,7 +224,7 @@ export function NockerlDialog({
 
           <div className="nk-dlg-actions">
             {cancelLabel !== null && (
-              <NockerlButton text={cancelLabel} variant="ghost" onClick={onDismiss} />
+              <NockerlButton text={cancelLabel} variant="ghost" onClick={() => awake(onDismiss)} />
             )}
             {/* The confirm CTA is FLAT/OUTLINE, never a filled primary: `tertiary`
                 (outline cyan) for the default tone, `destructive` (outline red) for the
@@ -226,7 +234,7 @@ export function NockerlDialog({
               ref={confirmRef}
               text={confirmLabel}
               variant={tone === 'destructive' ? 'destructive' : 'tertiary'}
-              onClick={onConfirm}
+              onClick={() => awake(onConfirm)}
               disabled={confirmDisabled}
             />
           </div>

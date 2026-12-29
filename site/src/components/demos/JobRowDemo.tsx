@@ -21,7 +21,7 @@ import { NockerlJobRow, type NockerlJobState } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-jrd { font-family: var(--font-family-sans); }
 .nk-jrd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-jrd__lbl + .nk-jrd__lbl { margin-top: var(--space-5); }
 
 /* The INBOX card: one lifted surface, rows divided by hairlines (cards lift). */
@@ -59,8 +59,8 @@ interface Job {
 const SEED: Job[] = [
   {
     id: 'index',
-    title: 'Nightly memory index rebuild',
-    detail: 'Vector store · archive · 3,412 documents',
+    title: 'The backup',
+    detail: '3,412 files so far',
     state: 'running',
     time: 'now',
     dateTime: '2026-07-05T02:10:00Z',
@@ -68,8 +68,8 @@ const SEED: Job[] = [
   },
   {
     id: 'ci',
-    title: 'CI failed on nockerl-dashboard',
-    detail: 'typecheck · 2 errors in inbox-panel.tsx',
+    title: 'The tests failed',
+    detail: 'Two of them, in the package for Android',
     state: 'error',
     time: '2m ago',
     dateTime: '2026-07-05T02:08:00Z',
@@ -78,8 +78,8 @@ const SEED: Job[] = [
   },
   {
     id: 'ratchet',
-    title: 'Token-lint ratchet tightened',
-    detail: 'rawPx 774 → 754 · baseline updated',
+    title: 'The disk is nearly full',
+    detail: '91 percent on node-2',
     state: 'warning',
     time: '18m ago',
     dateTime: '2026-07-05T01:52:00Z',
@@ -88,7 +88,7 @@ const SEED: Job[] = [
   {
     id: 'deploy',
     title: 'Dashboard deployed',
-    detail: 'Deploy · zero-downtime swap · CDN purged',
+    detail: 'Everybody has the new version',
     state: 'success',
     time: '1h ago',
     dateTime: '2026-07-05T01:10:00Z',
@@ -96,10 +96,10 @@ const SEED: Job[] = [
   },
   {
     id: 'export',
-    title: 'Session transcript export',
-    detail: 'queued behind 2 jobs',
+    title: 'All messages as a file',
+    detail: 'Two others come first',
     state: 'queued',
-    time: 'in queue',
+    time: 'waits',
     dateTime: '2026-07-05T02:09:00Z',
     unread: false,
   },
@@ -112,19 +112,15 @@ const SEED: Job[] = [
  */
 export default function JobRowDemo() {
   const [jobs, setJobs] = useState(SEED);
-  const [opened, setOpened] = useState(0);
 
-  const open = (id: string) => {
-    setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, unread: false } : j)));
-    setOpened((c) => c + 1);
-  };
+  const open = (id: string) => setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, unread: false } : j)));
   const unreadCount = jobs.filter((j) => j.unread).length;
 
   return (
     <div className="nk-jrd">
       <style>{STYLES}</style>
 
-      <p className="nk-jrd__lbl">Inbox list: select an unread row to mark it read</p>
+      <p className="nk-jrd__lbl">An inbox. A click on a row reads it</p>
       <div className="nk-jrd-list">
         {jobs.map((j) => (
           <NockerlJobRow
@@ -141,7 +137,7 @@ export default function JobRowDemo() {
         ))}
       </div>
 
-      <p className="nk-jrd__lbl">Job card: the same row as a standalone dashboard VIEW</p>
+      <p className="nk-jrd__lbl">One of them on a card</p>
       <div className="nk-jrd-card">
         <NockerlJobRow
           title="Embedding backfill"
@@ -154,8 +150,7 @@ export default function JobRowDemo() {
       </div>
 
       <p className="nk-jrd__count">
-        Opened <b>{opened}</b> {opened === 1 ? 'notification' : 'notifications'} · <b>{unreadCount}</b> unread. The island is
-        live.
+        Unread: <b>{unreadCount}</b>
       </p>
     </div>
   );

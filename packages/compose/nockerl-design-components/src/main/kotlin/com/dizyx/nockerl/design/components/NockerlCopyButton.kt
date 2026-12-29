@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import android.content.ClipData
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
@@ -10,17 +11,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -111,7 +115,7 @@ fun NockerlCopyButton(
  * there is no check, and a screen reader says "Not copied".
  */
 @Composable
-internal fun CopyTextButton(
+private fun CopyTextButton(
     text: () -> String,
     name: String,
     color: Color,
@@ -144,6 +148,29 @@ internal fun CopyTextButton(
     )
 }
 
+/** The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. */
+@Composable
+internal fun CopySign(
+    text: () -> String,
+    name: String,
+    color: Color,
+    sign: Dp,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.roomFor(sign)) {
+        CopyTextButton(text = text, name = name, color = color, size = size, iconSize = sign)
+    }
+}
+
+/** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
+private fun Modifier.roomFor(sign: Dp): Modifier =
+    layout { measurable, _ ->
+        val larger = measurable.measure(Constraints())
+        val room = sign.roundToPx()
+        layout(room, room) { larger.place((room - larger.width) / 2, (room - larger.height) / 2) }
+    }
+
 /** Whether the clipboard has it now. */
 private suspend fun Clipboard.take(text: String): Boolean =
     try {
@@ -165,7 +192,7 @@ private fun CopyButton(
     modifier: Modifier = Modifier,
 ) {
     NockerlIconButton(
-        icon = if (copied) Icons.Filled.Check else NockerlCopyIcon,
+        icon = if (copied) Icons.Filled.Check else LocalCopySign.current,
         contentDescription = name,
         onClick = onClick,
         modifier = modifier,
@@ -179,6 +206,9 @@ private fun CopyButton(
     )
 }
 
+/** The sign on a copy button. A box for code and a message were drawn with another one, [CopyTextSign]. */
+internal val LocalCopySign = staticCompositionLocalOf { NockerlCopyIcon }
+
 /** How long the bare cyan check lingers after a copy before reverting. */
 private const val COPY_CONFIRM_MS = 2000L
 
@@ -186,6 +216,7 @@ private const val COPY_CONFIRM_MS = 2000L
  * The **copy glyph** as a self-contained [ImageVector] (the standard Material
  * `content_copy` path). `Icons.Filled.ContentCopy` lives in the BANNED
  * icons-extended artifact, so it's built here to keep the module on icons-core.
+ * Material Icons: content_copy.
  */
 private val NockerlCopyIcon: ImageVector =
     ImageVector

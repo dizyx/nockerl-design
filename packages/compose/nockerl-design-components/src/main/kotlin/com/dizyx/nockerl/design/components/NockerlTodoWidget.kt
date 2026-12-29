@@ -23,11 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.nockerlMono
@@ -87,8 +90,8 @@ enum class NockerlTodoState {
  * @param modifier outer modifier (typically `fillMaxWidth()`).
  * @param title optional card heading.
  * @param headerTrailing open header-trailing slot (a chip, a collapse control).
- * @param stateDescription the glyphs' a11y names per state (English defaults;
- *   1.0 strings stance: overridable, no i18n framework).
+ * @param stateDescription what a screen reader says about a state, before the words of the step. In English
+ *   by default.
  */
 @Composable
 fun NockerlTodoWidget(
@@ -117,7 +120,7 @@ fun NockerlTodoWidget(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = NockerlLabelWeight,
                         color = colors.onCard,
                     )
                 }
@@ -175,16 +178,20 @@ private fun TodoStepRow(
     val colors = LocalNockerlColors.current
     val seen = item.state == NockerlTodoState.DONE
 
-    Row(verticalAlignment = Alignment.Top) {
+    // A screen reader comes to a step once, and says how it is doing together with its words.
+    Row(modifier = Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
         Box(
-            modifier = Modifier.size(width = 16.dp, height = 20.dp),
+            modifier =
+                Modifier
+                    .size(width = 16.dp, height = 20.dp)
+                    .clearAndSetSemantics { contentDescription = stateDescription(item.state) },
             contentAlignment = Alignment.Center,
         ) {
             when (item.state) {
                 NockerlTodoState.DONE ->
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = stateDescription(NockerlTodoState.DONE),
+                        contentDescription = null, // the box around it says that
                         tint = colors.statusSuccess,
                         modifier = Modifier.size(14.dp),
                     )
@@ -197,7 +204,7 @@ private fun TodoStepRow(
                 NockerlTodoState.BLOCKED ->
                     Icon(
                         imageVector = Icons.Filled.Warning,
-                        contentDescription = stateDescription(NockerlTodoState.BLOCKED),
+                        contentDescription = null,
                         tint = colors.statusWarning,
                         modifier = Modifier.size(14.dp),
                     )

@@ -23,17 +23,12 @@ import { nockerlLanguageLabel } from '../languageLabel.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlLanguageBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'> {
-  /** The language name in any casing (e.g. 'TypeScript'). Normalized to a lowercase tag
-   *  by the shared `nockerlLanguageLabel` contract; a blank / absent value renders nothing. */
-  language?: string | null;
-  /**
-   * OPTIONAL app-side tag color: tints the soft wash + the
-   * lettering via NockerlBadge's arbitrary-color path. The APP owns the language→color
-   * mapping; the framework never hardcodes one. Unset = the neutral default.
-   */
-  color?: string;
-  /** Badge scale. Defaults to `sm` (the code-header pill size). */
-  size?: NockerlBadgeSize;
+  /** The name of the language, however it is written. Without one there is no badge. */
+  language?: string | null | undefined;
+  /** A color of your own for this language. Without it, the badge is gray. */
+  color?: string | undefined;
+  /** `sm` is 16 high, and `md` 20. */
+  size?: NockerlBadgeSize | undefined;
 }
 
 /**

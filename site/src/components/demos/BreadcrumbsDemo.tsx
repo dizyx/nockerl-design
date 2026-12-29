@@ -27,7 +27,7 @@ export const compose = { tier: 'leaf' } satisfies ComposeContract;
 const STYLES = `
 .nk-bc-demo { font-family: var(--font-family-sans); }
 .nk-bc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-bc-demo__lbl + .nk-bc-bar, .nk-bc-bar + .nk-bc-demo__lbl { margin-top: 0; }
 .nk-bc-demo__block + .nk-bc-demo__block { margin-top: var(--space-5); }
 /* The phone-narrow stage: a real mobile content width (the size ramp's
@@ -38,7 +38,7 @@ const STYLES = `
 `;
 
 export default function BreadcrumbsDemo() {
-  const [last, setLast] = useState<string>('none yet');
+  const [last, setLast] = useState<string>('nothing yet');
 
   const trail: Crumb[] = [
     { label: 'dizyx', href: '#', icon: 'root' },
@@ -69,30 +69,29 @@ export default function BreadcrumbsDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-bc-demo__block">
-        <p className="nk-bc-demo__lbl">Trail: leading glyphs, current crumb marked &amp; non-interactive</p>
+        <p className="nk-bc-demo__lbl">The way to this page. The last one is where you are</p>
         <Breadcrumbs items={trail} onNavigate={setLast} />
       </div>
 
       <div className="nk-bc-demo__block">
-        <p className="nk-bc-demo__lbl">Deep path: middle collapses into a keyboard-openable “…” menu</p>
+        <p className="nk-bc-demo__lbl">A long way: its middle is behind “…”</p>
         <Breadcrumbs items={deep} collapseAfter={2} onNavigate={setLast} />
       </div>
 
       <div className="nk-bc-demo__block">
-        <p className="nk-bc-demo__lbl">Truncation: width-capped, the current crumb ellipsizes</p>
+        <p className="nk-bc-demo__lbl">A long name is cut off</p>
         <Breadcrumbs items={long} capped onNavigate={setLast} />
       </div>
 
       <div className="nk-bc-demo__block">
-        <p className="nk-bc-demo__lbl">Mobile: phone-narrow container auto-collapses to first + “…” + current</p>
+        <p className="nk-bc-demo__lbl">On a phone: only the first and the last one</p>
         <div className="nk-bc-demo__phone">
           <Breadcrumbs items={deep} onNavigate={setLast} />
         </div>
       </div>
 
       <p className="nk-bc-demo__note">
-        Last crumb navigated: <b>{last}</b>. The island is live. Tab the crumbs; open “…” with Enter/Space, arrow
-        through it, Esc to close. The mobile fold keeps every ancestor reachable through the same menu.
+        Last click: <b>{last}</b>
       </p>
     </div>
   );

@@ -1,18 +1,17 @@
 ---
 title: Timeline / activity feed
-description: The chronological event feed, a vertical rail of timestamped, status-colored event nodes.
-status: approved
-platforms: [web, android, swift]
+description: What has happened, with the newest at the top. Not in our packages yet.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import TimelineDemo from '../../../components/demos/TimelineDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, on the web and on Kotlin, rows for
+[jobs and messages](/components/job-row/) do it, as in the code below.
+
+For what has happened, and when, like the last hour of a session. Where somebody is in something with several steps shows the
+[stepper](/components/stepper/), and what an agent writes stands in [messages](/components/message/).
 
 <Example caption="Live · web">
   <TimelineDemo client:visible />
@@ -24,20 +23,24 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { NockerlJobRow, NockerlSurface, type NockerlJobState } from '@dizyx/nockerl-react';
 
-export function SessionActivity() {
+interface Event {
+  id: string;
+  state: NockerlJobState;
+  title: string;
+  detail?: string;
+  time: string;
+}
+
+export function Activity({ events }: { events: Event[] }) {
   return (
-    <Timeline
-      events={[
-        { id: 'e1', status: 'success', time: 'just now', datetime: '2026-06-27T14:32:10', title: 'Session completed', description: 'done · 1m 48s · 18.2k tok' },
-        { id: 'e2', status: 'error', time: '1m', title: 'Error: read_file timed out', description: 'ETIMEDOUT after 30s', mono: true },
-        { id: 'e3', status: 'info', time: '2m', title: 'tool_call: read_file', meta: 'running…', mono: true, hollow: true },
-        { id: 'e4', status: 'success', time: '2m', title: 'Session started', description: 'Large 2.0 · 14 tools' },
-      ]}
-      onEventActivate={(id) => openEvent(id)}
-    />
+    // The rows have square corners, so the card cuts them off.
+    <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+      {events.map(({ id, ...event }) => (
+        <NockerlJobRow key={id} {...event} unread />
+      ))}
+    </NockerlSurface>
   );
 }
 ```
@@ -46,101 +49,20 @@ export function SessionActivity() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// A proposal. There is no timeline on Kotlin yet.
-Timeline(
-    events = listOf(
-        TimelineEvent("e1", title = "Session completed", description = "done · 1m 48s · 18.2k tok",
-            time = "just now", status = EventStatus.SUCCESS),
-        TimelineEvent("e2", title = "Error: read_file timed out", description = "ETIMEDOUT after 30s",
-            time = "1m", status = EventStatus.ERROR, mono = true),
-        TimelineEvent("e3", title = "tool_call: read_file", time = "2m",
-            status = EventStatus.INFO, mono = true, hollow = true, meta = "running…"),
-        TimelineEvent("e4", title = "Session started", description = "Large 2.0 · 14 tools",
-            time = "2m", status = EventStatus.SUCCESS),
-    ),
-    onEventClick = viewModel::openEvent,
-)
-```
+import com.dizyx.nockerl.design.components.NockerlJobRow
 
-</Fragment>
-<Fragment slot="swift">
-
-```swift
-// A proposal. There is no timeline on Swift yet.
-Timeline(events: [
-    .init(id: "e1", title: "Session completed", description: "done · 1m 48s · 18.2k tok",
-          time: "just now", status: .success),
-    .init(id: "e2", title: "Error: read_file timed out", description: "ETIMEDOUT after 30s",
-          time: "1m", status: .error, mono: true),
-    .init(id: "e3", title: "tool_call: read_file", time: "2m",
-          status: .info, mono: true, hollow: true, meta: "running…"),
-    .init(id: "e4", title: "Session started", description: "Large 2.0 · 14 tools",
-          time: "2m", status: .success),
-]) { event in
-    open(event)
+LazyColumn {
+    items(events, key = { it.id }) { event ->
+        NockerlJobRow(
+            title = event.title,
+            state = event.state,
+            time = event.time,
+            unread = true,       // the words of a row that was read are gray
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+    }
 }
 ```
 
 </Fragment>
 </DocTabs>
-
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'events', type: 'TimelineEvent[]', required: true, description: 'The chronological events, newest first. Each: <code>{ id, title, time, status?, description?, datetime?, icon?, mono?, meta?, hollow?, live? }</code>.' },
-    { name: 'dense', type: 'boolean', default: 'false', description: 'Compact density: tighter rows + smaller nodes for a dense activity stream.' },
-    { name: 'onEventActivate', type: '(id: string) => void', description: 'When set, each event becomes a real <code>&lt;button&gt;</code> (opens detail). Keyboard-operable with a focus-visible ring.' },
-    { name: 'surface', type: 'string', default: 'card.surface1', description: 'The host surface token the nodes notch into, so the dot reads as a shape on that surface.' },
-  ]}
-/>
-
-`TimelineEvent` fields: `status` is `'success' | 'warning' | 'error' | 'info' | 'neutral' | 'accent'`
-(warm status + the cyan `accent` for the one highlight / live event). `time` is the relative
-gutter label (`"2m"`); `datetime` is the absolute ISO for the `<time>` element. `live` pulses the
-node; `mono` renders a tool-call title; `hollow` is a quieter routine node; `meta` is an inline chip.
-
-</Fragment>
-<Fragment slot="kotlin">
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'events', type: 'List<TimelineEvent>', required: true, description: 'The chronological events, newest first. <code>TimelineEvent(id, title, time, status, description?, datetime?, icon?, mono?, meta?, hollow?, live?)</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier for the feed container (the lifted card the rail sits on).' },
-    { name: 'dense', type: 'Boolean', default: 'false', description: 'Compact density: tighter rows + smaller nodes.' },
-    { name: 'onEventClick', type: '((String) -> Unit)?', default: 'null', description: 'When non-null, each event becomes clickable (ripple + the event id is passed back).' },
-  ]}
-/>
-
-`EventStatus` enum: `SUCCESS · WARNING · ERROR · INFO · NEUTRAL · ACCENT`. Status is never color
-alone: the node also carries a glyph (a check on done, a close on error) and a content description.
-
-</Fragment>
-<Fragment slot="swift">
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'events', type: '[TimelineEvent]', required: true, description: 'The chronological events, newest first. <code>TimelineEvent(id:title:time:status:description:datetime:mono:meta:hollow:live:)</code>.' },
-    { name: 'dense', type: 'Bool', default: 'false', description: 'Compact density: tighter rows + smaller nodes.' },
-    { name: 'onActivate', type: '((TimelineEvent) -> Void)?', default: 'nil', description: 'Trailing closure. When set, each event row is a button that hands back the event.' },
-    { name: 'status', type: 'EventStatus', description: 'Per-event enum: <code>.success · .warning · .error · .info · .neutral · .accent</code>. Drives the node hue + glyph.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet. On web it is a spec with a live demo. The Kotlin and Swift
-tabs are proposals.
-
-A timeline shows what happened, and when. The [stepper](/components/stepper/) shows where somebody is in
-a process, and for the messages of an agent there is the
-[transcript panel](/components/transcript-panel/).
-</DocCallout>

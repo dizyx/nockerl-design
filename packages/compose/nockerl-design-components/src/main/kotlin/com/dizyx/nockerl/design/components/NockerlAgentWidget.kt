@@ -12,12 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The **agent-run widget** is the compact "an agent is working"
@@ -72,7 +73,7 @@ fun NockerlAgentWidget(
                         Text(
                             text = name,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = NockerlLabelWeight,
                             color = colors.onCard,
                         )
                         if (model != null) {
@@ -99,8 +100,8 @@ fun NockerlAgentWidget(
                     Text(
                         text = statusLabel ?: status.label,
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = softInk(status.color(colors), colors),
+                        fontWeight = NockerlLabelWeight,
+                        color = colors.softInk(status.color(colors)),
                     )
                     if (elapsed != null) {
                         Text(

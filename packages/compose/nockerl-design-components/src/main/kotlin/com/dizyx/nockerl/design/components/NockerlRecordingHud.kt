@@ -34,12 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import com.dizyx.nockerl.design.tokens.nockerlShadow
@@ -307,7 +307,7 @@ private fun StatusWord(text: String) {
     Text(
         text = text,
         fontSize = 12.sp,
-        fontWeight = FontWeight.Medium,
+        fontWeight = NockerlLabelWeight,
         color = colors.onChrome,
         maxLines = 1,
     )

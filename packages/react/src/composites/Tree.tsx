@@ -59,22 +59,22 @@ export type NockerlTreeSelectable = 'single' | 'multi';
  * a disabled node.
  */
 export interface NockerlTreeNode {
-  /** Stable identity: keys React, the expanded/selected/checked sets, and nav order. */
+  /** Names the row in all of the sets. */
   id: string;
-  /** The row's visible label + accessible name. */
+  /** Its words. */
   name: string;
-  /** A `folder` discloses children; a `file` is a leaf. */
+  /** A `folder` opens, and a `file` doesn't. */
   kind: 'folder' | 'file';
-  /** File-type tint key (leaves only). Rides the categorical ramp, never the brand cyan. */
-  fileType?: NockerlTreeFileType;
-  /** Child nodes (folders). Absent/empty on a leaf; `[]` is an empty, expandable folder. */
-  children?: NockerlTreeNode[];
-  /** Trailing count badge (modified-child / done-total). */
-  count?: number;
-  /** Children resolve lazily: the first expand shows a spinner row. */
-  loading?: boolean;
-  /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
+  /** The type of a file. It decides its icon and the color of that. */
+  fileType?: NockerlTreeFileType | undefined;
+  /** What is in a folder. With `[]`, an open folder says that it is empty. */
+  children?: NockerlTreeNode[] | undefined;
+  /** A small number at the end of the row, like how many files in it have changed. */
+  count?: number | undefined;
+  /** While its content is loading, an open folder shows a sign that turns. */
+  loading?: boolean | undefined;
+  /** Dims the row. Nobody can choose it, open it or close it. */
+  disabled?: boolean | undefined;
 }
 
 // The CARD carries the depth; rows are FLAT. Feedback animates a neutral wash + a subtle scale;
@@ -83,7 +83,7 @@ export interface NockerlTreeNode {
 // literals are pure geometry (icon boxes, 20px indent, curves).
 export const NOCKERL_TREE_STYLES = `
 /* The containing CARD: depth lives here (card radius, lit from above, never a glow). */
-.nk-tree { overflow: hidden; padding: var(--space-2) 0; }
+.nk-tree { box-sizing: border-box; overflow: hidden; padding: var(--space-2) 0; }
 /* The tree CONTAINER never shows a ring (roving tabindex lives on the rows). Suppress its
    native outline on any focus (it draws nothing) while the visible keyboard ring is drawn
    by .nk-tree__row:focus-visible below, so keyboard users still see focus on the active row. */
@@ -91,7 +91,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree [role="group"] { padding: 0; margin: 0; }
 
 /* A ROW: flat, no shadow; flex keeps chevron + icon + label aligned per depth. */
-.nk-tree__row { position: relative; display: flex; align-items: center; gap: var(--space-2);
+.nk-tree__row { box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--space-2);
   min-height: calc(var(--space-6) + var(--space-1)); padding-right: var(--space-3);   /* 28: dense tree row */
   background: transparent; color: var(--color-on-card); cursor: pointer; user-select: none;
   transition: background-color .12s, filter .12s, transform .12s var(--motion-easing-standard); }
@@ -125,7 +125,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__chev svg { display: block; width: 16px; height: 16px; }
 
 /* Multi-select checkbox: tri-state (the check / indeterminate idiom), on accent. */
-.nk-tree__cb { flex: 0 0 auto; width: 16px; height: 16px; border-radius: var(--radius-track);
+.nk-tree__cb { box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: var(--radius-track);
   border: var(--space-px) solid var(--color-divider); background: color-mix(in srgb, var(--color-on-card) 6%, transparent);
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 30%, transparent);
   display: inline-flex; align-items: center; justify-content: center;
@@ -141,17 +141,17 @@ export const NOCKERL_TREE_STYLES = `
 /* Label: folders read heavier than files (the canonical weight split). */
 .nk-tree__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-13); line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-tree__label--folder { font-weight: var(--font-weight-medium); }
+.nk-tree__label--folder { font-weight: var(--font-weight-label); }
 .nk-tree__label--muted { color: var(--color-on-card-muted); font-style: italic; }
 
 /* Trailing count badge: accent-soft wash + a cyan label mixed with the card's ink (modified-child / done-total). */
-.nk-tree__badge { flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+.nk-tree__badge { box-sizing: border-box; flex: 0 0 auto; font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   font-family: var(--font-family-mono); line-height: 1; padding: var(--space-0-5) var(--space-1);
   border-radius: var(--radius-track); color: ${softInk('var(--color-accent-primary)')}; background: var(--color-accent-primary-soft);
   border: var(--space-px) solid color-mix(in srgb, var(--color-accent-primary) 26%, transparent); }
 
 /* A lazily-loading child row is a small spinner on the muted track. */
-.nk-tree__spin { width: 13px; height: 13px; border-radius: var(--radius-pill);
+.nk-tree__spin { box-sizing: border-box; width: 13px; height: 13px; border-radius: var(--radius-pill);
   border: var(--space-0-5) solid var(--color-on-card-muted); border-top-color: transparent;
   display: inline-block; animation: nk-tree-sp .7s linear infinite; }
 @keyframes nk-tree-sp { to { transform: rotate(360deg); } }
@@ -166,7 +166,7 @@ export const NOCKERL_TREE_STYLES = `
 // ChevronRight → ExpandMore, made interpolatable).
 const IconChevron = <NockerlIcon path="m9 6 6 6-6 6" />;
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
-// FolderOpen vs Folder: the open/closed disclosure icon (canonical FileTreeRow).
+// FolderOpen vs Folder: the open/closed disclosure icon (canonical FileTreeRow). Feather: folder.
 const IconFolder = (open: boolean) =>
   open ? (
     <NockerlIcon>
@@ -177,6 +177,7 @@ const IconFolder = (open: boolean) =>
     <NockerlIcon path="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
   );
 const IconCode = <NockerlIcon path="m8 7-5 5 5 5m8-10 5 5-5 5" />;   // shared code glyph (ts / kotlin / css)
+// Lucide: code, braces. Feather: image, file-text.
 const FILE_ICON: Record<NockerlTreeFileType, React.ReactNode> = {
   folder: IconFolder(false), typescript: IconCode, kotlin: IconCode, css: IconCode,
   json: <NockerlIcon path="M7 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2M17 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2" />,
@@ -309,7 +310,7 @@ function Rails({ depth }: { depth: number }) {
 }
 
 /** A non-interactive child row: a lazily-loading spinner or an empty-folder note. */
-function PlaceholderRow({ depth, label, spinner }: { depth: number; label: string; spinner?: boolean }) {
+function PlaceholderRow({ depth, label, spinner }: { depth: number; label: string; spinner?: boolean | undefined }) {
   return (
     <div className="nk-tree__row" aria-hidden="true">
       <Rails depth={depth} />
@@ -321,24 +322,24 @@ function PlaceholderRow({ depth, label, spinner }: { depth: number; label: strin
 }
 
 export interface NockerlTreeProps {
-  /** The recursive forest. Auto-expand root folders on first load to match the canonical behaviour. */
+  /** The first rows, with everything in them. */
   nodes: NockerlTreeNode[];
-  /** `single`: one selected node (a cyan ring + cyan ink, no fill). `multi`: tri-state checkboxes that propagate parent↔child. */
-  selectable?: NockerlTreeSelectable;
-  /** REQUIRED accessible name for the `role="tree"` container. */
+  /** `single` chooses one file. `multi` puts a checkbox into every row, and the one of a folder counts for every file in it. */
+  selectable?: NockerlTreeSelectable | undefined;
+  /** What it is, for a screen reader. */
   ariaLabel: string;
-  /** Controlled set of expanded folder ids. */
+  /** The ids of the open folders. You keep them, so you also say which ones are open in the beginning. */
   expandedIds: Set<string>;
-  /** Fired with the next expanded set when a chevron (or a folder row) toggles. */
-  onToggleExpand?: (next: Set<string>) => void;
-  /** Selected node id (single-select). */
-  selectedId?: string | null;
-  /** Fired when a leaf is activated (single-select). */
-  onSelect?: (id: string) => void;
-  /** Checked leaf ids (multi-select). A folder reads on / off / mixed from its descendants. */
-  checkedIds?: Set<string>;
-  /** Fired when a node toggles its whole leaf-subtree (multi-select). */
-  onCheckedChange?: (next: Set<string>) => void;
+  /** Called with the ids of all open folders when somebody opens or closes one. */
+  onToggleExpand?: ((next: Set<string>) => void) | undefined;
+  /** With `single`: the id of the chosen file. It has a thin cyan line around it and cyan letters. */
+  selectedId?: string | null | undefined;
+  /** With `single`: called with the id of a file that somebody clicks. A click on a folder opens it. */
+  onSelect?: ((id: string) => void) | undefined;
+  /** With `multi`: the ids of all chosen files. A folder finds out by itself whether all, some or none of its files are chosen. */
+  checkedIds?: Set<string> | undefined;
+  /** With `multi`: called with the ids of all chosen files. */
+  onCheckedChange?: ((next: Set<string>) => void) | undefined;
 }
 
 /**
@@ -424,11 +425,11 @@ export function NockerlTree({
     if (e.key === 'ArrowDown' && idx < flat.length - 1) focusRow(flat[idx + 1]!);
     else if (e.key === 'ArrowUp' && idx > 0) focusRow(flat[idx - 1]!);
     else if (e.key === 'ArrowRight' && node?.kind === 'folder') {
-      // expand, then enter: if already open, move into the first child; else open it.
+      // expand, then enter: if already open, move into the first child; else open it. One that is off stays as it is.
       if (open) { if (node.children?.[0]) focusRow(node.children[0].id); }
-      else toggle(node.id);
+      else if (!node.disabled) toggle(node.id);
     } else if (e.key === 'ArrowLeft') {
-      if (open) toggle(node!.id);                                                     // collapse, then climb
+      if (open && !node.disabled) toggle(node.id);                                    // collapse, then climb
       else if (path && path.length > 1) focusRow(path[path.length - 2]!.id);
     } else if (e.key === 'Home' && flat[0]) focusRow(flat[0]);
     else if (e.key === 'End' && flat.length) focusRow(flat[flat.length - 1]!);

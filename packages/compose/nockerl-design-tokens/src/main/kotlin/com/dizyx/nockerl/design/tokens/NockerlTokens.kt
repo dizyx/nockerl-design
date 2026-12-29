@@ -433,6 +433,7 @@ object NockerlSize {
     val chartMin = 92.dp
     val panelMin = 132.dp
     val selectMaxHeight = 400.dp
+    val sheetMax = 640.dp
     val containerXs = 216.dp
     val containerSm = 220.dp
     val containerMd = 264.dp
@@ -460,14 +461,14 @@ object NockerlType {
     val headlineSmall = NockerlTextStyle("Outfit", 500, 20.sp, 28.sp)
     val titleLarge = NockerlTextStyle("Outfit", 500, 18.sp, 26.sp)
     val titleMedium = NockerlTextStyle("Outfit", 500, 16.sp, 24.sp)
-    val titleSmall = NockerlTextStyle("Outfit", 500, 14.sp, 20.sp)
+    val titleSmall = NockerlTextStyle("Outfit", 400, 14.sp, 20.sp)
     val bodyLarge = NockerlTextStyle("Outfit", 300, 16.sp, 24.sp)
     val bodyMedium = NockerlTextStyle("Outfit", 300, 14.sp, 20.sp)
     val bodySmall = NockerlTextStyle("Outfit", 300, 12.sp, 16.sp)
     val labelLarge = NockerlTextStyle("Outfit", 300, 14.sp, 20.sp)
     val labelMedium = NockerlTextStyle("Outfit", 300, 12.sp, 16.sp)
     val labelSmall = NockerlTextStyle("Outfit", 300, 10.sp, 14.sp)
-    val eyebrow = NockerlTextStyle("Outfit", 500, 12.sp, 16.sp)
+    val eyebrow = NockerlTextStyle("Outfit", 400, 12.sp, 16.sp)
 }
 
 /** Motion durations (integer milliseconds). */

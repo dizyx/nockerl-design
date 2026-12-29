@@ -32,25 +32,31 @@ import type { ComposeContract } from '../compose-contract.js';
 export type NockerlJobState = 'queued' | 'running' | 'success' | 'warning' | 'error';
 
 export interface NockerlJobRowProps {
-  /** The job / notification title (the row's accessible name). */
+  /** What it is about. */
   title: string;
-  /** Supporting detail line ("finished in 4m 12s · 3,412 documents"). */
-  detail?: string;
-  /** Job state → the leading mark: the status icon, a live spinner, or a muted clock. */
+  /** One line more, in gray. */
+  detail?: string | undefined;
+  /**
+   * How it is going: `queued` has a gray clock, `running` a sign that turns, `success` a green check, and `warning` and `error` have their signs in
+   * yellow and red.
+   */
   state: NockerlJobState;
-  /** Relative timestamp display label ("2m ago"), the Timeline time idiom. */
-  time?: string;
-  /** Machine-readable instant for the timestamp (ISO). Surfaces as the row's title attr. */
-  dateTime?: string;
-  /** Unread: full-strength ink. Read rows dim. Defaults to read. */
-  unread?: boolean;
-  /** Grouped-notification count → a trailing accent NockerlBadge (unread only). */
-  count?: number;
-  /** Extra trailing node (a NockerlChip, an action) rendered after the badge. */
+  /** When it was, ready to read: "2m ago". */
+  time?: string | undefined;
+  /** The exact time. The browser shows it under the mouse. */
+  dateTime?: string | undefined;
+  /** Nobody has read it yet, so its words are stronger. */
+  unread?: boolean | undefined;
+  /** How many messages it stands for. Only a row that is `unread` shows it. */
+  count?: number | undefined;
+  /** What stands at the end, like a button. */
   trailing?: ReactNode;
+  /** Called when somebody clicks the row. */
   onSelect?: (() => void) | undefined;
-  disabled?: boolean;
-  className?: string;
+  /** Dims the row, and nobody can click it. */
+  disabled?: boolean | undefined;
+  /** A class for the row. */
+  className?: string | undefined;
 }
 
 // The shell only voices READ-dimming and the leading queued/running slot metrics.
@@ -68,7 +74,7 @@ export const NOCKERL_JOB_ROW_STYLES = `
 .nk-jr__queued { display: inline-flex; color: var(--color-on-card-muted); }
 `;
 
-// A muted clock for `queued`: waiting is not a status (no warm color, no cyan).
+// A muted clock for `queued`: waiting is not a status (no warm color, no cyan). Lucide: clock.
 const IconClock = (
   <NockerlIcon>
     <circle cx="12" cy="12" r="9" />
@@ -115,22 +121,20 @@ export function NockerlJobRow({
       <NockerlListItem
         className={['nk-jr', unread ? 'nk-jr--unread' : 'nk-jr--read', className].filter(Boolean).join(' ')}
         primary={title}
-        {...(detail !== undefined ? { secondary: detail } : {})}
-        {...(status !== undefined ? { status } : {})}
-        {...(leading !== undefined ? { leadingIcon: leading } : {})}
-        {...(time !== undefined ? { value: time } : {})}
-        {...(badge || trailing
-          ? {
-              trailing: (
-                <>
-                  {badge}
-                  {trailing}
-                </>
-              ),
-            }
-          : {})}
-        {...(dateTime !== undefined ? { title: dateTime } : {})}
-        {...(onSelect !== undefined ? { onSelect } : {})}
+        secondary={detail}
+        status={status}
+        leadingIcon={leading}
+        value={time}
+        trailing={
+          badge || trailing ? (
+            <>
+              {badge}
+              {trailing}
+            </>
+          ) : undefined
+        }
+        title={dateTime}
+        onSelect={onSelect}
         disabled={disabled}
       />
       <ComponentStyles name="job-row" css={NOCKERL_JOB_ROW_STYLES} />

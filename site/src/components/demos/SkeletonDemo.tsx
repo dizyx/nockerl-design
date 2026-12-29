@@ -15,65 +15,20 @@
  * Voice doesn't use it. So the SYSTEM is designed ORIGINALLY from the laws here
  * and the drift is flagged on the page.
  *
- * Laws, verbatim:
- *   • a block is a RECESSED well: a muted surface stepped BELOW its card (the
- *     inverse of a lifted card) with a faint inner shadow. Sinks, never glows.
- *   • the SHIMMER is a token highlight that travels with `transform` ONLY. The
- *     fill is static and never tweens (CSS can't cross-fade gradients; the law).
- *     The pulse variant animates `opacity`. Both subtle, not decorative pulsing.
- *   • each block's radius matches the real thing it replaces (avatar = pill,
- *     thumb = card, button = control, chip = pill, line = track). Honest silhouette.
- *   • prefers-reduced-motion FREEZES to a calm static placeholder.
- *   • presentational: aria-hidden, wrapped in ONE aria-busy/aria-live status so
- *     AT hears one announcement, not a wall of empty boxes.
+ * The shapes are the REAL NockerlSkeleton, and NockerlSkeletonGroup says what is loading, so
+ * AT hears one announcement, not a wall of empty boxes.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
  * var(--token) (docs/demo-token-contract.md). Literals remain only for pure
  * geometry (avatar/thumb dimensions, sweep width) and the transition curve.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { NockerlButton, NockerlIcon, NockerlSegmentedControl, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlIcon, NockerlSegmentedControl, NockerlSkeleton, NockerlSkeletonGroup, NockerlSurface, type NockerlSkeletonMotion } from '@dizyx/nockerl-react';
 
-export type SkeletonShape = 'line' | 'avatar' | 'thumb' | 'button' | 'chip';
-export type SkeletonMotion = 'shimmer' | 'pulse';
-
-// The placeholder block is a RECESSED well: a muted surface stepped BELOW the
-// card (mixed toward the canvas/shadow), with a faint inner shadow. The shimmer
-// is a single token-built highlight that travels with transform only, so the block
-// fill never tweens. The pulse variant animates opacity instead. All tokens.
 const STYLES = `
 .nk-sk-demo { font-family: var(--font-family-sans); color: var(--color-on-card); max-width: 560px; }
 .nk-sk-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
-
-/* ── The base placeholder block: a recessed well, not a lifted card ─────────── */
-/* muted surface stepped BELOW its card (toward the ground); inner shadow = sinks,
-   the inverse of a card's drop shadow + catch-light. Never a glow. */
-.nk-sk { position: relative; overflow: hidden; border-radius: var(--radius-track);
-  background: color-mix(in srgb, var(--color-card-surface1) 62%, var(--color-canvas));
-  box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent); }
-/* the SHIMMER sweep: a CONTRASTING band that TRAVELS with transform only (the fill never
-   tweens; law). Uses on-card, not surface-highlight (that catch-light is ~6% white → invisible
-   on the dark skeleton and white-on-white in light). on-card flips per theme (light band on
-   dark, subtle dark band on light), so the sweep reads in BOTH. */
-.nk-sk--shimmer::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 60%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-on-card) 14%, transparent), transparent);
-  transform: translateX(-120%); animation: nk-sk-sweep 1.6s cubic-bezier(.4,0,.2,1) infinite; }
-/* the PULSE variant: opacity only (interpolatable), no travelling highlight */
-.nk-sk--pulse { animation: nk-sk-pulse 1.6s ease-in-out infinite; }
-@keyframes nk-sk-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(280%); } }
-@keyframes nk-sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-
-/* shape radii MATCH the real thing each block replaces (honest silhouette) */
-.nk-sk--line   { height: var(--font-size-12); border-radius: var(--radius-track); }
-.nk-sk--line-lg { height: var(--font-size-16); border-radius: var(--radius-track); }
-.nk-sk--avatar { border-radius: var(--radius-pill); flex: 0 0 auto; }
-.nk-sk--thumb  { border-radius: var(--radius-card); }
-.nk-sk--button { height: var(--space-10); border-radius: var(--radius-control); }
-.nk-sk--chip   { height: var(--space-6); border-radius: var(--radius-pill); }
-
-/* a text BLOCK: stacked lines with a consistent gap; the LAST line is shorter */
-.nk-sk-lines { display: flex; flex-direction: column; gap: var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── The containing CARD: depth lives HERE (lifted), skeletons sit recessed ──── */
 /* Bg / hairline / radius / shadow come from the NockerlSurface primitive; only padding stays. */
@@ -83,10 +38,7 @@ const STYLES = `
 
 /* a CARD skeleton: thumb → title line → two body lines (last shorter) → chips */
 .nk-sk-cardbody { display: flex; flex-direction: column; gap: var(--space-3); }
-.nk-sk-cardbody .nk-sk--thumb { height: 132px; width: 100%; }
 .nk-sk-chiprow { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
-.nk-sk-chiprow .nk-sk--chip { width: var(--space-16); }
-.nk-sk-chiprow .nk-sk--chip.is-short { width: var(--space-12); }
 
 /* a LIST-ROW skeleton: avatar → two stacked lines → trailing value, aligned to
    the real list row (avatar 28, min-height clears the 48dp law). A SHARED grid
@@ -96,7 +48,6 @@ const STYLES = `
   align-items: center; column-gap: var(--space-3);
   padding: var(--space-3) var(--space-4); min-height: calc(var(--space-12) + var(--space-2)); }
 .nk-sk-row + .nk-sk-row { border-top: var(--space-px) solid var(--color-card-hairline); }
-.nk-sk-row .nk-sk--avatar { width: 28px; height: 28px; }
 .nk-sk-row__text { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-sk-row__trail { display: flex; align-items: center; justify-content: flex-end; }
 .nk-sk-card--rows { padding: 0; overflow: hidden; }
@@ -108,14 +59,13 @@ const STYLES = `
   align-items: center; padding: var(--space-3) var(--space-4); }
 .nk-sk-trow + .nk-sk-trow { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-sk-trow--head { background: color-mix(in srgb, var(--color-on-card) 4%, transparent); }
-.nk-sk-trow--head .nk-sk--line { height: var(--font-size-10); opacity: .8; }
 .nk-sk-table p { margin: 0; }
 
 /* a CHAT-MESSAGE skeleton: avatar → a bubble holding stacked lines (last short).
    The bubble itself uses the bubble radius, so it matches a real message. A shared
    grid template (avatar track · bubble track) pins the bubble's left edge. */
 .nk-sk-chat { display: grid; grid-template-columns: var(--space-8) 1fr; column-gap: var(--space-3); align-items: start; }
-.nk-sk-chat .nk-sk--avatar, .nk-sk-chat .nk-ld-avatar { width: 32px; height: 32px; }
+.nk-sk-chat .nk-ld-avatar { width: 32px; height: 32px; }
 .nk-sk-bubble { min-width: 0; max-width: 78%;
   background: var(--color-card-surface2);
   border: var(--space-px) solid var(--color-card-hairline);
@@ -134,16 +84,16 @@ const STYLES = `
 .nk-ld-body { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-ld-chiprow { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 .nk-ld-chip { height: var(--space-6); border-radius: var(--radius-pill); padding: 0 var(--space-3);
-  display: inline-flex; align-items: center; font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+  display: inline-flex; align-items: center; font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-normal); background: var(--color-accent-primary-soft); color: var(--color-accent-primary); }
 .nk-ld-row { display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4); min-height: calc(var(--space-12) + var(--space-2)); }
 .nk-ld-row + .nk-ld-row { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-ld-avatar { width: 28px; height: 28px; border-radius: var(--radius-pill); flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center; background: var(--color-card-surface3);
-  color: var(--color-on-card); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card); font-size: var(--font-size-12); font-weight: var(--font-weight-label); }
 .nk-ld-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-ld-row__p { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20);
+.nk-ld-row__p { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 .nk-ld-row__s { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
@@ -163,36 +113,16 @@ const STYLES = `
 .nk-sk-stack { margin-top: var(--space-6); }
 /* a horizontal cluster (avatar + text, button + chips), vertically centered */
 .nk-sk-hrow { display: flex; align-items: center; gap: var(--space-3); }
-/* visually-hidden live region: one announcement for AT, no empty boxes read out */
+/* visually-hidden: for AT, that everything is there */
 .nk-sk-sr { position: absolute; width: var(--space-px); height: var(--space-px);
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* reduced motion: FREEZE to a calm static placeholder, no infinite animation */
-@media (prefers-reduced-motion: reduce) {
-  .nk-sk--shimmer::after { animation: none; transform: translateX(-120%); opacity: 0; }
-  .nk-sk--pulse { animation: none; opacity: .85; }
-}
 `;
 
-type BlockProps = { shape: SkeletonShape; motion: SkeletonMotion; width?: string; className?: string };
-
-/** A single skeleton block, the unit the spec documents. */
-function Block({ shape, motion, width, className = '' }: BlockProps) {
-  const dim = shape === 'avatar' ? { width, height: width } : { width };
-  return (
-    <span aria-hidden="true" className={`nk-sk nk-sk--${shape} nk-sk--${motion} ${className}`} style={dim} />
-  );
-}
-
-/** A text block: N stacked lines with the LAST line shorter (honest paragraph). */
-function Lines({ count, motion }: { count: number; motion: SkeletonMotion }) {
-  return (
-    <span className="nk-sk-lines">
-      {Array.from({ length: count }).map((_, i) => (
-        <Block key={i} shape="line" motion={motion} width={i === count - 1 ? '58%' : '100%'} />
-      ))}
-    </span>
-  );
+/** While it loads, the group says so once, and gives every shape in it the same motion. */
+function Region({ loading, motion, children, ...rest }: { id: string; loading: boolean; motion: NockerlSkeletonMotion; children: React.ReactNode }) {
+  if (!loading) return <div {...rest}>{children}</div>;
+  return <NockerlSkeletonGroup {...rest} label="Loading content…" motion={motion}>{children}</NockerlSkeletonGroup>;
 }
 
 const IconImg = (
@@ -203,7 +133,7 @@ const IconImg = (
   </NockerlIcon>
 );
 
-function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
+function CardSpecimen({ loaded }: { loaded: boolean }) {
   if (loaded) {
     return (
       <NockerlSurface level={2} className="nk-sk-card">
@@ -211,8 +141,8 @@ function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
           <div className="nk-ld-thumb">{IconImg}</div>
           <h4 className="nk-ld-title">Gateway refactor</h4>
           <p className="nk-ld-body">
-            Streamed the SSE handler into its own module and added back-pressure on the
-            assistant placeholder queue.
+            The answers of the server have a module of their own now, and a slow reader doesn't hold up
+            the others.
           </p>
           <div className="nk-ld-chiprow">
             <span className="nk-ld-chip">api-server</span>
@@ -225,12 +155,12 @@ function CardSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
   return (
     <NockerlSurface level={2} className="nk-sk-card" aria-hidden="true">
       <div className="nk-sk-cardbody">
-        <Block shape="thumb" motion={motion} />
-        <Block shape="line" className="nk-sk--line-lg" motion={motion} width="64%" />
-        <Lines count={2} motion={motion} />
+        <NockerlSkeleton shape="thumb" />
+        <NockerlSkeleton shape="heading" width="64%" />
+        <NockerlSkeleton lines={2} />
         <span className="nk-sk-chiprow">
-          <Block shape="chip" motion={motion} />
-          <Block shape="chip" className="is-short" motion={motion} />
+          <NockerlSkeleton shape="chip" />
+          <NockerlSkeleton shape="chip" width="var(--space-12)" />
         </span>
       </div>
     </NockerlSurface>
@@ -243,7 +173,7 @@ const ROWS = [
   { initials: 'DD', p: 'dueydo · failed deploy', s: 'Error · build exited 1', v: '3h' },
 ];
 
-function ListSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
+function ListSpecimen({ loaded }: { loaded: boolean }) {
   if (loaded) {
     return (
       <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows">
@@ -264,13 +194,13 @@ function ListSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
     <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
       {ROWS.map((_, i) => (
         <div className="nk-sk-row" key={i}>
-          <Block shape="avatar" motion={motion} width="28px" />
+          <NockerlSkeleton shape="avatar" size={28} />
           <span className="nk-sk-row__text">
-            <Block shape="line" motion={motion} width="100%" />
-            <Block shape="line" motion={motion} width="60%" />
+            <NockerlSkeleton />
+            <NockerlSkeleton width="60%" />
           </span>
           <span className="nk-sk-row__trail">
-            <Block shape="line" motion={motion} width="100%" />
+            <NockerlSkeleton />
           </span>
         </div>
       ))}
@@ -285,7 +215,7 @@ const TROWS = [
   ['Whisper-large', 'n/a', '880'],
 ];
 
-function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
+function TableSpecimen({ loaded }: { loaded: boolean }) {
   if (loaded) {
     return (
       <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows">
@@ -306,15 +236,13 @@ function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMo
     <NockerlSurface level={2} className="nk-sk-card nk-sk-card--rows" aria-hidden="true">
       <div className="nk-sk-table">
         <div className="nk-sk-trow nk-sk-trow--head">
-          <Block shape="line" motion={motion} width="50%" />
-          <Block shape="line" motion={motion} width="60%" />
-          <Block shape="line" motion={motion} width="50%" />
+          {['50%', '60%', '50%'].map((width, i) => <NockerlSkeleton key={i} width={width} height="var(--font-size-10)" style={{ opacity: 0.8 }} />)}
         </div>
         {TROWS.map((_, i) => (
           <div className="nk-sk-trow" key={i}>
-            <Block shape="line" motion={motion} width="82%" />
-            <Block shape="line" motion={motion} width="54%" />
-            <Block shape="line" motion={motion} width="46%" />
+            <NockerlSkeleton width="82%" />
+            <NockerlSkeleton width="54%" />
+            <NockerlSkeleton width="46%" />
           </div>
         ))}
       </div>
@@ -322,7 +250,7 @@ function TableSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMo
   );
 }
 
-function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMotion }) {
+function ChatSpecimen({ loaded }: { loaded: boolean }) {
   if (loaded) {
     return (
       <NockerlSurface level={2} className="nk-sk-card">
@@ -330,8 +258,8 @@ function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
           <span className="nk-ld-avatar">AI</span>
           <div className="nk-sk-bubble">
             <p className="nk-ld-body" style={{ color: 'var(--color-on-card)' }}>
-              Pulled the real loading treatments from both apps, then designed the skeleton
-              from the laws so the bubble never reflows when the answer streams in.
+              I have looked at both apps. The message keeps its size while the answer comes in, so nothing
+              around it moves.
             </p>
           </div>
         </div>
@@ -341,11 +269,11 @@ function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
   return (
     <NockerlSurface level={2} className="nk-sk-card" aria-hidden="true">
       <div className="nk-sk-chat">
-        <Block shape="avatar" motion={motion} width="32px" />
+        <NockerlSkeleton shape="avatar" size={32} />
         <div className="nk-sk-bubble">
-          <Block shape="line" motion={motion} width="100%" />
-          <Block shape="line" motion={motion} width="92%" />
-          <Block shape="line" motion={motion} width="56%" />
+          <NockerlSkeleton />
+          <NockerlSkeleton width="92%" />
+          <NockerlSkeleton width="56%" />
         </div>
       </div>
     </NockerlSurface>
@@ -359,13 +287,9 @@ function ChatSpecimen({ loaded, motion }: { loaded: boolean; motion: SkeletonMot
  * the composed skeletons (card, list row, table, chat message) match the real
  * components' footprints, aria-hidden under one aria-busy/aria-live status.
  */
-/** LEAF, rendering placeholder shimmer SHAPES (line/avatar/thumb/button/chip); the
- *  shapes are deliberately raw geometry (not facsimiles of the real primitives). */
-export const compose = { tier: 'leaf' } satisfies ComposeContract;
-
 export default function SkeletonDemo() {
   const [loaded, setLoaded] = useState(false);
-  const [motion, setMotion] = useState<SkeletonMotion>('shimmer');
+  const [motion, setMotion] = useState<NockerlSkeletonMotion>('shimmer');
   const regionId = useId();
 
   // Auto-resolve once on mount so the page demonstrates the load→content beat,
@@ -384,16 +308,16 @@ export default function SkeletonDemo() {
 
       <div className="nk-sk-bar">
         <NockerlButton
-          text={loaded ? 'Show skeleton' : 'Reveal content'}
+          text={loaded ? 'Show the boxes' : 'Show the content'}
           variant="secondary"
           size="md"
           onClick={() => setLoaded((v) => !v)}
         />
         <NockerlSegmentedControl
-          label="Skeleton animation"
+          label="How it moves"
           size="sm"
           value={motion}
-          onChange={(v) => setMotion(v as SkeletonMotion)}
+          onChange={(v) => setMotion(v as NockerlSkeletonMotion)}
           segments={[
             { value: 'shimmer', label: 'Shimmer' },
             { value: 'pulse', label: 'Pulse' },
@@ -401,13 +325,12 @@ export default function SkeletonDemo() {
         />
       </div>
 
-      {/* One status for AT, not one announcement per empty box. */}
-      <span className="nk-sk-sr" role="status" aria-live="polite" aria-busy={!loaded}>
-        {loaded ? 'Content loaded' : 'Loading content…'}
+      <span className="nk-sk-sr" role="status">
+        {loaded && 'Content loaded'}
       </span>
 
-      <div id={regionId}>
-        <p className="nk-sk-demo__lbl">Primitive shapes: block, avatar, thumb, button, chip</p>
+      <Region id={regionId} loading={!loaded} motion={motion}>
+        <p className="nk-sk-demo__lbl">The shapes: a line, a round picture, a button and a chip</p>
         <NockerlSurface level={2} className="nk-sk-card" aria-hidden={!loaded ? 'true' : undefined}>
           {loaded ? (
             <div className="nk-ld-card">
@@ -419,8 +342,8 @@ export default function SkeletonDemo() {
                 </span>
               </div>
               <p className="nk-ld-body" style={{ color: 'var(--color-on-card)' }}>
-                A skeleton mirrors the shape of what is loading, so nothing shifts when the
-                real data lands.
+                The boxes have the size of what is coming, so nothing moves when it is
+                there.
               </p>
               <div className="nk-ld-chiprow">
                 <span className="nk-ld-chip">primary</span>
@@ -430,18 +353,18 @@ export default function SkeletonDemo() {
           ) : (
             <div className="nk-sk-cardbody">
               <div className="nk-sk-hrow">
-                <Block shape="avatar" motion={motion} width="36px" />
+                <NockerlSkeleton shape="avatar" size={36} />
                 <span className="nk-sk-row__text">
-                  <Block shape="line" motion={motion} width="58%" />
-                  <Block shape="line" motion={motion} width="38%" />
+                  <NockerlSkeleton width="58%" />
+                  <NockerlSkeleton width="38%" />
                 </span>
               </div>
-              <Lines count={3} motion={motion} />
+              <NockerlSkeleton lines={3} />
               <div className="nk-sk-hrow">
-                <Block shape="button" motion={motion} width="var(--space-16)" />
+                <NockerlSkeleton shape="button" />
                 <span className="nk-sk-chiprow" style={{ marginTop: 0 }}>
-                  <Block shape="chip" motion={motion} />
-                  <Block shape="chip" className="is-short" motion={motion} />
+                  <NockerlSkeleton shape="chip" />
+                  <NockerlSkeleton shape="chip" width="var(--space-12)" />
                 </span>
               </div>
             </div>
@@ -449,19 +372,18 @@ export default function SkeletonDemo() {
         </NockerlSurface>
 
         <p className="nk-sk-demo__lbl" style={{ marginTop: 'var(--space-8)' }}>
-          Composed skeletons: same footprint as the real component
+          Put together: a card, a message, a list and a table
         </p>
         <div className="nk-sk-grid">
-          <CardSpecimen loaded={loaded} motion={motion} />
-          <ChatSpecimen loaded={loaded} motion={motion} />
+          <CardSpecimen loaded={loaded} />
+          <ChatSpecimen loaded={loaded} />
         </div>
-        <div className="nk-sk-stack"><ListSpecimen loaded={loaded} motion={motion} /></div>
-        <div className="nk-sk-stack"><TableSpecimen loaded={loaded} motion={motion} /></div>
-      </div>
+        <div className="nk-sk-stack"><ListSpecimen loaded={loaded} /></div>
+        <div className="nk-sk-stack"><TableSpecimen loaded={loaded} /></div>
+      </Region>
 
       <p className="nk-sk-note">
-        State: <b>{loaded ? 'content' : 'skeleton'}</b> · motion <b>{motion}</b>. Toggle it;
-        the footprint holds, so the layout never jumps.
+        Now: <b>{loaded ? 'the content' : 'the boxes'}</b>
       </p>
     </div>
   );

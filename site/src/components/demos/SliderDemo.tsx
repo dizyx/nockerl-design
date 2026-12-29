@@ -34,15 +34,15 @@ import { NockerlRangeSlider, NockerlSlider, fmt } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-sl-demo { font-family: var(--font-family-sans); color: var(--color-on-card); max-width: 560px; }
 .nk-sl-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sl-block + .nk-sl-block { margin-top: var(--space-8); }
 
 /* The readout line: label LEFT, value RIGHT (mono), on the SAME baseline. */
 .nk-sl-read { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.nk-sl-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
-.nk-sl-read__val { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-sl-read__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); }
+.nk-sl-read__val { font-family: var(--font-family-mono); font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   color: var(--color-on-card); font-variant-numeric: tabular-nums; }
-.nk-sl-read__val em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-sl-read__val em { font-style: normal; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sl-read__val--accent { color: var(--color-accent-primary); }
 
 /* The min/max scale row under a plain slider: mono / size-10 / muted, justified ends. */
@@ -92,7 +92,7 @@ export default function SliderDemo() {
 
       {/* ── SINGLE: live readout, drag or arrow ───────────────────────────── */}
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Single value: drag the thumb, or tab to it and use the arrows</p>
+        <p className="nk-sl-demo__lbl">One value. Drag it, or use the arrow keys</p>
         <Readout label="Output volume">{vol}<em>%</em></Readout>
         <NockerlSlider value={vol} onChange={setVol} min={0} max={100} step={1} unit="%" label="Output volume" />
         <Scale lo="0%" hi="100%" />
@@ -100,14 +100,14 @@ export default function SliderDemo() {
 
       {/* ── STEPPED: tick marks + snapping + a value bubble on the thumb ───── */}
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Stepped: snaps to ticks; the value bubble rides the thumb on hover / focus / drag</p>
+        <p className="nk-sl-demo__lbl">With a mark for each step</p>
         <Readout label="Render quality">{quality}<em> / 6</em></Readout>
         <NockerlSlider value={quality} onChange={setQuality} min={0} max={6} step={1} label="Render quality" ticks />
       </div>
 
       {/* ── RANGE: two thumbs that can't cross; fill sits BETWEEN ──────────── */}
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Range: two thumbs (min / max) that can't cross; each is its own labeled slider</p>
+        <p className="nk-sl-demo__lbl">A range, with two handles that never pass each other</p>
         <Readout label="Price band">${range.lo}<em> to </em>${range.hi}</Readout>
         <NockerlRangeSlider low={range.lo} high={range.hi} onChange={(lo, hi) => setRange({ lo, hi })} min={0} max={100} step={5} unit="$" label="Price band" />
         <Scale lo="$0" hi="$100" />
@@ -115,24 +115,24 @@ export default function SliderDemo() {
 
       {/* ── REAL SAMPLING: the Android SAMPLING_KNOB_SPECS ranges verbatim ─── */}
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Sampling: the real Local Engine knob ranges (Sampling.kt); value is mono, accent when set</p>
+        <p className="nk-sl-demo__lbl">How a model answers</p>
         <Readout label="Temperature" accent>{fmt(temp, 0.05)}</Readout>
         <NockerlSlider value={temp} onChange={setTemp} min={0.1} max={2.0} step={0.05} label="Temperature" />
-        <Readout label="Top-P (nucleus)" accent top>{fmt(topP, 0.01)}</Readout>
-        <NockerlSlider value={topP} onChange={setTopP} min={0} max={1} step={0.01} label="Top-P (nucleus)" />
+        <Readout label="Top-P" accent top>{fmt(topP, 0.01)}</Readout>
+        <NockerlSlider value={topP} onChange={setTopP} min={0} max={1} step={0.01} label="Top-P" />
         <Readout label="Top-K" accent top>{fmt(topK, 1)}</Readout>
         <NockerlSlider value={topK} onChange={setTopK} min={0} max={200} step={1} label="Top-K" />
       </div>
 
       {/* ── DISABLED + SIZES ───────────────────────────────────────────────── */}
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Disabled: inert, still legible</p>
+        <p className="nk-sl-demo__lbl">Turned off</p>
         <Readout label="Locked by policy">60<em>%</em></Readout>
         <NockerlSlider value={60} onChange={() => {}} min={0} max={100} step={1} unit="%" label="Locked by policy" disabled />
       </div>
 
       <div className="nk-sl-block">
-        <p className="nk-sl-demo__lbl">Sizes: sm and md</p>
+        <p className="nk-sl-demo__lbl">The two sizes</p>
         <Readout label="Small">{undefined}</Readout>
         <NockerlSlider value={vol} onChange={setVol} min={0} max={100} step={1} unit="%" label="Small slider" size="sm" />
         <Readout label="Medium" top>{undefined}</Readout>
@@ -140,7 +140,7 @@ export default function SliderDemo() {
       </div>
 
       <p className="nk-sl-demo__foot">
-        Track + fill + thumb are all <b>var(--token)</b>. The track is a recessed well, the fill is the plain cyan accent, the thumb is a lifted disc (neutral shadow + catch-light, never a glow). Only transform / shadow / brightness move; no fill tweens. The island is live.
+        With the keyboard, <b>←</b> and <b>→</b> go one step, and ten with <b>Shift</b>. <b>Home</b> and <b>End</b> go to the two ends.
       </p>
     </div>
   );

@@ -1,21 +1,8 @@
 /**
- * NockerlFileExplorer, the dev-console FILE EXPLORER SHELL. Per the
- * de-phantom verdict this is deliberately a THIN SHELL over the shipped pieces. It
- * invents no tree, no rows, no wells:
+ * NockerlFileExplorer is the files of a project with a title and buttons above them, and a sunken box with a few words
+ * when there are none. The files themselves are a NockerlTree, and everything about them is in there.
  *
- *   • the forest is the real `NockerlTree` (file-type tints, WAI-ARIA keyboard
- *     semantics, controlled expand/select), passed through UNCHANGED;
- *   • the header is an eyebrow title + an open `actions` slot (drop NockerlIconButtons
- *     or a NockerlMenu trigger in, since the shell owns no controls of its own);
- *   • the empty state is the packaged `NockerlWell` (recessed, muted message +
- *     optional action node).
- *
- * Web-first by scope: the TREE core is already cross-platform (Compose + Swift ship
- * NockerlTree); only this chrome is console-specific. Per-NODE context menus stay with
- * the host (wire NockerlMenu to your rows once the tree exposes per-node anchors; that
- * work is tracked as a Tree extension, not shell scope).
- *
- * TOKEN-REACTIVE throughout; literals are pure geometry. No backticks in STYLES.
+ * It exists for the web only. Swift has the tree alone, and Kotlin has neither.
  */
 import type { ReactNode } from 'react';
 import { NockerlTree, type NockerlTreeNode } from './Tree.js';
@@ -24,58 +11,59 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlFileExplorerProps {
-  /** Eyebrow title in the header strip. */
-  title?: string;
-  /** Open header slot (IconButtons, a Menu trigger); the shell owns no controls. */
+  /** The words at the top. */
+  title?: string | undefined;
+  /** Buttons at the top, at the end of the row. */
   actions?: ReactNode;
-  /** The forest (pass-through to NockerlTree). Empty → the built-in empty state. */
+  /** The files and folders, as in a `NockerlTree`. */
   nodes: NockerlTreeNode[];
-  /** Accessible name for the tree (defaults to the title). */
-  ariaLabel?: string;
-  /** Controlled expanded folder ids (pass-through). */
+  /** What the tree is, for a screen reader. Without it, that is the `title`. */
+  ariaLabel?: string | undefined;
+  /** The ids of the open folders. */
   expandedIds: Set<string>;
-  /** Expansion changes (pass-through). */
+  /** Called with the ids of all open folders when somebody opens or closes one. */
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
-  /** Selected node id (single-select explorer mode; pass-through). */
-  selectedId?: string | null;
-  /** Leaf activation (pass-through). */
+  /** The id of the chosen file. */
+  selectedId?: string | null | undefined;
+  /** Called with the id of a file that somebody clicks. */
   onSelect?: ((id: string) => void) | undefined;
-  /** Empty-state title (nodes empty). */
-  emptyTitle?: string;
-  /** Empty-state supporting message. */
-  emptyMessage?: string;
-  /** Optional empty-state action node (e.g. a NockerlButton). */
+  /** What stands there without any files. */
+  emptyTitle?: string | undefined;
+  /** A line below it. */
+  emptyMessage?: string | undefined;
+  /** A button below that. */
   emptyAction?: ReactNode;
-  /** Cap the tree body height; overflow scrolls (the panel, not the page). */
-  maxBodyHeight?: string;
-  /** Extra class on the shell. */
-  className?: string;
+  /** How high the tree gets, as a length in CSS. Then it scrolls. */
+  maxBodyHeight?: string | undefined;
+  /** A class for the element around all of it. */
+  className?: string | undefined;
 }
 
 // The shell is a bordered panel: a CHROME header strip (eyebrow + actions) over the
 // scrolling tree body. The tree rows carry their own selection/hover recipes; the
 // shell adds only the frame. Depth stays quiet (a panel, not a lifted card).
 export const NOCKERL_FILE_EXPLORER_STYLES = `
-.nk-fx { display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+.nk-fx { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
   background: var(--color-card-surface1);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* header strip: chrome plane, eyebrow voice, actions right */
-.nk-fx__head { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto;
+.nk-fx__head { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   background: var(--color-chrome-surface);
   border-bottom: var(--space-px) solid var(--color-chrome-hairline); min-height: var(--space-8); }
 .nk-fx__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-chrome-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-chrome-muted); font-weight: var(--font-weight-label); }
 .nk-fx__actions { display: inline-flex; align-items: center; gap: var(--space-1); flex: 0 0 auto; }
 /* body: the tree scrolls inside the panel */
-.nk-fx__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+.nk-fx__body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
   padding: var(--space-2); max-height: var(--nk-fx-max, none); }
-/* the built-in EMPTY state: the packaged recessed well, centered + quiet */
-.nk-fx__empty { margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
+/* the built-in EMPTY state: the packaged recessed well, centered + quiet. Both classes, because
+   the well has a padding of its own, and otherwise the sheet that comes last decides. */
+.nk-fx__empty.nk-well { box-sizing: border-box; margin: var(--space-3); display: flex; flex-direction: column; align-items: center;
   gap: var(--space-1); padding: var(--space-6) var(--space-4); text-align: center; }
-.nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-fx__empty-title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-fx__empty-msg { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-fx__empty-act { margin-top: var(--space-2); }
 `;
@@ -112,9 +100,9 @@ export function NockerlFileExplorer({
             ariaLabel={ariaLabel ?? title}
             selectable="single"
             expandedIds={expandedIds}
-            {...(onToggleExpand ? { onToggleExpand } : {})}
-            {...(selectedId !== undefined ? { selectedId } : {})}
-            {...(onSelect ? { onSelect } : {})}
+            onToggleExpand={onToggleExpand}
+            selectedId={selectedId}
+            onSelect={onSelect}
           />
         ) : (
           <NockerlWell layout="area" className="nk-fx__empty">

@@ -91,6 +91,17 @@ class CodeRowsTest {
     }
 
     @Test
+    fun `a path that has room in a row stays in one piece`() {
+        assertEquals(
+            listOf("rm -r build site/dist packages/react/dist ", "packages/tokens/dist node_modules/.cache"),
+            rows("rm -r build site/dist packages/react/dist packages/tokens/dist node_modules/.cache", 52),
+        )
+        assertEquals("up to the last letter", listOf("cat ", "a/b/c/d"), rows("cat a/b/c/d", 7))
+        assertEquals("one letter less", listOf("cat a/", "b/c/d"), rows("cat a/b/c/d", 6))
+        assertEquals("wide letters count twice", listOf("cd 漢/", "漢/a"), rows("cd 漢/漢/a", 6))
+    }
+
+    @Test
     fun `only a word that is longer than a row is cut in two`() {
         assertEquals(listOf("run ", "abcdefgh", "ijkl now"), rows("run abcdefghijkl now", 8))
         assertEquals("one letter in each", listOf("a", "b", "c"), rows("abc", 1))
@@ -118,39 +129,60 @@ class CodeRowsTest {
         val found = mutableListOf<String>()
         line.forEachSign { start, end -> found += line.substring(start, end) }
         assertEquals(signs, found)
-        assertEquals(listOf(1, 2, 2, 2, 2, 2, 1, 2, 1), signs.map { it.columns(0, it.length, ::columns) })
+        assertEquals(listOf(1, 2, 2, 2, 2, 2, 1, 2, 1), signs.map { it.columns(0, it.length) })
         assertEquals("two flags", listOf("🇦🇹", "🇩🇪"), rows("🇦🇹🇩🇪", 2))
+    }
+
+    @Test
+    fun `letters that nobody sees are one sign, as wide as their label, and an emoji keeps its own`() {
+        val several = "\u200B\u200D\uFE0F"
+        val signs = listOf("a", "\u202E", "\u0301", "👍🏽", several, "👩‍👧‍👦", "\u00AD", "⚠\uFE0F", "\uFE0F", "b")
+        val line = signs.joinToString("")
+        val found = mutableListOf<String>()
+        line.forEachSign { start, end -> found += line.substring(start, end) }
+        assertEquals(signs, found)
+        val widths = listOf("a", "U+202E", "", "👍", "U+200B +2", "👩", "U+00AD", "⚠ ", "U+FE0F", "b").map { it.length }
+        assertEquals(widths, signs.map { it.columns(0, it.length) })
+    }
+
+    @Test
+    fun `a label is never cut in two`() {
+        assertEquals(listOf("abcd\u200B", "efgh"), rows("abcd\u200Befgh", 10))
+        assertEquals(listOf("abcdefg", "\u200Bhi"), rows("abcdefg\u200Bhi", 8))
+        assertEquals("even when it is longer than a row", listOf("ab", "\u200B", "c"), rows("ab\u200Bc", 4))
     }
 
     @Test
     fun `without a limit a line has one row, and only an endless one has more`() {
         val code = codeLines("short\n${"x".repeat(2_000)}\n${"y".repeat(4_500)}")
-        val rows = rowsOf(code, room = null, ::columns)
+        val rows = rowsOf(code, room = null)
         assertEquals(
             listOf(0 to 0, 1 to 0, 2 to 0, 2 to 2_000, 2 to 4_000),
             (0..<rows.size).map { rows.line(it) to rows.start(it) },
         )
     }
 
-    @Test(timeout = 2_000)
+    // All of them take a second. If one had to go through its line again for each letter, it would be minutes.
+    @Test(timeout = 20_000)
     fun `an odd line does not take long`() {
-        val odd = listOf(" ", "😀", "漢", "e\u0301", "/", "-", "\t", "x")
+        val odd = listOf(" ", "😀", "漢", "e\u0301", "/", "-", "\t", "x", "\u202E", "a\u202E", "👍🏽")
         for (sign in odd) {
             val code = codeLines(sign.repeat(200_000))
-            for (room in listOf(null, 40)) assertTrue(sign, rowsOf(code, room, ::columns).size > 0)
+            for (room in listOf(null, 40)) assertTrue(sign, rowsOf(code, room).size > 0)
         }
     }
 
     @Test
     fun `whatever is in a line, its rows have all of it and fit into the box`() {
         val random = Random(11)
-        val signs = listOf("a", "b", "-", "--", "/", " ", "  ", ".", "漢", "😀", "é")
+        val signs = listOf("a", "b", "-", "--", "/", " ", "  ", ".", "漢", "😀", "é", "\u202E")
         repeat(3_000) {
             val line = List(random.nextInt(60)) { signs.random(random) }.joinToString("")
-            val room = random.nextInt(2, 30)
+            // A label like "U+202E +12" is as wide as ten letters.
+            val room = random.nextInt(11, 40)
             val rows = rows(line, room)
             assertEquals("all of it", line, rows.joinToString(""))
-            val tooWide = rows.filter { it.trimEnd(' ').run { width(0, length, ::columns) } > room }
+            val tooWide = rows.filter { it.trimEnd(' ').run { width(0, length) } > room }
             assertEquals("'$line' in $room", emptyList<String>(), tooWide)
         }
     }
@@ -192,10 +224,7 @@ class CodeRowsTest {
         line: String,
         room: Int,
     ): List<String> {
-        val starts = breaks(line, room, ::columns)
+        val starts = breaks(line, room)
         return starts.mapIndexed { index, start -> line.substring(start, starts.getOrElse(index + 1) { line.length }) }
     }
-
-    /** Android knows this for every sign. For the ones in here, it is this simple. */
-    private fun columns(character: Int): Int = if (character >= 0x2E80) 2 else 1
 }

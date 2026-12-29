@@ -1,18 +1,16 @@
 ---
 title: Status dot
-description: A small semantic state dot for online/idle/busy/offline and success/warning/error/info, with an optional label and a live pulse.
-status: approved
-platforms: [web, android, swift]
+description: A small dot that says how something is doing right now, like online or failed.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import StatusDotDemo from '../../../components/demos/StatusDotDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For how one thing is doing right now, like a session or a server. On the picture of a person, the
+[avatar](/components/avatar/) has one already. A number, or a word like "Draft", is a [badge](/components/badge/).
 
 <Example caption="Live · web">
   <StatusDotDemo client:visible />
@@ -26,24 +24,19 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 import { NockerlStatusDot } from '@dizyx/nockerl-react';
 
-// bare dot: name it so the state is never conveyed by color alone
-<NockerlStatusDot status="success" ariaLabel="Online" />
-
-// dot + label (the label is the accessible text)
-<NockerlStatusDot status="warning" label="Idle" />
-<NockerlStatusDot status="error" label="Busy" />
+// With words beside it.
+<NockerlStatusDot status="success" label="Online" />
 <NockerlStatusDot status="neutral" label="Offline" />
 
-// live: opacity pulse for streaming/recording, an expanding ping
-// ring for "connected"
-<NockerlStatusDot status="info" label="Streaming…" pulse ariaLabel="Streaming" />
-<NockerlStatusDot status="error" pulse ping ariaLabel="Recording" />
+// Alone. A screen reader hears the words, because it can't see
+// the color.
+<NockerlStatusDot status="error" ariaLabel="Failed" />
 
-// anchored to a host corner (the avatar-presence + session-chip
-// idiom); pass the host surface so the dot sits in a matching
-// notch, and outline for a quieter state
-<NockerlStatusDot status="success" surface="var(--color-card-surface1)" ariaLabel="Online" />
-<NockerlStatusDot status="info" outline ariaLabel="Idle" />
+// It is happening right now.
+<NockerlStatusDot status="info" label="Writing…" pulse />
+
+// Only a ring.
+<NockerlStatusDot status="neutral" label="Offline" outline />
 ```
 
 </Fragment>
@@ -55,15 +48,15 @@ import com.dizyx.nockerl.design.components.NockerlStatusDotDefaults
 import com.dizyx.nockerl.design.components.NockerlStatusDotStatus
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// The status decides the color and the default accessible name.
+// The status decides the color and what a screen reader says.
 NockerlStatusDot(status = NockerlStatusDotStatus.SUCCESS)
 NockerlStatusDot(status = NockerlStatusDotStatus.NEUTRAL, size = NockerlStatusDotDefaults.QuietSize)
 
-// Something is happening right now.
+// It is happening right now.
 NockerlStatusDot(status = NockerlStatusDotStatus.INFO, contentDescription = "Streaming", pulse = true)
 
-// A color of your own from the tokens. It has no name, so you
-// have to give it one.
+// Another color from the tokens. A color says nothing to a
+// screen reader, so it needs words.
 NockerlStatusDot(color = LocalNockerlColors.current.dotUnread, contentDescription = "Unread")
 ```
 
@@ -75,16 +68,16 @@ import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
 
-// The status decides the color and the default accessible name.
+// The status decides the color and what a screen reader says.
 NockerlStatusDot(status: .success)
-NockerlStatusDot(status: .warning, label: "Idle")          // with visible text beside it
+NockerlStatusDot(status: .warning, label: "Idle")          // with words beside it
 NockerlStatusDot(status: .neutral, label: "Offline", size: .quiet)
 
-// Something is happening right now.
+// It is happening right now.
 NockerlStatusDot(status: .info, label: "Streaming", pulse: true)
 
-// A color of your own from the tokens. It has no name, so you
-// have to give it one.
+// Another color from the tokens. A color says nothing to a
+// screen reader, so it needs words.
 NockerlStatusDot(color: NockerlPalette.resolve(colorScheme).dotUnread, label: "Unread")
 ```
 
@@ -96,7 +89,7 @@ NockerlStatusDot(color: NockerlPalette.resolve(colorScheme).dotUnread, label: "U
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlStatusDot" />
+<PropsTable nameLabel="Prop" component="NockerlStatusDot" of="NockerlStatusDot" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -107,11 +100,11 @@ With a status:
   of="NockerlStatusDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: '<code>SUCCESS · WARNING · ERROR · INFO · NEUTRAL</code>.' },
+    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'How it is doing: <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>ERROR</code> red, <code>INFO</code> cyan and <code>NEUTRAL</code> gray.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'contentDescription', type: 'String?', default: 'null', description: 'The accessible name. <code>null</code> uses the name of the status.' },
-    { name: 'size', type: 'Dp', default: 'NockerlStatusDotDefaults.LoudSize', description: '<code>NockerlStatusDotDefaults.LoudSize</code> (8 dp) or <code>QuietSize</code> (6 dp).' },
-    { name: 'pulse', type: 'Boolean', default: 'false', description: '<code>true</code> lets the dot pulse, for something that is happening right now.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says. Without it, that is the name of the status, like "Success".' },
+    { name: 'size', type: 'Dp', default: 'NockerlStatusDotDefaults.LoudSize', description: '<code>LoudSize</code> of <code>NockerlStatusDotDefaults</code> is 8 dp, and <code>QuietSize</code> 6.' },
+    { name: 'pulse', type: 'Boolean', default: 'false', description: 'The dot fades out and in, for something that is happening right now. It stands still for somebody who wants less motion.' },
   ]}
 />
 
@@ -121,11 +114,11 @@ With a color:
   of="NockerlStatusDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'color', type: 'Color', required: true, description: 'The color, from the <code>dot*</code> palette tokens.' },
-    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. A color has none, so it is required.' },
+    { name: 'color', type: 'Color', required: true, description: 'Its color, from the tokens that begin with <code>dot</code>.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'What a screen reader says. A color alone says nothing.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'size', type: 'Dp', default: 'NockerlStatusDotDefaults.LoudSize', description: '<code>NockerlStatusDotDefaults.LoudSize</code> (8 dp) or <code>QuietSize</code> (6 dp).' },
-    { name: 'pulse', type: 'Boolean', default: 'false', description: '<code>true</code> lets the dot pulse, for something that is happening right now.' },
+    { name: 'size', type: 'Dp', default: 'NockerlStatusDotDefaults.LoudSize', description: '<code>LoudSize</code> of <code>NockerlStatusDotDefaults</code> is 8 dp, and <code>QuietSize</code> 6.' },
+    { name: 'pulse', type: 'Boolean', default: 'false', description: 'The dot fades out and in, for something that is happening right now. It stands still for somebody who wants less motion.' },
   ]}
 />
 
@@ -138,10 +131,10 @@ With a status:
   of="NockerlStatusDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: '<code>.success · .warning · .error · .info · .neutral</code>.' },
-    { name: 'label', type: 'String?', default: 'nil', description: 'Visible text beside the dot, and its accessible name. <code>nil</code> shows the dot alone and uses the name of the status.' },
-    { name: 'pulse', type: 'Bool', default: 'false', description: '<code>true</code> lets the dot pulse, for something that is happening right now. It stops when Reduce Motion is on.' },
-    { name: 'size', type: 'NockerlStatusDotSize', default: '.loud', description: '<code>.loud</code> (8 pt) or <code>.quiet</code> (6 pt).' },
+    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'How it is doing: <code>.success</code> is green, <code>.warning</code> yellow, <code>.error</code> red, <code>.info</code> cyan and <code>.neutral</code> gray.' },
+    { name: 'label', type: 'String?', default: 'nil', description: 'Words beside the dot. Without them, a screen reader says the name of the status, like "Success".' },
+    { name: 'pulse', type: 'Bool', default: 'false', description: 'The dot fades out and in, for something that is happening right now. It stands still for somebody who wants less motion.' },
+    { name: 'size', type: 'NockerlStatusDotSize', default: '.loud', description: '<code>.loud</code> is 8 large, and <code>.quiet</code> 6.' },
   ]}
 />
 
@@ -151,10 +144,10 @@ With a color:
   of="NockerlStatusDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'color', type: 'Color', required: true, description: 'The color, from the <code>dot*</code> palette tokens.' },
-    { name: 'label', type: 'String', required: true, description: 'Visible text beside the dot, and its accessible name. A color has no name, so it is required.' },
-    { name: 'pulse', type: 'Bool', default: 'false', description: '<code>true</code> lets the dot pulse, for something that is happening right now. It stops when Reduce Motion is on.' },
-    { name: 'size', type: 'NockerlStatusDotSize', default: '.loud', description: '<code>.loud</code> (8 pt) or <code>.quiet</code> (6 pt).' },
+    { name: 'color', type: 'Color', required: true, description: 'Its color, from the tokens that begin with <code>dot</code>.' },
+    { name: 'label', type: 'String', required: true, description: 'Words beside the dot. A color alone says nothing.' },
+    { name: 'pulse', type: 'Bool', default: 'false', description: 'The dot fades out and in, for something that is happening right now. It stands still for somebody who wants less motion.' },
+    { name: 'size', type: 'NockerlStatusDotSize', default: '.loud', description: '<code>.loud</code> is 8 large, and <code>.quiet</code> 6.' },
   ]}
 />
 
@@ -162,8 +155,8 @@ With a color:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The dot shows a state. For a count or a notification, use a [badge](/components/badge/).
-
-- **Text beside the dot:** `label` on Swift is visible. On Kotlin the name is only for a screen reader, so
-  put a `Text` next to the dot.
+- **Words beside the dot:** `label` on the web and on Swift. On Kotlin, `contentDescription` is only for a screen reader, so put a
+  `Text` beside the dot.
+- **A dot alone:** Kotlin and Swift say the name of the status to a screen reader. On the web it says nothing without `ariaLabel`.
+- **A hollow dot, a ring that grows out of it, and `surface`:** only on the web.
 </DocCallout>

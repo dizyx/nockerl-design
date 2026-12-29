@@ -82,7 +82,7 @@ const STYLES = `
 .nk-tl-demo { font-family: var(--font-family-sans); color: var(--color-on-card); --nk-tl-surface: var(--color-card-surface1); }
 .nk-tl-demo__sec:not(:first-child) { margin-top: var(--space-8); }  /* clears WHATEVER precedes (not only another section) */
 .nk-tl-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-tl-demo__row { display: flex; gap: var(--space-6); flex-wrap: wrap; align-items: flex-start; }
 .nk-tl-demo__col { flex: 1 1 320px; min-width: 0; }
 .nk-tl-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
@@ -131,11 +131,11 @@ const STYLES = `
 /* ── the content column: title + description, padded so events space evenly ── */
 .nk-tl__content { grid-column: 3; min-width: 0; padding-bottom: var(--space-5); }
 .nk-tl__event:last-child .nk-tl__content { padding-bottom: 0; }
-.nk-tl__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+.nk-tl__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card); margin: 0; }
 .nk-tl__title--mono { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular);
   font-size: var(--font-size-14); }
-.nk-tl__title-em { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+.nk-tl__title-em { color: var(--color-accent-primary); font-weight: var(--font-weight-label); }
 .nk-tl__title-err { color: var(--color-status-error); }
 .nk-tl__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16);
   color: var(--color-on-card-muted); margin: var(--space-0-5) 0 0; }
@@ -160,7 +160,7 @@ const STYLES = `
 .nk-tl__day-line::before { content: ""; position: absolute; left: 50%; transform: translateX(-50%);
   top: 0; bottom: 0; width: 2px; background: var(--color-divider); }
 .nk-tl__day-lbl { grid-column: 3; font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-tl__day-lbl b { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
 /* COMPACT / dense variant: tighter rows, smaller nodes */
 .nk-tl--dense .nk-tl__event { grid-template-columns: var(--nk-tl-gutter, 2.75rem) var(--space-4) 1fr; column-gap: var(--space-2); }
@@ -316,7 +316,7 @@ const SESSION: TimelineEvent[] = [
 const STATUSES: TimelineEvent[] = [
   { id: 's1', status: 'accent', time: 'now', datetime: '2026-06-27T14:40:00', title: 'Deploy succeeded', description: 'Zero-downtime swap · design-system', live: true },
   { id: 's2', status: 'success', time: '4m', datetime: '2026-06-27T14:36:00', title: 'CI passed', description: 'typecheck · lint · build · test' },
-  { id: 's3', status: 'warning', time: '11m', datetime: '2026-06-27T14:29:00', title: 'Approval required', description: 'credential-store · allowlist scope change' },
+  { id: 's3', status: 'warning', time: '11m', datetime: '2026-06-27T14:29:00', title: 'Approval required', description: 'Somebody has to say yes' },
   { id: 's4', status: 'error', time: '38m', datetime: '2026-06-27T14:02:00', title: 'Build failed', description: 'dueydo · exited 1' },
   { id: 's5', status: 'neutral', time: '1h', datetime: '2026-06-27T13:40:00', title: 'Branch pushed', description: 'main · 3 commits', icon: IconGit, hollow: true },
 ];
@@ -325,8 +325,8 @@ const DAY_TODAY: TimelineEvent[] = [
   { id: 'd2', status: 'success', time: '09:38', datetime: '2026-06-27T09:38:00', title: 'Memory written', description: '“No em dashes in emails” → decisions', icon: IconCheck },
 ];
 const DAY_YESTERDAY: TimelineEvent[] = [
-  { id: 'y1', status: 'success', time: '18:02', datetime: '2026-06-26T18:02:00', title: 'PR merged', description: ' · timeline component', icon: IconGit },
-  { id: 'y2', status: 'error', time: '17:50', datetime: '2026-06-26T17:50:00', title: 'Error: 403 from the credential store', description: 'URL not in allowlist' },
+  { id: 'y1', status: 'success', time: '18:02', datetime: '2026-06-26T18:02:00', title: 'PR merged', description: 'The page about the timeline', icon: IconGit },
+  { id: 'y2', status: 'error', time: '17:50', datetime: '2026-06-26T17:50:00', title: 'Error: 403 from the credential store', description: 'The address is not on the list' },
 ];
 const EARLIER: TimelineEvent = { id: 'old1', status: 'success', time: '11:20', datetime: '2026-06-24T11:20:00', title: 'Project created', description: 'nockerl-design · dizyx', icon: IconCheck };
 const SPLIT: { ev: TimelineEvent; side: 'l' | 'r' }[] = [
@@ -393,24 +393,24 @@ export default function TimelineDemo() {
       <style>{STYLES}</style>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Session run: events on a rail · status nodes · tab/click the top event</p>
+        <p className="nk-tl-demo__lbl">What a session has done. The newest one is a button</p>
         <div className="nk-tl-card">
           <Timeline events={sessionEvents} surface={surface} />
         </div>
         <p className="nk-tl-demo__count">
-          {opened ? <>Opened <b>“Session completed”</b> detail.</> : 'Top event is a button. Tab to it and press Enter.'}
+          {opened ? <>Last click: <b>Session completed</b></> : 'Nothing clicked yet'}
         </p>
       </section>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Status nodes: success · warning · error · neutral, and a live “now” node</p>
+        <p className="nk-tl-demo__lbl">How it went, and one that happens right now</p>
         <div className="nk-tl-card">
           <Timeline events={statusEvents} surface={surface} />
           <div style={{ marginTop: 'var(--space-4)' }}>
             <NockerlButton
               variant="secondary"
               size="sm"
-              text={`${live ? 'Pause' : 'Resume'} live node`}
+              text={live ? 'Hold it still' : 'Let it move'}
               onClick={() => setLive((v) => !v)}
             />
           </div>
@@ -419,7 +419,7 @@ export default function TimelineDemo() {
 
       <div className="nk-tl-demo__row">
         <section className="nk-tl-demo__sec nk-tl-demo__col" style={{ marginTop: 0 }}>
-          <p className="nk-tl-demo__lbl">Grouped by day: audit log with “load earlier”</p>
+          <p className="nk-tl-demo__lbl">Day by day</p>
           <div className="nk-tl-card">
             {!earlierShown && (
               <div style={{ marginBottom: 'var(--space-3)' }}>
@@ -455,7 +455,7 @@ export default function TimelineDemo() {
         </section>
 
         <section className="nk-tl-demo__sec nk-tl-demo__col" style={{ marginTop: 0 }}>
-          <p className="nk-tl-demo__lbl">Compact, dense activity stream</p>
+          <p className="nk-tl-demo__lbl">Closer together</p>
           <div className="nk-tl-card">
             <Timeline
               dense
@@ -473,7 +473,7 @@ export default function TimelineDemo() {
       </div>
 
       <section className="nk-tl-demo__sec">
-        <p className="nk-tl-demo__lbl">Two-sided: events alternate either side of a center rail (roadmap / release)</p>
+        <p className="nk-tl-demo__lbl">At both sides, for a plan</p>
         <div className="nk-tl-card">
           <ol className="nk-tl nk-tl--split" style={{ '--nk-tl-surface': surface } as CSSProperties}>
             {SPLIT.map(({ ev, side }) => {
@@ -490,9 +490,6 @@ export default function TimelineDemo() {
             })}
           </ol>
         </div>
-        <p className="nk-tl-demo__count">
-          Live animation is <b>{live ? 'running' : 'paused'}</b>. The “now” node fades opacity; it freezes under reduced-motion.
-        </p>
       </section>
     </div>
   );

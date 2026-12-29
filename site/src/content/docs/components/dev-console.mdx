@@ -1,16 +1,29 @@
 ---
 title: Dev console
-description: The web console chrome family of status bar, tab bar, file explorer, and code panel.
-status: approved
-platforms: [web]
+description: What stands around code and files in an app, and which of the parts is for what. Only on the web.
 ---
 
-The **web console chrome** family is the set of surfaces that
-make the dashboard's dev console: a thin [status bar](/components/dev-status-bar/), an editor
-[tab bar](/components/dev-tab-bar/), a [file explorer](/components/file-explorer/) over
-the shipped Tree, and the [code panel](/components/code-panel/). **Web-only by scope**:
-these have no native-console equivalents, but every one
-speaks the shared tokens and design laws.
+import ComponentIndex from '../../../components/ComponentIndex.astro';
 
-The dev SIDE PANEL is deliberately **not** a component: it is a view composing the
-shipped [`Panel`](/components/panel/) (with its splitter); see the note there.
+Parts for an app in which somebody **works with files and code**. They are only for the web.
+
+### Which part is for what
+
+| What it needs | The part |
+| --- | --- |
+| The files of a project, at the side | [File explorer](/components/file-explorer/) |
+| The open files, above the code | [Dev tab bar](/components/dev-tab-bar/) |
+| Code that somebody writes | [Code panel](/components/code-panel/) |
+| Code that somebody only reads | [Code block](/components/code-block/) |
+| What has changed in a file | [Diff](/components/diff/) |
+| What goes on in the background, at the bottom of the window | [Dev status bar](/components/dev-status-bar/) |
+
+### What they have in common
+
+- **Code looks the same everywhere,** whether somebody writes it or only reads it: the same dark ground, the same letters, and the same
+  [colors](/foundations/color/#colors-for-code).
+- **They are small,** because there is a lot on the screen: letters of 10 and 12, and tabs that are 32 high.
+
+## Components
+
+<ComponentIndex group="Dev console" />

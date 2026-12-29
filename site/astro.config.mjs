@@ -3,9 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
-// Components nav is generated from the taxonomy: scripts/gen-component-stubs.mjs.
-// Re-run that script after adding a component; it rewrites this JSON.
-import componentsNav from './src/components-nav.json';
+import { menu } from './src/menu';
 
 // Nockerl Design: documentation site.
 // Themed by OUR OWN design tokens: src/styles/tokens.css is now a one-line `@import
@@ -30,6 +28,10 @@ export default defineConfig({
     '/components/tool-call-card/': '/components/tool-card/',
     '/components/diff-viewer/': '/components/diff/',
     '/components/spawn-cards/': '/components/subagents/',
+    '/foundations/conformance/': '/getting-started/how-we-design/',
+    '/foundations/design-laws/': '/getting-started/how-we-design/',
+    '/getting-started/principles/': '/getting-started/how-we-design/',
+    '/review-queue/': '/',
   },
   // Disable the Astro dev toolbar so it never leaks into screenshot captures
   // (it was a floating pill baked into the committed baselines).
@@ -91,8 +93,8 @@ export default defineConfig({
         // The introduction page's title IS the brand lockup rather than plain text.
         // Every other page delegates to Starlight's own heading. See PageTitle.astro.
         PageTitle: './src/components/PageTitle.astro',
-        // Prepend an honest "Kotlin/Swift = canonical-app API reference" note on every
-        // page whose frontmatter declares an android/swift platform.
+        // Each component page ends with a note that says whether its Kotlin and Swift tabs show
+        // the package that you can install.
         MarkdownContent: './src/components/MarkdownContent.astro',
       },
       // Brand accent (cyan) + grey ramp drive Starlight's generated palette;
@@ -118,44 +120,7 @@ export default defineConfig({
       ],
       // Default to dark: the Nockerl palette is dark-first.
       // (Starlight still ships the theme toggle; tokens.css maps the dark surfaces.)
-      sidebar: [
-        {
-          label: 'Getting started',
-          items: [
-            { label: 'Installation', slug: 'getting-started/installation' },
-            { label: 'Principles', slug: 'getting-started/principles' },
-          ],
-        },
-        {
-          label: 'Foundations',
-          items: [
-            { label: 'Color', slug: 'foundations/color' },
-            { label: 'Typography', slug: 'foundations/typography' },
-            { label: 'Spacing', slug: 'foundations/spacing' },
-            { label: 'Density', slug: 'foundations/density' },
-            { label: 'Layout grids', slug: 'foundations/layout-grids' },
-            { label: 'Radius', slug: 'foundations/radius' },
-            { label: 'Elevation & depth', slug: 'foundations/elevation-and-depth' },
-            { label: 'Motion', slug: 'foundations/motion' },
-            { label: 'Gradients', slug: 'foundations/gradients' },
-            { label: 'Iconography', slug: 'foundations/iconography' },
-            { label: 'Design laws', slug: 'foundations/design-laws' },
-            { label: 'Platform gotchas', slug: 'foundations/platform-gotchas' },
-            { label: 'Conformance', slug: 'foundations/conformance' },
-          ],
-        },
-        {
-          // Components: the full system, nested per group. Generated from the
-          // taxonomy (scripts/gen-component-stubs.mjs -> src/components-nav.json):
-          // each group has an Overview (the theory) + its leaf component pages.
-          label: 'Components',
-          items: componentsNav,
-        },
-        {
-          label: 'Composition contracts',
-          link: '/composition/',
-        },
-      ],
+      sidebar: menu,
     }),
     react(),
   ],

@@ -52,7 +52,7 @@ export interface Command {
 const STYLES = `
 .nk-cmd-demo { font-family: var(--font-family-sans); }
 .nk-cmd-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cmd-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-cmd-demo__count b { color: var(--color-accent-primary); }
 .nk-cmd-demo__ran { color: var(--color-on-card); }
@@ -125,7 +125,7 @@ const STYLES = `
 .nk-cmd__list { list-style: none; margin: 0; padding: var(--space-2); max-height: 268px; overflow-y: auto; }
 /* group header: a quiet caption above its section */
 .nk-cmd__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label);
   padding: var(--space-3) var(--space-2) var(--space-1); display: flex; align-items: center; gap: var(--space-2); }
 .nk-cmd__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 .nk-cmd__group-glyph { display: inline-flex; opacity: .8; } .nk-cmd__group-glyph svg { display: block; width: 13px; height: 13px; }
@@ -138,7 +138,7 @@ const STYLES = `
 .nk-cmd__empty { padding: var(--space-8) var(--space-4); text-align: center; }
 .nk-cmd__empty-glyph { color: var(--color-on-card-muted); display: inline-flex; opacity: .6; margin-bottom: var(--space-2); }
 .nk-cmd__empty-glyph svg { display: block; width: 26px; height: 26px; }
-.nk-cmd__empty-title { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-cmd__empty-title { font-size: var(--font-size-14); color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-cmd__empty-title b { color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
 .nk-cmd__empty-sub { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-1); }
 
@@ -224,14 +224,14 @@ function Row({ cmd: c, id, query, active, onActivate, onRun }: RowProps) {
 
 // ─── Demo data: real Nockerl commands (actions, navigation, recents) ──────────
 const COMMANDS: Command[] = [
-  { id: 'new-session', label: 'New session', hint: 'Start a fresh Cloud Agent session', group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'] },
-  { id: 'run-task', label: 'Run task…', hint: 'Dispatch the next queued ticket', group: 'Actions', icon: 'bolt', shortcut: ['⌘', '↵'] },
-  { id: 'open-terminal', label: 'Open web console', hint: 'Attach to the running session', group: 'Actions', icon: 'terminal', shortcut: ['⌘', 'J'] },
-  { id: 'toggle-theme', label: 'Toggle theme', hint: 'NockerlSwitch light / dark appearance', group: 'Actions', icon: 'theme', shortcut: ['⌘', '⇧', 'L'] },
-  { id: 'pull-memory', label: 'Search memory', hint: 'Vector context (coming soon)', group: 'Actions', icon: 'doc', disabled: true },
-  { id: 'go-projects', label: 'Go to Projects', hint: 'All workspaces and repos', group: 'Navigation', icon: 'folder', shortcut: ['G', 'P'] },
-  { id: 'go-inbox', label: 'Go to Inbox', hint: '3 unread notifications', group: 'Navigation', icon: 'inbox', shortcut: ['G', 'I'] },
-  { id: 'go-cluster', label: 'Go to Cluster', hint: 'local cluster · 4 nodes online', group: 'Navigation', icon: 'cluster', shortcut: ['G', 'C'] },
+  { id: 'new-session', label: 'New session', hint: 'Begin with an empty chat', group: 'Actions', icon: 'plus', shortcut: ['⌘', 'N'] },
+  { id: 'run-task', label: 'Run task…', hint: 'Begin with the next one', group: 'Actions', icon: 'bolt', shortcut: ['⌘', '↵'] },
+  { id: 'open-terminal', label: 'Open web console', hint: 'See what runs', group: 'Actions', icon: 'terminal', shortcut: ['⌘', 'J'] },
+  { id: 'toggle-theme', label: 'Toggle theme', hint: 'Light or dark', group: 'Actions', icon: 'theme', shortcut: ['⌘', '⇧', 'L'] },
+  { id: 'pull-memory', label: 'Search memory', hint: 'Comes later', group: 'Actions', icon: 'doc', disabled: true },
+  { id: 'go-projects', label: 'Go to Projects', hint: 'All of them', group: 'Navigation', icon: 'folder', shortcut: ['G', 'P'] },
+  { id: 'go-inbox', label: 'Go to Inbox', hint: 'Three are unread', group: 'Navigation', icon: 'inbox', shortcut: ['G', 'I'] },
+  { id: 'go-cluster', label: 'Go to Cluster', hint: 'Four computers are online', group: 'Navigation', icon: 'cluster', shortcut: ['G', 'C'] },
   { id: 'recent-design', label: 'nockerl-design · docs site', hint: 'Streaming · 2 tools running', group: 'Recent', icon: 'doc' },
   { id: 'recent-gateway', label: 'api-server · gateway refactor', hint: 'Idle · last active 12m ago', group: 'Recent', icon: 'terminal' },
   { id: 'recent-credential-store', label: 'credential-store · allowlist audit', hint: 'Needs attention · approval required', group: 'Recent', icon: 'folder' },
@@ -450,20 +450,18 @@ export const compose = {
  */
 export default function CommandPaletteDemo() {
   const [ran, setRan] = useState<string | null>(null);
-  const [count, setCount] = useState(0);
-  const onRun = (label: string) => { setRan(label); setCount((c) => c + 1); };
 
   return (
     <div className="nk-cmd-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-cmd-demo__lbl">Press ⌘K (or Ctrl-K) inside the stage: type, ↑↓, Enter, Esc</p>
-      <CommandPalette onRun={onRun} />
+      <p className="nk-cmd-demo__lbl">Press ⌘K or Ctrl K, or the button</p>
+      <CommandPalette onRun={setRan} />
 
       <p className="nk-cmd-demo__count" role="status" aria-live="polite">
         {ran
-          ? <>Ran <span className="nk-cmd-demo__ran">“{ran}”</span> · <b>{count}</b> command{count === 1 ? '' : 's'} run. The island is live.</>
-          : <>No command run yet. Launch the palette and press Enter on a row.</>}
+          ? <>Chosen: <span className="nk-cmd-demo__ran">“{ran}”</span></>
+          : <>Nothing chosen yet</>}
       </p>
     </div>
   );

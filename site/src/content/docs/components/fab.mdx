@@ -1,73 +1,33 @@
 ---
 title: FAB
-description: The floating action button for the screen's single most important action, pinned to a corner.
-status: approved
-platforms: [web, android, swift]
+description: A floating button in the corner, for the one thing that counts most on a screen. Only on Kotlin so far.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import FabDemo from '../../../components/demos/FabDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. On the web and on Swift, take a primary
+[button](/components/button/).
+
+For the one thing that counts most on a screen of an app, like a new session. It floats in a corner above everything that
+scrolls, and a screen has only one.
 
 <Example caption="Live · web">
   <FabDemo client:visible />
 </Example>
 
-<DocCallout tone="note" title="Why the speed-dial isn't a Popover or Menu">
-The speed-dial is a distinct **idiom**, not a surface variant. It deliberately does not fold
-onto the Popover / Menu surface. A Popover or Menu is **one overlay surface** holding a list of
-text rows; a speed-dial is a stack of **individual floating mini-actions**, each a real
-`NockerlIconButton` with its own lifted label chip, radiating from the FAB. Collapsing it onto a
-single menu surface would erase the pattern.
-
-It still obeys the **overlay surface grammar**: every label chip is a lifted card, built from a
-neutral drop shadow + a top catch-light + the `card-surface` fill + a hairline, on the `control`
-radius. That is the chip-scale of the very same Popover recipe (no glow, no colored shadow), and
-the open / close behavior is the shared **NockerlOverlay** (scrim, focus-trap, Esc). Same laws,
-the right idiom.
+<DocCallout tone="tip" title="Three kinds">
+- **Round, with only an icon:** `NockerlFab`. Nobody sees its name, so a screen reader needs `contentDescription`.
+- **With words:** `NockerlExtendedFab`, for what an icon doesn't say.
+- **One that opens a few actions:** `NockerlFabMenu`. It doesn't close by itself, so set `expanded` to `false` in each action.
 </DocCallout>
 
 ## Code
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. It floats above the content, so its parent needs
-// a position.
-
-export function SessionFeed() {
-  return (
-    <div style={{ position: 'relative' }}>
-      {/* …the scrollable feed… */}
-
-      {/* Round (icon-only) FAB: the single most important action */}
-      <Fab icon={<EditIcon />} label="New session" onClick={createSession} />
-
-      {/* Extended FAB with icon + label for the headline action */}
-      <Fab icon={<PlusIcon />} label="New task" extendedLabel="New task" onClick={createTask} />
-
-      {/* Speed-dial that expands into mini secondary actions */}
-      <FabSpeedDial
-        label="Create"
-        actions={[
-          { id: 'chat', label: 'New chat', icon: <ChatIcon />, onSelect: newChat },
-          { id: 'voice', label: 'Voice note', icon: <MicIcon />, onSelect: newVoice },
-          { id: 'upload', label: 'Upload file', icon: <UploadIcon />, onSelect: upload },
-        ]}
-      />
-    </div>
-  );
-}
-```
-
-</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -76,41 +36,22 @@ import com.dizyx.nockerl.design.components.NockerlFab
 import com.dizyx.nockerl.design.components.NockerlFabAction
 import com.dizyx.nockerl.design.components.NockerlFabMenu
 
-// A round button with an icon, so it needs a name in words.
 NockerlFab(icon = Icons.Filled.Edit, contentDescription = "New session", onClick = ::createSession)
 
-// The same button with a visible label.
+// With words.
 NockerlExtendedFab(text = "New task", icon = Icons.Filled.Add, onClick = ::createTask)
 
-// A button that opens a short stack of actions.
+// One that opens a few actions above it.
 NockerlFabMenu(
     icon = Icons.Filled.Add,
     contentDescription = "Create",
     actions = listOf(
-        NockerlFabAction(Icons.Filled.Edit, "Session", ::createSession),
-        NockerlFabAction(Icons.Filled.Check, "Task", ::createTask),
+        NockerlFabAction(Icons.Filled.Edit, "Session") { expanded = false; createSession() },
+        NockerlFabAction(Icons.Filled.Check, "Task") { expanded = false; createTask() },
     ),
     expanded = expanded,
     onExpandedChange = { expanded = it },
 )
-```
-
-</Fragment>
-<Fragment slot="swift">
-
-```swift
-// There is no NockerlFab on Swift. The closest thing we
-// ship is a filled icon button, which you pin to the corner
-// yourself.
-import NockerlDesign
-
-ZStack(alignment: .bottomTrailing) {
-    SessionFeed()
-    NockerlIconButton(systemName: "square.and.pencil", label: "New session", style: .filledCircle) {
-        createSession()
-    }
-    .padding(NockerlSpace.space4)
-}
 ```
 
 </Fragment>
@@ -119,39 +60,20 @@ ZStack(alignment: .bottomTrailing) {
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'icon', type: 'ReactNode', required: true, description: 'The glyph. Centered in the circle; sized per <code>size</code>.' },
-    { name: 'label', type: 'string', required: true, description: 'Accessible name. <strong>Required</strong> for the round (icon-only) FAB, which has no visible text. The extended FAB also names itself from <code>extendedLabel</code>.' },
-    { name: 'extendedLabel', type: 'string', description: 'Visible text → renders the <strong>extended</strong> (icon + label) FAB at the control radius. Omit for the round FAB.' },
-    { name: 'onClick', type: '() => void', description: 'Activate handler. Ignored while <code>disabled</code>.' },
-    { name: 'size', type: "'small' | 'standard' | 'large'", default: "'standard'", description: 'Footprint: <code>small</code> 40 · <code>standard</code> 56 · <code>large</code> 72. (Round FAB only.)' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Lowered / inert: sheds its lift shadow and stays <strong>clearly visible</strong> (never faded to invisible).' },
-  ]}
-/>
-
-`FabSpeedDial` adds `actions` (an array of `{ id, label, icon, onSelect }`) and reuses
-`label` as the trigger name; it manages `aria-expanded`, Esc-to-close, and focus.
-
-</Fragment>
 <Fragment slot="kotlin">
 
-Every button is a solid cyan surface that floats at elevation level 3. Place it with a
-`Scaffold`, or align it to a corner.
+You put it into the corner yourself, with a `Scaffold` or an alignment.
 
 <PropsTable
   of="NockerlFab"
   nameLabel="Parameter"
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
-    { name: 'contentDescription', type: 'String', required: true, description: 'The accessible name. A button with only an icon needs one.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What it does, for a screen reader. It can\'t be empty.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
-    { name: 'size', type: 'NockerlFabSize', default: 'STANDARD', description: '<code>SMALL</code>, <code>STANDARD</code> or <code>LARGE</code> (40, 56 and 72 dp).' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button, stops it from responding and removes its shadow.' },
+    { name: 'size', type: 'NockerlFabSize', default: 'STANDARD', description: '<code>SMALL</code> is 40 large, <code>STANDARD</code> 56 and <code>LARGE</code> 72.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and takes away its shadow, and it does nothing.' },
   ]}
 />
 
@@ -159,11 +81,11 @@ Every button is a solid cyan surface that floats at elevation level 3. Place it 
   of="NockerlExtendedFab"
   nameLabel="Parameter"
   rows={[
-    { name: 'text', type: 'String', required: true, description: 'The visible label. It is also the accessible name.' },
+    { name: 'text', type: 'String', required: true, description: 'The words on the button.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
-    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'An icon before the label.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button, stops it from responding and removes its shadow.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'An icon before the words.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and takes away its shadow, and it does nothing.' },
   ]}
 />
 
@@ -171,28 +93,19 @@ Every button is a solid cyan surface that floats at elevation level 3. Place it 
   of="NockerlFabMenu"
   nameLabel="Parameter"
   rows={[
-    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon of the button that opens the menu.' },
-    { name: 'contentDescription', type: 'String', required: true, description: 'The accessible name of that button.' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'The icon of the button that opens the actions.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What that button does, for a screen reader.' },
     { name: 'actions', type: 'List<NockerlFabAction>', required: true, description: 'The actions, from top to bottom. Each <code>NockerlFabAction</code> has an <code>icon</code>, a <code>label</code> and an <code>onClick</code>.' },
-    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the actions are showing.' },
-    { name: 'onExpandedChange', type: '(Boolean) -> Unit', required: true, description: 'Called when the button is tapped, with the state it asks for.' },
+    { name: 'expanded', type: 'Boolean', required: true, description: 'Whether the actions are there.' },
+    { name: 'onExpandedChange', type: '(Boolean) -> Unit', required: true, description: 'Called when somebody taps the button. A tap on an action only calls its <code>onClick</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for placing the button.' },
   ]}
 />
 
 </Fragment>
-<Fragment slot="swift">
-
-There is no floating action button on Swift. See [icon button](/components/icon-button/) for the
-parameters of the button above.
-
-</Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin:** ships `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`.
-- **Swift:** has none of them.
-- **The action menu:** on web each action is an icon button with a label chip beside it. On Kotlin
-  each action is one pill that holds both.
+- **Kotlin:** has `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`.
+- **Web and Swift:** have none.
 </DocCallout>

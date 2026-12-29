@@ -51,6 +51,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 
 /**
@@ -328,7 +329,7 @@ private fun ChatActionButton(
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
-    val glyph = pickOnAccent(fill, colors)
+    val glyph = colors.inkOn(fill)
 
     Box(
         contentAlignment = Alignment.Center,
@@ -379,7 +380,7 @@ private fun ChatActionButton(
  * The **mic glyph** as a self-contained [ImageVector] (the standard Material mic
  * path): the send/mic circle needs a microphone, but `Icons.Filled.Mic` lives in
  * the BANNED icons-extended artifact. Built here from the path data so the
- * published module stays on icons-core; `Icon` tints the black fill.
+ * published module stays on icons-core; `Icon` tints the black fill. Material Icons: mic.
  */
 private val NockerlMicIcon: ImageVector =
     ImageVector

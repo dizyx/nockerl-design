@@ -16,7 +16,7 @@ export interface CardFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   /** The row at the top. */
   head: Omit<CardHeadProps, 'open' | 'onToggle' | 'onCut'>;
   /** Whether it lies on the ground without a shadow. */
-  flat?: boolean;
+  flat?: boolean | undefined;
   /** Whether something is inside, apart from the words that have no room in the row. */
   filled: boolean;
   /** Whether it is open, when the caller keeps track of it. */
@@ -31,7 +31,7 @@ export const CARD_FRAME_STYLES = `
 .nk-frame { box-sizing: border-box; width: 100%; max-width: var(--size-chat-tool-card-max); min-width: 0; overflow: clip; color: var(--color-on-card); }
 /* In a message it is as wide as the message. */
 .nk-msg .nk-frame { max-width: none; }
-.nk-frame__body { --nk-frame-gap: calc(var(--space-2) + var(--space-0-5)); display: flex; flex-direction: column; gap: var(--nk-frame-gap); padding: var(--nk-frame-gap) var(--space-3) var(--space-3); border-top: var(--space-px) solid var(--nk-frame-line, var(--color-card-hairline));
+.nk-frame__body { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-2); padding: calc(var(--space-2) + var(--space-0-5)) var(--space-3) var(--space-3); border-top: var(--space-px) solid var(--nk-frame-line, var(--color-card-hairline));
   font: var(--font-weight-light) var(--font-size-12)/1.5 var(--font-family-sans); }
 .nk-frame__body > * { min-width: 0; }
 .nk-frame__body > p { margin: 0; overflow-wrap: anywhere; }${smallProse('nk-frame__body')}

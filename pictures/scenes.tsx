@@ -6,8 +6,15 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import type { Scene } from './scene';
+import { ABOVE } from './scenes-above';
+import { BOX } from './scenes-box';
 import { CHAT } from './scenes-chat';
+import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
+import { FIELDS } from './scenes-fields';
+import { LISTS } from './scenes-lists';
+import { NOTHING } from './scenes-nothing';
+import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
 import { TOOLS } from './scenes-tools';
 import { UNSEEN } from './scenes-unseen';
@@ -199,4 +206,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...CHAT, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...NOTHING, ...ABOVE, ...CONSOLE, ...CHAT, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

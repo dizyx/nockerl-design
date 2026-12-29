@@ -1,59 +1,37 @@
 /**
- * NockerlPopover: the Tier-1 anchored, NON-MODAL floating-panel primitive. ONE home for
- * the anchored-panel-with-beak surface, the flip/clamp positioning, the scale-in
- * open, the scrim outside-click, and the focus-trap + Esc keyboard model, so a
- * future popover change is ONE edit, not many. Composes ONLY tokens (and the
- * NockerlSurface primitive for the elevated panel).
+ * NockerlPopover is a panel at a button, for anything that is no list: a profile, a small form, a filter. A beak points at
+ * the button.
  *
- * A popover is a NON-MODAL floating panel ANCHORED to a trigger that holds
- * ARBITRARY RICH CONTENT (a title, body text, fields, controls, actions) and
- * (optionally) a directional ARROW/beak pointing back at the trigger. DISTINCT
- * from its neighbours: it is NOT a list of action items (`menu`), NOT a one-line
- * hover hint (`tooltip`), NOT a press-and-hold contextual pop (`long-press-pop`),
- * and NOT a centered, ground-dimming modal (`dialog`). It opens on click/Enter,
- * positions relative to its trigger, flips/clamps to stay on-screen, and does NOT
- * dim the ground (it is non-modal, so the page stays usable).
+ * It has two forms:
+ *   - around one button: `<NockerlPopover label="Cluster" content={<Cluster />}><NockerlButton … /></NockerlPopover>`. It
+ *     lies above the whole page, so no column cuts it off, and it does the rest by itself.
+ *   - with a `handleRef`, for several buttons, or for a boundary of its own that it never leaves. Without a `boundaryRef`,
+ *     this form lies above the page, too.
  *
- * Sourced from the REAL apps (read-only). Voice (canonical) is
- * `UI/SettingsComponents.swift` `InfoTip`: a NockerlButton whose tap toggles a themed
- * `.popover(isPresented:arrowEdge: .bottom)` of rich `Text` content, padded, on
- * the `card2` raised surface (the literal anchored-panel-with-arrow this models).
- * Android (`core/theme/NockerlSurface.kt`) ships no popover composable yet, but
- * EXPLICITLY reserves the tier-3 lift (`NockerlElevation.Level3`) for "agent
- * cards, input bar, popovers", so the elevated-surface vocabulary
- * (`nockerlShadow` tinted drop shadow + `nockerlLitSurface` top catch-light +
- * the `cardSurface2 → cardSurface1` gradient) is the substrate the intended
- * `NockerlPopover` composes on (built on Material `Popup`). The anchor / flip /
- * clamp / scrim machinery is the shared vocabulary from MenuDemo; the panel
- * radius is the 12px panel token (NockerlPanelShape), the avatar mirrors
- * NockerlListItem's, and the field + action row reuse the field/button vocabulary.
+ * For a list of things to do there is `NockerlMenu`, for a few words `NockerlTooltip`, and for a question that has to be
+ * answered first `NockerlDialog`.
  *
- * Laws: DEPTH = neutral tinted shadow + top catch-light, NEVER a glow. The panel
- * is an elevated card surface (card gradient + the neutral shadow token + a 1px
- * top sheen). The ARROW is the same surface + hairline, so the beak reads as part
- * of the panel, not a separate dot. flash-free: the fill is static; only
- * scale/opacity/transform animate the open, and the open FREEZES under
- * prefers-reduced-motion (it appears in place). Any cyan accent action puts
- * `--color-on-accent` on the cyan fill. TOKEN-REACTIVE: every
- * color/font/radius/spacing/type is a `var(--token)`; literals remain only for
- * pure geometry (icon px, the arrow's diagonal size, transition curves).
+ * It is raised, with a neutral shadow and a light edge at the top, and the beak has the same ground and edge. Only size and
+ * opacity move, and with less motion nothing does. Every color, size and font is a token.
  *
- * No forwardRef (API convention §9): NockerlPopover is a controller driven by an imperative
- * `handleRef` (open / close / openId), with its body supplied via `renderContent`. It
- * renders a scrim + a portalled <NockerlSurface> panel, so there is no single root DOM element to
- * forward a ref to; the imperative handle is the intended ref-like API. Deliberate.
+ * Tab goes round in it, Escape closes it, and the focus goes back to the button.
+ *
+ * No forwardRef: it has no element of its own while it is closed. The button keeps its own ref.
  */
-import type { CSSProperties, ReactNode, RefObject } from 'react';
-import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, ReactNode, RefObject } from 'react';
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { spend } from '../layers.js';
+import { useOpening } from '../opening.js';
+import { beside, passOn } from '../passOn.js';
+import { follow, place as findPlace, type Side } from '../place.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { AboveAll } from './Above.js';
 
-// ─── Placement: the side of the trigger the panel prefers (it flips if it won't fit) ──
-export type Side = 'top' | 'bottom' | 'left' | 'right';
+export type { Side };
 
-// One opened popover: which trigger, the anchor rect (stage-local), the preferred
-// side, and whether it opened via keyboard (→ focus the first field, not the panel).
+/** The popover that is open, and where its button is, measured from the corner of its room. */
 export interface OpenState {
   id: string;
   side: Side;
@@ -64,49 +42,41 @@ export interface OpenState {
   viaKeyboard: boolean;
 }
 
-/** Imperative handle the trigger wiring drives: open anchored to a trigger, or close. */
+/** What `handleRef` gets, to open the popover from several buttons. */
 export interface NockerlPopoverHandle {
-  /** Open anchored to a trigger (its rect is read stage-local). Keyboard open focuses inside. */
+  /** Opens it at a button, on that side as long as there is room. With a key, the focus begins in the first field. */
   open: (id: string, side: Side, el: HTMLElement, viaKeyboard: boolean) => void;
-  /** Close the open panel; pass restore=false to skip returning focus to the trigger. */
+  /** Closes it. With `false`, the focus stays where it is. */
   close: (restore?: boolean) => void;
-  /** The id of the currently-open popover (or null), read by the trigger for aria-expanded. */
+  /** Which one is open, for the `aria-expanded` of its button. */
   openId: string | null;
 }
 
 export interface NockerlPopoverProps {
-  /**
-   * The element the panel is clamped INTO: anchor rects are read relative to it and
-   * the panel never crosses its 10px inset. Pass the contained stage / a positioned host.
-   */
-  boundaryRef: RefObject<HTMLElement | null>;
-  /** Render the rich body for the open popover. Receives the open id + the title id to wire `aria-labelledby`. */
-  renderContent: (id: string, titleId: string) => ReactNode;
-  /** Per-id panel width (the `--nk-pp-w` local). Defaults are applied by the CSS if omitted. */
-  getWidth?: (id: string) => string | undefined;
-  /** Show the directional arrow/beak pointing at the trigger. */
-  arrow?: boolean;
-  /** Force a placement, or 'auto' to prefer the side the trigger requested (still flips/clamps). */
-  place?: 'auto' | Side;
-  /**
-   * BARE panel: padding 0, NO arrow, and NO baked `role="dialog"`. The consumer's content
-   * (a listbox, a calendar grid, a time dial) owns the shell padding + its own ARIA role. For
-   * anchored dropdowns / pickers that want the shared anchor→flip→clamp + outside-click + Esc
-   * machinery but NOT the padded rich-panel shell. The elevated surface (lift + shadow) stays.
-   */
-  bare?: boolean;
-  /**
-   * Move focus INTO the panel on open (default true, the rich-panel contract). Set false when
-   * the consumer manages its OWN initial focus: a calendar's roving `focusIdx`, or a combobox
-   * that keeps focus in its external input and drives the list via `aria-activedescendant`.
-   * The Tab focus-TRAP still applies once focus is inside the panel; this only governs the
-   * initial focus move.
-   */
-  autoFocus?: boolean;
-  /** Notified whenever the open id changes (null when closed). Drives trigger aria-expanded + active state. */
-  onOpenChange?: (id: string | null) => void;
-  /** Imperative handle so triggers can call open/close + read openId. */
-  handleRef?: RefObject<NockerlPopoverHandle | null>;
+  /** What is in it, for the form around one button. A function gets `close`, for a button like "Save". */
+  content?: ReactNode | ((close: () => void) => ReactNode);
+  /** Its name for a screen reader. Without one, it has the name of its button. */
+  label?: string | undefined;
+  /** The one button that it belongs to. */
+  children?: ReactElement | undefined;
+  /** The side on which it stands, as long as there is room. `auto` is below, or what `handleRef` says. */
+  place?: 'auto' | Side | undefined;
+  /** `false` takes the beak away. */
+  arrow?: boolean | undefined;
+  /** `false` leaves the focus where it is, for something that takes care of it by itself, like a calendar. */
+  autoFocus?: boolean | undefined;
+  /** Only the panel, without a space inside, a beak or a role. For a list or a calendar that brings all of that. */
+  bare?: boolean | undefined;
+  /** How wide it is, as a length in CSS. The `id` is the one that you opened, or the `label`. */
+  getWidth?: ((id: string) => string | undefined) | undefined;
+  /** Called with the `id` when it opens, and with `null` when it is gone. */
+  onOpenChange?: ((id: string | null) => void) | undefined;
+  /** Opens and closes it by hand, from several buttons. */
+  handleRef?: RefObject<NockerlPopoverHandle | null> | undefined;
+  /** What is in it when you open it with `handleRef`. Give the `titleId` to its heading, and a screen reader reads that as its name. */
+  renderContent?: ((id: string, titleId: string) => ReactNode) | undefined;
+  /** An element that it never leaves. Without it, the popover lies above the whole page. */
+  boundaryRef?: RefObject<HTMLElement | null> | undefined;
 }
 
 // The POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow +
@@ -119,36 +89,42 @@ export const NOCKERL_POPOVER_STYLES = `
 /* the POPOVER surface: an elevated, lit-from-above PANEL (card gradient + neutral shadow + catch-light, NO glow).
    NockerlSurface (variant="panel", level 3) supplies the hairline, the 12px panel radius and the shadow.
    The gradient fill REPLACES its flat surface1, which takes both classes. */
-.nk-pp-pop { position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
+.nk-pp-pop { box-sizing: border-box; position: absolute; z-index: 30; width: var(--nk-pp-w, var(--size-container-md)); color: var(--color-on-card);
   padding: var(--space-4); transform: scale(.96); opacity: 0; transform-origin: var(--nk-pp-origin, top center); transition: transform .16s var(--motion-easing-standard), opacity .13s ease; }
 .nk-pp-pop.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-pp-pop[data-shown="true"] { transform: scale(1); opacity: 1; }
 /* BARE: the consumer's content owns the shell padding (an edge-to-edge listbox / calendar / dial). The lift + surface stay. */
 .nk-pp-pop--bare { padding: 0; }
+/* What is in it only gets a box of its own when it is higher than there is room. Then it scrolls, up to the edge of the panel,
+   and the beak stays outside. */
+.nk-pp-in { display: contents; }
+.nk-pp-pop[data-scrolls="true"] { display: flex; flex-direction: column; }
+.nk-pp-pop[data-scrolls="true"] > .nk-pp-in { box-sizing: border-box; display: block; flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: calc(-1 * var(--space-4)); padding: var(--space-4); border-radius: inherit; }
+.nk-pp-pop--bare[data-scrolls="true"] > .nk-pp-in { margin: 0; padding: 0; }
 /* the ARROW/beak is a rotated square wearing the panel's TOP surface + a hairline on its
    two OUTWARD faces, so it reads as a continuous beak off the panel edge (not a separate dot). */
-.nk-pp-arrow { position: absolute; width: 12px; height: 12px; background: var(--color-card-surface2); transform: rotate(45deg); border: var(--space-px) solid var(--color-card-hairline); }
+.nk-pp-arrow { box-sizing: border-box; position: absolute; width: 12px; height: 12px; background: var(--color-card-surface2); transform: rotate(45deg); border: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-pop[data-side="bottom"] .nk-pp-arrow { top: calc(-6px - var(--space-px)); left: var(--nk-pp-arrow, 50%); margin-left: -6px; border-right: 0; border-bottom: 0; }
 .nk-pp-pop[data-side="top"] .nk-pp-arrow { bottom: calc(-6px - var(--space-px)); left: var(--nk-pp-arrow, 50%); margin-left: -6px; border-left: 0; border-top: 0; }
 .nk-pp-pop[data-side="right"] .nk-pp-arrow { left: calc(-6px - var(--space-px)); top: var(--nk-pp-arrow, 50%); margin-top: -6px; border-right: 0; border-top: 0; }
 .nk-pp-pop[data-side="left"] .nk-pp-arrow { right: calc(-6px - var(--space-px)); top: var(--nk-pp-arrow, 50%); margin-top: -6px; border-left: 0; border-bottom: 0; }
 
 /* ── rich content blocks (free-form, the whole point of a popover) ── */
-.nk-pp-title { margin: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-pp-title { margin: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-pp-body { margin: var(--space-2) 0 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 /* profile card header: avatar + name/role */
 .nk-pp-id { display: flex; align-items: center; gap: var(--space-3); }
-.nk-pp-id__face { width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-pp-id__face { box-sizing: border-box; width: var(--space-10); height: var(--space-10); flex: 0 0 auto; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(150deg, var(--color-card-surface3), var(--color-card-surface2)); color: var(--color-on-card); font-size: var(--font-size-14); font-weight: var(--font-weight-label); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-pp-id__name { min-width: 0; }
-.nk-pp-id__name strong { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-pp-id__name strong { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-pp-id__name span { display: block; font-size: var(--font-size-12); color: var(--color-on-card-muted); }
-.nk-pp-meta { display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-pp-meta { box-sizing: border-box; display: flex; gap: var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-pp-meta div { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
-.nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-pp-meta b { display: block; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 /* the ACTION ROW is right-aligned (the confirm convention) */
 .nk-pp-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
 .nk-pp-actions--split { justify-content: space-between; }
-.nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); }
+.nk-pp-sectionlbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-1); }
 
 /* SCRIM: invisible click-catcher that closes on an outside click (NO dim; a popover is non-modal). */
 .nk-pp-scrim { position: absolute; inset: 0; z-index: 20; border: 0; padding: 0; margin: 0; background: transparent; cursor: default; }
@@ -157,181 +133,150 @@ export const NOCKERL_POPOVER_STYLES = `
 }
 `;
 
+interface Opened extends OpenState {
+  /** The `id` of its button. */
+  buttonId: string;
+  /** Its button is the last one in its row. */
+  isLast: boolean;
+  /** Each one is a new one, also when the same popover opens again while it still goes away. */
+  key: number;
+}
+let count = 0;
+
+const FIRST = 'input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [href], [tabindex]';
+const REACHED = 'input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
+
 /**
- * One Nockerl popover overlay, the unit the spec documents. A NON-MODAL panel
- * anchored to a trigger that holds arbitrary rich content with an optional beak;
- * it scales in, flips + clamps to stay inside the boundary, traps focus while open,
- * and closes on Esc or an outside click (no ground dim). Drive it through the
- * imperative handle: a trigger calls `open(id, side, el, viaKeyboard)`; the panel
- * positions itself relative to that trigger inside `boundaryRef`. The open freezes
- * under reduced-motion. Token-driven throughout.
+ * A panel at a button:
+ *
+ * <NockerlPopover label="Cluster" content={<Cluster />}>
+ *   <NockerlButton text="Cluster" />
+ * </NockerlPopover>
+ *
+ * It opens below the button, or on another side that has room, and scrolls when there is none anywhere. The page behind it
+ * holds still, and a click beside it only closes it.
  */
 export function NockerlPopover({
-  boundaryRef,
-  renderContent,
-  getWidth,
-  arrow = true,
-  place = 'auto',
-  bare = false,
-  autoFocus = true,
-  onOpenChange,
-  handleRef,
+  content, label, children, place = 'auto', arrow = true, autoFocus = true, bare = false, getWidth, onOpenChange, handleRef, renderContent, boundaryRef,
+  ...fromAround
 }: NockerlPopoverProps) {
+  const layerRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
-  const triggerRefs = useRef<Record<string, HTMLElement | null>>({});
-  const [open, setOpen] = useState<OpenState | null>(null);
-  const [shown, setShown] = useState(false);
-  const titleId = useId();
+  const insideRef = useRef<HTMLDivElement>(null);
+  const { open, shown, leaves, button, show, hide } = useOpening<Opened>();
+  const [panelId, titleId, buttonId] = [useId(), useId(), useId()];
 
-  const close = useCallback((restore = true) => {
-    setShown(false);
-    const t = open ? triggerRefs.current[open.id] : null;
-    if (restore && t) window.setTimeout(() => t.focus(), 0);
-    window.setTimeout(() => setOpen(null), 160);
-  }, [open]);
-
-  // Open anchored to a trigger (its rect, stage-local). Keyboard open focuses inside.
+  const close = useCallback((restore = true) => hide(restore ? [popRef.current!].filter(Boolean) : null), [hide]);
   const openPop = useCallback((id: string, side: Side, el: HTMLElement, viaKeyboard: boolean) => {
-    const stage = boundaryRef.current;
-    if (!stage) return;
-    const sb = stage.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    triggerRefs.current[id] = el;
-    setOpen({ id, side, ax: r.left - sb.left, ay: r.top - sb.top, aw: r.width, ah: r.height, viaKeyboard });
-  }, [boundaryRef]);
+    const boundary = boundaryRef?.current;
+    if (boundaryRef && !boundary) return;
+    const from = boundary?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    const { left, top, width, height } = el.getBoundingClientRect();
+    show({ id, side: place === 'auto' ? side : place, ax: left - from.left, ay: top - from.top, aw: width, ah: height, viaKeyboard, buttonId: el.id, isLast: !el.nextElementSibling, key: ++count }, el);
+  }, [boundaryRef, place, show]);
 
-  // Expose the open/close intent + current open id so the demo's triggers can drive
-  // this overlay AND read which id is open (for aria-expanded). The machinery stays here.
-  useImperativeHandle(handleRef, () => ({ open: openPop, close, openId: open ? open.id : null }), [openPop, close, open]);
-
-  // Notify the host when the open id changes (trigger aria-expanded + active state).
-  useEffect(() => { onOpenChange?.(open ? open.id : null); }, [open, onOpenChange]);
-
-  // Mount → next frame flips "shown" (scale-in).
+  const openId = open ? open.id : null;
+  useImperativeHandle(handleRef, () => ({ open: openPop, close, openId }), [openPop, close, openId]);
   useEffect(() => {
-    if (!open) return;
-    const r = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(r);
-  }, [open]);
+    onOpenChange?.(openId);
+  }, [openId, onOpenChange]);
 
-  // Esc closes from ANYWHERE while open. The panel's onKeyDown only sees Esc when focus is INSIDE
-  // the panel, but an autoFocus={false} consumer (a calendar / dial picker) keeps focus on its
-  // trigger, so we also listen at the document level. onPopKey stops propagation when focus IS in
-  // the panel, so this never double-fires.
+  // In a boundary, Escape closes it from everywhere. Above the page, `layers.ts` does that.
   useEffect(() => {
-    if (!open) return;
-    const onDocKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onDocKey);
-    return () => document.removeEventListener('keydown', onDocKey);
-  }, [open, close]);
-
-  // After mount: position to the chosen side of the trigger, then FLIP to the
-  // opposite side if it would overflow, CLAMP onto the stage, and align the arrow
-  // to the trigger's center along the shared edge.
-  useEffect(() => {
-    if (!open || !popRef.current || !boundaryRef.current) return;
-    const pop = popRef.current;
-    const sb = boundaryRef.current.getBoundingClientRect();
-    const pad = 10;        // stage inset the panel never crosses
-    const gap = 12;        // trigger ↔ panel distance (leaves room for the beak)
-    const w = pop.offsetWidth, h = pop.offsetHeight;
-    const acx = open.ax + open.aw / 2;     // anchor center x
-    const acy = open.ay + open.ah / 2;     // anchor center y
-    let side = open.side;
-
-    // flip if the preferred side doesn't fit; fall back to the side with more room
-    const fits: Record<Side, boolean> = {
-      top: open.ay - gap - h >= pad,
-      bottom: open.ay + open.ah + gap + h <= sb.height - pad,
-      left: open.ax - gap - w >= pad,
-      right: open.ax + open.aw + gap + w <= sb.width - pad,
+    if (!open || !boundaryRef) return;
+    const onKey = (e: globalThis.KeyboardEvent): void => {
+      if (e.key === 'Escape') close();
     };
-    const opp: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-    if (!fits[side] && fits[opp[side]]) side = opp[side];
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, boundaryRef, close]);
 
-    let left: number, top: number;
-    if (side === 'top' || side === 'bottom') {
-      left = acx - w / 2;                                   // center on the trigger
-      top = side === 'bottom' ? open.ay + open.ah + gap : open.ay - gap - h;
-    } else {
-      top = acy - h / 2;
-      left = side === 'right' ? open.ax + open.aw + gap : open.ax - gap - w;
+  useLayoutEffect(() => {
+    const [pop, inside, el] = [popRef.current, insideRef.current, button.current];
+    const room = boundaryRef ? boundaryRef.current : layerRef.current;
+    if (!open || !pop || !inside || !room || !el) return;
+    const put = (): void => {
+      const from = room.getBoundingClientRect();
+      // Above the page, it goes along with its button. A boundary takes it along by itself.
+      const at = boundaryRef ? { left: open.ax, top: open.ay, width: open.aw, height: open.ah } : el.getBoundingClientRect();
+      const wish = { side: open.side, gap: 12, edge: 10, corner: 14, inStage: !!boundaryRef };
+      // How high it would like to be, also when it is lower at the moment.
+      const high = pop.dataset['scrolls'] === 'true' ? inside.scrollHeight + pop.offsetHeight - pop.clientHeight : pop.offsetHeight;
+      let its = findPlace(at, { width: pop.offsetWidth, height: high }, from, wish);
+      const scrolls = !boundaryRef && high > its.high;
+      if (scrolls) its = findPlace(at, { width: pop.offsetWidth, height: its.high }, from, { ...wish, side: its.side });
+      pop.dataset['scrolls'] = String(scrolls);
+      pop.style.maxHeight = scrolls ? `${its.high}px` : '';
+      pop.style.left = `${its.left}px`;
+      pop.style.top = `${its.top}px`;
+      pop.dataset['side'] = its.side;
+      pop.style.setProperty('--nk-pp-arrow', `${its.beak}px`);
+      pop.style.setProperty('--nk-pp-origin', { top: 'bottom center', bottom: 'top center', left: 'center right', right: 'center left' }[its.side]);
+    };
+    put();
+    if (!boundaryRef) return follow(el, pop, put, () => close(false));
+  }, [open, boundaryRef, button, close]);
+
+  useLayoutEffect(() => {
+    if (!open || !autoFocus) return;
+    const pop = popRef.current;
+    if (open.viaKeyboard) (pop?.querySelector<HTMLElement>(FIRST) ?? pop)?.focus();
+    else pop?.focus({ focusVisible: false });
+  }, [open, autoFocus]);
+
+  const onKeyDown = (e: KeyboardEvent): void => {
+    if (e.defaultPrevented || !popRef.current) return; // somebody inside has used it
+    if (e.key === 'Escape') {
+      spend(e);
+      close();
+      return;
     }
-    // clamp onto the stage
-    left = Math.min(Math.max(pad, left), sb.width - w - pad);
-    top = Math.min(Math.max(pad, top), sb.height - h - pad);
+    const all = [...popRef.current.querySelectorAll<HTMLElement>(REACHED)];
+    const [first, last, now] = [all[0], all.at(-1), document.activeElement];
+    if (e.key !== 'Tab' || !first || !last) return;
+    const to = e.shiftKey && (now === first || now === popRef.current) ? last : !e.shiftKey && now === last ? first : null;
+    if (!to) return;
+    e.preventDefault();
+    to.focus();
+  };
 
-    pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
-    pop.dataset.side = side;
-    // arrow sits over the trigger center, even after clamping (kept off the rounded corners)
-    if (side === 'top' || side === 'bottom') {
-      const ax = Math.min(Math.max(14, acx - left), w - 14);
-      pop.style.setProperty('--nk-pp-arrow', `${ax}px`);
-    } else {
-      const ay = Math.min(Math.max(14, acy - top), h - 14);
-      pop.style.setProperty('--nk-pp-arrow', `${ay}px`);
-    }
-    const ox = side === 'left' ? 'right' : side === 'right' ? 'left' : 'center';
-    const oy = side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : 'center';
-    pop.style.setProperty('--nk-pp-origin', `${oy} ${ox}`);
-
-    // move focus INTO the panel (unless the consumer owns its own initial focus): first field
-    // on keyboard-open, else the panel itself.
-    if (autoFocus) {
-      if (open.viaKeyboard) pop.querySelector<HTMLElement>('input, button, [tabindex]')?.focus();
-      else pop.focus();
-    }
-  }, [open, arrow, place, boundaryRef, autoFocus]);
-
-  // focus TRAP + Esc: keep Tab inside the open panel; Esc closes and restores focus.
-  const onPopKey = useCallback((e: React.KeyboardEvent) => {
-    if (!open) return;
-    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
-    if (e.key !== 'Tab' || !popRef.current) return;
-    const f = Array.from(popRef.current.querySelectorAll<HTMLElement>(
-      'input, button, [href], [tabindex]:not([tabindex="-1"])',
-    )).filter((el) => !el.hasAttribute('disabled'));
-    if (f.length === 0) return;
-    const first = f[0]!, lastEl = f[f.length - 1]!;
-    const act = document.activeElement;
-    if (e.shiftKey && (act === first || act === popRef.current)) { e.preventDefault(); lastEl.focus(); }
-    else if (!e.shiftKey && act === lastEl) { e.preventDefault(); first.focus(); }
-  }, [open, close]);
-
-  return (
-    <>
-      {/* invisible outside-click catcher (a popover is non-modal, so NO dim) */}
-      {open && (
-        <button type="button" className="nk-pp-scrim" tabIndex={-1} aria-hidden="true"
-          onPointerDown={(e) => e.preventDefault()} onClick={() => close()} />
-      )}
-
-      {/* the POPOVER, anchored to its trigger, flipped/clamped inside the stage, with a beak */}
-      {open && (
-        <NockerlSurface
-          variant="panel" level={3}
-          ref={popRef} className={`nk-pp-pop${bare ? ' nk-pp-pop--bare' : ''}`} data-shown={shown} data-side={open.side}
-          {...(bare ? {} : { role: 'dialog', 'aria-modal': 'false' as const, 'aria-labelledby': titleId })}
-          tabIndex={-1}
-          onKeyDown={onPopKey}
-          style={{ left: open.ax, top: open.ay + open.ah + 12, '--nk-pp-w': getWidth?.(open.id) } as CSSProperties}
-        >
-          {arrow && !bare && <span className="nk-pp-arrow" aria-hidden="true" />}
-          {renderContent(open.id, titleId)}
-        </NockerlSurface>
-      )}
-      <ComponentStyles name="popover" css={NOCKERL_POPOVER_STYLES} />
-    </>
+  // A tooltip around it gives us what is for the button.
+  const child = children ? passOn(children, fromAround) : null;
+  const name = label !== undefined ? { 'aria-label': label } : { 'aria-labelledby': child ? open?.buttonId : titleId };
+  const panel = open && (
+    <NockerlSurface
+      variant="panel" level={3} ref={popRef} id={panelId} className={`nk-pp-pop${bare ? ' nk-pp-pop--bare' : ''}`} data-shown={shown}
+      {...(bare ? {} : { role: 'dialog', 'aria-modal': 'false' as const, ...name })}
+      tabIndex={-1} onKeyDown={onKeyDown} style={{ '--nk-pp-w': getWidth?.(open.id) } as CSSProperties}
+    >
+      {arrow && !bare && <span className="nk-pp-arrow" aria-hidden="true" />}
+      <div ref={insideRef} className="nk-pp-in">
+        {child ? (typeof content === 'function' ? content(() => close()) : content) : renderContent?.(open.id, titleId)}
+      </div>
+    </NockerlSurface>
   );
+  const popover = open && (boundaryRef ? (
+    <>
+      <button type="button" className="nk-pp-scrim" tabIndex={-1} aria-hidden="true" onPointerDown={(e) => e.preventDefault()} onClick={() => close()} />
+      {panel}
+    </>
+  ) : (
+    <AboveAll key={open.key} layerRef={layerRef} buttonRef={button} open={!leaves} onDismiss={close}>{panel}</AboveAll>
+  ));
+  const styles = <ComponentStyles name="popover" css={NOCKERL_POPOVER_STYLES} />;
+
+  if (!child) return <>{popover}{styles}</>;
+
+  const isUp = !!open && !leaves;
+  const opener = passOn(child, {
+    id: buttonId, 'aria-haspopup': 'dialog', 'aria-expanded': isUp, 'aria-controls': isUp ? panelId : undefined,
+    // With Enter and Space, a browser says that there were no clicks at all.
+    onClick: (e: MouseEvent<HTMLElement>) => (isUp ? close() : openPop(label ?? 'button', 'bottom', e.currentTarget, e.detail === 0)),
+  });
+  return beside(opener, open && <>{popover}{styles}</>, !!open?.isLast);
 }
 
-// The anchored NON-MODAL panel primitive. It OWNS the outside-click SCRIM it renders
-// as a raw <button> (its own dismiss control). Its rich body arrives through the
-// `renderContent(id, titleId)` render-prop (+ imperative handle). NockerlPopover has no JSX
-// `children` or named ReactNode content prop the graph can map to a slot, so it is a
-// leaf that owns its scrim, not a slotted container. (The elevated panel is a composed
-// <NockerlSurface>, already an approved child.)
+// It draws the panel, and what is in it comes as a prop. A LEAF that owns the click beside it, in a boundary.
 export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlPopover;

@@ -46,7 +46,7 @@ import { SEGMENT_ICONS, NockerlSegmentedControl, NockerlSurface, type Segment } 
 const STYLES = `
 .nk-sg-demo { font-family: var(--font-family-sans); }
 .nk-sg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-sg-demo__group + .nk-sg-demo__group { margin-top: var(--space-6); }
 .nk-sg-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-sg-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
@@ -68,7 +68,7 @@ const STYLES = `
 .nk-sg-preview__tile svg { width: 20px; height: 20px; }
 .nk-sg-preview__board { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .nk-sg-preview__col { display: flex; flex-direction: column; gap: var(--space-2); }
-.nk-sg-preview__colhd { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+.nk-sg-preview__colhd { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sg-preview__chip { height: var(--space-8); border-radius: var(--radius-control); background: var(--color-card-surface2); border: var(--space-px) solid var(--color-card-hairline); }
 `;
 
@@ -173,13 +173,13 @@ export default function SegmentedControlDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">View mode: the outline slides; the preview below swaps (Tab in, Arrow keys)</p>
+        <p className="nk-sg-demo__lbl">Icons and words. The arrow keys choose the next one</p>
         <NockerlSegmentedControl label="Task view" segments={VIEW_SEGMENTS} value={view} onChange={setView} />
         <ViewPreview view={view} />
       </div>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">Text only: 2 · 3 · 5 segments</p>
+        <p className="nk-sg-demo__lbl">Two, three and five of them</p>
         <div className="nk-sg-demo__row">
           <NockerlSegmentedControl label="Unified or split" segments={DIFF_SEGMENTS} value={diff} onChange={setDiff} />
           <NockerlSegmentedControl label="Date range" segments={TEXT_SEGMENTS} value={range} onChange={setRange} />
@@ -188,7 +188,7 @@ export default function SegmentedControlDemo() {
       </div>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">NockerlIcon + label · icon only, sm and md</p>
+        <p className="nk-sg-demo__lbl">Small with words, and only icons in both sizes</p>
         <div className="nk-sg-demo__row">
           <NockerlSegmentedControl label="Two-up mode" size="sm" segments={TWOUP_SEGMENTS} value={twoUp} onChange={setTwoUp} />
           <NockerlSegmentedControl label="Appearance" size="sm" segments={THEME_SEGMENTS} value={theme} onChange={setTheme} />
@@ -197,22 +197,22 @@ export default function SegmentedControlDemo() {
       </div>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">A disabled segment: skipped by arrow keys, still legible</p>
+        <p className="nk-sg-demo__lbl">One of them is off</p>
         <NockerlSegmentedControl label="Document panel" segments={DISABLED_SEGMENTS} value={editor} onChange={setEditor} />
       </div>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">Full-width: equal-share segments fill the row</p>
+        <p className="nk-sg-demo__lbl">As wide as what is around it</p>
         <NockerlSegmentedControl label="Layout, full width" fullWidth segments={VIEW_SEGMENTS} value={full} onChange={setFull} />
       </div>
 
       <div className="nk-sg-demo__group">
-        <p className="nk-sg-demo__lbl">Disabled control: dimmed but readable, not interactive</p>
+        <p className="nk-sg-demo__lbl">Turned off</p>
         <NockerlSegmentedControl label="Locked view" disabled segments={VIEW_SEGMENTS} value="grid" />
       </div>
 
       <p className="nk-sg-demo__count">
-        Viewing <b>{view}</b> · range <b>{range}</b> · diff <b>{diff}</b>. The outline slides to the active segment. The island is live.
+        Chosen: <b>{view}</b>, <b>{diff}</b> and <b>{range}</b>
       </p>
     </div>
   );

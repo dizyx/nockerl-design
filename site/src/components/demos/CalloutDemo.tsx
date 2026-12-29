@@ -16,7 +16,7 @@ const STYLES = `
 .nk-co-demo { font-family: var(--font-family-sans); display: flex; flex-direction: column; gap: var(--space-6); max-width: 620px; }
 .nk-co-demo__group { display: flex; flex-direction: column; gap: var(--space-4); }
 .nk-co-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 /* faux body copy around a callout, proving the embedded-in-content feel */
 .nk-co-demo__prose { color: var(--color-on-canvas-muted); font-size: var(--font-size-14);
   line-height: var(--font-line-height-20); margin: 0; }
@@ -38,78 +38,74 @@ export default function CalloutDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Embedded in content: tab to a link, persistent (no dismiss)</p>
+        <p className="nk-co-demo__lbl">In the middle of a text</p>
         <p className="nk-co-demo__prose">
-          Sessions stream over SSE and reconnect with backoff. The callout below sits in the prose
-          like any other paragraph, and it stays put.
+          A session goes on when the connection is lost for a moment. The callout below stands in the text
+          like any other paragraph.
         </p>
         <NockerlCallout tone="note">
-          Tokens are the source of truth: bind to <code>--color-accent-primary</code> rather than a literal. See
-          the <NockerlLink href="#">token contract</NockerlLink> for the full vocabulary.
+          Take colors from the tokens, like <code>--color-accent-primary</code>. All of them are on the page about{' '}
+          <NockerlLink href="#">color</NockerlLink>.
         </NockerlCallout>
         <p className="nk-co-demo__prose">
-          Because it is part of the document flow, a callout never floats over the layout and is
-          never dismissed.
+          It belongs to the text, so nobody can close it.
         </p>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Tones: a filled disc + text, never color alone</p>
+        <p className="nk-co-demo__lbl">A tip, a warning and a caution</p>
         <NockerlCallout tone="tip">
-          Press <code>⌘K</code> to jump to any session. You can also pin a session from the{' '}
-          <NockerlLink href="#">picker</NockerlLink> to keep it at the top.
+          <code>⌘K</code> goes to any session. One that you pin in the{' '}
+          <NockerlLink href="#">list</NockerlLink> stays at the top.
         </NockerlCallout>
         <NockerlCallout tone="warning">
-          Running <code>nockerl git push</code> squashes local commits into one. Pass{' '}
-          <NockerlLink href="#"><code>--preserve-commits</code></NockerlLink> to keep each commit separate.
+          <code>nockerl git push</code> makes one commit out of all of yours. With{' '}
+          <NockerlLink href="#"><code>--preserve-commits</code></NockerlLink>, each of them stays.
         </NockerlCallout>
         <NockerlCallout tone="caution">
-          <code>DELETE</code> operations are not proxied by the credential store. Destructive actions bypass the
-          allowlist and <strong>cannot be undone</strong>. Confirm first.
+          <code>DELETE</code> takes the project away for everybody, and it <strong>doesn't come back</strong>.
         </NockerlCallout>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Notice: the rare warm accent (orange), a special heads-up (not a status)</p>
+        <p className="nk-co-demo__lbl">For news, in orange</p>
         <NockerlCallout tone="notice">
-          Special notice: <strong>agent spawning</strong> is now live. This warm orange accent is reserved for
-          featured, seasonal, or heads-up announcements. See the <NockerlLink href="#">design laws</NockerlLink>.
+          <strong>Subagents</strong> are here. How they work is on{' '}
+          <NockerlLink href="#">their page</NockerlLink>.
         </NockerlCallout>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Important, the reserved emphasis: nested hairline frames</p>
+        <p className="nk-co-demo__lbl">For what nobody may miss</p>
         <NockerlCallout tone="important">
-          Cyan is the <strong>one</strong> editorial-emphasis tone. Reserve <code>important</code> for the thing a
-          reader must not miss. See the <NockerlLink href="#">design laws</NockerlLink>.
+          Save your key <strong>now</strong>. Nobody can show it to you again, and <code>nockerl login</code> asks for it. See{' '}
+          <NockerlLink href="#">keys</NockerlLink>.
         </NockerlCallout>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Quote: an editorial pull-quote (italic, quietest, no disc)</p>
+        <p className="nk-co-demo__lbl">A quote</p>
         <NockerlCallout tone="quote">
           <p>
-            Bounded autonomy: autonomy calibrated by task risk. Human-in-the-loop for judgment, AI for
-            speed-to-next-decision.
+            Simple things should be simple, complex things should be possible.
           </p>
-          <p className="nk-co__cite">Nockerl design principles</p>
+          <p className="nk-co__cite">Alan Kay</p>
         </NockerlCallout>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Custom eyebrow + icon off, still persistent prose</p>
-        <NockerlCallout tone="tip" title="Pro tip" icon={false}>
-          Demos consume <code>var(--token)</code> for every value, so changing one token in{' '}
-          <NockerlLink href="#">tokens.css</NockerlLink> re-skins the whole page at once.
+        <p className="nk-co-demo__lbl">With a heading of its own, and without an icon</p>
+        <NockerlCallout tone="tip" title="Faster" icon={false}>
+          One change in <NockerlLink href="#">tokens.css</NockerlLink> gives all pages another{' '}
+          <code>--color-accent-primary</code>.
         </NockerlCallout>
       </div>
 
       <div className="nk-co-demo__group">
-        <p className="nk-co-demo__lbl">Live: tab to the link, Enter / click (the island is live)</p>
-        <NockerlCallout tone="important" title="Try it">
-          Tab to this <NockerlLink href="#" onClick={() => setLinkClicks((c) => c + 1)}>link</NockerlLink> and press
-          Enter, or click it. NockerlLink fired <strong>{linkClicks}</strong> {linkClicks === 1 ? 'time' : 'times'}. It
-          stays here, persistent in the prose.
+        <p className="nk-co-demo__lbl">Try it</p>
+        <NockerlCallout tone="important" title="A link in it">
+          Press this <NockerlLink href="#" onClick={() => setLinkClicks((c) => c + 1)}>link</NockerlLink>. So far, that was{' '}
+          <strong>{linkClicks}</strong> {linkClicks === 1 ? 'time' : 'times'}.
         </NockerlCallout>
       </div>
     </div>

@@ -84,7 +84,7 @@ const TOKENS_BY_MODEL: ChartBar[] = [
 const STYLES = `
 .nk-chart-demo { font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-chart-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-chart-demo__grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .nk-chart-demo__grid--2 { grid-template-columns: 3fr 2fr; } }
 @media (min-width: 720px) { .nk-chart-demo__grid--even { grid-template-columns: 1fr 1fr; } }
@@ -97,7 +97,7 @@ const STYLES = `
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
-.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0; }
+.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); margin: 0; }
 .nk-card__sub { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-card__sub b { color: var(--color-accent-primary); font-family: var(--font-family-mono); }
 /* The SVG plot (.nk-plot / .nk-pt / .nk-tip / .nk-plot-wrap) is self-injected by the
@@ -145,7 +145,7 @@ function CostAreaChart() {
 
       <NockerlLineChart series={active} xLabels={X_LABELS} area valuePrefix="$" />
 
-      <div className="nk-legend" role="group" aria-label="Toggle series">
+      <div className="nk-legend" role="group" aria-label="The lines">
         {SERIES.map((s) => (
           <NockerlChip
             key={s.key}
@@ -175,7 +175,7 @@ function LatencyLineChart() {
 
       <NockerlLineChart series={active} xLabels={X_LABELS} valueFormat={msFormat} />
 
-      <div className="nk-legend" role="group" aria-label="Toggle latency series">
+      <div className="nk-legend" role="group" aria-label="The lines">
         {LATENCY_SERIES.map((s) => (
           <NockerlChip
             key={s.key}
@@ -271,12 +271,12 @@ function UsageRing() {
           valueText={`${pct}% used, ${ratio >= 0.85 ? 'high' : ratio >= 0.6 ? 'elevated' : 'healthy'}`}
         />
         <div className="nk-ring__legend">
-          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-accent-primary)' }} /> healthy <b>&lt; 60</b></span>
-          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-status-warning)' }} /> elevated <b>60 to 85</b></span>
-          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-status-error)' }} /> high <b>&ge; 85</b></span>
+          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-accent-primary)' }} /> below <b>60</b></span>
+          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-status-warning)' }} /> from <b>60</b></span>
+          <span className="nk-ring__band"><span className="nk-ring__dot" style={{ background: 'var(--color-status-error)' }} /> from <b>85</b></span>
           <div className="nk-ring__ctl">
-            <NockerlIconButton icon={<NockerlIcon name="minus" />} label="Decrease usage" onClick={() => bump(-9)} variant="plain" size={32} />
-            <NockerlIconButton icon={<NockerlIcon name="plus" />} label="Increase usage" onClick={() => bump(9)} variant="plain" size={32} />
+            <NockerlIconButton icon={<NockerlIcon name="minus" />} label="Less" onClick={() => bump(-9)} variant="plain" size={32} />
+            <NockerlIconButton icon={<NockerlIcon name="plus" />} label="More" onClick={() => bump(9)} variant="plain" size={32} />
           </div>
         </div>
       </div>
@@ -304,19 +304,19 @@ export default function ChartDemo() {
     <div className="nk-chart-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-chart-demo__lbl">Time series: hover or tab a point, toggle a series in the legend</p>
+      <p className="nk-chart-demo__lbl">Lines. Point at a number, or take a line away with its chip</p>
       <div className="nk-chart-demo__grid nk-chart-demo__grid--even">
         <CostAreaChart />
         <LatencyLineChart />
       </div>
 
-      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>Categorical: same primitive, different data + value format</p>
+      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>Bars</p>
       <div className="nk-chart-demo__grid nk-chart-demo__grid--even">
         <ToolCallsBars />
         <TokensByModelBars />
       </div>
 
-      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>At-a-glance: sparkline stat tiles</p>
+      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>Small trends beside a number</p>
       <div className="nk-chart-demo__grid">
         <div className="nk-card">
           <div className="nk-card__head">
@@ -327,14 +327,10 @@ export default function ChartDemo() {
         </div>
       </div>
 
-      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>Progress / usage ring: drive it past each threshold</p>
+      <p className="nk-chart-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>How full something is: cyan, then yellow and red</p>
       <div className="nk-chart-demo__grid">
         <UsageRing />
       </div>
-
-      <p className="nk-chart-demo__foot">
-        Series + grid + axes + ring bands are all <b>var(--token)</b>. Cyan is the brand series, extra series use the categorical ramp, warm = status. The island is live.
-      </p>
     </div>
   );
 }

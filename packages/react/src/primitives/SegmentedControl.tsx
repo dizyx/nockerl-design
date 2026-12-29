@@ -47,16 +47,16 @@ import type { ComposeContract } from '../compose-contract.js';
 export type SegmentSize = 'sm' | 'md';
 
 export interface Segment {
-  /** Stable value emitted on selection. */
+  /** Names the segment. `onChange` is called with it. */
   value: string;
-  /** Visible label (the segment's accessible name). Optional for icon-only. */
-  label?: string;
-  /** Optional leading glyph. Pairs with `label`, or stands alone (icon-only). */
-  icon?: keyof typeof SEGMENT_ICONS;
-  /** Accessible name when icon-only (no visible label). */
-  title?: string;
-  /** Inert + clearly-seen single segment (skipped by arrow keys). */
-  disabled?: boolean;
+  /** The words. A segment that is only an icon goes without them. */
+  label?: string | undefined;
+  /** An icon before the words, or alone: `list`, `grid`, `board`, `unified`, `split`, `sun`, `moon` or `auto`. */
+  icon?: keyof typeof SEGMENT_ICONS | undefined;
+  /** What it is, for a screen reader, when it is only an icon. */
+  title?: string | undefined;
+  /** Shows the segment, but nobody can choose it. */
+  disabled?: boolean | undefined;
 }
 
 /**
@@ -70,26 +70,22 @@ export interface Segment {
  */
 export interface NockerlSegmentedControlProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The segments, left-to-right. 2-5 mutually-exclusive peers. */
+  /** The segments, from left to right. Two to five of them. */
   segments: Segment[];
-  /** The currently-active value (controlled). Exactly one is selected. */
+  /** The `value` of the chosen one. */
   value: string;
-  /** Fired with the next value. Ignored for a disabled segment. */
-  onChange?: (next: string) => void;
-  /** Accessible name for the group (wired via aria-label). */
+  /** Called with the `value` of the one that somebody chooses. */
+  onChange?: ((next: string) => void) | undefined;
+  /** What there is to choose, for a screen reader. */
   label: string;
-  /** Control height + padding + type role. */
-  size?: SegmentSize;
-  /**
-   * Track axis. `horizontal` (default) = segments in a row, pill slides X.
-   * `vertical` = segments stacked, pill slides Y (e.g. an AM/PM meridiem in a narrow
-   * slot). Additive: omitting it is a no-op for existing (horizontal) consumers.
-   */
-  orientation?: 'horizontal' | 'vertical';
-  /** Stretch to fill the row (equal-width segments) vs. hug its content. */
-  fullWidth?: boolean;
-  /** Dim + disable the whole control. */
-  disabled?: boolean;
+  /** `md`, or `sm` for a small space. */
+  size?: SegmentSize | undefined;
+  /** `vertical` puts the segments below each other, for a narrow place. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
+  /** As wide as what is around it, and then all segments are equally wide. */
+  fullWidth?: boolean | undefined;
+  /** Dims all of it, and nobody can choose. */
+  disabled?: boolean | undefined;
 }
 
 // ─── Inline glyphs (stroke icons in currentColor so each segment tints) ────────
@@ -102,6 +98,7 @@ const stroke = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
+// Feather: list, menu, moon. Lucide: layout-grid, sun.
 export const SEGMENT_ICONS = {
   list: <NockerlIcon path="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   grid: (
@@ -149,7 +146,7 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 /* The TRACK is a FLAT NEUTRAL HAIRLINE container (law 6, reduce-fills): ZERO fill and no
    recessed inset-shade. It groups the segments as connected peers, and stripping it degrades
    the control to Tabs. 12px rounded rect, never a stadium; inset so the indicator nests. */
-.nk-sg { position: relative; display: inline-flex; align-items: stretch;
+.nk-sg { box-sizing: border-box; position: relative; display: inline-flex; align-items: stretch;
   background: none; border: var(--space-px) solid var(--color-divider);
   border-radius: var(--radius-control); padding: var(--space-0-5); }
 .nk-sg--full { display: flex; width: 100%; }
@@ -185,13 +182,13 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
    The transparent border is a RESERVATION: it keeps the box identical whether or not the
    pre-measure fallback is painting, so nothing reflows on hydration. Inactive = muted ink;
    only colour and weight cross-fade, never a fill. */
-.nk-sg__seg { position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+.nk-sg__seg { box-sizing: border-box; position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2); border: var(--border-width-selection) solid transparent; background: transparent; cursor: pointer; white-space: nowrap;
-  border-radius: calc(var(--radius-control) - var(--space-0-5)); font-family: inherit;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); transition: color .2s, font-weight .2s, border-color .2s; }
+  border-radius: calc(var(--radius-control) - var(--space-0-5)); font: inherit;
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); transition: color .2s, border-color .2s; }
 .nk-sg--full .nk-sg__seg { flex: 1 1 0; }              /* equal-width when stretched */
 /* Selected ink is CYAN-on-plain: with no fill beneath it, the on-accent pick is moot. */
-.nk-sg__seg[aria-checked="true"] { color: var(--color-accent-primary); font-weight: var(--font-weight-medium); }
+.nk-sg__seg[aria-checked="true"] { color: var(--color-accent-primary); }
 .nk-sg__seg:not([aria-checked="true"]):not(:disabled):hover { color: var(--color-on-card); }
 .nk-sg__seg:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-sg__seg:disabled { cursor: not-allowed; color: var(--color-on-card-muted); opacity: .5; }

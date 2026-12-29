@@ -19,11 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
+import com.dizyx.nockerl.design.tokens.inkOn
 
 /**
  * The icon-button style for [NockerlIconButton]. Two idioms only:
@@ -120,7 +121,7 @@ internal fun NockerlIconButton(
     val isCircle = style == NockerlIconButtonStyle.FILLED_CIRCLE
     val fill = if (isCircle) accent else Color.Transparent
     val resolvedFill = if (enabled) fill else fill.copy(alpha = fill.alpha * DISABLED_ALPHA)
-    val glyph = if (isCircle) pickOnAccent(resolvedFill, LocalNockerlColors.current) else tint
+    val glyph = if (isCircle) LocalNockerlColors.current.inkOn(resolvedFill) else tint
     val resolvedGlyph = if (enabled) glyph else glyph.copy(alpha = DISABLED_ALPHA)
 
     Box(
@@ -177,7 +178,7 @@ private fun NameOnLongPress(
                 Text(
                     text = name.orEmpty(),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = NockerlLabelWeight,
                 )
             }
         },

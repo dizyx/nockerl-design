@@ -36,42 +36,39 @@ export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | '
 
 export interface NockerlListItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'> {
-  /** Primary text. Carries the row's accessible name (label.large role). */
+  /** The main text, on one line. What has no room is cut off. */
   primary: string;
-  /** Optional supporting line under the primary text (body.small role). */
-  secondary?: string;
-  /** Optional leading status mark: renders the canonical status ICON (shape + color
-   *  dual-coding, never a bare dot) in the status color. Status colors only, never cyan. */
-  status?: NockerlListItemStatus;
-  /** Optional leading ICON (any node) for action rows (share / rename / delete). Shown
-   *  in the leading slot when the row is neither selected nor carrying a status mark. */
-  leadingIcon?: React.ReactNode;
-  /** Destructive treatment. The primary text + leading icon go status-error (a delete row). */
-  danger?: boolean;
-  /** Optional trailing value text (e.g. a count, a timestamp). */
-  value?: string;
-  /** Optional trailing NODE (a NockerlBadge / NockerlChip / status pill) shown before the chevron. For
-   *  rich rows: an accordion header's tone pill, a tool-card's state chip. Compose a real
-   *  component (NockerlBadge / NockerlStatusDisc / NockerlChip), never a hand-rolled facsimile. */
-  trailing?: React.ReactNode;
-  /** Show a trailing NAV chevron (right-pointing, for genuinely navigational rows). */
-  chevron?: boolean;
-  /** Make the row an accordion: trailing chevron points DOWN at rest, rotates UP when
-   *  expanded; the row gets aria-expanded + aria-controls and reveals a body region
-   *  below it. Mutually exclusive with the nav chevron. */
-  expandable?: boolean;
-  /** Expanded state for an expandable row; drives the chevron rotation + body reveal. */
-  expanded?: boolean;
-  /** Toggle handler for an expandable row (whole-row tap). Ignored while disabled. */
-  onToggle?: () => void;
-  /** The body of an expandable row, revealed when the row expands. */
-  details?: React.ReactNode;
-  /** Selected state: a cyan edge bounding the run, cyan ink, and a LEADING check. NOT a glow, not a left-rail. */
-  selected?: boolean;
-  /** Inert + clearly-seen (never invisible) state. */
-  disabled?: boolean;
-  /** Activate handler (whole-row tap). Ignored while disabled. */
-  onSelect?: () => void;
+  /** A second line below it, smaller and gray. */
+  secondary?: string | undefined;
+  /** An icon at the start that says how it is doing. Each one has a shape of its own. A screen reader doesn't hear it, so say it in the words, too. */
+  status?: NockerlListItemStatus | undefined;
+  /** An icon at the start, for a row that does something, like "Rename". A status or the check takes its place. */
+  leadingIcon?: React.ReactNode | undefined;
+  /** The main text and the icon in red, for a row that deletes something. */
+  danger?: boolean | undefined;
+  /** A short text at the end, like a time or a number. */
+  value?: string | undefined;
+  /** Something at the end, before the arrow, like a `NockerlBadge`. Nothing that one can click, because the whole row is one button. */
+  trailing?: React.ReactNode | undefined;
+  /** An arrow to the right at the end, for a row that leads somewhere. */
+  chevron?: boolean | undefined;
+  /** A click opens the row and shows `details` below it. The arrow at its end points down, and up when it is open. */
+  expandable?: boolean | undefined;
+  /** Whether an `expandable` row is open. */
+  expanded?: boolean | undefined;
+  /** Called on a click on an `expandable` row. */
+  onToggle?: (() => void) | undefined;
+  /** What stands below an `expandable` row when it is open. */
+  details?: React.ReactNode | undefined;
+  /**
+   * The row is chosen: cyan words, a check at the start, and cyan lines to the rows beside it. `false` says that somebody can choose it. A
+   * row that only leads somewhere goes without it.
+   */
+  selected?: boolean | undefined;
+  /** Dims the row, and nobody can click it. */
+  disabled?: boolean | undefined;
+  /** Called on a click on the row. An `expandable` row calls `onToggle` instead. */
+  onSelect?: (() => void) | undefined;
 }
 
 // The leading status mark uses STATUS tokens only; cyan is reserved for selection.
@@ -87,7 +84,7 @@ const STATUS_COLOR: Record<NockerlListItemStatus, string> = {
 // NEVER a bare colored dot. Distinct silhouettes so the state reads without relying on hue alone:
 // ring+check (success), alert triangle (warning), ring+x (error), ring+i (info), a hollow ring (idle).
 // Canonicalized HERE so every consumer that passes `status` gets the dual-coded icon by default. The wrapper path
-// (`leadingIcon`) stays available for action-row glyphs.
+// (`leadingIcon`) stays available for action-row glyphs. Lucide: circle-check, triangle-alert, circle-x, info.
 const STATUS_ICON: Record<NockerlListItemStatus, React.ReactNode> = {
   success: <NockerlIcon><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.4 2.4 4.6-5" /></NockerlIcon>,
   warning: <NockerlIcon><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17h.01" /></NockerlIcon>,
@@ -101,6 +98,7 @@ const STATUS_ICON: Record<NockerlListItemStatus, React.ReactNode> = {
 export const NOCKERL_LIST_ITEM_STYLES = `
 /* The ROW is flat, with no shadow. It is one button = one tap target = one name. */
 .nk-li {
+  box-sizing: border-box;
   position: relative;
   width: 100%;
   display: flex;
@@ -114,7 +112,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   text-align: left;
   color: var(--color-on-card);
   cursor: pointer;
-  font-family: inherit;
+  font: inherit;
   transition: filter .12s, background-color .12s, transform .12s var(--motion-easing-standard);
 }
 .nk-li + .nk-li { border-top: var(--space-px) solid var(--color-card-hairline); }  /* hairline, not a shadow */
@@ -154,7 +152,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   width: 28px; height: 28px; border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label);
 }
 .nk-li__lead--avatar { width: 28px; }
 /* leading ICON (action rows), sized like the row's other glyphs; tints via currentColor. */
@@ -165,7 +163,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li--danger .nk-li__lead { color: var(--color-status-error); }
 /* text block */
 .nk-li__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20); color: var(--color-on-card);
+.nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-li__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -183,28 +181,32 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__chev--open { transform: rotate(180deg); color: var(--color-on-card); }
 /* ── Accordion item: the row + its revealed body are ONE unit; hairlines sit
       between units (not between a row and its own body). ── */
-.nk-li-acc { display: block; }
+.nk-li-acc { box-sizing: border-box; display: block; }
 .nk-li-acc + .nk-li-acc, .nk-li-acc + .nk-li, .nk-li + .nk-li-acc {
   border-top: var(--space-px) solid var(--color-card-hairline);
 }
 /* The body REGION below the row. The reveal animates INTERPOLATED props only: a
    grid row track (0fr collapsed -> 1fr expanded) + opacity, never a display swap,
-   never a fill swap. Matches the canonical nk-acc__panel reveal. */
+   never a fill swap. Matches the canonical nk-acc__panel reveal. The grid outweighs the
+   hidden attribute, so visibility keeps what is closed away from the keyboard and a
+   screen reader. */
 .nk-li__body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows .24s var(--motion-easing-standard), opacity .18s;
+  visibility: hidden;
+  transition: grid-template-rows .24s var(--motion-easing-standard), opacity .18s, visibility .24s;
   background: color-mix(in srgb, var(--color-on-card) 3%, transparent);
 }
-.nk-li__body--open { grid-template-rows: 1fr; opacity: 1; }
+.nk-li__body--open { grid-template-rows: 1fr; opacity: 1; visibility: inherit; }
 /* In the inner clip, overflow hides the body until the track opens; min-height:0 lets
    the 0fr track actually collapse the grid child. */
 .nk-li__body-inner { overflow: hidden; min-height: 0; }
 .nk-li__body-content {
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
-  color: var(--color-on-card-muted);
+  color: var(--color-on-card-muted); overflow-wrap: break-word;
 }
 @media (prefers-reduced-motion: reduce) {
   .nk-li, .nk-li__chev--expand, .nk-li__body { transition: none; }
@@ -234,7 +236,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   expanded = false,
   onToggle,
   details,
-  selected = false,
+  selected,
   disabled = false,
   onSelect,
   className,
@@ -262,6 +264,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
         .filter(Boolean)
         .join(' ')}
       disabled={disabled}
+      // Without `selected` nobody can choose the row, so it is a plain button for a screen reader.
       aria-pressed={expandable ? undefined : selected}
       aria-expanded={expandable ? expanded : undefined}
       aria-controls={expandable ? bodyId : undefined}

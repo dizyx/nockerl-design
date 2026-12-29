@@ -1,18 +1,13 @@
 ---
 title: Diff
 description: What has changed in a file. New lines, old lines and the words that are different in them, in one column or side by side.
-status: approved
-platforms: [web]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import DiffDemo from '../../../components/demos/DiffDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <DiffDemo client:visible />
@@ -21,9 +16,10 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="What has changed is easy to find">
 - **The words that changed are marked,** and not only their lines. An old line finds the new one that took its place, also when
   others came before it.
-- **Unchanged lines fold up.** Three stay beside each change, and a click brings back the others.
+- **Unchanged lines fold up.** Three stay beside each change, and a click or a tap brings back the others.
 - **Every changed line has a sign,** so nobody needs the colors. A screen reader says which lines are new and which are old.
-- **Below 640 pixels there is one column,** whatever `view` says. That depends on the width of the diff and not of the window.
+- **Below a width of 640 there is one column,** whatever `view` says. That depends on the width of the diff and not of the
+  window.
 </DocCallout>
 
 ## Code
@@ -55,9 +51,11 @@ export function Changes() {
         status="done"
       >
         <NockerlDiff
-          size="slim"
+          path={input.file_path}
           before={input.old_string}
           after={input.new_string}
+          showLineNumbers={false}
+          wrap
         />
       </NockerlToolCard>
 
@@ -76,6 +74,55 @@ export function Changes() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlDiffKind
+import com.dizyx.nockerl.design.components.NockerlDiffLine
+import com.dizyx.nockerl.design.components.NockerlDiffView
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolFamily
+import com.dizyx.nockerl.design.components.NockerlToolStatus
+
+// Two texts. It compares them.
+NockerlDiff(
+    before = before,
+    after = after,
+    path = "src/net/backoff.ts",
+    language = "TypeScript",
+    view = NockerlDiffView.SPLIT,
+)
+
+// What a tool has changed, in its card.
+NockerlToolCard(
+    name = "Edit",
+    icon = Icons.Outlined.Edit,
+    line = path,
+    family = NockerlToolFamily.SHELL_FS,
+    status = NockerlToolStatus.DONE,
+) {
+    NockerlDiff(
+        before = oldText,
+        after = newText,
+        path = path,
+        showLineNumbers = false,
+        wrap = true,
+    )
+}
+
+// Lines that Git has compared.
+NockerlDiff(
+    lines = listOf(
+        NockerlDiffLine(NockerlDiffKind.SAME, "const wait = 1000;", before = 118, after = 120),
+        NockerlDiffLine(NockerlDiffKind.REMOVED, "await sleep(wait);"),
+        NockerlDiffLine(NockerlDiffKind.ADDED, "await sleep(Math.min(wait, 30_000));"),
+    ),
+    path = "src/net/backoff.ts",
+)
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -88,6 +135,47 @@ export function Changes() {
 <PropsTable nameLabel="Field" component="NockerlDiffLine" of="NockerlDiffLine" />
 
 </Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlDiff"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'before', type: 'String', required: true, description: 'The old text. A second <code>NockerlDiff</code> takes lines that were compared already instead of both texts, a <code>List&lt;NockerlDiffLine&gt;</code> called <code>lines</code>.' },
+    { name: 'after', type: 'String', required: true, description: 'The new text.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'path', type: 'String?', default: 'null', description: 'The file. Its folder is gray, and its name is not.' },
+    { name: 'language', type: 'String?', default: 'null', description: 'A small label in the bar, in any spelling.' },
+    { name: 'view', type: 'NockerlDiffView', default: 'NockerlDiffView.UNIFIED', description: '<code>SPLIT</code> has the old text at the left and the new one at the right. Below 640dp it is always <code>UNIFIED</code>.' },
+    { name: 'collapseContext', type: 'Int', default: '3', description: 'So many unchanged lines stay beside a change. When more than that are behind them, they fold up. <code>Int.MAX_VALUE</code> folds nothing.' },
+    { name: 'size', type: 'NockerlCodeBlockSize', default: 'NockerlCodeBlockSize.REGULAR', description: '<code>SLIM</code> has no bar at the top, less space, and no numbers.' },
+    { name: 'showLineNumbers', type: 'Boolean', default: 'size == NockerlCodeBlockSize.REGULAR', description: 'The old and the new number in front of each line, and <code>@@</code> where a place in the file begins.' },
+    { name: 'wrap', type: 'Boolean', default: 'size == NockerlCodeBlockSize.SLIM', description: 'Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed.' },
+    { name: 'maxLines', type: 'Int', default: 'Int.MAX_VALUE', description: 'Shows only so many lines, with "Show all 214 lines" below.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether all lines are shown, when the app keeps track of it.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody taps "Show all" or "Show less".' },
+    { name: 'isNew', type: 'Boolean', default: 'false', description: 'Says "new file" in the bar.' },
+    { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the new text.' },
+  ]}
+/>
+
+A line that was compared already:
+
+<PropsTable
+  of="NockerlDiffLine"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'kind', type: 'NockerlDiffKind', required: true, description: 'What happened to it: <code>SAME</code>, <code>ADDED</code> or <code>REMOVED</code>.' },
+    { name: 'text', type: 'String', required: true, description: 'The line itself, without its line break.' },
+    { name: 'before', type: 'Int?', default: 'null', description: 'Its number in the old text. Without it, it goes on from the line above.' },
+    { name: 'after', type: 'Int?', default: 'null', description: 'Its number in the new text.' },
+  ]}
+/>
+
+**In a list,** everything above folded lines stays where it is when they open, also in a list that is built from the bottom
+up.
+
+</Fragment>
 </DocTabs>
 
 ## Two texts, or lines that were compared already
@@ -96,24 +184,30 @@ This is a diff viewer that can also compare. With `before` and `after` it does e
 begins with its own first line and not with the bracket before it.
 
 With `lines` it takes what somebody else has found, for example a patch. Only the first line of each place in a file needs
-its two numbers, and the others go on counting. Where a place begins, a row says so: `@@ -118,2 +120,2 @@`.
+its two numbers, and the others go on counting. Where a place begins, a cyan row says so: `@@ -118,2 +120,2 @@`.
 
-**5,000 lines are compared and on the screen in 25 ms,** because only what is near it is drawn. Longer texts are not compared.
-Then the new text stands there, with a row that says why.
+**In front of each line stand its old number and its new one,** on a phone as well. Only side by side each half has its own.
+
+**5,000 lines are compared and on the screen in 25 ms** in a browser, because only what is near it is drawn. Longer texts are
+not compared. Then the new text stands there, with a row that says why.
 
 ## In a card
 
-`size="slim"` has no bar at the top, smaller rows and no numbers, since a tool rarely knows where in the file it is. Without a
-`path`, the two counts stand at its place.
+There it has the name of the file in its bar, no numbers, and `wrap`. A tool rarely knows where in the file it is, so the
+numbers would only count from 1.
 
-**Long lines break there,** so on a phone, too, all of a change can be seen before somebody allows it. A line goes on below its
-own words and not below its sign. In the regular size they scroll sideways, and `wrap` changes that. Even
+**With `wrap`, long lines break.** So on a phone, too, all of a change can be seen before somebody allows it. A line goes on
+below its own words and not below its sign. Without it, long lines scroll sideways. Even
 [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 
 A new file has everything in green. `isNew` says so in words as well.
 
+`size="slim"` has no bar at the top, smaller rows and no numbers, and long lines break there by themselves. Without a `path`,
+the two counts stand at its place.
+
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlDiff`.
-- **Kotlin:** has none yet.
+- **Web and Kotlin:** ship the same `NockerlDiff`, and find the same changes. On Kotlin, `size` is the one of the code block.
+- **`maxLines`** counts lines on the web. On Kotlin it counts rows, as in the [code block](/components/code-block/): a line
+  that breaks can have several.
 - **Swift:** has none, because Nockerl Voice shows no code.
 </DocCallout>

@@ -1,18 +1,13 @@
 ---
 title: Bottom sheet
 description: A drag-handle panel that rises from the bottom edge for focused, modal tasks.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import BottomSheetDemo from '../../../components/demos/BottomSheetDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <BottomSheetDemo client:visible />
@@ -26,19 +21,22 @@ always-visible dismiss affordance. Every platform follows the same rule (see the
 Compose guidance below).
 </DocCallout>
 
+On a phone, it is as wide as the screen. In a wide window of the web, it is at most 640 wide and stands in the middle.
+
 ## Code
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
 ```tsx
-// There is no close button unless you pass showClose: the
-// grip, a tap outside and Escape all close it.
+// It lies above the whole page. There is no close button unless
+// you pass showClose: the grip, a tap outside and Escape all
+// close it, and the focus goes back to where it was.
 import { NockerlBottomSheet, NockerlListItem } from '@dizyx/nockerl-react';
 
-export function SessionOptions({ open, stage, onDismiss }: SheetProps) {
+export function SessionOptions({ open, onDismiss }: SheetProps) {
   return (
-    <NockerlBottomSheet open={open} onDismiss={onDismiss} stage={stage} title="nockerl-design · docs" detent="half">
+    <NockerlBottomSheet open={open} onDismiss={onDismiss} title="nockerl-design · docs" detent="half">
       <NockerlListItem primary="Share session" leadingIcon={<ShareIcon />} onSelect={share} />
       <NockerlListItem primary="Rename" leadingIcon={<RenameIcon />} onSelect={rename} />
       <NockerlListItem primary="Delete session" leadingIcon={<TrashIcon />} danger onSelect={remove} />
@@ -101,6 +99,8 @@ anatomy. Its CTA row pins in this sheet's `footer` slot.
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlBottomSheet" />
+
+With an element as its `stage`, it stays inside of that one, as in the example at the top of this page.
 
 </Fragment>
 <Fragment slot="kotlin">

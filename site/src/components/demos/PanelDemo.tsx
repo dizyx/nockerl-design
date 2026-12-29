@@ -80,7 +80,7 @@ const STYLES = `
 .nk-pnl__tile svg { display: block; width: 16px; height: 16px; }
 .nk-pnl__titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-pnl__title {
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
 }
@@ -145,7 +145,7 @@ const STYLES = `
 
 /* status pill (warm, never cyan) for the inspector */
 .nk-pnl__pill { display: inline-flex; align-items: center; gap: var(--space-1);
-  font-family: var(--font-family-sans); font-size: var(--font-size-10); font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-sans); font-size: var(--font-size-10); font-weight: var(--font-weight-label);
   padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); }
 .nk-pnl__pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--color-status-success); }
 .nk-pnl__pill--ok { color: color-mix(in srgb, var(--color-status-success) 50%, var(--color-on-card)); background: color-mix(in srgb, var(--color-status-success) 14%, transparent); }
@@ -157,7 +157,7 @@ const STYLES = `
 .nk-pnl__nested-head { display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-2) var(--space-3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-pnl__nested-title { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-semibold); color: var(--color-on-card-muted); margin: 0; }
+  font-weight: var(--font-weight-label); color: var(--color-on-card-muted); margin: 0; }
 .nk-pnl__nested-body { padding: var(--space-3); font-size: var(--font-size-12);
   line-height: var(--font-line-height-20); color: var(--color-on-card-muted); }
 .nk-pnl__nested-body p { margin: 0; }
@@ -193,7 +193,7 @@ const STYLES = `
 /* ── Demo scaffolding ──────────────────────────────────────────────────── */
 .nk-pnl-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); align-items: start; }
 .nk-pnl-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-pnl-demo__sec + .nk-pnl-demo__sec { margin-top: var(--space-8); }
 .nk-pnl-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
 .nk-pnl-demo__count b { color: var(--color-accent-primary); }
@@ -264,7 +264,7 @@ function SplitPane() {
             <span className="nk-pnl__tile">{IconLayers}</span>
             <span className="nk-pnl__titles"><p className="nk-pnl__title">Explorer</p><p className="nk-pnl__sub">12 sessions</p></span>
           </div>
-          <div className="nk-pnl__body"><p>The left pane. Drag the splitter, or focus it and press Arrow Left / Right (Home / End to snap). Width is clamped between 25% and 75%.</p></div>
+          <div className="nk-pnl__body"><p>Pull the handle, or go to it with Tab and press the arrow keys. This side gets between a quarter and three quarters of the width.</p></div>
         </NockerlSurface>
       </div>
       <button
@@ -289,7 +289,7 @@ function SplitPane() {
             <span className="nk-pnl__titles"><p className="nk-pnl__title">Detail</p><p className="nk-pnl__sub">nockerl-cli · gateway</p></span>
             <span className="nk-pnl__actions"><NockerlIconButton label="Refresh detail" icon={<NockerlIcon><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></NockerlIcon>} variant="plain" size={32} /></span>
           </div>
-          <div className="nk-pnl__body"><p>The right pane fills the remaining space. A split-pane region stays in the layout; it is not an overlay like a drawer.</p></div>
+          <div className="nk-pnl__body"><p>The other side gets what is left. Both stay where they are and lie beside each other.</p></div>
         </NockerlSurface>
       </div>
     </div>
@@ -325,7 +325,7 @@ export default function PanelDemo() {
       <style>{STYLES}</style>
 
       <section className="nk-pnl-demo__sec">
-        <p className="nk-pnl-demo__lbl">Header bar · body · footer, plus a collapsible panel</p>
+        <p className="nk-pnl-demo__lbl">With buttons at the top and below it, and one that closes</p>
         <div className="nk-pnl-demo__grid">
           {/* Full panel: header (tile + title + subtitle + actions) → body → footer */}
           <NockerlSurface variant="panel" level={2} className="nk-pnl">
@@ -341,7 +341,7 @@ export default function PanelDemo() {
               </span>
             </div>
             <div className="nk-pnl__body">
-              <p>A panel is a persistent, in-layout region: a header bar with a title and actions, a padded body, and an optional footer. Larger than a card; not an overlay.</p>
+              <p>A panel is an area of the page. It has a heading, sometimes with buttons beside it, then its content, and sometimes a row of buttons below.</p>
             </div>
             <div className="nk-pnl__foot">
               <span className="nk-pnl__foot-note">Unsaved changes</span>
@@ -362,13 +362,13 @@ export default function PanelDemo() {
               <span className={`nk-pnl__chev${open ? ' nk-pnl__chev--open' : ''}`} aria-hidden="true">{IconChevron}</span>
               <span className="nk-pnl__titles">
                 <p className="nk-pnl__title">Context window</p>
-                <p className="nk-pnl__sub">{open ? 'Showing usage' : 'Collapsed'}</p>
+                <p className="nk-pnl__sub">{open ? 'Open' : 'Closed'}</p>
               </span>
             </button>
             <div id="nk-pnl-collapse" className={`nk-pnl__collapse${open ? '' : ' nk-pnl__collapse--closed'}`}>
               <div>
                 <div className="nk-pnl__body">
-                  <p>The header chevron collapses and expands the body. The transition animates grid height (flash-free) and freezes under reduced-motion. Click the header to toggle.</p>
+                  <p>A click on the heading closes this part and opens it again. The arrow turns with it.</p>
                 </div>
               </div>
             </div>
@@ -377,7 +377,7 @@ export default function PanelDemo() {
       </section>
 
       <section className="nk-pnl-demo__sec">
-        <p className="nk-pnl-demo__lbl">Toolbar row · inspector (key / value) · nested sections</p>
+        <p className="nk-pnl-demo__lbl">With a row of tools, with facts, and with sections in it</p>
         <div className="nk-pnl-demo__grid">
           {/* Panel with a toolbar row under the header */}
           <NockerlSurface variant="panel" level={2} className="nk-pnl">
@@ -391,14 +391,14 @@ export default function PanelDemo() {
               <NockerlIconButton label="Wrap" icon={IconWrap} variant="plain" size={32} pressed={wrap} onClick={() => setWrap((v) => !v)} />
               {/* the copy affordance is the shared _CopyButton: a real clipboard write plus
                   the standard on-accent confirmation. */}
-              <CopyButton size={32} text={() => 'A toolbar row hosts secondary controls (toggles, actions) on a slightly raised tier between the header and the body.'} label="Copy output" />
+              <CopyButton size={32} text={() => 'The row of tools stands between the heading and the content.'} label="Copy output" />
               <span className="nk-pnl__tbar-sep" aria-hidden="true" />
               <NockerlIconButton label="Reload" icon={IconRefresh} variant="plain" size={32} />
               <span className="nk-pnl__tbar-spacer" />
               <NockerlIconButton label="More" icon={IconMore} variant="plain" size={32} />
             </div>
             <div className="nk-pnl__body">
-              <p>A toolbar row hosts secondary controls (toggles, actions) on a slightly raised tier between the header and the body. Word wrap is {wrap ? 'on' : 'off'}.</p>
+              <p>The row of tools stands between the heading and the content. Long lines are {wrap ? 'wrapped' : 'cut off'}.</p>
             </div>
           </NockerlSurface>
 
@@ -428,11 +428,11 @@ export default function PanelDemo() {
                   not the panel variant, so they stay inline rather than composed onto NockerlSurface. */}
               <div className="nk-pnl__nested">
                 <div className="nk-pnl__nested-head"><p className="nk-pnl__nested-title">Sampling</p></div>
-                <div className="nk-pnl__nested-body"><p>A panel can contain section panels: a nested surface a tier up, with its own header and body.</p></div>
+                <div className="nk-pnl__nested-body"><p>A panel can hold smaller ones, each with a heading of its own.</p></div>
               </div>
               <div className="nk-pnl__nested">
                 <div className="nk-pnl__nested-head"><p className="nk-pnl__nested-title">Permissions</p></div>
-                <div className="nk-pnl__nested-body"><p>Sections share the panel material at the control radius, divided by hairlines.</p></div>
+                <div className="nk-pnl__nested-body"><p>Each of them has a thin line around it.</p></div>
               </div>
             </div>
           </NockerlSurface>
@@ -440,12 +440,12 @@ export default function PanelDemo() {
       </section>
 
       <section className="nk-pnl-demo__sec">
-        <p className="nk-pnl-demo__lbl">Split pane: two panels + a draggable, keyboard-operable splitter</p>
+        <p className="nk-pnl-demo__lbl">Two panels with a handle between them</p>
         <SplitPane />
       </section>
 
       <p className="nk-pnl-demo__count">
-        Saved <b>{saves}</b> {saves === 1 ? 'time' : 'times'} · drag or arrow-key the splitter. The island is live.
+        Saved <b>{saves}</b> {saves === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

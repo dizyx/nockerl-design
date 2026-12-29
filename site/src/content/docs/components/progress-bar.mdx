@@ -1,18 +1,17 @@
 ---
 title: Progress bar
-description: The Nockerl progress bar, the general determinate / indeterminate progress primitive (linear, buffer, segmented, and a determinate ring).
-status: approved
-platforms: [web, android, swift]
+description: Shows how far something is, as a bar, in steps or as a ring.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ProgressBarDemo from '../../../components/demos/ProgressBarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For something that takes a while and tells how far it is, like an upload or an export. When nobody knows how far it is, the bar runs
+without a number, and in a small place a [spinner](/components/spinner/) turns. For how full something is, in a color that warns,
+there is the [context gauge](/components/context-gauge/).
 
 <Example caption="Live · web">
   <ProgressBarDemo client:visible />
@@ -24,48 +23,44 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Progress
-// ships as THREE primitives from @dizyx/nockerl-react, and the
-// live demo above runs on all three. There is no single
-// `ProgressBar` wrapper: the label and the % readout are the
-// caller's row, so the accessible name rides in on `aria-label`.
 import {
-  NockerlCircularProgress,
-  NockerlProgressSegments,
-  NockerlProgressTrack,
+  NockerlCircularProgress, NockerlProgressSegments, NockerlProgressTrack,
 } from '@dizyx/nockerl-react';
 
-// Determinate: a value 0 to 100 drives the cyan fill width. The
-// track is the GENERAL progress primitive: plain cyan, NO
-// threshold banding (that is the ContextGauge).
+export function ExportProgress({ done }: { done: number }) {
+  return (
+    <>
+      <p>Exporting the session, {done}%</p>
+      {/* The bar says nothing to a screen reader by itself. */}
+      <NockerlProgressTrack
+        value={done}
+        size="thick"
+        role="progressbar"
+        aria-label="Exporting the session"
+        aria-valuenow={done}
+      />
+    </>
+  );
+}
+
+// Nobody knows how long it takes.
 <NockerlProgressTrack
-  value={64}
-  size="thick"
+  indeterminate
   role="progressbar"
-  aria-label="Exporting session"
-  aria-valuenow={64}
-  aria-valuemin={0}
-  aria-valuemax={100}
+  aria-label="Connecting"
 />
 
-// Indeterminate: omit `value` for work of unknown length (a
-// sliding segment).
-<NockerlProgressTrack indeterminate role="progressbar" aria-label="Connecting to gateway" aria-busy="true" />
+// Three steps of five.
+<NockerlProgressSegments
+  total={5}
+  filled={3}
+  role="progressbar"
+  aria-label="Deploy"
+  aria-valuenow={3}
+  aria-valuemax={5}
+/>
 
-// Buffer: a lighter secondary track behind the primary fill.
-<NockerlProgressTrack value={48} buffer={70} role="progressbar" aria-label="Streaming response" />
-
-// Segmented / stepped: discrete cells, `filled` of `total`.
-<NockerlProgressSegments total={5} filled={3} role="progressbar" aria-label="Deploy pipeline" />
-
-// Completion + failure. Color is never the only signal (icon +
-// text follow).
-<NockerlProgressTrack value={100} tone="success" role="progressbar" aria-label="Snapshot uploaded" />
-<NockerlProgressTrack value={80} tone="error" role="progressbar" aria-label="Build artifacts" />
-
-// Determinate ring with a center % (indeterminate circular = the
-// NockerlSpinner). The ring owns its own accessible name, so
-// `label` is required here.
+// A ring. A screen reader hears its label and the percentage.
 <NockerlCircularProgress value={64} label="Export" showValue />
 ```
 
@@ -73,15 +68,15 @@ import {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlProgressBar on Kotlin. Use Material's
-// bar with our shape and colors.
+// There is no progress bar of ours on Kotlin. This is the one of
+// Material, in our shape and our colors.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
 val progress by animateFloatAsState(done.toFloat() / total, label = "progress")
 
 LinearProgressIndicator(
-    progress = { progress },          // leave it out while the length is unknown
+    progress = { progress },   // without it, there is no number
     modifier = Modifier.fillMaxWidth().height(3.dp).clip(NockerlProgressTrackShape),
     color = LocalNockerlColors.current.accentPrimary,
     trackColor = LocalNockerlColors.current.cardHairline,
@@ -94,17 +89,17 @@ LinearProgressIndicator(
 ```swift
 import NockerlDesign
 
-NockerlProgressBar(value: fraction, label: "Exporting session", size: .thick)
+NockerlProgressBar(value: done, label: "Exporting the session", size: .thick)
 
-// Leave the value out while the length is unknown.
-NockerlProgressBar(label: "Connecting to the gateway")
+// Nobody knows how long it takes.
+NockerlProgressBar(label: "Connecting")
 
-// Finished or failed. Say it in words as well.
-NockerlProgressBar(value: 1, label: "Snapshot uploaded", tone: .success)
-NockerlProgressBar(value: 0.8, label: "Build artifacts", tone: .error)
+// Done, and failed. Write that beside it, too.
+NockerlProgressBar(value: 1, label: "Upload", tone: .success)
+NockerlProgressBar(value: 0.8, label: "Build", tone: .error)
 
-// A ring with the percentage in the middle.
-NockerlProgressRing(value: fraction, label: "Export")
+// A ring, with the percentage in the middle.
+NockerlProgressRing(value: done, label: "Export")
 ```
 
 </Fragment>
@@ -115,31 +110,22 @@ NockerlProgressRing(value: fraction, label: "Export")
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-Three primitives cover the forms: `NockerlProgressTrack` is the linear bar (determinate,
-indeterminate, and buffer), `NockerlProgressSegments` is the stepped form, and
-`NockerlCircularProgress` is the determinate ring. The two linear primitives render no
-text of their own, so the label and the % readout live in the row you wrap them in and
-you pass `role="progressbar"` plus the `aria-*` values straight through. Both also
-forward any other `div` attribute. The ring is the exception: it draws its own centered
-figure and takes a required `label`.
+The bar:
 
-**`NockerlProgressTrack`**, the linear bar:
+<PropsTable nameLabel="Prop" component="NockerlProgressTrack" of="NockerlProgressTrack" />
 
-<PropsTable nameLabel="Prop" component="NockerlProgressTrack" />
+The steps:
 
-**`NockerlProgressSegments`**, the stepped cells:
+<PropsTable nameLabel="Prop" component="NockerlProgressSegments" of="NockerlProgressSegments" />
 
-<PropsTable nameLabel="Prop" component="NockerlProgressSegments" />
+The ring:
 
-**`NockerlCircularProgress`**, the determinate ring:
-
-<PropsTable nameLabel="Prop" component="NockerlCircularProgress" />
+<PropsTable nameLabel="Prop" component="NockerlCircularProgress" of="NockerlCircularProgress" />
 
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no progress bar of ours on Kotlin. `NockerlProgressTrackShape` gives Material's bar our
-2 dp corners, and the colors come from `LocalNockerlColors`.
+`NockerlProgressTrackShape` gives the bar of Material our corners of 2 dp. Our colors are in `LocalNockerlColors`.
 
 </Fragment>
 <Fragment slot="swift">
@@ -148,11 +134,11 @@ There is no progress bar of ours on Kotlin. `NockerlProgressTrackShape` gives Ma
   of="NockerlProgressBar"
   nameLabel="Parameter"
   rows={[
-    { name: 'value', type: 'Double?', default: 'nil', description: 'How far it is, from 0 to <code>total</code>. <code>nil</code> means the length is unknown.' },
-    { name: 'total', type: 'Double', default: '1', description: 'The value that means finished.' },
-    { name: 'label', type: 'String', required: true, description: 'The accessible name. It is required.' },
-    { name: 'size', type: 'NockerlProgressSize', default: '.thin', description: '<code>.thin</code> (3 pt) or <code>.thick</code> (4 pt).' },
-    { name: 'tone', type: 'NockerlProgressTone', default: '.accent', description: '<code>.accent</code>, <code>.success</code> or <code>.error</code>.' },
+    { name: 'value', type: 'Double?', default: 'nil', description: 'How far it is, from 0 to <code>total</code>. With <code>nil</code>, nobody knows how long it takes, and a piece runs along the bar.' },
+    { name: 'total', type: 'Double', default: '1', description: 'The value at which it is done.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is about, for a screen reader. It also says the percentage.' },
+    { name: 'size', type: 'NockerlProgressSize', default: '.thin', description: '<code>.thin</code> is 3 high, and <code>.thick</code> 4.' },
+    { name: 'tone', type: 'NockerlProgressTone', default: '.accent', description: 'Its color: <code>.accent</code> is cyan, <code>.success</code> green and <code>.error</code> red. Say in words what it means, too.' },
   ]}
 />
 
@@ -161,10 +147,10 @@ There is no progress bar of ours on Kotlin. `NockerlProgressTrackShape` gives Ma
   nameLabel="Parameter"
   rows={[
     { name: 'value', type: 'Double', required: true, description: 'How far it is, from 0 to <code>total</code>.' },
-    { name: 'total', type: 'Double', default: '1', description: 'The value that means finished.' },
-    { name: 'label', type: 'String', required: true, description: 'The accessible name. It is required.' },
-    { name: 'diameter', type: 'CGFloat', default: 'NockerlSpace.space12', description: 'Size of the ring.' },
-    { name: 'tone', type: 'NockerlProgressTone', default: '.accent', description: '<code>.accent</code>, <code>.success</code> or <code>.error</code>.' },
+    { name: 'total', type: 'Double', default: '1', description: 'The value at which it is done.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is about, for a screen reader. It also says the percentage.' },
+    { name: 'diameter', type: 'CGFloat', default: 'NockerlSpace.space12', description: 'How large the ring is.' },
+    { name: 'tone', type: 'NockerlProgressTone', default: '.accent', description: 'Its color: <code>.accent</code> is cyan, <code>.success</code> green and <code>.error</code> red. Say in words what it means, too.' },
     { name: 'showsReadout', type: 'Bool', default: 'true', description: 'Shows the percentage in the middle.' },
   ]}
 />
@@ -173,11 +159,8 @@ There is no progress bar of ours on Kotlin. `NockerlProgressTrackShape` gives Ma
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-A progress bar keeps its color, however full it is. For a limit that turns amber and red as it fills up,
-use the [context gauge](/components/context-gauge/). For waiting without a length in a round shape, use
-the [spinner](/components/spinner/).
-
-- **Web:** ships `NockerlProgressTrack`, which also has a `buffer`.
-- **Swift:** ships `NockerlProgressBar` and `NockerlProgressRing`.
+- **The number:** from 0 to 100 on the web. On Swift from 0 to 1, or to a `total` of your own.
+- **How high:** on the web, `thin` is 4 and `thick` 8. On Swift, they are 3 and 4.
+- **Steps, a second bar for what is loaded, and yellow:** only on the web.
 - **Kotlin:** has none of its own.
 </DocCallout>

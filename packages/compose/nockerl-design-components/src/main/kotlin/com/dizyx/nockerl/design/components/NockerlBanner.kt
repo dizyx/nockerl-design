@@ -19,10 +19,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSize
 import com.dizyx.nockerl.design.tokens.NockerlSurface
@@ -101,7 +101,7 @@ fun NockerlBanner(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium, // 500 is the bold cap (law §11)
+                            fontWeight = NockerlLabelWeight,
                             color = hue,
                         )
                     }

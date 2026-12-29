@@ -30,9 +30,15 @@ const FACTS: Fact[] = [{ label: 'description', value: SENTENCE }, { label: 'file
 test.each(['regular', 'compact'] as const)('the label stands beside its value, and above it when the list is narrower than 360: %s', async (size) => {
   await show(360, FACTS, { size });
   // Every value begins in the same column.
+  // In a card it is behind the widest label.
+  const label = await page.evaluate(() => {
+    const words = document.createRange();
+    return Math.max(...[...document.querySelectorAll('dt')].map((one) => (words.selectNodeContents(one), words.getBoundingClientRect().width)));
+  });
   for (const width of [360, 1000]) {
     await resize(width);
-    expect((await boxes()).map((fact) => [fact.above, Math.round(fact.column)])).toEqual(FACTS.map(() => [false, size === 'compact' ? 96 + 16 : 16 + 112 + 16]));
+    const column = size === 'compact' ? label + 16 : 16 + 112 + 16;
+    expect((await boxes()).map((fact) => [fact.above, Math.abs(fact.column - column) < 1])).toEqual(FACTS.map(() => [false, true]));
   }
   await resize(359);
   expect((await boxes()).map((fact) => fact.above)).toEqual([true, true, true]);
@@ -41,6 +47,21 @@ test.each(['regular', 'compact'] as const)('the label stands beside its value, a
       await show(width, FACTS, { size, layout });
       expect((await boxes()).map((fact) => fact.above)).toEqual([above, above, above]);
     }
+  }
+});
+
+test('above its value, a label is a small heading in capitals. In a card it stays as it is, because there it is the name of a field', async () => {
+  const label = () => page.evaluate(() => ((look) => `${look.fontSize} ${look.textTransform}`)(getComputedStyle(document.querySelector('dt')!)));
+  for (const [size, layout, width, look] of [
+    ['regular', 'auto', 360, '12px none'],
+    ['regular', 'auto', 359, '10px uppercase'],
+    ['regular', 'stacked', 700, '10px uppercase'],
+    ['regular', 'aligned', 300, '12px none'],
+    ['compact', 'auto', 300, '12px none'],
+    ['compact', 'stacked', 700, '12px none'],
+  ] as const) {
+    await show(width, FACTS, { size, layout });
+    expect(await label(), `${size} ${layout} ${width}`).toBe(look);
   }
 });
 
@@ -80,7 +101,7 @@ test('a text is cut only when there is a button that shows all of it', async () 
 test('"Show all" shows everything, and "Show less" comes back to the beginning', async () => {
   await page.setViewportSize({ width: 600, height: 400 });
   await show(300, [{ label: 'prompt', value: Array(12).fill(PARAGRAPH).join(' ') }, ...Array<Fact>(40).fill(FACTS[0]!)], { size: 'compact' });
-  const button = page.locator('.nk-cut__more');
+  const button = page.locator('.nk-more');
   expect([await button.innerText(), await button.getAttribute('aria-label')]).toEqual(['Show all', 'Show all: prompt']);
   await button.click();
   expect(await page.locator('.nk-cut__text').first().evaluate((text) => text.scrollHeight - text.clientHeight)).toBe(0);
@@ -107,10 +128,10 @@ test('letters that load late count, too', async () => {
   const lines = await page.locator('.nk-cut__text').evaluate((text) => text.clientHeight / parseFloat(getComputedStyle(text).lineHeight));
   // It just fits, so its box has the same height as one that is cut.
   await show(500, prompt, { size: 'compact', maxLines: lines });
-  expect(await page.locator('.nk-cut__more').count()).toBe(0);
+  expect(await page.locator('.nk-more').count()).toBe(0);
   const wide = await page.addStyleTag({ content: '.nk-cut__text { letter-spacing: 3px; }' });
   await resize(500);
-  expect(await page.locator('.nk-cut__more').count()).toBe(1);
+  expect(await page.locator('.nk-more').count()).toBe(1);
   await wide.evaluate((style) => (style as Element).remove());
 });
 
@@ -154,4 +175,44 @@ test('nothing is wider than the list, however long a name, a path or a hash is',
       expect(await over()).toEqual([]);
     }
   }
+});
+
+test('a label in a card takes at most 96, and breaks between its words', async () => {
+  await show(600, [{ label: 'dangerouslyDisableSandboxForThisOneCommand', value: 'true' }, FACTS[0]!], { size: 'compact' });
+  const columns = (await boxes()).map((fact) => Math.round(fact.column));
+  expect(columns).toEqual([96 + 16, 96 + 16]);
+  // Where nothing gives it a width, a list is as wide as it needs to be for a label beside its value.
+  expect(await page.locator('.nk-kv').evaluate((list) => ((list as HTMLElement).style.width = 'max-content', list.getBoundingClientRect().width))).toBe(360);
+});
+
+test('with a mouse, copy comes out under it and with the keyboard', async () => {
+  await show(600, [{ label: 'Session', value: 'sess_3kPq9veL2mZ', mono: true }, { label: 'Model', value: 'Large 2.1' }]);
+  const button = page.locator('.nk-kv__copy');
+  const seen = async () => (await page.waitForTimeout(250), button.evaluate((one) => getComputedStyle(one).opacity));
+  await page.locator('.nk-kv__fact').nth(1).hover();
+  expect(await seen()).toBe('0');
+  await page.locator('.nk-kv__fact').first().hover();
+  expect(await seen()).toBe('1');
+  await page.mouse.move(0, 700);
+  expect(await seen()).toBe('0');
+  await page.keyboard.press('Tab');
+  expect(await seen()).toBe('1');
+  // The check stays for its two seconds, also when the mouse goes on. Then the button goes, too.
+  await page.context().grantPermissions(['clipboard-write']);
+  await show(600, [{ label: 'Session', value: 'sess_3kPq9veL2mZ', mono: true }]);
+  await button.click();
+  await page.mouse.move(0, 700);
+  expect(await seen()).toBe('1');
+  await page.waitForSelector('.nk-kv__copy:not(.is-copied)', { state: 'attached' });
+  expect(await seen()).toBe('0');
+  // In a card there is none, unless somebody asks for it. Then it is always there.
+  await show(600, [{ label: 'file_path', value: PATH, mono: true }, { label: 'prompt', value: PARAGRAPH }, { label: 'call', value: 'call-3', copyText: 'call-3' }], { size: 'compact' });
+  expect([await button.count(), await button.getAttribute('aria-label'), await seen()]).toEqual([1, 'Copy call', '1']);
+});
+
+test('a finger has nothing to point with, so copy is always there', async () => {
+  const { page: phone, close: done } = await open('values.tsx', [], { hasTouch: true, isMobile: true });
+  await phone.evaluate((facts) => (globalThis as unknown as OnPage).show(400, facts), [{ label: 'Session', value: 'sess_3kPq9veL2mZ', mono: true }] as Fact[]);
+  expect(await phone.locator('.nk-kv__copy').evaluate((one) => getComputedStyle(one).opacity)).toBe('1');
+  await done();
 });

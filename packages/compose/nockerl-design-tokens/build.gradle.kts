@@ -29,7 +29,13 @@ android {
     // AGP 9 built-in Kotlin: the kotlin {} block lives INSIDE android {} (no
     // kotlin-android plugin). Warnings-as-errors from day one (inventory §4).
     kotlin {
+        // An app with Kotlin 2.3 can use this. The compiler here is newer, and the catalog says why.
+        coreLibrariesVersion =
+            libs.versions.app.kotlin
+                .get()
         compilerOptions {
+            languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
+            apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
             allWarningsAsErrors = true
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
         }
@@ -63,7 +69,7 @@ dependencies {
 group = "com.dizyx.nockerl"
 // ONE VERSION LINE with the npm packages (tokens + react). The release workflow
 // verifies this equals the git tag before publishing.
-version = "2.5.0"
+version = "2.6.1"
 
 // Published to Maven Central. Everything shared across the two artifacts (licence,
 // developers, scm, signing) is configured once in the root build; this declares only what

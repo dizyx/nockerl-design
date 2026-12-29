@@ -27,7 +27,7 @@
  *   • Presentational: role="separator" + correct aria-orientation, never focusable.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
@@ -36,16 +36,19 @@ export type NockerlDividerOrientation = 'horizontal' | 'vertical';
 export type NockerlDividerTone = 'default' | 'alt' | 'accent' | 'status' | 'warm';
 
 export interface NockerlDividerProps extends HTMLAttributes<HTMLHRElement> {
-  /** Lay the rule horizontally (default) or vertically between inline items. */
-  orientation?: NockerlDividerOrientation;
-  /** Hairline tone: standard, alt-plane, the cyan signature line, a status rule, or the rare warm (accent.warm) feature line. */
-  tone?: NockerlDividerTone;
-  /** Symmetric inset (indent) from the container edges, in token spacing steps. */
-  inset?: string;
-  /** Optional centered label ("OR") with balanced rules on each side. */
-  label?: string;
-  /** Render the label flush-left as a section header (one trailing rule). */
-  sectionLabel?: boolean;
+  /** `horizontal` between two things below each other, and `vertical` between two beside each other. */
+  orientation?: NockerlDividerOrientation | undefined;
+  /**
+   * Its color. `default` is gray, and so is `alt`, for a sheet. `status` is yellow, for a warning. `accent` is cyan and `warm` orange, and
+   * these two are a little thicker.
+   */
+  tone?: NockerlDividerTone | undefined;
+  /** Space at both of its ends, like `var(--space-4)`. */
+  inset?: string | undefined;
+  /** A word in the middle of the line, like "or". It is shown in capitals. */
+  label?: string | undefined;
+  /** Puts the `label` at the start, as a small heading, with the line behind it. */
+  sectionLabel?: boolean | undefined;
 }
 
 // A divider is a crisp HAIRLINE. The tone selects WHICH token paints it; the
@@ -63,7 +66,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv--horizontal { height: 1px; width: 100%; }     /* 1px: hairline geometry */
 /* Vertical rule lives inside an inline flex row. It must NOT flex-grow, or the
    declared hairline width gets overridden and it swells into a filled block. */
-.nk-dv--vertical   { flex: 0 0 auto; width: 1px; align-self: stretch; min-height: var(--space-5); }
+.nk-dv--vertical   { flex: 0 0 auto; width: 1px; height: auto; align-self: stretch; min-height: var(--space-5); }
 .nk-dv--alt    { background: var(--color-alt-hairline); }
 .nk-dv--status { background: color-mix(in srgb, var(--color-status-warning) 30%, transparent); }
 /* Only the SIGNATURE cyan boundary line carries the brand. The apps ship it at
@@ -91,7 +94,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled__lbl {
   flex: 0 0 auto;
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-tight);
   text-transform: uppercase;
   color: var(--color-on-card-muted);
@@ -103,7 +106,7 @@ export const NOCKERL_DIVIDER_STYLES = `
 .nk-dv-labeled--section .nk-dv-labeled__lbl {
   font-size: var(--font-size-10);
   letter-spacing: var(--font-tracking-normal);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
 }
 `;
 
@@ -124,11 +127,13 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
   ...rest
 }, ref) {
   const ruleClass = `nk-dv nk-dv--${orientation} nk-dv--${tone}`;
+  // With a label it is a <div> around the word and its rules, and the id, the ref and everything else belong to that one.
+  const outer = { ...rest, ref: ref as Ref<HTMLDivElement>, style };
 
   // Section header: label, then one trailing rule.
   if (sectionLabel && label) {
     return (
-      <div className={['nk-dv-labeled nk-dv-labeled--section', className].filter(Boolean).join(' ')} style={style}>
+      <div {...outer} className={['nk-dv-labeled nk-dv-labeled--section', className].filter(Boolean).join(' ')}>
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
         <ComponentStyles name="divider" css={NOCKERL_DIVIDER_STYLES} />
@@ -139,10 +144,7 @@ export const NockerlDivider = forwardRef<HTMLHRElement, NockerlDividerProps>(fun
   // Centered label: balanced rules on each side.
   if (label) {
     return (
-      <div
-        className={[`nk-dv-labeled${tone === 'status' || tone === 'warm' ? ` nk-dv-labeled--${tone}` : ''}`, className].filter(Boolean).join(' ')}
-        style={style}
-      >
+      <div {...outer} className={[`nk-dv-labeled${tone === 'status' || tone === 'warm' ? ` nk-dv-labeled--${tone}` : ''}`, className].filter(Boolean).join(' ')}>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />
         <span className="nk-dv-labeled__lbl">{label}</span>
         <span className={ruleClass} role="separator" aria-orientation="horizontal" />

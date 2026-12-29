@@ -211,7 +211,7 @@ public struct NockerlStepper: View {
                         )
                     if state == .current {
                         Text("\(index + 1)")
-                            .font(.nockerl(size: NockerlFontSize.size14, weight: .medium))
+                            .font(.nockerl(size: NockerlFontSize.size14, weight: .nockerlLabel))
                             .foregroundColor(palette.onAccent)
                     } else {
                         Image(systemName: state == .done ? "checkmark" : "xmark")
@@ -222,7 +222,7 @@ public struct NockerlStepper: View {
                     Circle().fill(palette.canvasAlt)
                     Circle().strokeBorder(palette.divider, lineWidth: NockerlSpace.spacePx)
                     Text("\(index + 1)")
-                        .font(.nockerl(size: NockerlFontSize.size14, weight: .medium))
+                        .font(.nockerl(size: NockerlFontSize.size14, weight: .nockerlLabel))
                         .foregroundColor(palette.onCardMuted)
                 }
             }
@@ -243,7 +243,7 @@ public struct NockerlStepper: View {
 
         private func label(_ text: String, state: NockerlStepVisualState, palette: NockerlPalette) -> Text {
             Text(text)
-                .font(.nockerl(size: NockerlFontSize.size12, weight: state == .upcoming ? .light : .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: state == .upcoming ? .light : .nockerlLabel))
                 .foregroundColor(
                     state == .error
                         ? palette.statusError

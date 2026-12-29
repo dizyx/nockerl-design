@@ -34,23 +34,25 @@ export type StepStatus = 'done' | 'current' | 'upcoming' | 'error';
 export type NockerlStepperOrientation = 'horizontal' | 'vertical';
 
 export interface Step {
-  /** Short label rendered under (horizontal) / beside (vertical) the disc. */
+  /** The words of the step. No two steps have the same. */
   label: string;
-  /** Optional supporting line - vertical orientation only (body.small role). */
-  description?: string;
-  /** Optional per-step glyph; replaces the index when the step is not done/error. */
-  icon?: React.ReactNode;
+  /** A smaller line below it, and what went wrong when the step has failed. Only a `vertical` stepper shows it. */
+  description?: string | undefined;
+  /** An icon instead of the number, until the step is done. */
+  icon?: React.ReactNode | undefined;
 }
 
 export interface NockerlStepperProps extends HTMLAttributes<HTMLOListElement> {
+  /** The steps, from the first to the last. */
   steps: Step[];
-  /** Index of the current (active) step. */
+  /** Which step it is now, counted from 0. All steps before it are done. */
   current: number;
-  orientation?: NockerlStepperOrientation;
-  /** Index that is in an error state (only when it is also the current step). */
-  errorAt?: number;
-  /** Jump handler - when set, DONE steps become real buttons. */
-  onStepClick?: (index: number) => void;
+  /** `horizontal` puts the steps beside each other, and `vertical` below each other. */
+  orientation?: NockerlStepperOrientation | undefined;
+  /** Which step has failed. It only shows when that is the current one. */
+  errorAt?: number | undefined;
+  /** Makes a button of each step that is done, for going back. The later ones never are. */
+  onStepClick?: ((index: number) => void) | undefined;
 }
 
 // Done = the cyan accent (no green in the system); current = the cyan accent with a
@@ -60,11 +62,12 @@ export interface NockerlStepperProps extends HTMLAttributes<HTMLOListElement> {
 export const NOCKERL_STEPPER_STYLES = `
 /* ── The disc: the lit-from-above stop. Depth = neutral shadow + top catch-light. ── */
 .nk-stp__disc {
+  box-sizing: border-box;
   position: relative; flex: 0 0 auto;
   width: var(--space-8); height: var(--space-8);          /* 32: clears the 24px web target */
   border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums; line-height: 1;
   border: var(--space-px) solid transparent;
   transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--motion-easing-standard), box-shadow .2s;
@@ -119,13 +122,16 @@ export const NOCKERL_STEPPER_STYLES = `
 /* ── label block (shared) ── */
 .nk-stp__lab { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .nk-stp--h .nk-stp__lab { align-items: center; text-align: center; }
-.nk-stp__title { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16);
+.nk-stp__title { font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; }
 .nk-stp__title--muted { color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); }
 .nk-stp__title--error { color: var(--color-status-error); }
 .nk-stp__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-stp__hint { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error);
-  display: inline-flex; align-items: center; gap: var(--space-1); }
+  display: inline-flex; align-items: flex-start; gap: var(--space-1); }
+/* The sign stands in the middle of the first line, however long the words are. */
+.nk-stp__hint svg { flex: 0 0 auto; margin-top: var(--space-px); }
+.nk-stp__why { min-width: 0; }
 
 /* ── VERTICAL: disc + label per row, connector is the rail BELOW each disc ── */
 .nk-stp--v { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-width: var(--size-container-lg); }
@@ -136,7 +142,7 @@ export const NOCKERL_STEPPER_STYLES = `
   box-shadow: inset var(--space-px) 0 var(--space-px) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); }
 .nk-stp--v .nk-stp__conn-fill { position: absolute; inset: 0 0 auto 0; width: 100%; height: 0;
   background: var(--color-accent-primary); transition: height .35s var(--motion-easing-standard); }
-.nk-stp--v .nk-stp__body { padding-bottom: var(--space-5); padding-top: var(--space-1); }
+.nk-stp--v .nk-stp__body { box-sizing: border-box; min-width: 0; overflow-wrap: break-word; padding-bottom: var(--space-5); padding-top: var(--space-1); }
 .nk-stp--v .nk-stp__item:last-child .nk-stp__body { padding-bottom: 0; }
 .nk-stp--v .nk-stp__title { white-space: normal; }
 
@@ -155,6 +161,7 @@ const IconAlert = (
     <path d="M12 16.5h.01" />
   </NockerlIcon>
 );
+// Lucide: circle-alert.
 const IconAlertSm = (
   <NockerlIcon size={14} strokeWidth={2.4}>
     <circle cx="12" cy="12" r="9" />
@@ -187,7 +194,7 @@ function discContent(status: StepStatus, index: number, icon?: React.ReactNode) 
 }
 
 /** One disc (presentational). Clickability is handled by the caller's wrapper. */
-function Disc({ status, index, icon }: { status: StepStatus; index: number; icon?: React.ReactNode }) {
+function Disc({ status, index, icon }: { status: StepStatus; index: number; icon?: React.ReactNode | undefined }) {
   return <span className={`nk-stp__disc nk-stp__disc--${status}`}>{discContent(status, index, icon)}</span>;
 }
 
@@ -247,7 +254,8 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
                   </span>
                   {status === 'error' ? (
                     <span className="nk-stp__hint">
-                      {IconAlertSm} Couldn&rsquo;t verify, check and retry
+                      {IconAlertSm}
+                      <span className="nk-stp__why">{step.description || 'Couldn’t verify, check and retry'}</span>
                     </span>
                   ) : (
                     step.description && <span className="nk-stp__desc">{step.description}</span>

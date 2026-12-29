@@ -5,7 +5,17 @@ import { fonts } from './look';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NockerlCodeBlock, NockerlMessage, NockerlProse, NockerlProseTable, type NockerlProseDensity } from '../packages/react/src/index';
+import {
+  NockerlCodeBlock,
+  NockerlIcon,
+  NockerlMessage,
+  NockerlProse,
+  NockerlProseTable,
+  NockerlSubagentCall,
+  NockerlSubagentStep,
+  NockerlToolCard,
+  type NockerlProseDensity,
+} from '../packages/react/src/index';
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
@@ -53,4 +63,125 @@ const showList = (density: NockerlProseDensity) =>
     density,
   );
 
-Object.assign(globalThis, { showTable, showList });
+const SIGN = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="8"/%3E%3C/svg%3E';
+/** What a browser gives to a text by itself, and what the reset of a page can take away. */
+const showEverything = () =>
+  show(
+    <>
+      <ul>
+        <li>
+          A point
+          <ol>
+            <li>and a step in it</li>
+          </ol>
+        </li>
+      </ul>
+      <ol start={3}>
+        <li>The third step</li>
+      </ol>
+      <ol type="a">
+        <li>With letters</li>
+      </ol>
+      <p>
+        It is <img src={SIGN} alt="green" /> now
+      </p>
+      <blockquote>
+        <h3>Note</h3>
+        <p>A heading in a quote.</p>
+      </blockquote>
+    </>,
+  );
+
+/** A point, a task that is done, one in a paragraph, and one that has a list of its own below it. */
+const showTasks = (density: NockerlProseDensity) =>
+  show(
+    <ul>
+      <li>
+        <span>A point</span>
+      </li>
+      <li>
+        <input type="checkbox" checked disabled readOnly /> <span>Done</span>
+      </li>
+      <li>
+        <p>
+          <input type="checkbox" checked disabled readOnly /> <span>Done, too</span>
+        </p>
+      </li>
+      <li>
+        <input type="checkbox" checked disabled readOnly /> <span>Release</span>
+        <ul>
+          <li>
+            <input type="checkbox" disabled readOnly /> <span>Tell everybody</span>
+          </li>
+        </ul>
+      </li>
+    </ul>,
+    density,
+  );
+
+const PATH = 'packages/react/src/composites/SubagentCard/SubagentCard.tsx';
+/** Code that breaks, and code in two points of a list, right below each other. */
+const CODE = (
+  <>
+    <p>
+      It is in <code>{PATH}</code>
+    </p>
+    <ul>
+      <li>
+        <code>theme.ts</code>
+      </li>
+      <li>
+        <code>units.ts</code>
+      </li>
+    </ul>
+  </>
+);
+const showCode = (density: NockerlProseDensity) => show(CODE, density);
+const showCodeInCard = () =>
+  show(
+    <NockerlToolCard icon={<NockerlIcon name="check" />} name="Search" status="done" defaultExpanded>
+      <NockerlProse density="compact">{CODE}</NockerlProse>
+    </NockerlToolCard>,
+  );
+/** What a subagent was asked to do, on a surface of its own. */
+const showTask = () =>
+  show(
+    <NockerlSubagentStep
+      kind="task"
+      text={
+        <NockerlProse density="compact">
+          <p>
+            Look at <code>localStorage</code>.
+          </p>
+          {CODE}
+        </NockerlProse>
+      }
+    />,
+  );
+
+/** The settings of a model call, in a card that has little room for them. */
+const showPlain = (width: number) =>
+  show(
+    <NockerlSubagentCall name="coder-small" defaultExpanded style={{ width }}>
+      <NockerlProseTable plain label="Settings">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+            <th>Wire</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>reasoning_effort</td>
+            <td>low</td>
+            <td>sent</td>
+            <td>client</td>
+          </tr>
+        </tbody>
+      </NockerlProseTable>
+    </NockerlSubagentCall>,
+  );
+
+Object.assign(globalThis, { showTable, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask });

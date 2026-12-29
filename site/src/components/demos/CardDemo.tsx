@@ -84,9 +84,9 @@ button.nk-card:focus-visible { outline: var(--space-0-5) solid var(--color-accen
 }
 .nk-card__eyebrow {
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);
+  color: var(--color-accent-primary); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2);
 }
-.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-1); color: var(--color-on-card); }
+.nk-card__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); margin: 0 0 var(--space-1); color: var(--color-on-card); }
 .nk-card__body { font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--color-on-card-muted); margin: 0; }
 .nk-card-demo__ladder {
   display: grid;
@@ -95,13 +95,13 @@ button.nk-card:focus-visible { outline: var(--space-0-5) solid var(--color-accen
 }
 .nk-card-demo__lbl {
   font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3);
 }
 .nk-card-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-card-demo__count b { color: var(--color-accent-primary); }
 .nk-card__rung { font-size: var(--font-size-28); font-weight: var(--font-weight-semibold); color: var(--color-on-card); line-height: 1; }
-.nk-card__rung span { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); margin-left: var(--space-1); }
-.nk-card__hint { font-size: var(--font-size-12); color: var(--color-accent-primary); margin: var(--space-2) 0 0; font-weight: var(--font-weight-medium); }
+.nk-card__rung span { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin-left: var(--space-1); }
+.nk-card__hint { font-size: var(--font-size-12); color: var(--color-accent-primary); margin: var(--space-2) 0 0; font-weight: var(--font-weight-label); }
 `;
 
 /** A single Nockerl card: the lifted surface the spec documents. */
@@ -126,9 +126,9 @@ export function Card({
 }
 
 const RUNGS: { level: CardElevation; px: string; use: string }[] = [
-  { level: 'l1', px: '1px', use: 'Inline rows, chips' },
+  { level: 'l1', px: '1px', use: 'Buttons, cards in a chat' },
   { level: 'l2', px: '1.5px', use: 'Most cards' },
-  { level: 'l3', px: '3px', use: 'Popovers, input bar' },
+  { level: 'l3', px: '3px', use: 'Menus, chat input' },
   { level: 'l4', px: '5px', use: 'Dialogs, toasts' },
 ];
 
@@ -149,7 +149,7 @@ export default function CardDemo() {
     <div className="nk-card-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-card-demo__lbl">Elevation ladder: same fill, deeper neutral shadow + top sheen</p>
+      <p className="nk-card-demo__lbl">Four heights: the higher, the longer its shadow</p>
       <div className="nk-card-demo__ladder">
         {RUNGS.map((r) => (
           <Card key={r.level} elevation={r.level}>
@@ -163,7 +163,7 @@ export default function CardDemo() {
       </div>
 
       <p className="nk-card-demo__lbl" style={{ marginTop: '26px' }}>
-        Interactive: hover raises, press sinks, tab for the focus ring
+        One that somebody can press, and one without a line around it
       </p>
       <div className="nk-card-demo__ladder">
         <Card
@@ -174,18 +174,18 @@ export default function CardDemo() {
         >
           <p className="nk-card__eyebrow">Session</p>
           <p className="nk-card__title">nockerl-cli</p>
-          <p className="nk-card__body">A tappable surface: the whole card is one button.</p>
-          <p className="nk-card__hint">Click me ›</p>
+          <p className="nk-card__body">The whole card is one button.</p>
+          <p className="nk-card__hint">Press it</p>
         </Card>
         <Card elevation="l2" borderless>
-          <p className="nk-card__eyebrow">Static</p>
-          <p className="nk-card__title">Borderless card</p>
-          <p className="nk-card__body">No hairline: depth reads from the shadow + catch-light alone. Not interactive.</p>
+          <p className="nk-card__eyebrow">Project</p>
+          <p className="nk-card__title">nockerl-design</p>
+          <p className="nk-card__body">Without a line. Its shadow and the light at its top show where it ends.</p>
         </Card>
       </div>
 
       <p className="nk-card-demo__count">
-        Interactive card fired <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}. The island is live.
+        Pressed <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

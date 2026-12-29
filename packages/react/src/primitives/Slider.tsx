@@ -56,23 +56,25 @@ function assignRoot(
 // ── Pure value helpers (snap to step, clamp, format), mirroring SamplingHelpers.kt ──
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
+/** How many digits a number has behind its point: 2 for 0.25. */
+function digitsOf(n: number): number {
+  const [digits, exponent = 0] = String(n).split('e');
+  return Math.max(0, (digits!.split('.')[1]?.length ?? 0) - Number(exponent));
+}
+
 /** Snap a raw value to the nearest step inside [min,max] and round off float drift. */
 function snap(raw: number, min: number, max: number, step: number): number {
   const c = clamp(raw, min, max);
   if (step <= 0) return c;
   const steps = Math.round((c - min) / step);
-  const snapped = min + steps * step;
-  const decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
-  const f = 10 ** decimals;
-  return clamp(Math.round(snapped * f) / f, min, max);
+  // Three steps of 0.1 are 0.30000000000000004. So it keeps as many digits as its step and its beginning have.
+  return clamp(Number((min + steps * step).toFixed(Math.max(digitsOf(step), digitsOf(min)))), min, max);
 }
 
-/** Format like Android `formatValue`: integer steps drop decimals; else step precision. */
+/** The value with as many digits as its step has: "0.25" for a step of 0.25, and "3" for a step of 1. Without steps it has three. */
 export function fmt(v: number, step: number): string {
-  if (step >= 1) return String(Math.round(v));
-  if (step >= 0.1) return v.toFixed(1);
-  if (step >= 0.01) return v.toFixed(2);
-  return v.toFixed(3);
+  const digits = step > 0 ? digitsOf(step) : 3;
+  return digits === 0 ? String(Math.round(v)) : v.toFixed(digits);
 }
 
 const ratioOf = (v: number, min: number, max: number) => (max > min ? (v - min) / (max - min) : 0);
@@ -100,7 +102,7 @@ export const NOCKERL_SLIDER_STYLES = `
 /* The THUMB is a lifted disc: neutral drop shadow + top catch-light (NEVER a glow).
    Centered on the track; only transform/shadow/brightness move (the law). */
 .nk-sl__thumb { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: var(--radius-pill);
-  transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0;
+  transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0; font: inherit;
   background: radial-gradient(circle at 50% 32%, var(--color-card-surface3), var(--color-card-surface1));
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight),
@@ -119,15 +121,15 @@ export const NOCKERL_SLIDER_STYLES = `
 
 /* The value BUBBLE, a small bordered chip above the thumb, appears on hover/focus/drag.
    Shape, not a glow; mono figure. A little tail points down at the thumb. */
-.nk-sl__bubble { position: absolute; bottom: calc(50% + 16px); left: 50%; transform: translateX(-50%) translateY(4px);
+.nk-sl__bubble { box-sizing: border-box; position: absolute; bottom: calc(50% + 16px); left: 50%; transform: translateX(-50%) translateY(4px);
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-bubble-tail);
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold); white-space: nowrap; pointer-events: none; opacity: 0;
+  font-weight: var(--font-weight-label); white-space: nowrap; pointer-events: none; opacity: 0;
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: opacity .12s, transform .12s var(--motion-easing-standard); }
-.nk-sl__bubble::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+.nk-sl__bubble::after { box-sizing: border-box; content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   border: 5px solid transparent; border-top-color: var(--color-card-surface3); }
 .nk-sl__thumb:hover .nk-sl__bubble, .nk-sl__thumb:focus-visible .nk-sl__bubble,
 .nk-sl__thumb--dragging .nk-sl__bubble {
@@ -173,20 +175,24 @@ function keyToValue(e: React.KeyboardEvent, value: number, min: number, max: num
 }
 
 interface ThumbProps {
-  value: number; min: number; max: number; step: number; unit: string; label: string;
+  value: number; step: number; unit: string; label: string;
+  /** Where it stands on the whole lane, from 0 to 1. */
+  at: number;
+  /** How far it can go. In a range, that is up to the other thumb. */
+  min: number; max: number;
   disabled: boolean; dragging: boolean;
   onKeyDown: (e: React.KeyboardEvent) => void;
   /** Range thumbs need a per-thumb drag; the single slider lets the lane handle it. */
-  onPointerDown?: (e: React.PointerEvent) => void;
+  onPointerDown?: ((e: React.PointerEvent) => void) | undefined;
 }
 
 /** One draggable thumb with its own role="slider"; the bubble rides above it. */
-function Thumb({ value, min, max, step, unit, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
+function Thumb({ value, at, min, max, step, unit, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
   return (
     <button
       type="button"
       className={`nk-sl__thumb${dragging ? ' nk-sl__thumb--dragging' : ''}`}
-      style={{ left: `${ratioOf(value, min, max) * 100}%` }}
+      style={{ left: `${at * 100}%` }}
       role="slider"
       aria-label={label}
       aria-valuemin={min}
@@ -247,17 +253,26 @@ function useDrag(laneRef: React.RefObject<HTMLDivElement | null>, report: (clien
  * not base div attributes, so they need no Omit.
  */
 export interface NockerlSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** The value. */
   value: number;
+  /** Called with the new value for each step that somebody drags or presses. */
   onChange: (v: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  unit?: string;
+  /** The smallest value. */
+  min?: number | undefined;
+  /** The largest value. */
+  max?: number | undefined;
+  /** How large one step is. */
+  step?: number | undefined;
+  /** What stands behind the number over the handle, like "%". */
+  unit?: string | undefined;
+  /** What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours. */
   label: string;
-  size?: NockerlSliderSize;
-  disabled?: boolean;
-  /** Render tick marks + min/max tick labels under the lane (stepped slider). */
-  ticks?: boolean;
+  /** `sm` is 24 high, and `md` 28. */
+  size?: NockerlSliderSize | undefined;
+  /** Dims the slider, and nobody can move it. */
+  disabled?: boolean | undefined;
+  /** A small mark for each step, and the smallest and the largest value below. */
+  ticks?: boolean | undefined;
 }
 
 /** A single-value Nockerl slider, the unit the spec documents. */
@@ -319,6 +334,7 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
       )}
       <Thumb
         value={value}
+        at={ratioOf(value, min, max)}
         min={min}
         max={max}
         step={step}
@@ -347,15 +363,24 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
  * range props are not base div attributes, so they need no Omit.
  */
 export interface NockerlRangeSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** The value of the left handle. */
   low: number;
+  /** The value of the right handle. It is never smaller than `low`. */
   high: number;
+  /** Called with both values for each step that somebody drags or presses. */
   onChange: (low: number, high: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  unit?: string;
+  /** The smallest value. */
+  min?: number | undefined;
+  /** The largest value. */
+  max?: number | undefined;
+  /** How large one step is. */
+  step?: number | undefined;
+  /** What stands behind the number over a handle, like "%". */
+  unit?: string | undefined;
+  /** What the values are, for a screen reader. It says "minimum" or "maximum" behind it. */
   label: string;
-  size?: NockerlSliderSize;
+  /** `sm` is 24 high, and `md` 28. */
+  size?: NockerlSliderSize | undefined;
 }
 
 /** A two-thumb range: min/max thumbs that can't cross; the fill sits BETWEEN them. */
@@ -420,6 +445,7 @@ export const NockerlRangeSlider = forwardRef<HTMLDivElement, NockerlRangeSliderP
         <Thumb
           key={t.which}
           value={t.value}
+          at={ratioOf(t.value, min, max)}
           min={t.lo}
           max={t.hi}
           step={step}

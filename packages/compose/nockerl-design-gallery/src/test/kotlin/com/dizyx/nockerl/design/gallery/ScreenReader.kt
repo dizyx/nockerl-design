@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -26,7 +27,8 @@ internal fun turnScreenReaderOn() {
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.readingOrder(): List<String> {
     val root = onRoot().fetchSemanticsNode()
-    val nodes = root.withEverythingInIt().associateBy { it.id }
+    // Something without a place is not on the screen, so nobody comes by it.
+    val nodes = root.withEverythingInIt().filter { it.layoutInfo.isPlaced }.associateBy { it.id }
     val screen = (root.root as ViewRootForTest).view.accessibilityNodeProvider
     val next =
         nodes.keys.associateWith { id ->
@@ -35,8 +37,19 @@ internal fun ComposeUiTest.readingOrder(): List<String> {
                 node.extras.getInt(IS_READ_BEFORE, -1).takeIf { it in nodes }
             }
         }
-    val first = next.keys.first { next[it] != null && it !in next.values }
+    val all = nodes.values.map { it.words() }.filter { it.isNotEmpty() }
+    // When there is only one stop, there is none after it.
+    val first = next.keys.firstOrNull { next[it] != null && it !in next.values } ?: return all
     return generateSequence(first) { next[it] }.map { nodes.getValue(it).words() }.filter { it.isNotEmpty() }.toList()
+}
+
+/** What Android tells a screen reader about something: what kind of control it is, and how it is doing. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.heardAbout(tag: String): String {
+    val node = onNodeWithTag(tag).fetchSemanticsNode()
+    val said = (node.root as ViewRootForTest).view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)!!
+    val kind = node.config.getOrNull(SemanticsProperties.Role) ?: said.className.toString().substringAfterLast('.')
+    return listOfNotNull(kind, said.stateDescription).joinToString()
 }
 
 private fun SemanticsNode.withEverythingInIt(): List<SemanticsNode> =

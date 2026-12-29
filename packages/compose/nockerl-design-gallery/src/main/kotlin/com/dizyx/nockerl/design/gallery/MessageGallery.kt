@@ -160,7 +160,7 @@ private fun Conversation() {
                     "wait at 30 seconds and add a little randomness, so that not every client comes back at the " +
                     "same moment.",
             )
-            NockerlThinking(onToggle = {})
+            NockerlThinking(detail = "42 words", text = "Is there a test for it?")
             Text("The tests run now.")
         }
         NockerlMessage(from = USER, status = NockerlMessageStatus.SENT, meta = listOf("10:28 AM")) {

@@ -1,18 +1,17 @@
 ---
 title: Slider / range
-description: Recessed track + draggable thumb for setting a value, whether single, stepped, or a two-thumb range.
-status: approved
-platforms: [web, android, swift]
+description: Sets a value between two ends by dragging, or a range with two handles.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import SliderDemo from '../../../components/demos/SliderDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For a value between two ends, where it helps to see how far along one is: a volume, a temperature. For an exact number there is
+the [text field](/components/text-field/). To show how far something is, without changing it, take a
+[progress bar](/components/progress-bar/).
 
 <Example caption="Live · web">
   <SliderDemo client:visible />
@@ -24,23 +23,31 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlSlider, NockerlRangeSlider } from '@dizyx/nockerl-react';
+import { useState } from 'react';
+import { NockerlRangeSlider, NockerlSlider } from '@dizyx/nockerl-react';
 
-export function SamplingControls() {
-  const [temp, setTemp] = useState(1.0);
-  const [band, setBand] = useState({ low: 20, high: 70 });
+export function RunSettings() {
+  const [temperature, setTemperature] = useState(1);
+  const [quality, setQuality] = useState(3);
+  const [share, setShare] = useState({ low: 20, high: 70 });
   return (
     <>
-      {/* Real Local Engine sampling ranges (Sampling.kt) */}
-      <NockerlSlider label="Temperature" value={temp} onChange={setTemp} min={0.1} max={2.0} step={0.05} />
-      <NockerlSlider label="Top-P (nucleus)" value={topP} onChange={setTopP} min={0} max={1} step={0.01} />
+      {/* The words and the number above it are yours. */}
+      <p>Temperature: {temperature}</p>
+      <NockerlSlider label="Temperature" value={temperature} onChange={setTemperature} min={0.1} max={2} step={0.05} />
 
-      {/* Stepped with tick marks */}
-      <NockerlSlider label="Render quality" value={q} onChange={setQ} min={0} max={6} step={1} ticks />
+      {/* With a mark for each step. */}
+      <NockerlSlider label="Quality" value={quality} onChange={setQuality} max={6} ticks />
 
-      {/* Two-thumb range; thumbs can't cross */}
-      <NockerlRangeSlider label="Price band" low={band.low} high={band.high}
-        onChange={(low, high) => setBand({ low, high })} min={0} max={100} step={5} unit="$" />
+      {/* Two handles, for a range. */}
+      <NockerlRangeSlider
+        label="Share of the budget"
+        low={share.low}
+        high={share.high}
+        onChange={(low, high) => setShare({ low, high })}
+        step={5}
+        unit="%"
+      />
     </>
   );
 }
@@ -50,7 +57,7 @@ export function SamplingControls() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlSlider on Kotlin. Material's slider
+// There is no NockerlSlider on Kotlin. The one of Material
 // takes its cyan from NockerlTheme.
 Slider(
     value = temperature,
@@ -59,7 +66,7 @@ Slider(
     steps = 37,                       // the stops between the two ends: (2.0 - 0.1) / 0.05 - 1
 )
 
-// Two thumbs, for a range.
+// Two handles, for a range.
 RangeSlider(
     value = low..high,
     onValueChange = {
@@ -78,7 +85,7 @@ import NockerlDesign
 
 NockerlSlider("Temperature", value: $temperature, in: 0.1...2.0, step: 0.05)
 
-// With a caption at each end.
+// With a word at each end.
 NockerlSlider(
     "Render quality",
     value: $quality,
@@ -99,23 +106,15 @@ NockerlSlider(
 
 <PropsTable nameLabel="Prop" component="NockerlSlider" />
 
-`NockerlRangeSlider` swaps `value` for `low` / `high` and takes `onChange={(low, high) => …}`; the two thumbs are bound so they can never cross. It takes a subset of the props above (`low`, `high`, `onChange`, `min`, `max`, `step`, `unit`, `label`, `size`), so it accepts neither `disabled` nor `ticks`.
+The one with two handles:
+
+<PropsTable nameLabel="Prop" component="NockerlRangeSlider" of="NockerlRangeSlider" />
 
 </Fragment>
 <Fragment slot="kotlin">
 
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'value', type: 'Float', required: true, description: 'Current value. <code>RangeSlider</code> takes a <code>ClosedFloatingPointRange&lt;Float&gt;</code> instead.' },
-    { name: 'onValueChange', type: '(Float) -> Unit', required: true, description: 'Continuous callback. The app snaps via <code>snapToStep</code> before storing.' },
-    { name: 'valueRange', type: 'ClosedFloatingPointRange<Float>', default: '0f..1f', description: 'Min/max, e.g. <code>0.1f..2.0f</code> for Temperature (<code>Sampling.kt</code>).' },
-    { name: 'steps', type: 'Int', default: '0', description: 'Stops BETWEEN the endpoints: <code>((max - min) / step) - 1</code>. <code>0</code> = continuous.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the track + thumb dim and ignore input.' },
-    { name: 'colors', type: 'SliderColors', default: 'SliderDefaults.colors()', description: 'Defaults to the theme <code>primary</code> (= brand cyan) for the active track + thumb.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'External modifier; pass <code>Modifier.fillMaxWidth()</code> for a full-width row.' },
-  ]}
-/>
+There is no slider of ours on Kotlin. Two things to know about the one of Material: `steps` counts the stops between the two
+ends, without the ends, and `0` means that it moves freely.
 
 </Fragment>
 <Fragment slot="swift">
@@ -124,12 +123,12 @@ NockerlSlider(
   of="NockerlSlider"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'The visible label above the track, and the accessible name. Passed without a label.' },
+    { name: 'label', type: 'String', required: true, description: 'What the value is. It stands above the slider. Passed without a label.' },
     { name: 'value', type: 'Binding<Double>', required: true, description: 'The value.' },
-    { name: 'bounds', type: 'ClosedRange<Double>', default: '0...1', description: 'The range, written as <code>in:</code>.' },
-    { name: 'step', type: 'Double?', default: 'nil', description: 'The size of one step. <code>nil</code> means it moves freely.' },
-    { name: 'minimumLabel', type: 'String?', default: 'nil', description: 'A caption at the start of the track.' },
-    { name: 'maximumLabel', type: 'String?', default: 'nil', description: 'A caption at the end of the track.' },
+    { name: 'bounds', type: 'ClosedRange<Double>', default: '0...1', description: 'The two ends, written as <code>in:</code>.' },
+    { name: 'step', type: 'Double?', default: 'nil', description: 'How large one step is. With <code>nil</code> it moves freely.' },
+    { name: 'minimumLabel', type: 'String?', default: 'nil', description: 'A word at the start.' },
+    { name: 'maximumLabel', type: 'String?', default: 'nil', description: 'A word at the end.' },
   ]}
 />
 
@@ -139,9 +138,8 @@ Use SwiftUI's own `.disabled(_:)` to turn the slider off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlSlider`, with a recessed track, ticks and a unit.
-- **Swift:** ships `NockerlSlider`, which is the system's own slider with our label and cyan.
-- **Kotlin:** has none of its own. Material's slider takes its colors from the theme.
-- **Two thumbs:** `NockerlRangeSlider` on web, Material's `RangeSlider` on Kotlin. SwiftUI has no such
-  control.
+- **Web:** `NockerlSlider`. The number shows over the handle while somebody drags or points at it.
+- **Swift:** `NockerlSlider` is the one of the system in our cyan, with a label above it.
+- **Kotlin:** has none. The one of Material is cyan in our theme.
+- **Two handles:** `NockerlRangeSlider` on the web, and `RangeSlider` of Material on Kotlin. Swift has none.
 </DocCallout>

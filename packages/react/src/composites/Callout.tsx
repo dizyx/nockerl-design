@@ -33,17 +33,17 @@ import { assertComposeChildren, type ComposeContract } from '../compose-contract
 export type NockerlCalloutTone = 'note' | 'tip' | 'important' | 'warning' | 'caution' | 'notice' | 'quote';
 
 export interface NockerlCalloutProps {
-  /**
-   * The body. JSX can hold a link, inline `code` and emphasis, like real body copy. A string
-   * is shown exactly as it is.
-   */
+  /** The text. A string is shown exactly as it is. For a link, a bold word or `code`, pass JSX. */
   children: ReactNode;
-  /** Editorial tone. Drives the disc/frame color, the default eyebrow, the icon. */
-  tone?: NockerlCalloutTone;
-  /** Optional eyebrow override (an uppercase lead label). Defaults per tone. */
-  title?: string;
-  /** Show the leading disc. Defaults on; `quote` is disc-less (a quote mark instead). */
-  icon?: boolean;
+  /**
+   * What kind of remark it is: `note` and `quote` have no color, `tip` is green, `warning` yellow, `caution` red and `notice` orange.
+   * `important` has thin cyan frames around it.
+   */
+  tone?: NockerlCalloutTone | undefined;
+  /** The small heading, which is shown in capitals. Without it, it is the name of the tone, like "Note". */
+  title?: string | undefined;
+  /** The round icon at the start. `false` leaves it out. A `quote` always has a quotation mark instead. */
+  icon?: boolean | undefined;
 }
 
 // Each tone maps to ONE color: warm status tokens for tip/warning/caution, the
@@ -113,6 +113,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    The canvas-alt ground + a NEUTRAL inner top shadow (the catch-light, inverted).
    Never an outer drop shadow, never a glow, never a status wash. */
 .nk-co {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: flex-start;             /* disc TOP-aligns to the first text line */
@@ -134,8 +135,8 @@ export const NOCKERL_CALLOUT_STYLES = `
    knockout ink) is owned there, single-sourced. */
 
 /* body column: eyebrow (uppercase, tracked) over the rich prose. */
-.nk-co__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+.nk-co__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-2); }
+.nk-co__eyebrow { font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; line-height: var(--font-line-height-16); }
 .nk-co__eyebrow--colored { color: var(--co-c); }
 .nk-co__eyebrow--muted { color: var(--color-on-card-muted); }
@@ -144,10 +145,11 @@ export const NOCKERL_CALLOUT_STYLES = `
 .nk-co__prose { color: var(--color-on-card); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-co__prose p { margin: 0; }
 .nk-co__prose p + p { margin-top: var(--space-2); }
-.nk-co__prose :is(b, strong) { font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-co__prose :is(b, strong) { font-weight: var(--font-weight-medium); color: var(--color-on-card); }
 /* inline code: the quiet body-text tint wash (verbatim the markdown inline-code
    treatment), so the callout reads as embedded prose, not a control. */
 .nk-co__prose code {
+  box-sizing: border-box;
   font-family: var(--font-family-mono); font-size: var(--font-size-12);
   background: color-mix(in srgb, var(--color-on-card) 10%, transparent);
   color: var(--color-on-card); padding: var(--space-0-5) var(--space-1);
@@ -170,7 +172,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    reasoning aside). Still recessed, but text leans editorial. */
 .nk-co--quote .nk-co__prose { font-style: italic; color: var(--color-on-card-muted); }
 .nk-co--quote .nk-co__quotemark { flex: 0 0 auto; color: color-mix(in srgb, var(--co-c) 45%, transparent);
-  font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-36);
+  font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-36);
   line-height: var(--font-line-height-20); height: var(--font-line-height-20); display: inline-flex; align-items: center; }
 /* a quote can attribute a source with a small, muted, non-italic cite line. */
 .nk-co__cite { font-size: var(--font-size-12); color: var(--color-on-card-muted); font-style: normal; }
@@ -180,7 +182,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    two inner concentric frames stepping inward with FALLING opacity + small inset
    gaps, for real dimensional depth. The callout inside keeps its disc. NOT a left
    rail: these are full concentric rectangles. The frame width + step are tokens. */
-.nk-co-frame { position: relative; border-radius: var(--radius-card); padding: var(--space-2);
+.nk-co-frame { box-sizing: border-box; position: relative; border-radius: var(--radius-card); padding: var(--space-2);
   /* outer frame: the strongest tone hairline. */
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 55%, transparent);
   /* a faint neutral catch-light on the outer frame so the stack reads dimensional. */
@@ -188,11 +190,11 @@ export const NOCKERL_CALLOUT_STYLES = `
 }
 /* inner frame 1: a TIGHT 2px step in (a subtle doubling, not a wide moat), opacity falls.
    Radius nests to the outer per the radius law (outer radius − inset). */
-.nk-co-frame::before { content: ""; position: absolute; inset: var(--space-0-5);
+.nk-co-frame::before { box-sizing: border-box; content: ""; position: absolute; inset: var(--space-0-5);
   border-radius: calc(var(--radius-card) - var(--space-0-5)); pointer-events: none;
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 32%, transparent); }
 /* inner frame 2: another 2px step in (deepest layer, opacity falls further). */
-.nk-co-frame::after { content: ""; position: absolute; inset: var(--space-1);
+.nk-co-frame::after { box-sizing: border-box; content: ""; position: absolute; inset: var(--space-1);
   border-radius: calc(var(--radius-card) - var(--space-1)); pointer-events: none;
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 16%, transparent); }
 /* inside the frame stack the callout sits on the lifted card surface (it reads as
@@ -216,6 +218,7 @@ const ICONS: Record<Exclude<NockerlCalloutTone, 'quote'>, ReactNode> = {
   // important: a star (brand editorial emphasis; the one cyan tone)
   important: (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {/* Material Icons: star. */}
       <path d="M12 4.2 13.9 9l5.1.4-3.9 3.3 1.2 5L12 15.2 7.7 17.7l1.2-5L5 9.4 10.1 9Z" />
     </svg>
   ),

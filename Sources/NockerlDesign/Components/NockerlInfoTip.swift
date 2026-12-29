@@ -137,7 +137,7 @@ public struct NockerlInfoTipPanel: View {
         VStack(alignment: .leading, spacing: NockerlSpace.space1) {
             if let title {
                 Text(title)
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                     .foregroundColor(palette.onCard)
             }
             Text(text)

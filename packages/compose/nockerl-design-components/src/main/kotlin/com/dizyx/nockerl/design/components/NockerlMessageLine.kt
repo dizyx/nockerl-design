@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,14 +35,16 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The line below a [NockerlMessage]: copy, how the message is doing, what else there is to say
@@ -66,13 +69,15 @@ internal fun NockerlMessageLine(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (onCopy != null) {
-            NockerlCopyButton(
-                onCopy = onCopy,
-                modifier = Modifier.size(width = SIGN.grown(), height = LINE.grown() + LINE_ROOM * 2),
-                size = 28.dp,
-                copyContentDescription = "Copy message",
-                iconSize = SIGN.grown(),
-            )
+            CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
+                NockerlCopyButton(
+                    onCopy = onCopy,
+                    modifier = Modifier.size(width = SIGN.grown(), height = LINE.grown() + LINE_ROOM * 2),
+                    size = 28.dp,
+                    copyContentDescription = "Copy message",
+                    iconSize = SIGN.grown(),
+                )
+            }
         }
         if (status != null || meta.isNotEmpty() || actions.isNotEmpty()) {
             FlowRow(
@@ -104,7 +109,7 @@ private fun StatusWord(
 ) {
     val colors = LocalNockerlColors.current
     val tone = status.tone(colors)
-    val ink = softInk(tone, colors, on = colors.onCanvas)
+    val ink = colors.softInk(tone, on = colors.onCanvas)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -121,7 +126,7 @@ private fun StatusWord(
             text = text,
             modifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
             style = LineStyle,
-            fontWeight = FontWeight.Medium,
+            fontWeight = NockerlLabelWeight,
             color = ink,
         )
     }
@@ -194,33 +199,47 @@ private fun LineSign(
 }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
-private fun Modifier.beyond(by: Dp): Modifier =
+internal fun Modifier.beyond(
+    by: Dp,
+    aboveAndBelow: Dp = by,
+): Modifier =
     layout { measurable, place ->
-        val more = by.roundToPx()
-        val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * more, place.maxHeight + 2 * more))
-        layout(place.maxWidth, place.maxHeight) { larger.place(-more, -more) }
+        val (wide, high) = by.roundToPx() to aboveAndBelow.roundToPx()
+        // When somebody only asks how large it would be, there is no end to the place.
+        val larger = measurable.measure(place.offset(2 * wide, 2 * high))
+        layout(larger.width.without(2 * wide), larger.height.without(2 * high)) { larger.place(-wide, -high) }
     }
 
 /**
- * Whether somebody who can't see the message should hear about [status]: only when it changed to
- * something that needs attention while the message was on the screen. A message that was like this
- * already, for example one from yesterday, says it when it is its turn.
+ * Whether somebody who can't see it should hear about [status] at once: only when it changed to one that
+ * [isWorthHearing] while it was on the screen. What was like this already, for example something from
+ * yesterday, says it when it is its turn.
+ *
+ * @param said the words that are read out. When only they change after that, it is no news any more.
  */
 @Composable
-internal fun isNews(status: NockerlMessageStatus?): Boolean {
+internal fun isNews(
+    status: Any?,
+    isWorthHearing: Boolean,
+    said: String = "",
+): Boolean {
     val wasShown = remember { booleanArrayOf(false) }
-    val news = remember(status) { wasShown[0] && status in WORTH_HEARING }
+    val news = remember(status) { if (wasShown[0] && isWorthHearing) said else null }
     SideEffect { wasShown[0] = true }
-    return news
+    return news == said
 }
 
-private val WORTH_HEARING =
-    setOf(
-        NockerlMessageStatus.UNSURE,
-        NockerlMessageStatus.NOT_SENT,
-        NockerlMessageStatus.STOPPED,
-        NockerlMessageStatus.FAILED,
-    )
+internal val NockerlMessageStatus?.isWorthHearing: Boolean
+    get() =
+        when (this) {
+            NockerlMessageStatus.UNSURE,
+            NockerlMessageStatus.NOT_SENT,
+            NockerlMessageStatus.STOPPED,
+            NockerlMessageStatus.FAILED,
+            -> true
+
+            else -> false
+        }
 
 private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
     when (this) {

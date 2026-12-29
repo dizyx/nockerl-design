@@ -1,18 +1,13 @@
 ---
 title: Chat input
 description: Where somebody writes. A pill that floats over the conversation, with a button for files, and one that sends the text or records the voice.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ChatInputDemo from '../../../components/demos/ChatInputDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ChatInputDemo client:visible />
@@ -37,6 +32,7 @@ All other parts of a chat are on the page [Conversation](/components/conversatio
 <Fragment slot="typescript">
 
 ```tsx
+import { useState } from 'react';
 import { NockerlChatInput } from '@dizyx/nockerl-react';
 
 export function Composer({ onSend, onMic, onAttach }: ComposerProps) {
@@ -105,7 +101,7 @@ NockerlChatInput(
     { name: 'onRemoveAttachment', type: '((Int) -> Unit)?', default: 'null', description: 'Called with the index of an attachment to remove.' },
     { name: 'contextAccessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something between the attachments and the pill.' },
     { name: 'maxLines', type: 'Int', default: '5', description: 'How many lines the field grows to before it scrolls.' },
-    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when something happens that deserves a vibration, so you can add one.' },
+    { name: 'onHaptic', type: '(NockerlChatInputHapticEvent) -> Unit', default: '{}', description: 'Called when somebody sends, records or changes over with a long press, so that you can add a vibration. A long press already has one.' },
     { name: 'attachContentDescription', type: 'String', default: '"Attach"', description: 'The accessible name of the attach button.' },
     { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
     { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
@@ -121,8 +117,7 @@ As soon as something is attached, a row of small pictures stands right above the
 you pass `attachments`. Try it in the example: the plus attaches a picture, the small red button takes it away again, and
 sending empties the row.
 
-- **Its edge is orange and as thick as the one of the pill.** Cyan is for what stays, and orange for what somebody can take
-  away.
+- **Its edge is orange,** and as thick as the cyan one of the pill.
 - **When there are too many pictures,** the row scrolls sideways.
 - **You bring the pictures.** To choose them, to make them smaller and to upload them belongs to your app.
 
@@ -179,14 +174,212 @@ NockerlAttachmentPopover(
 </Fragment>
 </DocTabs>
 
+## What still runs
+
+An agent can go on after its reply: with a test in the background, with a subagent, or with a timer that wakes it up again. `running`
+shows that as a tag in the edge of the pill. A click on the tag opens a list, and the cyan line rises and becomes its edge.
+
+- **It opens over the conversation and pushes nothing away.** The field stays where it is, and whoever writes can go on writing. A
+  second click on the tag closes the list, and so does Escape.
+- **What stands above the pill goes up with the line,** like a picture that waits to be sent.
+- **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
+  the line.
+- **Stop asks nothing.** Set `stopping` until your app knows that the job has ended. The button is off as long as that.
+- **With nothing but timers,** leave out `line`. Then the tag says just the time.
+- **Words that have no room** end with "…", and a click on them shows all of them.
+- **The list is never higher than half of the window.** With more than five jobs, or above the keyboard of a phone, it scrolls.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  running={{
+    line: `${jobs.length} running`,
+    time: '3:30 PM',                       // the next timer, ready to read
+    jobs: jobs.map((job) => ({
+      id: job.id,
+      line: job.what,
+      icon: <TerminalIcon />,
+      family: 'shellFs',                   // its color, as on a tool card
+      time: job.duration,                  // you count it
+      onStop: () => stop(job),
+      stopping: job.isStopping,
+      onOpen: () => showInChat(job),       // where it began
+    })),
+  }}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no list of running jobs on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+What `running` takes:
+
+<PropsTable nameLabel="Field" component="NockerlRunning" of="NockerlRunning" />
+
+And each job in it:
+
+<PropsTable nameLabel="Field" component="NockerlRunningJob" of="NockerlRunningJob" />
+
+A screen reader hears "2 running, next at 3:30 PM" for the tag, and whether the list is open. That a job comes or goes is not read out.
+
+## Stop a reply
+
+While a reply is written, `onStop` puts "Stop" on the line, left of the round button. So that button stays what it is, and
+somebody can write or speak meanwhile. Send something in the example to see it.
+
+- **Pass `onStop` only while a reply is written.** Without it, "Stop" goes back into the line.
+- **Set `stopping` when somebody has pressed it,** until your app knows that the reply has ended. It says "Stopping" then, and nobody
+  can press it twice.
+- **It is only for the reply.** What still runs has a "Stop" of its own in each row of the list.
+- **With little room,** the tag beside it leaves out its time first, and then all words but the number. "Stop" always keeps its word,
+  and a screen reader hears everything.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  onStop={isWorking ? stopReply : undefined}
+  stopping={isStopping}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no "Stop" on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+## When Nockerl asks something
+
+Some commands need somebody's yes. With a `question`, the box opens by itself: what Nockerl asks, what it is about, and the answers.
+Whoever is writing goes on writing meanwhile.
+
+- **It is yellow,** so nobody takes it for something that only runs. The line that it lies on stays cyan.
+- **Each question has an `id` of its own.** Most of them have the same title, so only the `id` says that it is another one.
+- **The answers do nothing in the first 0.7 seconds,** and so with each further question. A click or a key that was meant for something
+  else never says "Allow".
+- **The answers are always in view.** When there is much to read, only the `content` scrolls. Show the command as it was typed, in a
+  [code block](/components/code-block/) with `wrap`.
+- **What gets lost stands right above the answers:** pass it as `riskNote`. And give the answers `tone="neutral"` then, so that both of them
+  look the same, and nobody says yes out of habit.
+- **Escape or a click on the tag puts it away.** That is no answer. The tag stays, and a click on it brings the question back. When one more
+  comes, the box opens again.
+- **When several of them wait,** pass `at` and `of`, and `onMove` for two small arrows.
+- **A message is an answer, too.** When somebody writes and sends while a question waits, don't run the command, and give the message to the
+  agent. Otherwise it waits for a next step that never comes.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import {
+  NockerlApprovalActions,
+  NockerlChatInput,
+  NockerlCodeBlock,
+} from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  question={
+    asked && {
+      id: asked.id,
+      line: '1 question',
+      title: 'Run this command?',
+      content: <NockerlCodeBlock size="slim" code={asked.command} wrap />,
+      actions: (
+        <NockerlApprovalActions
+          confirmLabel="Allow"
+          others={[{ label: 'Always allow', onClick: () => allow(asked, 'always') }]}
+          onConfirm={() => allow(asked, 'once')}
+          onCancel={() => deny(asked)}
+        />
+      ),
+    }
+  }
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no question on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+What a `question` takes:
+
+<PropsTable nameLabel="Field" component="NockerlQuestion" of="NockerlQuestion" />
+
+A screen reader hears "Question: Run this command?" once, and the focus stays where it is. The answers come right before the field.
+
+## A notice, and another action
+
+What somebody should know before he goes on stands on the line, too, as a `notice`: a recording that gave no text, or that there is no
+connection. It takes the place of what still runs until it is gone. A screen reader hears it once.
+
+It is no button. What somebody can do about it belongs on the round button: `action` gives that something else to do, for as long as you
+pass it. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  notice={{ line: 'The recording gave no text', isError: true, onDismiss: forget }}
+  action={{ icon: <AgainIcon />, label: 'Try again', onClick: record }}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no notice on the line on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+<PropsTable nameLabel="Field" component="NockerlNotice" of="NockerlNotice" />
+
+<PropsTable nameLabel="Field" component="NockerlChatAction" of="NockerlChatAction" />
+
 ## How it all floats together
 
 The example shows all of it at once. It lies over the messages, from the bottom to the top:
 
 1. **The pill.** It is always there.
-2. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
+2. **The tags on its line:** a question, what still runs, and "Stop". What a tag opens stands right above the pill, and everything else goes
+   up with it. Only one of them is open at a time.
+3. **The [recording HUD](/components/recording-hud/),** only while somebody records: our logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
-3. **The pictures,** only while some of them wait to be sent.
+4. **The pictures,** only while some of them wait to be sent.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line.

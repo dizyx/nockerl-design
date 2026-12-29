@@ -1,31 +1,27 @@
 ---
 title: Transcript panel
-description: The list around a conversation. It follows the newest message, says where a new day begins, and stays fast when it is long.
-status: approved
-platforms: [android, swift]
+description: A list for a conversation. It goes to a new row by itself, says where a new day begins, and stays fast when it is long.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/transcriptpanel-shell.png';
 
-<StatusBadge status="approved" />
-
 <img src={goldenDark.src} alt="A conversation with a line that says Saturday between two days, and a round button that jumps to the newest row" style="border-radius: var(--radius-panel);" />
 
 A row can be anything: a [message](/components/message/), a [tool card](/components/tool-card/), a
-[subagent](/components/subagents/), or a reply that failed. All of them are on the page [Conversation](/components/conversation/).
+[subagent](/components/subagents/). All of them are on the page [Conversation](/components/conversation/).
 
 <DocCallout tone="tip" title="It takes care of the scrolling">
-- **It follows the newest row** as long as somebody is at the bottom. When he scrolls up, it stays where he is, and a round cyan
+- **It goes to a new row** as long as somebody is at the bottom. When he has scrolled up, it stays where he is, and a round cyan
   button brings him back.
+- **It does not follow a row that grows,** like a reply that is still being written. Then somebody is no longer at the bottom.
 - **A line stands between two days,** with the words that `dayLabel` makes. A new day begins at midnight UTC.
 - **A long conversation stays fast,** because only the rows near the screen are created. For that, each row needs a key that stays
   the same, so never its place in the list.
-- **It does not group the rows.** A [message](/components/message/) says by itself, with `position`, that it belongs to the one
-  above it.
+- **8 are free between two rows.** A [message](/components/message/) brings space of its own along, so there it is more: 24
+  between two messages, and 16 in a run.
 </DocCallout>
 
 ## Code
@@ -35,21 +31,17 @@ A row can be anything: a [message](/components/message/), a [tool card](/compone
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlAgentTranscriptPanel
-import com.dizyx.nockerl.design.components.NockerlFailedTurn
-import com.dizyx.nockerl.design.components.NockerlThinking
+import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlTranscriptItem
 
 NockerlAgentTranscriptPanel(
-    items = listOf(
-        NockerlTranscriptItem(key = "m1", epochMillis = askedAt) { Text("Can you check the docs?") },
-        NockerlTranscriptItem(key = "m2", epochMillis = startedAt) {
-            NockerlThinking(label = "Reasoning", reasoning = "The page and the code disagree.", expanded = true)
-        },
-        NockerlTranscriptItem(key = "m3", epochMillis = failedAt) {
-            NockerlFailedTurn(detail = "The gateway returned a 502.", onRetry = ::retry)
-        },
-    ),
+    items = messages.map { message ->
+        NockerlTranscriptItem(key = message.id, epochMillis = message.sentAt) {
+            NockerlMessage(from = message.from) { Text(message.text) }
+        }
+    },
     modifier = Modifier.fillMaxWidth().height(480.dp),   // it scrolls, so give it a height
+    dayLabel = { nameOfTheDay(it) },
 )
 ```
 
@@ -88,14 +80,15 @@ NockerlAgentTranscriptPanel(
     { name: 'items', type: 'List<NockerlTranscriptItem>', required: true, description: 'The rows, in order. Each <code>NockerlTranscriptItem</code> has a <code>key</code>, an optional <code>epochMillis</code> and its content.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Give the panel a limited height.' },
     { name: 'listState', type: 'LazyListState', default: 'rememberLazyListState()', description: 'The scroll state. Pass your own to read or restore the position, or to load older rows.' },
-    { name: 'autoFollow', type: 'Boolean', default: 'true', description: 'Keeps the newest row in view while the reader is at the bottom.' },
+    { name: 'autoFollow', type: 'Boolean', default: 'true', description: 'Goes to a new row while somebody is at the bottom.' },
     { name: 'dayLabel', type: '(Long) -> String', default: '{ "Day ${it / DAY_MILLIS}" }', description: 'Turns the first moment of a day into the text of its day marker. The default only shows a number, so pass your own.' },
     { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues(vertical = 12.dp)', description: 'Padding around the rows.' },
     { name: 'jumpToLatestLabel', type: 'String', default: '"Jump to latest"', description: 'The accessible name of the round button that jumps back to the newest row.' },
   ]}
 />
 
-One kind of row is ready-made here, a reply that failed:
+**A reply that failed** is a [message](/components/message/) with the status `FAILED`, so its words stay. The older card for it
+is still there:
 
 <PropsTable
   of="NockerlFailedTurn"
@@ -109,8 +102,6 @@ One kind of row is ready-made here, a reply that failed:
   ]}
 />
 
-What the agent was thinking has a page of its own, [Thinking](/components/thinking/).
-
 </Fragment>
 <Fragment slot="swift">
 
@@ -119,14 +110,14 @@ What the agent was thinking has a page of its own, [Thinking](/components/thinki
   nameLabel="Parameter"
   rows={[
     { name: 'items', type: '[NockerlTranscriptItem]', required: true, description: 'The rows, in order. Each <code>NockerlTranscriptItem</code> has an <code>id</code>, an optional <code>epochMillis</code> and its content.' },
-    { name: 'autoFollow', type: 'Bool', default: 'true', description: 'Keeps the newest row in view while the reader is at the bottom.' },
+    { name: 'autoFollow', type: 'Bool', default: 'true', description: 'Goes to a new row while somebody is at the bottom.' },
     { name: 'dayLabel', type: '(Int64) -> String', default: '{ "Day \\($0 / 86_400_000)" }', description: 'Turns the first moment of a day into the text of its day marker. The default only shows a number, so pass your own.' },
     { name: 'jumpToLatestLabel', type: 'String', default: '"Jump to latest"', description: 'The accessible name of the round button that jumps back to the newest row.' },
   ]}
 />
 
-One kind of row is ready-made, a reply that failed. A second initializer takes `trailingActions` as well,
-for buttons of your own:
+`NockerlFailedTurn` is a row for a reply that failed. A second initializer takes `trailingActions` as well, for buttons of your
+own:
 
 <PropsTable
   of="NockerlFailedTurn"
@@ -147,9 +138,8 @@ for buttons of your own:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The panel ships for Kotlin and Swift. There is no web version yet.
-
 - **Where it is scrolled to:** Kotlin takes a `listState`, so you can read it, bring it back later, or load older rows. Swift
   has none.
-- **Identity of a row:** `key` on Kotlin, `id` on Swift. Use something stable, never the index.
+- **The key of a row:** `key` on Kotlin, `id` on Swift.
+- **Web:** has none.
 </DocCallout>

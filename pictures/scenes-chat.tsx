@@ -119,6 +119,38 @@ const systemLine: Scene = {
   ),
 };
 
+const clock = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </NockerlIcon>
+);
+const ASK = 'Look whether the tests on main are done, and go on with the list.';
+const POINTS = Array.from({ length: 40 }, (_, i) => `${i + 1}. What is still missing on the page about lists`).join('\n');
+/** The line with more to say: closed, with nothing to open, and open. On the Fold its words are cut off, and in the tablet they have room. */
+const systemLineOpens: Scene = {
+  name: 'system-line-opens',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <>
+      <NockerlSystemLine text="Context compacted" icon={compact} line="Earlier conversation summarized" time="3:12 PM" fullText={POINTS} />
+      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:30 PM" />
+      <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" time="3:30 PM" />
+      <NockerlSystemLine text="Session resumed" time="3:31 PM" />
+      <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" />
+      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:40 PM" fullText={`${ASK}\n\nWhen something is red, say which test it is.\n    Change nothing\u200b before you have answered.`} defaultExpanded />
+      <NockerlSystemLine text="From another session, with a name that is too long for a folded phone" line={ASK} time="3:41 PM" defaultExpanded>
+        <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
+          Any other part
+        </NockerlSurface>
+      </NockerlSystemLine>
+      <NockerlSystemLine text="Context compacted" icon={compact} line="Forty points" time="3:45 PM" fullText={POINTS} defaultExpanded />
+      <NockerlMessage from="user">Then commit it.</NockerlMessage>
+    </>
+  ),
+};
+
 /** Colored code in one line for each line: words between two bars have the color of the letter in front of them. */
 const KINDS = { k: 'keyword', f: 'function', s: 'string', n: 'number', t: 'type', c: 'comment' } as const;
 const colored = (code: string): NockerlCodePiece[][] =>
@@ -407,7 +439,7 @@ const proseKinds: Scene = {
             </tbody>
           </table>
           <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
-            <h3 style={{ margin: 0 }}>A card of ours keeps its own heading</h3>
+            <h3 className="own">A card of ours keeps its own heading</h3>
           </NockerlSurface>
         </NockerlProse>
       </NockerlMessage>
@@ -415,4 +447,4 @@ const proseKinds: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, code, codeKinds, codePrinted, codeLarge, prose, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePrinted, codeLarge, prose, prosePage, proseKinds];

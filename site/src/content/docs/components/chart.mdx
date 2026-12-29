@@ -1,18 +1,15 @@
 ---
 title: Chart / sparkline
-description: Token-colored charts for line / area, bar, sparkline, and a usage ring.
-status: approved
-platforms: [web, android, swift]
+description: Lines, bars and small trends that show how numbers change. Only on the web.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
-import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
 import ChartDemo from '../../../components/demos/ChartDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For numbers that one wants to compare, or to see change. For one number take a [stat card](/components/stat-card/), and for how full
+something is a [context gauge](/components/context-gauge/).
 
 <Example caption="Live · web">
   <ChartDemo client:visible />
@@ -24,44 +21,32 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// Web: React, consuming @dizyx/nockerl-tokens. Series
-// colors are tokens: brand cyan (var(--color-accent-primary)) for
-// the primary, the categorical ramp for the rest. Axes/grid bind
-// to border + muted tokens; nothing is hardcoded. The selectable
-// legend and card chrome stay in the CONSUMER; the chart
-// primitives own only the plot.
-import { NockerlLineChart, NockerlBarChart, NockerlSparkline, NockerlGauge } from '@dizyx/nockerl-react';
+// The heading, the sum and the names of the lines are yours. In
+// the example, a click on a chip takes its line away.
+import { NockerlBarChart, NockerlLineChart, NockerlSparkline } from '@dizyx/nockerl-react';
 
-export function UsagePanel() {
+export function Costs() {
   return (
     <>
-      {/* `area` is a TOP-LEVEL NockerlLineChart prop (fills under every series), not per-series.
-          Each series is { key, label, color, data }. There is no `legend` prop: the
-          consumer owns the legend/card chrome (compose NockerlChip toggles). */}
       <NockerlLineChart
-        xLabels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']}
+        xLabels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
         series={[
-          { key: 'cloud', label: 'Cloud', color: 'var(--color-accent-primary)', data: cloud },
-          { key: 'local', label: 'Local', color: 'var(--color-core-categorical-violet400)', data: local },
+          { key: 'cloud', label: 'Cloud', color: 'var(--color-accent-primary)', data: [12, 19, 14, 23, 28] },
+          { key: 'local', label: 'Local', color: 'var(--color-family-agent)', data: [6, 8, 11, 9, 14] },
         ]}
+        valuePrefix="$"
         area
       />
 
-      {/* NockerlBarChart takes `bars` ({ label, value, color }), where the color is per-bar (a
-          categorical tint or brand cyan). There is no `data` / `colorBy` prop. */}
       <NockerlBarChart
         bars={[
           { label: 'Edit', value: 42, color: 'var(--color-accent-primary)' },
-          { label: 'Read', value: 31, color: 'var(--color-core-categorical-sky400)' },
-          { label: 'Bash', value: 24, color: 'var(--color-core-categorical-emerald400)' },
+          { label: 'Read', value: 31, color: 'var(--color-family-planning)' },
         ]}
       />
 
-      <NockerlSparkline data={tokenTrend} color="var(--color-accent-primary)" showLast />
-
-      {/* The usage ring is the NockerlGauge primitive in its `ring` shape. It owns the
-          cyan < .60 → amber < .85 → red band semantics internally. */}
-      <NockerlGauge shape="ring" value={58} max={100} centerPrimary="58%" label="Context window 58% used" />
+      {/* A small line without words, beside a number. */}
+      <NockerlSparkline data={[3, 5, 4, 8, 6, 9]} width={120} height={28} ariaLabel="More every day" />
     </>
   );
 }
@@ -71,8 +56,8 @@ export function UsagePanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no chart in the package yet. This is a small
-// line drawn on a Canvas.
+// There is no chart on Kotlin yet. This is a small line,
+// drawn on a Canvas.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 @Composable
@@ -98,8 +83,8 @@ fun Sparkline(data: List<Float>, modifier: Modifier = Modifier) {
 <Fragment slot="swift">
 
 ```swift
-// There is no chart of ours on Swift. Use Swift Charts in
-// our colors. It needs macOS 13 or iOS 16.
+// There is no chart of ours on Swift. This is the one of the
+// system in our colors. It needs macOS 13 or iOS 16.
 import Charts
 import NockerlDesign
 
@@ -132,48 +117,16 @@ Chart(costs) { day in
 
 ## Parameters
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
+Lines:
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'series (LineChart)', type: 'ChartSeries[]', required: true, description: 'Each: <code>key</code>, <code>label</code>, a token <code>color</code> (a <code>var(--color-…)</code> string for brand cyan or a categorical tint), and <code>data: number[]</code>. The caller passes the already-filtered active set.' },
-    { name: 'xLabels (LineChart)', type: 'string[]', required: true, description: 'Category labels along the x-axis. Length should match each series.' },
-    { name: 'area (LineChart)', type: 'boolean', default: 'false', description: 'TOP-LEVEL prop: also fill under the line (the AREA variant), applied to every series. There is no per-series <code>area</code> and no <code>legend</code> prop: the consumer owns the selectable legend + card chrome.' },
-    { name: 'bars (BarChart)', type: 'ChartBar[]', required: true, description: 'Each: <code>label</code>, <code>value</code>, and a token <code>color</code> (a <code>var(--color-…)</code> string, either a categorical tint per bar or brand cyan). There is no <code>data</code> / <code>colorBy</code> prop.' },
-    { name: 'showLast (Sparkline)', type: 'boolean', default: 'true', description: '<code>Sparkline</code> only: draw the filled dot at the latest point ("now"). <code>data</code> is <code>number[]</code>; <code>color</code> is a <code>var(--color-…)</code> string.' },
-    { name: 'shape / value (Gauge ring)', type: "'ring'; number", description: 'The usage ring is <code>Gauge shape="ring"</code> with <code>value</code> / <code>max</code>. It resolves the band internally: cyan <code>&lt; .60</code> → amber <code>&lt; .85</code> → red.' },
-    { name: 'ariaLabel', type: 'string', description: 'Accessible name for the figure (LineChart / BarChart). A data summary is generated when omitted.' },
-  ]}
-/>
+<PropsTable nameLabel="Prop" component="NockerlLineChart" of="NockerlLineChart" />
 
-</Fragment>
-<Fragment slot="kotlin">
+Pointing at a number, or going there with the Tab key, shows the numbers of all lines at that place.
 
-There is no chart in the package yet.
+Bars:
 
-</Fragment>
-<Fragment slot="swift">
+<PropsTable nameLabel="Prop" component="NockerlBarChart" of="NockerlBarChart" />
 
-`Chart` from Swift Charts is configured by content marks + axis modifiers rather
-than discrete parameters; the data is the input.
+A small trend:
 
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'BarMark / LineMark', type: 'ChartContent', description: 'The mark per datum. Filled with a vertical <code>NockerlTheme.accent → accentDark</code> gradient; <code>.cornerRadius(2)</code>.' },
-    { name: '.chartYAxis', type: 'modifier', description: 'Leading <code>AxisMarks</code>: <code>AxisGridLine</code> on <code>NockerlTheme.hairline</code>, <code>AxisValueLabel</code> on <code>onSurfaceMuted</code>.' },
-    { name: '.chartXAxis', type: 'modifier', description: 'Strided <code>AxisMarks</code> with muted-foreground labels.' },
-    { name: 'Equalizer', type: 'View', description: 'The 5-bar audio meter (RecordingHUD): log-scaled capsules in <code>NockerlTheme.accent</code>; the live counterpart to a static sparkline.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlLineChart`, `NockerlBarChart` and `NockerlSparkline`.
-- **Swift:** has none of its own. Swift Charts in our colors comes close.
-- **Kotlin:** has none yet. The tab shows how our own app draws one on a `Canvas`.
-</DocCallout>
+<PropsTable nameLabel="Prop" component="NockerlSparkline" of="NockerlSparkline" />

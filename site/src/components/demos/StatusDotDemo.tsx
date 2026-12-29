@@ -51,7 +51,7 @@ const STYLES = `
   width: var(--space-12); height: var(--space-12); border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 12%, transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
@@ -61,7 +61,7 @@ const STYLES = `
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
   background: var(--color-card-surface2);
   color: var(--color-on-card); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium); white-space: nowrap;
+  font-weight: var(--font-weight-label); white-space: nowrap;
   border: var(--space-px) solid var(--color-card-hairline);
 }
 /* ACTIVE = the ONE brand cyan wash (the selection signal). Text flips to on-cyan ink.
@@ -80,7 +80,7 @@ const STYLES = `
 /* ── demo scaffolding ── */
 .nk-sd-demo__sec + .nk-sd-demo__sec { margin-top: var(--space-6); }
 .nk-sd-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sd-demo__row { display: flex; gap: var(--space-5); flex-wrap: wrap; align-items: center; }
 .nk-sd-demo__row--tight { gap: var(--space-4); }
 .nk-sd-demo__col { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -123,7 +123,7 @@ export default function StatusDotDemo() {
 
       {/* ── the full semantic set as bare dots (named for assistive tech) ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Semantic set: success · warning · error · info · neutral</p>
+        <p className="nk-sd-demo__lbl">The five states</p>
         <div className="nk-sd-demo__row nk-sd-demo__row--tight">
           {KINDS.map((k) => (
             <div className="nk-sd-demo__cell" key={k}>
@@ -136,7 +136,7 @@ export default function StatusDotDemo() {
 
       {/* ── dot + label presence rows ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Presence: dot + label (the label is the accessible text)</p>
+        <p className="nk-sd-demo__lbl">With words beside the dot</p>
         <div className="nk-sd-demo__card">
           <div className="nk-sd-demo__col">
             {PRESENCE.map((p) => (
@@ -155,23 +155,23 @@ export default function StatusDotDemo() {
 
       {/* ── LIVE: pulse + ping, with a reduced-motion-respecting toggle ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Live: opacity pulse + expanding ping (calm static ring under reduced-motion)</p>
+        <p className="nk-sd-demo__lbl">For something that is happening right now</p>
         <div className="nk-sd-demo__row">
           <div className="nk-sd-demo__cell">
-            <NockerlStatusDot status="info" size="md" pulse={live} ariaLabel="Streaming" />
-            <span className="nk-sd-demo__cap">pulse · streaming</span>
+            <NockerlStatusDot status="info" size="md" pulse={live} ariaLabel="Writing" />
+            <span className="nk-sd-demo__cap">fades · writing</span>
           </div>
           <div className="nk-sd-demo__cell">
             <NockerlStatusDot status="error" size="md" pulse={live} ping={live} ariaLabel="Recording" />
-            <span className="nk-sd-demo__cap">pulse + ping · recording</span>
+            <span className="nk-sd-demo__cap">both · recording</span>
           </div>
           <div className="nk-sd-demo__cell">
             <NockerlStatusDot status="success" size="md" ping={live} ariaLabel="Connected" />
-            <span className="nk-sd-demo__cap">ping · connected</span>
+            <span className="nk-sd-demo__cap">a ring · connected</span>
           </div>
-          <NockerlStatusDot status="info" size="sm" label="Streaming…" pulse={live} ariaLabel="Streaming" />
+          <NockerlStatusDot status="info" size="sm" label="Writing…" pulse={live} ariaLabel="Writing" />
           <NockerlButton
-            text={live ? 'Pause live' : 'Resume live'}
+            text={live ? 'Stop them' : 'Let them move'}
             variant="secondary"
             size="sm"
             onClick={() => setLive((v) => !v)}
@@ -181,7 +181,7 @@ export default function StatusDotDemo() {
 
       {/* ── sizes ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Sizes: xs 6 · sm 8 · md 10 (dot scales with its label)</p>
+        <p className="nk-sd-demo__lbl">The three sizes: 6, 8 and 10</p>
         <div className="nk-sd-demo__row">
           <NockerlStatusDot status="success" size="xs" label="Extra small" ariaLabel="Online, extra small" />
           <NockerlStatusDot status="success" size="sm" label="Small" ariaLabel="Online, small" />
@@ -191,7 +191,7 @@ export default function StatusDotDemo() {
 
       {/* ── anchored: a dot pinned to a host corner (avatar tile + chip) ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Anchored: pinned to a host corner (avatar) and leading a session chip</p>
+        <p className="nk-sd-demo__lbl">On the corner of a picture, and in a chip</p>
         <div className="nk-sd-demo__row">
           <div className="nk-sd-demo__cell">
             <span className="nk-sd-anchor" role="img" aria-label="Ada Lovelace, online">
@@ -200,7 +200,7 @@ export default function StatusDotDemo() {
                 <NockerlStatusDot status="success" size="md" surface="var(--color-canvas)" />
               </span>
             </span>
-            <span className="nk-sd-demo__cap">avatar · online</span>
+            <span className="nk-sd-demo__cap">online</span>
           </div>
           <div className="nk-sd-demo__cell">
             <span className="nk-sd-anchor" role="img" aria-label="Alex, live">
@@ -209,7 +209,7 @@ export default function StatusDotDemo() {
                 <NockerlStatusDot status="info" size="md" pulse={live} surface="var(--color-canvas)" />
               </span>
             </span>
-            <span className="nk-sd-demo__cap">avatar · live</span>
+            <span className="nk-sd-demo__cap">live</span>
           </div>
           <div className="nk-sd-demo__col">
             {/* ACTIVE session: the cyan wash IS the "selected" signal, so its dot carries a
@@ -239,7 +239,7 @@ export default function StatusDotDemo() {
 
       {/* ── outline / ring-only variant ── */}
       <section className="nk-sd-demo__sec">
-        <p className="nk-sd-demo__lbl">Outline: a hollow ring (a quieter, lower-emphasis state)</p>
+        <p className="nk-sd-demo__lbl">Only a ring, for something quieter</p>
         <div className="nk-sd-demo__row nk-sd-demo__row--tight">
           {KINDS.map((k) => (
             <div className="nk-sd-demo__cell" key={`o-${k}`}>
@@ -251,8 +251,7 @@ export default function StatusDotDemo() {
       </section>
 
       <p className="nk-sd-demo__live">
-        Live animation is <b>{live ? 'running' : 'paused'}</b>. The pulse fades opacity and the
-        ping ring expands; both freeze to a calm static ring under reduced-motion.
+        The dots above <b>{live ? 'move' : 'stand still'}</b>. For somebody who wants less motion, they never move.
       </p>
     </div>
   );

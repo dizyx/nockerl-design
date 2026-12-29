@@ -19,7 +19,7 @@ import { NockerlLanguageBadge } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-cp-demo { font-family: var(--font-family-sans); }
 .nk-cp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 /* the frame and the head of NockerlCodeBlock */
 .nk-cp { border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel); overflow: hidden; background: var(--color-canvas-alt); }
 .nk-cp__bar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-3);
@@ -87,7 +87,7 @@ export default function CodePanelDemo() {
   return (
     <div className="nk-cp-demo">
       <style>{STYLES}</style>
-      <p className="nk-cp-demo__lbl">A live editor, so type in it</p>
+      <p className="nk-cp-demo__lbl">Write something into it</p>
       <div className="nk-cp">
         <div className="nk-cp__bar">
           <span className="nk-cp__name">send.ts</span>
@@ -97,7 +97,7 @@ export default function CodePanelDemo() {
         <div className="nk-cp__editor" ref={hostRef} />
       </div>
       <p className="nk-cp-demo__count">
-        <b>{lines}</b> lines · <b>{chars}</b> characters. All colors are tokens, so the editor changes with the theme.
+        <b>{lines}</b> lines, <b>{chars}</b> letters
       </p>
     </div>
   );

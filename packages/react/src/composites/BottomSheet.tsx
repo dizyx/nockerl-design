@@ -7,10 +7,10 @@
  * (a CENTERED card, confirms / short forms) and NockerlDrawer (the edge-anchored side panel).
  *
  * It COMPOSES the shared NockerlOverlay primitive (the flat scrim, the mount -> shown ->
- * unmount lifecycle, the focus TRAP + Esc, the initial focus, and the stage-gating) plus
+ * unmount lifecycle, the focus TRAP + Esc, the initial focus and the way back) plus
  * NockerlSurface (the card base) and NockerlIconButton (the opt-in close X). This composite supplies
  * only the pull-up panel + its slide-up motion (keyed off the data-shown NockerlOverlay hands
- * back). Focus is restored to the trigger by the consumer's close handler.
+ * back). With a `stage` it stays inside of that element, for a live example.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - GROUND is the ratified vertical gradient cardAlt → canvasAlt (the alternate plane),
@@ -41,6 +41,7 @@ import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 import { dropShadow } from '../dropShadow.js';
 
 export type SheetDetent = 'half' | 'full';
@@ -53,26 +54,26 @@ export interface NockerlBottomSheetProps {
   /** Accessible title shown in the header (carries the dialog name). */
   title: string;
   /** Optional supporting line under the title. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /**
    * Optional LEADING ICON shown top-left beside the title (e.g. a settings cog next to
    * "Settings"). A plain functional glyph on the on-plane ink, NOT a status disc, NOT cyan.
    * It aligns to the title line; omit for the default text-only header. The header divider is
    * unchanged either way (explicitly neutral, never cyan).
    */
-  leadingIcon?: React.ReactNode;
+  leadingIcon?: React.ReactNode | undefined;
   /** Detent: a half-height peek or a near-full panel. */
-  detent?: SheetDetent;
+  detent?: SheetDetent | undefined;
   /** Show the drag grip at the top. */
-  grip?: boolean;
+  grip?: boolean | undefined;
   /**
    * OPT-IN close (X) button. Material canon: a bottom sheet has NO X by default. The
    * drag handle + scrim-tap + Esc ARE the dismissal. Set true only when a persistent,
    * always-visible dismiss affordance is genuinely warranted. Default false.
    */
-  showClose?: boolean;
-  /** The contained stage element that gates rendering so the sheet never escapes it. */
-  stage: HTMLElement | null;
+  showClose?: boolean | undefined;
+  /** Leave it out, and the sheet lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /**
    * PINNED FOOTER-ACTION BAR: an approve/deny row that NEVER scrolls away,
    * rendered below the scrolling body on the sheet's own plane, with a hairline top
@@ -80,7 +81,7 @@ export interface NockerlBottomSheetProps {
    * ratified CTA grammar in here (outline confirm · ghost cancel · destructive
    * outline-red, the Dialog canon). Empty = no footer, byte-identical sheet.
    */
-  footer?: React.ReactNode;
+  footer?: React.ReactNode | undefined;
   /**
    * NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back
    * chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the
@@ -88,7 +89,7 @@ export interface NockerlBottomSheetProps {
    */
   onBack?: (() => void) | undefined;
   /** Accessible name for the back affordance. Default "Back". */
-  backLabel?: string;
+  backLabel?: string | undefined;
   /** Sheet body. */
   children: React.ReactNode;
 }
@@ -102,7 +103,8 @@ export interface NockerlBottomSheetProps {
 // takes both classes.
 export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-panel.nk-surface {
-  width: 100%; display: flex; flex-direction: column; color: var(--color-on-card-alt);
+  /* As wide as the window on a phone. In a wide one it stands in the middle. */
+  width: 100%; max-width: var(--size-sheet-max); display: flex; flex-direction: column; color: var(--color-on-card-alt);
   border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card);
   border-bottom-left-radius: 0; border-bottom-right-radius: 0;
   border: 0; border-top: var(--space-px) solid var(--color-alt-hairline); will-change: transform;
@@ -116,12 +118,13 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 
 /* GRIP: a short rounded bar, muted on-plane token (Compose: 42×5, alpha .4). It is
    a drag affordance, not a button, so it stays a plain aria-hidden bar. */
-.nk-bs-grip { display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
+.nk-bs-grip { box-sizing: border-box; display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
 .nk-bs-grip::after { content: ""; width: 42px; height: 5px; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-on-card-alt-muted) 40%, transparent); }
 /* HEADER: title + optional subtitle; the close (X) is OPT-IN (Material canon: no X by
    default; the grip + scrim-tap + Esc dismiss). When present it sits at the trailing edge. */
 .nk-bs-head {
+  box-sizing: border-box;
   flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3);
   padding: var(--space-1) var(--space-5) var(--space-3);
   /* SCROLL-UNDER separation: a PERSISTENT neutral hairline (dark-gray per theme via
@@ -144,12 +147,14 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-head__icon { flex: 0 0 auto; display: inline-flex; align-items: center; height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-bs-head__icon svg { display: block; width: var(--space-5); height: var(--space-5); }
 .nk-bs-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-bs-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-bold);
+.nk-bs-title { margin: 0; font-size: var(--font-size-18); font-weight: var(--font-weight-medium);
   line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-bs-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 /* CONTENT: scrolls within the detent; padded; bottom-safe gap. */
-.nk-bs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+.nk-bs-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto;
   padding: 0 var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+/* A paragraph has the same distance as everything else, and not the one of the browser on top of it. */
+.nk-bs-body > p { margin: 0; }
 /* the body tightens its bottom gap when a pinned footer follows (the footer owns the
    landing space) */
 .nk-bs-body--footed { padding-bottom: var(--space-3); }
@@ -157,7 +162,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
    own plane, a persistent neutral hairline on top, actions right-aligned (the Dialog CTA
    grammar), and an UPWARD scroll-under cue (§7: interpolate the shadow, never a fill)
    when more body remains beneath. */
-.nk-bs-foot { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;
+.nk-bs-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;
   gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4);
   position: relative; z-index: 1;
   border-top: var(--space-px) solid var(--color-alt-hairline);
@@ -178,12 +183,11 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 /**
  * A single Nockerl bottom sheet, the unit the spec documents: a pull-up gradient
  * panel with a drag handle (grip), a header (title/subtitle; the X is opt-in via
- * `showClose`), and a scrolling body, anchored to the bottom edge of the contained
- * stage (never the page viewport). The scrim + open/close lifecycle + focus-trap + Esc
- * + initial focus are the shared NockerlOverlay primitive (placement=bottom); this composite
- * supplies the panel and its slide-up motion (keyed off the data-shown NockerlOverlay hands
- * back). Focus is restored to the trigger by the consumer's close handler; the drag handle
- * + scrim tap + Esc dismiss (Material canon).
+ * `showClose`), and a scrolling body, at the bottom edge of the window. The scrim +
+ * open/close lifecycle + focus-trap + Esc + focus in and back are the shared NockerlOverlay
+ * primitive (placement=bottom); this composite supplies the panel and its slide-up motion
+ * (keyed off the data-shown NockerlOverlay hands back). The drag handle + scrim tap + Esc
+ * dismiss (Material canon).
  */
 export function NockerlBottomSheet({
   open, onDismiss, title, subtitle, leadingIcon, detent = 'half', grip = true, showClose = false, stage,
@@ -264,7 +268,7 @@ export function NockerlBottomSheet({
               <NockerlIconButton
                 icon={IconClose}
                 label="Close"
-                onClick={onDismiss}
+                onClick={() => awake(onDismiss)}
                 variant="plain"
                 size={32}
               />

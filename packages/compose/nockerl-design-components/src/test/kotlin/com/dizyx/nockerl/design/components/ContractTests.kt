@@ -14,6 +14,7 @@ import com.dizyx.nockerl.design.tokens.NockerlDensity
 import com.dizyx.nockerl.design.tokens.NockerlGrid
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import com.dizyx.nockerl.design.tokens.inkOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -136,7 +137,7 @@ class ContractTests {
     @Test
     fun inkOnCyanIsReadableInTheDarkTheme() {
         cyansOf(DarkColors).forEach { cyan ->
-            val ratio = contrast(pickOnAccent(cyan, DarkColors), cyan)
+            val ratio = contrast(DarkColors.inkOn(cyan), cyan)
             assertTrue("$cyan has only $ratio", ratio >= 4.5f)
         }
     }
@@ -144,7 +145,7 @@ class ContractTests {
     @Test
     fun inkOnCyanIsThePalettesOwn() {
         for (colors in listOf(DarkColors, LightColors)) {
-            cyansOf(colors).forEach { cyan -> assertEquals(colors.onAccent, pickOnAccent(cyan, colors)) }
+            cyansOf(colors).forEach { cyan -> assertEquals(colors.onAccent, colors.inkOn(cyan)) }
         }
     }
 
@@ -155,15 +156,15 @@ class ContractTests {
         val nearBlack = Color(0xFF1A1A1A)
         val nearWhite = Color(0xFFF7F7F7)
         for (colors in listOf(DarkColors, LightColors)) {
-            assertEquals(nearBlack, pickOnAccent(Color.White, colors))
-            assertEquals(nearWhite, pickOnAccent(Color.Black, colors))
-            assertEquals(nearWhite, pickOnAccent(colors.statusError, colors))
-            assertEquals(nearWhite, pickOnAccent(colors.statusSuccess, colors))
-            assertEquals(nearWhite, pickOnAccent(colors.engineNockerl, colors)) // teal
-            assertEquals(nearWhite, pickOnAccent(colors.accentQuaternary, colors)) // violet
+            assertEquals(nearBlack, colors.inkOn(Color.White))
+            assertEquals(nearWhite, colors.inkOn(Color.Black))
+            assertEquals(nearWhite, colors.inkOn(colors.statusError))
+            assertEquals(nearWhite, colors.inkOn(colors.statusSuccess))
+            assertEquals(nearWhite, colors.inkOn(colors.engineNockerl)) // teal
+            assertEquals(nearWhite, colors.inkOn(colors.accentQuaternary)) // violet
         }
-        assertEquals(nearBlack, pickOnAccent(DarkColors.statusWarning, DarkColors))
-        assertEquals(nearWhite, pickOnAccent(LightColors.statusWarning, LightColors))
+        assertEquals(nearBlack, DarkColors.inkOn(DarkColors.statusWarning))
+        assertEquals(nearWhite, LightColors.inkOn(LightColors.statusWarning))
     }
 
     @Test
@@ -174,7 +175,7 @@ class ContractTests {
             val fill = dimmed.compositeOver(ground)
 
             fun asSeen(ink: Color): Float = contrast(ink.copy(alpha = DISABLED_ALPHA).compositeOver(fill), fill)
-            assertTrue(asSeen(pickOnAccent(dimmed, DarkColors)) > 2f)
+            assertTrue(asSeen(DarkColors.inkOn(dimmed)) > 2f)
             assertTrue(asSeen(DarkColors.onAccent) < 1.5f)
         }
     }

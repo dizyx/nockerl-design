@@ -1,22 +1,28 @@
 ---
 title: Stat / metric card
-description: The single-KPI tile, with a big number, a label, an optional delta and inline sparkline.
-status: approved
-platforms: [web, android, swift]
+description: One number that counts, with what it is and how it has changed. Only on Swift so far.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
-import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
 import StatCardDemo from '../../../components/demos/StatCardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, it is a few words and a
+[small trend](/components/chart/) on our surface, as in the code below.
+
+For one number that somebody wants to see at once, like the tokens of today. Several of them stand side by side. To compare numbers,
+take a [chart](/components/chart/), and for how full something is a [context gauge](/components/context-gauge/).
 
 <Example caption="Live · web">
   <StatCardDemo client:visible />
 </Example>
+
+<DocCallout tone="tip" title="How a number has changed">
+- **Green is good and red is bad,** and an arrow says whether it went up or down. So a cost that goes up has a red arrow that points up.
+- **Without a number yet,** it says so in gray. A 0 would be wrong.
+</DocCallout>
 
 ## Code
 
@@ -24,25 +30,18 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. A change is a warm status color with an arrow,
-// never color alone.
+import { NockerlSparkline, NockerlSurface } from '@dizyx/nockerl-react';
 
-export function DashboardCluster() {
+export function TokensCard({ days }: { days: number[] }) {
   return (
-    <div className="stat-grid">
-      <StatCard label="Tokens" value={formatCount(1_240_000)} icon={<TokenIcon />}
-        delta={{ value: '12%', trend: 'up' }} spark={tokenTrend} onClick={openTokens} />
-      <StatCard label="Sessions" value="42" icon={<SessionIcon />}
-        delta={{ value: '6', trend: 'up' }} />
-      {/* up isn't always good, so cost/latency flip the color, not the glyph */}
-      <StatCard label="Cost · 7d" value="$184" icon={<CostIcon />}
-        delta={{ value: '14%', trend: 'up', goodWhenDown: true }} />
-      <StatCard label="p95 latency" value="640ms" icon={<LatencyIcon />}
-        delta={{ value: '8%', trend: 'down', goodWhenDown: true }} />
-      <StatCard label="Tokens · all time" value="1.2M" tone="featured" />
-      <StatCard label="Errors · 24h" value="-" />   {/* empty, not a zero */}
-    </div>
+    <NockerlSurface
+      level={2}
+      style={{ display: 'grid', justifyItems: 'start', gap: 'var(--space-1)', padding: 'var(--space-4)' }}
+    >
+      <span style={{ color: 'var(--color-on-card-muted)', fontSize: 'var(--font-size-12)' }}>Tokens today</span>
+      <span style={{ font: '400 var(--font-size-24)/var(--font-line-height-32) var(--font-family-mono)' }}>1.2M</span>
+      <NockerlSparkline data={days} width={120} height={28} />
+    </NockerlSurface>
   );
 }
 ```
@@ -51,8 +50,8 @@ export function DashboardCluster() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlStatCard on Kotlin yet. Our card with
-// two lines of text comes close.
+// There is no NockerlStatCard on Kotlin yet. This is our card
+// with two lines of text.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
@@ -86,8 +85,8 @@ NockerlStatCard(
     Image(systemName: "bolt")
 }
 
-// More is not always better. For a cost, up is the bad direction,
-// and only the color changes.
+// More is not always better. When a cost goes up, the arrow
+// stays and turns red.
 NockerlStatCard(
     label: "Cost · 7d",
     value: "$184",
@@ -101,61 +100,23 @@ NockerlStatCard(
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'label', type: 'string', required: true, description: 'Short metric name. Bound to the muted <code>label.small</code> role.' },
-    { name: 'value', type: 'string', required: true, description: 'Headline figure, pre-formatted (e.g. <code>1.2M</code>, <code>$184</code>). Pass a dash for the empty state, never a misleading <code>0</code>.' },
-    { name: 'delta', type: '{ value: string; trend: "up" | "down"; goodWhenDown?: boolean }', description: 'Trend chip: a <strong>warm status color</strong> + a direction glyph (▲/▼) + a sign. <strong>Never color alone</strong>. <code>goodWhenDown</code> flips the color for cost/latency (the glyph stays).' },
-    { name: 'icon', type: 'ReactNode', description: 'Optional leading glyph, rendered by default on a neutral plate with a thin edge (muted glyph, transparent fill). Opt into a hue with <code>tint</code>.' },
-    { name: 'spark', type: 'number[]', description: 'Optional inline sparkline, normalized to its own min/max with a filled "now" dot. Brand cyan (on-accent when featured).' },
-    { name: 'tone', type: "'default' | 'featured'", default: "'default'", description: '<code>featured</code> fills the tile with the cyan gradient (one per cluster); labels use <code>on-accent</code>.' },
-    { name: 'tint', type: "'accent' | 'success' | 'warning' | 'danger'", description: '<strong>Opt-in</strong> icon-plate tint that colors the glyph + plate a soft hue (soft wash + hue border + hue glyph, the Badge-soft recipe). Omit for the settled neutral plate (<strong>default renders byte-identical</strong>). Ignored on <code>featured</code> tiles.' },
-    { name: 'gradient', type: 'boolean', default: 'false', description: '<strong>Experimental</strong>, so it may change: a subtle surface gradient that follows the theme (a gentle neutral diagonal, not the <code>featured</code> cyan). Default renders the flat surface, byte-identical. Ignored on <code>featured</code>.' },
-    { name: 'size', type: "'comfortable' | 'compact'", default: "'comfortable'", description: 'Density. <code>compact</code> is the dense ClusterSheet tile; <code>comfortable</code> the Voice card.' },
-    { name: 'loading', type: 'boolean', default: 'false', description: 'Skeleton shimmer instead of content; holds the tile height and sets <code>aria-busy</code>.' },
-    { name: 'onClick', type: '() => void', description: 'When set, the whole tile becomes one <code>button</code> (hover lift, focus-visible ring, single accessible name).' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no `NockerlStatCard` on Kotlin yet. For the parameters of the card, see
-[card](/components/card/).
-
-</Fragment>
 <Fragment slot="swift">
 
-A second initializer leaves out the icon:
+`icon` can be left out:
 
 <PropsTable
   of="NockerlStatCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', required: true, description: 'What is being counted. It is shown in capitals.' },
-    { name: 'value', type: 'String', required: true, description: 'The number, already turned into text. When there is none yet, pass a single long dash (U+2014), which is shown muted. Never show a 0 you do not mean.' },
-    { name: 'delta', type: 'NockerlStatDelta?', default: 'nil', description: 'The change: a <code>NockerlStatDelta</code> with a <code>value</code>, a <code>trend</code> of <code>.up</code> or <code>.down</code>, and <code>goodWhenDown</code> for costs.' },
-    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code>, or <code>.compact</code> for a dense dashboard.' },
-    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: 'Color of the icon: <code>.accent · .success · .warning · .danger</code>.' },
-    { name: 'iconMode', type: 'NockerlStatIconMode', default: '.flat', description: '<code>.flat</code> shows the bare icon. <code>.inset</code> puts it in a recessed well.' },
+    { name: 'label', type: 'String', required: true, description: 'What the number is. It is shown in capitals.' },
+    { name: 'value', type: 'String', required: true, description: 'The number, ready to read. When there is none yet, pass a single long dash (U+2014), and it is gray. A 0 would be wrong.' },
+    { name: 'delta', type: 'NockerlStatDelta?', default: 'nil', description: 'How it has changed: a <code>NockerlStatDelta</code> with a <code>value</code>, a <code>trend</code>, which is <code>.up</code> or <code>.down</code>, and <code>goodWhenDown</code> for a cost.' },
+    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.compact</code> is smaller, for many of them.' },
+    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: 'The color of the icon: <code>.accent</code> is cyan, <code>.success</code> green, <code>.warning</code> yellow and <code>.danger</code> red. Without one it is gray.' },
+    { name: 'iconMode', type: 'NockerlStatIconMode', default: '.flat', description: '<code>.flat</code> is only the icon. <code>.inset</code> sinks it into its ground.' },
     { name: 'icon', type: '() -> IconContent', required: true, description: 'The icon.' },
   ]}
 />
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-A stat card shows one number. For a whole plot use a [chart](/components/chart/), and for how much of a limit
-is used the [context gauge](/components/context-gauge/).
-
-- **Web:** a spec with a live demo. `@dizyx/nockerl-react` does not export it yet.
-- **Swift:** ships `NockerlStatCard`.
-- **Kotlin:** has none yet. The tab comes close with our card.
-- **The change since last time:** in the web spec and on Swift, as `delta`. It is a color with an arrow, never
-  a color alone.
-- **A small line chart and `tone="featured"`:** only in the web spec.
-</DocCallout>

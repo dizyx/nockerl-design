@@ -1,118 +1,86 @@
 ---
 title: Platform gotchas
-description: Migration traps found in real adoptions, with per-platform snap tables, idiom mappings, and the rules that keep every app converging on the same ramp.
-status: approved
-platforms: [web, android, swift]
+description: What works differently on the Mac, on Android and on the web, and what to do about it.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
-
-**Traps found in real migrations, written down so they bite once.** Every entry here
-came out of an actual adoption pass (Voice's macOS conformance was the first); each is
-operational (*symptom → rule → snap*), not a law restatement. Migrating an app?
-Read your platform's section before you start, and the cross-platform section always.
-
-Proving your app *matches* canon (not just avoids traps) is the
-[Conformance](/foundations/conformance/) spec. Run its L1 value-parity attestation
-as you adopt.
-
-<DocCallout tone="tip" title="Found a new one?">
-This page is the extensible home for per-platform traps. Hit something that cost you an
-hour? File it (`nockerl report -p nockerl-design`) with the symptom and the fix. It
-becomes an entry here, and the next app inherits the hour.
-</DocCallout>
+Some things work differently on the Mac, on Android and on the web. When you bring a screen from
+one platform to another, read the part about the new one first.
 
 ## macOS
 
-### The text-style → token snap trap
+### Text styles have other sizes than on the iPhone
 
-**The trap (Voice hit it twice):** Apple reuses text-style *names* across iOS and
-macOS with **different point sizes**. Code or specs written against iOS sizes silently
-import the wrong scale on macOS: `title2` is **17pt on macOS, not 22**; `headline`
-is **13pt semibold, not 17**; `caption2` is **10pt**. Two migrations re-imported iOS
-sizes before this table existed.
+Apple uses the same names on both, with different sizes: `title2` has 22pt on an iPhone and 17pt on
+a Mac. So code or a drawing for the iPhone brings the wrong size along.
 
-**The rule:** never carry a text-style size across platforms. On macOS, snap the
-*real macOS size* to the Nockerl ramp via this table, so every app converges on the
-identical ramp step instead of each re-deriving its own:
+Our own styles have one size everywhere, for example `.nockerlType(.bodyMedium)`. Where you replace
+one of Apple's, these fit:
 
-| macOS text style | Real macOS size | Snap to |
-|---|---|---|
-| `title2` | 17pt *(iOS: 22)* | `size-18` |
-| `headline` | 13pt semibold *(iOS: 17)* | `size-14` + `weight-semibold` |
-| `body` | 13pt *(iOS: 17)* | `size-14` |
-| `caption` / `caption2` | 10 to 11pt | `size-10` |
-
-Validated against Voice's shipped views. Note how the "ramp holes" people
-report at 17pt and 22pt mostly dissolve once the *real macOS sizes* are used. The
-holes were iOS sizes that never belonged on this platform.
+| Apple's style | iPhone | Mac | Ours |
+|---|---|---|---|
+| `title2` | 22pt | 17pt | `titleLarge`, 18 |
+| `headline` | 17pt semibold | 13pt bold | `titleSmall`, 14 in weight 400 |
+| `body` | 17pt | 13pt | `bodyMedium`, 14 |
+| `caption` | 12pt | 10pt | `labelSmall`, 10 |
+| `caption2` | 11pt | 10pt | `labelSmall`, 10 |
 
 <DocCallout tone="warning" title="There is no step for 11pt and 13pt">
-Two real macOS sizes are not on the ramp: 11pt on small badges, and 13pt in monospaced
-fields. Use the nearest step, as in the table: **11 → `size-10`** and **13 → `size-14`**
-(or the mono ramp for mono fields). Please don't add sizes of your own in between.
+Our small sizes are 10, 12, 14 and 16. Use **10** for 11pt and **14** for 13pt, and please don't add
+sizes of your own in between.
 </DocCallout>
 
-One more thing on macOS: **sidebar rows have no focus ring**, because people use them with
-the mouse (`focusable(false)`, and `focusEffectDisabled` from macOS 14).
-[`NockerlNavRow`](/components/sidebar/) already does this, so don't add a ring there.
+### Rows in a sidebar have no focus ring
+
+People use a sidebar with the mouse. So [`NockerlNavRow`](/components/sidebar/) takes no focus from
+the keyboard (`focusable(false)`, and `focusEffectDisabled` from macOS 14). Don't add a ring there.
 
 ## Android
 
-### There is no hover, so don't port hover washes
+### A finger doesn't hover
 
-Web components voice intent with a hover wash; **Android has no hover state**. The
-press feedback there is the **ripple** (+ long-press and haptics where wired). That's
-the law-§9 interaction mapping, and it means: when porting a web component, hover-only
-affordances must have a resting or press equivalent, never a dead style. The mapping
-per state:
+On the web and on the Mac, a part looks different when the mouse is over it, and some buttons only
+come out then. A finger has no such moment. So what only shows on hover there has to stay visible on
+Android, or come with a long press, like the name of an [icon button](/components/icon-button/).
 
 | Web | Android | macOS |
 |---|---|---|
-| hover wash | n/a (ripple on press) | pointer hover |
-| `:focus-visible` ring | focus indicator | focus ring *(except mouse-driven sidebars, above)* |
-| click | tap ripple + optional haptic | click |
-| n/a | long-press | right-click / long-press |
+| hover | nothing, and a ripple on a tap | hover |
+| focus ring, for the keyboard | what the system shows | focus ring, but not in a sidebar |
+| click | tap | click |
+| right click, or a menu that comes out on hover | long press | right click |
 
-### 48dp targets survive dense layouts
+## On every platform
 
-Android's touch floor is **48dp** even inside compact surfaces: a 32px dense row keeps
-its visual footprint and exposes the 48dp hit area via **expanded touch bounds**, the
-mechanism the [density tiers](/foundations/density/) use. Don't shrink the target to
-match the visual; extend the bounds invisibly.
+### How large a target has to be
 
-## Cross-platform
+What can be clicked or tapped has to be easy to hit, also where it looks small:
 
-### Hit-target floors (law §14, the numbers)
-
-| Platform | Floor | In compact tiers |
+| Platform | At least | Where it looks smaller |
 |---|---|---|
-| Android | **48dp** | visual 32, bounds extended to 48 |
-| macOS | **~44pt** | visual 32, `contentShape` inset extends to 44 |
-| Web | **≥24px** | unaffected (pointer-first) |
+| Android | **48dp** | Compose widens the target by itself, as far as nothing else that can be tapped is in the way |
+| macOS | **44pt** | our buttons do it: one that looks 32pt high still has a target of 44 |
+| Web | **24px** | nothing does it, so make it 24px |
 
-Space compact neighbors ≥12 so the extended hit zones never overlap.
+Two small buttons side by side need some room, so that their targets don't lie on each other: 16dp
+on Android and 12pt on the Mac, when both look 32 high. [Density](/foundations/density/) says more
+about dense rows.
 
-### The `enabled` / `disabled` idiom mapping
+### Switched off has two names
 
-One semantic (*the control is inert, dimmed presentation*), three platform casings
-(the  contract; law §9 applies to API idioms too):
+React and SwiftUI ask what is off, and Compose asks what is on. So turn the value around when you
+bring a screen from one platform to another:
 
-| Platform | Prop / modifier | Default |
-|---|---|---|
-| React | `disabled` | `false` |
-| Compose | `enabled` | `true` |
-| SwiftUI | `.disabled(_:)` | not disabled |
+| Platform | A control that is switched off |
+|---|---|
+| React | `disabled` |
+| Compose | `enabled = false` |
+| SwiftUI | `.disabled(true)` |
 
-Migrating between platforms, translate the **polarity**, never copy the name: a
-compose `enabled = false` is a react `disabled`, and vice versa. Every react
-interactive surface uses `disabled`; every compose one uses `enabled`. A mixed
-codebase (Capacitor wrappers, shared view-models) should map at the boundary, once.
+In Swift, `NockerlCheckbox` and `NockerlRadio` have a parameter of their own for it: `enabled: false`.
 
 ## See also
 
 [Typography](/foundations/typography/) · [Density](/foundations/density/) ·
-[Design laws](/foundations/design-laws/) §9 (honor the platform) · §13 and §14 (targets)
+[How we design](/getting-started/how-we-design/)

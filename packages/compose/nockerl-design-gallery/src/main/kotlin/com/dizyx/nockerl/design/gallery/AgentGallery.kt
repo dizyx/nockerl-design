@@ -1,3 +1,6 @@
+// The old cards for subagents stay here until they go with 3.0.
+@file:Suppress("DEPRECATION")
+
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.background
@@ -27,6 +30,10 @@ import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlClusterGrid
 import com.dizyx.nockerl.design.components.NockerlJobRow
 import com.dizyx.nockerl.design.components.NockerlJobState
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlNodeCell
 import com.dizyx.nockerl.design.components.NockerlNodeMetric
 import com.dizyx.nockerl.design.components.NockerlSpawnBlockCard
@@ -121,7 +128,7 @@ fun GalleryAgentWidget() {
                 status = NockerlSpawnStatus.RUNNING,
                 model = "large-4",
                 elapsed = "2m 40s",
-                detail = "Recording goldens for the spawn cards",
+                detail = "Running the tests of the chat",
                 animate = false,
             )
             NockerlAgentWidget(
@@ -145,66 +152,35 @@ fun GalleryAgentWidget() {
 private const val GALLERY_DAY = 86_400_000L
 
 /**
- * Transcript panel: the composition shell, keyed lazy rows (real
- * shipped cells), a day marker at the UTC boundary, and the floating
- * jump-to-latest affordance (visible because the capture rests at the TOP of
- * an overflowing panel, deterministic). autoFollow off for the static frame.
+ * Transcript panel: a conversation over two days, with a line where the new one begins. The picture is taken at the top of
+ * a list that goes on, so the round button is there.
  */
 @ShowkaseComposable(name = "TranscriptPanel · Shell", group = GROUP)
 @Preview
 @Composable
 fun GalleryTranscriptPanel() {
-    val items =
-        listOf(
-            NockerlTranscriptItem(key = "m1", epochMillis = GALLERY_DAY * 100 + 1_000L) {
-                NockerlSpawnChildCard(
-                    name = "docs-reader",
-                    status = NockerlSpawnStatus.SUCCESS,
-                    model = "small",
-                    elapsed = "24s",
-                    animate = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            NockerlTranscriptItem(key = "m2", epochMillis = GALLERY_DAY * 100 + 2_000L) {
-                NockerlSpawnChildCard(
-                    name = "code-searcher",
-                    status = NockerlSpawnStatus.SUCCESS,
-                    model = "medium",
-                    elapsed = "48s",
-                    animate = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            NockerlTranscriptItem(key = "m3", epochMillis = GALLERY_DAY * 101 + 1_000L) {
-                NockerlAgentWidget(
-                    name = "API Prober",
-                    status = NockerlSpawnStatus.ERROR,
-                    detail = "gateway 502 on /v1/models",
-                    animate = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            NockerlTranscriptItem(key = "m4", epochMillis = GALLERY_DAY * 101 + 2_000L) {
-                NockerlSpawnChildCard(
-                    name = "retry-prober",
-                    status = NockerlSpawnStatus.RUNNING,
-                    model = "small",
-                    elapsed = "8s",
-                    animate = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-        )
     GalleryGroupFullWidth {
         NockerlAgentTranscriptPanel(
-            items = items,
+            items =
+                listOf(
+                    said(100, USER, "Can you check the docs?"),
+                    said(100, AGENT, "The page and the code disagree about the width."),
+                    said(101, USER, "Then repair the page."),
+                    said(101, AGENT, "Done. The page says 760 now."),
+                    said(101, USER, "Thank you."),
+                ),
             autoFollow = false,
             dayLabel = { if (it == GALLERY_DAY * 101) "Saturday" else "Friday" },
-            modifier = Modifier.fillMaxWidth().height(170.dp),
+            modifier = Modifier.fillMaxWidth().height(290.dp),
         )
     }
 }
+
+private fun said(
+    day: Int,
+    from: NockerlMessageFrom,
+    text: String,
+) = NockerlTranscriptItem(key = text, epochMillis = GALLERY_DAY * day) { NockerlMessage(from = from) { Text(text) } }
 
 /**
  * Approval anatomy configs: TOOL approval (mono command preview +

@@ -5,7 +5,7 @@
  *
  * It does not write to the clipboard by itself, because only the caller knows what to copy.
  */
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -16,19 +16,34 @@ export interface NockerlCopyButtonProps extends Omit<NockerlIconButtonProps, 'ic
   /** Called when somebody clicks. Write to the clipboard here, and give back its promise. Then the check only comes when it worked. */
   onCopy: () => void | Promise<void>;
   /** Its name for a screen reader. */
-  label?: string;
+  label?: string | undefined;
   /** What a screen reader says after a click. */
-  copiedLabel?: string;
+  copiedLabel?: string | undefined;
   /** What a screen reader says when nothing was copied, because the browser did not allow it. */
-  failedLabel?: string;
+  failedLabel?: string | undefined;
   /** How large it is, in pixels. */
-  size?: number;
+  size?: number | undefined;
   /** How large its sign is, in pixels. By default half of the button. */
-  iconSize?: number;
+  iconSize?: number | undefined;
 }
 
 /** How long the check stays. */
 const CHECK_FOR = 2000;
+
+/** The sign on the button. */
+export const CopySign = createContext(
+  <NockerlIcon>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+  </NockerlIcon>,
+);
+/** The one that a box for code and a message were drawn with. It fills more of the same room. Lucide: copy */
+export const COPY_TEXT = (
+  <NockerlIcon>
+    <rect x="8" y="8" width="14" height="14" rx="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </NockerlIcon>
+);
 
 // Two classes of the button itself, so that the check stays bare under the mouse, too.
 export const NOCKERL_COPY_BUTTON_STYLES = `
@@ -54,6 +69,7 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
   style,
   ...rest
 }, ref) {
+  const sign = useContext(CopySign);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const announce = useAnnounce();
@@ -81,16 +97,7 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
         className={['nk-copy', copied ? 'is-copied' : '', className].filter(Boolean).join(' ')}
         style={{ '--nk-copy-sign': `${iconSize}px`, ...style } as NockerlIconButtonProps['style']}
         onClick={() => void copy()}
-        icon={
-          copied ? (
-            <NockerlIcon name="check" />
-          ) : (
-            <NockerlIcon>
-              <rect x="9" y="9" width="11" height="11" rx="2" />
-              <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-            </NockerlIcon>
-          )
-        }
+        icon={copied ? <NockerlIcon name="check" /> : sign}
       />
       <ComponentStyles name="copy-button" css={NOCKERL_COPY_BUTTON_STYLES} />
     </>

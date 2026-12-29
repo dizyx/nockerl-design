@@ -1,18 +1,16 @@
 ---
 title: Icon button
-description: The Nockerl icon button, a compact, glyph-only control.
-status: approved
-platforms: [web, android, swift]
+description: A button that is only an icon, for a toolbar, a row or a card.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import IconButtonDemo from '../../../components/demos/IconButtonDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For something that an icon says without a word: add, delete, copy. When it needs words, take a
+[button](/components/button/).
 
 <Example caption="Live · web">
   <IconButtonDemo client:visible />
@@ -29,14 +27,14 @@ import { MoreVertical, Plus, Send, Square } from 'lucide-react';
 
 export function SessionToolbar() {
   return (
-    <div className="toolbar">
+    <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
       <NockerlIconButton icon={<MoreVertical />} label="More options" onClick={openMenu} />
       <NockerlIconButton icon={<Plus />} label="Add session" onClick={createSession} />
 
       {/* Copies, and shows a check for two seconds */}
       <NockerlCopyButton onCopy={() => navigator.clipboard.writeText(sessionId)} />
 
-      {/* The send / stop slot, the only filled-circle idiom */}
+      {/* The round one is only for sending and stopping */}
       <NockerlIconButton icon={<Send />} label="Send message" variant="filled-circle" onClick={send} />
       <NockerlIconButton
         icon={<Square />}
@@ -54,8 +52,6 @@ export function SessionToolbar() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// Android: the published Compose package
-// com.dizyx.nockerl.design.components (Maven Central).
 import com.dizyx.nockerl.design.components.NockerlCopyButton
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlIconButtonStyle
@@ -68,7 +64,7 @@ NockerlIconButton(
 )
 NockerlIconButton(Icons.Filled.Add, contentDescription = "Add session", onClick = ::createSession)
 
-// The send / stop slot, the only FILLED_CIRCLE idiom
+// The round one is only for sending and stopping.
 NockerlIconButton(
     icon = Icons.AutoMirrored.Filled.Send,
     contentDescription = "Send message",
@@ -98,7 +94,7 @@ import NockerlDesign
 NockerlIconButton(systemName: "ellipsis", label: "More options") { openMenu() }
 NockerlIconButton(systemName: "trash", label: "Delete", tint: .destructive) { deleteItem() }
 
-// The send and stop button, the only filled circle in the system.
+// The round one is only for sending and stopping.
 NockerlIconButton(systemName: "paperplane.fill", label: "Send message", style: .filledCircle) { send() }
 
 // Any image works, not only an SF Symbol.
@@ -115,6 +111,8 @@ NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession()
 
 <PropsTable nameLabel="Prop" component="NockerlIconButton" of="NockerlIconButton" />
 
+With an `href` it is a real link, as on [Button](/components/button/).
+
 `NockerlCopyButton` is an icon button that shows a check after copying, and a screen reader says "Copied":
 
 <PropsTable nameLabel="Prop" component="NockerlCopyButton" of="NockerlCopyButton" />
@@ -127,13 +125,13 @@ NockerlIconButton(Image("custom-glyph"), label: "Add session") { createSession()
   nameLabel="Parameter"
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'The icon.' },
-    { name: 'contentDescription', type: 'String?', required: true, description: 'The accessible name. A long press shows it, too. Pass <code>null</code> only when text beside the button already says it.' },
+    { name: 'contentDescription', type: 'String?', required: true, description: 'What it does, for a screen reader. A long press shows it, too. Pass <code>null</code> only when words beside the button say it already.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when the button is tapped.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'style', type: 'NockerlIconButtonStyle', default: 'PLAIN', description: '<code>PLAIN</code> is transparent. <code>FILLED_CIRCLE</code> is the solid circle for sending and stopping.' },
+    { name: 'style', type: 'NockerlIconButtonStyle', default: 'PLAIN', description: '<code>PLAIN</code> is only the icon. <code>FILLED_CIRCLE</code> is the round one for sending and stopping.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
-    { name: 'accent', type: 'Color', default: 'LocalNockerlColors.current.engineCloud', description: 'Fill of the circle. Ignored by <code>PLAIN</code>.' },
-    { name: 'tint', type: 'Color', default: 'LocalNockerlColors.current.onCanvas', description: 'Color of the icon. Ignored by <code>FILLED_CIRCLE</code>, which picks a readable one itself.' },
+    { name: 'accent', type: 'Color', default: 'LocalNockerlColors.current.engineCloud', description: 'The color of the circle. <code>PLAIN</code> ignores it.' },
+    { name: 'tint', type: 'Color', default: 'LocalNockerlColors.current.onCanvas', description: 'The color of the icon. <code>FILLED_CIRCLE</code> ignores it, and picks one that can be read on the circle.' },
     { name: 'size', type: 'Dp', default: '40.dp', description: 'How large the button looks. Use <code>48.dp</code> for sending and stopping.' },
     { name: 'iconSize', type: 'Dp', default: '20.dp', description: 'Size of the icon.' },
   ]}
@@ -169,10 +167,10 @@ A second `NockerlCopyButton` takes `copied` and `onClick`, for when you keep tha
   nameLabel="Parameter"
   rows={[
     { name: 'systemName', type: 'String', required: true, description: 'Name of an SF Symbol. A second initializer takes any <code>Image</code> instead, without a label.' },
-    { name: 'label', type: 'String', required: true, description: 'The accessible name. It is required, because the button has no visible text.' },
-    { name: 'style', type: 'NockerlIconButtonStyle', default: '.plain', description: '<code>.plain</code> is transparent. <code>.filledCircle</code> is the solid circle for sending and stopping. <code>.outline</code> and <code>.accentOutline</code> add an edge.' },
-    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code> is 40 pt. <code>.compact</code> is 32 pt for dense rows, and still easy to hit.' },
-    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'Color of a plain icon: <code>.neutral</code>, <code>.destructive</code> or your own with <code>.custom</code>.' },
+    { name: 'label', type: 'String', required: true, description: 'What it does, for a screen reader. Nobody sees it.' },
+    { name: 'style', type: 'NockerlIconButtonStyle', default: '.plain', description: '<code>.plain</code> is only the icon. <code>.filledCircle</code> is the round one for sending and stopping. <code>.outline</code> has a gray edge, and <code>.accentOutline</code> a cyan one with a cyan icon.' },
+    { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.comfortable</code> is 40 large. <code>.compact</code> is 32, for narrow rows. Both can be hit on 44.' },
+    { name: 'tint', type: 'NockerlIconButtonTint', default: '.neutral', description: 'The color of the icon: <code>.neutral</code>, <code>.destructive</code> or one of your own with <code>.custom</code>. <code>.accentOutline</code> and <code>.filledCircle</code> ignore it.' },
     { name: 'action', type: '() -> Void', required: true, description: 'Called when the button is clicked.' },
   ]}
 />
@@ -183,11 +181,11 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Size:** `size` on web and Kotlin. On Swift choose a `density`.
-- **Showing the name:** Kotlin does it by itself, on a long press. On web and Swift add a
+- **Its size:** `size` on the web and on Kotlin. On Swift you choose a `density`.
+- **Showing the name:** Kotlin does it by itself, on a long press. On the web and on Swift you add a
   [tooltip](/components/tooltip/).
-- **Edges:** only Swift has the two outline styles.
-- **Pressed:** only web has `pressed`, for a button that stays on.
-- **Copying:** web and Kotlin have a ready-made `NockerlCopyButton`.
-- **Turning it off:** `disabled` on web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
+- **With an edge:** only Swift has the two outlines.
+- **One that stays on:** only the web has `pressed`.
+- **Copying:** the web and Kotlin have a finished `NockerlCopyButton`.
+- **To turn it off:** `disabled` on the web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
 </DocCallout>

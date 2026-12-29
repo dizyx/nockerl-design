@@ -1,13 +1,7 @@
 ---
 title: Radius
 description: The unified corner-radius scale, with 12px controls, 16px cards, and the pill reserved for chips and the input bar.
-status: approved
-platforms: [web, android, swift]
 ---
-
-import StatusBadge from '../../../components/StatusBadge.astro';
-
-<StatusBadge status="approved" />
 
 Corner radius is **unified and intentional**. Two values do most of the work:
 `radius-control` (12) and `radius-card` (16). The full pill is reserved. The scale is
@@ -27,8 +21,7 @@ so it does not fork per OS.
 | `radius-bubble-tail` | 6px | Tightened "tail" corner of a bubble, pointing at the speaker |
 | `radius-pill` | 9999px | **Chips + the input bar only** |
 
-The law (see [Design laws](/foundations/design-laws/)): **pill is reserved for chips and
-the input bar.** Every other control uses the 12px control radius, a rounded rectangle,
+**The pill is reserved for chips and the input bar.** Every other control uses the 12px control radius, a rounded rectangle,
 never a "broken pill". Cards step up to 16px. The gap between 12 and the full pill is kept
 visually obvious so a button can never read as a truncated chip.
 

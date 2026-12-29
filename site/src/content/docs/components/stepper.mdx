@@ -1,18 +1,17 @@
 ---
 title: Stepper
-description: The step-progress indicator, built from discs + connectors that track status through a multi-step flow.
-status: approved
-platforms: [web, android, swift]
+description: Shows where somebody is in a few steps that follow each other.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import StepperDemo from '../../../components/demos/StepperDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For a few steps that follow each other and have a name, like setting something up. It only shows where somebody is: the content
+of a step and the buttons are yours, as on the page [wizard](/components/wizard/). For something without such steps, take a
+[progress bar](/components/progress-bar/).
 
 <Example caption="Live · web">
   <StepperDemo client:visible />
@@ -24,8 +23,6 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// It only shows where somebody is. The content and the
-// buttons are yours.
 import { NockerlStepper } from '@dizyx/nockerl-react';
 
 export function SetupTracker({ step, onJump }: { step: number; onJump: (i: number) => void }) {
@@ -33,7 +30,7 @@ export function SetupTracker({ step, onJump }: { step: number; onJump: (i: numbe
     <NockerlStepper
       current={step}
       orientation="horizontal"
-      onStepClick={onJump}            // completed discs become clickable
+      onStepClick={onJump}            // only steps that are done can be clicked
       steps={[
         { label: 'Workspace' },
         { label: 'Provider' },
@@ -44,8 +41,8 @@ export function SetupTracker({ step, onJump }: { step: number; onJump: (i: numbe
   );
 }
 
-// Vertical, with descriptions and an error stop (color + icon +
-// text, never color alone):
+// Below each other, with a line for each step. The current one
+// has failed.
 <NockerlStepper
   current={2}
   errorAt={2}
@@ -53,7 +50,7 @@ export function SetupTracker({ step, onJump }: { step: number; onJump: (i: numbe
   steps={[
     { label: 'Credentials', description: 'Credential scope confirmed' },
     { label: 'Allowlist scope', description: 'Two repositories' },
-    { label: 'Push to remote' },
+    { label: 'Push to remote', description: 'The server refused the connection' },
     { label: 'Verify CI' },
   ]}
 />
@@ -75,12 +72,12 @@ NockerlStepper(
         NockerlStep("Review"),
     ),
     current = step,
-    onStepClick = { step = it },   // only finished steps can be tapped
+    onStepClick = { step = it },   // only steps that are done can be tapped
     modifier = Modifier.fillMaxWidth(),
 )
 
-// Vertical, with a line under each step. The current step has
-// failed.
+// Below each other, with a line for each step. The current one
+// has failed.
 NockerlStepper(
     steps = listOf(
         NockerlStep("Credentials", description = "Access confirmed"),
@@ -107,11 +104,11 @@ NockerlStepper(
         NockerlStep("Review"),
     ],
     current: step,
-    onStepClick: { step = $0 }     // only finished steps can be clicked
+    onStepClick: { step = $0 }     // only steps that are done can be clicked
 )
 
-// Vertical, with a line under each step. The current step has
-// failed.
+// Below each other, with a line for each step. The current one
+// has failed.
 NockerlStepper(
     steps: [
         NockerlStep("Credentials", description: "Access confirmed"),
@@ -134,6 +131,14 @@ NockerlStepper(
 
 <PropsTable nameLabel="Prop" component="NockerlStepper" />
 
+Each step is a `Step`:
+
+<PropsTable nameLabel="Field" component="Step" of="Step" />
+
+For pages without a name, like the ones that somebody swipes through, there are only dots:
+
+<PropsTable nameLabel="Prop" component="NockerlPageDots" of="NockerlPageDots" />
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -141,12 +146,12 @@ NockerlStepper(
   of="NockerlStepper"
   nameLabel="Parameter"
   rows={[
-    { name: 'steps', type: 'List<NockerlStep>', required: true, description: 'The steps, in order. Each <code>NockerlStep</code> has a <code>label</code> and an optional <code>description</code>, which only shows in the vertical layout.' },
-    { name: 'current', type: 'Int', required: true, description: 'Index of the current step, from 0. Steps before it are finished.' },
+    { name: 'steps', type: 'List<NockerlStep>', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a <code>label</code> and, if you want, a <code>description</code>. Only a vertical stepper shows that one.' },
+    { name: 'current', type: 'Int', required: true, description: 'Which step it is now, counted from 0. All steps before it are done.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'orientation', type: 'NockerlStepperOrientation', default: 'HORIZONTAL', description: '<code>HORIZONTAL</code> or <code>VERTICAL</code>.' },
-    { name: 'errorAt', type: 'Int?', default: 'null', description: 'Index of a step that failed. It only shows when it is the current step. Explain the error in text as well.' },
-    { name: 'onStepClick', type: '((Int) -> Unit)?', default: 'null', description: 'Makes finished steps tappable, for going back. Steps ahead never are.' },
+    { name: 'orientation', type: 'NockerlStepperOrientation', default: 'HORIZONTAL', description: '<code>HORIZONTAL</code> puts the steps beside each other, and <code>VERTICAL</code> below each other.' },
+    { name: 'errorAt', type: 'Int?', default: 'null', description: 'Which step has failed. It only shows when that is the current one. Say in its <code>description</code> what went wrong.' },
+    { name: 'onStepClick', type: '((Int) -> Unit)?', default: 'null', description: 'Makes a button of each step that is done, for going back. The later ones never are.' },
   ]}
 />
 
@@ -157,11 +162,11 @@ NockerlStepper(
   of="NockerlStepper"
   nameLabel="Parameter"
   rows={[
-    { name: 'steps', type: '[NockerlStep]', required: true, description: 'The steps, in order. Each <code>NockerlStep</code> has a label and an optional <code>description</code>, which only shows in the vertical layout.' },
-    { name: 'current', type: 'Int', required: true, description: 'Index of the current step, from 0. Steps before it are finished.' },
-    { name: 'orientation', type: 'NockerlStepperOrientation', default: '.horizontal', description: '<code>.horizontal</code> or <code>.vertical</code>.' },
-    { name: 'errorAt', type: 'Int?', default: 'nil', description: 'Index of a step that failed. It only shows when it is the current step. Explain the error in text as well.' },
-    { name: 'onStepClick', type: '((Int) -> Void)?', default: 'nil', description: 'Makes finished steps clickable, for going back. Steps ahead never are.' },
+    { name: 'steps', type: '[NockerlStep]', required: true, description: 'The steps, from the first to the last. Each <code>NockerlStep</code> has a label and, if you want, a <code>description</code>. Only a vertical stepper shows that one.' },
+    { name: 'current', type: 'Int', required: true, description: 'Which step it is now, counted from 0. All steps before it are done.' },
+    { name: 'orientation', type: 'NockerlStepperOrientation', default: '.horizontal', description: '<code>.horizontal</code> puts the steps beside each other, and <code>.vertical</code> below each other.' },
+    { name: 'errorAt', type: 'Int?', default: 'nil', description: 'Which step has failed. It only shows when that is the current one. Say in its <code>description</code> what went wrong.' },
+    { name: 'onStepClick', type: '((Int) -> Void)?', default: 'nil', description: 'Makes a button of each step that is done, for going back. The later ones never are.' },
   ]}
 />
 
@@ -169,10 +174,7 @@ NockerlStepper(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-`NockerlStepper` ships on all three platforms with the same parameters. The one difference is that
-Kotlin takes a `modifier`.
-
-A stepper only shows where somebody is. The [wizard](/components/wizard/) is the whole flow, with the
-content of each step and the buttons. For progress without named steps, use a
-[progress bar](/components/progress-bar/).
+- **A step that has failed without a `description`:** the web says "Couldn't verify, check and retry", when the steps stand below
+  each other. Kotlin and Swift say nothing.
+- **An icon instead of the number, and only dots:** only on the web.
 </DocCallout>

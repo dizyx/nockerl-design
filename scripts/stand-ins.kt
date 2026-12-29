@@ -56,7 +56,7 @@ fun dismiss() {}
 fun confirmDelete() {}
 
 // == card
-fun openSession() {}
+fun openProject() {}
 
 // == message
 val reply = ""
@@ -66,6 +66,9 @@ fun copy(text: String) {}
 fun openMenu() {}
 fun retry() {}
 fun discard() {}
+
+// == conversation
+@Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}
 
 // == chat-input
 var draft by mutableStateOf("")
@@ -120,6 +123,13 @@ data class Session(val name: String)
 val session = Session("x")
 fun delete(s: Session) {}
 
+// == diff
+val before = ""
+val after = ""
+val path = ""
+val oldText = ""
+val newText = ""
+
 // == drawer
 data class Destination(val label: String)
 val destinations = listOf(Destination("a"))
@@ -153,6 +163,7 @@ var name by mutableStateOf("")
 var email by mutableStateOf("")
 var digest by mutableStateOf(false)
 val canSave = true
+fun chooseTimeZone() {}
 fun cancel() {}
 fun save() {}
 
@@ -169,6 +180,13 @@ fun save() {}
 
 // == job-row
 fun openNotification() {}
+
+// == key-value
+data class Session(val id: String, val ended: String?)
+val session = Session("", null)
+val path = ""
+val newText = ""
+val replacesAll = false
 
 // == list-item
 data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
@@ -199,6 +217,10 @@ fun onDelete() {}
 
 // == multi-select
 val labels = listOf("bug")
+
+// == otp-input
+var code by mutableStateOf("")
+val codeError: String? = null
 
 // == pagination
 val tasks = listOf<Task>()
@@ -245,8 +267,21 @@ var drawerOpen by mutableStateOf(false)
 // == stepper
 var step by mutableStateOf(0)
 
+// == subagents
+val isStopping = false
+val task = ""
+val request = ""
+val endpoint = ""
+fun stop() {}
+fun refresh() {}
+fun loadMore() {}
+
 // == switch
 var pushEnabled by mutableStateOf(false)
+var haptics by mutableStateOf(false)
+
+// == system-line
+val summary = ""
 
 // == table
 data class Session(val id: String, val name: String, val tokens: String)
@@ -267,7 +302,8 @@ val isLoading = false
 
 // == thinking
 val thoughts = ""
-var open by mutableStateOf(false)
+val words = 0
+val answer = ""
 
 // == time-picker
 var hour by mutableStateOf(1)
@@ -277,9 +313,18 @@ var minute by mutableStateOf(1)
 var showsToast by mutableStateOf(true)
 fun resend() {}
 
+// == tool-card
+val command = ""
+val script = ""
+val output = ""
+
 // == toolbar
 var bold by mutableStateOf(false)
 fun openMenu() {}
+
+// == timeline
+data class Event(val id: String, val title: String, val state: com.dizyx.nockerl.design.components.NockerlJobState, val time: String)
+val events = listOf<Event>()
 
 // == tooltip
 fun copyLink() {}
@@ -288,10 +333,9 @@ fun copyLink() {}
 fun search() {}
 
 // == transcript-panel
-val askedAt = 1L
-val startedAt = 2L
-val failedAt = 3L
-fun retry() {}
+class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
+val messages = listOf<Said>()
+fun nameOfTheDay(firstMoment: Long) = "Saturday"
 
 // == wizard
 var name by mutableStateOf("")

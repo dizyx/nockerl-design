@@ -35,25 +35,25 @@ import { dropShadow } from '../dropShadow.js';
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
 
 export interface NockerlBannerProps {
-  /**
-   * The message, which is also the alert's accessible text. A string is shown exactly as it
-   * is. For a bold word or a link, pass JSX.
-   */
+  /** What it says. A string is shown exactly as it is. For a bold word or a link, pass JSX. */
   message: ReactNode;
-  /** Semantic intent: drives the status color, the default icon, and role. */
-  intent?: NockerlBannerIntent;
-  /** Optional bold heading above the message (a single short line). */
-  title?: string;
-  /** Show the leading status disc. Defaults to on; turn off for a bare banner. */
-  icon?: boolean;
-  /** Optional inline action label (a quiet text button, right-aligned). */
-  actionLabel?: string;
-  /** Action handler. Ignored when no actionLabel is given. */
-  onAction?: () => void;
-  /** Show a dismiss (X), a separate focusable control. */
-  dismissible?: boolean;
-  /** Dismiss handler (the X). */
-  onDismiss?: () => void;
+  /**
+   * What kind of message it is. It decides the color and the icon: `info` is cyan, `success` green, `warning` yellow, `danger` red, `notice`
+   * orange, for news, and `neutral` has no color. A screen reader says a `warning` and a `danger` at once.
+   */
+  intent?: NockerlBannerIntent | undefined;
+  /** A short heading above the message, in the color of its kind. */
+  title?: string | undefined;
+  /** The round icon at the start. `false` leaves it out. */
+  icon?: boolean | undefined;
+  /** The words on a button at the end. Without them, there is no button. */
+  actionLabel?: string | undefined;
+  /** Called on a click on that button. */
+  onAction?: (() => void) | undefined;
+  /** Shows an X at the end. */
+  dismissible?: boolean | undefined;
+  /** Called on a click on the X. Taking the banner away is up to you. */
+  onDismiss?: (() => void) | undefined;
 }
 
 // Each intent maps to ONE status token (cyan only for `info`; on-card for
@@ -105,6 +105,7 @@ export const NOCKERL_BANNER_STYLES = `
 /* The banner is a SOLID lifted card. The intent color rides in on --bn-c; the disc
    carries it, the surface stays neutral (at most a whisper of tint in the border). */
 .nk-bn {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -133,13 +134,13 @@ export const NOCKERL_BANNER_STYLES = `
    raised filled coin stays the default for toast / callout / transcript. */
 
 /* text column: title (status color, semibold) over message (on-card / muted). */
-.nk-bn__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-bn__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
-.nk-bn__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-bn__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 
 /* trailing controls, RIGHT-aligned; the action is a ghost <NockerlButton> and the
    dismiss is a plain <NockerlIconButton>, both composed from the primitive layer. */

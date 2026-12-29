@@ -60,13 +60,13 @@ test('the words that changed are marked', async () => {
   expect([words('del .nk-diff__word'), words('ins .nk-diff__word')]).toEqual([['1000'], ['3000']]);
 });
 
-test('numbers stand in front of the lines in the regular size, and in a card only the signs', async () => {
-  const { rows, render } = await mount({ before: 'a\nb', after: 'a\nc' });
-  expect(rows()).toEqual([' 1  |a', ' 2 -|b', ' 2 +|c']);
+test('the old and the new number stand in front of the lines in the regular size, and in a card only the signs', async () => {
+  const { rows, render } = await mount({ before: 'x\na\nb', after: 'a\nc' });
+  expect(rows()).toEqual([' 1     -|x', ' 2   1  |a', ' 3     -|b', '     2 +|c']);
   await render({ before: 'a\nb', after: 'a\nc', size: 'slim' });
   expect(rows()).toEqual([' |a', '-|b', '+|c']);
   await render({ before: 'a\nb', after: 'a\nc', size: 'slim', showLineNumbers: true });
-  expect(rows()[1]).toBe(' 2 -|b');
+  expect(rows()[1]).toBe(' 2     -|b');
 });
 
 test('folded lines open with a click, and the keyboard goes on from there', async () => {
@@ -76,6 +76,12 @@ test('folded lines open with a click, and the keyboard goes on from there', asyn
   await click('button.nk-diff__band');
   expect([words('button.nk-diff__band'), rows().length, rows()[0]]).toEqual([[], 13, ' |line 1']);
   expect(document.activeElement!.className).toBe('nk-code__part');
+});
+
+test('the place is a row of its own, above the lines that are folded up there', async () => {
+  const { words } = await mount({ before: OLD, after: NEW });
+  expect(words('.nk-diff__band')).toEqual(['@@ -1,12 +1,12 @@', 'Expand 6 unchanged lines']);
+  expect([words('.nk-diff__place'), words('button.nk-diff__band')]).toEqual([['@@ -1,12 +1,12 @@'], ['Expand 6 unchanged lines']]);
 });
 
 test('it copies the new text, also from lines that somebody else has compared', async () => {
@@ -110,7 +116,7 @@ test('it says when it did not compare, and when only the ends of the lines are d
   expect([words('.nk-diff__band'), rows(), words('.nk-diff__counts')]).toEqual([['More than 5,000 lines are not compared. This is the new text.'], ['   1  |b'], []]);
 });
 
-test('every word can be read: on the wash of its row, on the stronger one of a changed word, and in the head', () => {
+test('every word can be read: on the wash of its row, on the stronger one of a changed word, the place on its own, and the folder in the head', () => {
   const css = (pattern: RegExp): string => pattern.exec(NOCKERL_DIFF_STYLES)![1]!;
   const strong = Number(css(/nk-diff__word \{ background: color-mix\(in srgb, var\(--nk-diff-tone\) (\d+)%/));
   for (const theme of THEMES) {
@@ -118,9 +124,12 @@ test('every word can be read: on the wash of its row, on the stronger one of a c
       const color = `var(--color-status-${tone})`;
       const row = Number(css(new RegExp(`nk-code__row--${kind} \\{ --nk-code-ground: color-mix\\(in srgb, var\\(--color-status-${tone}\\) (\\d+)%`)));
       const words = css(new RegExp(`nk-code__row--${kind} \\{.*? color: (color-mix\\(.+?\\)\\)); \\}`));
+      const changed = css(/nk-diff__word \{.*? color: (color-mix\(.+?\)\)); \}/).replace('var(--nk-diff-tone)', color);
       // Two washes of one color are one that is stronger.
-      for (const wash of [row, 100 - ((100 - row) * (100 - strong)) / 100]) expect(contrast(words, `color-mix(in srgb, ${color} ${wash}%, transparent)`, 'color-canvas-alt', theme), `${kind} ${wash} ${theme}`).toBeGreaterThan(4.5);
+      for (const [ink, wash] of [[words, row], [changed, 100 - ((100 - row) * (100 - strong)) / 100]] as const) expect(contrast(ink, `color-mix(in srgb, ${color} ${wash}%, transparent)`, 'color-canvas-alt', theme), `${kind} ${wash} ${theme}`).toBeGreaterThan(4.5);
     }
+    const [, place, ground] = /nk-diff__place \{.*? color: (color-mix\(.+?\)\)); background: (color-mix\(.+? transparent\));/.exec(NOCKERL_DIFF_STYLES)!;
+    expect(contrast(place!, ground!, 'color-canvas-alt', theme), `place ${theme}`).toBeGreaterThan(4.5);
     const folder = css(/nk-diff__folder \{ color: (.+?); \}/);
     for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(folder, 'transparent', ground, theme), `folder ${ground} ${theme}`).toBeGreaterThan(4.5);
   }

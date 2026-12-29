@@ -31,22 +31,22 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlSparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'width' | 'height'> {
-  /** The series, left-to-right. Normalized to its OWN min/max (the Android algorithm). */
+  /** The numbers, from the oldest to the newest. The smallest one is always at the bottom, and the largest at the top. */
   data: number[];
-  /** SVG coordinate-space width in px. */
-  width?: number;
-  /** SVG coordinate-space height in px. */
-  height?: number;
-  /** Inset (px) so the stroke + the "now" dot never clip at the box edge. StatCard uses 1, the chart stat tiles use 3. */
-  pad?: number;
-  /** Line + dot color: a var(--token) the caller supplies (cyan / on-accent / categorical). */
-  stroke?: string;
-  /** Render the trailing dot on the latest point (the "now" marker). */
-  showLast?: boolean;
-  /** Draw-on: the line strokes in once on mount (frozen under reduced-motion). */
-  draw?: boolean;
-  /** Accessible description (role="img"); e.g. "Tokens trend, 10 points, latest 13". */
-  ariaLabel?: string;
+  /** How wide it is, in pixels. */
+  width?: number | undefined;
+  /** How high it is, in pixels. */
+  height?: number | undefined;
+  /** Room around the line, in pixels, so that a thick one is not cut off. */
+  pad?: number | undefined;
+  /** The color of the line and of its dot, like `var(--color-accent-primary)`. */
+  stroke?: string | undefined;
+  /** A dot at the newest number. */
+  showLast?: boolean | undefined;
+  /** Draws the line from left to right when it appears. */
+  draw?: boolean | undefined;
+  /** What a screen reader says. Without it, it hears nothing, so the number has to stand beside it. */
+  ariaLabel?: string | undefined;
 }
 
 /**

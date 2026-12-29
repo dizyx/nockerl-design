@@ -81,8 +81,37 @@ test('the head is only there when it has something to say', async () => {
   expect(head()).toEqual(['typescript']);
   await render({ code: 'a', language: '  ' });
   expect(head()).toEqual([]);
+  // The language takes the place of a name, and beside a name it is a small label.
+  const label = (): number => all('.nk-badge').length;
+  await render({ code: 'a', language: 'TypeScript' });
+  expect([all('.nk-code__name')[0]!.textContent, label()]).toEqual(['typescript', 0]);
+  await render({ code: 'a', filename: 'wait.ts', language: 'TypeScript' });
+  expect([all('.nk-code__name')[0]!.textContent, label()]).toEqual(['wait.ts', 1]);
   // The copy button is there in every case.
   expect(all('button').map((one) => one.getAttribute('aria-label'))).toEqual(['Copy code']);
+});
+
+test('the sign of the language stands before the name, and only in the large head', async () => {
+  const { all, render } = await mount({ code: 'a', filename: 'wait.ts' });
+  const seen = (): unknown[] => [all('.nk-code__language').map((one) => one.getAttribute('aria-hidden')), all('.nk-code__name')[0]!.textContent];
+  expect(seen()).toEqual([['true'], 'wait.ts']);
+  await render({ code: 'a', language: 'json' });
+  expect(seen()).toEqual([['true'], 'json']);
+  for (const props of [{ filename: 'Output' }, { filename: 'wait.ts', size: 'slim' }, { filename: 'wait.ts', tone: 'error' }] as const) {
+    await render({ code: 'a', ...props });
+    expect(seen(), JSON.stringify(props)).toEqual([[], props.filename]);
+  }
+});
+
+test('something that went wrong has a sign before its name, and a screen reader hears it as before', async () => {
+  const { all, render } = await mount({ code: 'a', filename: 'Result', tone: 'error' });
+  const seen = (): unknown[] => [all('.nk-code__name--error').map((one) => one.textContent), all('.nk-code__name--error > svg').map((one) => one.getAttribute('aria-hidden')), all('pre')[0]!.getAttribute('aria-label')];
+  expect(seen()).toEqual([['Result'], ['true'], 'Result, error']);
+  await render({ code: 'a', language: 'JSON', tone: 'error' });
+  expect(seen()).toEqual([['json'], ['true'], 'Code, error']);
+  // Without a name there is no head, and only the edge is red.
+  await render({ code: 'a', tone: 'error' });
+  expect([...seen(), all('.nk-code__head').length]).toEqual([[], [], 'Code, error', 0]);
 });
 
 test('copying gives all of the code, also what is cut off', async () => {

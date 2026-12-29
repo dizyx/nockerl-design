@@ -62,10 +62,11 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 /* The BODY is a column: a label ROW over the per-chip context LINE, both INSIDE the
    pill so the line reads as part of the chip. This is the whole point of the unify. */
 .nk-cchip__body {
+  box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-1);
   padding: var(--space-2) var(--space-3); min-height: var(--space-10);
   border-radius: var(--radius-pill); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); white-space: nowrap;
+  font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); white-space: nowrap;
   transition: transform .14s var(--motion-easing-standard), filter .14s, box-shadow .14s;
 }
 /* the label row inside the body: dot (optional) + engine glyph + session name */
@@ -82,7 +83,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
 
 /* context line INSIDE the pill body: fills L to R by usage, spans the body width */
 .nk-cchip__line { height: 4px; border-radius: var(--radius-pill); background: var(--color-canvas-edge); overflow: hidden; }
-.nk-cchip__line-fill { height: 100%; border-radius: var(--radius-pill); }
+.nk-cchip__line-fill { display: block; height: 100%; border-radius: var(--radius-pill); }   /* a span has no size of its own */
 .nk-cchip__line--empty { opacity: .6; }
 
 /* ── STATIC chip (read-only strip) is a SOLID resting pill: distinct chrome fill + a
@@ -113,7 +114,7 @@ button.nk-cchip:focus-visible { outline: var(--space-0-5) solid var(--color-acce
   background: color-mix(in srgb, var(--color-accent-primary) 18%, var(--color-card-surface2));
   border: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) 45%, transparent);
   color: var(--color-on-card);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
   box-shadow: ${dropShadow('level2')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
@@ -140,9 +141,9 @@ export interface NockerlSessionChipProps {
   /** Context-usage ratio 0..1 → the inner line (cyan → amber → red); null = a faint empty track. */
   ratio: number | null;
   onSelect: () => void;
-  className?: string;
-  style?: CSSProperties;
-  ariaLabel?: string;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  ariaLabel?: string | undefined;
 }
 
 export interface NockerlContextChipProps {
@@ -154,8 +155,8 @@ export interface NockerlContextChipProps {
   ratio: number | null;
   /** Native hover tooltip. Named `tooltip` because `title` means heading-text
    *  everywhere else in the family. */
-  tooltip?: string;
-  ariaLabel?: string;
+  tooltip?: string | undefined;
+  ariaLabel?: string | undefined;
 }
 
 /** The pill BODY: the label row over the inner context line. Shared by both chips. */
@@ -166,7 +167,7 @@ function ChipBody({
   mark,
   ratio,
 }: {
-  dot?: NockerlSessionChipDot;
+  dot?: NockerlSessionChipDot | undefined;
   engineGlyph: ReactNode;
   name: ReactNode;
   mark?: ReactNode;

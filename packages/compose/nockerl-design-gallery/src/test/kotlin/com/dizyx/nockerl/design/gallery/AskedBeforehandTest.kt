@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,20 +15,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlAvatar
+import com.dizyx.nockerl.design.components.NockerlAvatarSize
+import com.dizyx.nockerl.design.components.NockerlBadge
+import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlKeyValue
+import com.dizyx.nockerl.design.components.NockerlKeyValueItem
+import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
+import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
+import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
 import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseTask
 import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.NockerlSpinner
+import com.dizyx.nockerl.design.components.NockerlSubagentCall
+import com.dizyx.nockerl.design.components.NockerlSubagentCard
+import com.dizyx.nockerl.design.components.NockerlSubagentGroup
+import com.dizyx.nockerl.design.components.NockerlSubagentStatus
+import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
+import com.dizyx.nockerl.design.components.NockerlSubagentTool
+import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlThinking
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolSecondLine
+import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
+import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
+import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +84,7 @@ class AskedBeforehandTest {
     @Before
     fun host() = declareHostActivity()
 
-    private val chatParts =
+    private val parts =
         mapOf<String, @Composable () -> Unit>(
             "code" to { NockerlCodeBlock(code = SCRIPT, filename = "Input") },
             "code with broken lines" to { NockerlCodeBlock(code = SCRIPT, filename = "Command", wrap = true) },
@@ -60,17 +97,74 @@ class AskedBeforehandTest {
             "opened" to { NockerlCodeBlock(code = SCRIPT, maxLines = 2, expanded = true, wrap = true) },
             "one short line" to { NockerlCodeBlock(code = "bun test", wrap = true) },
             "a message" to { NockerlMessage(from = AGENT) { NockerlCodeBlock(code = SCRIPT, wrap = true) } },
+            "a message with its line" to {
+                NockerlMessage(AGENT, status = FAILED, meta = listOf("12:41"), onCopy = {}, actions = listOf(AGAIN)) {
+                    Text("It is enough.")
+                }
+            },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
+            "one with more to say" to
+                { NockerlSystemLine("Check-in", line = REASON, time = "3:30 PM", fullText = SCRIPT) },
+            "an open one" to { NockerlSystemLine("Check-in", line = REASON, defaultExpanded = true) { Text(SCRIPT) } },
+            "an open one with a long text" to {
+                NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
+            },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "a plain table" to { Settings() },
+            "a tool" to { NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, status = RUNNING, time = "6s") },
+            "a tool without a status" to { NockerlToolCard("Bash", TerminalIcon, line = "bun test") },
+            "a tool with a short name" to { NockerlToolCard("Bash", TerminalIcon, status = DONE) },
+            "a tool with labels" to {
+                NockerlToolCard("Wake-up", ClockIcon, labels = List(3) { "on this server" }, status = DONE)
+            },
+            "a tool with a second line" to {
+                NockerlToolCard("Fetch", GlobeIcon, secondLine = NockerlToolSecondLine(SCRIPT), status = DONE)
+            },
+            "a tool whose status goes below" to {
+                NockerlToolCard("Bash", TerminalIcon, line = "bun test", status = STOPPED, statusText = REASON)
+            },
+            "an open tool" to {
+                NockerlToolCard("Bash", TerminalIcon, line = SCRIPT, expanded = true) { Text("Text") }
+            },
+            "thinking" to { NockerlThinking(detail = "12 words", text = SCRIPT) },
+            "thinking, open" to { NockerlThinking(detail = REASON, text = SCRIPT, defaultExpanded = true) },
+            "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
+            "facts" to { NockerlKeyValue(FACTS) },
+            "facts in a card" to { NockerlKeyValue(FACTS, size = COMPACT) },
+            "facts with the labels above" to { NockerlKeyValue(FACTS, size = COMPACT, layout = STACKED) },
+            "facts with the labels beside" to { NockerlKeyValue(FACTS, layout = ALIGNED) },
+            "a long label above a short value" to { NockerlKeyValue(FACTS.subList(2, 3), layout = STACKED) },
+            "a subagent" to { Subagent() },
+            "subagents together" to { NockerlSubagentGroup("Spawning 2 subagents", facts = "42s") { Subagent() } },
+            "subagents before the first is there" to { NockerlSubagentGroup("Spawning 2 subagents") },
+            "a step" to { NockerlSubagentStep(THOUGHT, text = SCRIPT) },
+            "what a subagent should do" to { NockerlSubagentStep(TASK, text = SCRIPT) },
+            "a tool of a subagent" to { NockerlSubagentTool("grep", SearchIcon, input = SCRIPT, result = "a") },
+            "a model call" to {
+                NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
+            },
+            "a model call with a record" to {
+                NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text("a") }) { Settings() }
+            },
+            "a diff" to { NockerlDiff(SCRIPT, OTHER, path = "scripts/test.sh", language = "sh", isNew = true) },
+            "a diff in a card" to { NockerlDiff(SCRIPT, OTHER, path = "a.sh", showLineNumbers = false, wrap = true) },
+            "a diff with folded lines" to { NockerlDiff(LINES, "$LINES\n$SCRIPT") },
+            "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
+            "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
+            "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a spinner" to { NockerlSpinner(track = true) },
+            "a switch" to { NockerlSwitch(true, {}) },
+            "a switch with its words" to
+                { NockerlSwitch(true, {}, label = SCRIPT, description = REASON, loading = true) },
         )
 
     @Test
-    fun `every chat part says beforehand how high it will be`() {
-        for ((name, part) in chatParts) {
+    fun `every part says beforehand how high it will be`() {
+        for ((name, part) in parts) {
             for (fontScale in listOf(1f, 1.3f, 2f)) {
                 showInChat(density = 2.625f, fontScale = fontScale, content = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -84,6 +178,74 @@ class AskedBeforehandTest {
             }
         }
     }
+
+    @Test
+    fun `it does so again when somebody has opened something in it`() {
+        val show = hasContentDescription("Show all: prompt")
+        opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
+        opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
+        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
+        opened(hasContentDescription("Record: coder-small") and CLOSED) {
+            NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text(SCRIPT) })
+        }
+        opened(hasContentDescription(REASON, substring = true) and CLOSED) {
+            NockerlSubagentGroup("Group") { NockerlSubagentCard("Write the tests", result = REASON.repeat(9)) }
+        }
+        val actions = List(4) { NockerlMessageAction("Load some more") {} }
+        opened(hasText("Steps") and CLOSED) {
+            NockerlSubagentCard("Write the tests", steps = { Text("a") }, stepsActions = actions)
+        }
+    }
+
+    @Composable
+    private fun Settings() =
+        NockerlProseTable(listOf("Setting", "Value"), listOf(listOf("reasoning_effort", "low")), plain = true)
+
+    private fun opened(
+        button: SemanticsMatcher,
+        part: @Composable () -> Unit,
+    ) {
+        showInChat(density = 2.625f, content = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Beside(Modifier.testTag("alone"), part)
+                Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), part)
+                // What a finger hits can reach a little below the last part. Without some room there, `performScrollTo`
+                // never ends.
+                Box(Modifier.height(50.dp))
+            }
+        }) {
+            val closed = onNodeWithTag("alone").fetchSemanticsNode().size
+            repeat(2) {
+                onAllNodes(button)[0].performScrollTo().performClick()
+                waitForIdle()
+            }
+            val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
+            assertEquals(alone, asked)
+            assertTrue("$alone, and $closed before", alone.height > closed.height)
+        }
+    }
+
+    @Composable
+    private fun Subagent() =
+        NockerlSubagentCard(
+            title = "Find all uses of the storage",
+            type = "code-explore",
+            model = "coder-small",
+            place = "openrouter (not local)",
+            id = "b41c7d20",
+            status = NockerlSubagentStatus.RUNNING,
+            tokens = "8.4k tok",
+            prompt = REASON.repeat(3),
+            result = REASON.repeat(3),
+            resultContent = { Text(REASON) },
+            error = REASON,
+            trimmed = REASON,
+            stepsFact = REASON,
+            onStop = {},
+            latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
+            steps = {},
+            calls = {},
+        )
 
     @Composable
     private fun Beside(
@@ -99,5 +261,24 @@ class AskedBeforehandTest {
             "cd packages/compose\n" +
                 "./gradlew :app:testDebugUnitTest --tests \"com.nockerl.app.chat.*\" --no-daemon --stacktrace\n" +
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
+        const val REASON = "Stopped by the server, because it needed more time than it should"
+        val CLOSED = hasStateDescription("Collapsed")
+        val OTHER = SCRIPT.replace("--stacktrace", "--info")
+        val LINES = (1..30).joinToString("\n")
+        val AGAIN = NockerlMessageAction("Try again") {}
+        val FACTS =
+            listOf(
+                NockerlKeyValueItem("file_path", "/home/patrick/projects/dashboard/packages/web/src", mono = true),
+                NockerlKeyValueItem("new_string", SCRIPT),
+                NockerlKeyValueItem("dangerouslyDisableSandbox", true),
+                NockerlKeyValueItem("prompt", "Find every place that reads or writes localStorage. ".repeat(9)),
+                NockerlKeyValueItem("status") { NockerlBadge("Running", NockerlBadgeTone.SUCCESS) },
+                NockerlKeyValueItem("owner") {
+                    NockerlAvatar(name = "Ada Lovelace", size = NockerlAvatarSize.XS)
+                    Text("Ada Lovelace")
+                },
+                NockerlKeyValueItem("picture") { Box(Modifier.size(40.dp)) },
+                NockerlKeyValueItem("model"),
+            )
     }
 }

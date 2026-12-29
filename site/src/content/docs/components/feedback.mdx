@@ -1,40 +1,33 @@
 ---
 title: Feedback & status
-description: Components that communicate state, covering what's happening, what succeeded, and what needs attention.
-status: approved
-platforms: [web, android, swift]
+description: What tells somebody how things are going, and which of the parts is for what.
 ---
 
 import ComponentIndex from '../../../components/ComponentIndex.astro';
-import StatusBadge from '../../../components/StatusBadge.astro';
 
-<StatusBadge status="approved" />
+Parts that **tell somebody how things are going**.
 
-Components that **communicate state**. Status is **never color alone**: hue + icon + text,
-on a static surface.
+### Which part is for what
 
-### Status color is warm, and separate from the brand
+| What there is to tell | The part |
+| --- | --- |
+| Something about the whole page, until it is solved | [Banner](/components/banner/) |
+| What has just happened, for a few seconds | [Toast](/components/toast/) |
+| A tip or a warning in the middle of a text | [Callout](/components/callout/) |
+| How far something is | [Progress bar](/components/progress-bar/) |
+| That something takes a moment | [Spinner](/components/spinner/) |
+| The same, when it is clear what will stand there | [Skeleton loader](/components/skeleton/) |
+| That there is nothing here | [Empty state](/components/empty-state/) |
+| How one thing is doing right now | [Status dot](/components/status-dot/) |
 
-Warm tones (**amber / orange / red**) are **status signals only**, never decorative.
-Cyan stays the single brand accent; it is not a status color, and status is never cyan
-(see [Design laws](/foundations/design-laws/)).
+Not every platform has each of them. The page of a part says which ones do.
 
-### Severity hierarchy
+### What they have in common
 
-- **Info:** neutral / cool, lowest urgency.
-- **Success:** green.
-- **Warning:** amber.
-- **Error:** red, highest urgency; pairs with an icon and text every time.
-
-Pick the level by consequence, not by how much attention you want.
-
-### Motion is purposeful
-
-- Progress, spinners, and shimmer animate **interpolatable properties only** (opacity,
-  scale, transform), never a fill swap (see [Motion](/foundations/motion/)).
-- A status dot signals via opacity / scale, **never a colored glow**.
-- Motion is choreographed, not decoration, and **respects reduced-motion**. Fall back to
-  a static state.
+- **A color never stands alone.** An icon or words beside it say the same.
+- **Each color says one thing.** Cyan is running, or only a piece of information. Green is fine, yellow is a warning, and red is
+  wrong. Orange is for news, and says nothing about how things are going.
+- **What is happening right now moves.** For somebody who wants less motion, it moves less, or not at all.
 
 ## Components
 

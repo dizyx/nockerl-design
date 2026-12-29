@@ -17,7 +17,7 @@ const STYLES = `
 .nk-bn-demo { font-family: var(--font-family-sans); display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--size-chat-banner-max); }
 .nk-bn-demo__group { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-bn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 
 /* dismiss animation: interpolatable only (height collapse + fade + slight lift).
    The disc/surface never tween. */
@@ -55,34 +55,34 @@ export default function BannerDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-bn-demo__group">
-        <p className="nk-bn-demo__lbl">Intents: an inset status disc + text, never color alone</p>
+        <p className="nk-bn-demo__lbl">The six kinds</p>
         <NockerlBanner intent="info" message={<>A new session was created on <b>api-server</b>.</>} />
         <NockerlBanner intent="success" message={<>Deploy finished. <b>nockerl-design</b> is live.</>} />
         <NockerlBanner intent="warning" message="This session has uncommitted changes." />
         <NockerlBanner intent="danger" message="Build failed: the container exited with code 1." />
         <NockerlBanner
           intent="notice"
-          message={<>New: <b>agent spawning</b> is live. Dispatch a session from any task.</>}
+          message={<>New: <b>agent spawning</b> is live. Start one from any task.</>}
         />
-        <NockerlBanner intent="neutral" message="Read-only: this workspace is locked by your administrator." />
+        <NockerlBanner intent="neutral" message="Nobody can change this project at the moment." />
       </div>
 
       <div className="nk-bn-demo__group">
-        <p className="nk-bn-demo__lbl">Title vs message-only</p>
+        <p className="nk-bn-demo__lbl">With a heading, and without one</p>
         <NockerlBanner
           intent="danger"
           title="Approval required"
-          message="A session is waiting on a tool-approval decision before it can continue."
+          message="A session waits for your answer before it goes on."
         />
         <NockerlBanner intent="warning" message="Your API token expires in 3 days." />
       </div>
 
       <div className="nk-bn-demo__group">
-        <p className="nk-bn-demo__lbl">With action vs no icon</p>
+        <p className="nk-bn-demo__lbl">With a button, and without an icon</p>
         <NockerlBanner
           intent="warning"
-          title="Local model unreachable"
-          message="Falling back to the cloud provider for this turn."
+          title="Local model not reachable"
+          message="This answer comes from the cloud."
           actionLabel="Retry"
           onAction={() => setActionClicks((c) => c + 1)}
         />
@@ -90,13 +90,13 @@ export default function BannerDemo() {
       </div>
 
       <div className="nk-bn-demo__group">
-        <p className="nk-bn-demo__lbl">Dismissible: tab to the X, Enter / Space to collapse</p>
+        <p className="nk-bn-demo__lbl">With an X that closes it</p>
         <div className={['nk-bn-slot', isGone('d1') ? 'nk-bn-slot--gone' : ''].filter(Boolean).join(' ')}>
           <div className="nk-bn-clip">
             <NockerlBanner
               intent="success"
               title="Memory indexed"
-              message="1,204 messages were embedded into the session store."
+              message="1,204 messages can be searched now."
               dismissible
               onDismiss={() => dismiss('d1')}
             />
@@ -118,15 +118,15 @@ export default function BannerDemo() {
 
       <div className="nk-bn-demo__foot">
         <NockerlButton
-          text="Restore dismissed"
+          text="Show them again"
           variant="ghost"
           size="sm"
           onClick={restore}
           disabled={dismissedCount === 0}
         />
         <span>
-          Action fired <b>{actionClicks}</b> {actionClicks === 1 ? 'time' : 'times'} · dismissed{' '}
-          <b>{dismissedCount}</b>. The island is live.
+          Button pressed <b>{actionClicks}</b> {actionClicks === 1 ? 'time' : 'times'} · closed{' '}
+          <b>{dismissedCount}</b>
         </span>
       </div>
     </div>

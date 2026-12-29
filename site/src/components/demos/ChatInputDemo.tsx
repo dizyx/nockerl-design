@@ -8,7 +8,7 @@
  * messages scrolling UNDER the pill, which is what proves the §2 float) with the
  * pill pinned at the bottom. Type to watch the send↔mic morph; long-press the circle to
  * flip the mode manually; Enter sends (Shift+Enter breaks the line); sending appends a
- * real bubble to the feed. The + adds pending attachments, and the shipped
+ * real bubble to the feed, and a reply that asks something and that somebody can stop. The + adds pending attachments, and the shipped
  * NockerlAttachmentPopover floats them directly ABOVE the pill on the same
  * layer (warm dismissable edge vs the pill's persistent cyan); X removes; send consumes.
  *
@@ -19,10 +19,19 @@
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token).
  */
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { RecordingHud, STYLES as hudStyles } from './RecordingHudDemo';
 
-import { NockerlChatInput, NockerlFacetedBackground, NockerlMessage, type NockerlAttachment } from '@dizyx/nockerl-react';
+import {
+  NockerlApprovalActions,
+  NockerlChatInput,
+  NockerlCodeBlock,
+  NockerlFacetedBackground,
+  NockerlIcon,
+  NockerlMessage,
+  type NockerlAttachment,
+  type NockerlRunningJob,
+} from '@dizyx/nockerl-react';
 
 // Deterministic demo thumbnails: a tiny inline SVG tile per attach, tinted from the
 // sanctioned categorical ramp READ AT RUNTIME (tokens stay the single source; no
@@ -40,6 +49,32 @@ function makeTile(index: number): NockerlAttachment {
     '</svg>';
   return { src: 'data:image/svg+xml,' + encodeURIComponent(svg), alt: 'Screenshot ' + String(index + 1) };
 }
+
+// What still runs. "Stop" takes a moment here, as it does in a real app, and every reply begins a new job when it is done.
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+const bot = <NockerlIcon path="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" />;
+const clock = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </NockerlIcon>
+);
+const JOBS: NockerlRunningJob[] = [
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s' },
+  { id: 'storage', line: 'Find all uses of the storage', icon: bot, family: 'agent', time: '1m 5s' },
+  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+];
+const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
+
+/** What somebody has sent, and how far the reply to it is. In the middle of each, the agent asks for a command. */
+interface Sent {
+  text: string;
+  reply: 'working' | 'asks' | 'goes on' | 'stopping' | 'done' | 'denied' | 'stopped';
+}
+/** So long it takes here until the agent asks, until it is done after that, and until something has stopped. */
+const [ASKS, WRITES, STOPS] = [1500, 4000, 700];
+const isWritten = ({ reply }: Sent): boolean => ['working', 'asks', 'goes on', 'stopping'].includes(reply);
+const WORDS: Partial<Record<Sent['reply'], string>> = { done: 'It runs in the background now. The line below shows it.', denied: 'All right, it stays as it is.' };
 
 // The wide-proof stage widths: real device extremes (Pixel Fold
 // folded / unfolded) + the tokenized chat-column cap (1040 = --size-chat-column-max).
@@ -92,10 +127,10 @@ const STYLES = `
 .nk-cid__wstage > :last-child { margin-top: var(--space-4); }
 .nk-cid__wstage > :not(.nk-fb-surface) { position: relative; }
 .nk-cid__wcap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 /* demo chrome (labels + live counter) */
 .nk-cid__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-cid__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-cid__count b { color: var(--color-accent-primary); }
 `;
@@ -110,8 +145,13 @@ const STYLES = `
  */
 export default function ChatInputDemo() {
   const [value, setValue] = useState('');
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState<Sent[]>([]);
+  const [always, setAlways] = useState(false);
+  /** What stands in the chat when a timer is over. */
+  const latest = useRef(sent);
+  useEffect(() => void (latest.current = sent));
   const [pending, setPending] = useState<NockerlAttachment[]>([]);
+  const [jobs, setJobs] = useState(JOBS);
   // The RECORDING flow: mic starts it; the HUD pops above the pill with a live
   // timer + synthetic levels; its ghost Cancel (or the mic again) ends it.
   const [recording, setRecording] = useState(false);
@@ -148,9 +188,12 @@ export default function ChatInputDemo() {
   const send = () => {
     const msg = value.trim();
     if (!msg) return;
-    setSent((s) => [...s, msg]);
+    const place = sent.length;
+    // A message is an answer, too: the agent leaves what it asked for, and reads this one.
+    setSent((all) => [...all.map((one) => (one.reply === 'asks' ? { ...one, reply: 'denied' as const } : one)), { text: msg, reply: 'working' }]);
     setValue('');
     setPending([]); // a send consumes the pending attachments (real-composer behavior)
+    after(ASKS, place, 'working', () => (always ? allow(place) : turn(place, 'asks')));
     // keep the newest message in view (the feed scrolls under the pill)
     requestAnimationFrame(() => {
       const el = feedRef.current;
@@ -162,6 +205,29 @@ export default function ChatInputDemo() {
   // the moment the first one lands, floating directly ABOVE the pill.
   const attach = () => setPending((p) => (p.length >= 6 ? p : [...p, makeTile(p.length)]));
 
+  const turn = (place: number, reply: Sent['reply']) => setSent((all) => all.map((one, i) => (i === place ? { ...one, reply } : one)));
+  /** Goes on with a reply after a while, when nobody has stopped it meanwhile. */
+  const after = (ms: number, place: number, from: Sent['reply'], go: () => void) => window.setTimeout(() => latest.current[place]?.reply === from && go(), ms);
+  const allow = (place: number) => {
+    turn(place, 'goes on');
+    after(WRITES, place, 'goes on', () => {
+      turn(place, 'done');
+      setJobs((all) => [{ id: `message-${place}`, line: `Look into it: ${latest.current[place]!.text}`, icon: terminal, family: 'shellFs', time: '1s' }, ...all]);
+    });
+  };
+  const asked = sent.findIndex(({ reply }) => reply === 'asks');
+
+  const stopReply = () => {
+    setSent((all) => all.map((one) => (isWritten(one) ? { ...one, reply: 'stopping' } : one)));
+    window.setTimeout(() => setSent((all) => all.map((one) => (one.reply === 'stopping' ? { ...one, reply: 'stopped' } : one))), STOPS);
+  };
+
+  const stop = (id: string) => {
+    setJobs((all) => all.map((job) => (job.id === id ? { ...job, stopping: true } : job)));
+    window.setTimeout(() => setJobs((all) => all.filter((job) => job.id !== id)), STOPS);
+  };
+  const running = jobs.filter((job) => !isTimer(job)).length;
+
   return (
     <div className="nk-cid">
       <style>{STYLES}</style>
@@ -169,7 +235,7 @@ export default function ChatInputDemo() {
       {/* the Recording HUD styles (shared from the HUD's canonical demo module) */}
       <style>{hudStyles}</style>
 
-      <p className="nk-cid__lbl">Attach, write and record: all of it floats over the conversation</p>
+      <p className="nk-cid__lbl">Attach, write, record, and see what still runs: all of it floats over the conversation</p>
       <div className="nk-cid__stage">
         {/* the REAL faceted chat ground, the one unified primitive */}
         <NockerlFacetedBackground bare aria-hidden="true" />
@@ -177,10 +243,15 @@ export default function ChatInputDemo() {
           <NockerlMessage from="agent">The chat input floats over the conversation, and the messages scroll below it.</NockerlMessage>
           <NockerlMessage from="user">And the thick cyan edge says that it floats?</NockerlMessage>
           <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
-          {sent.map((msg, i) => (
-            <NockerlMessage key={i} from="user" status="sent">
-              {msg}
-            </NockerlMessage>
+          {sent.map((one, i) => (
+            <Fragment key={i}>
+              <NockerlMessage from="user" status="sent">
+                {one.text}
+              </NockerlMessage>
+              <NockerlMessage from="agent" status={isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined} statusText={one.reply === 'asks' ? 'Waits for you' : undefined}>
+                {WORDS[one.reply] ?? 'Looking into it.'}
+              </NockerlMessage>
+            </Fragment>
           ))}
         </div>
 
@@ -202,6 +273,39 @@ export default function ChatInputDemo() {
                 <RecordingHud phase="recording" levels={levels} elapsed={elapsed} onCancel={() => setRecording(false)} />
               ) : undefined
             }
+            question={
+              asked < 0
+                ? undefined
+                : {
+                    id: `${asked}`,
+                    line: '1 question',
+                    title: 'Run this command?',
+                    content: <NockerlCodeBlock size="slim" code={`bun run look-into "${sent[asked]!.text}"`} wrap />,
+                    actions: (
+                      <NockerlApprovalActions
+                        confirmLabel="Allow"
+                        others={[
+                          {
+                            label: 'Always allow',
+                            onClick: () => {
+                              setAlways(true);
+                              allow(asked);
+                            },
+                          },
+                        ]}
+                        onConfirm={() => allow(asked)}
+                        onCancel={() => turn(asked, 'denied')}
+                      />
+                    ),
+                  }
+            }
+            onStop={sent.some(isWritten) ? stopReply : undefined}
+            stopping={sent.some(({ reply }) => reply === 'stopping')}
+            running={{
+              line: running > 0 ? `${running} running` : undefined,
+              time: jobs.some(isTimer) ? '3:30 PM' : undefined,
+              jobs: jobs.map((job) => (isTimer(job) ? job : { ...job, onStop: () => stop(job.id) })),
+            }}
           />
         </div>
       </div>
@@ -226,7 +330,8 @@ export default function ChatInputDemo() {
         <b>{sent.length}</b> {sent.length === 1 ? 'message' : 'messages'} sent, <b>{pending.length}</b>{' '}
         {pending.length === 1 ? 'picture waits' : 'pictures wait'}, and it <b>{recording ? 'records' : 'does not record'}</b>.
         The plus attaches a picture, the microphone records until you click on it again or on Cancel, and Enter sends. A long
-        press on the round button changes over between the two.
+        press on the round button changes over between the two. The tag on the line shows what still runs, and while a reply is written,
+        "Stop" stands beside it. In the middle of it, the agent asks whether it may run a command.
       </p>
     </div>
   );

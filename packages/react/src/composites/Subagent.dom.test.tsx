@@ -49,7 +49,7 @@ const announced = (): string[] => [...document.querySelectorAll('#nockerl-announ
 test('alone it has its number and its prompt, and a screen reader hears one sentence about it', () => {
   const { heard, words } = mount(<NockerlSubagentCard title="Write the tests" type="Explore" model="haiku" place="local" id="b41c7d20" status="running" time="1m 12s" tokens="8.4k tok" prompt="Only the unit tests." />);
   expect(heard()).toBe('Write the tests, Explore, haiku, local, Subagent b41c7d20, 8.4k tok, Running, 1 minute 12 secondsPromptOnly the unit tests.');
-  expect(words('.nk-badge')).toEqual(['Explore', 'haiku', 'local']);
+  expect(words('.nk-label')).toEqual(['Explore', 'haiku', 'local']);
 });
 
 test('in a group it is smaller, without its number and its prompt', () => {
@@ -80,6 +80,28 @@ test('steps and model calls are only created while their row is open', () => {
   // Without them there are no rows.
   render(inGroup({}));
   expect(buttons()).toEqual([]);
+});
+
+test('below the opened steps and calls stand the buttons for them', () => {
+  const done: string[] = [];
+  const action = (label: string, disabled = false) => ({ label, disabled, onClick: () => void done.push(label) });
+  const { buttons, click } = mount(inGroup({ steps: 'all of them', stepsActions: [action('Refresh')], calls: 'the calls', callsActions: [action('Load more'), action('Refresh calls', true)] }));
+  expect(buttons()).toEqual(['Steps', 'Model calls']);
+  click('Steps');
+  click('Model calls');
+  expect(buttons()).toEqual(['Steps', 'Refresh', 'Model calls', 'Load more', 'Refresh calls']);
+  for (const label of ['Refresh', 'Load more', 'Refresh calls']) click(label);
+  expect(done).toEqual(['Refresh', 'Load more']);
+});
+
+test('the record of a call is only there while it is open, and it alone is enough to open the call', () => {
+  const Record = () => <p>word for word</p>;
+  const { words, click, buttons } = mount(<NockerlSubagentCall name="coder-small" status="done" record={<Record />} recordLabel="What was sent" />);
+  expect(words('.nk-call__record')).toEqual([]);
+  click(buttons()[0]!);
+  expect(words('.nk-call__record')).toEqual(['What was sent']);
+  click('What was sent');
+  expect(words('.nk-call__record p')).toEqual(['word for word']);
 });
 
 test('Stop asks back, and a second click right after the first stops nothing', () => {
@@ -190,7 +212,7 @@ test('every sign can be seen, and every word read, also on the ground of a small
     for (const [sign, color] of Object.entries(signs)) expect(contrast(color, 'transparent', 'color-card-surface2', theme), `${sign} ${theme}`).toBeGreaterThan(3);
     const red = /nk-sub__red \{ color: (.+?); \}/.exec(NOCKERL_SUBAGENT_CARD_STYLES)![1]!;
     expect(contrast(red, 'transparent', 'color-card-surface2', theme), `error ${theme}`).toBeGreaterThan(4.5);
-    // 4.5 as soon as the gray of the dark theme is #a3a3a3. With it, this has 4.61.
+    // In the dark theme it has a little less than 4.5. That gray is the one of every card, and it stays.
     expect(contrast('var(--color-on-card-muted)', 'transparent', 'color-card-surface2', theme), `gray ${theme}`).toBeGreaterThan(4.4);
   }
 });

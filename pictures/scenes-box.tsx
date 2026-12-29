@@ -1,0 +1,182 @@
+/**
+ * scenes-box.tsx: the scenes with the message box and everything that can stand on its line. scenes.tsx has all others, and says what a scene is.
+ */
+import type { Scene } from './scene';
+import {
+  NockerlApprovalActions,
+  NockerlChatInput,
+  NockerlChip,
+  NockerlCodeBlock,
+  NockerlIcon,
+  type NockerlAttachment,
+  type NockerlChatInputProps,
+  type NockerlQuestion,
+  type NockerlRunningJob,
+} from '../packages/react/src/index';
+
+const nothing = (): void => {};
+const Box = (props: Partial<NockerlChatInputProps>) => <NockerlChatInput value="" onValueChange={nothing} onSend={nothing} onMic={nothing} onAttach={nothing} {...props} />;
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+const bot = <NockerlIcon path="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" />;
+const clock = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </NockerlIcon>
+);
+const JOBS: NockerlRunningJob[] = [
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s', onStop: nothing },
+  { id: 'storage', line: 'Find all uses of the storage', icon: bot, family: 'agent', time: '1m 5s', onStop: nothing },
+  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+];
+const RUNNING = { line: '2 running', time: '3:30 PM', jobs: JOBS };
+const tile = (color: string): NockerlAttachment => ({ src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"><rect width="52" height="52" fill="${color}"/></svg>`)}`, alt: 'A picture' });
+const PICTURES = [tile('#818cf8'), tile('#34d399')];
+/** What opens lies over the page above it, so it needs room in a picture. */
+const Below = ({ above, children }: { above: number; children: React.ReactNode }) => <div style={{ paddingTop: above }}>{children}</div>;
+
+const messageBox: Scene = {
+  name: 'message-box',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 16, gap: 24 }}>
+      <Box />
+      <Box value="Then commit it." running={{ jobs: [] }} />
+      <Box running={RUNNING} />
+      <Box running={{ line: '2 running', jobs: JOBS }} />
+      <Box running={{ time: '3:30 PM', jobs: JOBS }} />
+      <Box value={'A text with\na few lines,\nand a tag'} running={RUNNING} />
+      <Box attachments={PICTURES} onRemoveAttachment={nothing} />
+      <Box attachments={PICTURES} onRemoveAttachment={nothing} running={RUNNING} />
+      <Box contextAccessory={<NockerlChip text="Reply to: the tests" />} running={RUNNING} />
+      <Box disabled running={RUNNING} />
+    </div>
+  ),
+};
+
+/** Open: with every kind of row, below pictures, above several lines, and with more jobs than have room. */
+const messageBoxOpen: Scene = {
+  name: 'message-box-open',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column">
+      <Below above={170}>
+        <Box running={{ ...RUNNING, expanded: true }} />
+      </Below>
+      <Below above={170}>
+        <Box
+          value={'A text with\na few lines,\nand a list'}
+          running={{
+            line: '3 running',
+            expanded: true,
+            jobs: [
+              { ...JOBS[0]!, line: 'Run all tests of the app and of the website, and write down which of them are slow' },
+              { ...JOBS[1]!, stopping: true, onOpen: nothing },
+              { ...JOBS[2]!, line: 'Look at the numbers', time: '3:30 PM', repeats: true },
+            ],
+          }}
+        />
+      </Below>
+      <Below above={70}>
+        <Box attachments={PICTURES} onRemoveAttachment={nothing} running={{ time: '3:30 PM', expanded: true, jobs: [JOBS[2]!] }} />
+      </Below>
+      <Below above={290}>
+        <Box running={{ line: '9 running', expanded: true, jobs: Array.from({ length: 9 }, (_, i) => ({ ...JOBS[i % 2]!, id: `${i}`, line: `Job number ${i + 1}` })) }} />
+      </Below>
+    </div>
+  ),
+};
+
+/** While a reply is written: "Stop" alone, with a text, beside what still runs, on its way, open, below a chip, and with less and less room. */
+const messageBoxStop: Scene = {
+  name: 'message-box-stop',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 16, gap: 24 }}>
+      <Box onStop={nothing} />
+      <Box value={'A text with\na few lines'} onStop={nothing} />
+      <Box running={RUNNING} onStop={nothing} />
+      <Box running={RUNNING} onStop={nothing} stopping />
+      <Below above={210}>
+        <Box contextAccessory={<NockerlChip text="Reply to: the tests" />} running={{ ...RUNNING, expanded: true }} onStop={nothing} />
+      </Below>
+      {[300, 240].map((width) => (
+        <div key={width} style={{ width }}>
+          <Box running={RUNNING} onStop={nothing} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+const COMMAND: NockerlQuestion = {
+  id: 'command',
+  line: '1 question',
+  title: 'Run this command?',
+  content: <NockerlCodeBlock size="slim" code={'bun run test --only storage\nbun run build'} />,
+  actions: <NockerlApprovalActions confirmLabel="Allow" others={[{ label: 'Always allow', onClick: nothing }]} onConfirm={nothing} onCancel={nothing} />,
+};
+const LOST: NockerlQuestion = {
+  id: 'lost',
+  line: '3 questions',
+  title: 'Overwrite a branch on GitHub?',
+  at: 2,
+  of: 3,
+  onMove: nothing,
+  content: <NockerlCodeBlock size="slim" code="git push --force origin new-login" />,
+  riskNote: '2 commits of 27 December get lost',
+  actions: <NockerlApprovalActions tone="neutral" confirmLabel="Allow once" onConfirm={nothing} onCancel={nothing} />,
+};
+const LONG: NockerlQuestion = { ...COMMAND, id: 'long', title: 'Run this script?', content: <NockerlCodeBlock size="slim" code={Array.from({ length: 60 }, (_, i) => `echo "Line ${i + 1}"`).join('\n')} /> };
+
+/** Nockerl asks: a command, something that gets lost, a script with much to read, and one that somebody has put away. */
+const messageBoxQuestion: Scene = {
+  name: 'message-box-question',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ gap: 24 }}>
+      <Below above={190}>
+        <Box question={COMMAND} onStop={nothing} />
+      </Below>
+      <Below above={210}>
+        <Box value="Not this one, please" question={LOST} running={RUNNING} onStop={nothing} />
+      </Below>
+      <Below above={490}>
+        <Box question={LONG} />
+      </Below>
+      <Box question={{ ...COMMAND, expanded: false }} running={RUNNING} onStop={nothing} />
+      <div style={{ width: 340 }}>
+        <Box question={{ ...COMMAND, expanded: false }} running={RUNNING} onStop={nothing} />
+      </div>
+    </div>
+  ),
+};
+
+const again = <NockerlIcon path="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />;
+const offline = <NockerlIcon path="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" />;
+const NO_TEXT = { line: 'The recording gave no text', isError: true, onDismiss: nothing };
+
+/** Something that somebody should know, and what the round button does then: finish a recording, or try again. */
+const messageBoxNotice: Scene = {
+  name: 'message-box-notice',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 16, gap: 24 }}>
+      <Box contextAccessory={<NockerlChip text="0:12" />} action={{ icon: <NockerlIcon name="check" />, label: 'Finish the recording', onClick: nothing }} onStop={nothing} />
+      <Box notice={NO_TEXT} action={{ icon: again, label: 'Try again', onClick: nothing }} />
+      <Box notice={{ line: 'No connection', icon: offline }} running={RUNNING} />
+      <Box notice={{ line: 'The new version is there' }} onStop={nothing} />
+      <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />
+      <div style={{ width: 340 }}>
+        <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />
+      </div>
+    </div>
+  ),
+};
+
+export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice];

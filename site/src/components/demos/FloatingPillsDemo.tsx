@@ -27,15 +27,13 @@
  * `nk-fp` class injected once: self-contained, with no docs-theme dependency.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ScrollToBottom, SCROLL_TO_BOTTOM_STYLES } from './_ScrollToBottom';
 
-import { NockerlFacetedBackground, NockerlIcon, NockerlMessage, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSessionChipDot } from '@dizyx/nockerl-react';
+import { NockerlFacetedBackground, NockerlIcon, NockerlJumpToLatest, NockerlMessage, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSessionChipDot } from '@dizyx/nockerl-react';
 
 // ─── Inline glyphs (stroke icons using currentColor so each slot tints correctly) ──
 const IconCloud = <NockerlIcon path="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.34 11 4 4 0 0 0 7 19h10.5Z" />;
 // prettier-ignore
 const IconChip = (<NockerlIcon><rect x="7" y="7" width="10" height="10" rx="1.5" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></NockerlIcon>);
-// (the scroll-to-bottom arrow now lives inside the first-class _ScrollToBottom component)
 // prettier-ignore
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
 
@@ -92,12 +90,9 @@ const STYLES = `
    the scroll-aware edge fade) and the KEYCAP pill (label row over the inner context
    LINE) are the PACKAGE canon: NockerlSessionChipsBar + NockerlSessionChip
    (@dizyx/nockerl-react, promoted from this page's site-local originals).
-   The Context gauge inline strip renders the same pill. Only the
-   FLOAT positioning + entrance + feed stay local. */
-
-/* The floating SCROLL-TO-BOTTOM key (circle + §2 cyan floating border + count badge) is
-   the first-class _ScrollToBottom component; its .nk-s2b styles are injected via
-   SCROLL_TO_BOTTOM_STYLES below. */
+   The Context gauge inline strip renders the same pill. The round button down to the
+   newest message is NockerlJumpToLatest. Only the FLOAT positioning + entrance + feed
+   stay local. */
 
 /* Entrance: a staggered RISE, frozen under reduced motion. */
 .nk-fp__enter { opacity: 0; transform: translateY(8px); animation: nk-fp-rise .42s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -108,7 +103,7 @@ const STYLES = `
 
 /* ── Demo chrome (labels + live counter) ─────────────────────────────────────*/
 .nk-fp__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-fp__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-fp__count b { color: var(--color-accent-primary); }
 `;
@@ -164,10 +159,9 @@ function SessionKeycap({
   );
 }
 
-// PACKAGE-BACKED page: the bar + keycap canon ships as NockerlSessionChipsBar /
-// NockerlSessionChip in @dizyx/nockerl-react (their contracts live there), so this
-// harness declares no contract of its own. The scroll-to-bottom key stays the
-// first-class _ScrollToBottom site component; the feed renders real messages.
+// PACKAGE-BACKED page: the bar + keycap canon and the round button ship in
+// @dizyx/nockerl-react (their contracts live there), so this harness declares no
+// contract of its own. The feed renders real messages.
 
 /**
  * The interactive showcase mounted on the Floating pills page. A contained stage
@@ -209,8 +203,6 @@ export default function FloatingPillsDemo() {
 
   return (
     <div className="nk-fp">
-      {/* the first-class scroll-to-bottom key styles (§2 floating border) */}
-      <style>{SCROLL_TO_BOTTOM_STYLES}</style>
       <style>{STYLES}</style>
 
       <p className="nk-fp__lbl">Session chips bar + scroll-to-bottom pill, floating over a scrolling feed</p>
@@ -246,10 +238,9 @@ export default function FloatingPillsDemo() {
           <NockerlMessage from="agent" className="nk-fp__ghost">Each pill is a real, keyboard-reachable button.</NockerlMessage>
         </div>
 
-        {/* the floating SCROLL-TO-BOTTOM key is the first-class _ScrollToBottom component
-            (its own §2 cyan floating border + unread-count badge, shown only while scrolled up) */}
+        {/* the way back to the newest message, shown only while scrolled up */}
         <div className="nk-fp__floataposat nk-fp__floataposat--bottom">
-          <ScrollToBottom count={3} hidden={!scrolledUp} onClick={jumpToBottom} />
+          <NockerlJumpToLatest count={3} hidden={!scrolledUp} onClick={jumpToBottom} />
         </div>
       </div>
 

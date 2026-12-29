@@ -1,66 +1,32 @@
 ---
 title: Nockerl Design
-description: The single source of truth for everything visual across Nockerl (tokens, foundations, and cross-platform component specs).
-status: approved
+description: The look of everything from Nockerl. One set of parts for Android, the Mac and the web, free for everybody.
+tableOfContents: false
 ---
 
-import FeatureCards from '../../components/FeatureCards.tsx';
-import Pipeline from '../../components/Pipeline.astro';
 import { NockerlLockup } from '@dizyx/nockerl-react';
-import pkg from '../../../../package.json';
+import { StartParts, StartStage } from '../../components/StartPage.tsx';
 
-## What this is
+<StartStage client:load />
 
-**Nockerl Design is an open source design framework.** It is MIT licensed and free for
-anyone to use, commercially or otherwise.
+This is the look of everything from Nockerl: one set of parts for Android, the Mac and the web. It is free, under the MIT
+license, also for something that you sell.
 
-It was built first for the Nockerl suite: Nockerl Voice, Nockerl Security and Nockerl
-Design, with many more to come. That is why it is opinionated rather than a neutral
-toolkit.
+**[Install it](/getting-started/installation/)**, or read first [how we design](/getting-started/how-we-design/).
 
-Three builds come out of one source:
+## Some of the parts
 
-- **Android**, as Kotlin and Jetpack Compose, on Maven Central.
-- **macOS**, as a Swift package, through Swift Package Manager.
-- **Web**, as React, on npm.
+<StartParts client:visible />
 
-It is version **{pkg.version}** and still actively under construction. The
-[Installation](/getting-started/installation/) page has what to add to your build.
-
-The products it dresses today:
+## Who wears it
 
 <div class="nk-products not-content">
-  <NockerlLockup product="Voice" size={22} />
-  <NockerlLockup product="CtxMS" size={22} />
-  <NockerlLockup product="Security" size={22} />
-  <NockerlLockup product="Design" size={22} />
+  <NockerlLockup product="Voice" size={26} />
+  <NockerlLockup product="CtxMS" size={26} />
+  <NockerlLockup product="Security" size={26} />
+  <NockerlLockup product="Design" size={26} />
 </div>
 
 <style>{`
-  /* The product row. \`not-content\` above opts the whole row out of the docs
-     vertical-flow rule, which would otherwise give every item after the first a top
-     margin and stagger the row. Spacing here comes from \`gap\`, never from margins. */
-  .nk-products { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0; color: var(--color-on-canvas); }
+  .nk-products { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); margin: var(--space-6) 0; color: var(--color-on-canvas); }
 `}</style>
-
-Voice is Swift on macOS, CtxMS and Security are in build, and this site is the first
-client of its own packages.
-
-<FeatureCards client:load />
-
-## How it fits together
-
-<Pipeline />
-
-The pipeline turns one DTCG source of truth into per-platform outputs, publishes them as
-versioned packages, and this site documents the result: foundations, the design laws,
-and a page per component showing it across every platform with live examples, states,
-and accessibility.
-
-## Where to go next
-
-- **[Installation](/getting-started/installation/)** covers how clients consume the tokens.
-- **[Principles](/getting-started/principles/)** sets out the point of view behind every decision.
-- **[Design laws](/foundations/design-laws/)** is the non-negotiable ruleset.
-- **[Button](/components/button/)** is the gold-standard component reference page.
-- **[Conversation](/components/conversation/)** has all parts of a chat with an agent, and says which one is for what.

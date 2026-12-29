@@ -1,7 +1,6 @@
 ---
 title: Installation
 description: How Nockerl clients consume the published design system. Tokens + components on web (npm), Android (Maven), and Swift (SPM).
-status: approved
 ---
 
 import DocTabs from '../../../components/DocTabs.astro';
@@ -10,7 +9,7 @@ import { Steps } from '@astrojs/starlight/components';
 
 Clients **consume Nockerl Design as versioned packages**. They never copy values in by
 hand. Pin a version, upgrade deliberately, and a remodel in the framework reaches you on
-the next bump. All three platforms ship from **one version line** (currently `2.5.0`): the
+the next bump. All three platforms ship from **one version line** (currently `2.6.1`): the
 web npm packages, the Android Maven artifacts, and the Swift package are published in
 lockstep from the same `vX.Y.Z` tag.
 
@@ -54,6 +53,18 @@ check one yourself with `npm audit signatures` after installing.
    `--radius-*`, `--font-*`, `--elevation-*`, and the typography ramp) under `:root`
    (light) and `.dark` (dark).
 
+   **With Tailwind 4,** import them above Tailwind and in a layer of their own:
+
+   ```css title="src/styles/global.css"
+   @import '@dizyx/nockerl-tokens/tokens.css' layer(nockerl);
+   @import 'tailwindcss';
+   ```
+
+   Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in our tokens, 600 and 700 in
+   Tailwind. In the layer, your own bold text is as bold as Tailwind says, as long as `dark` is on
+   `<html>`. Our components don't use the two. They go from our tokens with 3.0, so take
+   `--font-weight-medium` for 500.
+
 3. **Load the brand fonts.** The tokens name **Outfit** (`--font-family-sans`) and **Space
    Mono** (`--font-family-mono`), but a token file cannot ship a typeface. Load the fonts
    yourself once, or every surface silently falls back to system fonts. Self-host with
@@ -65,7 +76,9 @@ check one yourself with `npm audit signatures` after installing.
    ```
 
    ```ts title="src/main.tsx (your app entry)"
-   import '@fontsource/outfit/300.css';         // Outfit (sans), thin-forward ramp
+   import '@fontsource/outfit/100.css';         // Outfit (sans)
+   import '@fontsource/outfit/200.css';
+   import '@fontsource/outfit/300.css';
    import '@fontsource/outfit/400.css';
    import '@fontsource/outfit/500.css';
    import '@fontsource/space-mono/400.css';     // Space Mono for code / mono
@@ -73,16 +86,25 @@ check one yourself with `npm audit signatures` after installing.
    ```
 
    Use `@fontsource/outfit` (family `Outfit`), **not** `@fontsource-variable/outfit` (which
-   registers the family as `Outfit Variable` and would not match the token). Outfit ships
-   weights 100 to 900. The Nockerl ramp is thin-forward (100 to 500), so import the weights you
-   render. The Fontsource family names match the token names, so `--font-family-sans` /
-   `--font-family-mono` resolve to the loaded faces with no further wiring.
+   registers the family as `Outfit Variable` and would not match the token). Nockerl draws in all
+   five weights from 100 to 500. Without 100 and 200, large headings and the name beside a logo are
+   thicker than they should be. The Fontsource family names match the token names, so
+   `--font-family-sans` / `--font-family-mono` resolve to the loaded faces.
+
+   Then give the page this font. Many components take it from the page around them, like the
+   words in a list, a tab or a card. Without this rule they are in the font of the system:
+
+   ```css title="src/styles/global.css"
+   body {
+     font-family: var(--font-family-sans);
+     font-weight: var(--font-weight-light);
+   }
+   ```
 
 4. **Use a component.** Each component brings its own styles, so there is **no stylesheet
    import and no bundler config** beyond the tokens above:
 
    ```tsx
-   import '@dizyx/nockerl-tokens/tokens.css';
    import { NockerlButton, NockerlSurface } from '@dizyx/nockerl-react';
 
    export function Example() {
@@ -138,10 +160,12 @@ or attribute on a high ancestor (usually `<html>`):
 
 Light is the `:root` default; `.dark` **and** `[data-theme='dark']` both override it, so use
 whichever your framework toggles. Nothing switches until one is set. Paint the page surface
-with the canvas token (otherwise you get components on default white):
+with the canvas token (otherwise you get components on default white), and tell the browser that the
+page is dark. It draws a few things itself, like the scroll bars and the icon in a date field:
 
 ```css
 body { background: var(--color-canvas); color: var(--color-on-canvas); }
+.dark { color-scheme: dark; }
 ```
 
 To follow the OS preference, reflect it onto `<html>` once at startup:
@@ -156,7 +180,7 @@ dark.addEventListener('change', apply);
 ## Android & Swift
 
 The per-platform packages follow the same publish-and-consume contract from the same DTCG
-source. **Both are available now** at the same `2.5.0` version line: tokens *and*
+source. **Both are available now** at the same `2.6.1` version line: tokens *and*
 components.
 
 <DocTabs surface={false}>
@@ -182,8 +206,8 @@ components.
 
   ```kotlin title="app/build.gradle.kts"
   dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.5.0")
-    implementation("com.dizyx.nockerl:design-components:2.5.0")
+    implementation("com.dizyx.nockerl:design-tokens:2.6.1")
+    implementation("com.dizyx.nockerl:design-components:2.6.1")
   }
   ```
 
@@ -221,7 +245,7 @@ components.
 
   ```swift title="Package.swift"
   dependencies: [
-    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.5.0")
+    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.6.1")
   ],
   targets: [
     .target(name: "YourApp", dependencies: ["NockerlDesign"])

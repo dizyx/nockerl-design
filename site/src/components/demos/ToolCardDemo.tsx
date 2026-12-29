@@ -10,7 +10,7 @@ const STYLES = `
 .nk-tcd { display: flex; flex-direction: column; gap: var(--space-6); font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
 .nk-tcd__sec { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .nk-tcd__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 .nk-tcd__stage { position: relative; align-self: stretch; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
   background: var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
 .nk-tcd__stage > .nk-msg { position: relative; }
@@ -42,10 +42,10 @@ function Tests() {
             <p>The wait is capped. I look at the file once more, and then I run the tests.</p>
             <NockerlToolCard family="shellFs" icon={FileIcon} name="Read" line="SseClient.kt" labels={['lines 1 to 40']} status="done" time="0.4s">
               <NockerlKeyValue size="compact" items={[{ label: 'file_path', value: 'app/src/main/kotlin/net/SseClient.kt', mono: true }, { label: 'limit', value: 40 }]} />
-              <NockerlCodeBlock size="slim" filename="Result" code={'suspend fun reconnect(attempt: Int) {\n  delay(nextDelay(attempt)) // at most 30 s\n}'} />
+              <NockerlCodeBlock filename="Result" wrap code={'suspend fun reconnect(attempt: Int) {\n  delay(nextDelay(attempt)) // at most 30 s\n}'} />
             </NockerlToolCard>
             <NockerlToolCard family="shellFs" icon={TerminalIcon} name="Bash" line={COMMAND} fullText={COMMAND} status={status} {...(seconds >= 0 && { time: `${seconds}s` })}>
-              {written.length > 0 && <NockerlCodeBlock size="slim" filename={status === 'done' ? 'Output' : 'Output so far'} code={written.join('\n')} />}
+              {written.length > 0 && <NockerlCodeBlock filename={status === 'done' ? 'Output' : 'Output so far'} wrap code={written.join('\n')} />}
             </NockerlToolCard>
             <NockerlToolCard family="scheduling" icon={ClockIcon} name="Wake-up" labels={['in 10 min']} secondLine="to look at the build again" status="done" />
           </NockerlProse>
@@ -55,7 +55,7 @@ function Tests() {
   );
 }
 
-const output = <NockerlCodeBlock size="slim" filename="Output" code={OUTPUT.join('\n')} />;
+const output = <NockerlCodeBlock filename="Output" wrap code={OUTPUT.join('\n')} />;
 const LINK = { text: 'nockerl.ai/docs/getting-started/installation#what-you-need', href: 'https://nockerl.ai/docs' };
 const WIDTHS = { fold: '360px', all: 'none' };
 /** Each letter of a text has a twin that nobody sees. */

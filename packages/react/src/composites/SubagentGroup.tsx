@@ -17,16 +17,16 @@ export interface NockerlSubagentGroupProps extends Omit<HTMLAttributes<HTMLEleme
   /** What was started: "Spawning 3 subagents". */
   title: string;
   /** Beside the title: "interactive". */
-  label?: string;
+  label?: string | undefined;
   /** What is known about all of them, ready to read: "2m 5s · 12.9k tok". */
-  facts?: string;
+  facts?: string | undefined;
   /** A `NockerlSubagentCard` for each. As long as there is none, a line says that the first one has not said anything yet. */
   children?: ReactNode;
 }
 
 export const NOCKERL_SUBAGENT_GROUP_STYLES = `
-.nk-subs__cards { display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); padding: 0 var(--space-2) var(--space-2); }
-.nk-subs__waits { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1) var(--space-1); --nk-sign-tone: var(--color-accent-primary);
+.nk-subs__cards { box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--space-1) + var(--space-0-5)); padding: 0 var(--space-2) var(--space-2); }
+.nk-subs__waits { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1) var(--space-1); --nk-sign-tone: var(--color-accent-primary);
   color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-20) var(--font-family-sans); }
 `;
 

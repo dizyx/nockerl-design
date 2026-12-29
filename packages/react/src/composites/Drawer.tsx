@@ -25,8 +25,7 @@
  * prefers-reduced-motion freezes both. Cyan is the only brand accent; warm = status only.
  *
  * A11y: close is a real <button> (NockerlIconButton); a MODAL panel is role="dialog" aria-modal +
- * aria-labelledby (focus moves in, traps, restores to the opener via the consumer's close
- * handler), an INLINE panel is a role="region" that does NOT trap (app stays live); Esc +
+ * aria-labelledby (focus moves in, traps, and goes back by itself), an INLINE panel is a role="region" that does NOT trap (app stays live); Esc +
  * scrim tap close; rings are an OUTLINE. TOKEN-REACTIVE: every color / font / radius / spacing
  * is a var(--token); literals remain only for geometry (width, slide, icon size).
  *
@@ -39,6 +38,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { awake } from '../layers.js';
 
 export type DrawerEdge = 'left' | 'right';
 /** The ONE nav-surface presentation mode. 'inline' = the persistent, in-layout
@@ -55,18 +55,18 @@ export interface NockerlDrawerProps {
   /** Dismiss handler: scrim tap, Esc, or the close button. */
   onDismiss: () => void;
   /** Which vertical edge the panel is anchored to + slides from. */
-  edge?: DrawerEdge;
+  edge?: DrawerEdge | undefined;
   /** 'overlay' = the drawer role (scrim + focus trap); 'inline' = the persistent nav-rail role
    *  (no scrim, app stays live). 'modal' is a deprecated alias of 'overlay'. Default 'overlay'. */
-  mode?: DrawerMode;
+  mode?: DrawerMode | undefined;
   /** Accessible title shown in the header (carries the dialog/region name). */
   title: string;
   /** Optional supporting line under the title. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Optional right-aligned action row pinned to the panel footer. */
-  footer?: React.ReactNode;
-  /** The contained stage element, which gates rendering so the drawer never escapes it. */
-  stage: HTMLElement | null;
+  footer?: React.ReactNode | undefined;
+  /** Leave it out, and the drawer lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
+  stage?: HTMLElement | null | undefined;
   /** Panel body: a nav list (left) or detail content (right). */
   children: React.ReactNode;
 }
@@ -86,7 +86,7 @@ export const NOCKERL_DRAWER_STYLES = `
    ground, a hairline on the inner side + an inner edge catch-light, no drop shadow.
    MODAL: sits in the NockerlOverlay wrap, slide keyed off the data-shown NockerlOverlay supplies.
    INLINE: absolutely positioned in the stage, slide keyed off its own data-shown. */
-.nk-dw-panel { position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
+.nk-dw-panel { box-sizing: border-box; overflow-wrap: break-word; position: absolute; top: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; width: 264px; max-width: 82%;
   background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt)); color: var(--color-on-card-alt);
   will-change: transform; transition: transform .3s var(--motion-easing-standard); }
 .nk-dw-panel--left { left: 0; transform: translateX(-100%); border-right: var(--space-px) solid var(--color-alt-hairline);
@@ -98,17 +98,17 @@ export const NOCKERL_DRAWER_STYLES = `
 .nk-dw-panel[data-shown="true"] { transform: translateX(0); }
 
 /* HEADER: title + optional subtitle + a close button; a divider rule under it. */
-.nk-dw-head { flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); }
+.nk-dw-head { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); }
 .nk-dw-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-dw-title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
+.nk-dw-title { margin: 0; font-size: var(--font-size-16); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-24); color: var(--color-on-card-alt); }
 .nk-dw-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-alt-muted); }
 .nk-dw-rule { flex: 0 0 auto; height: var(--space-px); background: var(--color-alt-hairline); margin: 0 var(--space-4); }
 
 /* BODY: scrolls within the full panel height; padded. */
-.nk-dw-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); }
+.nk-dw-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); }
 
 /* FOOTER action row: pinned, a top hairline + right-aligned. */
-.nk-dw-foot { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2);
+.nk-dw-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2);
   padding: var(--space-3) var(--space-4); border-top: var(--space-px) solid var(--color-alt-hairline); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,14 +120,13 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 
 /**
  * A single Nockerl drawer is the unit the spec documents: a panel anchored flush to
- * the left or right vertical edge of the contained stage, FULL stage height, with a
+ * the left or right edge of the window, or of its `stage`, in full height, with a
  * header (title/subtitle + close), a scrolling body, and an optional pinned footer.
- * MODAL composes the shared NockerlOverlay (flat scrim + focus trap + Esc + initial focus);
+ * MODAL composes the shared NockerlOverlay (flat scrim + focus trap + Esc + focus in and back);
  * this composite keeps only the edge panel + its slide-X transform (keyed off NockerlOverlay's
  * data-shown). INLINE/PUSH omits NockerlOverlay entirely: no scrim, no trap. It shifts the
  * app aside (via the consumer's own layout) so it stays live; it runs a light local
- * mount/slide lifecycle and renders a role="region". Esc + scrim tap dismiss the modal;
- * focus is restored to the opener by the consumer's close handler.
+ * mount/slide lifecycle and renders a role="region". Esc + scrim tap dismiss the modal.
  */
 export function NockerlDrawer({
   open, onDismiss, edge = 'left', mode = 'overlay', title, subtitle, footer, stage, children,
@@ -144,7 +143,7 @@ export function NockerlDrawer({
           <h2 className="nk-dw-title" id={titleId}>{title}</h2>
           {subtitle && <span className="nk-dw-sub">{subtitle}</span>}
         </div>
-        <NockerlIconButton icon={IconClose} label="Close" onClick={onDismiss} variant="plain" size={32} />
+        <NockerlIconButton icon={IconClose} label="Close" onClick={() => awake(onDismiss)} variant="plain" size={32} />
       </div>
       <div className="nk-dw-rule" />
       <div className="nk-dw-body">{children}</div>

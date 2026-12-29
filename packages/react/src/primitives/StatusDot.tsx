@@ -33,6 +33,7 @@ import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 // The semantic state set: success/online, warning/idle-or-pending, error/busy,
 // info/live, neutral/offline. These map 1:1 to the app's dot + status tokens.
@@ -45,28 +46,25 @@ export type StatusKind =
 export type StatusSize = 'xs' | 'sm' | 'md';
 
 export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Which semantic state to render. The hue comes from the status / dot token ramp. */
-  status?: StatusKind;
-  /** Dot diameter ramp: xs 6 · sm 8 · md 10 (geometry derived from the spacing scale). */
-  size?: StatusSize;
-  /** Optional visible label rendered after the dot (baseline-aligned). */
-  label?: string;
-  /** Live: fade the dot's opacity (the shipped pulse). Use for streaming / recording / connected. */
-  pulse?: boolean;
-  /** Live ring: an expanding concentric "ping" in the same hue (web-original; see the drift note). */
-  ping?: boolean;
-  /** Outline-only: a hollow ring in the hue instead of a filled dot. */
-  outline?: boolean;
+  /** How it is doing: `success` is green, `warning` yellow, `error` red, `info` cyan and `neutral` gray. */
+  status?: StatusKind | undefined;
+  /** `xs` is 6 large, `sm` 8 and `md` 10. The words beside it are a little larger with `md`. */
+  size?: StatusSize | undefined;
+  /** Words beside the dot. */
+  label?: string | undefined;
+  /** The dot fades out and in, for something that is happening right now. */
+  pulse?: boolean | undefined;
+  /** A ring grows out of the dot and fades. It says the same as `pulse`, only louder. */
+  ping?: boolean | undefined;
+  /** Only a ring instead of the full dot. */
+  outline?: boolean | undefined;
   /**
-   * The host surface the dot sits ON. It fills the notch ring so the dot reads as a
-   * chip on that surface. Defaults to the canvas; pass a card token on a card.
+   * The color of what is below the dot, like `var(--color-card-surface1)` on a card. It makes a thin ring of that color around the dot, which
+   * sets it off from a picture, too.
    */
-  surface?: string;
-  /**
-   * Accessible name. Required when there is no visible `label`, so the state is
-   * never conveyed by color alone (rendered as a role="img" name + sr-only text).
-   */
-  ariaLabel?: string;
+  surface?: string | undefined;
+  /** What a screen reader says. Without words beside the dot it needs one, or nobody hears the dot. */
+  ariaLabel?: string | undefined;
 }
 
 // One fill per state, straight from the tokens the apps use. `info` IS the brand
@@ -107,17 +105,19 @@ export const NOCKERL_STATUS_DOT_STYLES = `
   vertical-align: middle;   /* centers the bare dot on a text line */
 }
 /* the visible disc: a filled circle that sits in a notch punched the color of the
-   host surface (a SHAPE on the surface, following the avatar-presence precedent), no glow */
+   host surface (a SHAPE on the surface, following the avatar-presence precedent), no glow.
+   Without a surface there is no notch. It has to say so, or a browser leaves out the whole
+   line, and an outlined dot is gone. */
 .nk-sd__disc {
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   background: var(--nk-sd-hue);
-  box-shadow: 0 0 0 var(--nk-sd-notch) var(--nk-sd-surface);   /* the surface notch */
+  box-shadow: 0 0 0 var(--nk-sd-notch) var(--nk-sd-surface, transparent);   /* the surface notch */
 }
 /* outline-only: a hollow ring in the hue (no fill), same notch grammar */
 .nk-sd--outline .nk-sd__disc {
   background: transparent;
   box-shadow:
-    0 0 0 var(--nk-sd-notch) var(--nk-sd-surface),
+    0 0 0 var(--nk-sd-notch) var(--nk-sd-surface, transparent),
     inset 0 0 0 var(--space-0-5) var(--nk-sd-hue);
 }
 /* the shipped PULSE: fade opacity 1 → ~0.3 and back (Android 800ms / Voice 600ms;
@@ -127,6 +127,7 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 /* the optional PING ring: a concentric circle in the same hue that expands + fades.
    It is web-original (see the drift note). A real ring, NOT a blurred halo. */
 .nk-sd__ping {
+  box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   border: var(--space-px) solid var(--nk-sd-hue);
   animation: nk-sd-ping 1.6s cubic-bezier(0,0,.2,1) infinite;
@@ -147,14 +148,11 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 /* a dot paired with a visible label, baseline / center aligned and evenly spaced */
 .nk-sd-pair { display: inline-flex; align-items: center; gap: var(--nk-sd-gap, var(--space-2)); }
 .nk-sd-pair__label { font-size: var(--nk-sd-label-font); line-height: 1; color: var(--color-on-card);
-  font-weight: var(--font-weight-medium); white-space: nowrap; }
+  font-weight: var(--font-weight-label); white-space: nowrap; }
 .nk-sd-pair__label--muted { color: var(--color-on-card-muted); }
 
 /* visually-hidden text alternative (state announced, not conveyed by color alone) */
-.nk-sd-sr {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
+.nk-sd-sr { ${ONLY_SAID} }
 `;
 
 // Dot diameter + notch-ring width as locals (geometry derived from the size token;

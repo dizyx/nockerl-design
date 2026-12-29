@@ -53,9 +53,9 @@ const STYLES = `
 .nk-sw-demo__grid { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: center; }
 .nk-sw-demo__cell { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .nk-sw-demo__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sw-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sw-demo__lbl + .nk-sw-demo__lbl, .nk-sw-demo__sect { margin-top: var(--space-6); }
 .nk-sw-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-sw-demo__count b { color: var(--color-accent-primary); }
@@ -79,7 +79,7 @@ export default function SwitchDemo() {
     <div className="nk-sw-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-sw-demo__lbl">Settings rows: words and switch, a click on either one switches</p>
+      <p className="nk-sw-demo__lbl">Rows with a setting. A click on the words counts, too</p>
       <div className="nk-sw-card">
         <div className="nk-sw-card__row">
           <NockerlSwitch
@@ -123,7 +123,7 @@ export default function SwitchDemo() {
         </div>
       </div>
 
-      <p className="nk-sw-demo__lbl nk-sw-demo__sect">States: tab in, toggle with Space / Enter</p>
+      <p className="nk-sw-demo__lbl nk-sw-demo__sect">The states</p>
       <div className="nk-sw-demo__grid">
         <span className="nk-sw-demo__cell">
           <NockerlSwitch checked={false} ariaLabel="Off example" onChange={bump} />
@@ -135,11 +135,11 @@ export default function SwitchDemo() {
         </span>
         <span className="nk-sw-demo__cell">
           <NockerlSwitch checked={false} disabled ariaLabel="Disabled off" />
-          <span className="nk-sw-demo__cap">Disabled off</span>
+          <span className="nk-sw-demo__cap">Off, locked</span>
         </span>
         <span className="nk-sw-demo__cell">
           <NockerlSwitch checked disabled ariaLabel="Disabled on" />
-          <span className="nk-sw-demo__cap">Disabled on</span>
+          <span className="nk-sw-demo__cap">On, locked</span>
         </span>
         <span className="nk-sw-demo__cell">
           <NockerlSwitch checked loading ariaLabel="Loading" />
@@ -147,7 +147,7 @@ export default function SwitchDemo() {
         </span>
       </div>
 
-      <p className="nk-sw-demo__lbl nk-sw-demo__sect">Sizes &amp; inline use</p>
+      <p className="nk-sw-demo__lbl nk-sw-demo__sect">The two sizes, and one in a line</p>
       <div className="nk-sw-demo__grid">
         <span className="nk-sw-demo__cell">
           <NockerlSwitch checked size="sm" ariaLabel="Small on" onChange={bump} />
@@ -161,7 +161,7 @@ export default function SwitchDemo() {
       </div>
 
       <p className="nk-sw-demo__count">
-        Toggled <b>{toggles}</b> {toggles === 1 ? 'time' : 'times'}. The island is live.
+        Switched <b>{toggles}</b> {toggles === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

@@ -19,14 +19,16 @@ import { StopButton } from '../behaviors/StopButton.js';
 import { BETWEEN_WORDS, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
-import { NockerlBadge } from '../primitives/Badge.js';
+import { ONLY_SAID } from '../onlySaid.js';
+import { CardLabel } from '../primitives/CardLabel.js';
 import { SIGNS, SignChip } from '../primitives/SignChip.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { smallProse } from '../smallProse.js';
 import { softInk } from '../softInk.js';
 import { spokenTime } from '../spokenTime.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from '../toolStatus.js';
+import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
 import { unseen } from '../unseen.js';
+import type { NockerlMessageAction } from './Message.js';
 import { NockerlSubagentStep } from './SubagentStep.js';
 
 /** How a subagent is doing, or how it ended. */
@@ -48,23 +50,23 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   /** What it does: "Find all uses of the storage". */
   title: string;
   /** What kind of subagent it is: "code-explore". */
-  type?: string;
+  type?: string | undefined;
   /** The model it runs on. */
-  model?: string;
+  model?: string | undefined;
   /** Where the model runs: "local". */
-  place?: string;
+  place?: string | undefined;
   /** The place is another one than usual. It is cyan then. */
-  placeDiffers?: boolean;
+  placeDiffers?: boolean | undefined;
   /** Its id, below the title. Only alone. */
-  id?: string;
+  id?: string | undefined;
   /** How it is doing, as a sign, a word and a color. */
-  status?: NockerlSubagentStatus;
+  status?: NockerlSubagentStatus | undefined;
   /** Another word than ours for the status. */
-  statusText?: string;
+  statusText?: string | undefined;
   /** How long it took, ready to read: "2m 5s". */
-  time?: string;
+  time?: string | undefined;
   /** How much it used, ready to read: "8.4k tok". */
-  tokens?: string;
+  tokens?: string | undefined;
   /** What it was asked to do, as text or as your own content. Only alone. */
   prompt?: ReactNode;
   /** What it found, as text or as your own content. */
@@ -72,21 +74,25 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   /** Why it did not end well. */
   error?: ReactNode;
   /** Says that its output was shortened, and where all of it is. */
-  trimmed?: string;
+  trimmed?: string | undefined;
   /** Its last steps, each a `NockerlSubagentStep`. */
   latest?: ReactNode;
   /** All of its steps. They stand in a row that opens, and are only created then. */
   steps?: ReactNode;
   /** The word on that row: "3 earlier steps". */
-  stepsLabel?: string;
+  stepsLabel?: string | undefined;
   /** What stands beside that word: "2 tool calls · 30 words". */
   stepsFact?: ReactNode;
+  /** What can be done about the steps, below them when they are open: `{ label, icon, onClick, disabled }`, for example "Refresh". */
+  stepsActions?: NockerlMessageAction[] | undefined;
   /** Its model calls, in a second row that opens. */
   calls?: ReactNode;
+  /** What can be done about the model calls, below them when they are open: "Load more". */
+  callsActions?: NockerlMessageAction[] | undefined;
   /** Shows "Stop", which asks back first. Called after a "Yes". */
-  onStop?: () => void;
+  onStop?: (() => void) | undefined;
   /** It is stopping already. Then there is nothing to press. */
-  stopping?: boolean;
+  stopping?: boolean | undefined;
 }
 
 const STATUS: Record<NockerlSubagentStatus, { tone: string; sign?: ReactNode; word: string }> = {
@@ -111,33 +117,34 @@ export const InGroup = createContext(false);
 const LINES = 2;
 
 export const NOCKERL_SUBAGENT_CARD_STYLES = `
-.nk-sub { color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
+.nk-sub { box-sizing: border-box; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
 .nk-sub__gray { color: var(--color-on-card-muted); }
 .nk-sub__red { color: ${softInk(ERROR)}; }
 .nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
 
 /* Alone: one part below the other, each with a line above it. */
-.nk-sub__part { padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
-.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-medium); }
+.nk-sub__part { box-sizing: border-box; padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-sub__part--steps { padding: var(--space-1) var(--space-3) 0; }
-.nk-sub__part--steps > .nk-opens:first-child { border-top: 0; }
-.nk-sub__part--steps > .nk-sub__latest:last-child { padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-sub__part--steps > .nk-opens:first-child { border-top-color: transparent; }
+.nk-sub__part--steps > .nk-sub__latest:last-child { box-sizing: border-box; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-sub__part--steps > .nk-sub__latest { margin-top: var(--space-0-5); }
 .nk-sub__latest:has(+ .nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-0-5)); }
 
 /* In a group: smaller, on a ground of its own. */
-.nk-surface.nk-sub--small { min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2); background: var(--color-card-surface2); }
+.nk-surface.nk-sub--small { min-width: 0; padding: var(--space-2) var(--space-3) calc(var(--space-2) - var(--space-px)); background: var(--color-card-surface2); }
 .nk-surface.nk-sub--small:has(> .nk-opens) { padding-bottom: var(--space-0-5); }
 /* When there is no room for everything, what stands at the right goes below, and nothing is cut off. */
-.nk-sub__first { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: calc(var(--space-5) + var(--space-0-5)); }
+.nk-sub__first { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: calc(var(--space-5) + var(--space-0-5)); }
 .nk-sub__who { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); min-width: 0; }
 .nk-sub__what { overflow-wrap: anywhere; }
-.nk-sub__who .nk-badge { height: auto; line-height: var(--font-line-height-14); white-space: normal; overflow-wrap: anywhere; }
 .nk-sub__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.nk-sub__how { display: flex; }
 .nk-sub__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-medium) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
-.nk-sub--small > :is(.nk-cut, .nk-step, .nk-sub__latest) { margin-top: var(--space-0-5); }
+.nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-label) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
+.nk-sub--small > :is(.nk-cut, .nk-sub__latest) { margin-top: var(--space-0-5); }
 .nk-surface.nk-sub--small > :has(+ .nk-opens):not(.nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-px)); }
-.nk-sub__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-sub__said { ${ONLY_SAID} }
 `;
 
 /**
@@ -166,7 +173,9 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     steps,
     stepsLabel = 'Steps',
     stepsFact,
+    stepsActions,
     calls,
+    callsActions,
     onStop,
     stopping = false,
     className,
@@ -189,7 +198,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
 
   const text = (what: string, content: ReactNode, ink: string): ReactNode =>
     isFilled(content) && (
-      <CutText lines={LINES} more={`Show the whole ${what}`}>
+      <CutText lines={LINES} more={`Show the whole ${what}`} quiet={small}>
         <div className={`nk-sub__own ${ink}`}>{typeof content === 'string' ? unseen(content) : content}</div>
       </CutText>
     );
@@ -201,18 +210,18 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
   const rows = (
     <>
       {hasSteps && (
-        <OpeningRow sign={SIGNS.robot} word={stepsLabel} fact={stepsFact}>
+        <OpeningRow sign={SIGNS.robot} word={stepsLabel} fact={stepsFact} actions={stepsActions}>
           {steps}
         </OpeningRow>
       )}
       {hasCalls && (
-        <OpeningRow sign={SIGNS.chip} word="Model calls">
+        <OpeningRow sign={SIGNS.chip} word="Model calls" actions={callsActions}>
           {calls}
         </OpeningRow>
       )}
     </>
   );
-  const chip = <SignChip tone={tone} sign={sign} word={shownWord} {...(time && { time })} />;
+  const chip = <SignChip tone={tone} sign={sign} word={shownWord} time={time} />;
   const ending = [shownWord, time && spokenTime(time)].filter(Boolean).join(', ');
   const stop = (onStop || stopping) && <StopButton about={title} onStop={() => onStop?.()} stopping={stopping} />;
 
@@ -223,13 +232,14 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
         <div className="nk-sub__first">
           <span className="nk-sub__who">
             {who && <span className="nk-sub__fact nk-sub__what">{breakable(who, BETWEEN_WORDS)}</span>}
-            {place && <NockerlBadge label={place} tone={placeDiffers ? 'accent' : 'neutral'} variant="soft" size="sm" mono />}
-            {/* A badge is only for the eye. */}
+            {place && <CardLabel text={place} accent={placeDiffers} />}
             {place && <span className="nk-sub__said">{place}</span>}
           </span>
           <span className="nk-sub__end">
             {tokens && <span className="nk-sub__fact">{tokens}</span>}
-            <span aria-hidden="true">{chip}</span>
+            <span className="nk-sub__how" aria-hidden="true">
+              {chip}
+            </span>
             <span className="nk-sub__said">{ending}</span>
             {stop}
           </span>

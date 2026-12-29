@@ -10,17 +10,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
+import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The standardized **badge**: a PASSIVE state marker, never a control
@@ -33,8 +39,8 @@ import com.dizyx.nockerl.design.tokens.nockerlMono
  *   0.15 wash + a label half in the tone, half in the card's ink) or solid (tone
  *   fill + contrast-picked ink).
  *
- * Tones map 1:1 onto semantic palette slots via [NockerlBadgeTone], never a raw
- * hue. Count/dot default to [NockerlBadgeTone.DANGER]: the unread hue is
+ * Tones map 1:1 onto semantic palette slots via [NockerlBadgeTone]. Something that has a
+ * color of its own passes that instead. Count/dot default to [NockerlBadgeTone.DANGER]: the unread hue is
  * RATIFIED danger-red. Client #1's agent-orange inbox badge conforms
  * at swap time ([NockerlBadgeTone.AGENT] stays available for categorical uses).
  *
@@ -47,9 +53,19 @@ fun NockerlBadge(
     modifier: Modifier = Modifier,
     tone: NockerlBadgeTone = NockerlBadgeTone.DANGER,
     contentDescription: String? = null,
+) = NockerlBadge(count, tone.color(LocalNockerlColors.current), modifier, contentDescription)
+
+/**
+ * The same with a [color] of your own, for a count that belongs to something with a color, like a project. The number on
+ * it is dark or light, whichever can be read.
+ */
+@Composable
+fun NockerlBadge(
+    count: Int,
+    color: Color,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
 ) {
-    val colors = LocalNockerlColors.current
-    val hue = tone.color(colors)
     val text = nockerlBadgeCountText(count)
     // Distinct local: the semantics receiver's `contentDescription` property shadows
     // the parameter inside the lambda (self-assignment trap).
@@ -60,13 +76,14 @@ fun NockerlBadge(
                 .semantics { this.contentDescription = accessibleName }
                 .defaultMinSize(minWidth = BADGE_MIN_SIZE, minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(hue),
+                .background(color),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = pickOnAccent(hue, colors),
+            fontWeight = NockerlLabelWeight,
+            color = LocalNockerlColors.current.inkOn(color),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -91,24 +108,40 @@ fun NockerlBadge(
     modifier: Modifier = Modifier,
     variant: NockerlBadgeVariant = NockerlBadgeVariant.SOFT,
     mono: Boolean = false,
+) = NockerlBadge(text, tone.color(LocalNockerlColors.current), modifier, variant, mono)
+
+/**
+ * The same with a [color] of your own, for something that has one, like a label that somebody has made. The words on a
+ * soft one are half that color and half the color of all other words on the card (`softInk`).
+ */
+@Composable
+fun NockerlBadge(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    variant: NockerlBadgeVariant = NockerlBadgeVariant.SOFT,
+    mono: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
-    val hue = tone.color(colors)
     val solid = variant == NockerlBadgeVariant.SOLID
+    val label = remember(text) { AnnotatedString(text).withLabels() }
     Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(if (solid) hue else hue.copy(alpha = BADGE_SOFT_WASH_ALPHA)),
+                .background(if (solid) color else color.copy(alpha = BADGE_SOFT_WASH_ALPHA)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text,
+            text = label,
             style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
-            color = if (solid) pickOnAccent(hue, colors) else softInk(hue, colors),
+            // The letters for code have only one weight.
+            fontWeight = if (mono) null else NockerlLabelWeight,
+            color = if (solid) colors.inkOn(color) else colors.softInk(color),
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+            inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )
     }
 }
@@ -126,6 +159,14 @@ fun NockerlBadgeDot(
     contentDescription: String,
     modifier: Modifier = Modifier,
     tone: NockerlBadgeTone = NockerlBadgeTone.DANGER,
+) = NockerlBadgeDot(contentDescription, tone.color(LocalNockerlColors.current), modifier)
+
+/** The same with a [color] of your own. */
+@Composable
+fun NockerlBadgeDot(
+    contentDescription: String,
+    color: Color,
+    modifier: Modifier = Modifier,
 ) {
     require(contentDescription.isNotBlank()) {
         "NockerlBadgeDot requires a non-empty accessible name: a bare dot has no text (design-laws §13)."
@@ -138,7 +179,7 @@ fun NockerlBadgeDot(
                 .semantics { this.contentDescription = accessibleName }
                 .size(BADGE_DOT_SIZE)
                 .clip(CircleShape)
-                .background(tone.color(LocalNockerlColors.current)),
+                .background(color),
     )
 }
 
@@ -208,23 +249,34 @@ fun NockerlLanguageBadge(
     modifier: Modifier = Modifier,
 ) {
     val label = nockerlLanguageLabel(language) ?: return
+    EdgedPill(remember(label) { AnnotatedString(label).withLabels() }, modifier)
+}
+
+/** A short fact in the letters for code, on a soft gray pill with a thin edge. */
+@Composable
+internal fun EdgedPill(
+    label: AnnotatedString,
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalNockerlColors.current
-    val gray = colors.onCardMuted
+    val tone = colors.onCardMuted
     Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(gray.copy(alpha = BADGE_SOFT_WASH_ALPHA))
-                .border(width = 1.dp, color = gray.copy(alpha = LANGUAGE_EDGE_ALPHA), shape = NockerlPillShape),
+                .background(tone.copy(alpha = BADGE_SOFT_WASH_ALPHA))
+                .border(width = 1.dp, color = tone.copy(alpha = PILL_EDGE_ALPHA), shape = NockerlPillShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.nockerlMono(),
-            color = softInk(gray, colors),
+            color = colors.softInk(tone),
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+            overflow = TextOverflow.Ellipsis,
+            inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).sayingLabels(label),
         )
     }
 }
@@ -250,5 +302,5 @@ private val BADGE_MIN_SIZE = 16.dp
 /** The fixed tonal wash: the same 0.15 wash client #1's source pills use (law §5). */
 private const val BADGE_SOFT_WASH_ALPHA = 0.15f
 
-/** The edge of the language badge. */
-private const val LANGUAGE_EDGE_ALPHA = 0.3f
+/** The edge of a pill in the letters for code. */
+private const val PILL_EDGE_ALPHA = 0.3f

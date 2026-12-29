@@ -50,13 +50,13 @@ const STYLES = `
    always-open inline + range calendars, so the popover has room to open below the field. */
 .nk-dp-demo { position: relative; font-family: var(--font-family-sans); color: var(--color-on-card); }
 .nk-dp-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, max-content)); gap: var(--space-8) var(--space-10); align-items: start; }
-.nk-dp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-dp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-dp-demo__out { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-3); }
 .nk-dp-demo__out b { color: var(--color-accent-primary); }
 
 /* The recessed trigger FIELD (it sinks, mirroring NockerlTextField). Persistent label above. */
 .nk-dp-field { display: flex; flex-direction: column; gap: var(--space-1); max-width: 280px; }
-.nk-dp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-dp-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-dp-trigger {
   display: flex; align-items: center; gap: var(--space-2);
   width: 100%; text-align: left; cursor: pointer; font: inherit;
@@ -104,7 +104,7 @@ const STYLES = `
 }
 /* header: month/year title + prev/next (the NockerlIconButton plain idiom) */
 .nk-dp-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-.nk-dp-cal__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); color: var(--color-on-card); }
+.nk-dp-cal__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
 .nk-dp-nav {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; padding: 0; cursor: pointer;
@@ -314,7 +314,7 @@ export default function DatePickerDemo() {
         onOpenChange={setOpenId}
         renderContent={() => (
           <Calendar floating view={popView} onViewChange={setPopView} selected={picked}
-            hint="Click a day · Esc / click trigger to close"
+            hint="Esc closes it"
             onPick={(d) => { setPicked(d); setPopView({ y: d.y, m: d.m }); popRef.current?.close(); }} />
         )}
       />
@@ -322,7 +322,7 @@ export default function DatePickerDemo() {
       <div className="nk-dp-demo__grid">
         {/* ── Field + popover (single) ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Field + popover · single date</p>
+          <p className="nk-dp-demo__lbl">A field that opens the calendar</p>
           <div className="nk-dp-pop">
             <div className="nk-dp-field">
               <span className="nk-dp-field__label" id="dp-trigger-lbl">Due date</span>
@@ -335,27 +335,27 @@ export default function DatePickerDemo() {
               </button>
             </div>
           </div>
-          <p className="nk-dp-demo__out">Selected: <b>{picked ? fmt(picked) : 'none'}</b></p>
+          <p className="nk-dp-demo__out">Chosen: <b>{picked ? fmt(picked) : 'none'}</b></p>
         </div>
 
         {/* ── Inline + min/max bounds (single) ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Inline · min/max bounds · today marked</p>
+          <p className="nk-dp-demo__lbl">Always open, with a first and a last day</p>
           <Calendar view={inlineView} onViewChange={setInlineView} selected={inline}
             min={minBound} max={maxBound}
-            hint="No past dates · selectable through Jun 30"
+            hint="From today to Jun 30"
             onPick={(d) => { setInline(d); setInlineView({ y: d.y, m: d.m }); }} />
-          <p className="nk-dp-demo__out">Selected: <b>{inline ? fmt(inline) : 'none'}</b></p>
+          <p className="nk-dp-demo__out">Chosen: <b>{inline ? fmt(inline) : 'none'}</b></p>
         </div>
 
         {/* ── Range selection ── */}
         <div>
-          <p className="nk-dp-demo__lbl">Range · start → end with in-range tint</p>
+          <p className="nk-dp-demo__lbl">From one day to another</p>
           <Calendar view={rView} onViewChange={setRView} rangeStart={rStart} rangeEnd={rEnd}
-            hint="Click start, then end · click again to restart"
+            hint="First the start, then the end"
             onPick={pickRange} />
           <p className="nk-dp-demo__out">
-            Range: <b>{rStart ? fmt(rStart) : '…'}</b> → <b>{rEnd ? fmt(rEnd) : '…'}</b>
+            Chosen: <b>{rStart ? fmt(rStart) : '…'}</b> → <b>{rEnd ? fmt(rEnd) : '…'}</b>
             {rStart && rEnd ? ` · ${Math.abs((+fromDay(rEnd) - +fromDay(rStart)) / 86400000) + 1} days` : ''}
           </p>
         </div>

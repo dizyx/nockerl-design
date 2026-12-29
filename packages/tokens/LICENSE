@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The bundled typefaces are licensed separately under the SIL Open Font License
-1.1, and their license texts ship alongside them:
-
-- Outfit — Copyright 2021 The Outfit Project Authors
-  (https://github.com/Outfitio/Outfit-Fonts)
-- Space Mono — Copyright 2016 The Space Mono Project Authors
-  (https://github.com/googlefonts/spacemono)

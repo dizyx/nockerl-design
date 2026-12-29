@@ -1,62 +1,55 @@
 /**
- * NockerlSelect, the Tier-3 SINGLE-VALUE picker composite. ONE home for the plainest
- * picker: pick ONE value from a fixed list. The trigger is a recessed WELL *button*
- * showing the chosen value (or a placeholder) + a chevron; pressing it drops a LIFTED
- * popover listbox; clicking an option selects it, closes the popover, and stamps a CHECK
- * on the chosen row. No text entry, no multi, no actions. It is deliberately distinct from
- * its neighbours:
- *   • combobox     = a text-field WELL you TYPE to filter (autocomplete).
- *   • multi-select = token chips + per-row CHECKBOXES + Select-all (manage a SET).
- *   • menu         = action items (icons + hints + submenus), not a value picker.
- * NockerlSelect shows the selected value in the trigger and a check on one option. That is
- * the whole job. (No filter: that's the combobox.)
+ * NockerlSelect chooses one thing from a list: a model, a provider, a theme. The field shows what is chosen, and a click
+ * on it opens the list.
  *
- * It COMPOSES the real controls: NockerlWell (the recessed field trigger, which supplies fill /
- * border / radius / inner sink shadow + top catch-light / hover / cyan focus OUTLINE ring /
- * error red border + ring / disabled), NockerlListboxOption (each flat option ROW, an
- * a11y-correct role=option), NockerlSurface (variant="panel" for the lifted popover card's bg /
- * hairline / panel radius / sheen), and NockerlIcon (the chevron + the warning glyph). This
- * component supplies only the trigger chrome, the popover position + open motion + chevron
- * flip, the group headers, and the keyboard model.
+ * The list lies above the whole page (`Above.tsx`), so no column and no dialog cuts it off. It is as wide as its field
+ * and stands right below it, or above it when there is no room below. The label and the line of help can still be read.
  *
- * Design laws encoded here (do not re-derive in a demo):
- *   - the trigger SINKS / the popover LIFTS (one light source); depth = neutral drop shadow
- *     + top catch-light ONLY (no glow / colored shadow).
- *   - a SELECTED option = a cyan EDGE + cyan ink + a trailing check, never a fill, while the
- *     ACTIVE keyboard row = neutral wash + cyan ring (selection != activation).
- *   - error = a warm border + icon + message (color + icon + text, never color alone).
- *   - fills are STATIC: only brightness / transform / opacity animate; the popover open +
- *     chevron flip freeze under prefers-reduced-motion.
- *   - leading status dots use STATUS tokens only, because cyan is reserved for the selected
- *     check (selection != status on color).
+ * For two to five short things there is `NockerlSegmentedControl`, for a few that need an explanation
+ * `NockerlRadioGroup`, and for actions `NockerlMenu`.
  *
- * A11y: role=combobox trigger (aria-haspopup=listbox, aria-expanded, -controls,
- * -activedescendant, aria-invalid on error); role=listbox popover; role=option rows
- * (aria-selected / aria-disabled). Keyboard: Enter/Space/Down open; Up/Down move the active
- * option; Home/End jump; typeahead by first letter; Enter selects; Esc closes + restores
- * focus to the trigger; focus-visible ring throughout.
+ * How it looks:
+ *   - The field is sunken, and the list is raised, with a neutral shadow and a light edge at the top.
+ *   - The chosen entry has a cyan edge, cyan words and a check at its end, but no fill. The entry at which the keys are has
+ *     a neutral ground and a thin cyan ring. One entry can be both.
+ *   - An error is red, and has a sign and words. A color alone tells nobody anything.
+ *   - The dot of an entry has the color of a status.
+ *   - Only place, size and opacity move, and with less motion nothing does.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token);
- * literals remain only for pure geometry.
+ * The focus stays on the button all the time, and `aria-activedescendant` says at which entry the keys are. Enter, Space
+ * and the arrows open the list. In it, the arrows, Home, End and the first letters go to an entry, Enter and Space take
+ * it, and Escape and Tab close the list without taking one. While it is closed, the first letters take an entry at once, as
+ * in the list of a browser.
+ *
+ * Every color, size and font is a token. The few numbers are only geometry.
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlWell } from '../primitives/Well.js';
+import { AboveAll } from '../behaviors/Above.js';
 import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropdown, follow } from '../place.js';
+import { isLetter, Typed } from '../typing.js';
 
 export type NockerlSelectStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 export type NockerlSelectSize = 'sm' | 'md';
 
 export interface NockerlSelectOption {
-  value: string; // stable identity + the value carried into the trigger
-  label: string; // primary line: the option's accessible name (label.large)
-  secondary?: string; // supporting line under the label (body.small)
-  status?: NockerlSelectStatus; // leading status mark: status colors only, never cyan
-  group?: string; // bucket; options sharing a group render under one header
-  disabled?: boolean; // inert + still legible (never invisible)
+  /** Names the entry. `onChange` is called with it. */
+  value: string;
+  /** The words of the entry. */
+  label: string;
+  /** A smaller line below them. */
+  secondary?: string | undefined;
+  /** A dot before the words, in the color of a status. The field shows the one of the chosen entry, too. */
+  status?: NockerlSelectStatus | undefined;
+  /** The heading above it, when `grouped` is on. Entries of the same group follow each other. */
+  group?: string | undefined;
+  /** Shows the entry, but nobody can choose it. */
+  disabled?: boolean | undefined;
 }
 
 // Leading status dots use STATUS tokens only. Cyan is reserved for the selected
@@ -69,18 +62,21 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
   idle: 'var(--color-divider)',
 };
 
+/** How high the list gets, in pixels. A longer one scrolls. */
+const HIGH = 248;
+
 // The trigger WELL sinks; the popover CARD lifts. Fills are static: only brightness /
 // transform / opacity animate. All values are tokens; the dark stage resolves cyan to #0cc0df.
 // The recessed-well recipe lives in NockerlWell; the lifted-panel recipe lives in NockerlSurface;
 // the option-row recipe lives in NockerlListboxOption. This block keeps ONLY the chrome those
 // primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
-.nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
+.nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
 /* Vertical-stack rhythm between consecutive selects. :where() keeps it at ZERO specificity
    so a horizontal-row / grid container neutralizes it with a plain class (space via gap).
    Otherwise it leaks into a row and the first select rides higher. */
 :where(.nk-sel + .nk-sel) { margin-top: var(--space-5); }
-.nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* The TRIGGER: a recessed WELL (fields sink). It is a BUTTON, not an input (you pick,
    you don't type). The recessed-well recipe (fill / border / radius / inner sink shadow +
    top catch-light / hover / cyan focus OUTLINE ring / error red border + ring / disabled)
@@ -91,6 +87,9 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-well.nk-sel__trigger { width: 100%; text-align: left; cursor: pointer; color: var(--color-on-card); font: inherit; }
 .nk-well.nk-sel__trigger--md { min-height: var(--size-min-touch); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
 .nk-well.nk-sel__trigger--sm { min-height: 34px; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }
+/* The well has our ring for the focus, and the one of the browser came on top of it. With the high contrast of Windows,
+   shadows are gone, and this line gets a color. */
+.nk-well.nk-sel__trigger:focus-visible { outline: var(--space-0-5) solid transparent; }
 /* disabled: NockerlWell draws the flat recessed treatment; the trigger only tints its own
    descendants and swaps the cursor. Two-class specificity so it beats NockerlWell's hover. */
 .nk-well.nk-sel__trigger.is-disabled { cursor: not-allowed; }
@@ -105,7 +104,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__placeholder { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 /* the trailing chevron flips when open (transform, an interpolatable prop). Mirrors Android ArrowDropDown / Swift chevron. */
-.nk-sel__chev { flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
+.nk-sel__chev { box-sizing: border-box; flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
 .nk-sel__trigger.is-open .nk-sel__chev { transform: rotate(180deg); }
 /* An OPEN trigger is a SELECTION state ("a choice is in progress"), not a focus state,
    so its EDGE takes the thin selection weight, matching the Swift/Compose twins and the
@@ -117,16 +116,19 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__chev svg { display: block; width: 18px; height: 18px; }
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
 /* The LIFTED popover CARD: depth lives here (neutral drop shadow + top catch-light, never a glow).
-   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only position + motion. */
-.nk-sel__pop { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 20; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard); }
+   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only the motion. It comes out of
+   its field, so above it, it comes from below. */
+.nk-sel__pop { position: absolute; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard); }
 @keyframes nk-sel-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
-.nk-sel__list { list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
+.nk-sel__pop[data-side="top"] { transform-origin: bottom center; animation-name: nk-sel-pop-up; }
+@keyframes nk-sel-pop-up { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
+.nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: ${HIGH}px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
-.nk-sel__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
-.nk-sel__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
+.nk-sel__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-status-error); }
 .nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
@@ -137,6 +139,7 @@ export const NOCKERL_SELECT_STYLES = `
 
 // ─── Inline glyphs (stroke icons in currentColor, so each slot tints correctly) ──
 const IconChevron = <NockerlIcon path="m6 9 6 6 6-6" />;
+// Feather: alert-triangle.
 const IconWarn = <NockerlIcon><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></NockerlIcon>;
 
 interface OptionRowProps {
@@ -156,43 +159,41 @@ function OptionRow({ option: o, id, selected, active, onActivate, onCommit }: Op
       disabled={o.disabled ?? false}
       onActivate={onActivate}
       onSelect={onCommit}
-      {...(o.secondary !== undefined ? { secondary: o.secondary } : {})}
-      {...(o.status !== undefined ? { status: o.status } : {})}
+      secondary={o.secondary}
+      status={o.status}
     />
   );
 }
 
 export interface NockerlSelectProps {
-  /** Persistent label above the trigger, never a placeholder. */
+  /** What there is to choose. It stands above the field. */
   label: string;
-  /** The fixed set to pick one from. */
+  /** What there is to choose from, in this order. */
   options: NockerlSelectOption[];
-  /** The chosen value, or null for the empty/placeholder state. */
+  /** The `value` of the chosen one, or `null` while nothing is chosen. */
   value: string | null;
-  /** Commit a single selection (the option value), then close the popover. */
+  /** Called with the `value` of the one that somebody chooses. */
   onChange: (value: string) => void;
-  /** Shown when nothing is selected (label still persists above). */
-  placeholder?: string;
-  /** Quiet supporting line under the well. */
-  helperText?: string;
-  /** When set, the field reads invalid (warm border + icon + this message). */
-  errorText?: string;
-  /** Control height + type: 'md' (44px) | 'sm' (34px). */
-  size?: NockerlSelectSize;
-  /** Bucket options under their `group` header. */
-  grouped?: boolean;
-  /** Inert + still legible (never invisible). */
-  disabled?: boolean;
+  /** Stands in the field while nothing is chosen. */
+  placeholder?: string | undefined;
+  /** A line below the field. An error takes its place. */
+  helperText?: string | undefined;
+  /** What is wrong. The edge of the field turns red, and these words stand below it. */
+  errorText?: string | undefined;
+  /** `md` is 44 high. `sm` is 34, with smaller letters. */
+  size?: NockerlSelectSize | undefined;
+  /** Shows the `group` of the entries as a heading above them. */
+  grouped?: boolean | undefined;
+  /** Dims the field, and nobody can open it. */
+  disabled?: boolean | undefined;
 }
 
 /**
- * A single Nockerl select is the plainest picker (one value from a fixed list, no typing).
- * The trigger is a recessed NockerlWell button; the popover is a lifted NockerlSurface listbox
- * of NockerlListboxOption rows; the chosen option carries a cyan check. Click or keyboard
- * (Enter/Down open, Up/Down/Home/End + type a letter to move, Enter selects, Esc closes).
+ * Chooses one thing from a list:
  *
- * No forwardRef (API convention): NockerlSelect is a stateful controller with no single stable
- * root element a forwarded ref would point at (the trigger owns its own ref internally).
+ * <NockerlSelect label="Model" options={models} value={model} onChange={setModel} />
+ *
+ * No forwardRef: a label, a button and a line of help are three things, and a ref could only mean one of them.
  */
 export function NockerlSelect({
   label, options, value, onChange, placeholder = 'Select…', helperText,
@@ -201,9 +202,12 @@ export function NockerlSelect({
   const id = useId();
   const listId = `${id}-list`;
   const errId = `${id}-err`;
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const typeahead = useRef<{ buf: string; at: number }>({ buf: '', at: 0 });
+  const [typed] = useState(() => new Typed());
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false); // tracked focus → NockerlWell's is-focus ring (mirrors NockerlTextField)
   const [active, setActive] = useState(0); // index into `navigable` (the keyboard cursor)
@@ -220,48 +224,65 @@ export function NockerlSelect({
     const i = navigable.findIndex((o) => o.value === value);
     setActive(i >= 0 ? i : 0);
     setOpen(true);
+    // The keys go to the button. Safari gives it no focus when somebody clicks on it, and then nobody needs a ring either.
+    triggerRef.current?.focus({ focusVisible: false });
   };
-  const close = (restoreFocus = true) => {
+  // The focus was on the button all the time.
+  const close = useCallback(() => {
+    typed.forget();
     setOpen(false);
-    if (restoreFocus) triggerRef.current?.focus();
-  };
+  }, [typed]);
   const commit = (option: NockerlSelectOption) => {
     if (option.disabled) return;
     onChange(option.value);
     close();
   };
 
-  // Typeahead: jump to the next option whose label starts with the typed run
-  // (the standard listbox affordance; this is select's only "typing", not a filter).
-  const onType = (key: string) => {
-    const now = Date.now();
-    const t = typeahead.current;
-    t.buf = now - t.at > 600 ? key : t.buf + key;
-    t.at = now;
-    const q = t.buf.toLowerCase();
-    const from = t.buf.length === 1 ? active + 1 : active; // repeat-key cycles
-    for (let n = 0; n < navigable.length; n += 1) {
-      const idx = (from + n) % navigable.length;
-      if (navigable[idx]!.label.toLowerCase().startsWith(q)) { setActive(idx); break; }
-    }
-  };
-
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
     const k = e.key;
+    const names = navigable.map((o) => o.label);
     if (!open) {
-      if (k === 'Enter' || k === ' ' || k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); openPop(); }
+      // A space in the middle of a name belongs to it, and does not open the list.
+      if (k === 'Enter' || (k === ' ' && !typed.goesOn) || k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); openPop(); }
+      else if (isLetter(e)) {
+        e.preventDefault();
+        const next = navigable[typed.add(k, names, navigable.findIndex((o) => o.value === value))];
+        if (next && next.value !== value) onChange(next.value);
+      }
       return;
     }
     if (k === 'ArrowDown') { e.preventDefault(); setActive((i) => clampActive(i + 1)); }
     else if (k === 'ArrowUp') { e.preventDefault(); setActive((i) => clampActive(i - 1)); }
     else if (k === 'Home') { e.preventDefault(); setActive(0); }
     else if (k === 'End') { e.preventDefault(); setActive(navigable.length - 1); }
-    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (navigable[active]) commit(navigable[active]!); }
-    else if (k === 'Escape') { e.preventDefault(); close(); }
-    else if (k === 'Tab') { close(false); } // Tab commits nothing, just dismisses
-    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); onType(k); }
+    else if (k === 'Enter' || (k === ' ' && !typed.goesOn)) { e.preventDefault(); if (navigable[active]) commit(navigable[active]!); }
+    else if (k === 'Tab') close(); // Tab commits nothing, just dismisses
+    else if (isLetter(e)) {
+      e.preventDefault();
+      const to = typed.add(k, names, active);
+      if (to >= 0) setActive(to);
+    }
   };
+
+  // As wide as the field and right below it, or right above it when there is no room, and lower when there is none
+  // anywhere. The label and the line of help belong to the field, so the list never covers them.
+  useLayoutEffect(() => {
+    const [root, layer, pop, list] = [rootRef.current, layerRef.current, popRef.current, listRef.current];
+    if (!open || !root || !layer || !pop || !list) return;
+    const put = (): void => {
+      const field = root.getBoundingClientRect();
+      const room = layer.getBoundingClientRect();
+      const edges = pop.offsetHeight - list.offsetHeight;
+      const { side, from, high } = dropdown(field, Math.min(list.scrollHeight, HIGH) + edges, room.height, { gap: 4, edge: 8 });
+      const [left, right] = [field.left, room.width - field.right];
+      pop.dataset['side'] = side;
+      pop.style.inset = side === 'bottom' ? `${from}px ${right}px auto ${left}px` : `auto ${right}px ${room.height - from}px ${left}px`;
+      list.style.maxHeight = `${Math.min(HIGH, high - edges)}px`;
+    };
+    put();
+    return follow(root, pop, put, close);
+  }, [open, options, close]);
 
   // Keep the active row scrolled into view as the cursor moves.
   useEffect(() => {
@@ -296,7 +317,7 @@ export function NockerlSelect({
   });
 
   return (
-    <div className="nk-sel">
+    <div ref={rootRef} className="nk-sel">
       <label className="nk-sel__label" id={`${id}-lbl`}>{label}</label>
       <NockerlWell
         as="button"
@@ -317,7 +338,7 @@ export function NockerlSelect({
         onClick={() => (open ? close() : openPop())}
         onKeyDown={onKeyDown}
         onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); if (open) setOpen(false); }}
+        onBlur={() => { setFocused(false); close(); }}
       >
         {selectedOption?.status && (
           <span className="nk-sel__lead" aria-hidden="true">
@@ -333,11 +354,14 @@ export function NockerlSelect({
       </NockerlWell>
 
       {open && !disabled && (
-        <NockerlSurface variant="panel" level={3} className="nk-sel__pop">
-          <ul ref={listRef} className="nk-sel__list" id={listId} role="listbox" aria-labelledby={`${id}-lbl`}>
-            {rows}
-          </ul>
-        </NockerlSurface>
+        <AboveAll layerRef={layerRef} buttonRef={triggerRef} open onDismiss={close}>
+          {/* The focus stays on the button, whatever somebody presses in here: a heading, or the bar on the right. */}
+          <NockerlSurface ref={popRef} variant="panel" level={3} className="nk-sel__pop" onMouseDown={(e) => e.preventDefault()}>
+            <ul ref={listRef} className="nk-sel__list" id={listId} role="listbox" aria-labelledby={`${id}-lbl`}>
+              {rows}
+            </ul>
+          </NockerlSurface>
+        </AboveAll>
       )}
 
       {(errorText || helperText) && (

@@ -35,30 +35,16 @@ import { dropShadow } from '../dropShadow.js';
 export type { AlertIntent } from '../alertIntents.js';
 
 export interface NockerlStatusDiscProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
-  /** Semantic intent that binds the coin fill from the shared ALERT_INTENT map. */
+  /** What it says. It decides the color: `info` is cyan, `success` green, `warning` yellow, `error` red and `notice` orange. */
   intent: AlertIntent;
-  /** The knockout glyph (a FILLED/stroke svg in currentColor, which inherits the canvas ink). */
+  /** The icon in it, an svg in `currentColor`. */
   children?: ReactNode;
-  /**
-   * Raw fill override for a tone with NO shared-map peer (e.g. Banner's local
-   * `neutral` = on-card). When set it wins over `ALERT_INTENT[intent].color`.
-   */
-  color?: string;
-  /**
-   * Optional CSS length for the disc's top margin, the line-box centring nudge a
-   * multi-line alert uses to align the coin to its first text line. Omit for a bare,
-   * standalone coin (no nudge).
-   */
-  lineNudge?: string;
-  /**
-   * Render the coin RECESSED (an inset well) instead of a raised filled coin: the
-   * intent color leaves the fill for the GLYPH + a soft status wash + a whisper status
-   * border, and the lift flips to an inner top shade (the EmptyState-well treatment).
-   * The persistent inline **banner** uses this: informational + non-interactive (the
-   * icon-interactivity canon) while status still lives in a DISC (Law 6). Default
-   * false = the raised filled coin the toast / callout / transcript keep.
-   */
-  inset?: boolean;
+  /** Another color than the one of `intent`. */
+  color?: string | undefined;
+  /** Moves it up or down by a CSS length, so that it stands beside the first line of a longer text. */
+  lineNudge?: string | undefined;
+  /** Sunk into its ground, with the color on the icon and not on the whole circle, as in the banner. */
+  inset?: boolean | undefined;
 }
 
 // The canonical disc recipe, lifted VERBATIM from BannerDemo's .nk-bn__disc so the

@@ -1,18 +1,13 @@
 ---
 title: Key-value
 description: Facts about one thing, each a label and its value. What a tool was given, or what is known about a session.
-status: approved
-platforms: [web]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import KeyValueDemo from '../../../components/demos/KeyValueDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <KeyValueDemo client:visible />
@@ -22,8 +17,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **A long text is cut after four lines,** with "Show all" below it. `maxLines` changes the four.
 - **Several lines stand in a [code block](/components/code-block/),** as a script or a part of a file. That happens by itself when
   the text has a line break.
-- **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. It is always
-  there, also on a phone, where no mouse could bring it out.
+- **What somebody may want to copy has a button for it:** everything in the letters for code, and every long text. With a mouse
+  it comes out when you point at the row. On a phone it is always there. In a card, only what has a `copyText` has one.
 - **It stands there exactly as it is,** with every space, because somebody may have to allow it. Even
   [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label. `false` and `0` are values,
   a list has ", " between its texts, and an empty text says "Empty". Only what is not there says "Not set".
@@ -81,6 +76,51 @@ export function Facts() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlBadge
+import com.dizyx.nockerl.design.components.NockerlBadgeTone
+import com.dizyx.nockerl.design.components.NockerlKeyValue
+import com.dizyx.nockerl.design.components.NockerlKeyValueItem
+import com.dizyx.nockerl.design.components.NockerlKeyValueSize
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolFamily
+import com.dizyx.nockerl.design.components.NockerlToolStatus
+import com.dizyx.nockerl.design.tokens.NockerlCard
+
+// In a card: what a tool was given.
+NockerlToolCard(
+    name = "Edit",
+    icon = Icons.Outlined.Edit,
+    family = NockerlToolFamily.SHELL_FS,
+    status = NockerlToolStatus.DONE,
+) {
+    NockerlKeyValue(
+        items = listOf(
+            NockerlKeyValueItem("file_path", path, mono = true),
+            NockerlKeyValueItem("new_string", newText),
+            NockerlKeyValueItem("replace_all", replacesAll),
+        ),
+        size = NockerlKeyValueSize.COMPACT,
+    )
+}
+
+// On a surface of its own. A value can be anything.
+NockerlCard {
+    NockerlKeyValue(
+        items = listOf(
+            NockerlKeyValueItem("Status") {
+                NockerlBadge("Running", NockerlBadgeTone.SUCCESS)
+            },
+            NockerlKeyValueItem("Session", session.id, mono = true),
+            NockerlKeyValueItem("Ended", session.ended),
+        ),
+    )
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -93,25 +133,60 @@ export function Facts() {
 <PropsTable nameLabel="Field" component="NockerlKeyValueItem" of="NockerlKeyValueItem" />
 
 </Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlKeyValue"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'items', type: 'List<NockerlKeyValueItem>', required: true, description: 'The facts, from the first to the last.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'size', type: 'NockerlKeyValueSize', default: 'NockerlKeyValueSize.REGULAR', description: '<code>COMPACT</code> inside of a card.' },
+    { name: 'layout', type: 'NockerlKeyValueLayout', default: 'NockerlKeyValueLayout.AUTO', description: 'Where the labels stand. <code>AUTO</code> puts them above the values when there is little room.' },
+    { name: 'maxLines', type: 'Int', default: '4', description: 'A longer value is cut after so many lines, with "Show all" below it.' },
+  ]}
+/>
+
+One fact:
+
+<PropsTable
+  of="NockerlKeyValueItem"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What it is: "Model", or the name of a parameter.' },
+    { name: 'value', type: 'Any?', default: 'null', description: 'A text, a number, <code>true</code> or <code>false</code>, or a list of them. Without it, it says "Not set".' },
+    { name: 'mono', type: 'Boolean', default: 'false', description: 'In the letters for code: an id, a path, a number of tokens. In the regular size it can be copied.' },
+    { name: 'copyText', type: 'String?', default: 'null', description: 'What is copied, when that is something else than the value. It brings the button, in the compact size, too.' },
+    { name: 'content', type: '(@Composable () -> Unit)?', default: 'null', description: 'Anything else instead of a value: a badge, a link, a name with its picture.' },
+  ]}
+/>
+
+**Take a text out of its JSON first.** A `JsonPrimitive` would stand there with its quotes, and `content` is the text
+without them.
+
+</Fragment>
 </DocTabs>
 
 ## Where it stands
 
-| | `size="compact"` | `size="regular"` |
+| | `compact` | `regular` |
 | --- | --- | --- |
 | **For** | A card, a popover | A surface of its own, a panel |
-| **Values** | 12 pixels, `96` for the labels | 14 pixels, `112` for the labels |
+| **Values** | Letters of 12 | Letters of 14 |
+| **The column of the labels** | As wide as the widest of them, and 96 at most | 112 |
 | **Between two facts** | A little space | A thin line |
+| **A copy button** | Only with a `copyText` | For everything in the letters for code, and for long texts |
 | **At its sides** | Nothing, because the card has room of its own | 16, so give it a surface without room of its own |
 
-**The label stands beside its value.** When the list is narrower than 360 pixels, it goes above it, so that the value gets
-the whole width. That happens by itself, and depends on the list and not on the window. `layout` turns it off.
+**The label stands beside its value.** When the list is narrower than 360, it goes above it, so that the value gets the whole
+width. That happens by itself, and depends on the list and not on the window. `layout` turns it off. On a surface of its own,
+the label is a small heading in capitals there. In a card it stays as it is, because there it is often the name of a field.
 
 A value that begins with a picture has its words beside it, so an avatar and a name need nothing around them:
-`<><NockerlAvatar name={name} size="xs" /> {name}</>`.
+`<><NockerlAvatar name={name} size="xs" /> {name}</>`, or on Kotlin the two of them in the `content`.
 
-A parameter can have an object inside, and React shows no objects. `JSON.stringify(value, null, 2)` makes a text with several
-lines of it, and that stands in a code block.
+A parameter can have an object inside. Make a text with several lines of it, with `JSON.stringify(value, null, 2)` or with
+`prettyPrint` on Kotlin, and it stands in a code block. React shows no objects, and Kotlin would put all of it into one line.
 
 ## Key-value or a table
 
@@ -119,7 +194,7 @@ One thing with many facts is a key-value list. Others call it a description list
 same facts are a [table](/components/table/), because there somebody wants to compare them.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlKeyValue`.
-- **Kotlin:** has none yet.
+- **Web and Kotlin:** ship the same `NockerlKeyValue`. On the web, `value` can also be an element. On Kotlin, that is `content`.
+- **With larger letters,** Kotlin makes the column of the labels wider, and they go above the values earlier.
 - **Swift:** has none. `LabeledContent` of SwiftUI does the same from macOS 13 on.
 </DocCallout>

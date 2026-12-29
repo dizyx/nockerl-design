@@ -30,33 +30,33 @@ import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 export type NockerlLinkVariant = 'default' | 'muted';
 
 export interface NockerlLinkProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'onClick'> {
-  /** Visible link text. */
+  /** The words. */
   children: React.ReactNode;
-  /** Destination. The default `#` is a placeholder: a click on it does nothing. */
-  href?: string;
-  /** Emphasis: cyan accent (default) or subtle/inherit-color (muted). */
-  variant?: NockerlLinkVariant;
-  /** Renders on a cyan accent surface, so text flips to the on-accent token. */
-  onAccent?: boolean;
-  /** Force the visited (already-read) treatment regardless of history: the recede
-   *  state a real visited link earns via :visited. For docs/showcase + tests. */
-  visited?: boolean;
-  /** Marks the link as external: adds the ↗ glyph + target/rel + a11y hint. */
-  external?: boolean;
-  /** Inert + clearly-seen (never invisible) state. aria-disabled, not focusable. */
-  disabled?: boolean;
-  /** Optional leading glyph (e.g. a download icon), baseline-aligned. */
-  leadingIcon?: React.ReactNode;
+  /** Where it goes. With the default, a click does nothing. */
+  href?: string | undefined;
+  /** `default` is cyan. `muted` has the color of the text around it, for a link that counts less. */
+  variant?: NockerlLinkVariant | undefined;
+  /** For a link on a cyan ground. */
+  onAccent?: boolean | undefined;
+  /** Looks as if somebody had been there. The browser does that by itself, for every `href` that somebody has opened. */
+  visited?: boolean | undefined;
+  /** Opens in a new tab. A small arrow behind the words says so, and a screen reader hears it. */
+  external?: boolean | undefined;
+  /** Dims the link, and it goes nowhere. */
+  disabled?: boolean | undefined;
+  /** An icon before the words. */
+  leadingIcon?: React.ReactNode | undefined;
   /**
    * Runs before the browser goes to `href`. To go there with your own router, call
    * `event.preventDefault()` in it.
    */
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
 }
 
 // Links carry emphasis through TEXT, never a fill. Feedback animates the color's
@@ -104,7 +104,7 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk--muted:hover { color: var(--color-accent-primary); text-decoration-color: currentColor; filter: none; }
 
 /* On an ON-ACCENT surface, the cyan tile flips link text to the contrast label */
-.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-semibold);
+.nk-lnk--on-accent { color: var(--color-on-accent); font-weight: var(--font-weight-medium);
   text-decoration-color: color-mix(in srgb, var(--color-on-accent) 55%, transparent); }
 .nk-lnk--on-accent:hover { color: var(--color-on-accent); filter: brightness(1.12); text-decoration-color: currentColor; }
 .nk-lnk--on-accent:focus-visible { outline-color: var(--color-on-accent); }
@@ -122,6 +122,7 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk__icon svg { width: 1em; height: 1em; display: block; }
 .nk-lnk__icon--lead { margin-right: 0.3em; }
 .nk-lnk__icon--ext  { margin-left: 0.18em; }
+.nk-lnk__said { ${ONLY_SAID} }
 /* the external glyph keeps full opacity but never underlines (it's not text) */
 .nk-lnk { text-decoration-skip-ink: auto; }
 
@@ -131,6 +132,7 @@ export const NOCKERL_LINK_STYLES = `
 `;
 
 // ─── Inline glyphs (stroke icons in currentColor, so each link tints them) ───
+// Lucide: external-link.
 const IconExternal = (
   <NockerlIcon>
     <path d="M14 5h5v5" />
@@ -202,9 +204,7 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
           <span className="nk-lnk__icon nk-lnk__icon--ext" aria-hidden="true">
             {IconExternal}
           </span>
-          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-            (opens in a new tab)
-          </span>
+          <span className="nk-lnk__said">(opens in a new tab)</span>
         </>
       )}
       <ComponentStyles name="link" css={NOCKERL_LINK_STYLES} />

@@ -63,14 +63,14 @@ const STYLES = `
   width: var(--space-10); height: var(--space-10); border-radius: var(--radius-pill);
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card-surface3); color: var(--color-on-card);
-  font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
 }
 
 /* ── demo scaffolding ── */
 .nk-badge-demo__row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .nk-badge-demo__row--tight { gap: var(--space-3); }
 .nk-badge-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-badge-demo__lbl + .nk-badge-demo__row { margin-bottom: var(--space-6); }
 /* spacing wrapper around a NockerlDivider; the rule itself is drawn by the primitive */
 .nk-badge-demo__sep { margin: var(--space-2) 0 var(--space-6); }
@@ -157,7 +157,7 @@ export default function BadgeDemo() {
       <style>{STYLES}</style>
 
       {/* ── LIVE: the canonical inbox bell (BadgedBox) ───────────────────── */}
-      <p className="nk-badge-demo__lbl">Live: drive the inbox count (0 → dot · 1-99 → number · 100+ → 99+)</p>
+      <p className="nk-badge-demo__lbl">Try it: a dot at 0, then the number, and 99+ from 100 on</p>
       <div className="nk-badge-demo__row">
         <div className="nk-badge-demo__panel nk-badge-demo__panel-on">
           <Anchored
@@ -186,9 +186,7 @@ export default function BadgeDemo() {
         </div>
       </div>
       <p className="nk-badge-demo__live" style={{ marginTop: 'calc(var(--space-2) * -1)', marginBottom: 'var(--space-6)' }}>
-        Bell shows{' '}
-        <b>{count === 0 ? 'an unseen dot' : count > 99 ? '99+' : `${count} unread`}</b>. The badge pops in on change, frozen
-        under reduced-motion.
+        On the bell: <b>{count === 0 ? 'a dot' : count > 99 ? '99+' : `${count} unread`}</b>
       </p>
 
       <div className="nk-badge-demo__sep">
@@ -196,7 +194,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── anchored: icon + avatar, count + dot ─────────────────────────── */}
-      <p className="nk-badge-demo__lbl">Anchored: pinned to a host corner (count + dot), ringed to punch out</p>
+      <p className="nk-badge-demo__lbl">On a corner</p>
       <div className="nk-badge-demo__row">
         <div className="nk-badge-demo__cell">
           <Anchored badge={<NockerlBadge count={4} tone="danger" anchored />}>
@@ -204,7 +202,7 @@ export default function BadgeDemo() {
               {IconBell}
             </span>
           </Anchored>
-          <span className="nk-badge-demo__cap">count</span>
+          <span className="nk-badge-demo__cap">a number</span>
         </div>
         <div className="nk-badge-demo__cell">
           <Anchored badge={<NockerlBadge count={128} tone="accent" anchored />}>
@@ -212,7 +210,7 @@ export default function BadgeDemo() {
               {IconBell}
             </span>
           </Anchored>
-          <span className="nk-badge-demo__cap">overflow</span>
+          <span className="nk-badge-demo__cap">more than 99</span>
         </div>
         <div className="nk-badge-demo__cell">
           <Anchored badge={<NockerlBadge dot tone="success" anchored />}>
@@ -220,7 +218,7 @@ export default function BadgeDemo() {
               PM
             </span>
           </Anchored>
-          <span className="nk-badge-demo__cap">dot · avatar</span>
+          <span className="nk-badge-demo__cap">a dot</span>
         </div>
         <div className="nk-badge-demo__cell">
           <Anchored badge={<NockerlBadge dot tone="warning" anchored />}>
@@ -228,12 +226,12 @@ export default function BadgeDemo() {
               {IconBell}
             </span>
           </Anchored>
-          <span className="nk-badge-demo__cap">dot · icon</span>
+          <span className="nk-badge-demo__cap">a dot</span>
         </div>
       </div>
 
       {/* ── standalone count + dot ───────────────────────────────────────── */}
-      <p className="nk-badge-demo__lbl">Standalone: inline, named for assistive tech</p>
+      <p className="nk-badge-demo__lbl">Alone</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         <NockerlBadge count={1} tone="accent" ariaLabel="1 item" />
         <NockerlBadge count={12} tone="info" ariaLabel="12 items" />
@@ -244,7 +242,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── solid status labels: every tone ──────────────────────────────── */}
-      <p className="nk-badge-demo__lbl">Solid label: filled hue + contrast label (accent · info · success · warning · danger · neutral)</p>
+      <p className="nk-badge-demo__lbl">Words with a full fill</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {TONES.map((t) => (
           <NockerlBadge key={t} label={t} tone={t} variant="solid" ariaLabel={t} />
@@ -252,7 +250,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── soft status labels: the inline-pill idiom ────────────────────── */}
-      <p className="nk-badge-demo__lbl">Soft label: a light wash of the hue, and words you can read on it</p>
+      <p className="nk-badge-demo__lbl">Words with a light fill</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {TONES.map((t) => (
           <NockerlBadge key={t} label={t} tone={t} variant="soft" ariaLabel={t} />
@@ -260,7 +258,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── sizes ────────────────────────────────────────────────────────── */}
-      <p className="nk-badge-demo__lbl">Sizes: sm · md (count, dot, and label)</p>
+      <p className="nk-badge-demo__lbl">The two sizes</p>
       <div className="nk-badge-demo__row">
         <div className="nk-badge-demo__cell">
           <div className="nk-badge-demo__row nk-badge-demo__row--tight">
@@ -281,7 +279,7 @@ export default function BadgeDemo() {
       </div>
 
       {/* ── language tags: the hue-free code tag (metadata, never status) ──── */}
-      <p className="nk-badge-demo__lbl">Language: the hue-free code tag (a language is metadata, never a status color · always lowercase mono)</p>
+      <p className="nk-badge-demo__lbl">The language of a piece of code</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {LANGS.map((l) => (
           <NockerlLanguageBadge key={l} language={l} />
@@ -291,7 +289,7 @@ export default function BadgeDemo() {
       {/* ── app-configured tag colors: the APP supplies its own
              language→color mapping via the color prop; the framework ships no map.
              Status hues are permitted for this one case (identity metadata, not state). */}
-      <p className="nk-badge-demo__lbl">Language · app-configured color (optional): the app supplies its own mapping via the color prop</p>
+      <p className="nk-badge-demo__lbl">The same with colors of your own</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {LANGS.map((l, i) => (
           <NockerlLanguageBadge key={l} language={l} color={APP_LANG_COLORS[i % APP_LANG_COLORS.length]} />

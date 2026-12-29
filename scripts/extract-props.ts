@@ -47,7 +47,7 @@
  *     "types": { "NockerlKeyValueItem": { …the same… } }
  *   }
  *
- * `types` has the exported interfaces that are no props: what one item of a list looks like, for a table of its own.
+ * `types` has the published interfaces that are no props: what one item of a list looks like, for a table of its own.
  *
  * Usage:  bun run scripts/extract-props.ts            (write + census)
  *         bun run scripts/extract-props.ts --json      (print the JSON only)
@@ -258,13 +258,11 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
   for (const m of membersOf(decl)) {
     if (!m.name || !(ts.isIdentifier(m.name) || ts.isStringLiteral(m.name))) continue;
     const name = m.name.text;
-    let typeStr = renderType(m.type, sf);
-    // `?` OR an explicit `| undefined` union both mean optional.
-    let optional = !!m.questionToken;
-    if (!optional && / \| undefined$/.test(typeStr)) {
-      optional = true;
-      typeStr = typeStr.replace(/ \| undefined$/, '');
-    }
+    // `?` or an explicit `| undefined` both mean optional. An optional one has both, so that an app can pass a value
+    // that may be missing. The table says it once, and without the brackets that a function needs in a union.
+    const written = renderType(m.type, sf);
+    const typeStr = written.replace(/ \| undefined$/, '').replace(/^\((\(.*\) => .*)\)$/, '$1');
+    const optional = !!m.questionToken || typeStr !== written;
     const { description, jsdocDefault } = docOf(sf, m);
     const def = sig.defaults[name] ?? jsdocDefault ?? null;
     const words = WORDS.get(typeStr.replace(/\[\]$/, ''));
@@ -272,6 +270,12 @@ function extractComponent(sf: ts.SourceFile, sig: Sig): ComponentOut | null {
     props.push({ name, type: typeStr, optional, default: def, description, ...(silent && { words: words! }) });
   }
   return { file: disp(sf.fileName), propsType: sig.propsType, extendsClause, props };
+}
+
+/** The types that the package publishes, also those without our prefix, like `TabItemDef`, each with the file it comes from. */
+const PUBLISHED = new Map<string, string>();
+for (const [, names, from] of readFileSync(join(SRC_ROOT, 'index.ts'), 'utf8').matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([\w/]+)\.js'/g)) {
+  for (const [, name] of names!.matchAll(/\btype\s+(\w+)/g)) PUBLISHED.set(name!, from!);
 }
 
 // ── run ─────────────────────────────────────────────────────────────────────────
@@ -300,7 +304,8 @@ for (const abs of files) {
   for (const st of sf.statements) {
     if (!ts.isInterfaceDeclaration(st) || !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
     const name = st.name.text;
-    if (name.startsWith('Nockerl') && !name.endsWith('Props')) types[name] = extractComponent(sf, { name, propsType: name, defaults: {} })!;
+    const published = PUBLISHED.get(name) === relative(SRC_ROOT, abs).replace(/\.tsx?$/, '');
+    if ((name.startsWith('Nockerl') || published) && !name.endsWith('Props')) types[name] = extractComponent(sf, { name, propsType: name, defaults: {} })!;
   }
 }
 

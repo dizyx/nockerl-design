@@ -137,7 +137,7 @@ struct NockerlHudStyleDrawer: View {
 
     /// How hard the keyboard CURSOR leans on weight, on top of its cyan ink.
     ///
-    /// §11 caps type at 500, so a bump is `.medium` MAX, never semibold. The two candidates
+    /// Small words are 400 at most, so a bump is `.nockerlLabel`, never more. The two candidates
     ///
     /// - ``inkOnly``: the cursor is cyan and nothing else. Fully **interpolatable**: the ink
     ///   crossfades between rows with no discrete step, which is the purest read of §7 and of
@@ -148,21 +148,21 @@ struct NockerlHudStyleDrawer: View {
     enum CursorStance {
         /// Cyan ink only: the cursor never changes weight (selection keeps its own step).
         case inkOnly
-        /// Cyan ink + a single `.medium` step on the cursor row.
+        /// Cyan ink + a single step to `.nockerlLabel` on the cursor row.
         case inkAndWeight
 
         /// Resolve the row's type weight for this stance.
         func weight(isSelected: Bool, isHighlighted: Bool) -> Font.Weight {
             switch self {
             case .inkOnly:
-                return isSelected ? .medium : .light
+                return isSelected ? .nockerlLabel : .light
             case .inkAndWeight:
-                return (isSelected || isHighlighted) ? .medium : .light
+                return (isSelected || isHighlighted) ? .nockerlLabel : .light
             }
         }
     }
 
-    /// The shipped stance. Defaults to the recommendation (cyan + one `.medium` step);
+    /// The shipped stance. Defaults to the recommendation (cyan + one step to `.nockerlLabel`);
     /// flip to `.inkOnly` for the purer, fully-interpolatable cursor.
     static let cursorStance: CursorStance = .inkAndWeight
 
@@ -235,9 +235,9 @@ struct NockerlHudStyleDrawer: View {
     /// | state             | ink                | weight   | chrome                |
     /// |-------------------|--------------------|----------|-----------------------|
     /// | resting           | `onChrome`         | `.light` | none                  |
-    /// | CURSOR (arrowed)  | `accentPrimary`    | `.medium`| **none**, INK ONLY    |
-    /// | SELECTED          | `accentPrimary`    | `.medium`| thin border + check   |
-    /// | cursor + SELECTED | `accentPrimary`    | `.medium`| thin border + check   |
+    /// | CURSOR (arrowed)  | `accentPrimary`    | label    | **none**, INK ONLY    |
+    /// | SELECTED          | `accentPrimary`    | label    | thin border + check   |
+    /// | cursor + SELECTED | `accentPrimary`    | label    | thin border + check   |
     ///
     /// NOTE the last row: under the shipped `.inkAndWeight` stance the cursor is INVISIBLE
     /// once it lands on the selected row (both terms are `isSelected || isHighlighted`), and

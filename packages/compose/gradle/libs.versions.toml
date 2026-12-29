@@ -7,9 +7,12 @@
 agp = "9.1.0"
 # Ahead of the app (android-native) on purpose, so don't set it back to match. Before 2.4.20,
 # a manipulated build cache could run its own code in the build (CVE-2026-53914), and no 2.3
-# release fixes that. The app can still use the packages, because a Kotlin compiler reads one
-# version ahead: 2.3 reads what 2.4 made, but not what 2.5 made.
+# release fixes that. Only our build is that new. What we publish is made for `app-kotlin`.
 kotlin = "2.4.21"
+# The Kotlin of an app that uses the packages. Both published modules are compiled for it and ask
+# for this standard library. The compiler of an app can read one version ahead, but the other
+# tools in its build may not: Hilt 2.59 stops at a library that was made for 2.4.
+app-kotlin = "2.3.0"
 compose-bom = "2026.02.01"
 core-ktx = "1.16.0"
 ktlint-plugin = "14.1.0"

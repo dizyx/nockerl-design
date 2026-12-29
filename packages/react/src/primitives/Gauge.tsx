@@ -83,7 +83,7 @@ export const NOCKERL_GAUGE_STYLES = `
 .nk-gauge__track { fill: none; stroke: var(--color-canvas-edge); }
 /* Static stroke color per band; only the dash OFFSET animates (interpolatable). */
 .nk-gauge__val { fill: none; stroke-linecap: round; transition: stroke-dashoffset .35s var(--motion-easing-standard), stroke .2s; }
-.nk-gauge__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold);
+.nk-gauge__fig { font-family: var(--font-family-mono); font-weight: var(--font-weight-medium);
   fill: var(--color-on-card); font-size: var(--font-size-20); text-anchor: middle; }
 .nk-gauge__cap { font-family: var(--font-family-sans); font-size: var(--font-size-10);
   fill: var(--color-on-card-muted); text-anchor: middle; letter-spacing: var(--font-tracking-normal); }
@@ -105,31 +105,32 @@ export const NOCKERL_GAUGE_STYLES = `
 `;
 
 export interface NockerlGaugeProps {
-  /** Which meter form to render. */
+  /** A `ring`, or a `bar`. */
   shape: NockerlGaugeShape;
-  /** Current value (0..max). */
+  /** How much is used. */
   value: number;
-  /** Full-scale value. Default 100. */
-  max?: number;
-  /** Accessible name (role="meter"). REQUIRED. */
+  /** How much there is. */
+  max?: number | undefined;
+  /** What it is about, for a screen reader. */
   label: string;
-  /** Human value description for screen readers (e.g. "82K / 200K · 41%, elevated"). */
-  valueText?: string;
-  /** Lower / upper band thresholds as RATIOS of max (default .60 / .85). */
-  low?: number;
-  high?: number;
-  /** Ring only: the big center figure (e.g. "41%"). */
+  /** How a screen reader says the value, like "82 of 200 thousand tokens". Without it, it says a percentage. */
+  valueText?: string | undefined;
+  /** From which part on it is yellow, between 0 and 1. Without it, that is 0.6. Before that, it is cyan. */
+  low?: number | undefined;
+  /** From which part on it is red. Without it, that is 0.85. */
+  high?: number | undefined;
+  /** In a ring: the words in its middle, like "41%". */
   centerPrimary?: ReactNode;
-  /** Ring only, the small center caption under the figure (e.g. "CTX"). */
+  /** In a ring: smaller words below them. */
   centerSecondary?: ReactNode;
-  /** Render the .60 / .85 threshold ticks on the track (bar only). */
-  showTicks?: boolean;
-  /** Extra class names appended to the root. */
-  className?: string;
-  /** Inline style applied to the rendered root (positioning / sizing hooks). */
-  style?: CSSProperties;
-  /** Optional id on the root meter element. */
-  id?: string;
+  /** In a bar: two thin lines, where it turns yellow and where it turns red. */
+  showTicks?: boolean | undefined;
+  /** A class for the ring or the bar. */
+  className?: string | undefined;
+  /** Its style. */
+  style?: CSSProperties | undefined;
+  /** Its id. */
+  id?: string | undefined;
 }
 
 /**

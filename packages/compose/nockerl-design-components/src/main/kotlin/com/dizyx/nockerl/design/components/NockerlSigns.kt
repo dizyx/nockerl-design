@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
 /*
  * The small signs that stand beside a word, as thin lines, the same ones as on the web. Material's
  * own set has only some of them, and those are solid.
+ *
+ * Lucide: check, triangle-alert, circle-alert, square, clock, x, hand, ban, brain, chevron-down.
+ * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy.
  */
 
 /** Done, or arrived. */
@@ -30,8 +33,84 @@ internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
 
+/** It is not its turn yet. */
+internal val ClockSign: ImageVector = sign("Clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM12 6v6l4 2")
+
+/** It failed. */
+internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
+
+/** It waits for an answer. */
+internal val HandSign: ImageVector =
+    sign(
+        "Hand",
+        "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +
+            "a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
+    )
+
+/** Nobody allowed it. */
+internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
+
+/** It thinks. */
+internal val BrainSign: ImageVector =
+    sign(
+        "Brain",
+        "M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3" +
+            "M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5" +
+            "M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8",
+    )
+
+/** Something was cut off. */
+internal val ScissorsSign: ImageVector =
+    sign(
+        "Scissors",
+        "M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" +
+            "M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20",
+    )
+
+/** It works on something. */
+internal val CogSign: ImageVector =
+    sign(
+        "Cog",
+        "M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0ZM20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z" +
+            "M11 10.3 7 3.3M11 13.7l-4 7M12 22v-2M12 2v2M14 12h8M17 20.7l-1-1.8M17 3.3l-1 1.8M2 12h2" +
+            "M20.7 17l-1.8-1M20.7 7l-1.8 1M3.3 17l1.8-1M3.3 7l1.8 1",
+    )
+
+/** A subagent, and what it did. */
+internal val RobotSign: ImageVector =
+    sign(
+        "Robot",
+        "M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" +
+            "M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2",
+    )
+
+/** Several that were started together. */
+internal val BranchSign: ImageVector =
+    sign("Branch", "M21 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM15 6a9 9 0 0 0-9 9V3")
+
+/** The model. */
+internal val ChipSign: ImageVector =
+    sign(
+        "Chip",
+        "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" +
+            "M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" +
+            "M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2",
+    )
+
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
+
+/** Copies a code or a message. It fills more of the same room than the one of `NockerlCopyButton`. */
+internal val CopyTextSign: ImageVector =
+    sign(
+        name = "CopyText",
+        path =
+            "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z" +
+                "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+    )
+
+/** Something between two others is folded up. */
+internal val UnfoldSign: ImageVector = sign("Unfold", "m7 4 5 5 5-5M7 20l5-5 5 5")
 
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(

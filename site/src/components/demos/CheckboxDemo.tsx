@@ -66,9 +66,9 @@ const STYLES = `
 .nk-cb-demo__grid { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: flex-start; }
 .nk-cb-demo__cell { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .nk-cb-demo__cap { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-cb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cb-demo__sect { margin-top: var(--space-6); }
 .nk-cb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-cb-demo__count b { color: var(--color-accent-primary); }
@@ -115,7 +115,7 @@ export default function CheckboxDemo() {
     <div className="nk-cb-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-cb-demo__lbl">Form: multi-select, with a label + description (the box is the target)</p>
+      <p className="nk-cb-demo__lbl">In a form</p>
       <div className="nk-cb-card">
         <div className="nk-cb-group" style={{ gap: 'var(--space-4)' }}>
           <NockerlCheckbox
@@ -156,7 +156,7 @@ export default function CheckboxDemo() {
       </div>
 
       <p className="nk-cb-demo__lbl nk-cb-demo__sect">
-        Tri-state group: the parent reflects all / none / some of its children
+        One box for several others
       </p>
       <div className="nk-cb-card">
         <div className="nk-cb-group">
@@ -181,11 +181,11 @@ export default function CheckboxDemo() {
         </div>
       </div>
 
-      <p className="nk-cb-demo__lbl nk-cb-demo__sect">States: tab in, toggle with Space</p>
+      <p className="nk-cb-demo__lbl nk-cb-demo__sect">The states</p>
       <div className="nk-cb-demo__grid">
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked={false} ariaLabel="Unchecked example" onChange={bump} />
-          <span className="nk-cb-demo__cap">Unchecked</span>
+          <span className="nk-cb-demo__cap">Not checked</span>
         </span>
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked ariaLabel="Checked example" onChange={bump} />
@@ -193,23 +193,23 @@ export default function CheckboxDemo() {
         </span>
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked="mixed" ariaLabel="Mixed example" onChange={bump} />
-          <span className="nk-cb-demo__cap">Mixed</span>
+          <span className="nk-cb-demo__cap">Some of them</span>
         </span>
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked={false} disabled ariaLabel="Disabled unchecked" />
-          <span className="nk-cb-demo__cap">Disabled off</span>
+          <span className="nk-cb-demo__cap">Turned off</span>
         </span>
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked disabled ariaLabel="Disabled checked" />
-          <span className="nk-cb-demo__cap">Disabled on</span>
+          <span className="nk-cb-demo__cap">Checked and off</span>
         </span>
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked={false} invalid ariaLabel="Invalid example" onChange={bump} />
-          <span className="nk-cb-demo__cap">Invalid</span>
+          <span className="nk-cb-demo__cap">Missing</span>
         </span>
       </div>
 
-      <p className="nk-cb-demo__lbl nk-cb-demo__sect">Sizes &amp; standalone use</p>
+      <p className="nk-cb-demo__lbl nk-cb-demo__sect">The two sizes, and one in a row</p>
       <div className="nk-cb-demo__grid">
         <span className="nk-cb-demo__cell">
           <NockerlCheckbox checked size="sm" ariaLabel="Small checked" onChange={bump} />
@@ -227,7 +227,7 @@ export default function CheckboxDemo() {
       </div>
 
       <p className="nk-cb-demo__count">
-        Toggled <b>{toggles}</b> {toggles === 1 ? 'time' : 'times'}. The island is live.
+        Clicked <b>{toggles}</b> {toggles === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

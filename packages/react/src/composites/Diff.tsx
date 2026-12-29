@@ -15,6 +15,7 @@ import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { halves, linesOf, MOST_LINES, numbered, rowsOf, sections, wordsOf, type Band, type NockerlDiffLine, type Row } from '../diffRows.js';
 import { glued } from '../glued.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
@@ -26,88 +27,98 @@ export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
 
 export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The file. Its folder is gray, and its name is not. */
-  path?: string;
+  path?: string | undefined;
   /** A small label in the head, in any spelling. */
-  language?: string;
+  language?: string | undefined;
   /** The old text, which is compared with `after`. */
-  before?: string;
+  before?: string | undefined;
   /** The new text. */
-  after?: string;
+  after?: string | undefined;
   /** The lines, when they were compared already. Then `before` and `after` are not needed. */
-  lines?: NockerlDiffLine[];
+  lines?: NockerlDiffLine[] | undefined;
   /** `split` has the old text at the left and the new one at the right. Below 640 pixels it is always `unified`. */
-  view?: 'unified' | 'split';
+  view?: 'unified' | 'split' | undefined;
   /** So many unchanged lines stay beside a change. When more than that are behind them, they fold up. `Infinity` folds nothing. */
-  collapseContext?: number;
-  /** Numbers in front of the lines, and `@@` where a place begins. By default only in the regular size. */
-  showLineNumbers?: boolean;
-  /** Breaks long lines. By default only in the slim size, because nobody should have to scroll sideways in a card to see what has changed. */
-  wrap?: boolean;
+  collapseContext?: number | undefined;
+  /** The old and the new number in front of each line, and `@@` where a place begins. By default only in the regular size. */
+  showLineNumbers?: boolean | undefined;
+  /** Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed. */
+  wrap?: boolean | undefined;
   /** Shows only so many lines, with "Show all 214 lines" below. */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Whether all lines are shown, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Called when somebody clicks on "Show all" or "Show less". */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Says "new file" in the head. */
-  isNew?: boolean;
+  isNew?: boolean | undefined;
   /** Something else to copy than the new text. */
-  copyText?: string;
-  /** `slim` has no bar at the top and less space, for a card. */
-  size?: 'regular' | 'slim';
+  copyText?: string | undefined;
+  /** `slim` has no bar at the top and less space. */
+  size?: 'regular' | 'slim' | undefined;
 }
 
 /** Up to here everything is drawn at once. */
 const SHORT = 200;
 /** A longer one is drawn in parts of so many rows, each when it comes near. */
 const PART = 50;
-/** From here on there is room for two halves, and for two numbers in front of a line. */
+/** From here on there is room for two halves. */
 const WIDE = 640;
 
 const SUCCESS = 'var(--color-status-success)';
 const ERROR = 'var(--color-status-error)';
+/** The words of a new or an old line. In the pure color they cannot be read on the wash of the line. */
+const lineInk = (color: string): string => `color-mix(in srgb, ${color} 75%, var(--color-on-card))`;
 
 const DIFF_STYLES = `
-.nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * 1ch); --nk-code-start: calc(var(--nk-code-gutter) + 1ch); }
+.nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * var(--nk-code-letter)); --nk-code-start: calc(var(--nk-code-gutter) + var(--nk-code-letter)); }
 /* On the bar, the plain gray would be hard to read in the dark theme. */
 .nk-diff__folder { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
 .nk-diff__file { color: var(--color-on-card); }
 .nk-diff__counts { display: flex; gap: var(--space-2); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-diff__new { color: ${softInk(SUCCESS)}; }
-.nk-diff__old { color: ${softInk(ERROR)}; }
-.nk-diff__said { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nk-diff__new { color: ${lineInk(SUCCESS)}; }
+.nk-diff__old { color: ${lineInk(ERROR)}; }
+.nk-diff__said { ${ONLY_SAID} }
 
 /* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them.
    The label of a letter that nobody sees has the ground of the box. On two washes of green, amber could not be read. */
 .nk-diff .nk-code__row { --nk-unseen-ground: var(--color-canvas-alt); position: relative; background: var(--nk-code-ground); text-decoration: none; }
 .nk-diff .nk-code__row::before { content: attr(data-front) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter); position: sticky; left: 0;
-  margin-left: calc(-1 * var(--nk-code-start)); margin-right: 1ch; padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
+  margin-left: calc(-1 * var(--nk-code-start)); margin-right: var(--nk-code-letter); padding-left: var(--nk-code-side); background: var(--nk-code-ground); color: var(--color-on-card-muted); white-space: pre; }
+/* A thin line between the old number and the new one. */
+.nk-diff--two .nk-code__row::before { background-image: linear-gradient(var(--color-card-hairline), var(--color-card-hairline)); background-repeat: no-repeat; background-size: var(--space-px) 100%;
+  background-position-x: calc(var(--nk-code-side) + (var(--nk-diff-digits) + 1) * var(--nk-code-letter)); }
 /* A line that breaks goes on below its own words and not below its sign. So nobody takes a hyphen in it for the sign of the next line. */
-.nk-diff.nk-code--wrap .nk-code__row::before { position: absolute; margin: 0; }
-.nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${softInk(SUCCESS)}; }
-.nk-code__row--removed { --nk-code-ground: color-mix(in srgb, ${ERROR} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${ERROR}; color: ${softInk(ERROR)}; }
+.nk-diff.nk-code--wrap .nk-code__row::before { position: absolute; inset-block: 0; margin: 0; }
+.nk-code__row--added { --nk-code-ground: color-mix(in srgb, ${SUCCESS} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${SUCCESS}; color: ${lineInk(SUCCESS)}; }
+.nk-code__row--removed { --nk-code-ground: color-mix(in srgb, ${ERROR} 14%, var(--color-canvas-alt)); --nk-diff-tone: ${ERROR}; color: ${lineInk(ERROR)}; }
 .nk-diff :is(.nk-code__row--added, .nk-code__row--removed)::before { color: inherit; }
-.nk-diff__word { background: color-mix(in srgb, var(--nk-diff-tone) 30%, transparent); border-radius: var(--radius-track); }
+/* What has changed in the line stands on a stronger wash, so it needs more ink. */
+.nk-diff__word { background: color-mix(in srgb, var(--nk-diff-tone) 30%, transparent); border-radius: var(--radius-track); color: ${softInk('var(--nk-diff-tone)')}; }
 
 .nk-diff .nk-code__part:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 
-/* A band goes over the whole width, also over what is only seen after scrolling. Its words stay at the left. At the top and at the end it touches the edge. */
+/* A band goes over the whole width, also over what is only seen after scrolling. Its words stay at the left. At the top and at the end it touches the edge,
+   which is a line already. */
 .nk-code.nk-diff .nk-code__scroll:has(.nk-code__lines > :is(.nk-diff__band, .nk-diff__heads):first-child) { padding-top: 0; }
 .nk-code.nk-diff .nk-code__scroll:has(.nk-code__lines > .nk-diff__band:last-child) { padding-bottom: 0; }
-.nk-diff__band { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--space-1) 0; user-select: none; color: var(--color-on-card-muted); background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
+.nk-diff__band { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--space-1) 0; border-block: var(--space-px) solid var(--color-card-hairline); user-select: none; color: var(--color-on-card-muted); background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
+.nk-diff__band:first-child, .nk-diff__heads + .nk-diff__band, .nk-diff__band + .nk-diff__band { border-top: 0; }
+.nk-diff__band:last-child { border-bottom: 0; }
+.nk-diff__place { box-sizing: border-box; padding: var(--space-0-5) 0; color: color-mix(in srgb, var(--color-accent-primary) 85%, var(--color-on-card)); background: color-mix(in srgb, var(--color-accent-primary) 8%, transparent); font: var(--font-weight-regular) var(--font-size-10)/var(--font-line-height-20) var(--font-family-mono); }
 button.nk-diff__band { cursor: pointer; transition: background-color var(--motion-duration-fast); }
 button.nk-diff__band:hover { background: color-mix(in srgb, var(--color-on-card) 10%, transparent); }
 button.nk-diff__band:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-diff__words { position: sticky; left: 0; display: flex; width: max-content; align-items: center; gap: var(--nk-code-bar); padding: 0 var(--nk-code-side); font: inherit; }
+.nk-diff__words { box-sizing: border-box; position: sticky; left: 0; display: flex; width: max-content; align-items: center; gap: var(--nk-code-bar); padding: 0 var(--nk-code-side); font: inherit; }
 .nk-diff__more { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); color: var(--color-on-card); }
 .nk-diff__words svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); }
 
 /* Two halves. Long lines break here, because two texts that scroll sideways by themselves cannot be compared. */
 .nk-diff__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.nk-diff__pair > * + * { border-left: var(--space-px) solid var(--color-card-hairline); }
+.nk-diff__pair > * + * { box-sizing: border-box; border-left: var(--space-px) solid var(--color-card-hairline); }
 .nk-diff__nothing { --nk-code-ground: color-mix(in srgb, var(--color-on-card) 3%, var(--color-canvas-alt)); background: var(--nk-code-ground); }
-.nk-diff__heads { color: var(--color-on-card-muted); font-family: var(--font-family-sans); user-select: none; }
-.nk-diff__heads > * { padding: var(--space-1) var(--nk-code-side); background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
+.nk-diff__heads { color: var(--color-on-card-muted); font-size: var(--font-size-10); text-transform: uppercase; user-select: none; }
+.nk-diff__heads > * { box-sizing: border-box; padding: var(--space-1) var(--nk-code-side); border-bottom: var(--space-px) solid var(--color-card-hairline); background: color-mix(in srgb, var(--color-on-card) 4%, transparent); }
 
 @media (prefers-reduced-motion: reduce) { button.nk-diff__band { transition: none; } }
 `;
@@ -119,12 +130,14 @@ type Item = Row | Pair;
 const has = (item: Item, before: number): boolean => (Array.isArray(item) ? item : [item]).some((row) => row?.before === before);
 
 const SIGN = { same: ' ', added: '+', removed: '-' };
+const NOTHING: Row = { kind: 'same', text: '' };
 const TAG = { same: 'span', added: 'ins', removed: 'del' } as const;
-/** The number of a line and its sign, as wide as in every other row. `numbers` says how many there are in front. */
+/** What is between the old number and the new one, with a thin line in the middle. */
+const BETWEEN = '  ';
+/** The numbers of a line and its sign, as wide as in every other row. `numbers` says how many there are in front. */
 function frontOf(row: Row, numbers: number, digits: number): string {
-  const both = [row.before, row.after];
-  const shown = numbers === 2 ? both : numbers === 1 ? [row.after ?? row.before] : [];
-  return [...shown.map((number) => `${number ?? ''}`.padStart(digits)), SIGN[row.kind]].join(' ');
+  const shown = numbers === 2 ? [row.before, row.after] : [row.after ?? row.before];
+  return `${numbers ? `${shown.map((number) => `${number ?? ''}`.padStart(digits)).join(BETWEEN)} ` : ''}${SIGN[row.kind]}`;
 }
 
 interface LineProps {
@@ -134,7 +147,7 @@ interface LineProps {
   /** Its words break, and a hyphen stays with what follows. */
   wrap: boolean;
   /** For the second of two halves that say the same. */
-  hidden?: boolean;
+  hidden?: boolean | undefined;
 }
 
 /** One line. A screen reader says that it is new or gone, because that is what `ins` and `del` mean. */
@@ -161,7 +174,7 @@ function Line({ row, numbers, digits, wrap, hidden }: LineProps) {
 /** An old line and the new one that stands for it. An unchanged line stands on both sides, each with its own number. */
 function Halves({ pair: [left, right], numbers, digits }: { pair: Pair; numbers: number; digits: number }) {
   const same = left?.kind === 'same' ? left : undefined;
-  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} wrap {...(hidden && { hidden })} /> : <span className="nk-diff__nothing" />);
+  const half = (row: Row | undefined, hidden?: boolean): ReactNode => (row ? <Line row={row} numbers={numbers} digits={digits} wrap hidden={hidden} /> : <span className="nk-diff__nothing" />);
   return (
     <span className="nk-diff__pair">
       {half(same ? { kind: 'same', text: same.text, before: same.before! } : left)}
@@ -192,16 +205,23 @@ const Part = memo(function Part({ items, numbers, digits, wrap, long }: PartProp
   );
 });
 
+// Lucide: chevrons-down-up.
 const UNFOLD = <NockerlIcon path="m7 4 5 5 5-5M7 20l5-5 5 5" />;
 const count = (number: number, word: string): string => `${number.toLocaleString('en')} ${word}${number === 1 ? '' : 's'}`;
 
+/** Where in the file the next rows are. */
+const Place = ({ where }: { where: string }) => (
+  <span className="nk-diff__band nk-diff__place">
+    <span className="nk-diff__words">{where}</span>
+  </span>
+);
+
 /** What stands between two groups of rows. When something is folded up there, the whole band opens it. */
-function Bar({ words, where, onOpen }: { words?: string; where?: string | undefined; onOpen?: () => void }) {
+function Bar({ words, onOpen }: { words: string; onOpen?: (() => void) | undefined }) {
   const content = (
     <span className="nk-diff__words">
       {onOpen && UNFOLD}
-      {words && <span className="nk-diff__more">{words}</span>}
-      {where}
+      <span className="nk-diff__more">{words}</span>
     </span>
   );
   return onOpen ? (
@@ -237,7 +257,7 @@ function inParts(groups: Group[], most: number): Group[] {
  *
  * @example
  * <NockerlDiff path="src/net/backoff.ts" before={old} after={now} />
- * <NockerlDiff size="slim" before={input.old_string} after={input.new_string} />
+ * <NockerlDiff path={input.file_path} before={input.old_string} after={input.new_string} showLineNumbers={false} wrap />
  */
 export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function NockerlDiff(
   { path, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
@@ -284,7 +304,8 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
 
   const long = length > SHORT;
   const digits = String(rows.reduce((most, row) => Math.max(most, row.before ?? 0, row.after ?? 0), 10)).length;
-  const numbers = !showLineNumbers ? 0 : wide && !split ? 2 : 1;
+  // Each half has its own, and a text that is not compared has only the new ones.
+  const numbers = !showLineNumbers ? 0 : split || compared === null ? 1 : 2;
   const columns = useMemo(() => (long ? rows.reduce((most, row) => Math.max(most, row.text.length), 0) : 0), [long, rows]);
 
   const [folder, file] = path === undefined ? [] : [path.slice(0, path.search(/[^/\\]*$/)), path.slice(path.search(/[^/\\]*$/))];
@@ -313,23 +334,28 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
     const { folded, id } = part.band;
     // Side by side, "Before" and "After" stand at the top already.
     const where = split && at === 0 ? undefined : part.band.where;
-    if (folded === undefined) return where && <Bar key={at} where={where} />;
     const onOpen = (): void => {
       last.current = id!;
       setOpened([...opened, id!]);
     };
-    return <Bar key={at} where={where} words={`Expand ${count(folded, 'unchanged line')}`} onOpen={onOpen} />;
+    return (
+      <Fragment key={at}>
+        {where && <Place where={where} />}
+        {folded !== undefined && <Bar words={`Expand ${count(folded, 'unchanged line')}`} onOpen={onOpen} />}
+      </Fragment>
+    );
   });
 
   return (
     <CodeFrame
       {...rest}
       ref={ref}
-      className={['nk-diff', split ? 'nk-diff--split' : '', split || wrap ? 'nk-code--wrap' : '', className].filter(Boolean).join(' ')}
-      style={{ '--nk-diff-front': numbers * (digits + 1) + 1, ...style } as CSSProperties}
+      className={['nk-diff', split ? 'nk-diff--split' : '', numbers === 2 ? 'nk-diff--two' : '', split || wrap ? 'nk-code--wrap' : '', className].filter(Boolean).join(' ')}
+      style={{ '--nk-diff-front': frontOf(NOTHING, numbers, digits).length, '--nk-diff-digits': digits, ...style } as CSSProperties}
       said={file ? `Changes in ${file}` : 'Changes'}
       name={name || changes}
       language={language}
+      file={file}
       facts={
         <>
           {fresh}

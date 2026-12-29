@@ -79,42 +79,38 @@ const STATUS_COLOR: Record<NockerlListboxOptionStatus, string> = {
 
 export interface NockerlListboxOptionProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'className'> {
-  /** Stable id (the listbox points aria-activedescendant here). REQUIRED. */
+  /** Names the row in the page. With it, the list says for a screen reader which row the keyboard is on. */
   id: string;
-  /** Primary line: the option's accessible name. May include <mark> for a typed-match highlight. */
+  /** The main text. */
   primary: ReactNode;
-  /** Supporting line under the primary (a description / hint). */
+  /** A second line below it, smaller and gray. */
   secondary?: ReactNode;
-  /** Chosen state. Sets aria-selected + a cyan edge and cyan ink (single-select check / multi box fill). */
-  selected?: boolean;
-  /** Keyboard-highlighted state (the aria-activedescendant target). Neutral highlight + cyan ring. */
-  active?: boolean;
-  /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
-  /** Leading STATUS dot (status colors only). Ignored when `leadingIcon` is set. */
-  status?: NockerlListboxOptionStatus;
-  /** Leading ICON (any node), e.g. a command-row glyph. Takes the lead slot over `status`. */
+  /** The row is chosen: a cyan line around it, cyan words and a check. */
+  selected?: boolean | undefined;
+  /** The keyboard is on this row. It has a light ground and a thin cyan line. */
+  active?: boolean | undefined;
+  /** Dims the row, and nobody can choose it. */
+  disabled?: boolean | undefined;
+  /** A dot at the start that says how it is doing. `leadingIcon` takes its place. */
+  status?: NockerlListboxOptionStatus | undefined;
+  /** An icon at the start. */
   leadingIcon?: ReactNode;
-  /** Multi-select: render a leading CHECKBOX indicator (filled when selected) + suppress the trailing check. */
-  multi?: boolean;
+  /** For a list in which one can choose several. A box to check stands at the start, and no check at the end. */
+  multi?: boolean | undefined;
   /**
-   * Position in a CONTIGUOUS RUN of selected rows. Squares the corners where a
-   * selected row TOUCHES its selected neighbor so the run's shared edges drop into one
-   * block (no white notches), rounding only the run's outer corners. Only meaningful
-   * on a selected row; defaults to `single` (all corners rounded for the lone/non-run
-   * case, and every single-select consumer). See {@link ListboxOptionRun}.
+   * For chosen rows that touch each other, so that one line goes around all of them. `listboxRun` finds out which one it is.
    */
-  run?: ListboxOptionRun;
-  /** Arbitrary trailing content (e.g. shortcut keys). Replaces the auto single-select check. */
+  run?: ListboxOptionRun | undefined;
+  /** Something at the end, instead of the check. */
   trailing?: ReactNode;
-  /** aria-keyshortcuts for the row (e.g. a command shortcut). */
-  ariaKeyshortcuts?: string;
-  /** Pointer-enter: the consumer sets this row active (aria-activedescendant). */
-  onActivate?: () => void;
-  /** Click commits (single-select) or toggles (multi). Ignored while disabled. */
-  onSelect?: () => void;
-  /** Extra class names appended to the row. */
-  className?: string;
+  /** The keys that choose this row from anywhere, for a screen reader. */
+  ariaKeyshortcuts?: string | undefined;
+  /** Called when the mouse comes onto the row. Then it is the `active` one. */
+  onActivate?: (() => void) | undefined;
+  /** Called on a click on the row. */
+  onSelect?: (() => void) | undefined;
+  /** A class of your own. */
+  className?: string | undefined;
 }
 
 export const NOCKERL_LISTBOX_OPTION_STYLES = `
@@ -161,10 +157,10 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
 .nk-opt__lead svg { display: block; width: 18px; height: 18px; }
 .nk-opt__dot { width: 9px; height: 9px; border-radius: var(--radius-pill); }
 .nk-opt__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
-.nk-opt__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-20);
+.nk-opt__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a typed-match highlight inside the primary (combobox / command palette). */
-.nk-opt__primary mark { background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }
+.nk-opt__primary mark { box-sizing: border-box; background: color-mix(in srgb, var(--color-accent-primary) 26%, transparent); color: inherit; border-radius: var(--radius-track); padding: 0 var(--space-px); }
 .nk-opt__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-opt__check { flex: 0 0 auto; width: var(--space-4); color: var(--color-accent-primary); display: inline-flex; align-items: center; justify-content: center; }

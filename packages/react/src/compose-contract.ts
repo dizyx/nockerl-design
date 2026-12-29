@@ -69,7 +69,7 @@ export interface SlotSpec {
    *  (button/input/textarea/select/a[href]/hr/[role]) are forbidden either way. */
   accepts: SlotAccepts;
   /** Must this slot be filled at every usage site? Defaults to false. */
-  required?: boolean;
+  required?: boolean | undefined;
 }
 
 interface BaseContract {
@@ -87,7 +87,7 @@ interface BaseContract {
    * Tag forms: a bare tag (`button`, `input`, `textarea`, `select`, `a`, `hr`,
    * `progress`) or a role form (`role=progressbar`, `role=switch`, `role=tab`, …).
    */
-  owns?: readonly string[];
+  owns?: readonly string[] | undefined;
 }
 
 /** A component that holds no child design-components in a slot. */
@@ -120,7 +120,7 @@ export function tierOf(c: ComposeContract): ComposeTier {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RUNTIME dev-warning (Phase 4). The static compose-graph gate catches off-contract
+// RUNTIME dev-warning. The static compose-graph gate catches off-contract
 // composition in THIS repo; this catches it at runtime in CLIENT apps (the dashboard,
 // landing pages) that compose the published components. A container calls
 // `assertComposeChildren` in its render with a slot's accepts + the slot's children; in
@@ -139,26 +139,39 @@ function warnOnceCompose(key: string, message: string): void {
   console.warn(message);
 }
 
+const AROUND_A_BUTTON = ['NockerlTooltip', 'NockerlMenu', 'NockerlPopover'];
+
+/** A button with a tooltip, a menu or a popover around it is still that button. */
+function theButtonIn(child: ReactNode): ReactNode {
+  if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+  const isAround = typeof child.type === 'function' && AROUND_A_BUTTON.includes(child.type.name);
+  return isAround && isValidElement(child.props.children) ? theButtonIn(child.props.children) : child;
+}
+
 /**
  * Dev-only composition guard. Call it in a container's render:
  *   assertComposeChildren('Toolbar', ['NockerlButton', 'NockerlIconButton', 'NockerlDivider'], children);
  * It walks the direct children and, in development, warns when a child is a raw facsimile
  * element (a bare <button>/<input>/<a>/… or a [role=…] reimplementation) or a design
  * component not in `accepts` (when `accepts` is an explicit list; '*' allows any design
- * component but still forbids raw facsimiles). No-op in production; dedupes warnings.
+ * component but still forbids raw facsimiles). `raw` names the tags that belong into the
+ * slot all the same, like the input in a well. No-op in production; dedupes warnings.
  */
 export function assertComposeChildren(
   component: string,
   accepts: SlotAccepts,
   children: ReactNode,
   slot = 'default',
+  raw: readonly string[] = [],
 ): void {
   if (process.env.NODE_ENV === 'production') return;
-  Children.forEach(children, (child) => {
+  Children.forEach(children, (each) => {
+    const child = theButtonIn(each);
     if (!isValidElement(child)) return;
-    const type = child.type as string | { displayName?: string; name?: string };
+    const type = child.type as string | { displayName?: string | undefined; name?: string | undefined };
     if (typeof type === 'string') {
-      const role = (child.props as { role?: string } | null | undefined)?.role;
+      if (raw.includes(type)) return;
+      const role = (child.props as { role?: string | undefined } | null | undefined)?.role;
       const isFacsimile = RUNTIME_FACSIMILE_TAGS.has(type) || (role != null && RUNTIME_FACSIMILE_ROLES.has(role));
       if (isFacsimile) {
         warnOnceCompose(

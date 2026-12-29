@@ -54,33 +54,33 @@ import { dropShadow } from '../dropShadow.js';
 export type RadioSize = 'sm' | 'md';
 
 export interface RadioOption {
-  /** Stable value submitted on selection. */
+  /** Names the option. `onChange` is called with it. */
   value: string;
-  /** Persistent visible label (the radio's accessible name carrier). */
+  /** The words of the option. */
   label: string;
-  /** Optional supporting line under the label. */
-  description?: string;
-  /** Inert + clearly-seen (never invisible) single option. */
-  disabled?: boolean;
+  /** A smaller line below it that explains it. */
+  description?: string | undefined;
+  /** Shows the option, but nobody can choose it. */
+  disabled?: boolean | undefined;
 }
 
 export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** Group options, rendered in order. */
+  /** What there is to choose from, in this order. */
   options: RadioOption[];
-  /** Currently selected value (controlled). */
+  /** The `value` of the chosen one. */
   value: string;
-  /** Fired with the next value. Ignored for disabled options. */
-  onChange?: (next: string) => void;
-  /** Visible group label, wired as the radiogroup's accessible name. */
+  /** Called with the `value` of the one that somebody chooses. */
+  onChange?: ((next: string) => void) | undefined;
+  /** What there is to choose. It stands above the options. */
   label: string;
-  /** Stack vertically (default) or flow inline on one line. */
-  orientation?: 'vertical' | 'horizontal';
-  /** Circle scale. `md` matches the platform default. */
-  size?: RadioSize;
-  /** Whole-group invalid: warm error ring + a required message. Color never alone. */
-  invalid?: boolean;
-  /** Render each option as a selectable CARD instead of a list row. */
-  variant?: 'list' | 'card';
+  /** `horizontal` puts the options beside each other. */
+  orientation?: 'vertical' | 'horizontal' | undefined;
+  /** `sm` has circles of 16, and `md` of 20. */
+  size?: RadioSize | undefined;
+  /** For a group in which somebody has to choose. The circles turn red, and "Select an option to continue" stands below. */
+  invalid?: boolean | undefined;
+  /** `card` puts each option into a card of its own. */
+  variant?: 'list' | 'card' | undefined;
 }
 
 // The circle is a recessed WELL when off and gains a static cyan RING + a DOT that
@@ -94,8 +94,9 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 
 /* ── A single option ROW: the whole label is the target (one a11y unit) ─────── */
 .nk-ro {
+  box-sizing: border-box;
   --rd-circle: 20px; --rd-dot: 8px;
-  display: flex; align-items: flex-start; gap: var(--space-3);
+  display: flex; align-items: flex-start; gap: var(--space-3); max-width: 100%;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   border: 0; background: none; padding: 0; margin: 0; text-align: left;
   font-family: inherit; color: inherit;
@@ -107,6 +108,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
    circle still clears the target law; negative margin keeps the circle's visual
    edge aligned with the label's first line (circle box == label line-height). */
 .nk-ro__hit {
+  box-sizing: border-box;
   position: relative; flex: 0 0 auto; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--rd-circle); height: var(--rd-circle);
@@ -175,8 +177,10 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro--disabled.nk-ro--on .nk-ro__circle::before { opacity: .5; }   /* but keep the chosen ring readable */
 
 /* The text block beside the circle. */
-.nk-ro__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
-.nk-ro__label { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+.nk-ro__text { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; overflow-wrap: break-word; }
+/* Cards beside each other can be narrower than a normal word, and that one stays in one piece. */
+.nk-rg--horizontal .nk-ro--card .nk-ro__text { overflow-wrap: normal; }
+.nk-ro__label { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-ro--sm .nk-ro__label { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 .nk-ro__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
@@ -216,12 +220,12 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* ── The group error message: color + icon + text (never color alone) ───────── */
 .nk-rg__err { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error); }
-.nk-rg__err-mark { display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
+.nk-rg__err-mark { box-sizing: border-box; display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
   border-radius: var(--radius-pill); border: var(--space-px) solid currentColor;
-  font-size: var(--font-size-10); font-weight: var(--font-weight-bold); line-height: 1; }
+  font-size: var(--font-size-10); font-weight: var(--font-weight-label); line-height: 1; }
 
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
-.nk-rg__legend { display: block; font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+.nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-card); margin: 0 0 var(--space-3); }
 .nk-rg__req { color: var(--color-status-error); margin-left: var(--space-1); }
 

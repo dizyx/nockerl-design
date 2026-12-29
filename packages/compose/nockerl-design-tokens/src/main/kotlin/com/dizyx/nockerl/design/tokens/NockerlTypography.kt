@@ -10,6 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -77,6 +78,7 @@ fun TextStyle.nockerlMono(): TextStyle {
     return copy(
         fontFamily = NockerlMono,
         fontWeight = FontWeight.Normal,
+        fontSynthesis = FontSynthesis.Style,
         lineHeightStyle =
             LineHeightStyle(
                 alignment = LineHeightStyle.Alignment.Center,
@@ -93,11 +95,15 @@ private const val MONO_LINE = 1.481f
 /**
  * Builds a Material 3 [TextStyle] for one role from a generated [NockerlTextStyle], so the ramp
  * (weight + size + line-height) is single-sourced from [NockerlType]. Nothing is hardcoded here.
+ *
+ * Our boldest weight is 500. Whoever asks for a bolder one gets that. Android would draw the letters twice,
+ * a little beside each other, and call that bold. It may only slant them, because Outfit has no italic.
  */
 private fun role(s: NockerlTextStyle): TextStyle =
     TextStyle(
         fontFamily = Outfit,
         fontWeight = FontWeight(s.fontWeight),
+        fontSynthesis = FontSynthesis.Style,
         fontSize = s.fontSize,
         lineHeight = s.lineHeight,
     )
@@ -133,11 +139,13 @@ val NockerlTypography: Typography =
     )
 
 /**
- * The section **eyebrow** role (v1.18.0), the ONE shared uppercase-overline style: Outfit /
- * 12sp / **500** / 16sp line-height (the generated [NockerlType.eyebrow]). This is NOT a Material 3
- * [Typography] slot, so it is exposed as a standalone [TextStyle] (assembled via the same [role]
- * helper, so family/weight/size/line-height still flow from the generated tokens, with nothing
- * hardcoded). Consumers apply the `.uppercase()` + the surface-appropriate muted ink at the call
- * site (see [com.dizyx.nockerl.design.components.NockerlFormSection]).
+ * The style of a small heading in capitals above a group, like the title of a `NockerlFormSection`. Material 3 has no
+ * place for it in its [Typography]. Whoever uses it writes the capitals and gives them a quiet color.
  */
 val NockerlEyebrow: TextStyle = role(NockerlType.eyebrow)
+
+/**
+ * How thick every small word is that is no running text: a name, a tag, a state, an entry, the title of a toast. 500
+ * begins at a size of 16. In a running text, a stressed word, a heading and a link keep it at any size.
+ */
+val NockerlLabelWeight: FontWeight = FontWeight.Normal

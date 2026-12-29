@@ -28,7 +28,7 @@ export interface NockerlAttachment {
   /** The address of the picture, also a `data:` or a `blob:` address. */
   src: string;
   /** What a screen reader says for it. Without it, its place in the list. */
-  alt?: string;
+  alt?: string | undefined;
 }
 
 export interface NockerlAttachmentPopoverProps {
@@ -37,9 +37,9 @@ export interface NockerlAttachmentPopoverProps {
   /** Called with the place of the picture that somebody takes away. */
   onRemove: (index: number) => void;
   /** Stops the remove buttons from responding. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Extra class on the row. */
-  className?: string;
+  className?: string | undefined;
 }
 
 // The floating-thumbnail recipe. A 56 box gives the 18 badge room to overhang the 52
@@ -48,6 +48,7 @@ export interface NockerlAttachmentPopoverProps {
 // floating-border weight. The remove badge is a real <button> on the status-error fill.
 export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
 .nk-ap {
+  box-sizing: border-box;
   display: flex; align-items: flex-end; gap: var(--space-2);
   /* SHADOW SAFE-AREA: overflow-x:auto forces the block axis to a
      clip too (CSS spec), which was cutting the tiles' L3 drop shadow at a HARD LINE.
@@ -66,6 +67,7 @@ export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
   width: calc(var(--space-12) + var(--space-2)); height: calc(var(--space-12) + var(--space-2)); }
 /* the 52 image tile: panel radius, L3 float, the WARM dismissable edge. */
 .nk-ap__tile {
+  box-sizing: border-box;
   position: absolute; left: 0; bottom: 0; display: block;
   width: calc(var(--space-12) + var(--space-1)); height: calc(var(--space-12) + var(--space-1));
   object-fit: cover; border-radius: var(--radius-panel);

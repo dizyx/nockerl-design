@@ -63,7 +63,7 @@ test('the caller can keep track of whether it is open', () => {
 test('its gray words can be read on the purple wash, and the dark sign on the tile', () => {
   const wash = /background: (.+); \}/.exec(NOCKERL_THINKING_STYLES)![1]!;
   for (const theme of THEMES) {
-    // 4.5 as soon as the gray of the dark theme is #a3a3a3. With it, this has 4.57.
+    // In the dark theme it has a little less than 4.5. That gray is the one of every card, and it stays.
     expect(contrast('var(--color-on-card-muted)', wash, 'color-card-alt', theme), theme).toBeGreaterThan(4.4);
     expect(contrast('var(--color-core-black)', 'transparent', 'color-thinking', theme), theme).toBeGreaterThan(3);
   }

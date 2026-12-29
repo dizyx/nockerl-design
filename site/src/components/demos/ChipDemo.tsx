@@ -26,7 +26,7 @@ const STYLES = `
 .nk-chip-demo { font-family: var(--font-family-sans); }
 .nk-chip-demo__row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
 .nk-chip-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-chip-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-chip-demo__count b { color: var(--color-accent-primary); }
 `;

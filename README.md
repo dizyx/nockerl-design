@@ -23,7 +23,7 @@ Design tokens and components for Web, Android, and Swift.
 **Swift (SwiftPM)** resolves straight from this repo, no auth needed. macOS 12 and iOS 15 or later:
 
 ```swift
-.package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.5.0")
+.package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.6.1")
 ```
 
 **Web (npm)**
@@ -35,8 +35,8 @@ npm install @dizyx/nockerl-tokens @dizyx/nockerl-react
 **Android (Gradle)**
 
 ```kotlin
-implementation("com.dizyx.nockerl:design-tokens:2.5.0")
-implementation("com.dizyx.nockerl:design-components:2.5.0")
+implementation("com.dizyx.nockerl:design-tokens:2.6.1")
+implementation("com.dizyx.nockerl:design-components:2.6.1")
 ```
 
 All packages ship on one version line, so a given release of one is compatible with the
@@ -73,8 +73,11 @@ NockerlSurface(elevation = NockerlElevation.Level2) {
 
 ## Documentation
 
-Every component has a page with live examples, a props table, and the code for all three
-platforms. Build the docs site locally:
+Every component has a page at **[design.nockerl.ai](https://design.nockerl.ai)**, with its
+parameters and the code for each platform that has it. Most have a live example. The same pages
+as plain text are in [llms.txt](https://design.nockerl.ai/llms.txt).
+
+To build the website yourself:
 
 ```bash
 bun install
@@ -100,5 +103,5 @@ token layers fit together and what the build expects.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The bundled Outfit and Space Mono typefaces are licensed
-separately under the SIL Open Font License 1.1.
+MIT, see [LICENSE](LICENSE). The two fonts and some of the signs come from others and have licenses
+of their own, see [THIRD-PARTY.md](THIRD-PARTY.md).

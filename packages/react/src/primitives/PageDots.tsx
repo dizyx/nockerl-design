@@ -15,14 +15,14 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlPageDotsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** Current page index (0-based). */
+  /** Which page it is, counted from 0. */
   page: number;
-  /** Total number of pages. */
+  /** How many pages there are. */
   count: number;
-  /** Called with the selected page index. */
+  /** Called with the page whose dot somebody clicks. */
   onChange: (page: number) => void;
-  /** Accessible name for the group (a "N of M" position is appended). */
-  label?: string;
+  /** What the pages are, for a screen reader. It says "2 of 4" behind it. */
+  label?: string | undefined;
 }
 
 export const NOCKERL_PAGE_DOTS_STYLES = `

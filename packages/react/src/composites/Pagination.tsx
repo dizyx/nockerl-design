@@ -2,15 +2,15 @@
  * NockerlPagination: the Tier-3 numeric page-navigation primitive. ONE home for the windowed
  * page bar the dashboard + any list endpoint needs, so page navigation can never drift.
  * It COMPOSES the real controls: NockerlIconButton (prev/next), NockerlButton (page cells + the
- * current-page cyan-selected fill). The rows-per-page Select + the "showing X-Y of Z"
+ * current page, which is off and so has a gray ground). The rows-per-page Select + the "showing X-Y of Z"
  * summary stay with the consumer (they speak the limit/offset/total vocabulary the apps
  * use); NockerlPagination owns only the control row.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - every cell is the house control (12px radius, static fill, flash-free feedback).
  *     It is a NockerlButton, so that rule lives in ONE place.
- *   - the CURRENT page reuses the button-primary SELECTED treatment (solid cyan
- *     lit from above, aria-current="page"); prev/next disable at the bounds (still SEEN).
+ *   - the CURRENT page is a button that is off, so its ground is gray, with
+ *     aria-current="page"; prev/next disable at the bounds (still SEEN).
  *   - ellipsis is a non-interactive truncation gap, never a button.
  *   - focus is an OUTLINE ring (from the composed NockerlButton/NockerlIconButton).
  *
@@ -33,25 +33,20 @@ const IconPrev = <NockerlIcon path="m15 6-6 6 6 6" />;
 const IconNext = <NockerlIcon path="m9 6 6 6-6 6" />;
 
 export interface NockerlPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
-  /** Current page (1-based). */
+  /** The current page. The first one is 1. */
   page: number;
-  /** Total number of pages. */
+  /** How many pages there are. */
   pageCount: number;
-  /** Called with the next page (already clamped to 1..pageCount). */
+  /** Called with the number of the page that somebody wants. */
   onChange: (page: number) => void;
-  /** numbered (default) · compact · prev-next. */
-  variant?: NockerlPaginationVariant;
-  /** How many page cells to show either side of the current page (numbered). */
-  siblings?: number;
-  /**
-   * Color of the compact "Page X of Y" label. 'neutral' (default) keeps the WHOLE phrase in the
-   * card text color (accent-restraint law); 'accent' tints the ENTIRE phrase cyan. Never a partial
-   * tint: the whole phrase shares one color, never a lone cyan digit. No effect on the
-   * numbered / prev-next variants.
-   */
-  tone?: NockerlPaginationTone;
-  /** Accessible name for the <nav> landmark. */
-  label?: string;
+  /** `numbered` has a button for each page. `compact` says "Page 3 of 12" between two arrows, and `prev-next` has two buttons with words. */
+  variant?: NockerlPaginationVariant | undefined;
+  /** With `numbered`: how many pages stand at each side of the current one. What is left out becomes "…". */
+  siblings?: number | undefined;
+  /** With `compact`: `neutral` has the color of any other text, and `accent` makes all of the words cyan. */
+  tone?: NockerlPaginationTone | undefined;
+  /** What it is, for a screen reader. */
+  label?: string | undefined;
 }
 
 export const NOCKERL_PAGINATION_STYLES = `
@@ -63,7 +58,7 @@ export const NOCKERL_PAGINATION_STYLES = `
 .nk-pg__gap { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-6);
   height: var(--space-10); color: var(--color-on-card-muted); font-size: var(--font-size-14); user-select: none; }
 /* compact "Page X of Y" label between the prev/next controls. */
-.nk-pg__count { font-size: var(--font-size-13); color: var(--color-on-card); font-weight: var(--font-weight-medium);
+.nk-pg__count { font-size: var(--font-size-13); color: var(--color-on-card); font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums; min-width: calc(var(--space-16) + var(--space-6)); text-align: center; }
 /* <b> marks the current page semantically; per the Nockerl type law (weight caps at medium;
    emphasis is by contrast, never additive bold) it INHERITS the phrase weight (overriding the UA
@@ -103,7 +98,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
   variant = 'numbered',
   siblings = 1,
   tone = 'neutral',
-  label = 'NockerlPagination',
+  label = 'Pagination',
   className,
   ...rest
 }, ref) {
@@ -134,7 +129,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
         <ol className="nk-pg__list">
           {pageTokens(page, pageCount, siblings).map((tok, i) =>
             tok === 'gap' ? (
-              <li key={`gap-${i}`} className="nk-pg__gap" aria-hidden="true">&;</li>
+              <li key={`gap-${i}`} className="nk-pg__gap" aria-hidden="true">…</li>
             ) : (
               <li key={tok}>
                 <NockerlButton

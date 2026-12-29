@@ -1,18 +1,19 @@
 ---
 title: Context gauge
-description: The Nockerl context-window / token-budget meter, showing used/total tokens with cyan, amber, and red status bands.
-status: approved
-platforms: [web, android]
+description: How full the context of a session is, as a bar or a ring. Only on the web.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
-import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
 import ContextGaugeDemo from '../../../components/demos/ContextGaugeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For something with a limit, like the context of a session. It is cyan, turns yellow at 60 percent and red at 85, so one sees in time
+that it gets full. For something that comes to an end, like an upload, take a [progress bar](/components/progress-bar/).
+
+The bar and the ring are `NockerlGauge`, and the small line in the chip of a session is a part of
+[`NockerlContextChip`](/components/floating-pills/). The card around them and its words are only drawn.
 
 <Example caption="Live · web">
   <ContextGaugeDemo client:visible />
@@ -24,34 +25,35 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet. The gauge inside it is published, as
-// NockerlGauge.
+import { NockerlGauge } from '@dizyx/nockerl-react';
 
-// Linear bar + ring share one threshold model (0.60 / 0.85) and
-// the same formatTokenCount readout ("82K / 200K · 41%"). Cyan =
-// healthy, warm = status.
-export function SessionContext({ tokens, contextWindow }: ContextState) {
+export function Context({ used, all }: { used: number; all: number }) {
+  const thousands = (tokens: number) => `${Math.round(tokens / 1000)}K`;
   return (
     <>
-      <ContextGauge form="bar" used={tokens} total={contextWindow} />
-      <ContextGauge form="ring" used={tokens} total={contextWindow} />
+      {/* A color alone says too little, so the numbers stand beside it. */}
+      <p>{thousands(used)} / {thousands(all)}</p>
+      <NockerlGauge shape="bar" value={used} max={all} label="Context" showTicks />
+
+      {/* The ring has room for them in its middle. */}
+      <NockerlGauge
+        shape="ring"
+        value={used}
+        max={all}
+        label="Context"
+        centerPrimary={`${Math.round((used / all) * 100)}%`}
+      />
     </>
   );
 }
-
-// Compact inline form for a session chips bar. An unmanaged
-// (Cloud Agent) session passes used={null} → a faint empty track,
-// never a faked fill.
-<ContextGauge form="chip" used={null} total={contextWindow} label="docs" />
 ```
 
 </Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no context gauge on Kotlin yet. Material's bar
-// with our colors and the same limits makes one.
+// There is no gauge on Kotlin yet. This is the bar of
+// Material, with our colors and the same limits.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 
@@ -69,67 +71,19 @@ LinearProgressIndicator(
     trackColor = colors.canvasEdge,
 )
 
-// Color alone is not enough, so the numbers go next to it:
-// 82K / 200K · 41%
+// A color alone says too little, so the numbers stand beside
+// it: 82K / 200K · 41%
 Text("${used / 1000}K / ${total / 1000}K · ${(ratio * 100).toInt()}%", color = colors.onCardMuted)
 ```
 
 </Fragment>
-<Fragment slot="swift">
-
-```swift
-// A proposal. There is no context gauge on Swift yet. The
-// limits are the same: 60% and 85%.
-ContextGauge(used: state.tokens, total: state.contextWindow, form: .bar)
-ContextGauge(used: state.tokens, total: state.contextWindow, form: .ring)
-```
-
-</Fragment>
 </DocTabs>
+
+There is no gauge on Swift yet.
 
 ## Parameters
 
-<DocTabs surface={false}>
-<Fragment slot="typescript">
+<PropsTable nameLabel="Prop" component="NockerlGauge" />
 
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'used', type: 'number | null', required: true, description: 'Tokens consumed. <code>null</code> = unmanaged session (no data) → a faint empty track, never a faked fill.' },
-    { name: 'total', type: 'number', required: true, description: 'Context-window capacity in tokens. Defaults to <code>200_000</code> upstream when the gateway omits it.' },
-    { name: 'form', type: "'bar' | 'ring' | 'chip'", default: "'bar'", description: 'Linear meter, ring/arc gauge, or the compact inline chip underline.' },
-    { name: 'label', type: 'string', description: 'Optional name shown on the <code>chip</code> form (the session slug).' },
-    { name: 'lowThreshold', type: 'number', default: '0.60', description: 'Ratio below which the fill is cyan (healthy). Matches Android <code>CONTEXT_LOW_THRESHOLD</code>.' },
-    { name: 'highThreshold', type: 'number', default: '0.85', description: 'Ratio at/above which the fill is red (critical); between the two it is amber. Matches <code>CONTEXT_HIGH_THRESHOLD</code>.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-There is no context gauge on Kotlin yet. The limits are the ones web uses: amber from 60%, red from 85%.
-
-</Fragment>
-<Fragment slot="swift">
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'used', type: 'Int?', required: true, description: 'Tokens consumed. <code>nil</code> = unmanaged → empty track.' },
-    { name: 'total', type: 'Int', required: true, description: 'Context-window capacity in tokens.' },
-    { name: 'form', type: 'ContextGauge.Form', default: '.bar', description: 'Linear bar, <code>.ring</code> arc, or <code>.chip</code> inline underline.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships the whole gauge yet.
-
-- **Web:** a spec with a live demo. The gauge inside it is exported, as `NockerlGauge`, and so are the
-  limits, as `GAUGE_LOW` and `GAUGE_HIGH`.
-- **Kotlin:** the tab builds the bar from Material's and our colors.
-- **Swift:** the tab is a proposal.
-- **Numbers:** whole thousands on every platform, so `82K / 200K · 41%` and never `82.0K`.
-</DocCallout>
+For a part of your own with the same limits, `gaugeBand(ratio)` says which of the three it is: `safe`, `warning` or `critical`. Their
+colors are in `GAUGE_BAND_FILL`.

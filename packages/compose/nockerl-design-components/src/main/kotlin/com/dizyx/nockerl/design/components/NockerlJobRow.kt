@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 
 /**
  * The **job / notification row**, the compose mirror of the react
@@ -139,8 +140,8 @@ fun NockerlJobRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                // UNREAD keeps the full voice (500 cap); READ dims to regular+muted.
-                fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
+                // One that nobody has read yet is a step thicker, and has the full ink.
+                fontWeight = if (unread) NockerlLabelWeight else FontWeight.Light,
                 color =
                     (if (unread) colors.onCard else colors.onCardMuted)
                         .let { it.copy(alpha = it.alpha * rowAlpha) },
@@ -208,7 +209,7 @@ private const val READ_SECONDARY_MIX = 0.75f
 /**
  * The **queued clock** as a self-contained [ImageVector] (the Material
  * `schedule` path): the extended artifact is banned; built here to keep the
- * module on icons-core.
+ * module on icons-core. Material Icons: schedule.
  */
 private val NockerlJobClockIcon: ImageVector =
     ImageVector

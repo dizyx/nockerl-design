@@ -1,18 +1,13 @@
 ---
 title: Thinking
 description: What an agent thinks before it answers. A quiet purple card in a reply, which somebody can open.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ThinkingDemo from '../../../components/demos/ThinkingDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ThinkingDemo client:visible />
@@ -23,8 +18,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
 - **No other card is purple.** So nobody takes it for the answer, for a subagent (orange), or for something that waits for
   you (amber).
-- **Without a text there is nothing to open,** and then there is no arrow. Some models only say that they thought.
-- **Your model may call it reasoning, or a chain of thought.** `label` changes the title.
+- **Without a text there is nothing to open,** and then there is no arrow.
+- **`label` changes the title,** for example when your model calls it reasoning.
 </DocCallout>
 
 ## Code
@@ -50,14 +45,19 @@ export function Reply() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlThinking
 
-NockerlThinking(
-    reasoning = thoughts,
-    expanded = open,
-    onToggle = { open = !open },
-    modifier = Modifier.fillMaxWidth(),
-)
+NockerlMessage(
+    from = NockerlMessageFrom.AGENT,
+    status = NockerlMessageStatus.WORKING,
+) {
+    // `text` may still be growing. You count the words.
+    NockerlThinking(detail = "$words words", text = thoughts)
+    Text(answer)
+}
 ```
 
 </Fragment>
@@ -77,20 +77,26 @@ NockerlThinking(
   of="NockerlThinking"
   nameLabel="Parameter"
   rows={[
-    { name: 'label', type: 'String', default: '"Thinking"', description: 'The heading, such as "Thinking" while it runs and "Reasoning" afterwards.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'reasoning', type: 'String?', default: 'null', description: 'The text. It only shows while <code>expanded</code>.' },
-    { name: 'expanded', type: 'Boolean', default: 'false', description: 'Whether the text is showing.' },
-    { name: 'onToggle', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it. Without it the heading cannot be tapped.' },
-    { name: 'toggleDescription', type: '(expanded: Boolean) -> String', default: '{ if (it) "Collapse" else "Expand" }', description: 'What a screen reader says for the arrow.' },
+    { name: 'label', type: 'String', default: '"Thinking"', description: 'The title.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'detail', type: 'String?', default: 'null', description: 'Behind the title, in gray and ready to read: "42 words".' },
+    { name: 'text', type: 'String?', default: 'null', description: 'What it thinks, as plain text. Without it there is nothing to open.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the card is open, when the app keeps track of it.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the card is open in the beginning.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the card.' },
   ]}
 />
+
+**A long text stays fast while it is growing,** because only its last part is laid out again. As in a
+[tool card](/components/tool-card/), the row stays below the finger when the card opens in a list.
+
+**The calls of 2.5 still work until 3.0,** with `reasoning` and `onToggle`. The card is purple for them as well.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** opens and closes by itself. You can keep track of it with `expanded` and `onExpandedChange`.
-- **Kotlin:** you keep track of it. The card is still orange there, and the text is called `reasoning`.
+- **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and you can keep track of it with
+  `expanded` and `onExpandedChange`.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

@@ -20,33 +20,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
+import com.dizyx.nockerl.design.tokens.softInk
 
 /**
- * The **spawn cards**: the agent-spawn surfaces as TOOL-CARD-FAMILY
- * siblings (the verdict: EXTEND the tool-card grammar, don't invent): the family
- * TILE leads, a status chip (dot + label + elapsed) trails, children stack inside.
- * The dashboard app's spawn UI is INPUT only. This is the fresh-spec'd system
- * grammar every client adopts.
- *
- * - [NockerlSpawnBlockCard], the parent spawn block: an agent-family tile
- *   (color in a FILLED tile, never bare, per law §6), title + optional subtitle,
- *   the lifecycle chip, and a children slot at the card rhythm.
- * - [NockerlSpawnChildCard], one spawned child: status dot, name, optional
- *   model badge (mono keycap), elapsed.
- *
- * Lifecycle maps to the canon ladder: RUNNING = info-cyan with the live pulse
- * (freeze via `animate = false`, for deterministic goldens), SUCCESS / ERROR = the
- * warm status slots.
+ * How an agent is doing on a [NockerlAgentWidget]. The two old cards for subagents know only these three states, too.
+ * They are deprecated, and [NockerlSubagentCard] has states of its own.
  */
 enum class NockerlSpawnStatus(
     /** The chip label. */
@@ -91,6 +79,7 @@ enum class NockerlSpawnStatus(
  *   [NockerlSpawnStatus.label]; 1.0 strings stance: overridable, no i18n framework).
  * @param children optional spawned-children slot (stack [NockerlSpawnChildCard]s).
  */
+@Deprecated("Use NockerlSubagentGroup. This one goes with 3.0.")
 @Composable
 fun NockerlSpawnBlockCard(
     title: String,
@@ -122,7 +111,7 @@ fun NockerlSpawnBlockCard(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = NockerlLabelWeight,
                         color = colors.onCard,
                     )
                     if (subtitle != null) {
@@ -156,6 +145,7 @@ fun NockerlSpawnBlockCard(
  * @param elapsed optional elapsed label (muted, trailing).
  * @param animate `false` freezes the RUNNING pulse (deterministic goldens).
  */
+@Deprecated("Use NockerlSubagentCard. This one goes with 3.0.")
 @Composable
 fun NockerlSpawnChildCard(
     name: String,
@@ -227,8 +217,8 @@ private fun SpawnStatusChip(
         Text(
             text = label ?: status.label,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = softInk(status.color(colors), colors),
+            fontWeight = NockerlLabelWeight,
+            color = colors.softInk(status.color(colors)),
         )
         if (elapsed != null) {
             Text(

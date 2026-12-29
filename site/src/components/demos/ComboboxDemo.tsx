@@ -41,7 +41,7 @@ const STYLES = `
 .nk-cmb-demo { font-family: var(--font-family-sans); max-width: 460px; }
 .nk-cmb { display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
 .nk-cmb + .nk-cmb { margin-top: var(--space-5); }
-.nk-cmb__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-cmb__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* the recessed WELL: the sink recipe (fill, hairline, control radius, INNER shadow +
    top catch-light, hover, cyan focus OUTLINE, disabled, the field flex-row layout) now
    comes from the shared NockerlWell primitive (nk-well nk-well--field). This demo keeps only the
@@ -74,7 +74,7 @@ const STYLES = `
 @keyframes nk-cmb-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
 .nk-cmb__list { list-style: none; margin: 0; padding: var(--space-1); max-height: 248px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options */
-.nk-cmb__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); }
+.nk-cmb__group { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-cmb__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
 /* the option ROW is the shared NockerlListboxOption primitive (.nk-opt*); it self-injects its own CSS, including the typed-match mark highlight. */
 /* empty / no-results: quiet, centered, never an error color */
@@ -87,7 +87,7 @@ const STYLES = `
   .nk-cmb__chev { transition: none; }
   .nk-cmb__pop { animation: none; }
 }
-.nk-cmb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-cmb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-cmb-demo__group + .nk-cmb-demo__group { margin-top: var(--space-8); }
 .nk-cmb-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-8); }
 .nk-cmb-demo__count b { color: var(--color-accent-primary); }
@@ -393,33 +393,33 @@ export default function ComboboxDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Single-select: type to filter, ↑↓ to move, Enter to pick</p>
+        <p className="nk-cmb-demo__lbl">One thing. Type, ↑↓ moves, Enter chooses</p>
         <Combobox label="Project" options={PROJECTS} value={project} onSelect={choose(setProject)}
-          placeholder="Search projects…" helperText="Leading status mark · selected row gets a cyan check." />
+          placeholder="Search projects…" helperText="The dot says how it is doing. What is chosen has a check." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Grouped options: leading + secondary text under a header</p>
+        <p className="nk-cmb-demo__lbl">In groups</p>
         <Combobox label="Model" options={MODELS} value={model} onSelect={choose(setModel)} grouped
-          placeholder="Search models…" helperText="Cloud and local engines, bucketed." />
+          placeholder="Search models…" helperText="From the cloud, and your own." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Multi-select: removable tokens (Backspace pops the last)</p>
+        <p className="nk-cmb-demo__lbl">Several things. Backspace takes away the last one</p>
         <Combobox label="Stack tags" options={TAGS} value={tags} onSelect={addTag} onRemove={removeTag} multiple
-          placeholder={tags.length ? 'Add another…' : 'Search tags…'} helperText="Selected values live as chips inside the field." />
+          placeholder={tags.length ? 'Add another…' : 'Search tags…'} helperText="What is chosen stands in the field." />
       </div>
 
       <div className="nk-cmb-demo__group">
-        <p className="nk-cmb-demo__lbl">Async + disabled</p>
-        <Combobox label="Remote source (loading)" options={[]} value="" onSelect={() => {}} loading
-          placeholder="Fetching options…" helperText="Inline spinner; the list shows a Searching… hint." />
-        <Combobox label="Locked field" options={PROJECTS} value="api-server" onSelect={() => {}} disabled
-          helperText="Inert, but still legible." />
+        <p className="nk-cmb-demo__lbl">While it loads, and turned off</p>
+        <Combobox label="Models" options={[]} value="" onSelect={() => {}} loading
+          placeholder="Loading…" helperText="The list is still on its way." />
+        <Combobox label="Project" options={PROJECTS} value="api-server" onSelect={() => {}} disabled
+          helperText="Nobody can change it." />
       </div>
 
       <p className="nk-cmb-demo__count">
-        Committed <b>{picks}</b> {picks === 1 ? 'selection' : 'selections'}. The island is live.
+        Chosen <b>{picks}</b> {picks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

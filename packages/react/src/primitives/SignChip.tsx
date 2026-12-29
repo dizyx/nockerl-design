@@ -14,15 +14,15 @@ export interface SignChipProps {
   /** The color of the wash. Its words have half of it, so that they can be read. */
   tone: string;
   sign?: ReactNode;
-  word?: string;
+  word?: string | undefined;
   /** Ready to read: "6s". */
-  time?: string;
+  time?: string | undefined;
 }
 
 export const SIGN_CHIP_STYLES = `
-.nk-sign { display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control);
+.nk-sign { box-sizing: border-box; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--nk-sign-tone) 14%, transparent); color: ${softInk('var(--nk-sign-tone)')};
-  font: var(--font-weight-medium) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+  font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-sign svg { flex: 0 0 auto; display: block; width: 13px; aspect-ratio: 1; }
 .nk-sign__time { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); white-space: nowrap; }
 .nk-sign__dot { flex: 0 0 auto; width: 7px; aspect-ratio: 1; border-radius: var(--radius-pill); background: var(--nk-sign-tone);
@@ -31,11 +31,18 @@ export const SIGN_CHIP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-sign__dot { animation: none; } }
 `;
 
-/** The signs, all from the same set of drawings. */
+/** The signs, all from the same set of drawings. Lucide: circle-alert, triangle-alert, clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban. */
 export const SIGNS = {
   dot: <span className="nk-sign__dot" />,
   check: <NockerlIcon name="check" />,
   x: <NockerlIcon name="x" />,
+  alert: (
+    <NockerlIcon>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </NockerlIcon>
+  ),
+  risk: <NockerlIcon path="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />,
   clock: (
     <NockerlIcon>
       <circle cx="12" cy="12" r="10" />

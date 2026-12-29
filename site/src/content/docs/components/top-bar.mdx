@@ -1,18 +1,19 @@
 ---
 title: Top bar / app bar
-description: The global app header chrome (brand, page title / breadcrumb, and the trailing account cluster), closed by the signature cyan boundary line.
-status: approved
-platforms: [web, android, swift]
+description: The row at the top of an app, with its name or the title of the page, and a few buttons. Only on Kotlin so far.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import TopBarDemo from '../../../components/demos/TopBarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, it is a row of our parts, as in the code
+below.
+
+For what somebody needs from everywhere in an app, like search, messages and settings. What one can do with the thing on the screen
+belongs in a [toolbar](/components/toolbar/).
 
 <Example caption="Live · web">
   <TopBarDemo client:visible />
@@ -24,38 +25,37 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
-import { NockerlAvatar, NockerlIcon, NockerlIconButton, NockerlLockup } from '@dizyx/nockerl-react';
+import { NockerlAvatar, NockerlIconButton, NockerlLockup } from '@dizyx/nockerl-react';
+import { ArrowLeft, Bell, Search } from 'lucide-react';
 
-// Glyphs are inline SVG nodes: `icon` takes a ReactNode, not an
-// icon name. The NockerlIcon registry carries only a few named
-// paths, so pass a bespoke path for the rest.
-const SearchIcon = <NockerlIcon><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></NockerlIcon>;
-const BackIcon = <NockerlIcon><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></NockerlIcon>;
+const bar = {
+  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+  padding: 'var(--space-2) var(--space-3)',
+  background: 'var(--color-chrome-surface)', color: 'var(--color-on-chrome)',
+  borderBottom: 'var(--border-width-floating) solid var(--color-accent-primary)',
+};
 
-export function AppHeader() {
-  const [searchOpen, setSearchOpen] = useState(false);
+export function AppBar() {
   return (
-    <TopBar
-      brand={<NockerlLockup />}          // the logo and "Nockerl", or a product with its sign
-      title="Chat"                       // page title (centered on Android)
-      align="center"                     // 'lead' | 'center'
-      actions={
-        <>
-          <NockerlIconButton icon={SearchIcon} label="Search" pressed={searchOpen} onClick={() => setSearchOpen((v) => !v)} />
-          <ClusterStatus online={3} total={4} onClick={openCluster} />
-          <InboxButton count={3} onClick={openInbox} />   {/* count → "99+" → unseen dot */}
-          <NockerlAvatar src={user.photo} name={user.name} presence="streaming" onClick={openSettings} />
-        </>
-      }
-    />
+    <header style={bar}>
+      <NockerlLockup />
+      <span style={{ flex: 1 }} />
+      <NockerlIconButton icon={<Search />} label="Search" onClick={openSearch} />
+      <NockerlIconButton icon={<Bell />} label="Messages" onClick={openInbox} />
+      <NockerlAvatar name="Ada Lovelace" size="sm" onClick={openSettings} />
+    </header>
   );
 }
 
-// A sub-screen header: a leading back button + title instead of
-// the brand.
-<TopBar leading={<NockerlIconButton icon={BackIcon} label="Back" onClick={goBack} />} title="Session settings" />
+// A page further down in the app has a way back and its title.
+export function SettingsBar() {
+  return (
+    <header style={bar}>
+      <NockerlIconButton icon={<ArrowLeft />} label="Back" onClick={goBack} />
+      <h1>Session settings</h1>
+    </header>
+  );
+}
 ```
 
 </Fragment>
@@ -73,47 +73,18 @@ NockerlTopBar(
     modifier = Modifier.fillMaxWidth(),
 )
 
-// Without a sidebar on screen, the bar carries the brand instead
-// of a title.
+// On a screen without a sidebar, it has the name of the app.
 NockerlTopBar(showBrand = true, product = "Voice", modifier = Modifier.fillMaxWidth())
-```
-
-</Fragment>
-<Fragment slot="swift">
-
-```swift
-// There is no top bar on Swift. A Mac app of ours has no
-// title bar: the brand sits at the top of the sidebar.
-import NockerlDesign
-
-NockerlLockup(product: "Voice", size: 22)
-    .padding(NockerlSpace.space4)
 ```
 
 </Fragment>
 </DocTabs>
 
+There is no top bar on Swift. On a Mac, the name of the app stands at the top of the [sidebar](/components/sidebar/).
+
 ## Parameters
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'brand', type: 'ReactNode', description: 'What the bar starts with: a <code>NockerlLockup</code>, or only a <code>NockerlLogo</code> beside a title. Omit when <code>leading</code> is set (a sub-screen).' },
-    { name: 'leading', type: 'ReactNode', description: 'Replaces the brand on a sub-screen, typically a back <code>IconButton</code>. Mutually exclusive with <code>brand</code>.' },
-    { name: 'title', type: 'string', description: 'Page title. Bound to the <code>title.medium</code> type role.' },
-    { name: 'align', type: "'lead' | 'center'", default: "'lead'", description: 'Title placement. <code>center</code> is the Android idiom, absolutely centered to the bar so the action cluster never shifts it.' },
-    { name: 'breadcrumb', type: 'Crumb[]', description: 'Wayfinding trail (<code>{ label, href }[]</code>) shown in place of the title; the last crumb is <code>aria-current="page"</code>.' },
-    { name: 'actions', type: 'ReactNode', description: 'Trailing account cluster, right-aligned and evenly gapped: search · <code>ClusterStatus</code> · <code>InboxButton</code> · <code>Avatar</code>.' },
-    { name: 'condensed', type: 'boolean', default: 'false', description: 'Scrolled state: the bar shrinks its height. Animates (height); freezes under <code>prefers-reduced-motion</code>.' },
-    { name: 'selection', type: '{ count: number; actions: ReactNode }', description: 'Contextual mode. Replaces the chrome with a cyan-tinted "N selected" bar + bulk actions and a clear button.' },
-    { name: 'InboxButton.count', type: 'number', default: '0', description: 'Inbox badge count (agent-orange keycap); clamps to <code>99+</code>, falls back to an unseen dot at 0.' },
-  ]}
-/>
-
-</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -121,27 +92,16 @@ NockerlLockup(product: "Voice", size: 22)
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'title', type: 'String?', default: 'null', description: 'The title of the screen. Not shown when <code>showBrand</code> is on.' },
-    { name: 'showBrand', type: 'Boolean', default: 'false', description: 'Shows the Nockerl lockup instead of the title. Only for a screen without a sidebar, because the brand should appear once.' },
-    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl" in that lockup, in cyan. One of our products brings its own sign.' },
-    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What goes at the end of the bar, usually icon buttons. Text without a color of its own has the color of the title.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'The title of the screen, at the start of the bar.' },
+    { name: 'showBrand', type: 'Boolean', default: 'false', description: 'Shows "Nockerl" with its sign instead of the title. Only for a screen without a sidebar, because the name of the app stands in one place.' },
+    { name: 'product', type: 'String?', default: 'null', description: 'The word after "Nockerl", in cyan. Our products bring their own sign.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What stands at the end of the bar, usually icon buttons.' },
   ]}
 />
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no top bar on Swift. The lockup is on the [brand mark](/components/brand-mark/) page, and the
-sidebar it sits in is on the [sidebar](/components/sidebar/) page.
 
 </Fragment>
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The top bar is the header of the whole app. The [app shell](/components/app-shell/) is the layout
-around it, and a [toolbar](/components/toolbar/) holds the actions for one piece of content.
-
-- **Web:** `TopBar` is a spec with a live demo, and `@dizyx/nockerl-react` does not export it yet.
-- **Kotlin:** ships `NockerlTopBar`. The title is at the start of the bar.
-- **Swift:** has no top bar.
+The line below the bar is cyan in the example for the web. On Kotlin it is thin and gray.
 </DocCallout>

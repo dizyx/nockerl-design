@@ -64,10 +64,10 @@ const IconShare = <NockerlIcon path="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M1
 const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
 const IconPlus = <NockerlIcon path="M12 5v14M5 12h14" />;
 const IconFilter = <NockerlIcon path="M3 5h18l-7 8v5l-4 2v-7z" />;
-// FILLED glyph: kept inline (the NockerlIcon primitive is stroke-only; fill+no-stroke can't be expressed via props).
+// Three dots have no line, so they are no NockerlIcon. The same ones are in the example of the menu.
 const IconKebab = (
-  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 5h.01" /><path d="M12 12h.01" /><path d="M12 19h.01" />
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+    <circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" />
   </svg>
 );
 const IconTag = <NockerlIcon path="M20 12 12 20l-8-8V4h8zM7.5 7.5h.01" />;
@@ -80,7 +80,7 @@ const ALIGN_ICON = {
 
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-tb-demo__group + .nk-tb-demo__group { margin-top: var(--space-6); }
 .nk-tb-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-6); }
 .nk-tb-demo__count b { color: var(--color-accent-primary); }
@@ -115,7 +115,7 @@ const STYLES = `
 /* the contextual / SELECTION action bar: the same chrome surface, tinted by a
    leading count badge + a leading cyan accent rail (a shape, not a halo). */
 .nk-tb-demo .nk-tb--selection { gap: var(--space-2); padding-inline: var(--space-2); }
-.nk-tb__count { box-sizing: border-box; height: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); line-height: 1; color: var(--color-on-chrome); }
+.nk-tb__count { box-sizing: border-box; height: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: 1; color: var(--color-on-chrome); }
 .nk-tb__count b { color: var(--color-accent-primary); font-variant-numeric: tabular-nums; }
 .nk-tb__count-dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-primary); flex: 0 0 auto; }
 
@@ -285,8 +285,8 @@ export default function ToolbarDemo() {
 
       {/* 1. FORMATTING toolbar: toggle groups + separators + alignment + overflow */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Formatting: toggles stay pressed · Tab in, Arrow keys move, the ⋯ overflows</p>
-        <Toolbar label="Text formatting">
+        <p className="nk-tb-demo__lbl">For a text. What is on stays marked, and the arrow keys move</p>
+        <Toolbar label="Text formatting" className="nk-tb--wrap">
           {(p) => (
               <>
                 <span className="nk-tb__group">
@@ -304,7 +304,7 @@ export default function ToolbarDemo() {
                 <NockerlDivider orientation="vertical" />
                 <span className="nk-tb__group">
                   <NockerlIconButton size={TB_ICON_SIZE} icon={IconList} label="List" ref={(el) => p.reg(8, el)} tabIndex={p.tab === 8 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 8)} onClick={() => setLast('List')} />
-                  <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Insert link" ref={(el) => p.reg(9, el)} tabIndex={p.tab === 9 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 9)} onClick={() => setLast('NockerlLink')} />
+                  <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Insert link" ref={(el) => p.reg(9, el)} tabIndex={p.tab === 9 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 9)} onClick={() => setLast('Link')} />
                 </span>
                 <NockerlDivider orientation="vertical" />
                 <Overflow {...p} idx={10} setLast={setLast}
@@ -322,7 +322,7 @@ export default function ToolbarDemo() {
 
       {/* 2. CONTEXTUAL / SELECTION action bar */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Contextual: a selection action bar (count · actions · close)</p>
+        <p className="nk-tb-demo__lbl">For the chosen rows</p>
         <Toolbar label="Selection actions" className="nk-tb--selection">
           {(p) => (
               <>
@@ -348,7 +348,7 @@ export default function ToolbarDemo() {
 
       {/* 3. PRIMARY actions toolbar (labelled buttons + icon buttons + one primary) */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Primary actions: labelled buttons + icon buttons, one filled primary</p>
+        <p className="nk-tb-demo__lbl">With words, and one filled button</p>
         <Toolbar label="Document actions">
           {(p) => (
               <>
@@ -370,7 +370,7 @@ export default function ToolbarDemo() {
 
       {/* 4. RESPONSIVE: narrow the frame → the trailing group collapses into ⋯ */}
       <div className="nk-tb-demo__group">
-        <p className="nk-tb-demo__lbl">Responsive: when space is tight, extra items fold into the overflow</p>
+        <p className="nk-tb-demo__lbl">In a narrow place, the rest goes into the menu at the end</p>
         <div className="nk-tb-frame" style={{ maxWidth: narrow ? '300px' : '560px' }}>
           <Toolbar label="Editor, responsive" className="nk-tb--full">
             {(p) => (
@@ -397,7 +397,7 @@ export default function ToolbarDemo() {
           </Toolbar>
         </div>
         <div className="nk-tb-demo__toggle">
-          <NockerlCheckbox checked={narrow} onChange={setNarrow} label="Simulate a narrow container" size="sm" />
+          <NockerlCheckbox checked={narrow} onChange={setNarrow} label="Make it narrow" size="sm" />
         </div>
       </div>
 
@@ -405,14 +405,14 @@ export default function ToolbarDemo() {
       <div className="nk-tb-demo__group">
         <div className="nk-tb-demo__split">
           <div>
-            <p className="nk-tb-demo__lbl">Vertical: Up / Down move focus</p>
+            <p className="nk-tb-demo__lbl">Below each other</p>
             <Toolbar label="Canvas tools" orientation="vertical">
               {(p) => (
                   <>
                     <span className="nk-tb__group">
                       <NockerlIconButton size={TB_ICON_SIZE} icon={IconBold} label="Bold" pressed={marks.bold} ref={(el) => p.reg(0, el)} tabIndex={p.tab === 0 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 0)} onClick={() => flip('bold')} />
                       <NockerlIconButton size={TB_ICON_SIZE} icon={IconImage} label="Image" ref={(el) => p.reg(1, el)} tabIndex={p.tab === 1 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 1)} onClick={() => setLast('Image')} />
-                      <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="NockerlLink" ref={(el) => p.reg(2, el)} tabIndex={p.tab === 2 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 2)} onClick={() => setLast('NockerlLink')} />
+                      <NockerlIconButton size={TB_ICON_SIZE} icon={IconLink} label="Link" ref={(el) => p.reg(2, el)} tabIndex={p.tab === 2 ? 0 : -1} onKeyDown={(e) => p.onKey(e, 2)} onClick={() => setLast('Link')} />
                     </span>
                     <NockerlDivider orientation="horizontal" />
                     <span className="nk-tb__group">
@@ -426,7 +426,7 @@ export default function ToolbarDemo() {
 
           {/* a disabled-item + read-only-ish wrapped toolbar so wrapping reads */}
           <div>
-            <p className="nk-tb-demo__lbl">Wrapping: a disabled control stays legible (skipped by arrows)</p>
+            <p className="nk-tb-demo__lbl">With one that is off</p>
             <Toolbar label="Editor, wrapping" className="nk-tb--wrap">
               {(p) => (
                   <>
@@ -445,7 +445,7 @@ export default function ToolbarDemo() {
       </div>
 
       <p className="nk-tb-demo__count">
-        Marks: <b>{Object.entries(marks).filter(([, v]) => v).map(([k]) => k).join(' · ') || 'none'}</b> · align <b>{align}</b> · last action <b>{last}</b>. Pointer + keyboard both work; the island is live.
+        On: <b>{Object.entries(marks).filter(([, v]) => v).map(([k]) => k).join(' · ') || 'none'}</b> · align <b>{align}</b> · last action <b>{last}</b>
       </p>
     </div>
   );

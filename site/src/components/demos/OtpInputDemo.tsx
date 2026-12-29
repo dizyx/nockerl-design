@@ -65,7 +65,7 @@ const STYLES = `
 /* ── one validated code entry: label → cell row → message ───────────────────── */
 .nk-otp { display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-otp + .nk-otp { margin-top: var(--space-6); }
-.nk-otp__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-otp__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 /* the row of cells: evenly spaced, with optional group separator. */
 .nk-otp__row { display: flex; align-items: center; gap: var(--space-2); }
 .nk-otp__sep { width: var(--space-3); height: var(--space-px); background: var(--color-divider); flex: 0 0 auto; border-radius: var(--radius-pill); }
@@ -151,7 +151,7 @@ const STYLES = `
   .nk-otp__spin { animation-duration: 1.4s; }
 }
 /* ── showcase scaffolding (matches ButtonDemo / TextFieldDemo) ───────────────── */
-.nk-otp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-otp-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-otp-demo__group + .nk-otp-demo__group { margin-top: var(--space-8); }
 .nk-otp-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-6); }
 .nk-otp-demo__count b { color: var(--color-accent-primary); }
@@ -423,7 +423,7 @@ export default function OtpInputDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-otp-demo__group">
-        <p className="nk-otp-demo__lbl">Live: type, paste, or tab in (try 424242)</p>
+        <p className="nk-otp-demo__lbl">Try 424242. One can paste it, too</p>
         <OtpInput
           groupLabel="Verification code"
           length={6}
@@ -439,7 +439,7 @@ export default function OtpInputDemo() {
       </div>
 
       <div className="nk-otp-demo__group">
-        <p className="nk-otp-demo__lbl">States: partial, error, success</p>
+        <p className="nk-otp-demo__lbl">Not finished, wrong, and right</p>
         <OtpInput
           groupLabel="Partially filled code"
           length={6}
@@ -463,39 +463,39 @@ export default function OtpInputDemo() {
       </div>
 
       <div className="nk-otp-demo__group">
-        <p className="nk-otp-demo__lbl">Lengths &amp; variants: 4-cell, grouped 3·3, masked, disabled</p>
+        <p className="nk-otp-demo__lbl">Four digits, in two groups, hidden, and turned off</p>
         <OtpInput
           groupLabel="Four-digit PIN"
           length={4}
           value="07"
-          message="A shorter 4-cell code."
+          message="Four digits."
         />
         <OtpInput
           groupLabel="Grouped code"
           length={6}
           value="318"
           groupAfter={3}
-          message="A separator splits the code 3·3 for readability."
+          message="Two groups of three are easier to read."
         />
         <OtpInput
           groupLabel="Masked passcode"
           length={6}
           value="4242"
           mask
-          message="Each filled cell shows a dot, not the digit."
+          message="Nobody sees the digits."
         />
         <OtpInput
           groupLabel="Disabled code"
           length={6}
           value="42"
           disabled
-          message="Inert, but still readable."
+          message="Nobody can write here."
         />
       </div>
 
       <p className="nk-otp-demo__count">
-        Live code: <b>{code || '______'}</b> · verify attempts <b>{attempts}</b> ·{' '}
-        {live === 'success' ? 'verified' : live === 'error' ? 'rejected' : 'awaiting input'}. The island is live.
+        Code: <b>{code || '______'}</b> · checked <b>{attempts}</b> {attempts === 1 ? 'time' : 'times'} ·{' '}
+        {live === 'success' ? 'right' : live === 'error' ? 'wrong' : 'not finished'}
       </p>
     </div>
   );

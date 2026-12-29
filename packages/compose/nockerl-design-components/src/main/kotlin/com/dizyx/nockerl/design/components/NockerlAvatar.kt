@@ -18,10 +18,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 
 /**
  * The standardized **avatar**: person/session identity as a clipped disc with a
@@ -84,8 +84,6 @@ fun NockerlAvatar(
                     Text(
                         text = nockerlAvatarInitials(name),
                         style = size.initialsStyle(),
-                        // 500 is the bold cap (law §11). Initials are medium, never bold.
-                        fontWeight = FontWeight.Medium,
                         color = colors.accentPrimary,
                         maxLines = 1,
                     )
@@ -141,7 +139,7 @@ enum class NockerlAvatarSize(
     @Composable
     fun initialsStyle() =
         when (this) {
-            XS, SM -> MaterialTheme.typography.labelMedium
+            XS, SM -> MaterialTheme.typography.labelMedium.copy(fontWeight = NockerlLabelWeight)
             MD, LG -> MaterialTheme.typography.titleSmall
             XL -> MaterialTheme.typography.titleLarge
         }

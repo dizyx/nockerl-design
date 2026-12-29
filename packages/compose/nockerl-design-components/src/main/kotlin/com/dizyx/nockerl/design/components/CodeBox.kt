@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -53,8 +53,8 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -72,17 +72,42 @@ internal class CodeHead(
     val filename: String?,
     language: String?,
     val size: NockerlCodeBlockSize,
-    val tone: NockerlCodeBlockTone,
+    val tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
+    /** Whether there is always something to say, also without a name. */
+    hasFacts: Boolean = false,
+    /** For a slim box that stands close to another one: a little more room between its lines. */
+    private val isAiry: Boolean = false,
 ) {
     val language: String? = language?.let(::nockerlLanguageLabel)
     val isSlim: Boolean get() = size == NockerlCodeBlockSize.SLIM
-    val isEmpty: Boolean get() = filename.isNullOrEmpty() && language == null
+    val isEmpty: Boolean = !hasFacts && filename.isNullOrEmpty() && this.language == null
     val hasBar: Boolean get() = !isEmpty && !isSlim
     val isError: Boolean get() = tone == NockerlCodeBlockTone.ERROR
 
-    /** Free at the left and at the right of the code, and above it. */
+    /** Free at the left and at the right of the code. */
     val side: Dp get() = if (isSlim) 10.dp else Space.space3
-    val aboveCode: Dp get() = if (isSlim && !isEmpty) Space.space05 else Space.space2
+
+    /** Free above the code, and below it. */
+    val aboveCode: Dp
+        get() =
+            when {
+                !isSlim || isEmpty -> Space.space2
+                isAiry -> 1.dp
+                else -> Space.space05
+            }
+    val belowCode: Dp get() = if (isAiry) 7.dp else Space.space2
+
+    /** Free above the name in a slim box. */
+    val aboveName: Dp get() = if (isAiry) 5.dp else Space.space1
+
+    /** One line of the code. */
+    val line: TextUnit
+        get() =
+            when {
+                !isSlim -> 20.sp
+                isAiry -> 17.sp
+                else -> 16.sp
+            }
 
     /** Free at the end of a line: room for the copy button, when that stands in the corner. */
     val end: Dp get() = if (isEmpty) Space.space10 else side
@@ -97,12 +122,12 @@ internal class CodeHead(
     /** What a screen reader calls the box. Red is no word. */
     val label: String
         get() {
-            val name = if (filename.isNullOrEmpty()) "Code" else filename
+            val name = if (filename.isNullOrEmpty()) "Code" else AnnotatedString(filename).withLabels().said()
             return if (isError) "$name, error" else name
         }
 }
 
-/** The frame around the code: its ground, its edge, the bar at the top, and the copy button. */
+/** A box with code, its name and the copy button. */
 @Composable
 internal fun CodeBox(
     head: CodeHead,
@@ -116,15 +141,47 @@ internal fun CodeBox(
     copyText: () -> String,
     modifier: Modifier,
 ) {
+    val place = rememberKeepsItsPlace()
+    var isOpenHere by rememberSaveable { mutableStateOf(false) }
+    val isOpen = expanded ?: isOpenHere
+    val size = rememberCodeSize(head, code, firstNumber, maxLines)
+    CodeFrame(head, place, copyText, modifier) { inner ->
+        val body: @Composable (Int?) -> Unit = { width ->
+            Body(head, size, width, firstNumber, marked, isOpen, inner, place) {
+                isOpenHere = !isOpen
+                onExpandedChange?.invoke(!isOpen)
+            }
+        }
+        if (wrap) {
+            BoxWithConstraints(AnswersEarly(size, isOpen)) { body(constraints.maxWidth) }
+        } else {
+            body(null)
+        }
+    }
+}
+
+/**
+ * The frame around the code: its ground, its edge, the bar at the top, and the copy button.
+ *
+ * @param name what stands at the left of the bar, in the letters of the bar.
+ * @param facts more to say about it, in front of the copy button.
+ * @param body the code. It gets how round the corners are inside of the edge.
+ */
+@Composable
+internal fun CodeFrame(
+    head: CodeHead,
+    place: KeepsItsPlace,
+    copyText: () -> String,
+    modifier: Modifier,
+    name: @Composable (Modifier, TextStyle) -> Unit = { place, style -> Filename(head, place, style) },
+    facts: (@Composable () -> Unit)? = null,
+    body: @Composable (radius: Dp) -> Unit,
+) {
     val colors = LocalNockerlColors.current
     val radius = if (head.isSlim) Space.space2 else Radius.panel
     val red = if (head.isError) 0.45f else 0f
     val edge = colors.statusError.copy(alpha = red).compositeOver(colors.cardHairline)
     val shape = RoundedCornerShape(radius)
-    val place = rememberKeepsItsPlace()
-    var isOpenHere by rememberSaveable { mutableStateOf(false) }
-    val isOpen = expanded ?: isOpenHere
-    val size = rememberCodeSize(head, code, firstNumber, maxLines)
     Box(
         modifier =
             modifier
@@ -141,18 +198,8 @@ internal fun CodeBox(
         if (head.isError && head.isEmpty) Box(Modifier.size(FINGER).semantics { contentDescription = head.label })
         Column(modifier = Modifier.padding(EDGE)) {
             val inner = radius - EDGE
-            if (!head.isEmpty) Head(head, inner, copyText)
-            val body: @Composable (Int?) -> Unit = { width ->
-                Body(head, size, width, firstNumber, marked, isOpen, inner, place) {
-                    isOpenHere = !isOpen
-                    onExpandedChange?.invoke(!isOpen)
-                }
-            }
-            if (wrap) {
-                BoxWithConstraints(AnswersEarly(size, isOpen)) { body(constraints.maxWidth) }
-            } else {
-                body(null)
-            }
+            if (!head.isEmpty) Head(head, name, inner, facts, copyText)
+            body(inner)
         }
         if (head.isEmpty) Corner(head, copyText, Modifier.align(Alignment.TopEnd))
     }
@@ -192,6 +239,7 @@ private fun Body(
             label = head.label,
             shape = RoundedCornerShape(above, above, below, below),
             top = head.aboveCode,
+            bottom = head.belowCode,
             side = head.side,
             end = head.end,
             modifier = Modifier.semantics { group(AFTER_COPY) },
@@ -206,7 +254,11 @@ private fun Body(
                 head = head,
                 shape = RoundedCornerShape(bottomStart = radius, bottomEnd = radius),
             ) {
-                if (isOpen) place.willClose(less = (rows.size - size.most) * size.letters.height) else place.willOpen()
+                if (isOpen) {
+                    place.willCloseAbove(less = (rows.size - size.most) * size.letters.height)
+                } else {
+                    place.willChange()
+                }
                 onToggle()
             }
         }
@@ -217,7 +269,9 @@ private fun Body(
 @Composable
 private fun Head(
     head: CodeHead,
+    name: @Composable (Modifier, TextStyle) -> Unit,
     radius: Dp,
+    facts: (@Composable () -> Unit)?,
     copyText: () -> String,
 ) {
     val colors = LocalNockerlColors.current
@@ -235,17 +289,24 @@ private fun Head(
                 .fillMaxWidth()
                 // What a finger can hit reaches over the code below.
                 .zIndex(1f)
-                .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = Space.space1, end = 10.dp) else bar),
+                .then(if (head.isSlim) Modifier.padding(start = 10.dp, top = head.aboveName, end = 10.dp) else bar),
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
     ) {
-        Text(
-            text = head.filename.orEmpty(),
-            modifier = Modifier.weight(1f).then(if (head.isError) Modifier.saying(head.label) else Modifier),
-            style = style,
-            color = head.color,
-        )
+        val line = Modifier.height(style.lineInDp())
+        if (facts != null) {
+            NameAndFacts(
+                name = { name(Modifier, style) },
+                facts = {
+                    if (head.language != null) NockerlLanguageBadge(head.language)
+                    facts()
+                },
+                copy = { Row(line, verticalAlignment = Alignment.CenterVertically) { CopyCode(head, copyText) } },
+            )
+            return@Row
+        }
+        name(Modifier.weight(1f), style)
         Row(
-            modifier = Modifier.height(style.lineInDp()),
+            modifier = line,
             horizontalArrangement = Arrangement.spacedBy(Space.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -253,6 +314,22 @@ private fun Head(
             CopyCode(head, copyText)
         }
     }
+}
+
+@Composable
+private fun Filename(
+    head: CodeHead,
+    modifier: Modifier,
+    style: TextStyle,
+) {
+    val name = remember(head.filename) { AnnotatedString(head.filename.orEmpty()).withLabels() }
+    Text(
+        text = name,
+        modifier = modifier.then(if (head.isError) Modifier.saying(head.label) else Modifier.sayingLabels(name)),
+        style = style,
+        color = head.color,
+        inlineContent = labelsIn(name),
+    )
 }
 
 /** Without a bar, the copy button stands beside the first line and hides what runs below it. */
@@ -275,27 +352,24 @@ private fun Corner(
 
 private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp
 
-/** It takes only the room of its sign. What a finger can hit is larger. */
 @Composable
 private fun CopyCode(
     head: CodeHead,
     copyText: () -> String,
-) {
-    val sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS)
-    Box(modifier = Modifier.semantics { group(COPY) }.roomFor(sign)) {
-        CopyTextButton(
-            text = copyText,
-            name = "Copy code",
-            color = head.color,
-            size = copySize(head).grownWith(LETTERS),
-            iconSize = sign,
-        )
-    }
+) = CompositionLocalProvider(LocalCopySign provides CopyTextSign) {
+    CopySign(
+        text = copyText,
+        name = "Copy code",
+        color = head.color,
+        sign = (if (head.isSlim) 14.dp else 16.dp).grownWith(LETTERS),
+        size = copySize(head).grownWith(LETTERS),
+        modifier = Modifier.semantics { group(COPY) },
+    )
 }
 
 /** The last row of the box: a button as wide as it. */
 @Composable
-private fun ShowAll(
+internal fun ShowAll(
     text: String,
     isOpen: Boolean,
     head: CodeHead,
@@ -331,7 +405,7 @@ private fun ShowAll(
             Icon(
                 imageVector = ChevronSign,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp.grownWith(LETTERS)).rotate(turn),
+                modifier = Modifier.size(14.dp.grownWith(LETTERS)).rotate(turn),
                 tint = colors.onCardMuted,
             )
         }
@@ -366,7 +440,7 @@ private fun Modifier.shadeAtTop(
     }
 
 /** A thin line at the upper or the lower edge. */
-private fun Modifier.line(
+internal fun Modifier.line(
     color: Color,
     atTop: Boolean,
 ): Modifier =
@@ -375,18 +449,10 @@ private fun Modifier.line(
         drawRect(color, topLeft = Offset(0f, if (atTop) 0f else size.height - high), size = Size(size.width, high))
     }
 
-/** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
-private fun Modifier.roomFor(sign: Dp): Modifier =
-    layout { measurable, _ ->
-        val larger = measurable.measure(Constraints())
-        val room = sign.roundToPx()
-        layout(room, room) { larger.place((room - larger.width) / 2, (room - larger.height) / 2) }
-    }
-
 /** A screen reader says these words, and not the ones that can be seen. */
 private fun Modifier.saying(words: String): Modifier = clearAndSetSemantics { text = AnnotatedString(words) }
 
-private fun SemanticsPropertyReceiver.group(index: Float) {
+internal fun SemanticsPropertyReceiver.group(index: Float) {
     isTraversalGroup = true
     traversalIndex = index
 }
@@ -403,5 +469,5 @@ private val FINGER = 48.dp
 
 /** The order for a screen reader: the name, copy, the code, "Show all". */
 private const val COPY = 1f
-private const val AFTER_COPY = 2f
+internal const val AFTER_COPY = 2f
 private const val LAST = 3f

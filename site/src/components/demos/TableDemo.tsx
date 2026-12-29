@@ -58,7 +58,7 @@ const STYLES = `
 /* controls row (density + a live readout chip) */
 .nk-tb-demo__ctl { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
 .nk-tb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); }
 .nk-tb-demo__bulk { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2);
   min-height: var(--space-8); font-size: var(--font-size-12); color: var(--color-on-canvas-muted); }
 .nk-tb-demo__bulk b { color: var(--color-accent-primary); font-variant-numeric: tabular-nums; }
@@ -66,16 +66,16 @@ const STYLES = `
 
 /* The primary (name) cell: leading dot + name, text-left. */
 .nk-tb-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
-.nk-tb-name__t { font-weight: var(--font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.nk-tb-name__t { font-weight: var(--font-weight-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .nk-tb-name__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); flex: 0 0 auto; } /* 7px: glyph geometry */
 /* STATUS cell: warm token + dot + text (never color alone, never cyan). */
 .nk-tb-status { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: var(--space-2); border-radius: var(--radius-pill); padding: var(--space-0-5) var(--space-2);
   vertical-align: middle;
-  font-size: var(--font-size-12); font-weight: var(--font-weight-medium); line-height: var(--font-line-height-16); }
+  font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); }
 .nk-tb-status__dot { width: 6px; height: 6px; border-radius: var(--radius-pill); flex: 0 0 auto; }   /* 6px: glyph geometry */
 .nk-tb-status__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* footer summary cells */
-.nk-tb-foot-total { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-tb-foot-total { color: var(--color-on-card); font-weight: var(--font-weight-label); }
 .nk-tb-foot-num { text-align: right; color: var(--color-on-card); font-family: var(--font-family-mono); font-size: var(--font-size-12); font-variant-numeric: tabular-nums; }
 
 /* pagination row beneath the table */
@@ -132,11 +132,11 @@ function StatusCell({ status }: { status: Status }) {
 // The typed columns handed to NockerlTable: each declares its own align / mono / sortable and a
 // render(row) for the cell content (the fancy name + status cells; plain formatted numbers else).
 const COLUMNS: Array<NockerlTableColumn<Sess>> = [
-  { key: 'name', header: 'Session', sortable: true, width: '29%', render: (r) => <NameCell row={r} /> },
-  { key: 'status', header: 'Status', align: 'center', sortable: true, width: '20%', render: (r) => <StatusCell status={r.status} /> },
-  { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true, width: '17%', render: (r) => fmtInt(r.tokens) },
-  { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true, width: '15%', render: (r) => fmtUsd(r.cost) },
-  { key: 'updated', header: 'Updated', align: 'end', mono: true, sortable: true, width: '19%', render: (r) => r.updatedLabel },
+  { key: 'name', header: 'Session', sortable: true, width: '11rem', render: (r) => <NameCell row={r} /> },
+  { key: 'status', header: 'Status', align: 'center', sortable: true, width: '7.75rem', render: (r) => <StatusCell status={r.status} /> },
+  { key: 'tokens', header: 'Tokens', align: 'end', mono: true, sortable: true, width: '6.5rem', render: (r) => fmtInt(r.tokens) },
+  { key: 'cost', header: 'Cost', align: 'end', mono: true, sortable: true, width: '5.75rem', render: (r) => fmtUsd(r.cost) },
+  { key: 'updated', header: 'Updated', align: 'end', mono: true, sortable: true, width: '7.25rem', render: (r) => r.updatedLabel },
 ];
 
 // The compact demo columns for the loading / empty toggles (Session · Tokens · Cost).
@@ -189,10 +189,10 @@ export default function TableDemo() {
           onChange={(v) => setDensity(v as Density)}
         />
         <NockerlSegmentedControl
-          label="Table state"
+          label="What is in the table"
           size="sm"
           segments={[
-            { value: 'data', label: 'Data' },
+            { value: 'data', label: 'Full' },
             { value: 'loading', label: 'Loading' },
             { value: 'empty', label: 'Empty' },
           ]}
@@ -223,7 +223,7 @@ export default function TableDemo() {
         loadingRows={3}
         empty={
           <>
-            <span style={{ fontSize: 'var(--font-size-14)', color: 'var(--color-on-card)', fontWeight: 'var(--font-weight-medium)' }}>No sessions found</span>
+            <span style={{ fontSize: 'var(--font-size-14)', color: 'var(--color-on-card)', fontWeight: 'var(--font-weight-label)' }}>No sessions found</span>
             <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--color-on-card-muted)' }}>Try a different filter or start a new session.</span>
           </>
         }
@@ -257,13 +257,12 @@ export default function TableDemo() {
 
       {/* ── A second, compact grid proving the skeleton + empty scaffolds side by side ── */}
       <p className="nk-tb-demo__cap" style={{ marginTop: 'var(--space-8)' }}>
-        <b>Loading</b>: skeleton rows hold the column grid
+        While it loads
       </p>
       <NockerlTable<Sess> columns={MINI_COLUMNS} rows={[]} selectable loading loadingRows={3} ariaLabel="Loading sessions" />
 
       <p className="nk-tb-demo__cap">
-        Sorted by <b>{sort.key}</b> ({sort.dir}) · <b>{selected.size}</b> selected · page <b>{safePage}</b> of {pageCount} ·{' '}
-        <b>{density}</b>. The grid is live: change <b>--color-divider</b> and every hairline moves.
+        Chosen: <b>{selected.size}</b>
       </p>
     </div>
   );

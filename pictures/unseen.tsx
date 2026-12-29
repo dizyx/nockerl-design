@@ -18,7 +18,7 @@ const PLACES: Record<string, [string, (text: string) => ReactNode]> = {
   nothing: ['p', (text) => <p>{text}</p>],
   line: ['.nk-head__line', (text) => <NockerlToolCard icon={icon} name="Bash" line={text} status="needsAnswer" />],
   name: ['.nk-head__name', (text) => <NockerlToolCard icon={icon} name={text} status="done" />],
-  label: ['.nk-badge', (text) => <NockerlToolCard icon={icon} name="Bash" labels={[text]} status="done" />],
+  label: ['.nk-label', (text) => <NockerlToolCard icon={icon} name="Bash" labels={[text]} status="done" />],
   'second line': ['.nk-head__second', (text) => <NockerlToolCard icon={icon} name="Bash" secondLine={text} status="done" />],
   code: ['.nk-code__lines', (text) => <NockerlCodeBlock code={text} />],
   'code in a card': ['.nk-code__lines', (text) => <NockerlCodeBlock code={text} size="slim" wrap />],

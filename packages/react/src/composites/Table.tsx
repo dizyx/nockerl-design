@@ -61,7 +61,9 @@ const alignClass = (a: NockerlTableAlign): string =>
 
 /** The active sort, given as a column key and a direction. `null` = unsorted. */
 export interface NockerlTableSort {
+  /** The `key` of the column. */
   key: string;
+  /** `asc` begins with the smallest, and `desc` with the largest. */
   dir: NockerlTableSortDir;
 }
 
@@ -69,59 +71,63 @@ export interface NockerlTableSort {
  *  a status pill or a name cell). `align: 'end'` right-aligns the cell AND its header; `mono` renders
  *  tabular figures so digits line up; `sortable` makes the header a sort button. */
 export interface NockerlTableColumn<Row> {
-  /** Stable key that identifies the column and the sort target. */
+  /** Names the column, also in `sort`. */
   key: string;
-  /** Header label (the sort button's text when sortable). */
+  /** The words above it. */
   header: string;
-  /** Cell + header alignment: `start` (text, the default) · `end` (numbers/ids, so the header arrow
-   *  leads on the data edge) · `center` (status chips / badges). Defaults smartly: a `mono` column
-   *  with no explicit align right-aligns (`end`) so figures compare digit-to-digit. */
-  align?: NockerlTableAlign;
-  /** Render the cell in mono with tabular figures so the column lines up to the digit. */
-  mono?: boolean;
-  /** Make the header a sort button (aria-sort + a flipping arrow); clicking toggles asc/desc. */
-  sortable?: boolean;
-  /** Fixed column width for the shared <colgroup> (a CSS width, e.g. '20%' or '120px'). */
-  width?: string;
-  /** The cell content for a row. Omit to render nothing (a spacer column). */
-  render?: (row: Row) => ReactNode;
+  /**
+   * `start` is for words, `end` for numbers, so that one can compare them, and `center` for a badge. The heading goes along. Without it, a `mono`
+   * column has `end`, and any other one `start`.
+   */
+  align?: NockerlTableAlign | undefined;
+  /** The letters for code, where every digit is equally wide. For numbers. */
+  mono?: boolean | undefined;
+  /** Its heading becomes a button, with an arrow for the direction. */
+  sortable?: boolean | undefined;
+  /** How wide it is, like `"20%"` or `"120px"`. The other columns share what is left. */
+  width?: string | undefined;
+  /** What stands in a cell. Without it, the cells stay empty. */
+  render?: ((row: Row) => ReactNode) | undefined;
 }
 
 export interface NockerlTableProps<Row> {
-  /** The typed column definitions (order = column order). */
+  /** The columns, from left to right. */
   columns: NockerlTableColumn<Row>[];
-  /** The rows to render, verbatim. The caller sorts + paginates before passing them in. */
+  /** The rows, in the order in which they are shown. You sort them, and of a long list you give it one page. */
   rows: Row[];
-  /** Stable id per row. It keys React and drives the selection set. Defaults to String(index). */
-  getRowId?: (row: Row, index: number) => string;
-  /** Controlled sort state (the active column + direction), or null when unsorted. */
-  sort?: NockerlTableSort | null;
-  /** Fired with the next sort when a sortable header is clicked (toggles asc/desc on the same key). */
-  onSortChange?: (next: NockerlTableSort) => void;
-  /** Add a checkbox column + a header select-all (indeterminate on a partial page). */
-  selectable?: boolean;
-  /** Controlled set of selected row ids (selectable). */
-  selectedIds?: Set<string>;
-  /** Fired with the next selected-id set when a box (row or select-all) toggles. */
-  onSelectionChange?: (next: Set<string>) => void;
-  /** Pin the header (and footer) so they stay flush while the body scrolls. */
-  stickyHeader?: boolean;
-  /** Renders skeleton rows that hold the column grid; sets aria-busy. */
-  loading?: boolean;
-  /** How many skeleton rows to show while loading. */
-  loadingRows?: number;
-  /** Shown in place of the body when `rows` is empty (and not loading). */
+  /**
+   * The id of a row. Without it, that is its place in the list. A table with `selectable` needs it, or another row is chosen after somebody has
+   * sorted.
+   */
+  getRowId?: ((row: Row, index: number) => string) | undefined;
+  /** By which column the rows are sorted, and in which direction. */
+  sort?: NockerlTableSort | null | undefined;
+  /** Called when somebody clicks a heading. A second click on the same one turns the direction around. */
+  onSortChange?: ((next: NockerlTableSort) => void) | undefined;
+  /** Puts a checkbox in front of every row, and one above them for all. */
+  selectable?: boolean | undefined;
+  /** The ids of the chosen rows. */
+  selectedIds?: Set<string> | undefined;
+  /** Called with the ids of all chosen rows. */
+  onSelectionChange?: ((next: Set<string>) => void) | undefined;
+  /** The headings and the `footer` stay in view while the rows scroll. For that, the table needs a `maxHeight`. */
+  stickyHeader?: boolean | undefined;
+  /** Gray lines in place of the rows. */
+  loading?: boolean | undefined;
+  /** How many of them. */
+  loadingRows?: number | undefined;
+  /** What stands there when there are no rows, below a small icon. */
   empty?: ReactNode;
-  /** A summary row pinned under the body (column totals, for example). Receives the rendered rows. */
-  footer?: (rows: Row[]) => ReactNode;
-  /** Row density. It adjusts vertical padding only, never the fill. */
-  density?: NockerlTableDensity;
-  /** Max height of the scroll region (proves the sticky header). A CSS length; omit for no cap. */
-  maxHeight?: string;
-  /** Accessible name for the <table>. */
-  ariaLabel?: string;
-  /** A visually-hidden <caption> describing the table for assistive tech. */
-  caption?: string;
+  /** One more row at the end, for sums. It gets the `rows`, and gives back a `<tr>`. */
+  footer?: ((rows: Row[]) => ReactNode) | undefined;
+  /** `compact` has less room above and below the words. */
+  density?: NockerlTableDensity | undefined;
+  /** How high the table gets, as a length in CSS. Then its rows scroll. */
+  maxHeight?: string | undefined;
+  /** What it is, for a screen reader. */
+  ariaLabel?: string | undefined;
+  /** A sentence about it that only a screen reader says. */
+  caption?: string | undefined;
 }
 
 // The card lifts; the header band, rows, and hairlines are FLAT. Numeric columns are
@@ -142,9 +148,9 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl-table tbody th[scope="row"], .nk-tbl-table tbody td.nk-tbl-cell { overflow: hidden; text-overflow: ellipsis; }
 
 /* ── HEADER: a recessed strong band; sticky so it stays flush while rows scroll. ── */
-.nk-tbl-table thead th { background: var(--color-card-alt2);
+.nk-tbl-table thead th { box-sizing: border-box; background: var(--color-card-alt2);
   color: var(--color-on-card-muted); font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-semibold); text-align: left; white-space: nowrap; padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-label); text-align: left; white-space: nowrap; padding: var(--space-3) var(--space-4);
   border-bottom: var(--space-px) solid var(--color-divider); }
 .nk-tbl-table thead th.nk-tbl-end { text-align: right; }     /* numeric header aligns to its data edge */
 .nk-tbl-table thead th.nk-tbl-center { text-align: center; } /* chip/badge header centers over its column */
@@ -168,7 +174,7 @@ export const NOCKERL_TABLE_STYLES = `
 
 /* BODY ROWS: flat (card carries depth, hairlines carry structure); the primary cell is a
    <th scope="row"> so style td + th together. */
-.nk-tbl-table tbody td, .nk-tbl-table tbody th { padding: var(--space-3) var(--space-4); text-align: left;
+.nk-tbl-table tbody td, .nk-tbl-table tbody th { box-sizing: border-box; padding: var(--space-3) var(--space-4); text-align: left;
   font-size: var(--font-size-13); font-weight: var(--font-weight-regular); color: var(--color-on-card);
   vertical-align: middle; white-space: nowrap; border-bottom: var(--space-px) solid var(--color-divider); } /* hairline separator */
 .nk-tbl-table tbody tr:last-child td, .nk-tbl-table tbody tr:last-child th { border-bottom: 0; } /* footer owns the final rule */
@@ -214,7 +220,7 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl-sel { width: var(--space-10); }
 
 /* FOOTER summary row: a recessed band, sticky at the bottom of the scroll region. */
-.nk-tbl-table tfoot td, .nk-tbl-table tfoot th { background: var(--color-card-alt2); white-space: nowrap;
+.nk-tbl-table tfoot td, .nk-tbl-table tfoot th { box-sizing: border-box; background: var(--color-card-alt2); white-space: nowrap;
   border-top: var(--space-px) solid var(--color-divider); padding: var(--space-3) var(--space-4); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tbl--sticky tfoot td, .nk-tbl--sticky tfoot th { position: sticky; bottom: 0; z-index: 1; }
 /* a footer row-header is a label. Default it LEFT (a bare <th> is browser-centered), matching the
@@ -231,7 +237,7 @@ export const NOCKERL_TABLE_STYLES = `
 @keyframes nk-tbl-shimmer { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
 
 /* ── EMPTY state: a centered icon + sparse copy. ── */
-.nk-tbl-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+.nk-tbl-empty { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   text-align: center; padding: var(--space-10) var(--space-4); color: var(--color-on-card-muted); }
 .nk-tbl-empty svg { width: 30px; height: 30px; opacity: .5; }
 
@@ -242,6 +248,7 @@ export const NOCKERL_TABLE_STYLES = `
 `;
 
 // ─── Inline glyphs (the shared NockerlIcon primitive, currentColor so each slot tints) ──
+// Lucide: arrow-up.
 const IconArrow = <NockerlIcon path="M12 5v14M6 11l6-6 6 6" />;
 const IconEmpty = (<NockerlIcon><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></NockerlIcon>);
 

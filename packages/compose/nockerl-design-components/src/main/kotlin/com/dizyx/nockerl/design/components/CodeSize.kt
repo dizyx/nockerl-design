@@ -15,10 +15,20 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import kotlin.math.ceil
+
+/** Something that knows how high it will be, before any of it exists. */
+internal interface EarlySize {
+    /** So wide that nothing in it has to break, in pixels. */
+    val widest: Int
+
+    fun height(
+        width: Int,
+        isOpen: Boolean,
+    ): Int
+}
 
 /**
  * How the code breaks into rows and how high that is, for any width and before any of it exists. That
@@ -37,14 +47,14 @@ internal class CodeSize(
     private val around: Int,
     /** How high "Show all" is, in pixels. */
     private val showAll: Int,
-) {
+) : EarlySize {
     private var last: Pair<Int?, CodeRows>? = null
 
     /** The rows in so many pixels, or in any number of them when long lines don't break. */
     fun rows(width: Int?): CodeRows {
         val inRow = width?.let { ((it - beside) / letters.width).toInt() }
         last?.let { (known, rows) -> if (known == inRow) return rows }
-        return rowsOf(code, inRow, ::columnsOf).also { last = inRow to it }
+        return rowsOf(code, inRow).also { last = inRow to it }
     }
 
     fun isCut(rows: CodeRows): Boolean = rows.size > most
@@ -54,7 +64,7 @@ internal class CodeSize(
         isOpen: Boolean,
     ): Int = if (isCut(rows) && !isOpen) most else rows.size
 
-    fun height(
+    override fun height(
         width: Int,
         isOpen: Boolean,
     ): Int {
@@ -62,9 +72,8 @@ internal class CodeSize(
         return around + shown(rows, isOpen) * letters.height + if (isCut(rows)) showAll else 0
     }
 
-    /** So wide that no line has to break. */
-    val widest: Int by lazy {
-        val longest = (0..<code.size).maxOf { code[it].width(0, code[it].length, ::columnsOf) }
+    override val widest: Int by lazy {
+        val longest = (0..<code.size).maxOf { code[it].width(0, code[it].length) }
         ceil(longest * letters.width + beside).toInt()
     }
 }
@@ -77,7 +86,7 @@ internal fun rememberCodeSize(
     maxLines: Int,
 ): CodeSize {
     val type = MaterialTheme.typography.bodySmall
-    val line = if (head.isSlim) 16.sp else 20.sp
+    val line = head.line
     val letters = rememberCodeLetters(remember(type, line) { type.copy(lineHeight = line).nockerlMono() })
     val measurer = rememberTextMeasurer(cacheSize = 1)
     val showAll = showAllStyle()
@@ -86,14 +95,14 @@ internal fun rememberCodeSize(
         val digits = firstNumber?.let { maxOf(2, "${it + code.size - 1}".length) }
         val numbers = if (digits == null) 0.dp else (digits * letters.width).toDp() + Space.space3 * 2
         val start = if (digits == null) head.side else numbers + Space.space2
-        remember(code, letters, numbers, maxLines, start, head.end, head.aboveCode, showAll) {
+        remember(code, letters, numbers, maxLines, start, head.end, head.aboveCode, head.belowCode, showAll) {
             CodeSize(
                 code = code,
                 letters = letters,
                 numbers = numbers,
                 most = maxLines.coerceAtLeast(1),
                 beside = start.toPx() + head.end.toPx(),
-                around = head.aboveCode.roundToPx() + Space.space2.roundToPx(),
+                around = head.aboveCode.roundToPx() + head.belowCode.roundToPx(),
                 showAll =
                     EDGE.roundToPx() + 2 * head.besideShowAll.roundToPx() + measurer.measure("S", showAll).size.height,
             )
@@ -107,7 +116,7 @@ internal fun rememberCodeSize(
  * the row. The code knows it, and this says it.
  */
 internal data class AnswersEarly(
-    private val size: CodeSize,
+    private val size: EarlySize,
     private val isOpen: Boolean,
 ) : LayoutModifier {
     override fun MeasureScope.measure(

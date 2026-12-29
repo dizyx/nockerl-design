@@ -1,18 +1,13 @@
 ---
 title: Approval content
 description: What somebody is asked to approve, with a preview, options, a note about the risk, and the two buttons. It fits in a sheet, a dialog or a panel.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ApprovalContentDemo from '../../../components/demos/ApprovalContentDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <ApprovalContentDemo client:visible />
@@ -24,6 +19,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   there, and even [letters that nobody sees](/components/tool-card/#letters-that-nobody-sees) have a label.
 - **It fits into a panel, a dialog and a sheet.** The place may change. The content and its order never do.
 - **No button is filled.** The one that says yes has a cyan edge, or a red one when something can't be taken back.
+- **In a chat, take `question` of the [chat input](/components/chat-input/#when-nockerl-asks-something).** It opens by itself, right where
+  somebody writes, and has the same answers.
 </DocCallout>
 
 ## What is in it
@@ -36,7 +33,7 @@ From the top to the bottom:
 | `preview` | What somebody approves: a [tool card](/components/tool-card/), a command in a [code block](/components/code-block/), a [diff](/components/diff/), or a plan as a [text](/components/prose/) |
 | `options` | What he has to choose first: [radio buttons](/components/radio-group/), [checkboxes](/components/checkbox/), a [text field](/components/text-field/) |
 | `riskNote` | A warning, as a [banner](/components/banner/) or a [callout](/components/callout/) |
-| `actions` | `NockerlApprovalActions`, the same two buttons as in a [dialog](/components/dialog/) |
+| `actions` | `NockerlApprovalActions`, the same two buttons as in a [dialog](/components/dialog/), and `others` between them if there are more answers |
 
 ## Where it stands
 
@@ -78,7 +75,6 @@ import {
 <NockerlBottomSheet
   open={open}
   onDismiss={deny}
-  stage={stage}
   title="Approve shell command"
   subtitle="This command modifies the working tree"
   footer={<NockerlApprovalActions tone="destructive" confirmLabel="Run anyway" onConfirm={approve} onCancel={deny} />}
@@ -205,10 +201,10 @@ NockerlApprovalContent(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-The parts and their names are the same on web and Kotlin. There is no Swift version yet.
-
 - **The sheet:** Kotlin has `NockerlApprovalSheet`, with the title and buttons already in place. On web
   you put the content in a [bottom sheet](/components/bottom-sheet/) yourself.
+- **A line below the heading:** `subtitle` on web. On Kotlin only the sheet has one, `subheading`.
 - **A dangerous action:** `tone="destructive"` on web, `destructive = true` on Kotlin.
 - **Cancel:** web hides the button for `cancelLabel={null}`. Kotlin always shows it.
+- **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

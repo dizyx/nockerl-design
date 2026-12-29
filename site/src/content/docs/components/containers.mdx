@@ -1,43 +1,40 @@
 ---
 title: Containers & surfaces
-description: The planes content sits on (what lifts, what recedes, and the elevation ladder).
-status: approved
-platforms: [web, android, swift]
+description: What holds other things, like a card or a dialog, and which of the parts is for what.
 ---
 
 import ComponentIndex from '../../../components/ComponentIndex.astro';
-import StatusBadge from '../../../components/StatusBadge.astro';
 
-<StatusBadge status="approved" />
+Parts that **hold other things**, and the line between them.
 
-The **planes** content lives on. Every surface either **lifts** off the ground or
-**recedes** into it. One consistent light source decides which.
+### Which part is for what
 
-### Lift vs recede
+| What there is to hold | The part |
+| --- | --- |
+| One thing, like a session or a project | [Card](/components/card/) |
+| A whole area of the page, with a heading and buttons of its own | [Panel](/components/panel/) |
+| A few sections that somebody opens one by one | [Accordion](/components/accordion/) |
+| A question that somebody answers before going on | [Dialog](/components/dialog/) |
+| The menu of an app, or the details of something, at the side | [Drawer](/components/drawer/) |
+| The same on a phone, from below | [Bottom sheet](/components/bottom-sheet/) |
+| More about one thing, right beside it | [Popover](/components/popover/) |
+| A few words about a button | [Tooltip](/components/tooltip/) |
+| Two things that need a line between them | [Divider](/components/divider/) |
+| A whole app | [App shell](/components/app-shell/) |
 
-- **Cards lift**: a clear luminance step above a darker ground + drop shadow + top
-  catch-light.
-- **Panels / wells recede**: darker + inner shadow (the same move that defines a field).
-- **Ground is the darkest layer.** Lift comes from the luminance gap, not from making a
-  card light-gray (see [Elevation &amp; depth](/foundations/elevation-and-depth/)).
+Not every platform has each of them. The page of a part says which ones do.
 
-### Elevation ladder
+### What they have in common
 
-Depth is ordered, not arbitrary. Pick a tier, don't tune a shadow by hand:
-
-- **L1**: chip, inline row, button at rest.
-- **L2**: card, message bubble, banner.
-- **L3**: what floats over the page, such as a menu, a popover, a tooltip or the input bar.
-- **L4**: dialog, toast.
-
-A bottom sheet and a drawer have no shadow (see [Elevation &amp; depth](/foundations/elevation-and-depth/)).
-
-### Material & shape
-
-- Depth = **neutral (or tinted-black) shadow + top catch-light, never a glow** or colored
-  shadow (see [Design laws](/foundations/design-laws/)).
-- **Card radius 16**, control radius 12. Surfaces read softer than the controls inside
-  them.
+- **The light comes from above.** What lies on the page has a short shadow with a hard edge below it, and a thin bright line at its
+  top. Nothing glows, and no shadow has a color.
+- **The higher something lies, the longer is its shadow.** There are four heights: 1 for a card in a chat, 2 for any other card, 3
+  for what floats over the page, like a menu, and 4 for a dialog or a toast. A drawer and a bottom sheet have no shadow, because
+  they come from the edge of the screen.
+- **What is sunk holds something or says something,** like a field, a block of code or the icon of an empty page. A sunk icon is
+  never a button.
+- **What stays there while the page scrolls below it has a cyan line around it,** like the [chat input](/components/chat-input/). So
+  one sees that it floats.
 
 ## Components
 

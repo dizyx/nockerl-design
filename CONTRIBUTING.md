@@ -78,7 +78,8 @@ Everything below runs on every push, and all of it must pass:
 - typecheck, lint, and unit tests
 - `verify`, the token round-trip across all three platforms
 - `lint:tokens`, no hardcoded design values in components
-- `check:deps`, no dependency cycles or upward dependencies between tiers
+- `check:deps`, a small component never imports a larger one, and no two import each other. In the web
+  package, the folder of a component says how large it is
 - `check:docs`, a docs page only shows what the packages really have
 - `check:examples`, every example in the docs compiles
 - one version line, so all package manifests agree

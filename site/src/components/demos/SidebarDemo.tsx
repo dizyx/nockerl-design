@@ -105,15 +105,15 @@ const SECTIONS: NavSection[] = [
 
 // Per-destination copy so the content region visibly swaps on selection.
 const BODY: Record<string, { kicker: string; head: string; sub: string }> = {
-  home: { kicker: 'dizyx · nockerl-design', head: 'Workspace overview', sub: 'The persistent rail stays in the layout. It never floats over this content.' },
-  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Designing the sidebar to the token-reactive standard.' },
-  tasks: { kicker: 'Needs attention · 3 open', head: 'Tasks', sub: 'Expand the item in the rail to reach the nested sub-views.' },
-  'tasks-mine': { kicker: 'Tasks · assigned to me', head: 'Assigned to me', sub: 'A nested sub-item: selection lives at the leaf, not the parent.' },
-  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Finished work waiting for a second pair of eyes.' },
-  'tasks-done': { kicker: 'Tasks · done', head: 'Done', sub: 'Shipped to the per-platform packages.' },
-  files: { kicker: 'Working tree · 12 changed', head: 'Files', sub: 'A neutral trailing count chip: mono, never the warm attention tone.' },
-  cluster: { kicker: 'Idle · 4 nodes online', head: 'Compute Cluster', sub: 'Tensor parallel across the local fabric.' },
-  settings: { kicker: 'Account', head: 'Settings', sub: 'Reached from the cog pinned to the sidebar footer, like Voice.' },
+  home: { kicker: 'dizyx · nockerl-design', head: 'Home', sub: 'The sidebar stands beside this page and never covers it.' },
+  chat: { kicker: 'Streaming · 2 tools running', head: 'nockerl-design · docs site', sub: 'Works on the page about the sidebar.' },
+  tasks: { kicker: 'Needs attention · 3 open', head: 'Tasks', sub: 'Open the row to see what is below it.' },
+  'tasks-mine': { kicker: 'Tasks · assigned to me', head: 'Assigned to me', sub: 'A row below another one. Both of them are marked.' },
+  'tasks-review': { kicker: 'Tasks · in review', head: 'In review', sub: 'Somebody else looks at it now.' },
+  'tasks-done': { kicker: 'Tasks · done', head: 'Done', sub: 'Nobody has to do anything more.' },
+  files: { kicker: 'Working tree · 12 changed', head: 'Files', sub: 'Twelve of them are different.' },
+  cluster: { kicker: 'Idle · 4 nodes online', head: 'Cluster', sub: 'All four of them are here.' },
+  settings: { kicker: 'Account', head: 'Settings', sub: 'They stand at the bottom of the sidebar.' },
 };
 
 const STYLES = `
@@ -121,7 +121,7 @@ const STYLES = `
 
 /* toolbar: the expand/collapse toggle (NockerlButton, secondary, in toggle mode) lives on the canvas above the stage */
 .nk-sb-demo__bar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-4); }
-.nk-sb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+.nk-sb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 
 /* ── The contained STAGE: sidebar + content sit side by side, in layout ── */
 .nk-sb-stage { position: relative; display: flex; align-items: stretch; height: 432px; overflow: hidden; border-radius: var(--radius-card); border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas);
@@ -151,7 +151,7 @@ const STYLES = `
 /* the scrolling nav body (sections live here); the footer is pinned below it */
 .nk-sb__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1) var(--space-2) var(--space-2); }
 .nk-sb__section + .nk-sb__section { margin-top: var(--space-3); }
-.nk-sb__seclabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-chrome-muted); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-2) var(--space-1); white-space: nowrap; }
+.nk-sb__seclabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-chrome-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); white-space: nowrap; }
 /* in the rail, the label collapses to a centered hairline divider (keeps grouping) */
 .nk-sb--rail .nk-sb__seclabel { font-size: 0; padding: var(--space-2) var(--space-3) var(--space-1); }
 .nk-sb--rail .nk-sb__seclabel::after { content: ""; display: block; height: var(--space-px); background: var(--color-chrome-hairline); }
@@ -172,20 +172,20 @@ const STYLES = `
 .nk-sb__profile { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--space-12); padding: var(--space-1) var(--space-2); }
 .nk-sb--rail .nk-sb__profile { justify-content: center; padding: var(--space-1); gap: 0; }
 /* the avatar is the ONE filled cyan element, so it uses --color-on-accent for its label */
-.nk-sb__avatar { flex: 0 0 auto; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-on-accent); background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-sb__avatar { flex: 0 0 auto; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-accent); background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary)); box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 /* in the rail the footer collapses to the single centered Settings cog (like Voice) */
 .nk-sb--rail .nk-sb__avatar { display: none; }
 .nk-sb__profmeta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-sb--rail .nk-sb__profmeta { display: none; }
-.nk-sb__profname { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-sb__profname { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-sb__profrole { font-size: var(--font-size-10); color: var(--color-on-chrome-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── The CONTENT region beside the rail: proves the sidebar is in-layout ── */
 .nk-sb__content { flex: 1 1 auto; min-width: 0; padding: var(--space-5); overflow: hidden; }
-.nk-sb__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-sb__crumb { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 /* NockerlSurface (card variant) supplies the fill, hairline, and 16px card radius. */
-.nk-sb__card { position: relative; padding: var(--space-4); max-width: 320px; }
-.nk-sb__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+.nk-sb__card { position: relative; padding: var(--space-4); min-width: var(--size-container-xs); max-width: 320px; }   /* on a phone, the stage cuts it off */
+.nk-sb__card-kicker { font-size: var(--font-size-12); color: var(--color-accent-primary); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-sb__card-h { font-size: var(--font-size-16); font-weight: var(--font-weight-semibold); color: var(--color-on-card); margin: 0 0 var(--space-1); }
 .nk-sb__card-p { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-sb__content-enter { animation: nk-sb-fade .22s cubic-bezier(.2,0,0,1); }
@@ -398,15 +398,15 @@ export default function SidebarDemo() {
           size="sm"
           pressed={collapsed}
           leadingIcon={IPanelLeft}
-          text={collapsed ? 'Expand' : 'Collapse to rail'}
+          text={collapsed ? 'With names' : 'Only icons'}
           onClick={() => setCollapsed((c) => !c)}
         />
         {/* The opaque↔translucent TOGGLE, OUTSIDE the stage (the AppShell
             demo's Surface pattern): two deterministic states per §5, never a slider. */}
         <NockerlSegmentedControl
-          label="Sidebar surface"
+          label="The ground of the sidebar"
           size="sm"
-          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'Translucent' }]}
+          segments={[{ value: 'solid', label: 'Solid' }, { value: 'translucent', label: 'See-through' }]}
           value={surface}
           onChange={(n) => setSurface(n as 'solid' | 'translucent')}
         />
@@ -435,8 +435,7 @@ export default function SidebarDemo() {
       </div>
 
       <p className="nk-sb-demo__hint">
-        {collapsed ? 'Rail' : 'Expanded'} · viewing <b>{body.head}</b>. Tab in, arrow-key the rows, expand <b>Tasks</b>,
-        collapse to the rail. The sidebar stays in the layout. The island is live.
+        Now: <b>{body.head}</b>
       </p>
     </div>
   );

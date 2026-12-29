@@ -28,36 +28,36 @@ export type NockerlCodeKind = 'keyword' | 'function' | 'string' | 'number' | 'ty
 /** A piece of a line. Without a `kind` it has the color of the text. */
 export interface NockerlCodePiece {
   text: string;
-  kind?: NockerlCodeKind;
+  kind?: NockerlCodeKind | undefined;
 }
 
 export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The code as text, or in color: a list of lines, each a list of `{ text, kind }`. */
   code: string | NockerlCodePiece[][];
   /** Stands in the head: the name of the file, or a word like "Output" or "Command". */
-  filename?: string;
-  /** A small label in the head, in any spelling. */
-  language?: string;
+  filename?: string | undefined;
+  /** The name of the language, in any spelling. It stands in the head like a `filename`, and beside one in a small label. Its sign stands in front, as far as we have one. */
+  language?: string | undefined;
   /** Numbers in front of the lines. They stay where they are when the code scrolls sideways. */
-  showLineNumbers?: boolean;
+  showLineNumbers?: boolean | undefined;
   /** The number of the first line, for a part of a file. */
-  firstLine?: number;
+  firstLine?: number | undefined;
   /** The lines to point out, by the numbers that stand in front of them. */
-  highlightLines?: number[];
+  highlightLines?: number[] | undefined;
   /** Breaks long lines. Without it they scroll sideways. */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
   /** Shows only so many lines, with "Show all 214 lines" below. */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Whether all lines are shown, when the caller keeps track of it. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** Called when somebody clicks on "Show all" or "Show less". */
-  onExpandedChange?: (expanded: boolean) => void;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Something else to copy than the code. */
-  copyText?: string;
-  /** `slim` has no bar at the top and less space, for the input and the result inside a card. */
-  size?: 'regular' | 'slim';
-  /** `error` draws the edge in a thin red. */
-  tone?: 'neutral' | 'error';
+  copyText?: string | undefined;
+  /** `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. */
+  size?: 'regular' | 'slim' | undefined;
+  /** `error` is for something that went wrong. The edge is a thin red, and the name in the head is red with a sign before it. */
+  tone?: 'neutral' | 'error' | undefined;
 }
 
 type Line = string | NockerlCodePiece[];
@@ -70,7 +70,7 @@ const PART = 50;
 const CODE_LINES_STYLES = `
 .nk-code--wrap.nk-code--cut .nk-code__lines { max-height: calc(var(--nk-code-max) * var(--nk-code-line)); overflow: clip; }
 
-.nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * 1ch + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
+.nk-code.nk-code--numbered { --nk-code-gutter: calc(var(--nk-code-digits) * var(--nk-code-letter) + 2 * var(--space-3)); --nk-code-start: calc(var(--nk-code-gutter) + var(--space-2)); }
 /* The code runs below the numbers when it scrolls, so they have a ground of their own. */
 .nk-code--numbered .nk-code__row::before { content: attr(data-line) / ""; display: inline-block; box-sizing: border-box; width: var(--nk-code-gutter);
   position: sticky; left: 0; margin: 0 var(--space-2) 0 calc(-1 * var(--nk-code-start)); padding-right: var(--space-3);
@@ -235,6 +235,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
       style={{ '--nk-code-digits': Math.max(2, String(firstLine + lines.length - 1).length), '--nk-code-max': maxLines, ...style } as CSSProperties}
       said={filename || 'Code'}
       name={filename && breakable(filename, AFTER_SLASHES)}
+      file={filename}
       language={language}
       slim={size === 'slim'}
       error={tone === 'error'}

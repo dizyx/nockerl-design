@@ -30,6 +30,8 @@ export type IconSizeToken = keyof typeof ICON_SIZE;
  * Registry of common stroke glyphs (Lucide geometry, viewBox 0 0 24 24). Use a `name`
  * ONLY when the demo's path matches exactly; otherwise pass the exact `path` so the
  * migration stays a no-op. Grow this as repeated exact paths are promoted from demos.
+ *
+ * Lucide: chevron-right, chevron-left, chevron-down, chevron-up, x, check, plus, minus.
  */
 export const ICONS = {
   chevronRight: 'm9 6 6 6-6 6',
@@ -45,15 +47,15 @@ export type IconName = keyof typeof ICONS;
 
 export interface NockerlIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'name' | 'children'> {
   /** Registry glyph (exact-match only - else use `path`). */
-  name?: IconName;
+  name?: IconName | undefined;
   /** Exact path 'd' for a bespoke glyph. */
-  path?: string;
+  path?: string | undefined;
   /** Multi-element glyph: raw <path>/<circle>/... children. */
   children?: ReactNode;
   /** width+height. number = px; scale key = ICON_SIZE[key]. Omit -> CSS sizes it. */
-  size?: number | IconSizeToken;
+  size?: number | IconSizeToken | undefined;
   /** Accessible name -> role="img" + <title>. Omit -> decorative (aria-hidden). */
-  title?: string;
+  title?: string | undefined;
 }
 
 export const NockerlIcon = forwardRef<SVGSVGElement, NockerlIconProps>(function NockerlIcon(

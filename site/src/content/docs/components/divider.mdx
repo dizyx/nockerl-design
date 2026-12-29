@@ -1,18 +1,15 @@
 ---
 title: Divider
-description: The Nockerl divider, a crisp hairline rule, full-bleed or inset, labeled or plain.
-status: approved
-platforms: [web, android, swift]
+description: A thin line between two things, with or without a word in it.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import DividerDemo from '../../../components/demos/DividerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For two things that stand close to each other and need a line between them, like two groups of settings. The rows of a list need none:
+our [list items](/components/list-item/) bring their own.
 
 <Example caption="Live · web">
   <DividerDemo client:visible />
@@ -24,49 +21,54 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlDivider } from '@dizyx/nockerl-react';
+import { NockerlDivider, NockerlSurface } from '@dizyx/nockerl-react';
 
-export function SettingsGroup() {
+export function SignIn() {
   return (
-    <Card>
-      <Row label="Theme" value="System" />
-      <NockerlDivider />                                {/* full-bleed hairline */}
-      <Row label="Default model" value="Large 2.0" />
-      <NockerlDivider inset="var(--space-4)" />          {/* inset to clear the text column */}
-      <Row label="Workspace" value="dizyx" />
+    <NockerlSurface level={2} style={{ padding: 'var(--space-4)' }}>
+      {/* A small heading, with the line behind it. */}
+      <NockerlDivider label="Sign in" sectionLabel />
+      <p>With your password</p>
 
-      <NockerlDivider label="OR" />                      {/* centered label, balanced rules */}
-      <NockerlDivider label="Session overrides" sectionLabel />  {/* flush-left header */}
+      {/* A word in the middle. */}
+      <NockerlDivider label="or" />
+      <p>With a link by email</p>
 
-      <Inline>
-        Streaming <NockerlDivider orientation="vertical" /> 2 tools
-      </Inline>
-
-      <NockerlDivider tone="accent" />                   {/* the 1.5px cyan boundary line */}
-    </Card>
+      {/* Only a line, and not all the way to the sides. */}
+      <NockerlDivider inset="var(--space-4)" />
+      <p>Nobody else sees your address.</p>
+    </NockerlSurface>
   );
 }
+
+// Between two things beside each other.
+<div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+  Running <NockerlDivider orientation="vertical" /> 2 tools
+</div>
+
+// The cyan line below the bar at the top of an app.
+<NockerlDivider tone="accent" />
 ```
 
 </Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no NockerlDivider on Kotlin. Use Material's, in
-// our colors.
+// There is no divider of ours on Kotlin. This is the one of
+// Material, in our colors.
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 val colors = LocalNockerlColors.current
 
 HorizontalDivider(color = colors.divider)
 
-// Indented, to line up with the text of a row.
+// Not all the way to the sides.
 HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = colors.divider)
 
-// Between two things on one line.
+// Between two things beside each other.
 VerticalDivider(modifier = Modifier.height(22.dp), color = colors.divider)
 
-// The cyan line of the brand.
+// The cyan line below the bar at the top of an app.
 HorizontalDivider(thickness = 1.5.dp, color = colors.accentPrimary)
 ```
 
@@ -74,8 +76,8 @@ HorizontalDivider(thickness = 1.5.dp, color = colors.accentPrimary)
 <Fragment slot="swift">
 
 ```swift
-// There is no NockerlDivider on Swift. Draw a thin
-// rectangle in our colors.
+// There is no divider of ours on Swift. This is a thin
+// rectangle, in our colors.
 import NockerlDesign
 
 @Environment(\.colorScheme) private var colorScheme
@@ -84,13 +86,13 @@ let palette = NockerlPalette.resolve(colorScheme)
 
 Rectangle().fill(palette.divider).frame(height: NockerlSpace.spacePx)
 
-// Indented, to line up with the text of a row.
+// Not all the way to the sides.
 Rectangle().fill(palette.divider).frame(height: NockerlSpace.spacePx).padding(.horizontal, 20)
 
-// Between two things on one line.
+// Between two things beside each other.
 Rectangle().fill(palette.divider).frame(width: NockerlSpace.spacePx, height: 22)
 
-// The cyan line of the brand.
+// The cyan line below the bar at the top of an app.
 Rectangle().fill(palette.accentPrimary).frame(height: 1.5)
 ```
 
@@ -107,19 +109,13 @@ Rectangle().fill(palette.accentPrimary).frame(height: 1.5)
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no divider of ours on Kotlin. Material's `HorizontalDivider` and `VerticalDivider` take a
-`modifier`, a `thickness` and a `color`. The colors come from `LocalNockerlColors`.
+`HorizontalDivider` and `VerticalDivider` of Material take a `modifier`, a `thickness` and a `color`. Our colors are in
+`LocalNockerlColors`.
 
 </Fragment>
 <Fragment slot="swift">
 
-There is no divider of ours on Swift. SwiftUI's own `Divider()` is right inside a menu or a system list,
-where the system decides the color.
+In a menu or a list of the system, take SwiftUI's own `Divider()`. There, the system decides about the color.
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-Only web ships a divider, `NockerlDivider`, with a direction, a tone and a label. On Kotlin and Swift
-the line is so little code that you draw it yourself, as shown above.
-</DocCallout>

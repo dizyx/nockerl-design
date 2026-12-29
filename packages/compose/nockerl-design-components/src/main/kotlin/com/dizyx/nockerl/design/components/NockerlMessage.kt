@@ -86,10 +86,6 @@ enum class NockerlMessagePosition {
     /** What a message leaves free above it: 8dp to the one before it in the run, and 16dp to anything else. */
     internal val spaceAbove: Dp
         get() = if (this == MIDDLE || this == LAST) Space.space2 else Space.space4
-
-    /** Whether the next message of the run follows. */
-    internal val goesOn: Boolean
-        get() = this == FIRST || this == MIDDLE
 }
 
 /** How a [NockerlMessage] is doing. The first four are for the user, the last three for the agent. */
@@ -119,7 +115,10 @@ enum class NockerlMessageStatus(
     FAILED("Reply failed"),
 }
 
-/** Something that can be done about a [NockerlMessage], like "Retry". It stands below the message. */
+/**
+ * Something that can be done, like "Retry" about a [NockerlMessage], or "Refresh" about the steps of a
+ * [NockerlSubagentCard]. It stands below that.
+ */
 data class NockerlMessageAction(
     /** The word for it. */
     val label: String,
@@ -182,7 +181,7 @@ fun NockerlMessage(
     val fromUser = from == NockerlMessageFrom.USER
     val side = if (fromUser) Alignment.End else Alignment.Start
     val shape = bubbleShape(from, position)
-    val isNews = isNews(status)
+    val isNews = isNews(status, status.isWorthHearing)
     // A short reply is as wide as a long one, so the width never changes from one to the next.
     val width = if (fromUser) Modifier else Modifier.fillMaxWidth()
 
@@ -223,6 +222,7 @@ fun NockerlMessage(
             CompositionLocalProvider(
                 LocalContentColor provides if (fromUser) colors.onUserCard else colors.onCardAlt,
                 LocalTextStyle provides words,
+                LocalInMessage provides true,
             ) {
                 Column(
                     // A reply without any words yet is as high as one with a single line.
@@ -266,26 +266,27 @@ private fun OnGround(
 }
 
 /**
- * The small corners are on the side of the one who wrote it: one at the top, and one at the bottom
- * where the next message of the run follows.
+ * The small corner is on the side of the one who wrote it, at the top. In a run, the first message has
+ * none, and one in the middle has another one at the bottom.
  */
 private fun bubbleShape(
     from: NockerlMessageFrom,
     position: NockerlMessagePosition,
 ): RoundedCornerShape {
-    val bottom = if (position.goesOn) Radius.bubbleTail else Radius.bubble
+    val top = if (position == NockerlMessagePosition.FIRST) Radius.bubble else Radius.bubbleTail
+    val bottom = if (position == NockerlMessagePosition.MIDDLE) Radius.bubbleTail else Radius.bubble
     return when (from) {
         NockerlMessageFrom.USER ->
             RoundedCornerShape(
                 topStart = Radius.bubble,
-                topEnd = Radius.bubbleTail,
+                topEnd = top,
                 bottomEnd = bottom,
                 bottomStart = Radius.bubble,
             )
 
         NockerlMessageFrom.AGENT ->
             RoundedCornerShape(
-                topStart = Radius.bubbleTail,
+                topStart = top,
                 topEnd = Radius.bubble,
                 bottomEnd = Radius.bubble,
                 bottomStart = bottom,

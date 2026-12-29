@@ -38,10 +38,10 @@ import { softInk } from '../softInk.js';
 export type NockerlNavItemLayout = 'row' | 'rail' | 'stack';
 export type NockerlNavItemStatus = 'streaming' | 'attention' | 'idle';
 export interface NavItemCount {
-  /** The number shown in the trailing pill. */
+  /** The number. */
   value: number;
-  /** neutral = mono chip (a plain count); attention = warm (needs-attention). */
-  tone?: 'neutral' | 'attention';
+  /** `neutral` is gray and says how many there are. `attention` is yellow, for what waits for somebody. */
+  tone?: 'neutral' | 'attention' | undefined;
 }
 
 const DOT_COLOR: Record<NockerlNavItemStatus, string> = {
@@ -52,51 +52,47 @@ const DOT_COLOR: Record<NockerlNavItemStatus, string> = {
 
 export interface NockerlNavItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type' | 'title'> {
-  /** Visible label, the row's accessible name (also the rail tooltip). */
+  /** Its name. */
   label: string;
-  /** Leading glyph (an <NockerlIcon>). STAYS visible + tints cyan when active. */
+  /** An icon in front of the name, an svg. */
   icon?: ReactNode;
-  /** row (sidebar, default) · rail (icon-only + tooltip) · stack (icon-over-label, bottom-nav). */
-  layout?: NockerlNavItemLayout;
-  /** Active destination: a thin cyan border + cyan icon and label at medium weight, with no
-   *  fill, plus aria-current="page" (the icon stays; no check, no rail). */
-  active?: boolean;
-  /** aria-current override, independent of the active VISUAL (e.g. a parent row that
-   *  shows the active outline because a child is selected, but is not itself the current
-   *  page). Defaults to `active`. */
-  current?: boolean;
-  /** Tint-only active (no border either), for a bar that carries its OWN selection
-   *  indicator (a bottom-nav's sliding pill). The active row still tints cyan + aria-current. */
-  flat?: boolean;
-  /** Status dot riding the icon corner (status colors only, never cyan). */
-  status?: NockerlNavItemStatus;
-  /** Trailing count pill (row/stack); in the rail it collapses to a corner attention dot. */
-  count?: NavItemCount;
-  /** Show the label. false hides it VISUALLY but keeps it as the accessible name, for a
-   *  bottom-nav in "labels: selected-only" mode (unselected tabs are icon-only). */
-  showLabel?: boolean;
-  /** Nested sub-row: denser, no icon, indented under a parent (the shell draws the guide rail). */
-  sub?: boolean;
-  /** Disclosure row: the trailing chevron rotates 90° when expanded (aria-expanded). */
-  expandable?: boolean;
-  /** Expanded state for an expandable row. */
-  expanded?: boolean;
-  /** Toggle handler for an expandable row (whole-row tap). */
-  onToggle?: () => void;
-  /** Activate handler (whole-row tap) for a non-expandable row. */
-  onSelect?: () => void;
-  /** Accessible-name override (when the label alone is ambiguous). */
-  ariaLabel?: string;
+  /** `row` has the name beside the icon, and `stack` below it. `rail` is only the icon, for a narrow column. The browser shows its name under the mouse. */
+  layout?: NockerlNavItemLayout | undefined;
+  /** Whether it is the current place. It gets a thin cyan line around it and cyan letters, and a screen reader says so. */
+  active?: boolean | undefined;
+  /** `false` for a row that only looks like the current place because one below it is. Then a screen reader says it for that one alone. */
+  current?: boolean | undefined;
+  /** Takes the line around the current place away, so only its letters are cyan. */
+  flat?: boolean | undefined;
+  /** A dot at the icon, for how it is doing: `streaming` is cyan, `attention` yellow and `idle` gray. */
+  status?: NockerlNavItemStatus | undefined;
+  /** A number at the end of the row, but not on one that is `expandable`. With `rail`, there is only a yellow dot at the icon. */
+  count?: NavItemCount | undefined;
+  /** `false` hides the name, and only a screen reader still says it. */
+  showLabel?: boolean | undefined;
+  /** A smaller row without an icon, for something below another row. How far it is set in is up to you. */
+  sub?: boolean | undefined;
+  /** It has rows below it. So it gets an arrow, and a click calls `onToggle`. */
+  expandable?: boolean | undefined;
+  /** Whether the rows below it are shown. You show them yourself. */
+  expanded?: boolean | undefined;
+  /** Called when somebody clicks a row that is `expandable`. */
+  onToggle?: (() => void) | undefined;
+  /** Called when somebody clicks any other row. */
+  onSelect?: (() => void) | undefined;
+  /** What a screen reader says instead of the name. */
+  ariaLabel?: string | undefined;
 }
 
 /** The .nk-nav recipe: the chrome nav-row ladder + the section-6 active treatment, in one place. */
 export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav {
+  box-sizing: border-box;
   position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%;
   min-height: var(--space-10); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   background: transparent; border: var(--border-width-selection) solid transparent; border-radius: var(--radius-control);
-  text-align: left; color: var(--color-on-chrome-muted); cursor: pointer; font-family: inherit;
-  font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+  text-align: left; color: var(--color-on-chrome-muted); cursor: pointer; font: inherit;
+  font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   transition: background-color .12s, color .12s, transform .12s var(--motion-easing-standard), border-color .12s;
 }
 /* HOVER on an unselected row is the Swift nav row's ladder exactly: the ink raises from
@@ -120,7 +116,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
    the unselected row takes is deliberately NOT reused here: on an already-cyan edge it would
    read as a downgrade, and a selected row that answers nothing at all reads as disabled. */
 .nk-nav--on { color: var(--color-accent-primary);
-  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); font-weight: var(--font-weight-semibold); }
+  border-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 .nk-nav--on:hover:not(:disabled) { border-color: var(--color-accent-primary); }
 .nk-nav--on .nk-nav__ico, .nk-nav--on .nk-nav__chev { color: var(--color-accent-primary); }
 /* FLAT active carries no row-level mark at all: the bar owns the selection indicator (a
@@ -142,9 +138,9 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav--nolabel .nk-nav__label { display: none; }
 
 /* trailing count pill: neutral (mono) or attention (warm). */
-.nk-nav__count { flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
+.nk-nav__count { box-sizing: border-box; flex: 0 0 auto; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-2);
   display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-10);
-  font-weight: var(--font-weight-bold); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
+  font-weight: var(--font-weight-label); border-radius: var(--radius-pill); color: var(--color-on-chrome-muted);
   background: color-mix(in srgb, var(--color-on-chrome) 12%, transparent); }
 .nk-nav__count--attention { color: ${softInk('var(--color-dot-attention)', 'var(--color-on-chrome)')}; background: color-mix(in srgb, var(--color-dot-attention) 18%, transparent); }
 
@@ -164,7 +160,8 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav--stack { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-0-5);
   min-height: var(--space-12); padding: var(--space-1) var(--space-2); }
 .nk-nav--stack .nk-nav__label { flex: 0 0 auto; max-width: 100%; font-size: var(--font-size-10); line-height: var(--font-line-height-14); text-align: center; }
-.nk-nav--stack .nk-nav__count { position: absolute; top: var(--space-1); right: calc(50% - var(--space-4)); }
+/* The number begins where the icon ends, and grows away from it. */
+.nk-nav--stack .nk-nav__count { position: absolute; top: var(--space-1); left: calc(50% + var(--space-2)); }
 
 /* ── SUB: a denser, icon-less nested row (the shell indents + draws the guide) ── */
 .nk-nav--sub { min-height: var(--space-8); font-size: var(--font-size-12); padding-block: var(--space-1); }

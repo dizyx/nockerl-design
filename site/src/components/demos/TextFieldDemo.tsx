@@ -22,7 +22,7 @@ import { NockerlTextField, type ComposeContract } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-field-demo { font-family: var(--font-family-sans); max-width: 420px; }
 .nk-field-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-field-demo__group + .nk-field-demo__group { margin-top: var(--space-8); }
 `;
 
@@ -48,7 +48,7 @@ export default function TextFieldDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-field-demo__group">
-        <p className="nk-field-demo__lbl">Interactive: type, tab to focus</p>
+        <p className="nk-field-demo__lbl">Try them</p>
         <NockerlTextField
           label="Session name"
           value={name}
@@ -69,11 +69,11 @@ export default function TextFieldDemo() {
       </div>
 
       <div className="nk-field-demo__group">
-        <p className="nk-field-demo__lbl">States: rest, filled, disabled, read-only</p>
-        <NockerlTextField label="Rest" value="" onChange={() => {}} placeholder="Empty, awaiting input" helperText="Helper text sits under the well." />
+        <p className="nk-field-demo__lbl">Empty, filled, turned off, and one that is only to read</p>
+        <NockerlTextField label="Empty" value="" onChange={() => {}} placeholder="Nothing here yet" helperText="A line below the field." />
         <NockerlTextField label="Filled" value="Refactor auth flow" onChange={() => {}} />
-        <NockerlTextField label="Disabled" value="Not editable right now" disabled helperText="Inert, but still readable." />
-        <NockerlTextField label="Read-only" value="org-9f3a-2c11" readOnly helperText="Value you can select but not change." />
+        <NockerlTextField label="Turned off" value="Not right now" disabled helperText="Nobody can write here." />
+        <NockerlTextField label="Only to read" value="org-9f3a-2c11" readOnly helperText="One can copy it, but not change it." />
       </div>
     </div>
   );

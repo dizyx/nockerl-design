@@ -24,32 +24,34 @@ import { NockerlSpinner } from '../primitives/Spinner.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { ONLY_SAID } from '../onlySaid.js';
 
 export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
 
 export interface NockerlTodoItem {
   /** A key that stays the same. Without it, the label is the key. */
-  id?: string;
+  id?: string | undefined;
   /** What the step is. */
   label: string;
   /** How far it is. */
   state: NockerlTodoState;
   /** A line below it: why it is blocked, or what it does right now. */
-  detail?: string;
+  detail?: string | undefined;
 }
 
 export interface NockerlTodoWidgetProps {
   /** The heading of the card. */
-  title?: string;
+  title?: string | undefined;
   /** The steps, from the first to the last. */
   items: NockerlTodoItem[];
   /** Something behind the heading, like a chip or an info sign. */
   headerAccessory?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw {
+  box-sizing: border-box; overflow-wrap: break-word;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
@@ -60,8 +62,8 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
   font-family: var(--font-family-sans);
 }
 .nk-tw__head { display: flex; align-items: center; gap: var(--space-2); }
-.nk-tw__title { font-size: var(--font-size-14); font-weight: var(--font-weight-medium); color: var(--color-on-card); }
-.nk-tw__count { margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
+.nk-tw__title { min-width: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card); }
+.nk-tw__count { flex-shrink: 0; margin-left: auto; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-tw__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-tw__item { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; }
@@ -79,10 +81,8 @@ export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw__item--done .nk-tw__label { color: var(--color-on-card-muted); }
 /* BLOCKED voices the reason warm; the label stays neutral ink (color never alone). */
 .nk-tw__item--blocked .nk-tw__detail { color: var(--color-status-warning); }
-/* visually-hidden state words for assistive tech (self-contained, no docs-theme dep) */
-.nk-tw .nk-tw__sr { position: absolute; width: var(--space-px); height: var(--space-px);
-  margin: calc(-1 * var(--space-px)); padding: 0; overflow: hidden; clip-path: inset(50%);
-  white-space: nowrap; border: 0; }
+/* How a step is doing, for a screen reader. */
+.nk-tw .nk-tw__sr { ${ONLY_SAID} }
 `;
 
 const GLYPH: Record<Exclude<NockerlTodoState, 'running'>, ReactNode> = {
@@ -91,6 +91,7 @@ const GLYPH: Record<Exclude<NockerlTodoState, 'running'>, ReactNode> = {
       <path d="M20 6 9 17l-5-5" />
     </svg>
   ),
+  // Feather: alert-triangle.
   blocked: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />

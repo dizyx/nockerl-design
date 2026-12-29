@@ -1,18 +1,16 @@
 ---
 title: File upload / dropzone
-description: Drag-and-drop dropzone with a browse button, a selected-file list, and per-file upload progress.
-status: approved
-platforms: [web, android, swift]
+description: Takes files that somebody drops or chooses. Not in our packages yet.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
-import PropsTable from '../../../components/PropsTable.astro';
 import FileUploadDemo from '../../../components/demos/FileUploadDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+The web package does not have this part yet. The example shows how it is drawn. Today, a [button](/components/button/)
+opens the window of the system, as in the code below.
+
+For files that somebody brings along. In a chat, the [chat input](/components/chat-input/) takes pictures.
 
 <Example caption="Live · web">
   <FileUploadDemo client:visible />
@@ -24,18 +22,22 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-// A spec with a live demo. @dizyx/nockerl-react does not
-// export it yet.
+import { useRef } from 'react';
+import { NockerlButton } from '@dizyx/nockerl-react';
 
-export function AttachPanel() {
+export function AddFiles({ onFiles }: { onFiles: (files: File[]) => void }) {
+  const picker = useRef<HTMLInputElement>(null);
   return (
-    <FileUpload
-      accept={['.ts', '.json', '.yaml', 'image/*']}
-      multiple
-      maxSize={10 * 1024 * 1024}
-      onFiles={(files) => files.forEach(uploadFile)}
-      onReject={(file, reason) => toast(`${file.name}: ${reason}`)}
-    />
+    <>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        hidden
+        onChange={(event) => onFiles([...(event.target.files ?? [])])}
+      />
+      <NockerlButton text="Add files" variant="tertiary" onClick={() => picker.current?.click()} />
+    </>
   );
 }
 ```
@@ -44,8 +46,9 @@ export function AttachPanel() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no drop zone on Kotlin: a phone has a picker
-// instead. This one is Android's own.
+// There is no file upload of ours on Kotlin. This is the picker
+// of Android, for pictures and videos. For other files, the
+// contract is OpenMultipleDocuments.
 import com.dizyx.nockerl.design.components.NockerlIconButton
 
 val picker = rememberLauncherForActivityResult(
@@ -63,8 +66,8 @@ NockerlIconButton(
 <Fragment slot="swift">
 
 ```swift
-// There is no file upload of ours on Swift. These are the
-// system's file picker and drop target.
+// There is no file upload of ours on Swift. These two are from
+// the system. Dropping files needs macOS 13 or iOS 16.
 .fileImporter(
     isPresented: $showImporter,
     allowedContentTypes: [.plainText, .json, .yaml, .image],
@@ -81,66 +84,4 @@ NockerlIconButton(
 </Fragment>
 </DocTabs>
 
-## Parameters
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
-
-<PropsTable
-  nameLabel="Prop"
-  rows={[
-    { name: 'onFiles', type: '(files: File[]) => void', required: true, description: 'Called with the accepted files from a drop or the browse picker.' },
-    { name: 'accept', type: 'string[]', description: 'Allowed extensions / MIME globs (e.g. <code>.ts</code>, <code>image/*</code>). Anything else is rejected with a reason.' },
-    { name: 'multiple', type: 'boolean', default: 'true', description: 'Allow selecting more than one file at a time.' },
-    { name: 'maxSize', type: 'number', description: 'Per-file byte cap. Over-size files render the <strong>rejected</strong> treatment (⚠ + reason), never silently dropped.' },
-    { name: 'onReject', type: '(file: File, reason: string) => void', description: 'Called for each file that fails the <code>accept</code> / <code>maxSize</code> checks.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Inert + clearly-seen dropzone (never faded to invisible). Browse + drop are blocked.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="kotlin">
-
-This is Android's own photo picker, for pictures and videos. For other files, use `OpenMultipleDocuments` as
-the contract.
-
-<PropsTable
-  nameLabel="Parameter"
-  rows={[
-    { name: 'contract', type: 'ActivityResultContract', required: true, description: '<code>PickMultipleVisualMedia(maxItems)</code> for a multi-image pick, or <code>PickVisualMedia()</code> for one.' },
-    { name: 'onResult', type: '(List<Uri>) -> Unit', required: true, description: 'Callback with the picked content URIs (empty if the user cancels).' },
-    { name: 'maxItems', type: 'Int', default: 'system max', description: 'Upper bound on the multi-select count, passed to the contract.' },
-    { name: 'mediaType', type: 'VisualMediaType', default: 'ImageOnly', description: 'Passed in the <code>PickVisualMediaRequest</code>: <code>ImageOnly</code>, <code>VideoOnly</code>, or <code>ImageAndVideo</code>.' },
-  ]}
-/>
-
-</Fragment>
-<Fragment slot="swift">
-
-There is no file upload of ours on Swift. `.fileImporter` opens the system's file picker, and
-`.dropDestination`, from macOS 13 and iOS 16, takes files that are dropped.
-
-<PropsTable
-  nameLabel="Style"
-  rows={[
-    { name: 'isPresented', type: 'Binding<Bool>', required: true, description: 'Drives the system file importer open/closed.' },
-    { name: 'allowedContentTypes', type: '[UTType]', required: true, description: 'The accepted uniform type identifiers (e.g. <code>.plainText</code>, <code>.json</code>, <code>.image</code>).' },
-    { name: 'allowsMultipleSelection', type: 'Bool', default: 'false', description: 'Permit selecting several files in the importer.' },
-    { name: 'onCompletion', type: 'Result<[URL], Error>', required: true, description: 'Picked file URLs, or the error if the import failed / was cancelled.' },
-    { name: '.dropDestination', type: 'for: URL.self', description: 'The drag-and-drop sink on the dropzone; returns <code>true</code> when the drop is accepted.' },
-  ]}
-/>
-
-</Fragment>
-</DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-No platform ships this as a component yet.
-
-- **Web:** a spec with a live demo: the drop zone, the list of files, the progress and the errors.
-- **Kotlin:** Android's photo picker, behind one of our icon buttons.
-- **Swift:** the system's file picker and drop target. Our [progress bar](/components/progress-bar/) can show
-  how far an upload is.
-- **Pictures in a chat:** web and Kotlin ship `NockerlAttachmentPopover`, which shows the ones already chosen.
-  It is on the [chat input](/components/chat-input/) page.
-</DocCallout>
+How far a file is, a [progress bar](/components/progress-bar/) can show.

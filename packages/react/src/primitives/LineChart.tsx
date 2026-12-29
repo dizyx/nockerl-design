@@ -37,24 +37,24 @@ import { dropShadow } from '../dropShadow.js';
 export type ChartSeries = { key: string; label: string; color: string; data: number[] };
 
 export interface NockerlLineChartProps extends HTMLAttributes<HTMLDivElement> {
-  /** The series to RENDER (the consumer filters on/off + passes the active set). */
+  /** The lines. Each has a `key`, a `label`, a `color`, like `var(--color-accent-primary)`, and its numbers as `data`. */
   series: ChartSeries[];
-  /** Category labels along the x-axis (left to right). */
+  /** The words below the numbers, from left to right. */
   xLabels: string[];
-  /** Also fill under the line (the AREA variant). Default false (line only). */
-  area?: boolean;
-  /** Explicit y-max; else auto nice-rounded from the data. */
-  yMax?: number;
-  /** Explicit y-tick values; else [0, max/2, max]. */
-  yTicks?: number[];
-  /** Shown on ticks + tooltip, e.g. "$". Ignored when valueFormat is set. */
-  valuePrefix?: string;
-  /** Overrides valuePrefix for tick / tooltip formatting. */
-  valueFormat?: (v: number) => string;
-  /** viewBox height (an SVG coordinate, not design px). Default 200. */
-  height?: number;
-  /** Overrides the auto-generated data summary (role="img" name). */
-  ariaLabel?: string;
+  /** Fills the area below each line with a light tone of its color. */
+  area?: boolean | undefined;
+  /** The number at the top. Without it, that is a round one above the largest value. */
+  yMax?: number | undefined;
+  /** The numbers at the left. Without them, there are three: 0, the middle and the top. */
+  yTicks?: number[] | undefined;
+  /** What stands in front of every number, like "$". */
+  valuePrefix?: string | undefined;
+  /** Makes the words out of a number, when a `valuePrefix` is not enough. */
+  valueFormat?: ((v: number) => string) | undefined;
+  /** How high the drawing is, at a width of 520. It gets larger and smaller together with its width. */
+  height?: number | undefined;
+  /** What a screen reader says. Without it, that is every number of every line. */
+  ariaLabel?: string | undefined;
 }
 
 // ── Plot geometry (an SVG coordinate space, not design pixels) ─────────────────
@@ -102,7 +102,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-pt:focus-visible .nk-pt__ring { stroke: var(--color-accent-primary); stroke-width: 2; }
 .nk-plot__cursor { stroke: var(--color-outline-subtle); stroke-width: var(--space-px); stroke-dasharray: 3 3; }
 /* NockerlTooltip: a small lifted card, status role for SR. */
-.nk-tip { position: absolute; transform: translate(-50%, calc(-100% - var(--space-2))); pointer-events: none;
+.nk-tip { box-sizing: border-box; position: absolute; transform: translate(-50%, calc(-100% - var(--space-2))); pointer-events: none;
   background: var(--color-card-surface3); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); min-width: var(--size-chart-min); z-index: 2;
   box-shadow: ${dropShadow('level2')},
@@ -110,7 +110,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-tip__x { font-size: var(--font-size-10); color: var(--color-on-card-muted); text-transform: uppercase; letter-spacing: var(--font-tracking-eyebrow); }
 .nk-tip__row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: var(--font-size-12); }
 .nk-tip__swatch { width: 8px; height: 8px; border-radius: var(--radius-pill); flex: 0 0 auto; }
-.nk-tip__val { margin-left: auto; font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-medium); }
+.nk-tip__val { margin-left: auto; font-family: var(--font-family-mono); color: var(--color-on-card); font-weight: var(--font-weight-label); }
 @media (prefers-reduced-motion: reduce) {
   .nk-plot__line { animation: none; }
   .nk-pt__dot { transition: none; }

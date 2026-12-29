@@ -1,18 +1,13 @@
 ---
 title: Drawer / side panel
 description: The edge-anchored side panel, either a navigation drawer (left) or an inspector / detail drawer (right) that slides in over a scrim or pushes content aside.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import DrawerDemo from '../../../components/demos/DrawerDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <DrawerDemo client:visible />
@@ -26,15 +21,16 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 // NockerlDrawer and NockerlNavSurface are the same
 // component: a panel over the page, or beside it.
+import { useState } from 'react';
 import { NockerlDrawer, NockerlNavItem, NockerlButton } from '@dizyx/nockerl-react';
 
-export function Workspace({ stage }: { stage: HTMLElement | null }) {
+export function Workspace() {
   const [nav, setNav] = useState(false);
   const [inspect, setInspect] = useState(false);
   return (
     <>
       {/* LEFT: an overlay navigation drawer (mobile nav over a scrim) */}
-      <NockerlDrawer open={nav} onDismiss={() => setNav(false)} stage={stage} edge="left" mode="overlay" title="Nockerl" subtitle="dizyx workspace">
+      <NockerlDrawer open={nav} onDismiss={() => setNav(false)} edge="left" mode="overlay" title="Nockerl" subtitle="dizyx workspace">
         <nav aria-label="Primary">
           <NockerlNavItem icon={<ChatIcon />} label="Chat" status="streaming" active onSelect={goChat} />
           <NockerlNavItem icon={<TasksIcon />} label="Tasks" count={{ value: 3 }} onSelect={goTasks} />
@@ -46,7 +42,6 @@ export function Workspace({ stage }: { stage: HTMLElement | null }) {
       <NockerlDrawer
         open={inspect}
         onDismiss={() => setInspect(false)}
-        stage={stage}
         edge="right"
         mode="inline"
         title="Session details"
@@ -138,6 +133,9 @@ NavigationSplitView(columnVisibility: $columns) {
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlDrawer" />
+
+An overlay lies above the whole page, and nothing behind it can be used meanwhile. The focus goes back to where it was.
+With an element as its `stage`, it stays inside of that one, as in the example at the top of this page.
 
 </Fragment>
 <Fragment slot="kotlin">

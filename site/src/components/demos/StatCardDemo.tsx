@@ -33,7 +33,7 @@
  * change a token and this demo moves with it. Literals remain only for SVG
  * sparkline geometry (coordinate space) + transition curves.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NockerlIcon, NockerlSparkline, NockerlSurface, type ComposeContract } from '@dizyx/nockerl-react';
 
 import { formatTokenCount } from './format';
@@ -105,7 +105,7 @@ function deltaColor(d: StatDelta): string {
 const STYLES = `
 .nk-sc-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 .nk-sc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 .nk-sc-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: stretch; }
 /* The TILE, a lifted card: neutral drop shadow + ~1px top catch-light. Card radius 16.
    A FIXED vertical stack: [head] [value] [footer]. The footer row is the flex-grower
@@ -162,7 +162,7 @@ const STYLES = `
 .nk-sc__chip svg { display: block; width: 18px; height: 18px; }
 .nk-sc--compact .nk-sc__chip svg { width: 15px; height: 15px; }
 .nk-sc__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16);
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-medium);
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* BODY: the headline figure + an inline delta, baseline-aligned. */
@@ -175,7 +175,7 @@ const STYLES = `
    inline-flex + align-items:center + line-height:1 sits the glyph ON the number's
    centerline so the triangle and figure share one optical baseline (no translate hack). */
 .nk-sc__delta { display: inline-flex; align-items: center; gap: var(--space-0-5);
-  font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-mono); font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   line-height: 1; font-variant-numeric: tabular-nums; }
 .nk-sc__delta-glyph { display: inline-flex; align-items: center; line-height: 1; font-size: var(--font-size-10); }
 .nk-sc__delta-since { color: var(--color-on-card-muted); font-family: var(--font-family-sans);
@@ -201,7 +201,7 @@ button.nk-sc:active { transform: translateY(0) scale(.992); filter: brightness(.
   box-shadow: var(--nk-shadow-1), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 button.nk-sc:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-px); }
 .nk-sc__cta { font-size: var(--font-size-10);
-  color: var(--color-accent-primary); font-weight: var(--font-weight-semibold); }
+  color: var(--color-accent-primary); font-weight: var(--font-weight-label); }
 /* LOADING: a recessed shimmer bar (a well, not a lift). Holds the tile height. */
 .nk-sc__sk { border-radius: var(--radius-track); background:
   linear-gradient(90deg, color-mix(in srgb, var(--color-on-card) 6%, transparent) 25%,
@@ -363,13 +363,12 @@ export default function StatCardDemo() {
   const [live, setLive] = useState(false);
   // A live count-up tile, driven by a button (proves the island + reduced-motion).
   const tokens = useCountUp(live ? 1_240_000 : 980_000, true);
-  const tipId = useId();
 
   return (
     <div className="nk-sc-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-sc-demo__lbl">Anatomy: number + label, a trend delta, a sparkline, a leading icon</p>
+      <p className="nk-sc-demo__lbl">What it is, the number, how it has changed, and a small trend</p>
       <div className="nk-sc-grid">
         <StatCard label="Active sessions" value="42" />
         <StatCard label="Tokens today" value="1.2M" delta={{ value: '12%', trend: 'up' }} />
@@ -378,7 +377,7 @@ export default function StatCardDemo() {
       </div>
 
       <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Trend semantics: up isn’t always good (cost / latency flip the color, not the glyph)
+        More is not always better: green is good, and the arrow says where it goes
       </p>
       <div className="nk-sc-grid">
         <StatCard label="Sessions" value="42" icon={IconSessions} delta={{ value: '6', trend: 'up' }} spark={[2, 3, 3, 4, 6, 5, 7, 9]} />
@@ -387,25 +386,25 @@ export default function StatCardDemo() {
       </div>
 
       <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Icon-plate tint (opt-in): default stays the neutral plate; tint colors the glyph + plate
+        The icon is gray by itself, or has a color
       </p>
       <div className="nk-sc-grid">
-        <StatCard label="Neutral · default" value="42" icon={IconSessions} />
-        <StatCard label="Accent tint" value="1.2M" icon={IconTokens} tint="accent" />
-        <StatCard label="Healthy" value="99.9%" icon={IconSessions} tint="success" />
+        <StatCard label="Gray" value="42" icon={IconSessions} />
+        <StatCard label="Cyan" value="1.2M" icon={IconTokens} tint="accent" />
+        <StatCard label="Green" value="99.9%" icon={IconSessions} tint="success" />
         <StatCard label="Errors · 24h" value="7" icon={IconLatency} tint="danger" />
       </div>
 
       <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Experimental: subtle theme-following surface gradient; opt-in, default stays the flat surface
+        A try: the ground gets a little darker to one side
       </p>
       <div className="nk-sc-grid">
-        <StatCard label="Flat · default" value="42" icon={IconSessions} />
-        <StatCard label="Gradient" value="1.2M" icon={IconTokens} gradient />
-        <StatCard label="Gradient + tint" value="99.9%" icon={IconSessions} gradient tint="accent" />
+        <StatCard label="As always" value="42" icon={IconSessions} />
+        <StatCard label="Darker" value="1.2M" icon={IconTokens} gradient />
+        <StatCard label="With a color" value="99.9%" icon={IconSessions} gradient tint="accent" />
       </div>
 
-      <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>Featured · compact · loading · empty</p>
+      <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>The one that counts most, a small one, one that loads, and one without a number</p>
       <div className="nk-sc-grid">
         <StatCard label="Tokens · all time" value="1.2M" tone="featured" icon={IconTokens} delta={{ value: '12%', trend: 'up' }} spark={[3, 5, 4, 7, 6, 9, 8, 11]} />
         <StatCard label="Tools run" value="318" size="compact" delta={{ value: '9%', trend: 'up' }} />
@@ -414,7 +413,7 @@ export default function StatCardDemo() {
       </div>
 
       <p className="nk-sc-demo__lbl" style={{ marginTop: 'var(--space-6)' }}>
-        Dashboard cluster: equal-height tiles; the first is clickable (tab / click it)
+        Several side by side. They are buttons
       </p>
       <div className="nk-sc-grid">
         <StatCard
@@ -437,17 +436,14 @@ export default function StatCardDemo() {
           type="button"
           className="nk-sc"
           style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', cursor: 'pointer' }}
-          aria-describedby={tipId}
           onClick={() => setLive((v) => !v)}
         >
-          <span className="nk-sc__cta" style={{ marginTop: 0 }}>{live ? 'Reset count' : 'Animate count-up ›'}</span>
+          <span className="nk-sc__cta" style={{ marginTop: 0 }}>{live ? 'Back to 0' : 'Count up ›'}</span>
         </NockerlSurface>
       </div>
 
-      <p className="nk-sc-demo__foot" id={tipId}>
-        Number is a <b>mono</b> figure, label muted, delta is <b>warm status + a glyph</b> (never color
-        alone), the featured fill uses <b>on-accent</b>, sparkline is brand cyan, all <b>var(--token)</b>.
-        Tiles opened <b>{opens}</b> · count-up honors reduced-motion. The island is live.
+      <p className="nk-sc-demo__foot">
+        Clicks: <b>{opens}</b>
       </p>
     </div>
   );

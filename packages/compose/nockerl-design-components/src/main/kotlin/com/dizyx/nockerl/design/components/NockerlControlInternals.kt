@@ -52,46 +52,22 @@ internal const val DISABLED_ALPHA = 0.38f
  */
 internal val MinTouchTarget: Dp = 40.dp
 
-/** The shared label style for controls (Space Grotesk, medium weight). */
+/** The words on a control, like the ones of a button: Outfit at 300, as in `labelLarge`. */
 internal val NockerlControlTextStyle: TextStyle
     @Composable get() = MaterialTheme.typography.labelLarge
 
 /**
- * The ink for text or an icon on a solid [fill].
- *
- * On our cyan that is the palette's own `onAccent`: dark in the dark theme, white in
- * the light one. `accentPrimary`, `statusInfo` and `engineCloud` are all this cyan, so
- * the color decides here and not the name. Any other fill gets near-white or
- * near-black, by its luminance.
- *
- * @param fill the fill as it is painted. A disabled control passes its dimmed one:
- *   that is no longer cyan but a dark teal, and dark ink would vanish on it.
- * @param colors the active palette.
+ * The ink for a small sign on a card. In the dark theme it is the pure [tone]. On a light card that would be too pale,
+ * so it has only this [part] of it there, and the rest is `onCard`.
  */
-internal fun pickOnAccent(
-    fill: Color,
-    colors: NockerlColors,
-): Color =
-    when {
-        fill == colors.accentPrimary -> colors.onAccent
-        fill.luminance() > 0.55f -> Color(0xFF1A1A1A)
-        else -> Color(0xFFF7F7F7)
-    }
-
-/**
- * The ink for small words in a [tone], like the ones on a soft badge: half the tone, half
- * `onCard`. On a tint of its own color a pure tone is hard to read. Red has a contrast of
- * 2.9 there, and text needs 4.5. The tint itself and a dot keep the pure tone.
- *
- * The two are mixed in sRGB, as on the web. Compose's `lerp` would mix them in another way.
- *
- * @param on the ink of the surface that the words stand on, where it is not a card.
- */
-internal fun softInk(
+internal fun signInk(
     tone: Color,
+    part: Float,
     colors: NockerlColors,
-    on: Color = colors.onCard,
-): Color = tone.copy(alpha = 0.5f).compositeOver(on)
+): Color = if (colors.isDark) tone else tone.copy(alpha = part).compositeOver(colors.onCard)
+
+/** Whether these are the colors of the dark theme. */
+internal val NockerlColors.isDark: Boolean get() = onCard.luminance() > 0.5f
 
 /**
  * Every line is as high as the style says, as on the web. Otherwise Compose takes a little away from

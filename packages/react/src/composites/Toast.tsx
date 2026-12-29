@@ -11,8 +11,8 @@
  * shared with Banner / Callout), NockerlButton (the optional quiet ghost action), and
  * NockerlIconButton (the close X). This component supplies only the toast card chrome, the
  * disc's draining countdown RING, the pause-on-hover/focus timer, and the Esc-to-dismiss.
- * The corner VIEWPORT + the stack/enter/exit choreography stay with the consumer (the demo
- * harness / any app's toast host). NockerlToast is the single toast, not the queue.
+ * The corner and the stack are `NockerlToastHost`, and `nockerlToast()` shows one from
+ * anywhere. NockerlToast is the single card, for whoever builds that by himself.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - surfaces are SOLID + dimensional: the toast is `--color-card-surface2` with a NEUTRAL
@@ -36,7 +36,7 @@
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token).
  * Literals remain only for pure geometry (icon viewBox, transition curves).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { ALERT_INTENT } from '../alertIntents.js';
 import { NockerlButton } from '../primitives/Button.js';
@@ -46,6 +46,7 @@ import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { spend } from '../layers.js';
 
 export type NockerlToastIntent = 'info' | 'success' | 'warning' | 'error' | 'notice';
 export interface NockerlToastProps {
@@ -57,20 +58,33 @@ export interface NockerlToastProps {
   /** Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked. */
   onClose: () => void;
   /** Drives the status color, the default icon, and the live role. */
-  intent?: NockerlToastIntent;
+  intent?: NockerlToastIntent | undefined;
   /** Optional bold heading above the message (one short line). */
-  title?: string;
+  title?: string | undefined;
   /** Show the leading status disc (defaults to on). */
-  icon?: boolean;
+  icon?: boolean | undefined;
   /** Optional quiet text button in the status color (right-aligned; e.g. Undo). */
-  actionLabel?: string;
+  actionLabel?: string | undefined;
   /** Action handler (ignored when no actionLabel). */
-  onAction?: () => void;
+  onAction?: (() => void) | undefined;
   /**
-   * Auto-dismiss after this many ms. 0 / undefined → PERSISTENT (no timeout); the
+   * Auto-dismiss after this many ms. 0, undefined or Infinity → PERSISTENT (no timeout); the
    * toast then shows a "pinned" marker instead of the ring and waits for close.
    */
-  duration?: number;
+  duration?: number | undefined;
+}
+
+/** Where a message of `nockerlToast` comes up. */
+export type NockerlToastPlace = 'bottom' | 'top';
+
+/** What `nockerlToast` takes: the options of the card, and these. */
+export interface NockerlToastOptions extends Omit<NockerlToastProps, 'onClose'> {
+  /** How long it stays, in milliseconds. 5000 if you say nothing. With `0` it stays until somebody closes it. */
+  duration?: number | undefined;
+  /** Another message with the same id takes the place of this one. */
+  id?: string | undefined;
+  /** `bottom` is the lower right corner, `top` the middle at the top. If you say nothing, it is where the host says. */
+  place?: NockerlToastPlace | undefined;
 }
 
 // Each intent maps to ONE status token (cyan only for `info`). SINGLE-SOURCED from
@@ -92,12 +106,15 @@ const INTENT_ASSERTIVE: Record<NockerlToastIntent, boolean> = { info: false, suc
 // raised surface2 fill (one tier above NockerlSurface's surface1) and the intent-whisper border
 // REPLACE NockerlSurface's flat surface1 + plain hairline, which takes both classes: .nk-to.nk-surface.
 export const NOCKERL_TOAST_STYLES = `
-/* Register the countdown angle as a real <angle> so the conic ring can TWEEN (law 7). */
+/* Register the countdown angle as a real <angle> so the conic ring can TWEEN (law 7). An animation, because Safari does
+   not draw a transition of it. */
 @property --nk-to-sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+@keyframes nk-to-drain { from { --nk-to-sweep: 360deg; } to { --nk-to-sweep: 0deg; } }
 /* the toast: a SOLID lifted floating card; intent color rides in on --to-c but lives
    ONLY in the leading disc. Neutral surface (never a wash); the border is a WHISPER of
    intent; depth = a NEUTRAL sheet drop shadow + a top catch-light (no glow, no tint). */
 .nk-to {
+  box-sizing: border-box;
   position: relative; display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-3); overflow: hidden;
   color: var(--color-on-card);
@@ -134,17 +151,17 @@ export const NOCKERL_TOAST_STYLES = `
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--space-1)), #000 calc(100% - var(--space-1)));
   mask: radial-gradient(closest-side, transparent calc(100% - var(--space-1)), #000 calc(100% - var(--space-1)));
 }
-.nk-to__ring { pointer-events: none; transition: --nk-to-sweep var(--nk-to-dur, 0s) linear;
+.nk-to__ring { pointer-events: none; animation: nk-to-drain linear forwards;
   background: conic-gradient(var(--to-c) var(--nk-to-sweep, 360deg), transparent 0); }
 .nk-to__ring::before { content: ""; z-index: -1; background: color-mix(in srgb, var(--to-c) 22%, transparent); }
 /* text column: title (status color, semibold) over message (on-card / muted). */
-.nk-to__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
+.nk-to__body { box-sizing: border-box; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5);
   padding-block: 1px; padding-right: var(--space-8); }   /* clear the floating corner X () */
-.nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-semibold);
+.nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--to-c); }
 .nk-to__msg { color: var(--color-on-card); word-break: break-word; }
 .nk-to--titled .nk-to__msg { color: var(--color-on-card-muted); }
-.nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-semibold); }
+.nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
 /* the close X (+ the persistent pin) float in the TOP-RIGHT CORNER, out of the message flow,
    so the message reads full-width. Composed from NockerlIconButton (recipe lives there). */
 .nk-to__corner { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1;
@@ -158,7 +175,7 @@ export const NOCKERL_TOAST_STYLES = `
 .nk-to__pin svg { display: block; width: 13px; height: 13px; }
 @media (prefers-reduced-motion: reduce) {
   /* no draining ring: freeze a calm, static FULL rim (the toast still times out). */
-  .nk-to__ring { transition: none; --nk-to-sweep: 360deg !important; }
+  .nk-to__ring { animation: none; }
 }
 `;
 
@@ -200,6 +217,14 @@ const ICONS: Record<NockerlToastIntent, React.ReactNode> = {
 const IconX = <NockerlIcon path="M6 6l12 12M18 6 6 18" />;
 const IconPin = <NockerlIcon path="M9 4h6M10 4l-1 7-3 2v1h12v-1l-3-2-1-7M12 17v3" />;
 
+/** Without a countdown: until somebody closes it. */
+export const staysForGood = (duration: number | undefined): boolean => !duration || duration < 0 || duration === Infinity;
+
+function onVisibility(change: () => void): () => void {
+  document.addEventListener('visibilitychange', change);
+  return () => document.removeEventListener('visibilitychange', change);
+}
+
 /**
  * A single Nockerl toast, the unit the spec documents: a leading filled status DISC (glyph
  * knocked out) whose RING drains as the countdown, a title + message column, right-aligned
@@ -207,9 +232,9 @@ const IconPin = <NockerlIcon path="M9 4h6M10 4l-1 7-3 2v1h12v-1l-3-2-1-7M12 17v3
  * never a glow, never a left rail.
  *
  * `onClose` fires when the timer elapses, Esc is pressed, or the close (X) is clicked;
- * `onAction` fires when the optional action button is clicked. Hover/focus pause the timer.
- * The corner viewport + the stack (spawn / remove / cap) are the consumer's. This is the
- * single card.
+ * `onAction` fires when the optional action button is clicked. Hover/focus pause the timer,
+ * and so does a tab in the background. This is the single card, without a corner or a stack:
+ * for those, see `NockerlToastHost`.
  *
  * No forwardRef (API convention): NockerlToast owns internal timer/ring refs and is placed by
  * a consumer's viewport wrapper: there is no single stable root element to forward a ref to.
@@ -218,42 +243,22 @@ export function NockerlToast({
   message, onClose, intent = 'info', title, icon = true, actionLabel, onAction, duration,
 }: NockerlToastProps) {
   const total = duration ?? 0;
-  const persistent = total <= 0; // 0 / undefined → no timeout (a pinned marker, waits for close)
+  const persistent = staysForGood(duration); // no timeout (a pinned marker, waits for close)
 
-  // The disc's RING drains full turn → empty over the remaining time, then closes.
-  // Hover/focus PAUSE (cancel the timer, freeze the ring); leaving RESUMES with the
-  // time left. Refs hold the mutable timing so the effect re-fires only on `paused`.
-  const [paused, setPaused] = useState(false);
-  const ringRef = useRef<HTMLSpanElement>(null);
+  // The disc's RING drains full turn → empty over the time, then the toast closes.
+  // Hover/focus PAUSE both, the ring and the timer; leaving RESUMES with the time left.
+  const [held, setHeld] = useState(false);
+  // Nobody sees it while the tab is in the background, so it waits there, too.
+  const isHidden = useSyncExternalStore(onVisibility, () => document.hidden, () => false);
+  const paused = held || isHidden;
   const remainingRef = useRef<number>(total);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
   useEffect(() => {
-    if (persistent) return; // no timer, no ring: the pin waits for an explicit close
-    const left = remainingRef.current; // banked by the previous run's cleanup
-    const ring = ringRef.current; // may be null when icon={false}, timer still runs
-    const angle = (frac: number) => `${Math.max(0, Math.min(1, frac)) * 360}deg`;
-
-    if (paused) {
-      // HELD: snap the ring to the remaining fraction with NO animation so it visibly
-      // freezes (the cancelled CSS transition would otherwise keep draining). Timer off.
-      ring?.style.setProperty('--nk-to-dur', '0ms');
-      ring?.style.setProperty('--nk-to-sweep', angle(left / total));
-      return;
-    }
-
+    if (persistent || paused) return; // no timer: it waits for an explicit close, or to go on
     const startedAt = Date.now();
-    if (ring) {
-      // Snap to the current fraction, force a reflow, then drain to 0 over `left`.
-      ring.style.setProperty('--nk-to-dur', '0ms');
-      ring.style.setProperty('--nk-to-sweep', angle(left / total));
-      void ring.offsetWidth;
-      ring.style.setProperty('--nk-to-dur', `${left}ms`);
-      ring.style.setProperty('--nk-to-sweep', '0deg');
-    }
-
-    const timer = window.setTimeout(() => closeRef.current(), left);
+    const timer = window.setTimeout(() => closeRef.current(), remainingRef.current);
     return () => {
       window.clearTimeout(timer);
       // Bank the time consumed so a resume continues from where it paused.
@@ -269,15 +274,15 @@ export function NockerlToast({
       aria-live={INTENT_ASSERTIVE[intent] ? 'assertive' : 'polite'}
       className={['nk-to', title ? 'nk-to--titled' : ''].filter(Boolean).join(' ')}
       style={{ ['--to-c' as string]: INTENT_COLOR[intent] }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocusCapture={() => setHeld(true)}
       onBlurCapture={(e: React.FocusEvent<HTMLDivElement>) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setHeld(false);
       }}
       onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Escape') {
-          e.stopPropagation();
+          spend(e);
           onClose();
         }
       }}
@@ -287,11 +292,7 @@ export function NockerlToast({
           <span className="nk-to__disc" aria-hidden="true">
             {/* the countdown ring wraps the coin, only present when the toast times out */}
             {!persistent && (
-              <span
-                className="nk-to__ring"
-                ref={ringRef}
-                style={{ ['--nk-to-sweep' as string]: '360deg', ['--nk-to-dur' as string]: '0ms' }}
-              />
+              <span className="nk-to__ring" style={{ animationDuration: `${total}ms`, animationPlayState: paused ? 'paused' : 'running' }} />
             )}
             {/* the coin: every Toast intent is a 1:1 AlertIntent, so the NockerlStatusDisc fill
                 (ALERT_INTENT[intent].color) equals the --to-c the ring reads: coin pixel-

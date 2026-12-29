@@ -1,41 +1,25 @@
 ---
 title: Code panel
-description: The editor of the dev console. CodeMirror 6 with the look of our code block, made of design tokens.
-status: approved
-platforms: [web]
+description: An editor for code that looks like our code block. It is CodeMirror with our colors, for the web.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import CodePanelDemo from '../../../components/demos/CodePanelDemo.tsx';
-import DocTabs from '../../../components/DocTabs.astro';
-import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For code that somebody writes. For code to read there is the [code block](/components/code-block/), on every platform.
+
+The editor is [CodeMirror](https://codemirror.net), and it is not in our package. What makes it ours is one file with all of its colors and
+letters, to copy into your app:
+[`_codeMirrorTheme.ts`](https://github.com/dizyx/nockerl-design/blob/main/site/src/components/demos/_codeMirrorTheme.ts).
 
 <Example caption="Live · web">
   <CodePanelDemo client:visible />
 </Example>
 
-The editor of the web console is a real CodeMirror 6, and it looks like our
-[code block](/components/code-block/): the same dark ground, the same letters, and the six
-[colors for code](/foundations/color/#colors-for-code). So code looks the same whether you can edit it or not.
-
-The head is the one of the code block, too: the name of the file, the
-[language](/components/badge/#language-tag), and a copy button for what stands in the editor right now. The caret
-and the selection are cyan. When you write in it, the whole panel gets a cyan outline.
-
-<DocCallout tone="note" title="The liftable deliverable">
-The design deliverable for the dashboard is **`nockerlCodeMirrorTheme()`**
-(`_codeMirrorTheme.ts`), an `Extension[]` built ONLY from `var(--token)` strings, so it
-theme-flips for free and never forks a hue. It is only for
-the web. For code to read, every platform ships [`NockerlCodeBlock`](/components/code-block/).
-</DocCallout>
+It has the head of the code block, too: the name of the file, the [language](/components/badge/#language-tag), and a button that copies
+what stands in the editor right now. While somebody writes, all of it has a cyan line around it.
 
 ## Code
-
-<DocTabs surface={false}>
-<Fragment slot="typescript">
 
 ```tsx
 import { EditorView, lineNumbers } from '@codemirror/view';
@@ -51,6 +35,3 @@ new EditorView({
   }),
 });
 ```
-
-</Fragment>
-</DocTabs>

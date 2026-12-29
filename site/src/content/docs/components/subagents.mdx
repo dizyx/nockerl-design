@@ -1,18 +1,13 @@
 ---
 title: Subagents
 description: What a subagent does, on which model and where, its last steps, and how it ended. Alone, or several that were started together.
-status: approved
-platforms: [web, android]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import SubagentsDemo from '../../../components/demos/SubagentsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 <Example caption="Live · web">
   <SubagentsDemo client:visible />
@@ -24,7 +19,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **What is cut off opens in full with a click:** a step that has no room, a long prompt, a long result.
 - **On a narrow screen a row breaks.** The type, the model, the place and the tokens can always be read.
 - **"Stop" asks back first,** and two quick clicks stop nothing.
-- **In a card, orange is only for subagents.** So you find them quickly in a long conversation.
+- **In a card, orange is only for subagents.**
 </DocCallout>
 
 ## The five parts
@@ -33,7 +28,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 | --- | --- |
 | `NockerlSubagentCard` | One subagent, alone or in a group |
 | `NockerlSubagentGroup` | Several that were started together |
-| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now |
+| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now. Before all of them stands its task |
 | `NockerlSubagentTool` | A tool in the opened steps, with its input and its result |
 | `NockerlSubagentCall` | One call of a model, in the opened model calls |
 
@@ -44,6 +39,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 
 ```tsx
 import {
+  NockerlCodeBlock,
   NockerlKeyValue,
   NockerlSubagentCall,
   NockerlSubagentCard,
@@ -71,7 +67,11 @@ export function Subagents() {
         }
         stepsLabel="3 earlier steps"
         steps={<AllSteps />}
+        stepsActions={[
+          { label: 'Refresh', icon: <RefreshIcon />, onClick: refresh },
+        ]}
         calls={<ModelCalls />}
+        callsActions={[{ label: 'Load more', onClick: loadMore }]}
         onStop={stop}
         stopping={stopping}
       />
@@ -83,10 +83,7 @@ export function Subagents() {
 function AllSteps() {
   return (
     <>
-      <NockerlKeyValue
-        size="compact"
-        items={[{ label: 'Task', value: 'Find every place that reads it.' }]}
-      />
+      <NockerlSubagentStep kind="task" text={task} />
       <NockerlSubagentStep kind="thought" text="First the direct calls." />
       <NockerlSubagentTool
         name="grep"
@@ -108,7 +105,14 @@ function ModelCalls() {
       status="done"
       statusText="OK"
       facts="8.4s · 412 out"
-    />
+      recordLabel="What was sent to the model"
+      record={<NockerlCodeBlock size="slim" code={request} wrap />}
+    >
+      <NockerlKeyValue
+        size="compact"
+        items={[{ label: 'endpoint', value: endpoint, mono: true }]}
+      />
+    </NockerlSubagentCall>
   );
 }
 ```
@@ -117,22 +121,83 @@ function ModelCalls() {
 <Fragment slot="kotlin">
 
 ```kotlin
-import com.dizyx.nockerl.design.components.NockerlSpawnBlockCard
-import com.dizyx.nockerl.design.components.NockerlSpawnChildCard
-import com.dizyx.nockerl.design.components.NockerlSpawnStatus
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlKeyValue
+import com.dizyx.nockerl.design.components.NockerlKeyValueItem
+import com.dizyx.nockerl.design.components.NockerlKeyValueSize
+import com.dizyx.nockerl.design.components.NockerlMessageAction
+import com.dizyx.nockerl.design.components.NockerlSubagentCall
+import com.dizyx.nockerl.design.components.NockerlSubagentCard
+import com.dizyx.nockerl.design.components.NockerlSubagentGroup
+import com.dizyx.nockerl.design.components.NockerlSubagentStatus
+import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind
+import com.dizyx.nockerl.design.components.NockerlSubagentStepStatus
+import com.dizyx.nockerl.design.components.NockerlSubagentTool
+import com.dizyx.nockerl.design.components.NockerlToolStatus
 
-NockerlSpawnBlockCard(
-    title = "Research sweep",
-    subtitle = "3 agents · large-2",
-    status = NockerlSpawnStatus.RUNNING,
-    elapsed = "1m 12s",
-) {
-    NockerlSpawnChildCard(
-        name = "docs-reader",
-        status = NockerlSpawnStatus.SUCCESS,
-        model = "small",
-        elapsed = "24s",
+@Composable
+fun Subagents() {
+    NockerlSubagentGroup(title = "Spawning 1 subagent", facts = "42s") {
+        NockerlSubagentCard(
+            title = "Find all uses of the storage",
+            type = "code-explore",
+            model = "coder-small",
+            place = "local",
+            status = NockerlSubagentStatus.RUNNING,
+            stepsLabel = "3 earlier steps",
+            onStop = { stop() },
+            stopping = isStopping,
+            latest = {
+                NockerlSubagentStep(
+                    kind = NockerlSubagentStepKind.TOOL,
+                    name = "bash",
+                    line = "bun test src/search",
+                    status = NockerlSubagentStepStatus.RUNNING,
+                )
+            },
+            steps = { AllSteps() },
+            stepsActions = listOf(
+                NockerlMessageAction("Refresh", Icons.Outlined.Refresh) { refresh() },
+            ),
+            calls = { ModelCalls() },
+            callsActions = listOf(NockerlMessageAction("Load more") { loadMore() }),
+        )
+    }
+}
+
+// What the two rows open. It only exists while they are open.
+@Composable
+fun AllSteps() {
+    NockerlSubagentStep(NockerlSubagentStepKind.TASK, text = task)
+    NockerlSubagentStep(NockerlSubagentStepKind.THOUGHT, text = "First the direct calls.")
+    NockerlSubagentTool(
+        name = "grep",
+        icon = Icons.Outlined.Search,
+        input = """{ "pattern": "localStorage" }""",
+        result = "src/lib/theme.ts:12",
+        status = NockerlToolStatus.DONE,
     )
+}
+
+@Composable
+fun ModelCalls() {
+    NockerlSubagentCall(
+        name = "coder-small",
+        line = "local · iteration 3",
+        status = NockerlToolStatus.DONE,
+        statusText = "OK",
+        at = "2:03:41 PM",
+        facts = "8.4s · 412 out",
+        recordLabel = "What was sent to the model",
+        record = { NockerlCodeBlock(request, wrap = true, size = NockerlCodeBlockSize.SLIM) },
+    ) {
+        NockerlKeyValue(
+            items = listOf(NockerlKeyValueItem("endpoint", endpoint, mono = true)),
+            size = NockerlKeyValueSize.COMPACT,
+        )
+    }
 }
 ```
 
@@ -158,37 +223,111 @@ NockerlSpawnBlockCard(
 <Fragment slot="kotlin">
 
 <PropsTable
-  of="NockerlSpawnBlockCard"
+  of="NockerlSubagentCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'title', type: 'String', required: true, description: 'The name of the block, such as the task the agents work on.' },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state, <code>RUNNING</code>, <code>SUCCESS</code> or <code>ERROR</code>.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'subtitle', type: 'String?', default: 'null', description: 'A line under the title.' },
-    { name: 'elapsed', type: 'String?', default: 'null', description: 'Elapsed time, shown in the status chip.' },
-    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse on a running block.' },
-    { name: 'statusLabel', type: 'String?', default: 'null', description: 'Replaces the text in the chip, for example to translate it.' },
-    { name: 'children', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'The agents it started, one <code>NockerlSpawnChildCard</code> each.' },
+    { name: 'title', type: 'String', required: true, description: 'What it does: "Find all uses of the storage".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'type', type: 'String?', default: 'null', description: 'What kind of subagent it is: "code-explore".' },
+    { name: 'model', type: 'String?', default: 'null', description: 'The model it runs on.' },
+    { name: 'place', type: 'String?', default: 'null', description: 'Where the model runs: "local".' },
+    { name: 'placeDiffers', type: 'Boolean', default: 'false', description: 'The place is another one than usual. It is cyan then.' },
+    { name: 'id', type: 'String?', default: 'null', description: 'Its id, below the title. Only alone.' },
+    { name: 'status', type: 'NockerlSubagentStatus', default: 'NockerlSubagentStatus.UNKNOWN', description: 'How it is doing, as a sign, a word and a color.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'How long it took, ready to read: "2m 5s".' },
+    { name: 'tokens', type: 'String?', default: 'null', description: 'How much it used, ready to read: "8.4k tok".' },
+    { name: 'prompt', type: 'CharSequence?', default: 'null', description: 'What it was asked to do. Only alone.' },
+    { name: 'result', type: 'CharSequence?', default: 'null', description: 'What it found. An <code>AnnotatedString</code> brings its styles along.' },
+    { name: 'error', type: 'CharSequence?', default: 'null', description: 'Why it did not end well.' },
+    { name: 'trimmed', type: 'String?', default: 'null', description: 'Says that its output was shortened, and where all of it is.' },
+    { name: 'promptContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The whole prompt as you show it, for example with lists and code. It stands there instead of the text as soon as nothing is cut off.' },
+    { name: 'resultContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same for the result.' },
+    { name: 'errorContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same for the error.' },
+    { name: 'latest', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Its last steps, each a <code>NockerlSubagentStep</code>.' },
+    { name: 'steps', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'All of its steps, in a row that opens. Without anything to show, pass <code>null</code>, so that there is no row for them.' },
+    { name: 'calls', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Its model calls, in a second row that opens.' },
+    { name: 'stepsLabel', type: 'String', default: '"Steps"', description: 'The word on the row for the steps: "3 earlier steps".' },
+    { name: 'stepsFact', type: 'CharSequence?', default: 'null', description: 'Stands beside that word: "2 tool calls · 30 words".' },
+    { name: 'stepsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about the steps, below them when they are open: "Refresh". Each has a <code>label</code>, an <code>icon</code>, <code>enabled</code> and <code>onClick</code>.' },
+    { name: 'callsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'The same for the model calls: "Load more".' },
+    { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", which asks back first. Called after a "Yes".' },
+    { name: 'stopping', type: 'Boolean', default: 'false', description: 'It is stopping already. Then there is nothing to tap.' },
   ]}
 />
 
 <PropsTable
-  of="NockerlSpawnChildCard"
+  of="NockerlSubagentGroup"
   nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', required: true, description: "The agent's name." },
-    { name: 'status', type: 'NockerlSpawnStatus', required: true, description: 'The lifecycle state of this agent.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
-    { name: 'model', type: 'String?', default: 'null', description: 'Model name, shown as a small monospaced badge.' },
-    { name: 'elapsed', type: 'String?', default: 'null', description: 'Elapsed time, at the end of the row.' },
-    { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> stops the pulse on a running agent.' },
+    { name: 'title', type: 'String', required: true, description: 'What was started: "Spawning 3 subagents".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'label', type: 'String?', default: 'null', description: 'Stands beside the title: "interactive".' },
+    { name: 'facts', type: 'String?', default: 'null', description: 'What is known about all of them, ready to read: "2m 5s · 12.9k tok".' },
+    { name: 'cards', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'A <code>NockerlSubagentCard</code> for each. As long as there is none, pass <code>null</code>.' },
   ]}
 />
+
+<PropsTable
+  of="NockerlSubagentStep"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'kind', type: 'NockerlSubagentStepKind', required: true, description: 'What kind of step it is: <code>TASK</code>, <code>TOOL</code>, <code>THOUGHT</code> or <code>STATE</code>. It decides the sign.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'name', type: 'String?', default: 'null', description: 'In the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word than "Task".' },
+    { name: 'line', type: 'String?', default: 'null', description: 'Behind the name of a tool: its command, or its file.' },
+    { name: 'text', type: 'CharSequence?', default: 'null', description: 'What it was asked to do, what it thought, or a sentence beside what it does. An <code>AnnotatedString</code> brings its styles along.' },
+    { name: 'status', type: 'NockerlSubagentStepStatus', default: 'NockerlSubagentStepStatus.DONE', description: 'How the tool is doing: <code>DONE</code>, <code>FAILED</code>, <code>RUNNING</code> or <code>WRITING</code>.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Another sign, in gray, for a line that only tells something: that the output was cut off, for example.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlSubagentTool"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'The name of the tool: "grep".' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'input', type: 'String?', default: 'null', description: 'What it was given.' },
+    { name: 'result', type: 'String?', default: 'null', description: 'What came back.' },
+    { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing. One that failed has a thin red edge.' },
+    { name: 'note', type: 'String?', default: 'null', description: 'Instead of a status, when there is none: "no result recorded".' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlSubagentCall"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'The model: "coder-small".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'line', type: 'String?', default: 'null', description: 'Behind the model, in gray: "local · iteration 3".' },
+    { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Another word than ours for the status: "OK".' },
+    { name: 'at', type: 'String?', default: 'null', description: 'When it was, ready to read: "2:03:41 PM".' },
+    { name: 'facts', type: 'String?', default: 'null', description: 'What is known about it, in one line: "first output 640ms · 8.4s".' },
+    { name: 'error', type: 'String?', default: 'null', description: 'What went wrong.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the call is open, when the app keeps track of it.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the call is open in the beginning.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the call.' },
+    { name: 'record', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'What was sent and what came back, word for word. It opens below everything else, and only exists then.' },
+    { name: 'recordLabel', type: 'String', default: '"Record"', description: 'The words that open the record: "What was sent to the model".' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Everything else about it: its values, its settings. It only exists while the call is open. Without anything to show, pass <code>null</code>.' },
+  ]}
+/>
+
+**A row or a step stays below the finger** when it opens and closes in a list, also in one that is built from the bottom up.
+
+**The steps move on while a subagent works.** Put a `key` around each one, so that a step that somebody has opened stays open
+when it moves.
 
 </Fragment>
 </DocTabs>
 
 ## How a subagent is doing
+
+On Kotlin the names are written in capitals, like `NockerlSubagentStatus.RATE_LIMITED`.
 
 | Status | What it says | |
 | --- | --- | --- |
@@ -206,8 +345,7 @@ When something goes wrong while the card is on the page, a screen reader reads i
 ## Alone or in a group
 
 **Alone** it is as large as the card of a tool, with its id, its prompt and its result. **In a `NockerlSubagentGroup`** it is
-smaller. The cards know that by themselves. There is no prompt and no id then, because the group already says what was
-asked for.
+smaller, and shows no prompt and no id. The cards know by themselves that they stand in one.
 
 Before the first card is there, the group says "Waiting for the first sign of life".
 
@@ -215,19 +353,28 @@ Before the first card is there, the group says "Waiting for the first sign of li
 
 `steps` and `calls` take anything. These parts are made for it:
 
+- **The task:** `NockerlSubagentStep` with `kind="task"`. It is one line at first, because it is often long, and a click shows
+  all of it.
 - **A tool with its input and its result:** `NockerlSubagentTool`.
 - **A thought, and a line that only tells something:** `NockerlSubagentStep`. In the opened list it is never cut off. With an
   `icon` of your own it is gray, for "Cut off here" or "Aborted".
-- **The task and the facts of a model call:** [`NockerlKeyValue`](/components/key-value/) with `size="compact"`.
-- **A model call:** `NockerlSubagentCall`, with everything else about it inside.
+- **A model call:** `NockerlSubagentCall`, with everything else about it inside. Its facts are a
+  [`NockerlKeyValue`](/components/key-value/) with `size="compact"`, and its settings a
+  [`NockerlProseTable`](/components/prose/) with `plain`.
+- **What was sent, word for word:** the `record` of a call. Its words open it, below everything else.
 - **How a tool or a call is doing** has the same words as in a [tool card](/components/tool-card/#how-a-call-is-doing).
-- **The settings of a call:** [`NockerlTable`](/components/table/) with `density="compact"`. Give each column a `width`. Then
-  the table scrolls sideways on a phone and cuts nothing off.
-- **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`.
+- **Text:** a `<p>`, or [`NockerlProse`](/components/prose/) with `density="compact"`. On Kotlin it is a `Text`, or your
+  parser with `nockerlProseStyle(COMPACT)`.
+
+`stepsActions` and `callsActions` are small buttons below all of it, for "Refresh" and "Load more". They are only there while
+the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships the five parts above.
-- **Kotlin:** ships `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, which know three states and show no steps.
-- **Swift:** will have no card for subagents, because Nockerl Voice has no chat. Two old ones, `NockerlSpawnBlockCard` and
-  `NockerlSpawnChildCard`, are still there and go with 3.0.
+- **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
+- **Content of your own:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
+  `resultContent` beside `result`, and the same for the other two. The first lines are always the text.
+- **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
+- **Swift:** has no card for subagents, because Nockerl Voice has no chat.
+- **Two old cards,** `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, are still there on Kotlin and in Swift. They go
+  with 3.0.
 </DocCallout>

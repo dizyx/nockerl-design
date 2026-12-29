@@ -9,7 +9,7 @@ never re-invent the tokens/theme.
 | Coordinate | What |
 |---|---|
 | `com.dizyx.nockerl:design-tokens` | The token + theme layer: `NockerlColors` + palettes, `ThemeMode` / `LocalNockerlColors`, `NockerlTheme` (Activity-safe), `NockerlTypography` (**Outfit**, thin-forward), `NockerlShapes` (**card = 16**), and the "lit from above" material (`NockerlElevation`, `nockerlShadow`, `nockerlLitSurface`, `NockerlSurface`, `NockerlCard`). Two fonts are bundled in the library: Outfit for text, and Space Mono for code (`nockerlMono()` on any text style). |
-| `com.dizyx.nockerl:design-components` | The component layer: buttons and controls (`NockerlButton`, `NockerlIconButton`, `NockerlChip`, `NockerlSegmented`, `NockerlFab`), inputs and form rows (`NockerlTextField`, `NockerlSelect`, `NockerlCombobox`, `NockerlCheckbox`, `NockerlFormSection`, `NockerlSettingsRow`), surfaces and sheets (`NockerlBottomSheet`, `NockerlDialog`, `NockerlAccordion`, the `NockerlListItemRow` grammar), navigation and app chrome (`NockerlAppShell`, `NockerlTopBar`, `NockerlTabs`, `NockerlNavSurface`), feedback (`NockerlBanner`, `NockerlCallout`, `NockerlToast`, `NockerlStatusDot`), a chat (`NockerlMessage`, `NockerlSystemLine`, `NockerlCodeBlock`, `nockerlProseStyle` for text from a parser, `NockerlChatInput`), and the surfaces for agents (`NockerlAgentWidget`, `NockerlApprovalSheet`, `NockerlRecordingHud`). Plus `Modifier.longPressPop`. This layer depends on `design-tokens`. |
+| `com.dizyx.nockerl:design-components` | The component layer: buttons and controls (`NockerlButton`, `NockerlIconButton`, `NockerlChip`, `NockerlSegmented`, `NockerlSwitch`, `NockerlFab`), inputs and form rows (`NockerlTextField`, `NockerlSelect`, `NockerlCombobox`, `NockerlCheckbox`, `NockerlFormSection`, `NockerlSettingsRow`), surfaces and sheets (`NockerlBottomSheet`, `NockerlDialog`, `NockerlAccordion`, the `NockerlListItemRow` grammar), navigation and app chrome (`NockerlAppShell`, `NockerlTopBar`, `NockerlTabs`, `NockerlNavSurface`), feedback (`NockerlBanner`, `NockerlCallout`, `NockerlToast`, `NockerlSpinner`, `NockerlStatusDot`), a chat (`NockerlMessage`, `NockerlSystemLine`, `NockerlCodeBlock`, `NockerlToolCard`, `NockerlThinking`, `NockerlKeyValue`, `NockerlDiff`, `NockerlSubagentCard`, `nockerlProseStyle` for text from a parser, `NockerlChatInput`), and the surfaces for agents (`NockerlAgentWidget`, `NockerlApprovalSheet`, `NockerlRecordingHud`). Plus `Modifier.longPressPop`. This layer depends on `design-tokens`. |
 | `:nockerl-design-gallery` *(never published)* | The maintained Showkase gallery + the Roborazzi golden rail (galleries live with the libraries). Every shipped component has a curated `@ShowkaseComposable` entry; the screenshot test renders each entry to a version-controlled golden PNG in dark + light (headless, no emulator). |
 
 ## The visual-regression rail (goldens)
@@ -49,8 +49,8 @@ dependencyResolutionManagement {
 ```kotlin
 // consumer module build.gradle.kts
 dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.5.0")
-    implementation("com.dizyx.nockerl:design-components:2.5.0")   // optional: the component layer
+    implementation("com.dizyx.nockerl:design-tokens:2.6.1")
+    implementation("com.dizyx.nockerl:design-components:2.6.1")   // optional: the component layer
 }
 ```
 
@@ -92,6 +92,7 @@ NockerlButton(
 
 `NockerlIconButton` and `NockerlChip` follow the same pattern. All read the ambient
 `LocalNockerlColors`, so they restyle with the active `ThemeMode` and never hardcode a value.
+Every component and its parameters are at [design.nockerl.ai](https://design.nockerl.ai).
 
 ## Building / publishing (maintainers)
 
@@ -113,6 +114,6 @@ there are **no hardcoded design values** in the module.
 
 ---
 
-MIT, see the repo-root [`LICENSE`](../../LICENSE). The two bundled typefaces are licensed separately
-under the SIL Open Font License 1.1: [Outfit](nockerl-design-tokens/src/third_party/OFL.txt) and
-[Space Mono](nockerl-design-tokens/src/third_party/OFL-SpaceMono.txt).
+MIT, see the repo-root [`LICENSE`](../../LICENSE). The two fonts and some of the signs
+come from others and have licenses of their own. Both packages bring the texts in `META-INF/nockerl-design`, and
+[`THIRD-PARTY.md`](../../THIRD-PARTY.md) says what comes from whom.

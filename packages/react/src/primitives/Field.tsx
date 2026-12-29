@@ -42,41 +42,34 @@ export type FieldStatus = 'error' | 'warning' | 'success';
  */
 export interface NockerlTextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'type' | 'onChange'> {
-  /** Persistent label, bound to the field via htmlFor / id. Never a placeholder. */
+  /** What goes into the field. It stands above it. */
   label: string;
-  /** Current value (controlled). */
+  /** The text in the field. */
   value: string;
-  /** Change handler. Ignored while disabled or read-only. */
-  onChange?: (value: string) => void;
-  /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
-  placeholder?: string;
-  /** Helper text under the well. Replaced by errorText / statusText when set. */
-  helperText?: string;
-  /** When set, the field renders its error treatment (red border + this message). */
-  errorText?: string;
-  /**
-   * The validation ladder: warning / success (or error) border + a matching,
-   * icon-carrying help line showing `statusText`. `errorText` still wins if both
-   * are set (back-compat). Color is never the only signal (a glyph always rides along).
-   */
-  status?: FieldStatus;
-  /** The message shown for `status` (ignored when `errorText` is set). */
-  statusText?: string;
-  /** Marks the field required: renders the status-colored `*` after the label. */
-  required?: boolean;
-  /**
-   * Optional max length: adds a footer row with a right-aligned character counter
-   * (help on the left, "{len} / {max}" on the right); over the cap = error treatment.
-   */
-  maxLength?: number;
-  /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
-  /** Value shown, selectable, not editable. */
-  readOnly?: boolean;
-  /** Optional leading glyph rendered inside the well, before the text. */
-  leadingIcon?: string;
-  /** input type (text, email, password, …). */
-  type?: string;
+  /** Called with the new text when it changes. */
+  onChange?: ((value: string) => void) | undefined;
+  /** Stands in the field while it is empty. */
+  placeholder?: string | undefined;
+  /** A line below the field. An error or `statusText` takes its place. */
+  helperText?: string | undefined;
+  /** What is wrong. The edge of the field turns red, and these words stand below it. */
+  errorText?: string | undefined;
+  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
+  status?: FieldStatus | undefined;
+  /** The words below the field for its `status`. */
+  statusText?: string | undefined;
+  /** Puts a red star behind the label. A form can't be sent while the field is empty. */
+  required?: boolean | undefined;
+  /** Counts the letters below the field. Somebody can write more than that, and then it is an error. */
+  maxLength?: number | undefined;
+  /** Dims the field, and nobody can write in it. */
+  disabled?: boolean | undefined;
+  /** Nobody can change the text, only read and copy it. */
+  readOnly?: boolean | undefined;
+  /** A sign before the text, like "@". */
+  leadingIcon?: string | undefined;
+  /** What kind of text it is, as in HTML: `email`, `url`, `password`. */
+  type?: string | undefined;
 }
 
 /**
@@ -89,38 +82,34 @@ export interface NockerlTextFieldProps
  */
 export interface NockerlTextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> {
-  /** Persistent label, bound to the field via htmlFor / id. Never a placeholder. */
+  /** What goes into the field. It stands above it. */
   label: string;
-  /** Current value (controlled). */
+  /** The text in the field. */
   value: string;
-  /** Change handler. Ignored while disabled or read-only. */
-  onChange?: (value: string) => void;
-  /** Ghost prompt INSIDE the well. It is supplementary, never the label. */
-  placeholder?: string;
-  /** Helper text under the well. Replaced by errorText / statusText when set. */
-  helperText?: string;
-  /** When set, the area renders its error treatment (red border + this message). */
-  errorText?: string;
-  /**
-   * The validation ladder: warning / success (or error) border + a matching,
-   * icon-carrying help line showing `statusText`. `errorText` (and an over-cap
-   * counter) still win if set. Color is never the only signal. A glyph rides along.
-   */
-  status?: FieldStatus;
-  /** The message shown for `status` (ignored when `errorText` / over-cap wins). */
-  statusText?: string;
-  /** Marks the field required: renders the status-colored `*` after the label. */
-  required?: boolean;
-  /** Inert + clearly-seen (never invisible). */
-  disabled?: boolean;
-  /** Value shown, selectable, not editable. */
-  readOnly?: boolean;
-  /** Optional max length; drives the character counter + over-cap error. */
-  maxLength?: number;
-  /** Rows the field starts at before it auto-grows. */
-  minRows?: number;
-  /** Rows it grows to before it starts scrolling instead. */
-  maxRows?: number;
+  /** Called with the new text when it changes. */
+  onChange?: ((value: string) => void) | undefined;
+  /** Stands in the field while it is empty. */
+  placeholder?: string | undefined;
+  /** A line below the field. An error or `statusText` takes its place. */
+  helperText?: string | undefined;
+  /** What is wrong. The edge of the field turns red, and these words stand below it. */
+  errorText?: string | undefined;
+  /** Gives the edge of the field a color and a sign: `error` is red, `warning` yellow and `success` green. `errorText` counts more. */
+  status?: FieldStatus | undefined;
+  /** The words below the field for its `status`. */
+  statusText?: string | undefined;
+  /** Puts a red star behind the label. A form can't be sent while the field is empty. */
+  required?: boolean | undefined;
+  /** Dims the field, and nobody can write in it. */
+  disabled?: boolean | undefined;
+  /** Nobody can change the text, only read and copy it. */
+  readOnly?: boolean | undefined;
+  /** Counts the letters below the field. Somebody can write more than that, and then it is an error. */
+  maxLength?: number | undefined;
+  /** How many lines it has at the beginning. */
+  minRows?: number | undefined;
+  /** How many lines it grows to while somebody types. After that it scrolls. */
+  maxRows?: number | undefined;
 }
 
 // The recessed WELL recipe itself (fill / border / radius / inner shadow / focus
@@ -130,13 +119,14 @@ export interface NockerlTextAreaProps
 // here because the err icon is a field-owned descendant of the well; the well keeps its
 // .nk-field__well class (passed through NockerlWell) so this selector still matches.
 export const NOCKERL_TEXT_FIELD_STYLES = `
-.nk-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-field { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-field + .nk-field) { margin-top: var(--space-5); }
-.nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-field__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-field__input {
+  box-sizing: border-box;
   flex: 1 1 auto; min-width: 0;
   background: transparent; border: 0; outline: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
@@ -149,16 +139,16 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 /* the trailing in-well status glyph tints to the active status (warning / success). */
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
 .nk-field__well.is-success .nk-field__icon--status { color: var(--color-status-success); }
-.nk-field__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
+.nk-field__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
 .nk-field__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-field__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 /* the NockerlTextField footer row (added ONLY when maxLength is set): help left, counter right. */
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
-.nk-field__footer .nk-field__help { min-height: 0; margin: 0; }
+.nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
 `;
 
 // The recessed WELL recipe (fill / border / radius / inner shadow / focus OUTLINE /
@@ -166,14 +156,14 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 // layout, the label, the textarea, and the footer row (help + counter). The area's well
 // keeps its .nk-area__well class (passed through NockerlWell) so the DOM stays byte-identical.
 export const NOCKERL_TEXT_AREA_STYLES = `
-.nk-area { display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-area { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 /* :where() → zero specificity, so a horizontal-row / grid container overrides this stack
    rhythm with a plain class (space via gap). Otherwise it leaks into a row. */
 :where(.nk-area + .nk-area) { margin-top: var(--space-6); }
-.nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
 .nk-area__input {
-  display: block; width: 100%; box-sizing: border-box;
+  display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5);
   background: transparent; border: 0; outline: none; resize: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   overflow-y: auto;
@@ -182,13 +172,13 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 /* the footer row: helper / error on the left, counter on the right. */
 .nk-area__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
-.nk-area__help { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
+.nk-area__help { overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-area__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { color: var(--color-status-success); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-semibold); }
+.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
 `;
 
 /** A single Nockerl text field, the unit the spec documents. */

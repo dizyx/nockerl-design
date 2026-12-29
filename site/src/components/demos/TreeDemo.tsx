@@ -34,7 +34,7 @@ const STYLES = `
 .nk-tree-demo { font-family: var(--font-family-sans); display: grid; gap: var(--space-6); max-width: 480px; }
 .nk-tree-demo__group { display: grid; gap: var(--space-2); }
 .nk-tree-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 .nk-tree-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: 0; }
 .nk-tree-demo__count b { color: var(--color-accent-primary); }
 `;
@@ -71,13 +71,13 @@ const FILE_TREE: NockerlTreeNode[] = [
 
 // A task subtree (multi-select, tri-state checkboxes propagating parent↔child).
 const TASK_TREE: NockerlTreeNode[] = [
-  dir(' · Native Android app', [
-    file(' · File tree screen', 'kotlin'),
-    dir(' · Tasks sheet', [
-      file(' · Epic / child rows', 'kotlin'),
-      file(' · Subtask badge', 'kotlin'),
+  dir('The app', [
+    file('The screen with the files', 'kotlin'),
+    dir('The tasks', [
+      file('Tasks in tasks', 'kotlin'),
+      file('A number for them', 'kotlin'),
     ]),
-    file(' · SSE streaming', 'kotlin'),
+    file('Replies while they are written', 'kotlin'),
   ]),
 ];
 
@@ -116,7 +116,7 @@ export default function TreeDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-tree-demo__group">
-        <p className="nk-tree-demo__lbl">File tree: arrow-key nav · click a file to select (one cyan indicator)</p>
+        <p className="nk-tree-demo__lbl">One file is chosen</p>
         <NockerlTree
           nodes={FILE_TREE} selectable="single" ariaLabel="Project files"
           expandedIds={fileExpanded} onToggleExpand={setFileExpanded} selectedId={selected} onSelect={setSelected}
@@ -124,7 +124,7 @@ export default function TreeDemo() {
       </div>
 
       <div className="nk-tree-demo__group">
-        <p className="nk-tree-demo__lbl">Task subtree: multi-select · checking a parent propagates (tri-state)</p>
+        <p className="nk-tree-demo__lbl">Several at once. The checkbox of a folder counts for all in it</p>
         <NockerlTree
           nodes={TASK_TREE} selectable="multi" ariaLabel="Task subtree"
           expandedIds={taskExpanded} onToggleExpand={setTaskExpanded} checkedIds={checked} onCheckedChange={setChecked}
@@ -132,7 +132,7 @@ export default function TreeDemo() {
       </div>
 
       <p className="nk-tree-demo__count">
-        Selected file: <b>{selected ?? 'none'}</b> · checked subtasks: <b>{checkedCount}</b>. The island is live.
+        The file: <b>{selected ?? 'none'}</b> · chosen tasks: <b>{checkedCount}</b>
       </p>
     </div>
   );

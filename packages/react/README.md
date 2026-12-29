@@ -38,12 +38,28 @@ export function Example() {
 No stylesheet import from this package is required. Every component brings its styles along, and
 React puts each sheet into the page once, however many of these components there are.
 
+Every component and its parameters are at [design.nockerl.ai](https://design.nockerl.ai), and as
+plain text in [llms.txt](https://design.nockerl.ai/llms.txt).
+
 To change how a component looks, give it a class of your own and name both classes in your CSS.
 That wins wherever the two sheets stand in the page:
 
 ```css
 .my-card.nk-surface { background: var(--color-card-surface2); }
 ```
+
+## With Tailwind 4
+
+Import the tokens in your style sheet and not in a script, above Tailwind and in a layer of their own:
+
+```css
+@import "@dizyx/nockerl-tokens/tokens.css" layer(nockerl);
+@import "tailwindcss";
+```
+
+Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in our tokens, 600 and 700 in Tailwind. In the
+layer, your own bold text is as bold as Tailwind says, as long as `dark` is on `<html>`. Our components don't use
+the two, and they go from our tokens with 3.0.
 
 ## Load the brand fonts
 
@@ -57,17 +73,29 @@ npm install @fontsource/outfit @fontsource/space-mono
 ```
 
 ```ts
-import '@fontsource/outfit/300.css';         // Outfit (sans): thin-forward ramp
+import '@fontsource/outfit/100.css';         // Outfit (sans)
+import '@fontsource/outfit/200.css';
+import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
 import '@fontsource/outfit/500.css';
 import '@fontsource/space-mono/400.css';     // Space Mono: code / mono
 import '@fontsource/space-mono/700.css';
 ```
 
+Nockerl draws in all five weights from 100 to 500. Without 100 and 200, large headings and the name beside a
+logo are thicker than they should be.
+
 Use `@fontsource/outfit` (family `Outfit`), **not** `@fontsource-variable/outfit` (whose
-family is `Outfit Variable` and won't match the token). The family names match the token
-names, so nothing else needs wiring. (Any other Outfit / Space Mono delivery works too,
-whether Google Fonts or a local `@font-face`, as long as the loaded family names match.)
+family is `Outfit Variable` and won't match the token). Any other Outfit / Space Mono
+delivery works too, whether Google Fonts or a local `@font-face`, as long as the loaded
+family names match.
+
+Then give your page this font. Many components take it from the page around them, like the
+words in a list, a tab or a card. Without this rule they are in the font of the system:
+
+```css
+body { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
+```
 
 ## Theming & dark mode
 
@@ -127,4 +155,6 @@ use *your* React instance, not one of its own.)
 
 ---
 
-MIT. The full text ships in this package as [`LICENSE`](./LICENSE).
+MIT. The full text ships in this package as [`LICENSE`](./LICENSE). Some of the signs come from Lucide, Feather and
+Google's Material Icons. Their licenses are in [`licenses`](./licenses), and
+[`THIRD-PARTY.md`](https://github.com/dizyx/nockerl-design/blob/main/THIRD-PARTY.md) names each sign.

@@ -1,3 +1,6 @@
+// The old card for a reply that failed stays here until it goes with 3.0.
+@file:Suppress("DEPRECATION")
+
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +16,6 @@ import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlCallout
 import com.dizyx.nockerl.design.components.NockerlCalloutTone
 import com.dizyx.nockerl.design.components.NockerlFailedTurn
-import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToast
 
 /**
@@ -189,39 +191,6 @@ fun GalleryFailedTurn() {
             NockerlFailedTurn(
                 title = "Tool error",
                 detail = "read_file: path outside the workspace root was refused.",
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-/**
- * The thinking / reasoning card: brain in a filled warm tile (not bare),
- * ONE de-nested warm card. Collapsed header + expanded (reasoning shown) states.
- */
-@ShowkaseComposable(name = "Thinking · Brain tile + single card", group = GROUP)
-@Preview
-@Composable
-fun GalleryThinking() {
-    GalleryGroupFullWidth {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // Collapsed (streaming): "Thinking" header only.
-            NockerlThinking(
-                label = "Thinking",
-                onToggle = {},
-                modifier = Modifier.fillMaxWidth(),
-            )
-            // Expanded: "Reasoning" + the chain-of-thought body.
-            NockerlThinking(
-                label = "Reasoning",
-                reasoning =
-                    "The request needs the failed turn to LIFT off the surface, " +
-                        "so I reversed the recessed well to the banner material and kept the red state.",
-                expanded = true,
-                onToggle = {},
                 modifier = Modifier.fillMaxWidth(),
             )
         }

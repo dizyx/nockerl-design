@@ -24,7 +24,7 @@ func dismiss() {}
 func confirmDelete() {}
 
 // == card
-func openSession() {}
+func openProject() {}
 enum Plan { case team, solo }
 @State var plan = Plan.team
 
@@ -62,10 +62,6 @@ func rename(to name: String) {}
 
 // == empty-state
 func reload() {}
-
-// == fab
-func SessionFeed() -> some View { Text("SessionFeed") }
-func createSession() {}
 
 // == faceted-background
 func DashboardContent() -> some View { Text("DashboardContent") }
@@ -110,11 +106,14 @@ func delete(_ r: Record) {}
 // == multi-select
 let labels = ["bug", "docs"]
 
+// == otp-input
+@State var code = ""
+
 // == panel
 func SessionSettings() -> some View { Text("SessionSettings") }
 
 // == progress-bar
-let fraction = 0.4
+let done = 0.4
 
 // == prose
 let source = "**x**"

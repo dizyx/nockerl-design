@@ -118,7 +118,7 @@ const STYLES = `
   font-family: var(--font-family-mono); font-size: var(--font-size-12); color: var(--color-on-card); }
 .nk-acc-demo__group { display: grid; gap: var(--space-2); }
 .nk-acc-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0; }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0; }
 .nk-acc-demo__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin: 0; }
 .nk-acc-demo__count b { color: var(--color-accent-primary); }
 `;
@@ -272,7 +272,7 @@ export default function AccordionDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-acc-demo__group">
-        <p className="nk-acc-demo__lbl">Single-open: opening one closes the rest</p>
+        <p className="nk-acc-demo__lbl">One at a time: opening one closes the others</p>
         <NockerlSurface level={2} className="nk-acc">
           <AccordionItem
             title="Sampling"
@@ -282,13 +282,13 @@ export default function AccordionDemo() {
             open={openOne === 'sampling'}
             onToggle={() => pick('sampling')}
           >
-            <p>Per-session overrides. Leave untouched to inherit the registry defaults for this model + provider.</p>
+            <p>Only for this session. Without a change, the values of the model count.</p>
             <div className="nk-acc__well" style={{ marginTop: 'var(--space-3)' }}>temperature 0.7 · top_p 0.95 · max_tokens 4096</div>
           </AccordionItem>
 
           <AccordionItem
             title="Vocabulary · Nockerl"
-            hint="3 mis-hearings corrected"
+            hint="3 mistakes put right"
             icon={IconKey}
             open={openOne === 'vocab'}
             onToggle={() => pick('vocab')}
@@ -314,7 +314,7 @@ export default function AccordionDemo() {
       </div>
 
       <div className="nk-acc-demo__group">
-        <p className="nk-acc-demo__lbl">Multi-open: each section toggles independently</p>
+        <p className="nk-acc-demo__lbl">Several at a time</p>
         <NockerlSurface level={2} className="nk-acc">
           <AccordionItem
             title="Bash · build"
@@ -335,7 +335,7 @@ export default function AccordionDemo() {
             open={openMany.has('agent')}
             onToggle={() => toggleMany('agent')}
           >
-            <p>Lazily fetched on first expand, collapsed by default so a long transcript never floods the card.</p>
+            <p>What it has done so far:</p>
             <p>Read 4 files · searched 2 sources · drafted summary.</p>
           </AccordionItem>
 
@@ -346,13 +346,13 @@ export default function AccordionDemo() {
             open={openMany.has('perm')}
             onToggle={() => toggleMany('perm')}
           >
-            <p>Pushing to <code>main</code> needs your sign-off. Warm tones (here, REVIEW) are status only, never a decorative accent.</p>
+            <p>A push to <code>main</code> waits for your answer.</p>
           </AccordionItem>
         </NockerlSurface>
       </div>
 
       <div className="nk-acc-demo__group">
-        <p className="nk-acc-demo__lbl">Header accessory + uncontrolled: always-visible delete, each self-manages</p>
+        <p className="nk-acc-demo__lbl">With a number and a button in the heading</p>
         <NockerlSurface level={2} className="nk-acc">
           {rows.map((r) => (
             <AccordionItem
@@ -372,33 +372,33 @@ export default function AccordionDemo() {
                 </>
               }
             >
-              <p>Open me and delete me independently. The trash button never toggles the row, and no host holds my open state (defaultExpanded seeds it, I keep it).</p>
+              <p>A click on the bin deletes the row, and doesn't open or close it.</p>
             </AccordionItem>
           ))}
         </NockerlSurface>
       </div>
 
       <div className="nk-acc-demo__group">
-        <p className="nk-acc-demo__lbl">Zebra (experimental): opt-in alternating row tone; default stays plain</p>
+        <p className="nk-acc-demo__lbl">Striped rows, an experiment</p>
         <NockerlSurface level={2} className="nk-acc nk-acc--zebra">
           <AccordionItem title="Sampling" hint="Temperature, top-p" icon={IconTune} defaultExpanded={false}>
-            <p>Alternating rows carry a whisper of neutral wash that is theme-following, opt-in, and beneath the hairlines.</p>
+            <p>This row has no ground of its own.</p>
           </AccordionItem>
           <AccordionItem title="Vocabulary" hint="3 corrections" icon={IconKey} defaultExpanded={false}>
-            <p>This row is the toned one (even).</p>
+            <p>This one is slightly gray.</p>
           </AccordionItem>
           <AccordionItem title="Workspace" hint="Shared" icon={IconLock} defaultExpanded={false}>
-            <p>Plain again (odd).</p>
+            <p>And this one has none again.</p>
           </AccordionItem>
           <AccordionItem title="Permissions" hint="Approval required" icon={IconFolder} defaultExpanded={false}>
-            <p>Toned (even).</p>
+            <p>And this one is gray again.</p>
           </AccordionItem>
         </NockerlSurface>
       </div>
 
       <p className="nk-acc-demo__count">
-        Single-open: <b>{openOne ?? 'none'}</b> · multi-open: <b>{openMany.size}</b> section
-        {openMany.size === 1 ? '' : 's'} expanded{deleted ? <> · deleted <b>{deleted}</b></> : null}. The island is live.
+        Open in the first card: <b>{openOne ?? 'none'}</b> · in the second: <b>{openMany.size}</b>
+        {deleted ? <> · deleted: <b>{deleted}</b></> : null}
       </p>
     </div>
   );

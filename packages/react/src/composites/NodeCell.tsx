@@ -29,31 +29,31 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
 export interface NockerlNodeMetric {
-  /** Metric label ("MEM", "GPU", "TEMP"). Rendered as a quiet eyebrow. */
+  /** What is measured, like "Memory". */
   label: string;
-  /** Display value ("87 / 119 GB"). Mono, tabular numerals. */
+  /** The value, ready to read: "87 / 119 GB". */
   value: string;
-  /** Trend series → a NockerlSparkline under the row (left-to-right). */
-  series?: number[];
-  /** Pressure 0..1 → a NockerlProgressTrack under the row, toned by the gauge band
-   *  ladder (cyan < .60, amber < .85, red ≥ .85). Ignored when `series` is given. */
-  ratio?: number;
+  /** The last values, from the oldest to the newest. They become a small line below. */
+  series?: number[] | undefined;
+  /** How full it is, between 0 and 1. It becomes a bar, which is cyan at first, yellow from 0.6 and red from 0.85. With a `series` there is no bar. */
+  ratio?: number | undefined;
 }
 
 export interface NockerlNodeCellProps {
-  /** The node name ("node-1 · GB10"). */
+  /** The name of the computer. */
   name: string;
-  /** Node health on the shared status ladder, lives in the DOT, never the card. */
+  /** How it is doing. That is the color of the dot, and nothing else in the card gets it. */
   status: StatusKind;
-  /** Accessible health label ("online", "degraded"). Also shown beside the dot. */
-  statusLabel?: string;
-  /** Optional soft role badge ("GPU · prod"). */
-  badge?: string;
-  /** Metric rows, rendered in order. */
-  metrics?: NockerlNodeMetric[];
-  /** Open footer slot (chips, counts, an action). */
+  /** The same in words, beside the name: "online". */
+  statusLabel?: string | undefined;
+  /** What it is for, in a small badge. */
+  badge?: string | undefined;
+  /** What is measured on it, one below the other. */
+  metrics?: NockerlNodeMetric[] | undefined;
+  /** What stands at the bottom, like badges or a button. */
   footer?: ReactNode;
-  className?: string;
+  /** A class for the card. */
+  className?: string | undefined;
 }
 
 // The gauge band ladder (the context-line thresholds) → the ProgressTrack tone.
@@ -62,6 +62,7 @@ const pressureTone = (ratio: number): ProgressTone => (ratio >= 0.85 ? 'error' :
 // A lifted card cell. Status stays in the dot; the card surface is neutral.
 export const NOCKERL_NODE_CELL_STYLES = `
 .nk-nc {
+  box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
@@ -71,20 +72,20 @@ export const NOCKERL_NODE_CELL_STYLES = `
               ${dropShadow('level2')};
 }
 .nk-nc__head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.nk-nc__name { font-size: var(--font-size-14); font-weight: var(--font-weight-medium);
+.nk-nc__name { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   color: var(--color-on-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-nc__state { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-nc__head-gap { flex: 1 1 auto; }
 .nk-nc__metrics { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-nc__metric { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .nk-nc__mrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .nk-nc__mlabel { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
 .nk-nc__mvalue { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
   font-size: var(--font-size-12); color: var(--color-on-card); white-space: nowrap; }
 .nk-nc__spark { display: block; width: 100%; height: var(--space-6); color: var(--color-accent-primary); }
-.nk-nc__foot { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.nk-nc__foot { overflow-wrap: anywhere; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 `;
 
 /**
@@ -95,7 +96,7 @@ export function NockerlNodeCell({ name, status, statusLabel, badge, metrics, foo
   return (
     <div className={['nk-nc', className].filter(Boolean).join(' ')}>
       <div className="nk-nc__head">
-        <NockerlStatusDot status={status} size="sm" {...(statusLabel !== undefined ? { ariaLabel: statusLabel } : {})} />
+        <NockerlStatusDot status={status} size="sm" ariaLabel={statusLabel} />
         <span className="nk-nc__name">{name}</span>
         {statusLabel && <span className="nk-nc__state">{statusLabel}</span>}
         <span className="nk-nc__head-gap" />

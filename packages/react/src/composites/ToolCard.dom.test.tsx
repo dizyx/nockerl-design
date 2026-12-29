@@ -105,6 +105,17 @@ test('the full text comes first, in a box with its name', () => {
   expect(body()!.querySelector('.nk-code__lines')!.textContent).toBe('rm -r build\nrm -r dist\n');
 });
 
+test('every box in it has its bar, with the name in it', () => {
+  const heads = (): (string | null)[] => [...document.querySelectorAll('.nk-code')].map((box) => (box.classList.contains('nk-code--slim') ? 'slim' : box.querySelector('.nk-code__name')!.textContent));
+  const { render } = mount({ line: 'rm -r build', fullText: 'rm -r build\nls', defaultExpanded: true });
+  expect(heads()).toEqual(['Command']);
+  render({ line: 'a.ts', fullText: 'const a = 1;\n', fullTextLabel: 'File', expanded: true });
+  expect(heads()).toEqual(['File']);
+  // A line that goes on, without a full text: its box has the name of the tool.
+  render({ line: 'rm -r build\nls', expanded: true });
+  expect(heads()).toEqual(['Bash']);
+});
+
 test('of a command with several lines the row shows the first, and all of them stand inside', () => {
   const script = 'cd site\nbun run build';
   const { arrow, body, render } = mount({ line: script, defaultExpanded: true });

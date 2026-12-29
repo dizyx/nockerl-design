@@ -45,14 +45,14 @@ export type NockerlSpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
 export type NockerlSpinnerTone = 'accent' | 'onAccent' | 'currentColor';
 
 export interface NockerlSpinnerProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Diameter step. Stroke width scales with the size (thinner when small). */
-  size?: NockerlSpinnerSize;
-  /** Arc color: the cyan accent (default), the on-accent label (in a primary button), or inherit. */
-  tone?: NockerlSpinnerTone;
-  /** Render the faint recessed track ring behind the arc. */
-  track?: boolean;
-  /** Accessible name announced by assistive tech. */
-  label?: string;
+  /** `xs` is 14 large, `sm` 18, `md` 24 and `lg` 36. */
+  size?: NockerlSpinnerSize | undefined;
+  /** Its color: `accent` is cyan, `onAccent` is for a cyan ground, and `currentColor` is the color of the text around it. */
+  tone?: NockerlSpinnerTone | undefined;
+  /** Shows the whole ring in gray, behind the part that turns. */
+  track?: boolean | undefined;
+  /** What is going on, for a screen reader. */
+  label?: string | undefined;
 }
 
 // Diameter (px) + stroke (px) per size: pure SVG geometry, mirroring the real

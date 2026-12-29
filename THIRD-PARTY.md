@@ -1,0 +1,54 @@
+# What comes from others
+
+Nockerl Design is under the MIT license, see [LICENSE](LICENSE). Two fonts and some of the signs in it are not ours. They
+keep the licenses of those who made them, and every package brings the license of what is in it.
+
+## The fonts
+
+Both are under the SIL Open Font License 1.1:
+
+- **Outfit:** Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts).
+  [The whole license](Sources/NockerlDesign/Resources/Fonts/OFL-Outfit.txt)
+- **Space Mono:** Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono).
+  [The whole license](Sources/NockerlDesign/Resources/Fonts/OFL-SpaceMono.txt)
+
+## The signs
+
+The names are the ones that the signs have there:
+
+| From | License | In `@dizyx/nockerl-react` | In `design-components` |
+| --- | --- | --- | --- |
+| [Lucide](https://lucide.dev) 1.96.0 | [ISC, and MIT for what it has from Feather](packages/react/licenses/ISC-Lucide.txt) | `arrow-up`, `ban`, `bot`, `braces`, `brain`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-down-up`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `code`, `cog`, `copy`, `cpu`, `external-link`, `git-branch`, `hand`, `info`, `layout-grid`, `mic`, `minus`, `plus`, `scissors`, `square`, `sun`, `triangle-alert`, `x` | `ban`, `bot`, `brain`, `check`, `chevron-down`, `chevrons-down-up`, `circle-alert`, `clock`, `cog`, `copy`, `cpu`, `git-branch`, `hand`, `scissors`, `square`, `triangle-alert`, `x` |
+| [Feather](https://feathericons.com) 4.29.2 | [MIT](packages/react/licenses/MIT-Feather.txt) | `alert-triangle`, `file-text`, `folder`, `image`, `list`, `menu`, `moon`, `user` | |
+| [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `content_copy`, `mic`, `schedule` |
+
+We changed some of them: they are smaller, have rounder numbers, or miss a small line. All other signs are our own, and so
+are the logos. The website has more signs from Lucide and Feather in its examples.
+
+A new sign from one of these sets gets its name beside the drawing in the code, such as `Lucide: hand`, and in this table.
+A test compares the two.
+
+## The signs of languages
+
+In the head of a code box, a small gray sign says which language it is. We took them from [Simple Icons](https://simpleicons.org)
+16.42.0, which is in the public domain (CC0 1.0), and made their numbers rounder. **The signs themselves belong to the projects
+behind them,** and most of them are trademarks. They only say which language stands in a box, and nobody of those projects
+stands behind us.
+
+In `@dizyx/nockerl-react`: `astro`, `bash`, `c`, `clojure`, `cpp`, `css`, `dart`, `docker`, `dotnet`, `elixir`, `erlang`, `fsharp`, `go`, `gradle`, `graphql`, `haskell`, `html`, `javascript`, `json`, `julia`, `kotlin`, `markdown`, `mdx`, `python`, `react`, `rust`, `scala`, `svelte`, `swift`, `toml`, `typescript`, `xml`, `yaml`.
+
+Three of them ask for more:
+
+- **Rust:** the logo is from the Rust Foundation, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ours has one
+  color and rounder numbers.
+- **JavaScript:** [MIT](packages/react/licenses/MIT-JavaScript-Logo.txt), Copyright 2011 Christopher Williams.
+- **Bash:** [MIT](packages/react/licenses/MIT-Bash-Logo.txt), Copyright 2016 ol' dirty bashnerds.
+
+PHP, Ruby, R and Zig have none. Their logos may only be passed on under a license that our packages don't have.
+
+## Where the licenses are
+
+- **npm:** `@dizyx/nockerl-react` has them in `licenses`. There is no font in our packages on npm.
+- **Android:** `design-tokens` has those of the fonts in `META-INF/nockerl-design`, and `design-components` those of the
+  signs. From there they get into your app.
+- **Swift:** the texts stand beside the fonts, in the resources of the package. Its signs come from the system.

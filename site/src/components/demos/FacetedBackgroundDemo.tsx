@@ -24,9 +24,9 @@ import { NockerlFacetedBackground } from '@dizyx/nockerl-react';
 const STYLES = `
 .nk-fb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 .nk-fb-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-fb-eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  font-weight: var(--font-weight-semibold); color: var(--color-on-canvas-muted); margin: 0; }
+  font-weight: var(--font-weight-label); color: var(--color-on-canvas-muted); margin: 0; }
 .nk-fb-title { font-family: var(--font-family-sans); font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-20); line-height: var(--font-line-height-24); color: var(--color-on-canvas); margin: 0;
   text-shadow: 0 var(--space-px) var(--space-2) var(--color-scrim); }
@@ -34,7 +34,7 @@ const STYLES = `
 .nk-fb-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2);
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
-  color: var(--color-on-accent); font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
+  color: var(--color-on-accent); font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-fb-chip__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-on-accent); }
 /* a recessed message card sitting on the field; depth lives in the card */

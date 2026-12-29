@@ -26,7 +26,7 @@ const STYLES = `
 .nk-btn-demo__row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
 .nk-btn-demo__row + .nk-btn-demo__row { margin-top: var(--space-4); }
 .nk-btn-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-btn-demo__count { font-size: var(--font-size-12); color: var(--color-on-card-muted); margin-top: var(--space-5); }
 .nk-btn-demo__count b { color: var(--color-accent-primary); }
 `;
@@ -44,7 +44,7 @@ export default function ButtonDemo() {
     <div className="nk-btn-demo">
       <style>{STYLES}</style>
 
-      <p className="nk-btn-demo__lbl">Variants: hover, tab, click them</p>
+      <p className="nk-btn-demo__lbl">The five variants</p>
       <div className="nk-btn-demo__row">
         <NockerlButton text="Create session" variant="primary" leadingIcon="+" onClick={() => setClicks((c) => c + 1)} />
         <NockerlButton text="Files" variant="secondary" onClick={() => setClicks((c) => c + 1)} />
@@ -53,14 +53,14 @@ export default function ButtonDemo() {
         <NockerlButton text="Delete" variant="destructive" onClick={() => setClicks((c) => c + 1)} />
       </div>
 
-      <p className="nk-btn-demo__lbl" style={{ marginTop: '20px' }}>Disabled: inert, still visible</p>
+      <p className="nk-btn-demo__lbl" style={{ marginTop: '20px' }}>Turned off</p>
       <div className="nk-btn-demo__row">
         {VARIANTS.map((v) => (
           <NockerlButton key={v} text={v[0]!.toUpperCase() + v.slice(1)} variant={v} disabled />
         ))}
       </div>
 
-      <p className="nk-btn-demo__lbl" style={{ marginTop: '20px' }}>Loading: holds width, blocks re-click</p>
+      <p className="nk-btn-demo__lbl" style={{ marginTop: '20px' }}>While they load</p>
       <div className="nk-btn-demo__row">
         <NockerlButton text="Creating…" variant="primary" loading />
         <NockerlButton text="Working" variant="tertiary" loading />
@@ -74,7 +74,7 @@ export default function ButtonDemo() {
       </div>
 
       <p className="nk-btn-demo__count">
-        Click handler fired <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}. The island is live.
+        Clicked <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

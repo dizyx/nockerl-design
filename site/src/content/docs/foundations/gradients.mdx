@@ -1,14 +1,9 @@
 ---
 title: Gradients
 description: Where gradients are allowed (the accent fill, the elevated-surface sheen, the ground top-light, and the faceted field) and the static-fill law they all obey.
-status: approved
-platforms: [web, android, swift]
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import DocCallout from '../../../components/DocCallout.astro';
-
-<StatusBadge status="approved" />
 
 Gradients in Nockerl are **purposeful, not decorative**. They appear in a few specific,
 codified places and never as a generic background wash. Every one is a **static fill**,
@@ -119,7 +114,7 @@ SwiftUI Canvas: paint, don't interpolate a `Brush`.
 
 ## The static-fill law
 
-All four gradients obey [design law 7](/foundations/design-laws/) (motion):
+For all four of them:
 
 - **Gradients are static fills.** Feedback **never tweens between two gradients**: a gradient
   swap can't interpolate in CSS or Compose `Brush`; it hard-cuts and flashes. State feedback
@@ -134,7 +129,7 @@ All four gradients obey [design law 7](/foundations/design-laws/) (motion):
 
 <DocCallout tone="warning">
 A colored glow or neon emission is **not** how Nockerl signals state or depth. See
-[Design laws](/foundations/design-laws/) and [Elevation &amp; depth](/foundations/elevation-and-depth/).
+[How we design](/getting-started/how-we-design/) and [Elevation &amp; depth](/foundations/elevation-and-depth/).
 </DocCallout>
 
 ## Not gradients

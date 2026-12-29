@@ -46,6 +46,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 /* The hovering container is a lifted opaque pill-track: catch-light on top, a
    neutral drop shadow below, so it reads as floating off the darker feed. */
 .nk-scb {
+  box-sizing: border-box;
   pointer-events: auto; position: relative; max-width: 100%; padding: var(--space-2);
   display: flex; align-items: center; border-radius: var(--radius-pill);
   background: var(--color-chrome-surface);
@@ -64,6 +65,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
    so pills fully in view at an edge are NOT faded, and to the fade width otherwise.
    (The #000 here is the mask ALPHA channel, not a brand color, so the literal is sanctioned.) */
 .nk-scb__scroll {
+  box-sizing: border-box;
   display: flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-1);
   margin: calc(-1 * var(--space-5)) 0; scrollbar-width: none; scroll-behavior: smooth;
   overflow-x: auto;
@@ -84,11 +86,11 @@ export interface NockerlSessionChipsBarProps {
   /** Renders the trailing cyan "+" CTA (the real NockerlIconButton filled-circle) and wires it. */
   onAdd?: (() => void) | undefined;
   /** Accessible label for the "+" CTA. */
-  addLabel?: string;
+  addLabel?: string | undefined;
   /** Accessible name for the bar (role="group"). */
-  ariaLabel?: string;
-  className?: string;
-  style?: CSSProperties;
+  ariaLabel?: string | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 }
 
 /**

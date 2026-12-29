@@ -45,20 +45,20 @@ export type Presence = 'active' | 'streaming' | 'attention' | 'idle' | 'offline'
 export interface NockerlAvatarProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'> {
   /** Image URL. When set (and it loads) it wins over the initials/icon fallback. */
-  src?: string;
+  src?: string | undefined;
   /** Full name. Used for the accessible label and to derive the initials + tint. */
-  name?: string;
+  name?: string | undefined;
   /** Pixel diameter ramp. */
-  size?: NockerlAvatarSize;
+  size?: NockerlAvatarSize | undefined;
   /** Circle (the Android default) or a 12px rounded square. */
-  shape?: NockerlAvatarShape;
+  shape?: NockerlAvatarShape | undefined;
   /** Presence/status dot, bottom-right. Status colors only, never the brand cyan. */
-  presence?: Presence;
+  presence?: Presence | undefined;
   /** Inert + desaturated (never invisible) state. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Makes the avatar a focusable button (e.g. the top-bar → settings tap target). Receives
    *  the MouseEvent so trigger callers can anchor to `e.currentTarget`. */
-  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined;
 }
 
 // Size ramp on the spacing scale: xs 24 · sm 32 · md 40 (top-bar) · lg 48 · xl 64.
@@ -136,7 +136,7 @@ export const NOCKERL_AVATAR_STYLES = `
 }
 .nk-av__img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .nk-av__initials {
-  font-weight: var(--font-weight-semibold); font-size: var(--nk-av-font);
+  font-weight: var(--font-weight-label); font-size: var(--nk-av-font);
   line-height: 1; letter-spacing: var(--font-tracking-normal); user-select: none;
   display: flex; align-items: center; justify-content: center; height: 1em;
 }
@@ -157,6 +157,7 @@ button.nk-av:disabled { cursor: not-allowed; }
 
 /* the presence dot is a SHAPE in a notch, bottom-right; status color, never a glow */
 .nk-av__dot {
+  box-sizing: border-box;
   position: absolute; right: 0; bottom: 0;
   width: var(--nk-av-dot); height: var(--nk-av-dot); border-radius: var(--radius-pill);
   background: var(--nk-av-presence, var(--color-dot-idle));
@@ -178,7 +179,7 @@ button.nk-av:disabled { cursor: not-allowed; }
   position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   width: var(--nk-av-size); height: var(--nk-av-size); border-radius: var(--radius-pill);
   background: var(--color-card-surface3); color: var(--color-on-card-muted);
-  font-weight: var(--font-weight-semibold); font-size: var(--nk-av-font);
+  font-weight: var(--font-weight-label); font-size: var(--nk-av-font);
   box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 12%, transparent),
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
@@ -189,6 +190,7 @@ button.nk-av:disabled { cursor: not-allowed; }
 }
 `;
 
+// Feather: user.
 const IconUser = (
   <NockerlIcon className="nk-av__icon">
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -299,9 +301,9 @@ export function NockerlAvatarStack({
   max = 4,
   size = 'md',
 }: {
-  people: { name: string; src?: string }[];
-  max?: number;
-  size?: NockerlAvatarSize;
+  people: { name: string; src?: string | undefined }[];
+  max?: number | undefined;
+  size?: NockerlAvatarSize | undefined;
 }) {
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;

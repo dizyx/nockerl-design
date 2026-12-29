@@ -64,7 +64,7 @@ def main():
                 path = os.path.join(REPO, folder, name)
                 if not os.path.exists(path):
                     problems.append(f'{folder}/{name} is missing')
-                elif name.endswith('.png'):
+                elif name.endswith(('.png', '.ico')):
                     if difference(path, os.path.join(made, name)) > TOLERANCE:
                         problems.append(f'{folder}/{name} shows another logo')
                 elif open(path).read() != open(os.path.join(made, name)).read():

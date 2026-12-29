@@ -1,43 +1,24 @@
 ---
 title: Cluster status grid
-description: The fleet wall, an auto-fill mosaic of node tiles composing StatusDot, Sparkline, ProgressTrack and Badge.
-status: approved
-platforms: [web, android]
+description: Several computers side by side, each with how it is doing and how full it is. On the web and on Kotlin.
 ---
 
-import StatusBadge from '../../../components/StatusBadge.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ClusterGridDemo from '../../../components/demos/ClusterGridDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-<StatusBadge status="approved" />
+For computers that work together, or anything else that has a state and a few numbers. For one number take a
+[stat card](/components/stat-card/).
 
 <Example caption="Live · web">
   <ClusterGridDemo client:visible />
 </Example>
 
-**The fleet at a glance**: `NockerlClusterGrid` is a pure
-layout shell (a responsive auto-fill mosaic), and `NockerlNodeCell` is the tile, a
-composition of shipped parts with **no new visual grammar**:
-
-- **Health lives in the [`StatusDot`](/components/status-dot/)**: success = online,
-  warning = degraded, error = down. The card surface stays neutral (law §6: never a
-  tinted card, never a rail).
-- **Metrics read mono + tabular** so a scanning wall doesn't jitter. Each row can
-  carry a [`Sparkline`](/components/chart/) trend or a
-  [`ProgressBar`](/components/progress-bar/) pressure bar **colored by how full it
-  is**, with the same limits as the
-  [context gauge](/components/context-gauge/) (cyan &lt; .60 → amber &lt; .85 → red).
-  `ProgressTrack` gained the `warning` tone for the amber step (additive).
-- **Roles and counts ride soft [`Badges`](/components/badge/)** in the header and the
-  open `footer` slot.
-
-<DocCallout tone="note" title="Where the platforms differ">
-The grid and its cells ship on web and Kotlin, with the same parts. There is no Swift version.
-
-- **Column width:** on Kotlin each cell has a `cellMinWidth`. On web the grid decides.
+<DocCallout tone="tip" title="What the colors say">
+- **The dot says how the computer is doing.** Its card stays gray, also when something is wrong.
+- **A bar is cyan at first, yellow from 60 percent and red from 85,** as in the [context gauge](/components/context-gauge/).
 </DocCallout>
 
 ## Code
@@ -46,22 +27,27 @@ The grid and its cells ship on web and Kotlin, with the same parts. There is no 
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlClusterGrid, NockerlNodeCell, NockerlBadge } from '@dizyx/nockerl-react';
+import { NockerlClusterGrid, NockerlNodeCell } from '@dizyx/nockerl-react';
 
-<NockerlClusterGrid ariaLabel="compute cluster">
-  <NockerlNodeCell
-    name="node-1 · GB10"
-    status="success"          // the shared StatusDot ladder, health in the dot
-    statusLabel="online"
-    badge="LLM · prod"
-    metrics={[
-      { label: 'Mem', value: '87 / 119 GB', ratio: 0.73 },  // pressure bar, gauge-band toned
-      { label: 'GPU', value: '77%', series: gpuTrend },      // sparkline trend
-    ]}
-    footer={<NockerlBadge label="3 models" tone="neutral" variant="soft" />}
-  />
-  {/* …one cell per node */}
-</NockerlClusterGrid>
+export function Cluster({ nodes }: { nodes: Node[] }) {
+  return (
+    <NockerlClusterGrid ariaLabel="Cluster">
+      {nodes.map((node) => (
+        <NockerlNodeCell
+          key={node.name}
+          name={node.name}
+          status={node.online ? 'success' : 'error'}
+          statusLabel={node.online ? 'online' : 'away'}
+          badge="GPU"
+          metrics={[
+            { label: 'Memory', value: '87 / 119 GB', ratio: 0.73 },     // a bar
+            { label: 'GPU', value: '77 %', series: node.gpuLastHour },  // a small trend
+          ]}
+        />
+      ))}
+    </NockerlClusterGrid>
+  );
+}
 ```
 
 </Fragment>
@@ -81,8 +67,8 @@ NockerlClusterGrid {
             statusLabel = "online",
             badge = "LLM · prod",
             metrics = listOf(
-                NockerlNodeMetric("Mem", "87 / 119 GB", ratio = 0.73f),    // a bar that warms up as it fills
-                NockerlNodeMetric("GPU", "77%", series = node.gpuTrend),   // a small trend line
+                NockerlNodeMetric("Mem", "87 / 119 GB", ratio = 0.73f),    // a bar, cyan, yellow or red
+                NockerlNodeMetric("GPU", "77%", series = node.gpuTrend),   // a small trend
             ),
         )
     }
@@ -92,39 +78,53 @@ NockerlClusterGrid {
 </Fragment>
 </DocTabs>
 
+There is no such grid on Swift.
+
 ## Parameters
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
+The cards beside each other:
+
 <PropsTable nameLabel="Prop" component="NockerlClusterGrid" of="NockerlClusterGrid" />
+
+One of them:
 
 <PropsTable nameLabel="Prop" component="NockerlNodeCell" of="NockerlNodeCell" />
 
+What is measured on it:
+
+<PropsTable nameLabel="Field" component="NockerlNodeMetric" of="NockerlNodeMetric" />
+
 </Fragment>
 <Fragment slot="kotlin">
+
+The cards beside each other:
 
 <PropsTable
   of="NockerlClusterGrid"
   nameLabel="Parameter"
   rows={[
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The cells. They flow into as many columns as fit.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The computers. There are as many beside each other as have room.' },
   ]}
 />
+
+One of them:
 
 <PropsTable
   of="NockerlNodeCell"
   nameLabel="Parameter"
   rows={[
-    { name: 'name', type: 'String', required: true, description: 'The name of the machine.' },
-    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'Its health, as a status dot: <code>SUCCESS</code>, <code>WARNING</code>, <code>ERROR</code>, <code>INFO</code> or <code>NEUTRAL</code>.' },
+    { name: 'name', type: 'String', required: true, description: 'The name of the computer.' },
+    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'How it is doing, as the color of its dot: <code>SUCCESS</code>, <code>WARNING</code>, <code>ERROR</code>, <code>INFO</code> or <code>NEUTRAL</code>.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'statusLabel', type: 'String?', default: 'null', description: 'The health in words, beside the dot and for a screen reader.' },
-    { name: 'badge', type: 'String?', default: 'null', description: 'A short role, such as "GPU · prod".' },
-    { name: 'metrics', type: 'List<NockerlNodeMetric>', default: 'emptyList()', description: 'The measurements. Each <code>NockerlNodeMetric</code> has a <code>label</code>, a <code>value</code>, and optionally a <code>ratio</code> from 0 to 1 or a <code>series</code>.' },
-    { name: 'cellMinWidth', type: 'Dp', default: '240.dp', description: 'The narrowest a cell may get before the grid uses fewer columns.' },
-    { name: 'footer', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something at the bottom of the cell.' },
+    { name: 'statusLabel', type: 'String?', default: 'null', description: 'The same in words, beside the name: "online".' },
+    { name: 'badge', type: 'String?', default: 'null', description: 'What it is for, in a small badge.' },
+    { name: 'metrics', type: 'List<NockerlNodeMetric>', default: 'emptyList()', description: 'What is measured on it. Each <code>NockerlNodeMetric</code> has a <code>label</code> and a <code>value</code>, and a <code>ratio</code> between 0 and 1 for a bar, or a <code>series</code> for a small trend.' },
+    { name: 'cellMinWidth', type: 'Dp', default: '240.dp', description: 'How narrow it may get before there are fewer beside each other.' },
+    { name: 'footer', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands at the bottom.' },
   ]}
 />
 

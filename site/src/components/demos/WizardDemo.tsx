@@ -43,7 +43,7 @@ const STYLES = `
   overflow: hidden;
 }
 .nk-wz__head { padding: var(--space-5) var(--space-5) var(--space-4); }
-.nk-wz__eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-3); }
+.nk-wz__eyebrow { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-3); }
 
 /* ── The internal STEP INDICATOR is the real NockerlStepper primitive (composed below).
    It owns the disc + connector + status recipe (done = cyan, no green in the system);
@@ -111,8 +111,8 @@ const IconArrowR = (<NockerlIcon strokeWidth={2.4}><path d="M5 12h14" /><path d=
 const STEPS = ['Basics', 'Model', 'Review'] as const;
 type Engine = 'cloud-agent' | 'api-server';
 const ENGINES: ReadonlyArray<{ value: Engine; label: string; desc: string }> = [
-  { value: 'cloud-agent', label: 'Cloud Agent', desc: 'Cloud Agent SDK coding sessions.' },
-  { value: 'api-server', label: 'Local Engine', desc: 'Local + cloud, our context mgmt.' },
+  { value: 'cloud-agent', label: 'Cloud Agent', desc: 'Runs in the cloud.' },
+  { value: 'api-server', label: 'Local Engine', desc: 'Runs on your own computers.' },
 ];
 // Providers are filtered by engine, exactly as the apps do (filterProvidersByEngine).
 const PROVIDERS: Record<Engine, string[]> = {
@@ -272,19 +272,19 @@ export default function WizardDemo() {
                 {step === 0 && (
                   <>
                     <h3 className="nk-wz__title" tabIndex={-1} ref={headingRef}>Basics</h3>
-                    <p className="nk-wz__sub">Name the session and choose its harness. The harness is immutable after creation.</p>
+                    <p className="nk-wz__sub">Give it a name, and choose where it runs. That can’t be changed later.</p>
 
                     <NockerlTextField
                       label="Session name"
                       value={name}
                       onChange={setName}
                       placeholder="Feature work"
-                      helperText="Shown on the session chip and in the switcher."
+                      helperText="It stands on the chip of the session."
                       errorText={showNameErr ? 'Give the session a name to continue.' : undefined}
                     />
 
                     <NockerlRadioGroup
-                      label="Harness"
+                      label="Where it runs"
                       variant="card"
                       orientation="horizontal"
                       options={ENGINES.map((e) => ({ value: e.value, label: e.label, description: e.desc }))}
@@ -297,7 +297,7 @@ export default function WizardDemo() {
                 {step === 1 && (
                   <>
                     <h3 className="nk-wz__title" tabIndex={-1} ref={headingRef}>Model</h3>
-                    <p className="nk-wz__sub">Pick a provider for {ENGINE_LABEL[engine]}, then an optional model.</p>
+                    <p className="nk-wz__sub">Choose a provider for {ENGINE_LABEL[engine]}, and a model if you want.</p>
 
                     <NockerlSelect
                       label="Provider"
@@ -315,7 +315,7 @@ export default function WizardDemo() {
                       onChange={setModel}
                       placeholder="Provider default"
                       disabled={!provider}
-                      helperText="Leave as provider default to inherit the registry pick."
+                      helperText="With the default, the provider chooses."
                     />
                   </>
                 )}
@@ -323,13 +323,13 @@ export default function WizardDemo() {
                 {step === 2 && (
                   <>
                     <h3 className="nk-wz__title" tabIndex={-1} ref={headingRef}>Review</h3>
-                    <p className="nk-wz__note">{IconCheck} Everything checks out. Review and create.</p>
+                    <p className="nk-wz__note">{IconCheck} Everything is there. Look at it once more.</p>
                     {/* Each summary row is a NockerlListItem: the value is the primary (emphasized)
                         line, the field name its supporting line, and a trailing nav chevron
                         replaces the "Edit" affordance; the whole row jumps back to its step. */}
                     <div className="nk-wz__summary">
                       <NockerlListItem primary={name.trim()} secondary="Name" chevron onSelect={() => goTo(0, 'back')} />
-                      <NockerlListItem primary={ENGINE_LABEL[engine]} secondary="Harness" chevron onSelect={() => goTo(0, 'back')} />
+                      <NockerlListItem primary={ENGINE_LABEL[engine]} secondary="Where it runs" chevron onSelect={() => goTo(0, 'back')} />
                       <NockerlListItem primary={provider} secondary="Provider" chevron onSelect={() => goTo(1, 'back')} />
                       <NockerlListItem primary={model || 'Provider default'} secondary="Model" chevron onSelect={() => goTo(1, 'back')} />
                     </div>
@@ -353,7 +353,7 @@ export default function WizardDemo() {
       </NockerlSurface>
 
       <p className="nk-wz-demo__count">
-        {done ? <>Flow <b>complete</b>. Session created.</> : <>On step <b>{step + 1}</b> of {STEPS.length} ({STEPS[step]}). The island is live.</>}
+        {done ? 'Done' : <>Step <b>{step + 1}</b> of {STEPS.length}</>}
       </p>
     </div>
   );

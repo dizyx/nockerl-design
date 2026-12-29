@@ -14,6 +14,7 @@
  */
 import { forwardRef, useRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { asLink, LINK_AS_BUTTON, type LinkAttributes } from '../asLink.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -32,39 +33,40 @@ export type NockerlButtonSize = 'sm' | 'md' | 'lg';
  * old `() => void` callers).
  */
 export interface NockerlButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'> {
-  /** Visible label. */
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children' | 'type'>, LinkAttributes {
+  /** The words on the button. */
   text: string;
-  /** Emphasis ladder. */
-  variant?: NockerlButtonVariant;
-  /** Control height + padding. */
-  size?: NockerlButtonSize;
-  /** Shows a spinner, holds the button width, blocks re-click. */
-  loading?: boolean;
-  /** Optional leading glyph (icon slot). */
+  /** From the strongest to the quietest: `primary`, `secondary`, `tertiary`, `ghost`. And `destructive`, in red. */
+  variant?: NockerlButtonVariant | undefined;
+  /** `sm` is 32 high, `md` 40 and `lg` 48. */
+  size?: NockerlButtonSize | undefined;
+  /** Shows a turning ring before the words, and nobody can click it again. */
+  loading?: boolean | undefined;
+  /** An icon before the words. */
   leadingIcon?: ReactNode;
-  /** Optional trailing glyph (icon slot AFTER the label), e.g. a chevron / arrow. */
+  /** An icon behind the words, like an arrow. */
   trailingIcon?: ReactNode;
-  /** Label shown WHILE loading (e.g. "Saving…"); falls back to `text`. */
-  loadingText?: string;
-  /** Native button type: `submit`/`reset` for real forms (default `button`). */
-  type?: 'button' | 'submit' | 'reset';
-  /** Stretch to the container width (e.g. a full-width CTA / sheet action). */
-  fullWidth?: boolean;
-  /** Accessible name override (when the label alone is ambiguous). */
-  ariaLabel?: string;
+  /** Other words while it loads, like "Saving…". With them, the button has the same width in both states. */
+  loadingText?: string | undefined;
   /**
-   * TOGGLE mode: when set, the button HOLDS state: it renders `aria-pressed` and, when
-   * true, the pressed VISUAL is the selection outline (a selection-weight cyan border plus
-   * cyan ink, and no fill, design-laws section 6), NOT a separate control. Omit it for a
-   * plain command button.
+   * Makes a real link of it that looks like the button. For your own router, call `event.preventDefault()` in `onClick`. One that is off
+   * or still loading leads nowhere.
    */
-  pressed?: boolean;
+  href?: string | undefined;
+  /** `submit` sends the form around it, and `reset` empties it. */
+  type?: 'button' | 'submit' | 'reset' | undefined;
+  /** As wide as what is around it. */
+  fullWidth?: boolean | undefined;
+  /** Other words for a screen reader, when the ones on the button don't say enough. */
+  ariaLabel?: string | undefined;
+  /** For a button that stays on, like "Wrap lines". `true` gives it a cyan outline and cyan words. A button that does something once goes without it. */
+  pressed?: boolean | undefined;
 }
 
 /** The .nk-btn recipe - the canonical ladder, in one place. */
 export const NOCKERL_BUTTON_STYLES = `
 .nk-btn {
+  box-sizing: border-box;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-light);
   letter-spacing: var(--font-tracking-normal);
@@ -80,6 +82,7 @@ export const NOCKERL_BUTTON_STYLES = `
   color: var(--color-on-card);
   transition: transform .12s var(--motion-easing-standard), background-color .12s, box-shadow .12s, border-color .12s, filter .12s;
 }
+:where(a).nk-btn { ${LINK_AS_BUTTON} }
 /* leading-icon + spinner slot: a fixed 1em box so a glyph can never exceed the
    text line-box and inflate the button height (centers the icon row) */
 .nk-btn__icon { display: inline-flex; align-items: center; justify-content: center;
@@ -137,7 +140,7 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn__face--ghost .nk-btn__spin { animation: none; }
 /* loading spinner - interpolatable (rotation). Box comes from .nk-btn__icon (1em) so it
    cannot inflate height; this rule owns only the ring. */
-.nk-btn__spin { border-radius: var(--radius-pill); border: var(--space-0-5) solid currentColor;
+.nk-btn__spin { box-sizing: border-box; border-radius: var(--radius-pill); border: var(--space-0-5) solid currentColor;
   border-top-color: transparent; animation: nk-sp .7s linear infinite; }
 @keyframes nk-sp { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -147,7 +150,7 @@ export const NOCKERL_BUTTON_STYLES = `
 `;
 
 /** A single Nockerl button - the unit the spec documents. Forwards a ref to the
- * underlying <button> so consumers can focus/measure it. */
+ * underlying <button> so consumers can focus/measure it, or to the link when it has an `href`. */
 export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(function NockerlButton({
   text,
   onClick,
@@ -163,9 +166,14 @@ export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(f
   ariaLabel,
   pressed,
   className,
+  href,
+  target,
+  rel,
+  download,
   ...rest
 }, ref) {
   const inert = disabled || loading;
+  const isLink = href !== undefined && !inert;
   //  width reservation is STICKY: once a button has entered loading it keeps reserving,
   // so rest -> loading -> rest never shifts. loadingText is the explicit opt-in that reserves
   // from mount (full stability); loading-without-loadingText reserves from the first load
@@ -173,21 +181,11 @@ export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(f
   const everLoaded = useRef(false);
   if (loading) everLoaded.current = true;
   const reserve = loadingText !== undefined || loading || everLoaded.current;
-  const cls = ['nk-btn', `nk-btn--${variant}`, `nk-btn--${size}`, fullWidth ? 'nk-btn--full' : '', pressed ? 'is-pressed' : '', className]
+  const cls = ['nk-btn', `nk-btn--${variant}`, `nk-btn--${size}`, fullWidth ? 'nk-btn--full' : '', pressed && !isLink ? 'is-pressed' : '', className]
     .filter(Boolean)
     .join(' ');
-  return (
-    <button
-      {...rest}
-      ref={ref}
-      type={type}
-      className={cls}
-      disabled={inert}
-      aria-busy={loading || undefined}
-      aria-pressed={pressed}
-      aria-label={ariaLabel}
-      onClick={inert ? undefined : onClick}
-    >
+  const inside = (
+    <>
       {/* : a LOADING-CAPABLE button (loadingText passed, loading now, or has ever
           loaded) renders BOTH faces stacked in one grid cell, the hidden one reserves its
           width, so the button is max(resting, loading) wide in every state and toggling
@@ -213,12 +211,28 @@ export const NockerlButton = forwardRef<HTMLButtonElement, NockerlButtonProps>(f
         </>
       )}
       <ComponentStyles name="button" css={NOCKERL_BUTTON_STYLES} />
+    </>
+  );
+  if (isLink) return <a {...asLink({ ...rest, ref, onClick })} href={href} target={target} rel={rel} download={download} className={cls} aria-label={ariaLabel}>{inside}</a>;
+  return (
+    <button
+      {...rest}
+      ref={ref}
+      type={type}
+      className={cls}
+      disabled={inert}
+      aria-busy={loading || undefined}
+      aria-pressed={pressed}
+      aria-label={ariaLabel}
+      onClick={inert ? undefined : onClick}
+    >
+      {inside}
     </button>
   );
 });
 
-/** LEAF: the button primitive; owns its raw <button>. leadingIcon/trailingIcon are
+/** LEAF: the button primitive; owns its raw <button>, and the link that takes its place. leadingIcon/trailingIcon are
  *  glyph ornamentation (pass an <NockerlIcon>), not composition slots. */
-export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
+export const compose = { tier: 'leaf', owns: ['button', 'a'] } satisfies ComposeContract;
 
 export default NockerlButton;

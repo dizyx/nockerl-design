@@ -188,8 +188,8 @@ public struct NockerlBadge: View {
 
             case .count(let count):
                 Text(NockerlBadge.countText(count))
-                    .font(.nockerl(size: NockerlFontSize.size10, weight: .medium))
-                    .foregroundColor(NockerlContrast.pickOn(hue, in: palette))
+                    .font(.nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
+                    .foregroundColor(palette.inkOn(hue))
                     .padding(.horizontal, NockerlSpace.space1)
                     .frame(minWidth: NockerlBadge.countMinSize, minHeight: NockerlBadge.countMinSize)
                     .background(Capsule().fill(hue))
@@ -207,13 +207,13 @@ public struct NockerlBadge: View {
                 }()
                 let ink: Color = {
                     switch variant {
-                    case .solid: return NockerlContrast.pickOn(hue, in: palette)
-                    case .soft: return NockerlContrast.softInk(hue, in: palette)
+                    case .solid: return palette.inkOn(hue)
+                    case .soft: return palette.softInk(hue)
                     case .outline: return hue
                     }
                 }()
                 Text(text)
-                    .font(mono ? .nockerlMono(size: NockerlFontSize.size10) : .nockerl(size: NockerlFontSize.size10, weight: .medium))
+                    .font(mono ? .nockerlMono(size: NockerlFontSize.size10) : .nockerl(size: NockerlFontSize.size10, weight: .nockerlLabel))
                     .foregroundColor(ink)
                     .padding(.horizontal, NockerlSpace.space2)
                     .padding(.vertical, NockerlSpace.spacePx)

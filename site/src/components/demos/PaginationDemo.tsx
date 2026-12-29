@@ -60,12 +60,12 @@ const STYLES = `
 .nk-pg-tones { display: flex; flex-direction: column; gap: var(--space-3); }
 .nk-pg-tone { display: flex; align-items: center; gap: var(--space-4); }
 .nk-pg-tone__tag { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); min-width: var(--space-16); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); min-width: var(--space-16); }
 
 /* demo chrome */
 .nk-pg-demo__block + .nk-pg-demo__block { margin-top: var(--space-6); }
 .nk-pg-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-pg-demo__note { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-5); }
 .nk-pg-demo__note b { color: var(--color-accent-primary); }
 `;
@@ -123,7 +123,7 @@ export default function PaginationDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-pg-demo__block">
-        <p className="nk-pg-demo__lbl">Numbered: ellipsis truncation, current page in cyan (tab / click / arrow keys)</p>
+        <p className="nk-pg-demo__lbl">A button for each page. The current one is gray</p>
         <NockerlPagination page={safePage} pageCount={pageCount} onChange={setPage} />
         <div className="nk-pg-meta">
           <span className="nk-pg-summary">
@@ -142,26 +142,26 @@ export default function PaginationDemo() {
       </div>
 
       <div className="nk-pg-demo__block">
-        <p className="nk-pg-demo__lbl">Compact: “Page X of Y” with prev/next; the tone prop sets the label emphasis</p>
+        <p className="nk-pg-demo__lbl">Only the number of the page</p>
         <div className="nk-pg-tones">
           <span className="nk-pg-tone">
             <span className="nk-pg-tone__tag">neutral</span>
-            <NockerlPagination variant="compact" page={cPage} pageCount={C_COUNT} onChange={setCPage} label="Compact pagination, neutral tone (default)" />
+            <NockerlPagination variant="compact" page={cPage} pageCount={C_COUNT} onChange={setCPage} label="Pages, neutral" />
           </span>
           <span className="nk-pg-tone">
             <span className="nk-pg-tone__tag">accent</span>
-            <NockerlPagination variant="compact" tone="accent" page={cPage} pageCount={C_COUNT} onChange={setCPage} label="Compact pagination, accent tone" />
+            <NockerlPagination variant="compact" tone="accent" page={cPage} pageCount={C_COUNT} onChange={setCPage} label="Pages, accent" />
           </span>
         </div>
       </div>
 
       <div className="nk-pg-demo__block">
-        <p className="nk-pg-demo__lbl">Prev / next only: a labelled pair, disabled at the bounds</p>
+        <p className="nk-pg-demo__lbl">Only back and forward, with words</p>
         <NockerlPagination variant="prev-next" page={cPage} pageCount={C_COUNT} onChange={setCPage} />
       </div>
 
       <div className="nk-pg-demo__block">
-        <p className="nk-pg-demo__lbl">Load more: the mobile / infinite-scroll idiom (Android + Voice lists)</p>
+        <p className="nk-pg-demo__lbl">For a phone: a button that loads more</p>
         <div className="nk-pg-load">
           <NockerlButton
             variant="secondary"
@@ -180,7 +180,7 @@ export default function PaginationDemo() {
       </div>
 
       <p className="nk-pg-demo__note">
-        Numbered page <b>{safePage}</b> of {pageCount} · {size} rows/page · compact page <b>{cPage}</b>. The island is live.
+        Now: page <b>{safePage}</b> of {pageCount}
       </p>
     </div>
   );

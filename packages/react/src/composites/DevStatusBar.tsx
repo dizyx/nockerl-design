@@ -26,29 +26,29 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
 export interface NockerlDevStatusSegmentProps {
-  /** The segment text (chrome-muted at rest; full chrome ink on hover when interactive). */
+  /** The words. */
   label: string;
-  /** Optional leading glyph (12px box; currentColor). */
+  /** An icon in front of them. */
   icon?: ReactNode;
-  /** Optional leading status dot, on the shared NockerlStatusDot semantic ladder. */
-  dot?: StatusKind;
-  /** Optional trailing keyboard hint(s), rendered as real NockerlKbd keycaps. */
-  kbd?: string[];
-  /** Makes the segment a real button. Omitted = a plain informational span. */
+  /** A dot in front of them, for how something is doing. */
+  dot?: StatusKind | undefined;
+  /** The keys that do the same, each on a key of its own: `['⌘', 'K']`. */
+  kbd?: string[] | undefined;
+  /** Called when somebody clicks it. Without it, these are only words. */
   onSelect?: (() => void) | undefined;
-  /** Accessible name override (defaults to the label + kbd hint). */
-  ariaLabel?: string;
+  /** What a screen reader says instead of the words. */
+  ariaLabel?: string | undefined;
 }
 
 export interface NockerlDevStatusBarProps {
-  /** Leading segments (left-aligned). */
+  /** What stands at the left. */
   start?: ReactNode;
-  /** Trailing segments (right-aligned). */
+  /** What stands at the right. */
   end?: ReactNode;
-  /** Accessible name of the bar region. Default "Status bar". */
-  ariaLabel?: string;
-  /** Extra class on the bar. */
-  className?: string;
+  /** What it is, for a screen reader. */
+  ariaLabel?: string | undefined;
+  /** A class for the bar. */
+  className?: string | undefined;
 }
 
 // The strip: chrome plane + a hairline TOP edge (it seats against the window bottom).
@@ -57,19 +57,21 @@ export interface NockerlDevStatusBarProps {
 // ride the segment baseline at their own (2635) compact size.
 export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 .nk-dsb {
+  box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   min-height: var(--space-6); padding: 0 var(--space-2);
   background: var(--color-chrome-surface);
   border-top: var(--space-px) solid var(--color-chrome-hairline);
   color: var(--color-on-chrome-muted);
   font-family: var(--font-family-sans); font-size: var(--font-size-10);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-label);
 }
 .nk-dsb__side { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .nk-dsb__side--end { justify-content: flex-end; }
 /* one SEGMENT: icon · dot · label · keycaps. Plain span = informational; button = a
    quiet interactive key (hover wash + ink, focus OUTLINE, never a colored shadow). */
 .nk-dsb__seg {
+  box-sizing: border-box;
   display: inline-flex; align-items: center; gap: var(--space-1);
   padding: var(--space-0-5) var(--space-1); border: 0; background: transparent;
   border-radius: var(--radius-track); color: inherit; font: inherit; white-space: nowrap;

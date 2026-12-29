@@ -36,7 +36,7 @@ const STYLES = `
 
 /* ── Demo scaffolding (not part of the component) ───────────────────────── */
 .nk-lnk-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-card-muted); font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2); }
+  color: var(--color-on-card-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
 .nk-lnk-demo__lbl + * { margin-top: 0; }
 .nk-lnk-demo__group + .nk-lnk-demo__group { margin-top: var(--space-6); }
 
@@ -101,7 +101,7 @@ export default function LinkDemo() {
 
       {/* INLINE in prose: the primary job of a link */}
       <div className="nk-lnk-demo__group">
-        <p className="nk-lnk-demo__lbl">Inline in prose: tab through, click them</p>
+        <p className="nk-lnk-demo__lbl">In a text</p>
         <div className="nk-lnk-demo__prose">
           <p className="nk-lnk-demo__p">
             Nockerl orchestrates Cloud Agent sessions and agents. Start in the{' '}
@@ -110,22 +110,22 @@ export default function LinkDemo() {
             <NockerlLink external href="#" onClick={bump}>
               design tokens
             </NockerlLink>{' '}
-            on GitHub. A link mid-sentence sits cleanly on the{' '}
-            <NockerlLink onClick={bump}>same baseline</NockerlLink> as the words around it.
+            on GitHub. A link stands on the{' '}
+            <NockerlLink onClick={bump}>same line</NockerlLink> as the words around it.
           </p>
           <p className="nk-lnk-demo__p">
-            Already-read references quietly recede: the{' '}
+            Where somebody has been already, it turns gray: the{' '}
             <NockerlLink visited onClick={bump}>
               deployment playbook
             </NockerlLink>{' '}
-            (visited) stays legible without competing for attention.
+            is one of them.
           </p>
         </div>
       </div>
 
       {/* STANDALONE + icon links */}
       <div className="nk-lnk-demo__group">
-        <p className="nk-lnk-demo__lbl">Standalone &amp; with icons</p>
+        <p className="nk-lnk-demo__lbl">Alone, and with an icon</p>
         <div className="nk-lnk-demo__stack">
           <NockerlLink onClick={bump} href="#">
             <span className="nk-lnk-demo__standalone">View all sessions</span>
@@ -145,22 +145,22 @@ export default function LinkDemo() {
 
       {/* STATE MATRIX: muted / visited / disabled */}
       <div className="nk-lnk-demo__group">
-        <p className="nk-lnk-demo__lbl">States: muted · visited · disabled</p>
+        <p className="nk-lnk-demo__lbl">Quiet, already visited, and turned off</p>
         <div className="nk-lnk-demo__row nk-lnk-demo__standalone">
           <NockerlLink variant="muted" onClick={bump}>
-            Subtle / muted link
+            A quiet link
           </NockerlLink>
           {/* visited forced via the prop so the state always renders, ignoring history */}
           <NockerlLink visited onClick={bump}>
-            Visited link
+            A visited link
           </NockerlLink>
-          <NockerlLink disabled>Disabled link</NockerlLink>
+          <NockerlLink disabled>A link that is off</NockerlLink>
         </div>
       </div>
 
       {/* ON-ACCENT surface */}
       <div className="nk-lnk-demo__group">
-        <p className="nk-lnk-demo__lbl">On a cyan accent surface: on-accent token</p>
+        <p className="nk-lnk-demo__lbl">On a cyan ground</p>
         <div className="nk-lnk-demo__tile">
           <p>
             Your trial ends in 3 days.{' '}
@@ -177,7 +177,7 @@ export default function LinkDemo() {
       </div>
 
       <p className="nk-lnk-demo__count">
-        NockerlLink activated <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}. Real anchors, and the island is live.
+        Clicked <b>{clicks}</b> {clicks === 1 ? 'time' : 'times'}
       </p>
     </div>
   );

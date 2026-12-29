@@ -11,10 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 
@@ -46,6 +46,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * @param onRetry optional retry callback; renders a trailing ghost action.
  * @param retryLabel the retry action label (default "Retry").
  */
+@Deprecated("Use NockerlMessage with the status FAILED. This one goes with 3.0.")
 @Composable
 fun NockerlFailedTurn(
     modifier: Modifier = Modifier,
@@ -87,7 +88,7 @@ fun NockerlFailedTurn(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = NockerlLabelWeight,
                     color = danger,
                 )
                 if (detail != null) {
