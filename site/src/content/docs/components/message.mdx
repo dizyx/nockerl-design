@@ -6,6 +6,7 @@ description: One message of a conversation, from the user or from the agent, wit
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MessageDemo from '../../../components/demos/MessageDemo.tsx';
+import MessageWaitsDemo from '../../../components/demos/MessageWaitsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -195,6 +196,10 @@ Good news and progress are not.
 Somebody can send a message while a reply is still being written. It stands in the chat at once, and `waits` says below it when it
 will be read. Two small buttons change that, as long as it has not been read.
 
+<Example caption="Live · web">
+  <MessageWaitsDemo client:visible />
+</Example>
+
 | Word | When it is read |
 | --- | --- |
 | **Next step** | As soon as the command that runs is done. The reply goes on with it in mind. That is what "Send" does |
@@ -216,7 +221,16 @@ will be read. Two small buttons change that, as long as it has not been read.
 <Fragment slot="typescript">
 
 ```tsx
-// There is no message that waits on the web yet.
+import { NockerlMessage } from '@dizyx/nockerl-react';
+
+<NockerlMessage
+  from="user"
+  status="sent"
+  waits={sent.waits}                              // 'nextStep' at first, and undefined as soon as it has been read
+  onWaitsChange={(when) => readAt(sent.id, when)}
+>
+  {sent.text}
+</NockerlMessage>
 ```
 
 </Fragment>

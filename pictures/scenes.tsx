@@ -14,6 +14,7 @@ import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { LISTS } from './scenes-lists';
 import { NOTHING } from './scenes-nothing';
+import { PHOTOS } from './scenes-photos';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
 import { TOOLS } from './scenes-tools';
@@ -206,4 +207,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...NOTHING, ...ABOVE, ...CONSOLE, ...CHAT, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...NOTHING, ...ABOVE, ...CONSOLE, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

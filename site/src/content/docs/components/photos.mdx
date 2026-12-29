@@ -1,0 +1,138 @@
+---
+title: Photos
+description: The photos of a message in one strip. What has no room there is still seen as a thin edge, and a click makes a photo as large as the window.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import PhotosDemo from '../../../components/demos/PhotosDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<Example caption="Live · web">
+  <PhotosDemo client:visible />
+</Example>
+
+It belongs into `media` of a [message](/components/message/), and takes one photo as well as ten. For the small pictures that wait to be
+sent there is the [attachment popover](/components/chat-input/#attachment-popover).
+
+<DocCallout tone="tip" title="All of them are always there">
+- **All photos are equally high,** 132, and each keeps its shape. None is cut off. A very wide one, like a line of text, and a very narrow
+  one, like a long page, stand in the middle of their place.
+- **What has no room becomes a thin edge,** as in a stack of cards: at the left what has gone by, at the right what is still to come. So
+  one sees how many there are.
+- **Two round buttons move the strip on** by what one sees, and say how many photos are hidden at their side.
+- **A click makes a photo as large as the window.** It grows out of its place and goes back into it, and that place is empty meanwhile.
+- **One alone may be larger:** at most 288 wide and 256 high.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage, NockerlPhotos } from '@dizyx/nockerl-react';
+
+export function MessageWithPhotos({ pictures }: { pictures: Picture[] }) {
+  const photos = pictures.map(({ id, address, words, width, height }) => ({
+    id,
+    // For somebody who can't see it.
+    alt: words,
+    // With them, nothing moves when it arrives.
+    width,
+    height,
+    content: <img src={address} alt="" />,
+  }));
+  return (
+    <NockerlMessage from="user" media={<NockerlPhotos photos={photos} />}>
+      Look at the second one first.
+    </NockerlMessage>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There are no photos in a strip on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+- **`content` is the picture itself,** usually an `<img>`. It fills its place, also when that is as large as the window. Its own `alt` stays
+  empty, because the words of the photo say it.
+- **Without `width` and `height`,** the place is square until the photo is there.
+- **While it loads,** a gray shape stands in its place. One that can't be loaded says "No longer stored", and so does one with `isGone`.
+
+## As large as the window
+
+| What | With the mouse or a trackpad | With the keyboard | With a finger |
+| --- | --- | --- | --- |
+| The next one | The arrows below the photo, or two fingers to the side | <kbd>←</kbd> <kbd>→</kbd> | A swipe |
+| Closer | A click on the photo, or two fingers apart | | A double tap, or two fingers apart |
+| Move a close one | Drag it, or two fingers | | One finger |
+| Close it | The cross, or a click beside the photo | <kbd>Esc</kbd> | Pull it down |
+
+It is dark in both themes. After three seconds its buttons fade, and come back with the next movement. The strip goes along, so a photo
+always goes back to a place where all of it is seen.
+
+For a photo in another place there is `NockerlPhotoViewer`. With `placeOf` it grows out of there, too.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useRef, useState } from 'react';
+import { NockerlPhotoViewer } from '@dizyx/nockerl-react';
+
+export function Plan({ photo }: { photo: NockerlPhoto }) {
+  const [shown, setShown] = useState<string>();
+  const place = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={place} aria-label={photo.alt} onClick={() => setShown(photo.id)}>
+        {photo.content}
+      </button>
+      <NockerlPhotoViewer
+        photos={[photo]}
+        shown={shown}
+        onShow={setShown}
+        onDismiss={() => setShown(undefined)}
+        placeOf={() => place.current}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no viewer on Kotlin yet.
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<PropsTable nameLabel="Prop" component="NockerlPhotos" of="NockerlPhotos" />
+
+Each photo:
+
+<PropsTable nameLabel="Field" component="NockerlPhoto" of="NockerlPhoto" />
+
+<PropsTable nameLabel="Prop" component="NockerlPhotoViewer" of="NockerlPhotoViewer" />
+
+## With the keyboard, and for a screen reader
+
+- **The strip is one stop.** The arrow keys lead from one photo to the next and bring it into view, <kbd>Home</kbd> and <kbd>End</kbd> to the first
+  and the last one, and <kbd>Enter</kbd> makes it large.
+- **Each photo is a button** that says what it shows and which one it is: "The new page, 3 of 10".
+- **As large as the window,** the focus is on the cross and stays among the buttons. Each photo is read out when it comes. At the end the focus
+  is on the photo that was shown last.
+- **With less motion,** everything is at its place at once.
