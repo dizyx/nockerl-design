@@ -12,6 +12,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The `ariaLabel` of a `NockerlDevStatusSegment` that is no button counts,** and so does the one of a `NockerlDevStatusBar`. Nobody heard them.
 - **The words in a `NockerlTable`, a `NockerlTree` and in "Page 3 of 12" have a size of their own,** 14 in lines of 20, like in all other lists. They were as large as the text of the app, so mostly 16. In a tree, the lower ends of some letters were cut off then.
 - **A `NockerlCodeBlock` colors the words of a code by itself,** in TypeScript, JavaScript, React, Kotlin, Swift, Python, Rust, Go, SQL, Bash, JSON, YAML, CSS, HTML, Astro, Svelte, Vue and XML. It goes by the `language`, or by the ending of the `filename`. A long file only gets its colors near the screen, and one that is still being written gets them line by line, so no color jumps. Every other language stays gray, and so does what a command prints. `colors={false}` turns the colors off, and an app that passes colored pieces keeps them.
+- **The buttons beside `NockerlPhotos` never say "0".** They did when the last photo at that side was cut off, and more than half of it could be seen. Now it counts until all of it is there.
 
 ### Android
 
