@@ -56,7 +56,30 @@ export function MessageWithPhotos({ pictures }: { pictures: Picture[] }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There are no photos in a strip on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlPhoto
+import com.dizyx.nockerl.design.components.NockerlPhotos
+
+@Composable
+fun MessageWithPhotos(pictures: List<Picture>) {
+    val photos = pictures.map { picture ->
+        NockerlPhoto(
+            id = picture.id,
+            // For somebody who can't see it.
+            contentDescription = picture.words,
+            // With them, nothing moves when it arrives.
+            width = picture.width,
+            height = picture.height,
+            isLoading = picture.isLoading,
+        ) {
+            Image(picture.painter, contentDescription = null, contentScale = ContentScale.Crop)
+        }
+    }
+    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos) }) {
+        Text("Look at the second one first.")
+    }
+}
 ```
 
 </Fragment>
@@ -112,13 +135,39 @@ export function Plan({ photo }: { photo: NockerlPhoto }) {
 <Fragment slot="kotlin">
 
 ```kotlin
-// There is no viewer on Kotlin yet.
+import com.dizyx.nockerl.design.components.NockerlPhoto
+import com.dizyx.nockerl.design.components.NockerlPhotoViewer
+import com.dizyx.nockerl.design.components.nockerlPhotoPlace
+import com.dizyx.nockerl.design.components.rememberNockerlPhotoPlaces
+
+@Composable
+fun Plan(photo: NockerlPhoto) {
+    var shown by rememberSaveable { mutableStateOf<String?>(null) }
+    val places = rememberNockerlPhotoPlaces()
+    Box(
+        Modifier
+            .size(96.dp)
+            .nockerlPhotoPlace(places, photo.id)
+            .semantics { contentDescription = photo.contentDescription }
+            .clickable(role = Role.Button) { shown = photo.id },
+    ) { photo.content() }
+    NockerlPhotoViewer(
+        photos = listOf(photo),
+        shown = shown,
+        onShow = { shown = it },
+        onDismiss = { shown = null },
+        places = places,
+    )
+}
 ```
 
 </Fragment>
 </DocTabs>
 
 ## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlPhotos" of="NockerlPhotos" />
 
@@ -128,6 +177,52 @@ Each photo:
 
 <PropsTable nameLabel="Prop" component="NockerlPhotoViewer" of="NockerlPhotoViewer" />
 
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlPhotos"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'photos', type: 'List<NockerlPhoto>', required: true, description: 'The photos, from the first to the last.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'onOpen', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a photo when somebody taps on it. Without it, the photo opens as large as the screen.' },
+  ]}
+/>
+
+Each photo:
+
+<PropsTable
+  of="NockerlPhoto"
+  nameLabel="Field"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'The same one as long as it is the same photo.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What it shows, for somebody who can\'t see it.' },
+    { name: 'width', type: 'Int?', default: 'null', description: 'How wide it is in pixels. With both, nothing moves when the photo arrives. Without them, its place is square until the app knows them.' },
+    { name: 'height', type: 'Int?', default: 'null', description: 'How high it is in pixels.' },
+    { name: 'isLoading', type: 'Boolean', default: 'false', description: 'It is still on its way. A gray shape stands in its place.' },
+    { name: 'isGone', type: 'Boolean', default: 'false', description: 'It is no longer stored, or it could not be loaded.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The picture itself, as an <code>Image</code> with <code>ContentScale.Crop</code>. It gets the size that it has to fill: a small one in its place, and a large one for the screen.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlPhotoViewer"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'photos', type: 'List<NockerlPhoto>', required: true, description: 'All that somebody can go to from here.' },
+    { name: 'shown', type: 'String?', required: true, description: 'The <code>id</code> of the one that is shown, or <code>null</code> while it is closed.' },
+    { name: 'onShow', type: '(String) -> Unit', required: true, description: 'Called with the <code>id</code> of the next one, when somebody goes on.' },
+    { name: 'onDismiss', type: '() -> Unit', required: true, description: 'Called when somebody closes it.' },
+    { name: 'places', type: 'NockerlPhotoPlaces?', default: 'null', description: 'Where the photos stand in the app, from <code>rememberNockerlPhotoPlaces()</code>. Without them, a photo only comes and goes in the middle.' },
+  ]}
+/>
+
+`Modifier.nockerlPhotoPlace(places, id)` says where a photo stands.
+
+</Fragment>
+</DocTabs>
+
 ## With the keyboard, and for a screen reader
 
 - **The strip is one stop.** The arrow keys lead from one photo to the next and bring it into view, <kbd>Home</kbd> and <kbd>End</kbd> to the first
@@ -136,3 +231,11 @@ Each photo:
 - **As large as the window,** the focus is on the cross and stays among the buttons. Each photo is read out when it comes. At the end the focus
   is on the photo that was shown last.
 - **With less motion,** everything is at its place at once.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Moving the strip:** on the web two round buttons, a trackpad and the arrow keys. On Kotlin a swipe, and a number says how many photos there are.
+- **While a photo loads,** the web sees that by itself. On Kotlin, the app says it with `isLoading`.
+- **The place that a photo grows out of:** `placeOf` on the web, `nockerlPhotoPlace` on Kotlin.
+- **With the keyboard,** the strip is one stop on the web. On Kotlin, each photo is one.
+- **Swift** has neither of the two yet.
+</DocCallout>
