@@ -136,6 +136,8 @@ internal data class NavLineNow(
     val out: Double = 0.0,
     val all: Double = 0.0,
     val shape: NavLineShape = NavLineShape.SIDE,
+    /** How wide the screen is. */
+    val wide: Double = 0.0,
     /** Whether the names stand beside the page, and do not lie above it. */
     val isBeside: Boolean = false,
     /** Where the sign of a second page is, along the line, and how much of its peak is there. */
@@ -143,10 +145,15 @@ internal data class NavLineNow(
     val secondPart: Double = 0.0,
 ) {
     val peaks: List<NavLinePeak>
-        get() {
-            val first = NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
-            return listOfNotNull(first, NavLinePeak(second).secondBeside(first, secondPart))
-        }
+        get() = first.let { listOfNotNull(it, NavLinePeak(second).secondBeside(it, secondPart)) }
+
+    /** The peak at the open page, or at the finger. */
+    val first: NavLinePeak
+        get() =
+            when (shape) {
+                NavLineShape.SIDE -> NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
+                NavLineShape.TOP -> peakAcross(along, pulled, feet, wide)
+            }
 
     /** How much larger the name is that the finger is at, from 0 to 1. */
     val large: Double get() = (pulled / SOLID_AT).coerceIn(0.0, 1.0)

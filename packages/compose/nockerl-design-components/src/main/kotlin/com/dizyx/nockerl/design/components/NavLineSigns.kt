@@ -19,6 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
@@ -77,6 +80,7 @@ internal fun NavLineSigns(
                 .semantics { isTraversalGroup = true }
                 .selectableGroup()
                 .then(model.keys.leaves())
+                .pointerInput(model, isMirrored) { hearsMouse(model, isMirrored) }
                 .pointerInput(model, isMirrored) {
                     pullsLine(
                         model = model,
@@ -153,6 +157,20 @@ private fun NavLineSign(
             ring = if (state.hasRing) ({ model.frame.let { state.ring.at.toFloat() } }) else null,
             mark = { model.frame.let { 1 - model.namesStay.toFloat() } },
         )
+    }
+}
+
+/** Where a mouse is, the signs are larger. It does not have to press anything for that. */
+private suspend fun PointerInputScope.hearsMouse(
+    model: NavLineModel,
+    isMirrored: Boolean,
+) = awaitPointerEventScope {
+    while (true) {
+        val event = awaitPointerEvent()
+        val mouse = event.changes.firstOrNull { it.type == PointerType.Mouse } ?: continue
+        val room = model.room ?: continue
+        val isThere = event.type != PointerEventType.Exit && !mouse.pressed
+        model.mouseAt(if (isThere) onLine(mouse.position, room, isMirrored).along else null)
     }
 }
 
