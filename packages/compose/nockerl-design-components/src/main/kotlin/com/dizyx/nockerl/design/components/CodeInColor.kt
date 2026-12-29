@@ -41,10 +41,8 @@ internal class CodeInColor(
         if (line >= wanted) wanted = line + 1
     }
 
-    /** How many of the lines up to this one have their colors. When it is more than before, somebody has to look again. */
-    fun readyUpTo(line: Int): Int = minOf(words.finished, line + 1)
-
-    fun inLine(line: Int): List<CodeWord> = words.inLine(line)
+    /** The words with a color in some lines, as far as they are known. When there are more of them, this changes. */
+    fun inLines(lines: IntRange): List<List<CodeWord>> = words.run { lines.map(::inLine) }
 
     /** Runs for as long as the code is on the screen. Then nobody else uses the reader. */
     suspend fun live() =

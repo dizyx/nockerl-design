@@ -162,10 +162,10 @@ internal fun CodeArea(
                 val longest = remember(view.code, view.rows, letters) { view.longestRow() }
                 Parts(near.parts, view.count, letters.height, width = longest, start = start, end = end) { rows ->
                     val inColor = view.code.inColor
-                    val last = view.rows.line(rows.last)
+                    val (first, last) = view.rows.line(rows.first) to view.rows.line(rows.last)
                     SideEffect { inColor?.wants(last) }
-                    val ready = inColor?.readyUpTo(last)
-                    val text = remember(view.code, view.rows, rows, view.count, ready) { view.textOf(rows) }
+                    val words = inColor?.inLines(first..last)
+                    val text = remember(view.code, view.rows, rows, view.count, words) { view.textOf(rows) }
                     Text(
                         text = text,
                         modifier = Modifier.sayingLabels(text),

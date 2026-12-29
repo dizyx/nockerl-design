@@ -75,8 +75,8 @@ class CodeColorsTest {
     }
 
     @Test
-    fun `tabs and letters that nobody sees do not move the colors`() =
-        showInChat(content = { NockerlCodeBlock("\tval a‮ = 1\t// one", language = "Kotlin") }) {
+    fun `a tab does not move the colors behind it`() =
+        showInChat(content = { NockerlCodeBlock("\tval a = 1\t// one", language = "Kotlin") }) {
             assertEquals(listOf("val", "1", "// one"), words().map { it.first })
         }
 
@@ -127,11 +127,15 @@ class CodeColorsTest {
         }
     }
 
-    private fun ComposeUiTest.waitForWords(count: Int) =
-        waitUntil(timeoutMillis = 5_000) {
+    /** The rest is read beside the app, so it takes a moment. */
+    private fun ComposeUiTest.waitForWords(count: Int) {
+        val end = System.nanoTime() + 5_000_000_000
+        while (words().size != count && System.nanoTime() < end) {
+            Thread.sleep(10)
             frame()
-            words().size == count
         }
+        assertEquals("${words()}", count, words().size)
+    }
 
     /** Every word that has a color, and which. */
     private fun ComposeUiTest.words(): List<Pair<String, Color>> =

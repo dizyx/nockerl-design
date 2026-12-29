@@ -48,18 +48,12 @@ internal fun codeLines(
     val colors = code as? AnnotatedString
     return CodeLines(lines.map { it.text }, inColor) { range ->
         if (inColor != null) {
-            range.map { line ->
-                val words = inColor.inLine(line)
+            range.zip(inColor.inLines(range)) { line, words ->
+                if (words.isEmpty()) return@zip lines[line]
                 val plain = text.substring(starts[line], end(line))
+                // A line can end with a letter for Windows that nobody sees, and that is not shown.
                 val spans = words.map { AnnotatedString.Range(style(it.kind), it.from, minOf(it.to, plain.length)) }
-                if (words.isEmpty()) {
-                    lines[line]
-                } else {
-                    AnnotatedString(
-                        plain,
-                        spans.filter { it.start < it.end },
-                    ).asShown()
-                }
+                AnnotatedString(plain, spans.filter { it.start < it.end }).asShown()
             }
         } else if (colors == null) {
             range.map { lines[it] }
