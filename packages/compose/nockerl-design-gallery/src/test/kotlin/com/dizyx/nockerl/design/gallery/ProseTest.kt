@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseStyle
@@ -328,6 +330,34 @@ class ProseTest {
             }
             for (words in listOf("point", "to do", "open")) assertEquals(words, TextDecoration.None, line(words))
             assertEquals(listOf(both, TextDecoration.Underline), listOf("link", "open").map(::ofLink))
+        }
+    }
+
+    @Test
+    fun `a heading has one weight, and a screen reader can jump to it`() {
+        showInChat(density = 4f, content = {
+            NockerlMessage(from = AGENT) {
+                val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+                val words =
+                    buildAnnotatedString {
+                        withStyle(prose.strong) { append("All of it, ") }
+                        append(prose.asLink("a link"))
+                        append(prose.asCode(" code"))
+                    }
+                for (level in 1..6) NockerlProseHeading(words, level, style = prose)
+            }
+        }) {
+            val headings = onAllNodes(isHeading(), useUnmergedTree = true).fetchSemanticsNodes()
+            val shown = headings.map { it.lines.layoutInput }
+            assertEquals(listOf(200, 200, 300, 500, 500, 500), shown.map { it.style.fontWeight?.weight })
+            for (heading in shown) {
+                val words = heading.text
+                assertEquals("All of it, a link code", words.text)
+                val link = words.getLinkAnnotations(0, words.length).single().item
+                val ofLink = link.styles?.style
+                assertEquals(listOf(null), (words.spanStyles.map { it.item } + ofLink).map { it?.fontWeight }.distinct())
+                assertEquals(TextDecoration.Underline, ofLink?.textDecoration)
+            }
         }
     }
 

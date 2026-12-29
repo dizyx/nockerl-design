@@ -81,6 +81,7 @@ import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlProseBlock
 import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -106,15 +107,12 @@ NockerlMessage(from = NockerlMessageFrom.AGENT) {
     }
 
     Column {
-        Text(
-            text = "What I changed",
-            modifier = Modifier.semantics { heading() },
-            style = prose.h2,
-        )
+        NockerlProseHeading(AnnotatedString("What I changed"), level = 2, style = prose)
         // The space above a block depends on what comes before it.
+        // CHAPTER is h1 and h2, and HEADING all the others.
         val space = prose.spaceAbove(
             block = NockerlProseBlock.TEXT,
-            after = NockerlProseBlock.HEADING,
+            after = NockerlProseBlock.CHAPTER,
         )
         // It draws the box behind the code.
         NockerlProseText(
@@ -193,9 +191,10 @@ What is in it:
 | `spaceAbove()`, `spaceAboveInside()`, `spaceToNextItem()` | The space above a block of the text, above a block inside of a point, and between two points. |
 | `listIndent`, `cell`, `line`, `pictureShape` | How far the words of a list stand in, the room in a cell, the color of a line, and the corners of a picture. |
 
-**Your library draws a text by itself?** Then give it these styles. For a paragraph, a heading and the words of a point,
-let it use `NockerlProseText`, which draws the box behind code. While an answer is still being written, take the same
-styles for the part that is not finished. So a heading has its final size from its first letter.
+**For a library that draws a text by itself,** these styles go into its settings. For a paragraph and the words of a point,
+let it use `NockerlProseText`, which draws the box behind code, and for a heading `NockerlProseHeading`. While an answer is
+still being written, take the same styles for the part that is not finished. So a heading has its final size from its first
+letter.
 
 <PropsTable
   of="NockerlProseText"
@@ -206,6 +205,17 @@ styles for the part that is not finished. So a heading has its final size from i
     { name: 'style', type: 'TextStyle', default: 'LocalTextStyle.current', description: 'One of the styles from above.' },
     { name: 'color', type: 'Color', default: 'Color.Unspecified', description: 'Another color than the one of the style, or the one from around the text.' },
     { name: 'inlineContent', type: 'Map<String, InlineTextContent>', default: 'emptyMap()', description: 'What stands between the words, like a picture.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlProseHeading"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'text', type: 'AnnotatedString', required: true, description: 'The words, with links and code. The heading has one weight, so bold words in it look like the others.' },
+    { name: 'level', type: 'Int', required: true, description: 'From 1 for the title to 6.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it.' },
   ]}
 />
 
@@ -272,19 +282,24 @@ There is no markdown view on Swift yet.
 | | `compact`, in a chat | `comfortable`, on a page |
 | --- | --- | --- |
 | Text | 14/20 | 16/26 |
-| `h1` | 16/24 | 24/32 |
-| `h2` | 14/20 | 20/28 |
-| `h3` | 14/20 | 18/26 |
+| `h1` | 24/32, weight 200 | 24/32 |
+| `h2` | 20/28, weight 200 | 20/28 |
+| `h3` | 16/24, weight 300 | 18/26 |
 | `h4` | 14/20, gray | 16/24 |
 | `h5`, `h6` | 12/16, gray | 14/20, gray |
 | Between two blocks | 12 | 16 |
-| Above and below a heading | 20 and 8 | 24 and 8 |
+| Above and below `h1` and `h2` | 28 and 8 | 24 and 8 |
+| Above and below the other headings | 18 and 8 | 24 and 8 |
 | Between two points of a list | 4 | 8 |
 | In a table | 12/20, cells 8 by 12 | 14/24, cells 8 by 12 |
 
-The first number is the size of the letters, the second one the height of a line. Text has the weight 300, headings and
-strong words 500.
+The first number is the size of the letters, the second one the height of a line. Text has the weight 300, strong words 500,
+and so has every heading for which the table says nothing else.
 
+- **In a chat, the size says what is a chapter,** and not the weight. So the larger a heading is, the thinner it is.
+- **A heading has one weight,** also when a parser finds strong words or a link in it. Many models put stars around a whole
+  heading, and then it would be the thickest thing in the text.
+- **In a card, the headings are as large as the words,** and 500, because there is no room for large ones.
 - **Inside of a point and of a quote** there are 8 above each further block. A box (code, a table, a quote) also has them
   when it stands right below the words, as in "Install the packages:" with a command.
 - **Code in a line** is a bit smaller than the text around it, and breaks when it is too long.
