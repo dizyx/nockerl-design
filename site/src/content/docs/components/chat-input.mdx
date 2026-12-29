@@ -1,5 +1,5 @@
 ---
-title: Chat input
+title: Message box
 description: Where somebody writes. A pill that floats over the conversation, with a button for files, and one that sends the text or records the voice.
 ---
 
@@ -24,7 +24,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **It only knows how it looks.** The microphone, the upload and the sending belong to the app.
 </DocCallout>
 
-All other parts of a chat are on the page [Conversation](/components/conversation/).
+All other parts of a chat are on the page [Chat](/components/chat/).
 
 ## Code
 
@@ -206,6 +206,63 @@ NockerlAttachmentPopover(
 
 </Fragment>
 </DocTabs>
+
+## To choose a file
+
+A click on the plus calls `onAttach`, and there the app opens the window of its system. What somebody has chosen comes back as
+`attachments`.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useRef } from 'react';
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+export function ComposerWithFiles({ onFiles }: { onFiles: (files: File[]) => void }) {
+  const picker = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        hidden
+        onChange={(event) => onFiles([...(event.target.files ?? [])])}
+      />
+      <NockerlChatInput {...composer} onAttach={() => picker.current?.click()} />
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// The picker of Android, for pictures and videos. For other
+// files, the contract is OpenMultipleDocuments.
+import com.dizyx.nockerl.design.components.NockerlChatInput
+
+val picker = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 8),
+) { uris -> viewModel.attach(uris) }
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    onAttach = {
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    },
+)
+```
+
+</Fragment>
+</DocTabs>
+
+How far a large file is, a [progress bar](/components/progress-bar/) can show.
 
 ## What still runs
 
@@ -592,7 +649,7 @@ The example shows all of it at once. It lies over the messages, from the bottom 
 1. **The pill.** It is always there.
 2. **The tags on its line:** a question, what still runs, and "Stop". What a tag opens stands right above the pill, and everything else goes
    up with it. Only one of them is open at a time.
-3. **The [recording HUD](/components/recording-hud/),** only while somebody records: the logo, a dot that pulses, the time, how
+3. **The [recording](/components/recording-hud/),** only while somebody records: the logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
 4. **The pictures,** only while some of them wait to be sent.
 

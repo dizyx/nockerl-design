@@ -35,6 +35,7 @@ import SwiftUI
 /// existing quiet action area; [isRetrying] swaps the retry icon for the small
 /// accent busy spinner (busy = accent, the live canon: the control-busy
 /// treatment, not a new grammar element).
+@available(*, deprecated, message: "A message that has failed says so by itself on web and Android. Swift has none, and this one goes with 3.0.")
 public struct NockerlFailedTurn<TrailingActions: View>: View {
     private let title: String
     private let detail: String?
@@ -218,6 +219,7 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
 
 /// Actions-less convenience: the pre- signature, source-compatible (plus
 /// the additive metadata/progress params).
+@available(*, deprecated, message: "A message that has failed says so by itself on web and Android. Swift has none, and this one goes with 3.0.")
 public extension NockerlFailedTurn where TrailingActions == EmptyView {
     init(
         title: String = "Failed",

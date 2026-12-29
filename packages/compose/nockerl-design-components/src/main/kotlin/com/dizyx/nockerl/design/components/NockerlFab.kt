@@ -44,6 +44,7 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
  * @param size the ratified ramp (defaults to [NockerlFabSize.STANDARD]).
  * @param enabled when `false`, dimmed, non-interactive, and grounded (no lift).
  */
+@Deprecated("Use the plus of NockerlSessionChipsBar, or NockerlButton. This one goes with 3.0.")
 @Composable
 fun NockerlFab(
     icon: ImageVector,
@@ -98,6 +99,7 @@ fun NockerlFab(
  * @param icon optional leading glyph.
  * @param enabled when `false`, dimmed, non-interactive, grounded.
  */
+@Deprecated("Use the plus of NockerlSessionChipsBar, or NockerlButton. This one goes with 3.0.")
 @Composable
 fun NockerlExtendedFab(
     text: String,
@@ -178,6 +180,8 @@ data class NockerlFabAction(
  * @param onExpandedChange invoked when the trigger toggles the menu.
  * @param modifier outer modifier (position from the host scaffold).
  */
+@Deprecated("Use the plus of NockerlSessionChipsBar, or NockerlButton. This one goes with 3.0.")
+@Suppress("DEPRECATION") // its button goes together with it
 @Composable
 fun NockerlFabMenu(
     icon: ImageVector,

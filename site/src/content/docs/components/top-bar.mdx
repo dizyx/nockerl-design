@@ -1,64 +1,28 @@
 ---
-title: Top bar / app bar
-description: The row at the top of an app, with its name or the title of the page, and a few buttons. Only on Kotlin so far.
+title: Top bar
+description: The row at the top of an app, with its name or the title of the page, and a few buttons. Only on Kotlin.
 ---
 
-import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
-import TopBarDemo from '../../../components/demos/TopBarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/appshell-android-preset-top-bar-rail.png';
+import goldenLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/appshell-android-preset-top-bar-rail.png';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, it is a row of other parts, as in the code
-below.
+<DocCallout tone="warning" title="It goes with 3.0">
+The places of an app are on the [line](/components/nav-line/) or in a [sidebar](/components/sidebar/). What belongs to one project stands in
+its [pill](/components/sessions/), and what one can do with the thing on the screen in a
+[row of icon buttons](/components/icon-button/#several-in-a-row).
+</DocCallout>
 
-For what somebody needs from everywhere in an app, like search, messages and settings. What one can do with the thing on the screen
-belongs in a [toolbar](/components/toolbar/).
+<img class="light:sl-hidden" src={goldenDark.src} alt="An app with a bar at the top, in which the title Sessions stands" style="border-radius: 12px;" />
+<img class="dark:sl-hidden" src={goldenLight.src} alt="An app with a bar at the top, in which the title Sessions stands" style="border-radius: 12px;" />
 
-<Example caption="Live · web">
-  <TopBarDemo client:visible />
-</Example>
+For what somebody needs from everywhere in an app, like search, messages and settings.
 
 ## Code
 
 <DocTabs surface={false}>
-<Fragment slot="typescript">
-
-```tsx
-import { NockerlAvatar, NockerlIconButton, NockerlLockup } from '@dizyx/nockerl-react';
-import { ArrowLeft, Bell, Search } from 'lucide-react';
-
-const bar = {
-  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
-  padding: 'var(--space-2) var(--space-3)',
-  background: 'var(--color-chrome-surface)', color: 'var(--color-on-chrome)',
-  borderBottom: 'var(--border-width-floating) solid var(--color-accent-primary)',
-};
-
-export function AppBar() {
-  return (
-    <header style={bar}>
-      <NockerlLockup />
-      <span style={{ flex: 1 }} />
-      <NockerlIconButton icon={<Search />} label="Search" onClick={openSearch} />
-      <NockerlIconButton icon={<Bell />} label="Messages" onClick={openInbox} />
-      <NockerlAvatar name="Ada Lovelace" size="sm" onClick={openSettings} />
-    </header>
-  );
-}
-
-// A page further down in the app has a way back and its title.
-export function SettingsBar() {
-  return (
-    <header style={bar}>
-      <NockerlIconButton icon={<ArrowLeft />} label="Back" onClick={goBack} />
-      <h1>Session settings</h1>
-    </header>
-  );
-}
-```
-
-</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -80,8 +44,6 @@ NockerlTopBar(showBrand = true, product = "Voice", modifier = Modifier.fillMaxWi
 </Fragment>
 </DocTabs>
 
-There is no top bar on Swift. On a Mac, the name of the app stands at the top of the [sidebar](/components/sidebar/).
-
 ## Parameters
 
 <DocTabs surface={false}>
@@ -101,7 +63,3 @@ There is no top bar on Swift. On a Mac, the name of the app stands at the top of
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-The line below the bar is cyan in the example for the web. On Kotlin it is thin and gray.
-</DocCallout>

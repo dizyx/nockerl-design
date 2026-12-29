@@ -1,23 +1,23 @@
 ---
-title: FAB
-description: A floating button in the corner, for the one thing that counts most on a screen. Only on Kotlin so far.
+title: Floating button
+description: A floating button in the corner, for the one thing that counts most on a screen. Only on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
-import Example from '../../../components/Example.astro';
-import FabDemo from '../../../components/demos/FabDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
+import goldenDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/fab-sizes-extended.png';
+import goldenLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/fab-sizes-extended.png';
 
-The web package does not have this part yet. The example shows how it is drawn. On the web and on Swift, take a primary
+<DocCallout tone="warning" title="It goes with 3.0">
+A new session begins at the plus of the [pill](/components/sessions/). Anything else that counts most on a page is a primary
 [button](/components/button/).
+</DocCallout>
 
-For the one thing that counts most on a screen of an app, like a new session. It floats in a corner above everything that
-scrolls, and a screen has only one.
+<img class="light:sl-hidden" src={goldenDark.src} alt="Three round cyan buttons in three sizes, and a wider one with an icon and a word" style="border-radius: 12px; width: 452px; max-width: 100%;" />
+<img class="dark:sl-hidden" src={goldenLight.src} alt="Three round cyan buttons in three sizes, and a wider one with an icon and a word" style="border-radius: 12px; width: 452px; max-width: 100%;" />
 
-<Example caption="Live · web">
-  <FabDemo client:visible />
-</Example>
+For the one thing that counts most on a screen of an app. It floats in a corner above everything that scrolls, and a screen has only one.
 
 <DocCallout tone="tip" title="Three kinds">
 - **Round, with only an icon:** `NockerlFab`. Nobody sees its name, so a screen reader needs `contentDescription`.
@@ -104,8 +104,3 @@ A `Scaffold` or an alignment puts it into the corner.
 
 </Fragment>
 </DocTabs>
-
-<DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin:** has `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`.
-- **Web and Swift:** have none.
-</DocCallout>

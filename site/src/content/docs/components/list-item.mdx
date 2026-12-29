@@ -1,16 +1,19 @@
 ---
-title: List item
-description: One row in a list, with something at its start, one or two lines of text, and something at its end.
+title: Row
+description: One line of a list, with something at its start, one or two lines of text, and something at its end.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ListItemDemo from '../../../components/demos/ListItemDemo.tsx';
+import RowsInGroupsDemo from '../../../components/demos/RowsInGroupsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-One row in a [list](/components/list/), for a session, a file or a setting. For a job that runs in the background there is the
-[job row](/components/job-row/), and for a setting that is on or off a [switch](/components/switch/) with words.
+For one of many things of the same kind: a session, a file, a message, a setting. The rows lie below each other on one card. To
+compare things in several columns, take a [table](/components/table/), for what is known about one thing
+[facts](/components/key-value/), and for files in folders a [tree](/components/tree/). A setting that is on or off is a
+[switch](/components/switch/) with words.
 
 <Example caption="Live · web">
   <ListItemDemo client:visible />
@@ -132,6 +135,107 @@ HStack(spacing: NockerlSpace.space2) {
 </Fragment>
 </DocTabs>
 
+## Rows in groups
+
+A heading names the rows below it. On the web it is a [divider](/components/divider/) with a label, on Swift `NockerlGroupHeader`,
+and on Kotlin a plain text.
+
+What has happened, like the last hour of a session, stands in rows as well. A sign at the start says what it was, and the time
+stands at the end.
+
+<Example caption="Live · web">
+  <RowsInGroupsDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlDivider, NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
+
+export function GroupedSessions({ groups, activeId, onSelect }: GroupedSessionsProps) {
+  return groups.map((group) => (
+    <section key={group.label}>
+      <NockerlDivider
+        label={group.label}
+        sectionLabel
+        style={{ margin: 'var(--space-4) 0 var(--space-2)' }}
+      />
+      <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+        {group.sessions.map((session) => (
+          <NockerlListItem
+            key={session.id}
+            primary={session.name}
+            value={session.timeAgo}
+            selected={session.id === activeId}
+            onSelect={() => onSelect(session.id)}
+          />
+        ))}
+      </NockerlSurface>
+    </section>
+  ));
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
+import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+
+LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
+    groups.forEach { group ->
+        item(key = group.title) {
+            Text(group.title, Modifier.padding(16.dp), style = MaterialTheme.typography.labelMedium)
+        }
+        itemsIndexed(group.tasks, key = { _, task -> task.id }) { index, task ->
+            NockerlListItemRow(
+                leadingMark = { NockerlLeadingStatusMark(task.icon, task.color, contentDescription = task.statusName) },
+                modifier = Modifier.clickable { open(task) }.padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                Text(task.title, Modifier.weight(1f))
+            }
+            if (index < group.tasks.lastIndex) HorizontalDivider(color = LocalNockerlColors.current.divider)
+        }
+    }
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+@Environment(\.colorScheme) private var colorScheme
+
+NockerlGroupHeader("History") {
+    NockerlBadge("\(records.count)", tone: .accent)
+}
+
+NockerlCard {
+    LazyVStack(spacing: 0) {
+        ForEach(records) { record in
+            Text(record.title)
+                .nockerlType(.bodyMedium)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(NockerlSpace.space3)
+
+            if record.id != records.last?.id {
+                Rectangle()
+                    .fill(NockerlPalette.resolve(colorScheme).divider)
+                    .frame(height: NockerlSpace.spacePx)
+            }
+        }
+    }
+}
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -173,8 +277,18 @@ The mark at the start is a `NockerlLeadingStatusMark`:
 </Fragment>
 <Fragment slot="swift">
 
-There is no row for a list on Swift. Rows stand in a [card](/components/card/) with a thin line between them, as on the page
-[list](/components/list/). A row in a sidebar is a [`NockerlNavRow`](/components/sidebar/).
+There is no row for a list on Swift. A row in a sidebar is a [`NockerlNavRow`](/components/sidebar/). `NockerlGroupHeader` names a
+group of rows:
+
+<PropsTable
+  of="NockerlGroupHeader"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'title', type: 'String', required: true, description: 'The name of the group. It is shown in capitals. Passed without a label.' },
+    { name: 'tightTop', type: 'Bool', default: 'false', description: '<code>true</code> removes the space above. Use it for the first group in a container.' },
+    { name: 'trailing', type: '() -> Trailing', required: true, description: 'Something at the end of the row, such as a count. It can be left out.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
@@ -182,8 +296,9 @@ There is no row for a list on Swift. Rows stand in a [card](/components/card/) w
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row, and
   it can open.
-- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click and background are up to the app.
-- **Swift:** has no row.
+- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click, background and the line to the next row
+  are up to the app.
+- **Swift:** has no row, but a heading for a group.
 - **A row that is chosen:** only the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and
   Swift the app draws it, and without a colored ground.
 </DocCallout>

@@ -65,6 +65,7 @@ fun GalleryAvatars() {
 }
 
 /** The badge forms: count (with the 99+ cap), bare dot, and the tonal pill pair. */
+@Suppress("DEPRECATION") // the dot stays in the gallery until it goes with 3.0
 @ShowkaseComposable(name = "Badge · Count + dot + pills", group = GROUP)
 @Preview
 @Composable

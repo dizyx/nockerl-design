@@ -89,6 +89,60 @@ Text("Read the [docs](https://design.nockerl.ai) first.")
 </Fragment>
 </DocTabs>
 
+## One step back
+
+A page that lies below another one has a link with an arrow above its name. It says where it leads, like "Recipes", and not only "Back".
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlIcon, NockerlLink } from '@dizyx/nockerl-react';
+
+<NockerlLink
+  href="/recipes"
+  variant="muted"
+  leadingIcon={<NockerlIcon name="chevronLeft" />}
+>
+  Recipes
+</NockerlLink>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlIconButton
+
+Row(verticalAlignment = Alignment.CenterVertically) {
+    NockerlIconButton(
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        contentDescription = "Back to the recipes",
+        onClick = ::goBack,
+    )
+    Text(recipe, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+// There is no such link on Swift. The button of the system
+// has the name of the page before. It needs macOS 13 or iOS 16.
+NavigationStack {
+    RecipeList()
+        .navigationTitle("Recipes")
+        .navigationDestination(for: Recipe.self) { recipe in
+            RecipePage(recipe: recipe)
+                .navigationTitle(recipe.name)
+        }
+}
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>

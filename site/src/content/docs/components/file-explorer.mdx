@@ -6,9 +6,14 @@ description: A tree of files with a heading and buttons above it. Only on the we
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import FileExplorerDemo from '../../../components/demos/FileExplorerDemo.tsx';
+import DocCallout from '../../../components/DocCallout.astro';
 
-For the files of a project at the side of an app. It is a [tree](/components/tree/) with a heading above it, and it says so when there
-are no files.
+<DocCallout tone="warning" title="It goes with 3.0">
+Take a [tree](/components/tree/) with a heading above it, and an [empty state](/components/empty-state/) when there are no files. This part is
+nothing more than that.
+</DocCallout>
+
+For the files of a project at the side of an app.
 
 <Example caption="Live · web">
   <FileExplorerDemo client:visible />

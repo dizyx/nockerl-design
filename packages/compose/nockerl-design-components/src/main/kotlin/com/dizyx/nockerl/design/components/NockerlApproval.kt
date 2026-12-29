@@ -164,6 +164,7 @@ data class NockerlApprovalAnswer(
  * surface into a stable signature and is gone pre-1.0; the remaining OptIn is
  * implementation-side only, so no experimental type appears in this signature).
  */
+@Deprecated("Give NockerlChatInput a question. This one goes with 3.0.")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NockerlApprovalSheet(
