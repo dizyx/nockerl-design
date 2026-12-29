@@ -32,8 +32,11 @@ test.each([
 
 test('a label is gray, because nobody can press it, and only one that warns has a color', () => {
   const style = (tone: NockerlBadgeTone): string => /style="([^"]*)"/.exec(renderToStaticMarkup(<NockerlBadge label="Draft" variant="soft" tone={tone} />))![1]!;
-  const gray = style('neutral');
-  for (const tone of ['accent', 'info', 'success'] as const) expect(style(tone), tone).toBe(gray);
+  const ground = 'background:color-mix(in srgb, var(--color-on-card-muted) 16%, transparent)';
+  for (const tone of ['accent', 'info', 'success', 'neutral'] as const) expect(style(tone), tone).toContain(ground);
+  // What stood out in cyan still does, with the ink of the card.
+  expect([style('accent'), style('success')]).toEqual([style('info'), style('neutral')]);
+  expect([style('accent'), style('neutral')].map((one) => one.includes('color:var(--color-on-card)'))).toEqual([true, false]);
   expect([style('warning').includes('--color-status-warning'), style('danger').includes('--color-status-error')]).toEqual([true, true]);
   // An app that gives it a color of its own has a reason for it.
   expect(renderToStaticMarkup(<NockerlBadge label="Draft" variant="soft" color="var(--color-accent-primary)" />)).toContain('var(--color-accent-primary) 16%');
