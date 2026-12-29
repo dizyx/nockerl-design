@@ -121,7 +121,7 @@ export default function TooltipDemo() {
       <p className="nk-tt-demo__lbl">Hover or Tab to a target: a brief hint floats in after a short delay</p>
       <p className="nk-tt-demo__hint">
         The tip shows on <b>hover</b> or keyboard <b>focus</b> (<NockerlKbd>Tab</NockerlKbd> through the row), points at the control with a beak, and
-        dismisses on leave, blur, or <NockerlKbd>Esc</NockerlKbd>. It is non-interactive: you cannot click into it.
+        dismisses on leave, blur, or <NockerlKbd>Esc</NockerlKbd>. It is non-interactive: nobody can click into it.
       </p>
 
       <div className="nk-tt-toolbar">

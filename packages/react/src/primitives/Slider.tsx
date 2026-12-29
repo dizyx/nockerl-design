@@ -265,7 +265,7 @@ export interface NockerlSliderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   step?: number | undefined;
   /** What stands behind the number over the handle, like "%". */
   unit?: string | undefined;
-  /** What the value is, for a screen reader. Nobody sees it, so the words beside the slider are yours. */
+  /** What the value is, for a screen reader. Nobody sees it, so the app writes the words beside the slider. */
   label: string;
   /** `sm` is 24 high, and `md` 28. */
   size?: NockerlSliderSize | undefined;

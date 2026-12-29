@@ -19,7 +19,7 @@ slide. So a change to a drawing reaches all of them at once.
 - **Every product has a sign of its own:** a drawing in one color, with one cyan line around it. It
   stands in front of the name of the product, where the peaks stand in front of "Nockerl".
 
-The colors are the ones of our tokens:
+The colors are the ones of the tokens:
 
 | Part | Token on a light surface | Token on a dark surface |
 |------|--------------------------|-------------------------|
@@ -41,7 +41,7 @@ Everywhere else, take a file from here:
 | A product with its sign, such as "Nockerl Voice" | `lockups/voice.svg` | `lockups/voice-on-dark.svg` |
 | The logo alone, as it stands beside text | `nockerl-mark.svg` | `nockerl-mark-on-dark.svg` |
 
-The words are drawings in these files, so they look right without our font. Pick the file by the surface
+The words are drawings in these files, so they look right without the font. Pick the file by the surface
 below it, and don't change its colors. Leave half its height free on every side, and don't go below 16
 pixels, because the three grays can't be told apart there.
 
@@ -92,4 +92,4 @@ and Kotlin, and run `bun run marks`.
 
 The cyan line is a true offset of the drawing and no scaled copy of it. So corners push outward,
 narrow notches fill in, and one line goes around all parts. Keep the parts close together, and look at
-the result at 16 pixels before you call it done.
+the result at 16 pixels before it counts as done.

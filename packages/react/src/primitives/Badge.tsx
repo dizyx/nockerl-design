@@ -54,7 +54,7 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   tone?: NockerlBadgeTone | undefined;
   /** `solid` has a full fill, and `soft` a light one. */
   variant?: NockerlBadgeVariant | undefined;
-  /** A color of your own instead of `tone`. */
+  /** Any other color instead of `tone`. */
   color?: string | undefined;
   /** In the letters for code, for a version or a type of file. */
   mono?: boolean | undefined;

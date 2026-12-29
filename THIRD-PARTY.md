@@ -1,7 +1,7 @@
 # What comes from others
 
-Nockerl Design is under the MIT license, see [LICENSE](LICENSE). Two fonts and some of the signs in it are not ours. They
-keep the licenses of those who made them, and every package brings the license of what is in it.
+Nockerl Design is under the MIT license, see [LICENSE](LICENSE). Two fonts and some of the signs in it come from others.
+They keep the licenses of those who made them, and every package brings the license of what is in it.
 
 ## The fonts
 
@@ -22,33 +22,33 @@ The names are the ones that the signs have there:
 | [Feather](https://feathericons.com) 4.29.2 | [MIT](packages/react/licenses/MIT-Feather.txt) | `alert-triangle`, `file-text`, `folder`, `image`, `list`, `menu`, `moon`, `user` | |
 | [Material Icons](https://github.com/google/material-design-icons) from Google | [Apache License 2.0](packages/react/licenses/Apache-Material-Icons.txt) | `send`, `star` | `mic`, `schedule` |
 
-We changed some of them: they are smaller, have rounder numbers, or miss a small line. All other signs are our own, and so
-are the logos. The website has more signs from Lucide and Feather in its examples.
+Some of them are changed: they are smaller, have rounder numbers, or miss a small line. All other signs were made for
+Nockerl Design, and so were the logos. The website has more signs from Lucide and Feather in its examples.
 
 A new sign from one of these sets gets its name beside the drawing in the code, such as `Lucide: hand`, and in this table.
 A test compares the two.
 
 ## The signs of languages
 
-In the head of a code box, a small gray sign says which language it is. We took them from [Simple Icons](https://simpleicons.org)
-16.42.0, which is in the public domain (CC0 1.0), and made their numbers rounder. **The signs themselves belong to the projects
-behind them,** and most of them are trademarks. They only say which language stands in a box, and nobody of those projects
-stands behind us.
+In the head of a code box, a small gray sign says which language it is. They come from [Simple Icons](https://simpleicons.org)
+16.42.0, which is in the public domain (CC0 1.0), and have rounder numbers here. **The signs themselves belong to the projects
+behind them,** and most of them are trademarks. They only say which language stands in a box, and none of those projects
+stands behind Nockerl.
 
 In `@dizyx/nockerl-react` and in `design-components`: `astro`, `bash`, `c`, `clojure`, `cpp`, `css`, `dart`, `docker`, `dotnet`, `elixir`, `erlang`, `fsharp`, `go`, `gradle`, `graphql`, `haskell`, `html`, `javascript`, `json`, `julia`, `kotlin`, `markdown`, `mdx`, `python`, `react`, `rust`, `scala`, `svelte`, `swift`, `toml`, `typescript`, `xml`, `yaml`.
 
 Three of them ask for more:
 
-- **Rust:** the logo is from the Rust Foundation, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ours has one
-  color and rounder numbers.
+- **Rust:** the logo is from the Rust Foundation, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The one here has
+  one color and rounder numbers.
 - **JavaScript:** [MIT](packages/react/licenses/MIT-JavaScript-Logo.txt), Copyright 2011 Christopher Williams.
 - **Bash:** [MIT](packages/react/licenses/MIT-Bash-Logo.txt), Copyright 2016 ol' dirty bashnerds.
 
-PHP, Ruby, R and Zig have none. Their logos may only be passed on under a license that our packages don't have.
+PHP, Ruby, R and Zig have none. Their logos may only be passed on under a license that the packages don't have.
 
 ## Where the licenses are
 
-- **npm:** `@dizyx/nockerl-react` has them in `licenses`. There is no font in our packages on npm.
+- **npm:** `@dizyx/nockerl-react` has them in `licenses`. There is no font in the packages on npm.
 - **Android:** `design-tokens` has those of the fonts in `META-INF/nockerl-design`, and `design-components` those of the
-  signs. From there they get into your app.
+  signs. From there they get into every app that uses it.
 - **Swift:** the texts stand beside the fonts, in the resources of the package. Its signs come from the system.

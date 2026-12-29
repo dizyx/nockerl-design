@@ -40,7 +40,7 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   secondLine?: string | NockerlToolSecondLine | undefined;
   /** How the call is doing, as a sign, a word and a color. */
   status?: NockerlToolStatus | undefined;
-  /** Another word than ours for the status. */
+  /** Another word for the status. */
   statusText?: string | undefined;
   /** How long it took, ready to read: "2m 5s". */
   time?: string | undefined;

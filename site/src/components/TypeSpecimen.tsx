@@ -125,7 +125,7 @@ export default function TypeSpecimen() {
         <div className="nk-ts__scale">
           <div className="nk-ts__line"><span className="nk-ts__tag">Display · 100</span><span className="nk-ts__d">Beyond the default</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H1 · headline-lg · 200</span><span className="nk-ts__h1">Design that breathes</span></div>
-          <div className="nk-ts__line"><span className="nk-ts__tag">H2 · headline-md · 200</span><span className="nk-ts__h2">Your agents, at a glance</span></div>
+          <div className="nk-ts__line"><span className="nk-ts__tag">H2 · headline-md · 200</span><span className="nk-ts__h2">All agents, at a glance</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">H3 · headline-sm · 500</span><span className="nk-ts__h3">Recent activity</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">Title · 500</span><span className="nk-ts__ti">Card &amp; dialog title</span></div>
           <div className="nk-ts__line"><span className="nk-ts__tag">Body · 300</span><span className="nk-ts__bo">The default reading size for paragraphs and chat.</span></div>
@@ -194,8 +194,8 @@ export default function TypeSpecimen() {
           ))}
         </div>
         <p className="nk-ts__note">
-          <b>semibold</b> and <b>bold</b> are aliases that resolve to 500, so legacy references auto-cap. We never set
-          type heavier than medium; emphasis comes from contrast, not added weight.
+          <b>semibold</b> and <b>bold</b> are aliases that resolve to 500, so old references are capped by themselves. Type
+          is never heavier than medium; emphasis comes from contrast, not added weight.
         </p>
       </section>
     </div>

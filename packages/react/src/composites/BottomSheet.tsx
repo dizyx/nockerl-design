@@ -86,7 +86,7 @@ export interface NockerlBottomSheetProps {
   /**
    * NESTED-SHEET BACK NAVIGATION: when set, the header leads with a back
    * chevron (a real NockerlIconButton) BEFORE the title. View swapping stays with the
-   * host (swap `title`/`children` on your own state); this is the affordance + a11y.
+   * host (swap `title`/`children` on a state of its own); this is the affordance + a11y.
    */
   onBack?: (() => void) | undefined;
   /** Accessible name for the back affordance. Default "Back". */

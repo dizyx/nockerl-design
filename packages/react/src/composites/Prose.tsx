@@ -2,11 +2,11 @@
  * NockerlProse is the look of text that comes from a parser: a reply in a chat, a README, a page of docs.
  *
  * It is a frame around plain HTML, and it brings no parser. Three things need more than a look, so there
- * are parts to plug into yours: NockerlProseTable for `table`, NockerlCodeBlock for `pre`, NockerlLink for
+ * are parts to plug into the parser: NockerlProseTable for `table`, NockerlCodeBlock for `pre`, NockerlLink for
  * `a`. Without them, a table and code look the same, but there is nothing to copy with, and the keyboard
  * cannot scroll them.
  *
- * The look ends where another part of ours begins. So a card inside a text keeps its own headings.
+ * The look ends where another part of Nockerl begins. So a card inside a text keeps its own headings.
  */
 import { forwardRef, useRef } from 'react';
 import type { HTMLAttributes, TableHTMLAttributes } from 'react';
@@ -30,7 +30,7 @@ export interface NockerlProseTableProps extends TableHTMLAttributes<HTMLTableEle
 }
 
 const HEADINGS = ':is(h1, h2, h3, h4, h5, h6)';
-/** One of our parts, in a text. */
+/** A part of Nockerl, in a text. */
 const PART = ':scope :is([class^="nk-"], [class*=" nk-"])';
 /** What stands as a box of its own between two lines of text. */
 const BOX = ':where(.nk-code, .nk-prose-table, pre, table, blockquote)';
@@ -188,7 +188,7 @@ export const NockerlProseTable = forwardRef<HTMLTableElement, NockerlProseTableP
   );
 });
 
-/** CONTAINER: a text takes any elements, and our parts between them. */
+/** CONTAINER: a text takes any elements, and other parts between them. */
 export const compose = { slots: { default: { accepts: '*' } } } satisfies ComposeContract;
 
 export default NockerlProse;

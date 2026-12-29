@@ -9,8 +9,8 @@
  * L3 lift: message cards scroll UNDER it), traced by the WARM agent-family edge that
  * marks it as *dismissable transient chrome*, deliberately distinct from the
  * persistent cyan §2 edge of the pill itself (same --border-width-floating weight,
- * different hue: cyan = a fixed floating layer, warm = floating chrome you can
- * dismiss). A compact status-error badge overhanging the top-end corner removes it.
+ * different hue: cyan = a fixed floating layer, warm = floating chrome that goes
+ * away). A compact status-error badge overhanging the top-end corner removes it.
  * The row scrolls horizontally when the attachments overflow.
  *
  * This owns only the FRAME (float + warm edge + remove badge); the caller supplies

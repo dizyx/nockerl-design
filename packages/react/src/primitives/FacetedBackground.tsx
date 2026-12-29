@@ -17,12 +17,12 @@
  *
  * CHANGING THE LOOK IS A ONE-PLACE DESIGN-SYSTEM CHANGE. The constants here are
  * the web mirror of FACET_CELL_SIZE / WAVE_* / EDGE_* in the native sources. To
- * evolve the signature, you edit the tokens (color) or these native constants in
+ * evolve the signature, the tokens (color) or these native constants change in
  * lock-step across all three platforms, never per-instance. No app embeds its
  * own copy of these values; the field looks identical everywhere by construction.
  *
  * Design laws encoded here (do not re-derive in a demo):
- *   • The fill is STATIC. We NEVER tween between two fills/gradients (law 5). The
+ *   • The fill is STATIC. It NEVER tweens between two fills/gradients (law 5). The
  *     animation only re-tints existing facets via a cheap per-frame phase
  *     (luminance shift), exactly like Compose drawPath / SwiftUI Canvas.
  *   • Tonal, not glowing: per-channel luminance add keeps facets neutral; no
@@ -52,8 +52,8 @@ export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivEle
   /**
    * Force the single composed static frame.
    *
-   * You do NOT need to pass this to honour the system setting: the component
-   * reads `prefers-reduced-motion` itself and follows it live. It exists for the
+   * The system setting does not need it: the component reads
+   * `prefers-reduced-motion` itself and follows it live. It exists for the
    * cases the media query cannot see, like a host-level "reduce motion" switch,
    * a print or screenshot pass, or a page that wants the field still regardless.
    *
