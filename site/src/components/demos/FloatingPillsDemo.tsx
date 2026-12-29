@@ -1,252 +1,113 @@
 /**
- * FloatingPillsDemo: the live, interactive Nockerl "floating pills" island.
- *
- * A FLOATING overlay cluster of tappable pills that hovers OVER a scrolling
- * surface, distinct from the inline `chip` (filter/selection in a form) and the
- * passive `badge` (a count). Sourced faithfully from Android's
- * `chat/ui/SessionChipsBar.kt` (a flat LazyRow of filled keycaps + a cyan "+"
- * CTA over the chat feed) and `ChatScreen.kt`'s floating scroll-to-bottom FAB
- * ("they float as centered pills over the feed, each carries its own opaque fill
- * + L3 shadow").
- *
- * Laws, verbatim: the pill SHAPE is the reserved stadium (--radius-pill); depth
- * is a neutral drop shadow + top catch-light (NO glow / colored shadow); the
- * floating container is a lifted opaque chrome surface whose ends FADE (scrim
- * mask) rather than hard-clip; active keycap → brighter chrome-active fill + a
- * HIGHER lift, inactive → resting fill + LOWER lift + dimmed content; the cyan
- * "+" CTA + accent pill use the session-chip / on-accent tokens; feedback
- * animates brightness/transform/shadow only (the fill never tweens); entrance is
- * a staggered rise, frozen under prefers-reduced-motion; focus is an OUTLINE.
- *
- * The chat feed under the floating chrome renders real messages, so the float is proven over
- * the actual component, not a look-alike.
- *
- * TOKEN-REACTIVE: every color/font/radius/spacing/type size is a `var(--token)`
- * (docs/demo-token-contract.md); literals remain only for pure geometry (dot /
- * icon / border sizes, transition curves, scroll-mask channel). Scoped via an
- * `nk-fp` class injected once: self-contained, with no docs-theme dependency.
+ * FloatingPillsDemo: the sessions of a project in one pill above a chat, and the round way back to the newest message. The chat goes by below both.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type UIEvent } from 'react';
+import {
+  NockerlFacetedBackground,
+  NockerlIcon,
+  NockerlJumpToLatest,
+  NockerlMessage,
+  NockerlSessionChipsBar,
+  type NockerlSession,
+  type NockerlTool,
+} from '@dizyx/nockerl-react';
 
-import { NockerlFacetedBackground, NockerlIcon, NockerlJumpToLatest, NockerlMessage, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSessionChipDot } from '@dizyx/nockerl-react';
-
-// ─── Inline glyphs (stroke icons using currentColor so each slot tints correctly) ──
-const IconCloud = <NockerlIcon path="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.34 11 4 4 0 0 0 7 19h10.5Z" />;
-// prettier-ignore
-const IconChip = (<NockerlIcon><rect x="7" y="7" width="10" height="10" rx="1.5" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></NockerlIcon>);
-// prettier-ignore
-const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
-
-// The session keycap (the rich floating pill: status dot + engine glyph + name +
-// selection mark + a live per-chip context LINE, all INSIDE the pill) is the PACKAGE
-// canon: NockerlSessionChip, used verbatim here AND in the Context gauge inline strip
-// (the Dashboard uses the same element, one design). The dot priority ladder + the cyan →
-// amber → red line ramp live in that module. This demo owns only the float
-// POSITIONING + the entrance + the SESSIONS[] data.
-
-// Everything floating is the reserved PILL. Depth is a neutral drop shadow + a
-// top catch-light; feedback animates brightness/transform/shadow only. All
-// values are tokens; literals are pure geometry / transition curves.
 const STYLES = `
-.nk-fp { font-family: var(--font-family-sans); }
-
-/* The contained STAGE: a chat feed that scrolls UNDER the floating chrome, which is what
-   makes the "float" provable. Ground = chat-bg (a step off canvas); feed cards
-   lift; the floating bars sit ABOVE on their own layer. */
-.nk-fp__stage {
-  position: relative; overflow: hidden; height: 420px;
-  border-radius: var(--radius-card); background: var(--color-chat-bg);
-  border: var(--space-px) solid var(--color-card-hairline);
-  box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
-}
-.nk-fp__stage + .nk-fp__stage { margin-top: var(--space-5); }
-
-/* The scrolling content region; padded so resting cards sit in the visible gap. */
-.nk-fp__feed {
-  position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin;
-  padding: calc(var(--space-12) + var(--space-8)) var(--space-4) calc(var(--space-12) + var(--space-6));
-}
-/* The last messages are only there to scroll, so they are pale. */
-.nk-fp__ghost { opacity: .5; }
-
-/* The FLOATING positioner does NOT span edge to edge; it centers a lifted,
-   inset, opaque bar on its own layer above the feed. */
-.nk-fp__floataposat {
-  position: absolute; left: 0; right: 0; z-index: 2; padding: 0 var(--space-3);
-  display: flex; justify-content: center;
-  pointer-events: none;          /* the bar floats; only its pills take input */
-}
-/* Both clusters are inset from the rounded stage edge by MORE than the pills'
-   drop-shadow reach + hover-lift, so the resting shadow (bottom) and the lifted
-   position + its larger shadow (top) stay inside the stage's rounded-corner clip
-   (--radius-card + overflow:hidden) instead of being cut off. The bar shadow
-   reaches ~level3 + blur below the pill; --space-6 clears it with headroom. */
-.nk-fp__floataposat--top { top: var(--space-6); }
-/* bottom cluster sits just above the (implied) chat input, CENTERED: the
-   scroll-to-bottom FAB and the quick-action strip both center over the composer. */
-.nk-fp__floataposat--bottom { bottom: var(--space-6); justify-content: center; }
-
-/* The BAR (a lifted chrome pill-track w/ the design-laws SECTION-2 floating accent border +
-   the scroll-aware edge fade) and the KEYCAP pill (label row over the inner context
-   LINE) are the PACKAGE canon: NockerlSessionChipsBar + NockerlSessionChip
-   (@dizyx/nockerl-react, promoted from this page's site-local originals).
-   The Context gauge inline strip renders the same pill. The round button down to the
-   newest message is NockerlJumpToLatest. Only the FLOAT positioning + entrance + feed
-   stay local. */
-
-/* Entrance: a staggered RISE, frozen under reduced motion. */
-.nk-fp__enter { opacity: 0; transform: translateY(8px); animation: nk-fp-rise .42s cubic-bezier(.2,.7,.2,1) forwards; }
-@keyframes nk-fp-rise { to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .nk-fp__enter { animation: none; opacity: 1; transform: none; }
-}
-
-/* ── Demo chrome (labels + live counter) ─────────────────────────────────────*/
-.nk-fp__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
-  color: var(--color-on-canvas-muted); font-weight: var(--font-weight-label); margin: 0 0 var(--space-2); }
-.nk-fp__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
-.nk-fp__count b { color: var(--color-accent-primary); }
+.nk-fp__stage { position: relative; overflow: hidden; height: 420px; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); background: var(--color-chat-bg); }
+.nk-fp__feed { position: absolute; inset: 0; overflow-y: auto; scroll-behavior: smooth; scrollbar-width: none; padding: calc(var(--space-12) * 2) var(--space-4) var(--space-12); }
+/* Only the pills take the mouse, and not the row that they stand in. */
+.nk-fp__float { position: absolute; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; padding: 0 var(--space-3); pointer-events: none; }
+.nk-fp__float--top { top: var(--space-3); }
+.nk-fp__float--bottom { bottom: var(--space-5); }
+@media (prefers-reduced-motion: reduce) { .nk-fp__feed { scroll-behavior: auto; } }
 `;
 
-interface SessionCap {
-  slug: string;
-  name: string;
-  dot: NockerlSessionChipDot;
-  engine: 'cloud' | 'nockerl';
-  /** context-usage ratio 0..1, or null = no data (faint empty track). */
-  ratio: number | null;
-}
-
-const SESSIONS: SessionCap[] = [
-  { slug: 'docs', name: 'docs site', dot: 'streaming', engine: 'cloud', ratio: 0.42 },
-  { slug: 'gateway', name: 'gateway refactor', dot: 'active', engine: 'nockerl', ratio: 0.71 },
-  { slug: 'credential-store', name: 'allowlist audit', dot: 'attention', engine: 'cloud', ratio: 0.9 },
-  { slug: 'voice', name: 'voice STT', dot: 'unread', engine: 'nockerl', ratio: 0.33 },
-  { slug: 'tokens', name: 'token build', dot: 'idle', engine: 'cloud', ratio: null },
+const Cloud = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
+const TOOLS: NockerlTool[] = [
+  { id: 'tasks', label: 'Tasks', count: 5, icon: <NockerlIcon strokeWidth={1.5} path="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" /> },
+  { id: 'files', label: 'Files', icon: <NockerlIcon strokeWidth={1.5} path="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /> },
 ];
 
-/**
- * One session keycap: the floating, filled, pressable key (the unit). Renders the
- * promoted NockerlSessionChip, a rich session CAPSULE carrying a status dot (with pulse) +
- * engine glyph + name + selection check + a live usage-ratio LINE INSIDE the pill. NockerlChip
- * (text + one swatch/icon + optional x) cannot hold this content (esp. the usage line),
- * and it is not a segmented track; it is a distinct selector affordance owned as a <button>.
- * This demo layers only the staggered ENTRANCE (nk-fp__enter) on top of the canon.
- */
-function SessionKeycap({
-  cap,
-  active,
-  index,
-  onSelect,
-}: {
-  cap: SessionCap;
-  active: boolean;
-  index: number;
-  onSelect: () => void;
-}) {
-  return (
-    <NockerlSessionChip
-      active={active}
-      dot={cap.dot}
-      engineGlyph={cap.engine === 'nockerl' ? IconChip : IconCloud}
-      name={cap.name}
-      mark={IconCheck}
-      ratio={cap.ratio}
-      onSelect={onSelect}
-      className="nk-fp__enter"
-      style={{ animationDelay: `${index * 55}ms` }}
-    />
-  );
-}
+const large = { model: 'Large 2.1', account: 'Personal 2', icon: Cloud, left: 0.6 };
+const SESSIONS: NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.34, runsOn: large },
+  { id: 'pm', name: 'PM', state: 'new', context: 0.22, runsOn: large },
+  { id: 'b1', name: 'Builder 1', state: 'works', context: 0.72, subagents: 2, runsOn: { ...large, account: 'Personal 1', left: 0.12 } },
+  { id: 'review', name: 'Review', state: 'rests', context: 0.91, runsOn: large },
+  { id: 'night', name: 'Night', state: 'failed', context: 0.5, runsOn: { model: 'Small 1', left: 1 } },
+  { id: 'b2', name: 'Builder 2', state: 'asks', context: 0.12, runsOn: large },
+];
 
-// PACKAGE-BACKED page: the bar + keycap canon and the round button ship in
-// @dizyx/nockerl-react (their contracts live there), so this harness declares no
-// contract of its own. The feed renders real messages.
+const OLDER: ['user' | 'agent', string][] = [
+  ['user', 'How warm was it in the greenhouse last night?'],
+  ['agent', 'Between 14 and 17 degrees. The window at the north side was open until ten.'],
+  ['user', 'Please close it at eight from now on.'],
+  ['agent', 'Done. It closes at eight, and at nine I look once more.'],
+  ['user', 'And the tomatoes?'],
+  ['agent', 'They have enough water until Thursday. The two at the door need a stick.'],
+  ['user', 'What are you doing right now?'],
+];
+const NEWEST: Record<string, string> = {
+  main: 'I am writing the plan for the spring, with everything that the others have found.',
+  pm: 'Nothing is late. The price of the glass has changed, and I have put it into the plan.',
+  b1: 'One subagent counts the seeds, and another one compares the prices.',
+  review: 'Nothing. The last thing that I have read was the plan for the new shelf.',
+  night: 'I could not read the sensor at the door. It has not answered since three o’clock.',
+  b2: 'I am waiting for you. Should the new shelf stand at the wall, or in the middle?',
+};
 
-/**
- * The interactive showcase mounted on the Floating pills page. A contained stage
- * proves the FLOAT: a session-chips bar + a scroll-to-bottom FAB hovering over a
- * scrolling chat feed. Tab, click, and scroll them.
- */
 export default function FloatingPillsDemo() {
-  const [active, setActive] = useState('gateway');
-  const [switches, setSwitches] = useState(0);
+  const [sessions, setSessions] = useState(SESSIONS);
+  const [open, setOpen] = useState('main');
+  const [tool, setTool] = useState<string>();
+  const feed = useRef<HTMLDivElement>(null);
+  const [isAtTheEnd, setAtTheEnd] = useState(false);
+  const [unread, setUnread] = useState(3);
 
-  // The scroll-to-bottom FAB only shows when the feed is scrolled UP, faithful
-  // to the real ChatScreen (it tracks scroll position and hides at the bottom).
-  const feedRef = useRef<HTMLDivElement>(null);
-  const [scrolledUp, setScrolledUp] = useState(true);
-
-  useEffect(() => {
-    const el = feedRef.current;
-    if (!el) return;
-    const onScroll = () => {
-      const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-      setScrolledUp(!atBottom);
-    };
-    onScroll();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const jumpToBottom = () => {
-    const el = feedRef.current;
-    if (!el) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+  const toTheEnd = (behavior?: ScrollBehavior): void => feed.current!.scrollTo({ top: feed.current!.scrollHeight, behavior });
+  const onScroll = ({ currentTarget: box }: UIEvent): void => {
+    const isThere = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+    setAtTheEnd(isThere);
+    if (isThere) setUnread(0);
   };
+  // A chat opens at its newest message. Only the first one begins further up, so that the way there is to be seen.
+  const isFirst = useRef(true);
+  useLayoutEffect(() => {
+    if (!isFirst.current) toTheEnd('instant');
+    isFirst.current = false;
+  }, [open]);
 
-  const select = (slug: string) => {
-    setActive(slug);
-    setSwitches((c) => c + 1);
+  const add = (): void => {
+    const id = `new-${sessions.length}`;
+    setSessions([...sessions, { id, name: 'New', runsOn: large }]);
+    setOpen(id);
+  };
+  // Whatever somebody has seen is not new any more.
+  const go = (id: string): void => {
+    setSessions(sessions.map((one) => (one.id === id && one.state === 'new' ? { ...one, state: 'rests' } : one)));
+    setOpen(id);
   };
 
   return (
-    <div className="nk-fp">
+    <>
       <style>{STYLES}</style>
-
-      <p className="nk-fp__lbl">The sessions, and the way back to the newest message. Both float above the conversation</p>
       <div className="nk-fp__stage">
-        {/* the REAL faceted chat ground */}
         <NockerlFacetedBackground bare aria-hidden="true" />
-        {/* the floating SESSION CHIPS bar is the PROMOTED package container (§2 floating
-            accent border + scroll-aware edge fade + the trailing cyan "+" CTA); this
-            harness adds only the staggered entrance + the float positioning. */}
-        <div className="nk-fp__floataposat nk-fp__floataposat--top">
-          <NockerlSessionChipsBar className="nk-fp__enter" onAdd={() => select('docs')}>
-            {SESSIONS.map((cap, i) => (
-              <SessionKeycap
-                key={cap.slug}
-                cap={cap}
-                index={i}
-                active={active === cap.slug}
-                onSelect={() => select(cap.slug)}
-              />
-            ))}
-          </NockerlSessionChipsBar>
+        <div className="nk-fp__feed" ref={feed} onScroll={onScroll}>
+          {(open in NEWEST ? OLDER : []).map(([from, text]) => (
+            <NockerlMessage key={text} from={from}>
+              {text}
+            </NockerlMessage>
+          ))}
+          <NockerlMessage from="agent">{NEWEST[open] ?? 'Nothing yet. What should I do?'}</NockerlMessage>
         </div>
-
-        {/* the scrolling FEED the bar hovers over */}
-        <div className="nk-fp__feed" ref={feedRef}>
-          <NockerlMessage from="agent">Pulled the SessionChipsBar concept: a flat LazyRow of keycaps.</NockerlMessage>
-          <NockerlMessage from="user">Make the active one lift higher, no glow.</NockerlMessage>
-          <NockerlMessage from="agent">Done. A cyan selection ring + a higher shadow tier.</NockerlMessage>
-          <NockerlMessage from="user">And the context line under each chip?</NockerlMessage>
-          <NockerlMessage from="agent">Cyan → amber → red by usage. No number, just the line.</NockerlMessage>
-          <NockerlMessage from="agent" className="nk-fp__ghost">Scroll up and the jump-to-bottom pill appears.</NockerlMessage>
-          <NockerlMessage from="user" className="nk-fp__ghost">…and hides once you reach the bottom.</NockerlMessage>
-          <NockerlMessage from="agent" className="nk-fp__ghost">Each pill is a real, keyboard-reachable button.</NockerlMessage>
+        <div className="nk-fp__float nk-fp__float--top">
+          <NockerlSessionChipsBar sessions={sessions} open={open} onOpen={go} title="Greenhouse" onAdd={add} tools={TOOLS} tool={tool} onTool={(id) => setTool(id === tool ? undefined : id)} />
         </div>
-
-        {/* the way back to the newest message, shown only while scrolled up */}
-        <div className="nk-fp__floataposat nk-fp__floataposat--bottom">
-          <NockerlJumpToLatest count={3} hidden={!scrolledUp} onClick={jumpToBottom} />
+        <div className="nk-fp__float nk-fp__float--bottom">
+          <NockerlJumpToLatest hidden={isAtTheEnd} count={unread} onClick={() => toTheEnd()} />
         </div>
       </div>
-
-      <p className="nk-fp__count">
-        Open: <b>{active}</b> · changed <b>{switches}</b> {switches === 1 ? 'time' : 'times'}
-      </p>
-    </div>
+    </>
   );
 }

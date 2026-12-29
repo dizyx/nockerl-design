@@ -1,0 +1,178 @@
+// The sessions of a project in one pill: what stays in view, what a mouse, a finger and the keyboard do, and what a narrow window changes. The tests of the
+// Android package say the same about the one there. `bun run pictures:browser`.
+import { afterAll, beforeAll, expect, test } from 'bun:test';
+import type { Shown } from './pill';
+import { open } from './serve';
+
+let page: Awaited<ReturnType<typeof open>>['page'];
+let close: () => Promise<void>;
+beforeAll(async () => void ({ page, close } = await open('pill.tsx')));
+afterAll(() => close());
+
+type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[] };
+const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
+/** Draws it from the beginning, and waits until nothing moves any more. */
+async function show(what: Shown = {}, width = 443): Promise<void> {
+  await page.setViewportSize({ width, height: 300 });
+  await page.evaluate((one) => (globalThis as unknown as OnPage).show(one, true), what);
+  await rests();
+}
+/** Something in the same pill is different now. */
+async function change(what: Shown): Promise<void> {
+  await page.evaluate((one) => (globalThis as unknown as OnPage).show(one, false), what);
+  await rests();
+}
+const rests = (): Promise<unknown> =>
+  page.evaluate(async () => {
+    const row = document.querySelector('.nk-scb__scroll')!;
+    for (let still = 0, at = NaN; still < 6; at = row.scrollLeft) {
+      await new Promise((done) => requestAnimationFrame(done));
+      still = row.scrollLeft === at ? still + 1 : 0;
+    }
+  });
+/** Where something is, by what a screen reader calls it. */
+const placeOf = async (name: string) => (await page.getByRole('button', { name, exact: false }).first().boundingBox())!;
+/** Where the chips can be. In front of the first one and behind the last one, something is free. */
+const row = async () => {
+  const { x, width } = (await page.locator('.nk-scb__scroll').boundingBox())!;
+  return { left: x + 8, right: x + width - 4 };
+};
+const scrollBy = async (by: number): Promise<void> => {
+  await page.evaluate((far) => document.querySelector('.nk-scb__scroll')!.scrollBy({ left: far, behavior: 'instant' }), by);
+  await rests();
+};
+const hand = (name: string) => page.getByRole('button', { name: `${name} waits for an answer`, exact: true }).and(page.locator('.nk-scb__waits'));
+
+test('the open one never leaves, and a click still hits it at the edge', async () => {
+  await show();
+  const before = await placeOf('Main');
+  await scrollBy(200);
+  const now = await placeOf('Main');
+  expect([now.x, now.width]).toEqual([(await row()).left, before.width]);
+  expect((await placeOf('PM')).x).toBeLessThan(now.x);
+  await heard();
+  await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2);
+  expect(await heard()).toEqual(['opens main']);
+});
+
+test('tools and names stay where they are while the sessions go by', async () => {
+  await show();
+  const [tool, title] = [await placeOf('Files'), await placeOf('Greenhouse')];
+  await scrollBy(200);
+  expect([await placeOf('Files'), await placeOf('Greenhouse')]).toEqual([tool, title]);
+});
+
+test('whoever gets opened comes into view, and whoever is open from the beginning is there at once', async () => {
+  const isInView = async (): Promise<boolean> => {
+    const [night, all] = [await placeOf('Night'), await row()];
+    return night.x >= all.left && night.x + night.width <= all.right;
+  };
+  await show();
+  expect(await isInView()).toBe(false);
+  await change({ open: 'night' });
+  expect(await isInView()).toBe(true);
+  // From the beginning nothing glides, so nobody has to wait for it.
+  await page.evaluate(() => (globalThis as unknown as OnPage).show({ open: 'night' }, true));
+  expect(await isInView()).toBe(true);
+});
+
+test('a hand says that somebody waits out of view, and a click on it brings him to the middle', async () => {
+  const states = { night: 'asks', b2: 'rests' } as const;
+  await show({ states });
+  await heard();
+  const at = (await hand('Night').boundingBox())!;
+  expect([at.x + at.width, at.width, at.height]).toEqual([(await row()).right + 4, 40, 40]);
+  await hand('Night').focus();
+  await page.keyboard.press('Enter');
+  await rests();
+  expect(await hand('Night').count()).toBe(0);
+  // Nothing else has happened, and the keyboard has gone along: a second Enter opens him.
+  expect(await heard()).toEqual([]);
+  await page.keyboard.press('Enter');
+  expect(await heard()).toEqual(['opens night']);
+});
+
+test('there is no hand for whoever is in view, and one for whoever is behind the open one', async () => {
+  const states = { pm: 'asks', b2: 'rests' } as const;
+  await show({ states });
+  expect(await hand('PM').count()).toBe(0);
+  await scrollBy(200);
+  expect(await hand('PM').count()).toBe(1);
+  // It stands beside the open one, not on it.
+  const [open, at] = [await placeOf('Main'), (await hand('PM').boundingBox())!];
+  expect(at.x).toBe(open.x + open.width);
+  await change({ states, open: 'pm' });
+  expect(await hand('PM').count()).toBe(0);
+});
+
+test('the keyboard never leads behind the open one', async () => {
+  await show({ open: 'main' });
+  await scrollBy(400);
+  await page.getByRole('button', { name: 'New session' }).focus();
+  const open = await placeOf('Main');
+  for (const name of ['Night', 'Review', 'Builder 2', 'Builder 1', 'PM']) {
+    await page.keyboard.press('Shift+Tab');
+    await rests();
+    expect(await page.evaluate(() => document.activeElement!.getAttribute('aria-label')!.split(',')[0]!)).toBe(name);
+    expect((await placeOf(name)).x).toBeGreaterThanOrEqual(open.x + open.width);
+  }
+});
+
+test('on a phone the pill is as wide as it can be and tools are signs, and with more room it is as wide as what stands in it', async () => {
+  const sizes = async () => [(await page.locator('.nk-scb').boundingBox())!.width, Math.round((await placeOf('Files')).width)];
+  await show({ only: 2 });
+  expect(await sizes()).toEqual([411, 40]);
+  await show({ only: 2 }, 850);
+  const [pill, files] = await sizes();
+  expect([pill! < 500, files! > 70]).toEqual([true, true]);
+  await show({}, 1600);
+  expect((await sizes())[0]).toBe(680);
+});
+
+test('what the open one runs on stands there on a phone only when the budget runs low', async () => {
+  const seen = async (left: number, width: number): Promise<[string, number]> => {
+    await show({ left }, width);
+    const label = page.locator('.nk-edge--lower');
+    return [(await label.isVisible()) ? await label.innerText() : '', (await page.locator('.nk-scb').boundingBox())!.height];
+  };
+  const [bare, named] = [59, 65].map((high) => high - 1); // the edge is 1.5 thick, and here the browser takes 1
+  expect([bare, named]).toEqual([58, 64]);
+  expect(await seen(0.8, 443)).toEqual(['', named!]);
+  expect(await seen(0.8, 850)).toEqual(['Large 2.1 · Personal 2', named! + 6]);
+  expect(await seen(0.12, 443)).toEqual(['Large 2.1 · Personal 2 · 12% left', named! + 6]);
+  await show({ bare: true });
+  expect((await page.locator('.nk-scb').boundingBox())!.height).toBe(bare!);
+});
+
+test('the right button of the mouse and the menu key ask what can be done with a session, and do not open it', async () => {
+  await show();
+  await heard();
+  await page.getByRole('button', { name: 'PM' }).click({ button: 'right' });
+  expect(await heard()).toEqual(['holds pm']);
+  await page.getByRole('button', { name: 'Builder 1' }).focus();
+  await page.keyboard.press('ContextMenu');
+  expect(await heard()).toEqual(['holds b1']);
+});
+
+test('as links, a plain click is for the app, and a new tab for the browser', async () => {
+  await show({ links: true });
+  await heard();
+  const link = page.getByRole('link', { name: 'PM' });
+  await link.click();
+  expect([await heard(), new URL(page.url()).hash]).toEqual([['opens pm'], '']);
+  const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
+  expect([await heard(), new URL(tab.url()).hash]).toEqual([[], '#pm']);
+  await tab.close();
+});
+
+test('from right to left everything is mirrored', async () => {
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  await show({ states: { night: 'asks', b2: 'rests' } });
+  const all = (await page.locator('.nk-scb__scroll').boundingBox())!;
+  const before = await placeOf('Main');
+  expect(before.x + before.width).toBe(all.x + all.width - 8);
+  expect((await hand('Night').boundingBox())!.x).toBe(all.x);
+  await scrollBy(-200);
+  expect(await placeOf('Main')).toEqual(before);
+  await page.evaluate(() => (document.documentElement.dir = ''));
+});
