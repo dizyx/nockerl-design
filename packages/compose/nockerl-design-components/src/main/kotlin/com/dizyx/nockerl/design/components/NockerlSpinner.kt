@@ -51,7 +51,7 @@ fun NockerlSpinner(
                 .then(if (name != null) Modifier.semantics { this.contentDescription = name } else Modifier)
                 .progressSemantics()
                 .size(size.diameter)
-                .turning(TURN_MS)
+                .turning(SPINNER_TURN_MS)
                 .drawBehind {
                     val part = this.size.minDimension / GRID
                     val line = Stroke(size.line * part, cap = StrokeCap.Round)
@@ -60,7 +60,7 @@ fun NockerlSpinner(
                     drawArc(
                         color = color,
                         startAngle = 0f,
-                        sweepAngle = SWEEP,
+                        sweepAngle = SPINNER_SWEEP,
                         useCenter = false,
                         topLeft = center - Offset(radius, radius),
                         size = Size(2 * radius, 2 * radius),
@@ -103,11 +103,11 @@ internal fun Modifier.turning(millis: Int): Modifier {
 }
 
 /** One time around. */
-private const val TURN_MS = 850
+internal const val SPINNER_TURN_MS = 850
 
 /** It is drawn on a square of 24, and the circle in it has a radius of 10, as on the web. */
 private const val GRID = 24f
 private const val RADIUS = 10f
 
 /** Three eighths of the circle. */
-private const val SWEEP = 135.2f
+internal const val SPINNER_SWEEP = 135.2f

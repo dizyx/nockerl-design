@@ -285,7 +285,7 @@ private fun DrawScope.around(
 }
 
 /** From right to left, everything is mirrored. */
-private inline fun DrawScope.inReadingDirection(draw: DrawScope.() -> Unit) =
+internal inline fun DrawScope.inReadingDirection(draw: DrawScope.() -> Unit) =
     if (layoutDirection == LayoutDirection.Rtl) scale(-1f, 1f) { draw() } else draw()
 
 /** The shadow, and the ground on it. */

@@ -307,13 +307,16 @@ private val LINK =
     )
 
 /** Signs as an app brings them: thin lines. */
-internal fun drawing(path: String): ImageVector =
+internal fun drawing(
+    path: String,
+    thick: Float = 2f,
+): ImageVector =
     ImageVector
         .Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
         .addPath(
             pathData = PathParser().parsePathString(path).toNodes(),
             stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
+            strokeLineWidth = thick,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ).build()
