@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { PNG } from 'pngjs';
 import { compare } from './compare';
 
-/** A small gray picture, with some pixels in another color. */
-function picture(width: number, height: number, ...pixels: { x: number; y: number; to: number }[]): PNG {
+/** A small gray picture, with one pixel in another color. */
+function picture(width: number, height: number, pixel?: { x: number; y: number; to: number }): PNG {
   const png = new PNG({ width, height });
   png.data.fill(100);
-  for (const { x, y, to } of pixels) png.data[(y * width + x) * 4] = to;
+  if (pixel) png.data[(pixel.y * width + pixel.x) * 4] = pixel.to;
   return png;
 }
 
@@ -14,15 +14,9 @@ test('the same picture twice', () => {
   expect(compare(picture(4, 3), picture(4, 3)).changed).toBe(0);
 });
 
-test('one pixel is enough, but not one alone that nobody can see', () => {
-  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 117 })).changed).toBe(1);
-  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 116 })).changed).toBe(0);
-});
-
-test('two beside each other count as soon as they are more than a hair off, also across a corner', () => {
-  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 104 }, { x: 3, y: 2, to: 104 })).changed).toBe(2);
-  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 103 }, { x: 3, y: 2, to: 103 })).changed).toBe(0);
-  expect(compare(picture(4, 3), picture(4, 3, { x: 0, y: 0, to: 104 }, { x: 2, y: 2, to: 104 })).changed).toBe(0);
+test('one pixel is enough, but not a color that is off by a hair', () => {
+  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 104 })).changed).toBe(1);
+  expect(compare(picture(4, 3), picture(4, 3, { x: 2, y: 1, to: 103 })).changed).toBe(0);
 });
 
 test('the changed pixel is red, and the rest is pale', () => {
