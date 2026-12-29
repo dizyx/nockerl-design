@@ -9,8 +9,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,22 +32,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -96,9 +89,6 @@ import com.dizyx.nockerl.design.tokens.nockerlHardShadow
  * @param running what still runs, also after the reply. Without a job in it, the pill looks as always.
  * @param onStop stops the reply that is written right now. Without it, there is no "Stop".
  * @param stopping somebody has tapped on "Stop", and the answer is not there yet.
- * @param question something that somebody has to answer. The box opens by itself for it.
- * @param notice something short to know, like that there is no connection. It takes the place of [running] on the line.
- * @param action what the round button does, when that is neither the microphone nor "Send".
  */
 @Composable
 fun NockerlChatInput(
@@ -123,12 +113,9 @@ fun NockerlChatInput(
     running: NockerlRunning? = null,
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
-    question: NockerlQuestion? = null,
-    notice: NockerlNotice? = null,
-    action: NockerlChatAction? = null,
 ) {
-    val onLine = OnLine(question, running, notice, onStop?.let { StopReply(stopping, it) })
-    val (box, onOpenChange) = rememberMessageBox(onLine)
+    val stop = onStop?.let { StopReply(stopping, it) }
+    val (box, onOpenChange) = rememberMessageBox(running, stop)
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -149,7 +136,7 @@ fun NockerlChatInput(
                 Spacer(modifier = Modifier.height(GAP))
             }
             if (attachments.isNotEmpty() || contextAccessory != null) RoomForTags(box)
-            MessageBox(box, onOpenChange) { isBare ->
+            MessageBox(running, stop, box, onOpenChange) { isBare ->
                 ChatInputPill(
                     value = value,
                     onValueChange = onValueChange,
@@ -165,8 +152,6 @@ fun NockerlChatInput(
                     attachContentDescription = attachContentDescription,
                     sendContentDescription = sendContentDescription,
                     micContentDescription = micContentDescription,
-                    action = action,
-                    focus = box.field,
                     isBare = isBare,
                 )
             }
@@ -206,8 +191,6 @@ private fun ChatInputPill(
     attachContentDescription: String,
     sendContentDescription: String,
     micContentDescription: String,
-    action: NockerlChatAction?,
-    focus: FocusRequester,
     isBare: Boolean,
 ) {
     val colors = LocalNockerlColors.current
@@ -252,7 +235,7 @@ private fun ChatInputPill(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.weight(1f).focusRequester(focus),
+                modifier = Modifier.weight(1f),
                 enabled = enabled,
                 placeholder = { Text(text = placeholder, color = colors.onChromeMuted) },
                 maxLines = maxLines,
@@ -272,89 +255,101 @@ private fun ChatInputPill(
 
             Spacer(modifier = Modifier.width(4.dp))
 
-            // All three are always there, and one of them is taken. With a choice in between, Compose would make a new
-            // button when that changes, and somebody with a keyboard would lose his place.
-            val send = {
-                onHaptic(NockerlChatInputHapticEvent.SEND)
-                override = null
-                onSend()
-            }
-            val record = {
-                onHaptic(NockerlChatInputHapticEvent.MIC)
-                onMic()
-            }
-            val changeOver = {
-                onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
-                override = !sendMode
-            }
-            val own =
-                NockerlChatAction(
-                    icon = if (sendMode) Icons.AutoMirrored.Filled.Send else NockerlMicIcon,
-                    contentDescription = if (sendMode) sendContentDescription else micContentDescription,
-                    onClick = if (sendMode) send else record,
-                )
-            RoundButton(
-                action = action ?: own,
-                size = if (action == null) 24.dp else 20.dp,
+            ChatActionButton(
+                sendMode = sendMode,
                 enabled = enabled,
-                onHold = changeOver.takeIf { action == null },
+                sendContentDescription = sendContentDescription,
+                micContentDescription = micContentDescription,
+                onSend = {
+                    onHaptic(NockerlChatInputHapticEvent.SEND)
+                    override = null
+                    onSend()
+                },
+                onMic = {
+                    onHaptic(NockerlChatInputHapticEvent.MIC)
+                    onMic()
+                },
+                onToggle = {
+                    onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
+                    override = !sendMode
+                },
             )
         }
     }
 }
 
 /**
- * @param size how large its sign is.
- * @param onHold what a long press does. Without it, that is the same as a tap.
+ * The trailing 48dp send/mic circle, the one refinement. Tap fires the current
+ * mode; long-press flips it (routed through [longPressPop] for the pop feedback).
+ * The glyph CROSS-FADES + scales between mic and send so the switch is one clean,
+ * legible morph, not a same-color hard-swap.
  */
 @Composable
-private fun RoundButton(
-    action: NockerlChatAction,
-    size: Dp,
+private fun ChatActionButton(
+    sendMode: Boolean,
     enabled: Boolean,
-    onHold: (() -> Unit)?,
+    sendContentDescription: String,
+    micContentDescription: String,
+    onSend: () -> Unit,
+    onMic: () -> Unit,
+    onToggle: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
     val fill =
         if (enabled) colors.accentPrimary else colors.accentPrimary.copy(alpha = DISABLED_ALPHA)
     val glyph = colors.inkOn(fill)
-    val touches = remember { MutableInteractionSource() }
-    // A finger that is already on it does what the button says when it is lifted.
-    val now by rememberUpdatedState(action)
-    val hold by rememberUpdatedState(onHold)
 
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             Modifier
                 .size(48.dp)
-                .ringForKeys(touches, corner = 24.dp)
                 .clip(CircleShape)
                 .background(fill)
-                .semantics { contentDescription = action.contentDescription }
-                .clickable(touches, indication = null, enabled = enabled, role = Role.Button) { now.onClick() }
                 .longPressPop(
                     enabled = enabled,
-                    onTap = { now.onClick() },
-                    onLongPress = { hold?.invoke() ?: now.onClick() },
+                    onTap = { if (sendMode) onSend() else onMic() },
+                    onLongPress = onToggle,
                     rippleColor = glyph,
-                    haptic = onHold != null,
-                ),
+                    haptic = true,
+                ).semantics { contentDescription = if (sendMode) sendContentDescription else micContentDescription },
     ) {
         AnimatedContent(
-            targetState = action.icon to size,
+            targetState = sendMode,
             transitionSpec = {
-                // The new sign grows while the old one shrinks, so that it is one change.
-                val quick = tween<Float>(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)
-                (fadeIn(quick) + scaleIn(quick, initialScale = 0.6f))
-                    .togetherWith(fadeOut(quick) + scaleOut(quick, targetScale = 0.6f))
+                // One clean morph: the incoming glyph fades + scales UP as the
+                // outgoing fades + scales DOWN, on the fast/standard motion tokens.
+                (
+                    fadeIn(tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)) +
+                        scaleIn(
+                            tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
+                            initialScale = 0.6f,
+                        )
+                ).togetherWith(
+                    fadeOut(tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)) +
+                        scaleOut(
+                            tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
+                            targetScale = 0.6f,
+                        ),
+                )
             },
-            label = "round button",
-        ) { (icon, size) -> Icon(icon, contentDescription = null, Modifier.size(size), tint = glyph) }
+            label = "nockerlChatSendMic",
+        ) { isSend ->
+            Icon(
+                imageVector = if (isSend) Icons.AutoMirrored.Filled.Send else NockerlMicIcon,
+                contentDescription = null,
+                tint = glyph,
+            )
+        }
     }
 }
 
-/** Material Icons: mic. The set with it is too large for a package, so its path stands here. */
+/**
+ * The **mic glyph** as a self-contained [ImageVector] (the standard Material mic
+ * path): the send/mic circle needs a microphone, but `Icons.Filled.Mic` lives in
+ * the BANNED icons-extended artifact. Built here from the path data so the
+ * published module stays on icons-core; `Icon` tints the black fill. Material Icons: mic.
+ */
 private val NockerlMicIcon: ImageVector =
     ImageVector
         .Builder(

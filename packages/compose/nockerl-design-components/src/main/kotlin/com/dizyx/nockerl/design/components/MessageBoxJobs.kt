@@ -66,9 +66,9 @@ internal fun JobRows(
                     .fillMaxWidth()
                     .graphicsLayer {
                         state.frame
-                        translationY = state.behind
+                        translationY = (1 - state.heights.lowest).toFloat() * size.height
                     }.verticalScroll(rememberScrollState())
-                    .padding(start = BESIDE_LIST, top = FREE_ABOVE, end = BESIDE_LIST),
+                    .padding(top = FREE_ABOVE),
         ) {
             for (row in state.rows) key(row.job.id) { JobRow(state, row, isLive) }
         }
@@ -91,18 +91,17 @@ private fun JobRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .passesFocusOn(state, state.running, isLive && row.isThere)
                 .clipToBounds()
                 .graphicsLayer {
-                    state.contentFrame
+                    state.rowsFrame
                     alpha = softly(row.seen, 0.45, 1.0).toFloat()
                 }.layout { measurable, space ->
                     val all = measurable.measure(space.copy(minHeight = 0))
-                    row.high.measured(all.height.toDouble())
-                    state.contentFrame
+                    row.measured(all.height)
+                    state.rowsFrame
                     layout(all.width, row.height.roundToInt()) { all.place(0, 0) }
                 }.drawBehind {
-                    state.contentFrame
+                    state.rowsFrame
                     val line = Size(size.width, EDGE.roundToPx().toFloat())
                     drawRect(colors.cardHairline, size = line, alpha = state.seenAbove(row).toFloat())
                 },

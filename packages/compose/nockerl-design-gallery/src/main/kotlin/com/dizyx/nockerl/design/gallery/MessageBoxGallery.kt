@@ -1,24 +1,15 @@
 package com.dizyx.nockerl.design.gallery
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
-import com.dizyx.nockerl.design.components.NockerlApprovalActions
-import com.dizyx.nockerl.design.components.NockerlApprovalAnswer
-import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlChip
-import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
-import com.dizyx.nockerl.design.components.NockerlNotice
-import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
 import com.dizyx.nockerl.design.components.NockerlToolFamily
@@ -102,65 +93,6 @@ private fun BoxesBelowSomething() {
     }
 }
 
-/** A command that somebody has to allow, something that would get lost, and a question that was put away. */
-@ShowkaseComposable(name = "ChatInput · A question", group = GROUP)
-@Preview
-@Composable
-fun GalleryChatInputAsks() = BoxesThatAsk()
-
-@ShowkaseComposable(name = "ChatInput · A question 850dp", group = GROUP, widthDp = FOLDABLE)
-@Preview(widthDp = FOLDABLE)
-@Composable
-fun GalleryChatInputAsksFoldable() = BoxesThatAsk()
-
-@Composable
-private fun BoxesThatAsk() {
-    ChatStage {
-        Box(above = 190, question = Command, stops = true)
-        Box(above = 220, text = "Not this one, please", question = Lost, running = Running, stops = true)
-        Box(question = Command.copy(expanded = false), running = Running, stops = true)
-        Column(Modifier.width(340.dp)) {
-            Box(question = Command.copy(expanded = false), running = Running, stops = true)
-        }
-    }
-}
-
-/** A script with much to read. Only that scrolls, and the answers are always in view. */
-@ShowkaseComposable(name = "ChatInput · A long question", group = GROUP)
-@Preview
-@Composable
-fun GalleryChatInputAsksMuch() {
-    val script = List(80) { "echo \"Line ${it + 1}\"" }.joinToString("\n")
-    val question = Command.copy(title = "Run this script?", content = { Code(script) }, riskNote = Lost.riskNote)
-    ChatStage { Box(above = 560, question = question) }
-}
-
-/** Something short to know, and what the round button does then. */
-@ShowkaseComposable(name = "ChatInput · A notice", group = GROUP)
-@Preview
-@Composable
-fun GalleryChatInputNotice() = BoxesWithNotices()
-
-@ShowkaseComposable(name = "ChatInput · A notice 850dp", group = GROUP, widthDp = FOLDABLE)
-@Preview(widthDp = FOLDABLE)
-@Composable
-fun GalleryChatInputNoticeFoldable() = BoxesWithNotices()
-
-@Composable
-private fun BoxesWithNotices() {
-    val finish = NockerlChatAction(CheckIcon, "Finish the recording") {}
-    val again = NockerlChatAction(RefreshIcon, "Try again") {}
-    val closed = Command.copy(expanded = false)
-    ChatStage {
-        Box(above = 16, chip = "0:12", action = finish, stops = true)
-        Box(notice = NoText, action = again)
-        Box(notice = NockerlNotice("No connection", icon = OfflineIcon), running = Running)
-        Box(notice = NockerlNotice("The new version is there"), stops = true)
-        Box(notice = NoText, question = closed, stops = true)
-        Column(Modifier.width(340.dp)) { Box(notice = NoText, question = closed, stops = true) }
-    }
-}
-
 /** @param above how much is free above it. What opens has no room of its own. */
 @Composable
 private fun Box(
@@ -172,9 +104,6 @@ private fun Box(
     photos: Int = 0,
     chip: String? = null,
     enabled: Boolean = true,
-    question: NockerlQuestion? = null,
-    notice: NockerlNotice? = null,
-    action: NockerlChatAction? = null,
 ) {
     val colors = LocalNockerlColors.current
     Spacer(modifier = Modifier.height(above.dp))
@@ -190,14 +119,8 @@ private fun Box(
         running = running,
         onStop = if (stops) ({}) else null,
         stopping = stopping,
-        question = question,
-        notice = notice,
-        action = action,
     )
 }
-
-@Composable
-private fun Code(code: String) = NockerlCodeBlock(code, size = NockerlCodeBlockSize.SLIM)
 
 private val Jobs =
     listOf(
@@ -221,39 +144,3 @@ private val Jobs =
     )
 
 private val Running = NockerlRunning(Jobs, line = "2 running", time = "3:30 PM")
-
-private val Command =
-    NockerlQuestion(
-        id = "command",
-        line = "1 question",
-        title = "Run this command?",
-        content = { Code("bun run test --only storage\nbun run build") },
-        actions = {
-            val always = NockerlApprovalAnswer("Always allow") {}
-            NockerlApprovalActions("Allow", {}, {}, cancelLabel = "Deny", others = listOf(always))
-        },
-        expanded = true,
-    )
-
-private val Lost =
-    NockerlQuestion(
-        id = "lost",
-        line = "3 questions",
-        title = "Overwrite a branch on GitHub?",
-        at = 2,
-        of = 3,
-        onMove = {},
-        content = { Code("git push --force origin new-login") },
-        riskNote = "2 commits of 27 December get lost",
-        actions = { NockerlApprovalActions("Allow once", {}, {}, cancelLabel = "Deny", neutral = true) },
-        expanded = true,
-    )
-
-private val NoText = NockerlNotice("The recording gave no text", isError = true, onDismiss = {})
-
-private val CheckIcon = drawing("M20 6 9 17l-5-5")
-private val OfflineIcon =
-    drawing(
-        "M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5" +
-            "M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20",
-    )
