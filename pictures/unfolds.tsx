@@ -4,7 +4,7 @@
 import { fonts } from './look';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { useState } from 'react';
+import { isValidElement, useState } from 'react';
 import type { ReactNode } from 'react';
 import { NockerlCodeBlock, NockerlDiff, NockerlIcon, NockerlMessage, NockerlSubagentCall, NockerlSubagentCard, NockerlSubagentStep, NockerlThinking, NockerlToolCard, NockerlTree } from '../packages/react/src/index';
 
@@ -33,11 +33,19 @@ const PARTS: Record<string, ReactNode> = {
   'a folder': <Files key="x" />,
   'a call of a model': <NockerlSubagentCall key="x" name="coder-small" status="done">{LONG}</NockerlSubagentCall>,
   'a long text': <NockerlSubagentCard key="x" title="Read the notes" status="done" result={LONG} />,
+  'a note from somebody else': (
+    <NockerlMessage key="x" from="other" sender={{ name: 'Releases' }}>
+      {LONG}
+    </NockerlMessage>
+  ),
   'long code': <NockerlCodeBlock key="x" filename="Output" code={CODE} maxLines={12} />,
   'long code whose lines break': <NockerlCodeBlock key="x" filename="Output" code={LONG} maxLines={3} wrap />,
   'a long diff': <NockerlDiff key="x" path="a.txt" before="" after={CODE} maxLines={12} />,
   'a diff with folded lines': <NockerlDiff key="x" path="a.txt" before={changed.replaceAll(' is new', '')} after={changed} maxLines={12} />,
 };
+
+/** Everything stands in a reply, and a note is a message of its own. */
+const inMessage = (part: ReactNode): ReactNode => (isValidElement(part) && part.type === NockerlMessage ? part : <NockerlMessage from="agent">{part}</NockerlMessage>);
 
 const picture = document.getElementById('picture')!;
 picture.className = 'chat';
@@ -48,7 +56,7 @@ const draw = (name: string, inside: boolean): void =>
     root.render(
       <div key={shown} id="scroller" style={inside ? { height: 560, marginTop: 60, overflowY: 'auto' } : undefined}>
         <div style={{ height: 1200 }} />
-        <NockerlMessage from="agent">{PARTS[name]}</NockerlMessage>
+        {inMessage(PARTS[name])}
         <div style={{ height: 1600 }} />
       </div>,
     ),

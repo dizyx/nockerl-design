@@ -104,6 +104,81 @@ const messageLarge: Scene = {
   ),
 };
 
+const book = <NockerlIcon path="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />;
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+/** What comes from somewhere else. A text is cut after three lines: with dots, or with an end that fades where no browser can put dots. */
+const messageOthers: Scene = {
+  name: 'message-others',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => {
+    const releases = { name: 'Releases', of: 'Bookshop', icon: book, onOpen: () => {} };
+    return (
+      <>
+        <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>
+          Tell me when the new version is out. {LONG}
+        </NockerlMessage>
+        <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '4s']}>
+          I look at it every ten minutes.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} onCopy={() => {}} meta={['10:31 AM']}>
+          <p>Version 2.4 is out.</p>
+          <p>{LONG}</p>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="first">
+          Version 2.5 comes on Friday.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="middle">
+          {LONG}
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="last" meta={['10:33 AM']}>
+          And 2.6 a week later.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'A script', icon: terminal }} waits="whenDone" onWaitsChange={() => {}}>
+          <NockerlProse>
+            <p>Three things are left:</p>
+            <ul>
+              <li>the prices of the used books</li>
+              <li>
+                the pictures for the <strong>first</strong> page, which are still the ones of last winter, and nobody has said which ones come next
+              </li>
+              <li>the opening hours</li>
+              <li>the page about the shop</li>
+            </ul>
+          </NockerlProse>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Orders', of: 'Bookshop', onOpen: () => {} }}>
+          <NockerlProse>
+            <NockerlProseTable>
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Sold</th>
+                </tr>
+              </thead>
+              <tbody>
+                {['The Long Winter', 'A Walk in the Hills', 'Bread at Home', 'Small Gardens'].map((title, i) => (
+                  <tr key={title}>
+                    <td>{title}</td>
+                    <td>{40 - 7 * i}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </NockerlProseTable>
+          </NockerlProse>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Tests', href: '#tests' }} selected>
+          <NockerlCodeBlock filename="Output" code={OUTPUT} maxLines={12} />
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Everything about the shelves and the boxes', of: 'Bookshop in the old town', icon: book, onOpen: () => {} }} media={<div style={{ width: 160, height: 90, borderRadius: 12, background: 'var(--color-accent-tertiary)' }} />}>
+          With a photo
+        </NockerlMessage>
+        <NockerlSystemLine text="Timer" icon={clock} line="Look whether the version is out" time="10:41 AM" />
+      </>
+    );
+  },
+};
+
 const compact = <NockerlIcon path="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />;
 const systemLine: Scene = {
   name: 'system-line',
@@ -554,4 +629,4 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
