@@ -53,9 +53,9 @@ describe('what somebody searches for', () => {
 });
 
 test('how a row sounds: first its sign, then its words', () => {
-  const budget: NockerlInboxEntry = { id: '1', name: 'The wood runs out tonight', state: 'new', flag: 'important', from: 'Mountain hut', ago: '3 hours', at: 'Today, 9:12 AM' };
-  const said = (changed: Partial<NockerlInboxEntry>): string => saidOf({ ...budget, flag: undefined, ...changed });
-  expect(saidOf(budget)).toBe('New, The wood runs out tonight, Important, Mountain hut, 3 hours');
+  const wood: NockerlInboxEntry = { id: '1', name: 'The wood runs out tonight', state: 'new', flag: 'important', from: 'Mountain hut', ago: '3 hours', at: 'Today, 9:12 AM' };
+  const said = (changed: Partial<NockerlInboxEntry>): string => saidOf({ ...wood, flag: undefined, ...changed });
+  expect(saidOf(wood)).toBe('New, The wood runs out tonight, Important, Mountain hut, 3 hours');
   expect(said({ state: 'waits' })).toBe('Waits for you, The wood runs out tonight, Mountain hut, 3 hours');
   expect(said({ kind: 'failed', fresh: '1 new' })).toBe('Failed, The wood runs out tonight, Mountain hut, 3 hours, 1 new');
   expect(said({ kind: 'timer' })).toBe('New, The wood runs out tonight, Mountain hut, 3 hours');
