@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NockerlIconButton } from '../primitives/IconButton.js';
 import type { NockerlTool } from '../sessions.js';
 import { NockerlPane, type NockerlPaneProps } from './Pane.js';
 
@@ -53,7 +54,7 @@ test('something that is open in there leads back to its page', async () => {
 test('there is only an x when somebody can put it away, and the buttons of the app stand before it', async () => {
   let gone = 0;
   const buttons = (card: HTMLElement): (string | null)[] => [...card.querySelectorAll('button:not([role="tab"])')].map((one) => one.getAttribute('aria-label'));
-  const plus = <button type="button" aria-label="A new task" />;
+  const plus = <NockerlIconButton icon={<svg />} label="A new task" onClick={() => undefined} />;
   expect(buttons(await draw({ actions: plus }))).toEqual(['A new task']);
   const card = await draw({ actions: plus, onDismiss: () => (gone += 1) });
   expect(buttons(card)).toEqual(['A new task', 'Close']);

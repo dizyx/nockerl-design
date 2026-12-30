@@ -106,7 +106,7 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
   );
 }
 
-/** CONTAINER of the app's own buttons. OWNS button: a word that is large when it is open is no NockerlButton. */
-export const compose = { slots: { actions: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
+/** CONTAINER of the app's own buttons. OWNS button, tablist and tab: its words are tabs without a line below them, and the open one is large. */
+export const compose = { slots: { actions: { accepts: '*' } }, owns: ['button', 'role=tab', 'role=tablist'] } satisfies ComposeContract;
 
 export default PaneHead;
