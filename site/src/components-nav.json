@@ -44,6 +44,10 @@
         "slug": "components/photos"
       },
       {
+        "label": "File",
+        "slug": "components/file-viewer"
+      },
+      {
         "label": "Tool card",
         "slug": "components/tool-card"
       },

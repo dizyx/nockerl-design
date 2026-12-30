@@ -188,3 +188,75 @@ test.each(WAYS)('code that comes from a server %s gets its colors, too', async (
   expect(rows.every(([, colored]) => colored === 1)).toBe(true);
   expect((await file()).rows).toBeLessThan(500);
 });
+
+// ─── a whole file ────────────────────────────────────────────────────────────
+
+interface Seen {
+  top: number;
+  high: number;
+  marked?: string;
+  rows: number;
+  colored: number;
+  down: number;
+}
+/** Shows a whole file, and says what is in its first picture. */
+const showPage = (props: NockerlCodeBlockProps, again = false, later = false): Promise<Seen> =>
+  page.evaluate(
+    ([next, key, isLater]) => (globalThis as unknown as { showPage: (props: unknown, key: string, later: boolean) => Promise<Seen> }).showPage(next, key, isLater),
+    [props, String(again ? boxes : ++boxes), later] as const,
+  );
+
+test.each(WAYS)('a whole file %s begins at the line that it is about, and its first picture has all colors', async (_, props) => {
+  const seen = await showPage({ ...props(long), highlightLines: [2510, 2500] });
+  expect([seen.high, seen.marked]).toEqual([660, '2500']);
+  expect(Math.abs(seen.top - seen.high / 3)).toBeLessThanOrEqual(1);
+  expect(seen.rows).toBeGreaterThanOrEqual(29);
+  expect(seen.colored).toBe(seen.rows);
+  await drawn();
+
+  // Somebody still writes it. Whoever reads stays where he is.
+  await page.evaluate(() => (document.querySelector('.nk-code__scroll')!.scrollTop = 1000));
+  expect((await showPage({ ...props([...long, line(5001)]), highlightLines: [2510, 2500] }, true)).down).toBe(1000);
+  // Another line of the same file.
+  const other = await showPage({ ...props(long), highlightLines: [4000] }, true);
+  expect([other.marked, other.colored]).toEqual(['4000', other.rows]);
+  expect(Math.abs(other.top - other.high / 3)).toBeLessThanOrEqual(1);
+});
+
+test.each(WAYS)('it does so %s as soon as its place is shown, as in a dialog that has just opened', async (_, props) => {
+  const seen = await showPage({ ...props(long), highlightLines: [2500] }, false, true);
+  expect([seen.marked, seen.colored, Math.abs(seen.top - seen.high / 3) <= 1]).toEqual(['2500', seen.rows, true]);
+  // It does that once. Another size of its place takes nobody away from where he reads.
+  await page.evaluate(() => {
+    document.querySelector('.nk-code__scroll')!.scrollTop = 1000;
+    document.getElementById('place')!.style.height = '500px';
+  });
+  await drawn();
+  expect(await page.evaluate(() => document.querySelector('.nk-code__scroll')!.scrollTop)).toBe(1000);
+});
+
+test('a line near the beginning stands where it is, and one that is not there changes nothing', async () => {
+  const [, props] = WAYS[0]!;
+  const near = await showPage({ ...props(long), highlightLines: [4] });
+  expect([near.marked, near.down]).toEqual(['4', 0]);
+  for (const highlightLines of [[], [9000], [0]]) expect(await showPage({ ...props(long.slice(0, 120)), highlightLines })).toMatchObject({ marked: undefined, down: 0 });
+  // A piece of a file that begins with line 100.
+  const piece = await showPage({ ...props(long.slice(0, 150)), firstLine: 100, highlightLines: [200] });
+  expect([piece.marked, Math.abs(piece.top - piece.high / 3) <= 1]).toEqual(['200', true]);
+});
+
+test('also when long lines break, and then each of them is higher', async () => {
+  const code = Array.from({ length: 150 }, (_, i) => `${i + 1} ${'word '.repeat(60)}`).join('\n');
+  const seen = await showPage({ code, wrap: true, showLineNumbers: true, highlightLines: [120] });
+  expect([seen.marked, Math.abs(seen.top - seen.high / 3) <= 1]).toEqual(['120', true]);
+});
+
+test('a whole file scrolls by itself, and its bars stand at the edge of its place', async () => {
+  const [, props] = WAYS[0]!;
+  await showPage(props(long));
+  const { box, inner, page: whole } = await page.evaluate(() => {
+    const one = document.querySelector('.nk-code__scroll')!;
+    return { box: [one.clientHeight, one.scrollWidth > one.clientWidth], inner: one.scrollHeight, page: document.documentElement.scrollHeight <= innerHeight };
+  });
+  expect([box, inner, whole]).toEqual([[660, true], 5000 * 22 + 16, true]);
+});

@@ -123,6 +123,10 @@ declare function reload(): void;
 // == file-explorer
 declare function load(): void;
 
+// == file-viewer
+declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
+declare function isInTheProject(path: string): boolean;
+
 // == form-layout
 declare function save(event: import('react').FormEvent): void;
 declare function cancel(): void;

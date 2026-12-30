@@ -17,6 +17,8 @@ export interface NavRoom {
   /** Where the line is with all names, and whether the page then stands beside it. */
   outBase: number;
   isBeside: boolean;
+  /** Where the line is with the list of all projects. */
+  allBase: number;
   /** The middle of each sign, along the line. */
   at: ReadonlyMap<string, number>;
   /** Whoever has no room. */
@@ -101,6 +103,9 @@ const BESIDE = 32;
 /** So far from the side the names begin, and so much room they have. */
 export const NAMES = 84;
 const WITH_NAMES = 284;
+/** The same for the list of all projects. It stands beside the signs, too. */
+export const ALL_NAMES = 82;
+const WITH_ALL = 442;
 
 /** How high the head of a small window is. The line is its lower edge. */
 export const NAV_HEAD = 54;
@@ -111,14 +116,17 @@ export const LIST_PLACES = 64;
 /** A wide window has the line at its side, and a small one across its top. The `open` page never leaves it. */
 export function roomOn(on: OnNavLine, width: number, height: number, open: string): NavRoom {
   if (width >= WIDE_ENOUGH) {
-    const outBase = Math.min(NAMES + WITH_NAMES, width - NAV_PITCH);
-    return { isSide: true, width, height, base: FROM_SIDE, strip: FROM_SIDE + BESIDE, outBase, isBeside: width >= WIDE_FOR_NAMES, ...downTheSide(on, height, open) };
+    const [outBase, allBase] = [NAMES + WITH_NAMES, WITH_ALL].map((far) => Math.min(far, width - NAV_PITCH)) as [number, number];
+    return { isSide: true, width, height, base: FROM_SIDE, strip: FROM_SIDE + BESIDE, outBase, isBeside: width >= WIDE_FOR_NAMES, allBase, ...downTheSide(on, height, open) };
   }
   // The list with all names goes down as far as it needs, but one always sees some of the page.
   const list = LIST_HEAD + (on.projects.length + Number(on.hasPlus)) * NAV_PITCH + LIST_PLACES;
   const outBase = Math.max(NAV_HEAD, Math.min(list, height - 2 * NAV_PITCH));
-  return { isSide: false, width, height, base: NAV_HEAD, strip: NAV_HEAD, outBase, isBeside: false, ...acrossTheTop(on, width, open) };
+  return { isSide: false, width, height, base: NAV_HEAD, strip: NAV_HEAD, outBase, isBeside: false, allBase: height - NAV_PITCH, ...acrossTheTop(on, width, open) };
 }
+
+/** The sign that the list of all projects stands behind. */
+export const leadsToAll = ({ at }: Pick<NavRoom, 'at'>): string => (at.has(PLUS.id) ? PLUS.id : DOTS.id);
 
 /** Whoever has no sign of his own is behind the dots, or behind the plus. */
 export const placeOf = ({ at }: Pick<NavRoom, 'at'>, id: string): number => at.get(id) ?? at.get(DOTS.id) ?? at.get(PLUS.id) ?? FIRST;

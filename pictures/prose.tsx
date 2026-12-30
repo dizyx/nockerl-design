@@ -78,6 +78,25 @@ const showList = (density: NockerlProseDensity) =>
     density,
   );
 
+/** A file that somebody reads, with a chapter and a table. */
+const showRead = () =>
+  show(
+    <>
+      <h1>The title</h1>
+      <p>The first words.</p>
+      <h2>A chapter</h2>
+      <p>More of them.</p>
+      <NockerlProseTable>
+        <tbody>
+          <tr>
+            <td>A cell</td>
+          </tr>
+        </tbody>
+      </NockerlProseTable>
+    </>,
+    'page',
+  );
+
 const SIGN = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="8"/%3E%3C/svg%3E';
 /** What a browser gives to a text by itself, and what the reset of a page can take away. */
 const showEverything = () =>
@@ -199,4 +218,4 @@ const showPlain = (width: number) =>
     </NockerlSubagentCall>,
   );
 
-Object.assign(globalThis, { showTable, showHeadings, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask });
+Object.assign(globalThis, { showTable, showHeadings, showList, showTasks, showEverything, showPlain, showCode, showCodeInCard, showTask, showRead });

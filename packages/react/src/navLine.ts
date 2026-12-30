@@ -68,12 +68,27 @@ export interface OnNavLine {
   projects: readonly NavSign[];
   /** The pages at the end of the line, like the inbox. */
   places: readonly NavSign[];
+  /** Every organization with all of its projects, also with the ones that are not on the line. */
+  groups: readonly NavSignGroup[];
   /** Whether somebody can put one more project on it. */
   hasPlus: boolean;
+  /** Whether somebody can take one off. The last one stays. */
+  hasCrosses: boolean;
+}
+
+export interface NavSignGroup {
+  name: string;
+  projects: readonly NavSign[];
+}
+
+/** What somebody can do with the projects on the line. */
+export interface NavLineCan {
+  add?: boolean | undefined;
+  close?: boolean | undefined;
 }
 
 /** All that the app has given, with letters for whoever has none. */
-export function signsOf(projects: readonly NockerlNavStop[], places: readonly NockerlNavStop[] = [], groups: readonly NockerlNavGroup[] = []): OnNavLine {
+export function signsOf(projects: readonly NockerlNavStop[], places: readonly NockerlNavStop[] = [], groups: readonly NockerlNavGroup[] = [], can: NavLineCan = {}): OnNavLine {
   const whose = new Map(groups.flatMap(({ name, projects: its }) => its.map(({ id }): [string, string] => [id, name])));
   const lettersFor = (stops: readonly NockerlNavStop[]): Map<string, string> => {
     const letters = lettersOf(stops.map(({ name }) => name), stops.map(({ id }) => whose.get(id)), stops.map((stop) => stop.letters));
@@ -83,10 +98,13 @@ export function signsOf(projects: readonly NockerlNavStop[], places: readonly No
   const all = new Map<string, NockerlNavStop>();
   for (const stop of [...groups.flatMap((group) => group.projects), ...projects]) if (!all.has(stop.id)) all.set(stop.id, stop);
   const [ofProjects, ofPlaces] = [lettersFor([...all.values()]), lettersFor(places)];
+  const project = (stop: NockerlNavStop): NavSign => ({ kind: 'project', id: stop.id, stop, letters: ofProjects.get(stop.id), group: whose.get(stop.id) });
   return {
-    projects: projects.map((stop) => ({ kind: 'project', id: stop.id, stop, letters: ofProjects.get(stop.id), group: whose.get(stop.id) })),
+    projects: projects.map(project),
     places: places.map((stop) => ({ kind: 'place', id: stop.id, stop, letters: ofPlaces.get(stop.id) })),
-    hasPlus: false,
+    groups: groups.map((group) => ({ name: group.name, projects: group.projects.map(project) })),
+    hasPlus: !!can.add && groups.length > 0,
+    hasCrosses: !!can.close && projects.length > 1,
   };
 }
 
