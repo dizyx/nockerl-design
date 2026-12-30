@@ -3424,6 +3424,13 @@
           "description": "Called with the <code>id</code> of a photo when somebody clicks on it. Without it, the photo opens as large as the window."
         },
         {
+          "name": "onRetry",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a photo that could not be loaded, when somebody wants to try it again. Its <code>content</code> is created once more by itself, so an <code>&lt;img&gt;</code> loads again."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -6773,7 +6780,7 @@
       ]
     },
     "NockerlNotice": {
-      "file": "packages/react/src/behaviors/MessageLine.tsx",
+      "file": "packages/react/src/behaviors/LineNotice.tsx",
       "propsType": "NockerlNotice",
       "extendsClause": null,
       "props": [
@@ -6783,6 +6790,13 @@
           "optional": false,
           "default": null,
           "description": "In a few words: \"The recording gave no text\"."
+        },
+        {
+          "name": "fullText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "All of it: what has happened, and what somebody can do now. With it, a click on the tag opens the box, and there it stands."
         },
         {
           "name": "icon",
@@ -6803,7 +6817,21 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Shows a small cross, and is called when somebody clicks on it."
+          "description": "Shows a small cross, and is called when somebody clicks on it. While the box is open for it, an arrow stands in that place."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the box is open for it, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the box opens or closes for it, also when it closes because the notice is gone."
         }
       ]
     },
@@ -6880,7 +6908,14 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "It is no longer stored. A photo that cannot be loaded says the same by itself."
+          "description": "It is no longer stored. Its place says so, and there is nothing to try again."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It could not be loaded. Its place says so, and a click tries it again. An <code>&lt;img&gt;</code> that does not arrive says that by itself, so this is for any other <code>content</code>."
         }
       ]
     },

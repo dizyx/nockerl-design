@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { BETWEEN, hiddenAt, mostOf, onward, PHOTO_HIGH, places, roomFor, stopAt, type PhotoRoom } from '../photoPlaces.js';
 import type { NockerlPhoto } from '../photo.js';
@@ -23,6 +24,8 @@ export interface NockerlPhotosProps {
   photos: NockerlPhoto[];
   /** Called with the `id` of a photo when somebody clicks on it. Without it, the photo opens as large as the window. */
   onOpen?: ((id: string) => void) | undefined;
+  /** Called with the `id` of a photo that could not be loaded, when somebody wants to try it again. Its `content` is created once more by itself, so an `<img>` loads again. */
+  onRetry?: ((id: string) => void) | undefined;
   /** Extra class on the strip. */
   className?: string | undefined;
 }
@@ -53,10 +56,19 @@ export const NOCKERL_PHOTOS_STYLES = `
 .nk-photos__whole { position: absolute; }
 .nk-photos__whole > * { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
 .nk-photos__whole > .nk-photos__loading { position: absolute; inset: 0; border-radius: 0; }
-.nk-photos__gone { box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: var(--space-2); width: 100%; height: 100%; padding: var(--space-2); color: var(--color-on-card-muted);
+.nk-photos__gone { container: nk-photos-gone / size; box-sizing: border-box; display: grid; place-content: center; width: 100%; height: 100%; padding: var(--space-1); color: var(--color-on-card-muted);
   font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); text-align: center; }
-.nk-photos__gone svg { display: block; width: var(--icon-xl); height: var(--icon-xl); }
+.nk-photos__says { display: grid; justify-items: center; gap: var(--space-2); }
+.nk-photos__says svg { display: block; width: var(--icon-xl); height: var(--icon-xl); }
 .nk-photos__one--gone { cursor: default; }
+/* One that could not be loaded is a button all over, and what it does is brighter than what has happened. */
+.nk-photos__one--failed { cursor: pointer; }
+.nk-photos__one--failed .nk-photos__says svg { color: var(--color-on-card); }
+.nk-photos__again { display: block; margin-top: var(--space-1); color: var(--color-accent-primary); }
+.nk-photos__one--failed:hover .nk-photos__again { color: var(--color-accent-primary-hi); }
+/* A narrow one, like the picture of a phone, has only room for what has happened, and the sign says the rest. In a low one, the words stand beside the sign. */
+@container nk-photos-gone (width < 5rem) { .nk-photos__again { display: none; } }
+@container nk-photos-gone (height < 5rem) { .nk-photos__says { grid-auto-flow: column; align-items: center; text-align: start; } }
 .nk-photos__more { all: unset; box-sizing: border-box; position: absolute; z-index: 1; top: calc(50% - var(--space-4)); display: flex; align-items: center; gap: calc(var(--space-0-5) + var(--space-px)); height: var(--space-8); padding: 0 calc(var(--space-2) + var(--space-px)) 0 calc(var(--space-3) - var(--space-px)); border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill);
   background: var(--color-chrome-surface); color: var(--color-on-chrome); font: var(--font-weight-label) calc(var(--font-size-12) + var(--space-px))/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); cursor: pointer; }
 /* A finger needs 48. */
@@ -68,15 +80,25 @@ export const NOCKERL_PHOTOS_STYLES = `
 .nk-photos__more svg { display: block; width: var(--icon-md); height: var(--icon-md); }
 `;
 
+// Lucide: rotate-cw.
+const AGAIN = <NockerlIcon path="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5" />;
 // Lucide: image-off.
 const GONE = <NockerlIcon path="M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5 6 21M18 12l3 3M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9" />;
 
 /** What a photo has said about itself: that it is still on its way, how large it is, or that it cannot be loaded. */
-type Learned = { width: number; height: number } | 'loading' | 'gone';
+type Learned = { width: number; height: number } | 'loading' | 'failed';
 
-/** The pictures tell when they are there. Those events do not rise up, so they are caught on their way down. */
-function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]): Map<string, Learned> {
+/** The pictures tell when they are there. Those events do not rise up, so they are caught on their way down. `again` forgets that one has failed, so it is created once more. */
+function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]) {
   const [learned, setLearned] = useState(new Map<string, Learned>());
+  const [tries, setTries] = useState(0);
+  /** The ones that somebody has tried again, until they say how it went. */
+  const waits = useRef(new Set<string>());
+  const again = (id: string): void => {
+    waits.current.add(id);
+    setLearned((all) => new Map([...all].filter(([one]) => one !== id)));
+    setTries((all) => all + 1);
+  };
   const ids = photos.map(({ id }) => id).join(' ');
   useLayoutEffect(() => {
     const box = strip.current;
@@ -86,17 +108,23 @@ function useLearned(strip: RefObject<HTMLElement | null>, photos: NockerlPhoto[]
       const id = picture.closest<HTMLElement>('[data-photo]')?.dataset['photo'];
       if (id === undefined) return;
       const { complete, naturalWidth: width, naturalHeight: height } = picture;
-      setLearned((all) => new Map(all).set(id, width > 0 ? { width, height } : complete ? 'gone' : 'loading'));
+      setLearned((all) => new Map(all).set(id, width > 0 ? { width, height } : complete ? 'failed' : 'loading'));
     };
     const hear = (event: Event): void => learn(event.target);
     for (const name of ['load', 'error']) box.addEventListener(name, hear, true);
-    // Some of them may have been quicker than this part.
+    // Some of them may have been quicker than this part, and one that is tried again has not said a word yet.
     box.querySelectorAll('img').forEach(learn);
     return () => {
       for (const name of ['load', 'error']) box.removeEventListener(name, hear, true);
     };
-  }, [strip, ids]);
-  return learned;
+  }, [strip, ids, tries]);
+
+  // Whoever has tried it again and does not see it hears that it has not worked.
+  const announce = useAnnounce();
+  useEffect(() => {
+    for (const { id, alt } of photos) if (learned.get(id) === 'failed' && waits.current.delete(id)) announce(`${alt}: not loaded`);
+  }, [announce, learned, photos]);
+  return { learned, again };
 }
 
 interface Shape {
@@ -104,22 +132,44 @@ interface Shape {
   size: { width: number; height: number } | undefined;
   room: PhotoRoom;
   isGone: boolean;
+  hasFailed: boolean;
   isLoading: boolean;
 }
 
 function shapeOf({ width, height, ...photo }: NockerlPhoto, learned: Learned | undefined, isAlone: boolean): Shape {
   const size = width && height ? { width, height } : typeof learned === 'object' ? learned : undefined;
-  const isGone = !!photo.isGone || learned === 'gone';
-  return { size, room: isGone ? GONE_ROOM : roomFor(size ?? { width: PHOTO_HIGH, height: PHOTO_HIGH }, isAlone), isGone, isLoading: learned === 'loading' };
+  const isGone = !!photo.isGone;
+  const hasFailed = !isGone && (!!photo.hasFailed || learned === 'failed');
+  // One that can still arrive keeps the place that it has then, and says in all of it that it has not.
+  const room = isGone ? GONE_ROOM : roomFor(size ?? { width: PHOTO_HIGH, height: PHOTO_HIGH }, isAlone);
+  return { size, room: hasFailed ? { ...room, photo: room } : room, isGone, hasFailed, isLoading: learned === 'loading' };
 }
+
+/** How the place of a photo looks, and what a screen reader hears about it. */
+const lookOf = ({ isGone, hasFailed }: Shape): string => ['nk-photos__one', isGone && 'nk-photos__one--gone', hasFailed && 'nk-photos__one--failed'].filter(Boolean).join(' ');
+const saidOf = ({ alt }: NockerlPhoto, { isGone, hasFailed }: Shape): string => (isGone ? `${alt}, no longer stored` : hasFailed ? `${alt}, not loaded, try again` : alt);
 
 /** What stands in the place of one photo. */
 function Whole({ photo, shape }: { photo: NockerlPhoto; shape: Shape }) {
   if (shape.isGone)
     return (
       <span className="nk-photos__gone">
-        {GONE}
-        No longer stored
+        <span className="nk-photos__says">
+          {GONE}
+          No longer stored
+        </span>
+      </span>
+    );
+  if (shape.hasFailed)
+    return (
+      <span className="nk-photos__gone">
+        <span className="nk-photos__says">
+          {AGAIN}
+          <span>
+            Not loaded
+            <span className="nk-photos__again">Try again</span>
+          </span>
+        </span>
       </span>
     );
   return (
@@ -197,15 +247,20 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
   return { hidden, goTo, moving };
 }
 
+interface AloneProps extends Pick<StripProps, 'strip' | 'className' | 'onOpen'> {
+  photo: NockerlPhoto;
+  shape: Shape;
+}
+
 /** One alone keeps its shape and does not move. */
-function Alone({ strip, photo, shape, className, onOpen }: { strip: RefObject<HTMLDivElement | null>; photo: NockerlPhoto; shape: Shape; className: string; onOpen: (id: string) => void }) {
+function Alone({ strip, photo, shape, className, onOpen }: AloneProps) {
   const { room, isGone } = shape;
   // In parts of its place, because that gets smaller in a very narrow message.
   const part = (one: number, all: number): string => `${(100 * one) / all}%`;
   const middle: CSSProperties = { left: part((room.width - room.photo.width) / 2, room.width), top: part((room.height - room.photo.height) / 2, room.height), width: part(room.photo.width, room.width), height: part(room.photo.height, room.height) };
   return (
     <div ref={strip} className={className}>
-      <button type="button" className={isGone ? 'nk-photos__one nk-photos__one--gone' : 'nk-photos__one'} data-photo={photo.id} style={{ width: room.width, aspectRatio: `${room.width} / ${room.height}` }} aria-label={isGone ? `${photo.alt}, no longer stored` : photo.alt} disabled={isGone} onClick={() => onOpen(photo.id)}>
+      <button type="button" className={lookOf(shape)} data-photo={photo.id} style={{ width: room.width, aspectRatio: `${room.width} / ${room.height}` }} aria-label={saidOf(photo, shape)} disabled={isGone} onClick={() => onOpen(photo.id)}>
         <span className="nk-photos__whole" data-whole="" style={middle}>
           <Whole photo={photo} shape={shape} />
         </span>
@@ -222,6 +277,7 @@ interface StripProps {
   className: string;
   /** The one that is as large as the window right now. */
   large: string | undefined;
+  /** Called for a click on any photo that is still stored. */
   onOpen: (id: string) => void;
 }
 
@@ -313,9 +369,9 @@ function Strip({ strip, photos, shapes, className, large, onOpen }: StripProps) 
       {photos.map((photo, i) => {
         const shape = shapes[i]!;
         const { width, height, photo: size } = shape.room;
-        const name = `${photo.alt}, ${shape.isGone ? 'no longer stored, ' : ''}${i + 1} of ${photos.length}`;
+        const name = `${saidOf(photo, shape)}, ${i + 1} of ${photos.length}`;
         return (
-          <button key={photo.id} type="button" className={shape.isGone ? 'nk-photos__one nk-photos__one--gone' : 'nk-photos__one'} data-photo={photo.id} tabIndex={i === at ? 0 : -1} aria-label={name} aria-disabled={shape.isGone || undefined}
+          <button key={photo.id} type="button" className={lookOf(shape)} data-photo={photo.id} tabIndex={i === at ? 0 : -1} aria-label={name} aria-disabled={shape.isGone || undefined}
             onFocus={(event) => reach(event.currentTarget, i)} onKeyDown={onKeyDown} onClick={() => !shape.isGone && onOpen(photo.id)}>
             <span className="nk-photos__whole" data-whole="" style={{ left: (width - size.width) / 2, top: (height - size.height) / 2, ...size }}>
               <Whole photo={photo} shape={shape} />
@@ -336,16 +392,20 @@ function Strip({ strip, photos, shapes, className, large, onOpen }: StripProps) 
  * @example
  * <NockerlPhotos photos={[{ id: 'a', alt: 'The new page', width: 390, height: 844, content: <img src={address} alt="" /> }]} />
  */
-export function NockerlPhotos({ photos, onOpen, className }: NockerlPhotosProps) {
+export function NockerlPhotos({ photos, onOpen, onRetry, className }: NockerlPhotosProps) {
   const strip = useRef<HTMLDivElement>(null);
-  const learned = useLearned(strip, photos);
+  const { learned, again } = useLearned(strip, photos);
   const isAlone = photos.length === 1;
   const shapes = useMemo(() => photos.map((photo) => shapeOf(photo, learned.get(photo.id), isAlone)), [photos, learned, isAlone]);
   const [large, setLarge] = useState<string>();
-  const open = onOpen ?? setLarge;
+  const open = (id: string): void => {
+    if (!shapes[photos.findIndex((photo) => photo.id === id)]?.hasFailed) return (onOpen ?? setLarge)(id);
+    again(id);
+    onRetry?.(id);
+  };
   const placeOf = useCallback((id: string) => [...strip.current!.querySelectorAll<HTMLElement>('.nk-photos__one')].find((one) => one.dataset['photo'] === id), []);
   // A photo that says nothing about its size has told it by now.
-  const sized = photos.map((photo, i) => ({ ...photo, ...shapes[i]!.size })).filter((_, i) => !shapes[i]!.isGone);
+  const sized = photos.map((photo, i) => ({ ...photo, ...shapes[i]!.size })).filter((_, i) => !shapes[i]!.isGone && !shapes[i]!.hasFailed);
   const [first] = photos;
   if (!first) return null;
   const names = ['nk-photos', isAlone ? 'nk-photos--alone' : 'nk-photos--strip', className].filter(Boolean).join(' ');
