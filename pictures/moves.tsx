@@ -1,12 +1,12 @@
 /**
- * moves.tsx: a page with what comes and goes: pictures above the message box, a banner, sessions in a row, the rows of a folder, and the way back to the
- * newest message. moves.browser.ts looks how it moves.
+ * moves.tsx: a page with what comes and goes: pictures above the message box, a banner, sessions in a row, the rows of a folder, the way back to the
+ * newest message, and why a subagent goes on. moves.browser.ts looks how it moves.
  */
 import { fonts } from './look';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { ReactNode } from 'react';
-import { NockerlBanner, NockerlChatInput, NockerlIcon, NockerlJumpToLatest, NockerlSelect, NockerlSessionChipsBar, NockerlTree } from '../packages/react/src/index';
+import { NockerlBanner, NockerlChatInput, NockerlIcon, NockerlJumpToLatest, NockerlSelect, NockerlSessionChipsBar, NockerlSubagentCard, NockerlSubagentGroup, NockerlSubagentStep, NockerlTree } from '../packages/react/src/index';
 
 const icon = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
 const nothing = (): void => {};
@@ -38,6 +38,10 @@ const SCENES: Record<string, (now: string[]) => ReactNode> = {
     />
   ),
   job: () => <NockerlChatInput value="" onValueChange={nothing} onSend={nothing} onMic={nothing} running={{ line: '1 running', expanded: true, jobs: [{ id: 'a', icon, line: 'Compares the prices of the glass for the greenhouse with the ones of last year, and writes down what has changed since then', time: '4m 12s', onStop: nothing }] }} />,
+  subagent: ([where, why]) => {
+    const card = <NockerlSubagentCard title="Look at the pumps" type="Explore" status="running" latest={<NockerlSubagentStep kind="tool" status="running" name="grep" line="flow sensor" />} onStop={nothing} {...(why && { stopError: why })} />;
+    return where === 'in a group' ? <NockerlSubagentGroup title="Spawned 1 subagent">{card}</NockerlSubagentGroup> : card;
+  },
   latest: ([is]) => <NockerlJumpToLatest hidden={is === 'hidden'} count={3} />,
   select: () => <NockerlSelect label="Model" value="a" onChange={(value) => void called.push(value)} options={['a', 'b', 'c'].map((value) => ({ value, label: `Model ${value}` }))} />,
 };

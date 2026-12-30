@@ -19,6 +19,27 @@ const STYLES = `
 const THOUGHTS =
   'The wait doubles with every attempt, and nothing stops it. After ten attempts that is seventeen minutes, and nobody waits that long.\n\nI could cap it at 30 seconds. Then the first attempts stay as quick as they are, and the server still gets its rest.';
 const WORDS = THOUGHTS.split(/(?<=\s)/);
+/** What a model writes, and what the parser of an app makes of it. */
+const MARKDOWN = `**Two things** can go wrong here:
+
+- the wait doubles without an end
+- every client comes back at the same moment
+
+The test only notices the first one. **So I look at both.**`;
+const PARSED = (
+  <NockerlProse density="compact">
+    <p>
+      <strong>Two things</strong> can go wrong here:
+    </p>
+    <ul>
+      <li>the wait doubles without an end</li>
+      <li>every client comes back at the same moment</li>
+    </ul>
+    <p>
+      The test only notices the first one. <strong>So I look at both.</strong>
+    </p>
+  </NockerlProse>
+);
 
 /** A reply that thinks while you watch, and then answers. */
 function Reply() {
@@ -60,9 +81,9 @@ export default function ThinkingDemo() {
       </section>
 
       <section className="nk-thd__sec">
-        <p className="nk-thd__lbl">Open, and without anything to open</p>
+        <p className="nk-thd__lbl">Open, with a text from a parser, and without anything to open</p>
         <div className="nk-thd__cards">
-          <NockerlThinking label="Reasoning" detail={`${WORDS.length} words`} text={THOUGHTS} defaultExpanded />
+          <NockerlThinking label="Reasoning" detail="32 words" text={PARSED} onCopy={() => navigator.clipboard.writeText(MARKDOWN)} defaultExpanded />
           <NockerlThinking detail="8s" />
         </div>
       </section>
