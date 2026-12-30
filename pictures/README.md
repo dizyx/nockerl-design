@@ -51,7 +51,9 @@ letters and corners in another way than GitHub's does. So only the check on GitH
 pictures can be approved.
 
 `bun run pictures:browser` runs the tests that need a real browser, the files `*.browser.ts`. Each file has a process of its
-own, because a second browser in the same one stalls at random when a lot of data goes through.
+own, because a second browser in the same one stalls at random when a lot of data goes through. With `2/3` behind it, it runs
+every third file, beginning with the second one. GitHub does all of them in three jobs at the same time, beside the one that
+takes the pictures.
 
 ## A new version of the browser
 
