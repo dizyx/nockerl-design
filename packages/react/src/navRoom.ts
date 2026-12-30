@@ -125,6 +125,9 @@ export function roomOn(on: OnNavLine, width: number, height: number, open: strin
   return { isSide: false, width, height, base: NAV_HEAD, strip: NAV_HEAD, outBase, isBeside: false, allBase: height - NAV_PITCH, ...acrossTheTop(on, width, open) };
 }
 
+/** So far from the side, or from the top, the signs stand: at the side on the line, and across the top above it. */
+export const signsAt = ({ isSide, base }: Pick<NavRoom, 'isSide' | 'base'>): number => (isSide ? base : base / 2);
+
 /** The sign that the list of all projects stands behind. */
 export const leadsToAll = ({ at }: Pick<NavRoom, 'at'>): string => (at.has(PLUS.id) ? PLUS.id : DOTS.id);
 

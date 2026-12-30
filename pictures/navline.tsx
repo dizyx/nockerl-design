@@ -25,20 +25,24 @@ export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
   deaf?: boolean;
   adds?: boolean;
   closes?: boolean;
+  /** Somebody can change the order, and whether the app takes it. */
+  moves?: boolean | 'deaf';
 }
 
 const ALL = GROUPS.flatMap(({ projects }) => projects);
 
-function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, ...props }: Shown) {
+function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, ...props }: Shown) {
   const [open, setOpen] = useState(first);
   const [added, setAdded] = useState<string[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>([]);
   const linked = ({ id }: NockerlNavStop) => ({ ...others[id], ...(links && { href: `#${id}` }) });
   const opens = (id: string): void => {
     heard.push(`opens ${id}`);
     if (!deaf) setOpen(id);
   };
-  const projects = [...PROJECTS.filter(({ id }) => !only || only.includes(id)), ...added.map((id) => ALL.find((one) => one.id === id)!)].filter(({ id }) => !closed.includes(id));
+  const all = [...PROJECTS.filter(({ id }) => !only || only.includes(id)), ...added.map((id) => ALL.find((one) => one.id === id)!)].filter(({ id }) => !closed.includes(id));
+  const projects = [...order.flatMap((id) => all.filter((one) => one.id === id)), ...all.filter(({ id }) => !order.includes(id))];
   return (
     <NockerlNavLine
       projects={projects.map((one) => ({ ...one, ...linked(one) }))}
@@ -63,6 +67,14 @@ function App({ open: first = 'greenhouse', only, others = {}, links = false, dea
               // The one below comes in its place, or the last one.
               const at = projects.findIndex((one) => one.id === id);
               if (id === open) setOpen((projects[at + 1] ?? projects[at - 1]!).id);
+            }
+          : undefined
+      }
+      onMove={
+        moves
+          ? (ids) => {
+              heard.push(`moves ${ids.join(' ')}`);
+              if (moves !== 'deaf') setOrder(ids);
             }
           : undefined
       }

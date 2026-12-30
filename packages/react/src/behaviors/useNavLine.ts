@@ -11,7 +11,9 @@ import { DOTS, dotsFor, LOGO, PLUS, signsOf, type NavSign, type NockerlNavGroup,
 import type { NavFrame } from '../navFrame.js';
 import { navMovement, type NavMovement } from '../navMovement.js';
 import { leadsToAll, roomOn, WIDE_FOR_BOTH, type NavRoom } from '../navRoom.js';
+import { seenOf } from '../navHold.js';
 import { focusIsLost } from '../opening.js';
+import { useNavHold } from './useNavHold.js';
 
 export interface NavLineOptions {
   projects: readonly NockerlNavStop[];
@@ -21,6 +23,7 @@ export interface NavLineOptions {
   onOpen: (id: string) => void;
   onAdd: ((id: string) => void) | undefined;
   onClose: ((id: string) => void) | undefined;
+  onMove: ((ids: string[]) => void) | undefined;
   defaultOut: boolean | undefined;
   onOutChange: ((isOut: boolean) => void) | undefined;
 }
@@ -36,7 +39,7 @@ function whoStands({ projects, places }: { projects: readonly NavSign[]; places:
   return [LOGO, ...projects, dotsFor(room.hidden, !room.isSide), PLUS, ...places].filter(({ id }) => room.at.has(id));
 }
 
-export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, defaultOut, onOutChange }: NavLineOptions) {
+export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange }: NavLineOptions) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -141,7 +144,7 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
 
   /** Takes one off the line. The app then opens another one. Whoever has done that with the keyboard is there then. */
   const isClosing = useRef(false);
-  const close = ({ id }: NavSign): void => {
+  const close = ({ id }: Pick<NavSign, 'id'>): void => {
     isClosing.current = true;
     onClose?.(id);
   };
@@ -150,6 +153,14 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
     isClosing.current = false;
     if (focusIsLost()) line.current?.querySelector<HTMLElement>('.nk-nl__signs [tabindex="0"], .nk-nn--list [aria-current]')?.focus({ preventScroll: true });
   }, [on]);
+
+  /** Somebody can hold a project, as long as the line is where it belongs. */
+  const { heldId, said, moves, hears } = useNavHold({
+    ...{ box, line, movement, room, projects: on.projects, onMove },
+    isMirrored: !!size?.isMirrored,
+    isOut: isOut || isAll,
+    onClose: on.hasCrosses ? (id) => close({ id }) : undefined,
+  });
 
   /** A click on the line itself, on its peak, or on the name of the open project above its page. */
   const toggle = (): void => (isAll || isOut ? pushBack() : goOut(true));
@@ -195,7 +206,14 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
   }, [hasList]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    if (!room || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!room || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    /** Which project the keyboard is at. */
+    const atKeys = (): string | undefined => (document.activeElement as HTMLElement).closest<HTMLElement>('[data-sign], [data-name]')?.dataset[hasList ? 'name' : 'sign'];
+    if (event.altKey) {
+      const ids = on.projects.map(({ id }) => id);
+      if (moves(event, atKeys(), hasList ? ids : seenOf(ids, room.at))) event.preventDefault();
+      return;
+    }
     if (event.key === 'Escape') {
       if (!isOut && !isAll) return;
       if (isAll) comesBackTo.current = leadsToAll(room);
@@ -211,7 +229,8 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
     const [next, before] = isDown ? ['ArrowDown', 'ArrowUp'] : [forward, backward];
     const [toPage, away] = room.isSide ? [forward, backward] : ['ArrowDown', 'ArrowUp'];
     if (event.key === 'Delete' || event.key === 'Backspace') {
-      const sign = on.projects.find(({ id }) => id === (document.activeElement as HTMLElement).closest<HTMLElement>('[data-sign], [data-name]')?.dataset[hasList ? 'name' : 'sign']);
+      const its = atKeys();
+      const sign = on.projects.find(({ id }) => id === its);
       if (!sign || !on.hasCrosses) return;
       event.preventDefault();
       return close(sign);
@@ -237,11 +256,15 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
 
   /** Where a mouse is, the signs are larger. It does not have to press anything for that. */
   const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
+    hears.onPointerMove(event);
     if (!room || event.pointerType !== 'mouse') return;
     const { left, right, top } = box.current!.getBoundingClientRect();
     movement.current?.mouseAt(room.isSide ? event.clientY - top : size!.isMirrored ? right - event.clientX : event.clientX - left);
   };
-  const onPointerLeave = (): void => movement.current?.mouseAt(undefined);
+  const onPointerLeave = (): void => {
+    hears.onPointerLeave();
+    movement.current?.mouseAt(undefined);
+  };
 
   return {
     refs: { box, line, page },
@@ -265,6 +288,8 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
     pushBack,
     frame,
     isReached,
-    hears: { onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
+    heldId,
+    said,
+    hears: { ...hears, onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
   };
 }
