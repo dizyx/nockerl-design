@@ -149,6 +149,35 @@ test('the row stays as it is when the card opens, and the signs of all cards end
   expect(closed.map((row) => row.at(-1))).toEqual([closed[0]!.at(-1), closed[0]!.at(-1)]);
 });
 
+test('in an open card, all signs that copy stand in one column, and none makes a line higher', async () => {
+  for (const width of [NARROW, WIDE]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => (globalThis as unknown as { copies: () => Promise<void> }).copies());
+    const look = await page.evaluate(() => {
+      const middle = (one: Element) => one.getBoundingClientRect().x + one.getBoundingClientRect().width / 2;
+      const signs = [...document.querySelectorAll('.nk-frame__body .nk-copy')].map((one) => [one.getAttribute('aria-label'), Math.round(middle(one) - middle(document.querySelector('.nk-code__copy')!))]);
+      const [row, words] = ['.nk-tool__second', '.nk-tool__second > p'].map((one) => document.querySelector(one)?.getBoundingClientRect().height);
+      return { signs, row, words, line: parseFloat(getComputedStyle(document.querySelector('.nk-frame__body')!).lineHeight) };
+    });
+    const address = width === NARROW ? [['Copy the address', 0]] : [];
+    expect(look.signs).toEqual([['Copy code', 0], ...address, ['Copy Reason', 0], ['Copy code', 0]]);
+    expect(look.row).toBe(look.words);
+    if (width === NARROW) expect((look.words ?? 0) / look.line).toBe(3);
+  }
+});
+
+test('the three dots of a link have its color, also under the mouse', async () => {
+  await show(NARROW, { name: 'Fetch', secondLine: { text: 'nockerl.ai/docs/getting-started/installation#what-you-need', href: '#a' }, status: 'needsAnswer', time: '1.2s' });
+  const colors = () => page.evaluate(() => ['.nk-head__second', '.nk-head__link', '.nk-head__first'].map((one) => getComputedStyle(document.querySelector(one)!).color));
+  const [dots, link, name] = await colors();
+  expect([dots, link]).toEqual([name, name]);
+  await page.locator('.nk-head__link').hover();
+  const [under, its] = await colors();
+  expect(under).toBe(its);
+  expect(under).not.toBe(name);
+  await page.mouse.move(0, 0);
+});
+
 test('labels without room go below the name, and the name, the status and the arrow stay in the row', async () => {
   await show(NARROW, { name: 'Web research', labels: ['3 rounds', '12 pages', 'in German'], secondLine: 'Which Node does Astro 7 need?', status: 'needsAnswer', children: 'Output' });
   const top = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())!.y);

@@ -14,6 +14,7 @@ import { SecondWords, type CardSecondLine } from '../behaviors/CardHead.js';
 import { rulesFor } from '../codeColors.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { SignChip } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import type { NockerlToolFamily } from '../toolFamily.js';
@@ -40,7 +41,7 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   family?: NockerlToolFamily | undefined;
   /** Short facts beside the name: "in 10 min". */
   labels?: string[] | undefined;
-  /** Below the name: words, or `{ text, mono, href }` for a command or a link. */
+  /** Below the name: words, or `{ text, mono, href }` for a command or a link. What has no room there stands inside in full, and a button copies it, or its `copyText`. */
   secondLine?: string | NockerlToolSecondLine | undefined;
   /** How the call is doing, as a sign, a word and a color. */
   status?: NockerlToolStatus | undefined;
@@ -65,8 +66,15 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
 /** A change to one of these is read out. The others can wait until somebody comes by. */
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
 
+/** An address can be opened somewhere else only when all of it is there, and a row shows it without its beginning. */
+const copyOf = ({ text, href, code, copyText }: CardSecondLine): string => copyText ?? href ?? [text, code].filter(Boolean).join(' ');
+
 export const NOCKERL_TOOL_CARD_STYLES = `
 .nk-tool__full { white-space: pre-wrap; tab-size: 4; }
+/* The words in full, and the sign that copies them. It stands in one column with the signs of the boxes, and does not make a line higher. */
+.nk-tool__second { display: flex; align-items: flex-start; gap: var(--space-2); }
+.nk-tool__second > p { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.nk-ico.nk-tool__copy { --nk-tool-hit: calc(-1 * (var(--space-1) + var(--space-px))); margin: var(--nk-tool-hit) calc(var(--space-2) - var(--space-px)) var(--nk-tool-hit) 0; }
 .nk-tool__full--name { font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
 
@@ -144,9 +152,12 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
               </p>
             ))}
             {cut.secondLine && second && (second.mono ? <NockerlCodeBlock filename="Command" code={second.text} wrap /> : (
-              <p className="nk-tool__full">
-                <SecondWords {...second} />
-              </p>
+              <div className="nk-tool__second">
+                <p className="nk-tool__full">
+                  <SecondWords {...second} />
+                </p>
+                <NockerlCopyButton className="nk-tool__copy" size={28} iconSize={16} label={second.href ? 'Copy the address' : 'Copy these words'} onCopy={() => navigator.clipboard.writeText(copyOf(second))} />
+              </div>
             ))}
             {children}
             <ComponentStyles name="tool-card" css={NOCKERL_TOOL_CARD_STYLES} />

@@ -38,6 +38,7 @@ import {
   NockerlSubagentCall,
   NockerlSubagentCard,
   NockerlSubagentGroup,
+  NockerlSubagentStep,
   NockerlSubagentTool,
   NockerlSurface,
   NockerlSwitch,
@@ -154,11 +155,20 @@ const PARTS: Record<string, ReactNode> = {
     />
   ),
   'tool card': <NockerlToolCard icon={icon} name={LONG} line={LONG} labels={[LONG]} secondLine={LONG} status="done" time="2s" defaultExpanded />,
+  'tool card with an address': <NockerlToolCard icon={icon} name="Fetch" line={LONG} secondLine={{ text: LONG, href: '#a' }} status="done" time="2s" defaultExpanded />,
   facts: <NockerlKeyValue items={[{ label: LONG, value: LONG }]} />,
   diff: <NockerlDiff path={LONG} before="a" after={LONG} wrap />,
   'code block': <NockerlCodeBlock filename={LONG} code={LONG} wrap />,
   subagent: <NockerlSubagentCard title={LONG} type={LONG} model={LONG} place={LONG} id={LONG} status="done" time="1s" tokens={LONG} prompt={LONG} result={LONG} error={LONG} stepsLabel="Steps" stepsFact={LONG} steps="x" onStop={nothing} stopError={LONG} />,
   'subagent group': <NockerlSubagentGroup title={LONG} label={LONG} facts={LONG} />,
+  'subagent steps': (
+    <>
+      <NockerlSubagentStep kind="tool" name={LONG} />
+      <NockerlSubagentStep kind="tool" name={LONG} line={LONG} />
+      <NockerlSubagentStep kind="tool" name="Read" line={LONG} />
+      <NockerlSubagentStep kind="thought" text={LONG} />
+    </>
+  ),
   'subagent tool': <NockerlSubagentTool icon={icon} name={LONG} input={LONG} result={LONG} status="done" />,
   'subagent call': <NockerlSubagentCall name={LONG} line={LONG} facts={LONG} when="2:03 PM" status="done" />,
   'name of a file': (
@@ -197,14 +207,19 @@ function wrongWith(right: number, element: Element, box: Element): string | null
   return right > box.getBoundingClientRect().right + 0.5 ? 'runs out' : null;
 }
 
-/** Shows a part, 340 wide, and says which of its words run out of it, or are cut off without dots. */
-async function runsOut(name: string): Promise<string[]> {
+/** Shows a part, 340 wide. */
+async function shown(name: string): Promise<HTMLElement> {
   await draw(
     <div key={name} id="box" style={{ width: 340 }}>
       {PARTS[name]}
     </div>,
   );
-  const box = document.getElementById('box')!;
+  return document.getElementById('box')!;
+}
+
+/** Which words of a part run out of it, or are cut off without dots. */
+async function runsOut(name: string): Promise<string[]> {
+  const box = await shown(name);
   const found = new Set<string>();
   const words = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -215,6 +230,31 @@ async function runsOut(name: string): Promise<string[]> {
     if (wrong) found.add(`${element.className || element.tagName} ${wrong}`);
   }
   return [...found];
+}
+
+/** Where the three dots of a cut line have another color than the words that they cut. They always have the one of the box that cuts. */
+async function dots(name: string): Promise<{ cut: number; wrong: string[] }> {
+  const box = await shown(name);
+  const range = document.createRange();
+  const wrong: string[] = [];
+  let cut = 0;
+  for (const line of box.querySelectorAll('*')) {
+    const { textOverflow, color, fontSize } = getComputedStyle(line);
+    if (textOverflow !== 'ellipsis' || line.scrollWidth <= line.clientWidth) continue;
+    const end = line.getBoundingClientRect().right;
+    let last = line;
+    const words = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      range.selectNodeContents(words.currentNode);
+      const { left, width } = range.getBoundingClientRect();
+      // The dots take the place of the last letters.
+      if (width > 0 && left < end - parseFloat(fontSize)) last = words.currentNode.parentElement!;
+    }
+    cut++;
+    const its = getComputedStyle(last).color;
+    if (its !== color) wrong.push(`${line.className}: ${color}, and ${last.className} is ${its}`);
+  }
+  return { cut, wrong };
 }
 
 /** How wide icon buttons are in a row that is far too narrow for them. */
@@ -230,4 +270,4 @@ async function widths(sizes: number[]): Promise<number[]> {
   return [...document.querySelectorAll('#box > button')].map((button) => button.getBoundingClientRect().width);
 }
 
-Object.assign(globalThis, { parts: Object.keys(PARTS), runsOut, widths });
+Object.assign(globalThis, { parts: Object.keys(PARTS), runsOut, dots, widths });
