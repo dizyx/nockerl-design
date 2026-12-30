@@ -72,7 +72,7 @@ internal fun StopButton(
             }
 
         else ->
-            SmallButton("Stop", Modifier.focusRequester(here), said = "Stop $about", SquareSign) { change(true) }
+            SmallButton("Stop", Modifier.focusRequester(here), said = "Stop $about", FullSquareSign) { change(true) }
     }
 }
 

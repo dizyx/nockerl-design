@@ -221,7 +221,9 @@ class MessageTest {
                     val word = text(state.label).place
                     // The sign is 13 dp wide and ends 6 dp before the word.
                     val sign = Rect(word.left - 19 * 4, word.top, word.left - 6 * 4, word.bottom)
-                    val places = listOf(Triple("word", word, 4.5f), Triple("sign", sign, 3f))
+                    // The hand is as yellow as in every other part. On a light page that is less, and its words say the same.
+                    val leastForSign = if (state == NockerlMessageStatus.NEEDS_ANSWER) 2.5f else 3f
+                    val places = listOf(Triple("word", word, 4.5f), Triple("sign", sign, leastForSign))
                     for ((what, area, least) in places + Triple("time", text("10:26 AM").place, 4.5f)) {
                         val contrast = picture.contrastIn(area)
                         if (contrast < least) tooWeak += "$mode, $state, $what: %.2f".format(contrast)

@@ -34,6 +34,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessagePosition
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.NEEDS_ANSWER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlTheme
@@ -129,6 +130,27 @@ class FirstWordTest {
             assertEquals("220 in a second: $ways", 78f, (turns[1] - turns[0]).toFloat(), 8f)
             val steps = ways.zipWithNext { one, other -> other - one }
             assertTrue("it is calm: $steps", steps.all { it in -8f..8f })
+        }
+    }
+
+    @Test
+    fun `while it waits for somebody the peak stands still, and after the answer it wanders on from there`() {
+        isThere = false
+        showInChat(content = { Chat() }) {
+            mainClock.autoAdvance = false
+            isThere = true
+            repeat(80) { frame() }
+            status = NEEDS_ANSWER
+            repeat(3) { frame() }
+            onNodeWithText("Waits for you").assertExists()
+            val stands = List(30) { frame().run { screenshot().peak(edge()) } }
+            assertEquals("one place", 1, stands.distinct().size)
+            assertEquals("as high as before", 11f, stands.first().high.toFloat(), 1f)
+            status = WORKING
+            repeat(3) { frame() }
+            val goesOn = List(30) { frame().run { screenshot().peak(edge()).at } }
+            assertEquals("from there: $stands, $goesOn", stands.first().at, goesOn.first(), 12f)
+            assertTrue("$goesOn", goesOn.max() - goesOn.min() > 20f)
         }
     }
 

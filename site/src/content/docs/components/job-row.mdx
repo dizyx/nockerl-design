@@ -86,7 +86,7 @@ There is no such row on Swift.
   nameLabel="Parameter"
   rows={[
     { name: 'title', type: 'String', required: true, description: 'What it is about.' },
-    { name: 'state', type: 'NockerlJobState', required: true, description: 'How it is going: <code>QUEUED</code>, <code>RUNNING</code>, <code>SUCCESS</code>, <code>WARNING</code> or <code>ERROR</code>. Each has a sign of its own at the start of the row.' },
+    { name: 'state', type: 'NockerlJobState', required: true, description: 'How it is going: <code>QUEUED</code>, <code>RUNNING</code>, <code>NEEDS_ANSWER</code>, <code>SUCCESS</code>, <code>WARNING</code> or <code>ERROR</code>. Each has a sign of its own at the start of the row.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The room around the row goes here.' },
     { name: 'detail', type: 'String?', default: 'null', description: 'One line more, in gray.' },
     { name: 'time', type: 'String?', default: 'null', description: 'When it was, ready to read.' },
@@ -105,6 +105,4 @@ There is no such row on Swift.
 <DocCallout tone="note" title="Where the platforms differ">
 - **The room around the words:** the row on the web brings its own. On Kotlin it goes into the `modifier`.
 - **The exact time:** only on the web, with `dateTime`.
-- **The check of a job that is done:** gray on the web, and green on Kotlin.
-- **A job that waits for an answer:** `needsAnswer` is only on the web.
 </DocCallout>

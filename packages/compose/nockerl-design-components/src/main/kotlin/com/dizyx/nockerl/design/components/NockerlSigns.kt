@@ -27,20 +27,18 @@ internal val TriangleSign: ImageVector =
         "m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01",
     )
 
-/** Went wrong. */
+/** Something to read, because it did not go as somebody wanted. */
 internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
 
-/** Stopped by somebody. */
+/** Somebody has stopped it. The square is empty. */
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
 
-/** Stops the reply that runs. It is full, so that it can be seen in a small tag. */
+/** To press: this one is full, and stops something. */
 internal val FullSquareSign: ImageVector =
     sign(
         name = "FullSquare",
-        path =
-            "M6.5 4h11a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11" +
-                "A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4Z",
+        path = "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z",
         isFull = true,
     )
 
@@ -58,14 +56,14 @@ internal val BoltSign: ImageVector =
 /** At the next step. */
 internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12")
 
-/** It failed. */
+/** It has failed. On something that can be pressed, it closes that or takes it away. */
 internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
 
 /** The error of a code box, in front of its name. */
 internal val CrossInCircleSign: ImageVector =
     sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
 
-/** It waits for an answer. */
+/** It waits for somebody, and goes on after the answer. */
 internal val HandSign: ImageVector =
     sign(
         "Hand",

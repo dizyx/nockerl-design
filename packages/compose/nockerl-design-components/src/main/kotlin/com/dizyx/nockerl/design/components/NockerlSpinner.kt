@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
@@ -52,21 +53,43 @@ fun NockerlSpinner(
                 .progressSemantics()
                 .size(size.diameter)
                 .turning(SPINNER_TURN_MS)
-                .drawBehind {
-                    val part = this.size.minDimension / GRID
-                    val line = Stroke(size.line * part, cap = StrokeCap.Round)
-                    val radius = RADIUS * part
-                    if (track) drawCircle(ring, radius, style = line)
-                    drawArc(
-                        color = color,
-                        startAngle = 0f,
-                        sweepAngle = SPINNER_SWEEP,
-                        useCenter = false,
-                        topLeft = center - Offset(radius, radius),
-                        size = Size(2 * radius, 2 * radius),
-                        style = line,
-                    )
-                },
+                .drawBehind { ring(color, size.line, behind = ring.takeIf { track }) },
+    )
+}
+
+/**
+ * The sign for something that runs: the same ring, in front of a word like "Running". That word says it already, so a
+ * screen reader hears nothing of the ring. The rest of it is a pale cyan, so that it is a ring in a small size, too.
+ */
+@Composable
+internal fun RunningSign(size: Dp) {
+    val cyan = LocalNockerlColors.current.accentPrimary
+    Spacer(
+        Modifier
+            .size(size)
+            .turning(SPINNER_TURN_MS)
+            .drawBehind { ring(cyan, SIGN_LINE, behind = cyan.copy(alpha = REST_OF_SIGN)) },
+    )
+}
+
+/** As large as there is room. The [line] is so thick on a square of [GRID]. */
+private fun DrawScope.ring(
+    color: Color,
+    line: Float,
+    behind: Color?,
+) {
+    val part = size.minDimension / GRID
+    val thick = Stroke(line * part, cap = StrokeCap.Round)
+    val radius = RADIUS * part
+    if (behind != null) drawCircle(behind, radius, style = thick)
+    drawArc(
+        color = color,
+        startAngle = 0f,
+        sweepAngle = SPINNER_SWEEP,
+        useCenter = false,
+        topLeft = center - Offset(radius, radius),
+        size = Size(2 * radius, 2 * radius),
+        style = thick,
     )
 }
 
@@ -108,6 +131,10 @@ internal const val SPINNER_TURN_MS = 850
 /** It is drawn on a square of 24, and the circle in it has a radius of 10, as on the web. */
 private const val GRID = 24f
 private const val RADIUS = 10f
+
+/** The ring in front of a word is thicker, and one still sees where it goes. */
+private const val SIGN_LINE = 2.6f
+private const val REST_OF_SIGN = 0.28f
 
 /** Three eighths of the circle. */
 internal const val SPINNER_SWEEP = 135.2f
