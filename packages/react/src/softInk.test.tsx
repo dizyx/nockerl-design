@@ -28,10 +28,12 @@ test('the calculation gives the known values', () => {
   expect(contrast('#767676', 'transparent', 'color-card-surface1', 'light')).toBeCloseTo(4.54, 1);
   expect(resolve('color-mix(in srgb, #ff0000 50%, #0000ff)', 'dark')).toEqual([0.5, 0, 0.5, 1]);
   expect(resolve('color-mix(in srgb, #ff0000 16%, transparent)', 'dark')).toEqual([1, 0, 0, 0.16]);
+  expect(resolve('color-mix(in srgb, #ff0000 16%, var(--nk-one-of-its-own, transparent))', 'dark')).toEqual([1, 0, 0, 0.16]);
 });
 
+// The last of these grounds is the one that it brings along on the triangles.
 test.each(TONES)('a soft badge in %s', (tone) => {
-  expect(lowest(inline(<NockerlBadge label="Draft" tone={tone} variant="soft" />), CARDS)).toBeGreaterThan(4.5);
+  expect(lowest(inline(<NockerlBadge label="Draft" tone={tone} variant="soft" />), [...CARDS, 'color-chat-bg'])).toBeGreaterThan(4.5);
 });
 
 test('a soft badge in a color of its own, and the one for a language', () => {

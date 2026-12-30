@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { dropShadow } from './dropShadow.js';
 import * as pkg from './index.js';
+import { ON_TRIANGLES } from './onTriangles.js';
 
 const sheets: [string, string][] = [
   ...Object.entries(pkg).filter((entry): entry is [string, string] => entry[0].endsWith('_STYLES') && typeof entry[1] === 'string'),
@@ -28,7 +29,8 @@ function outer(css: string): { rule: string; layer: string; x: string; y: string
   const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   return rules.flatMap(([, rule, body]) =>
     [...body!.matchAll(/box-shadow:([^;]+)/g)]
-      .flatMap(([, value]) => split(value!, ','))
+      // This one only says where a shadow counts, and is no part of it.
+      .flatMap(([, value]) => split(value!.replace(ON_TRIANGLES, ''), ','))
       .filter((layer) => !/^(inset|none|inherit)|^var\([\w-]+\)$/.test(layer))
       .map((layer) => {
         const [x, y, third] = split(layer.replace(/\s+/g, ' '), ' ');

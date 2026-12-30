@@ -53,8 +53,7 @@ export const INBOX_ROW_STYLES = `
 .nk-ibr__found { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--space-0-5); overflow-wrap: anywhere; }
 .nk-ibr__small .nk-ibr__flag { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-on-card); }
 .nk-ibr__flag svg { display: block; flex: none; }
-.nk-ibr__small .nk-ibr__flag--urgent { color: var(--color-status-error); }
-:where(.dark, :root[data-theme='dark']) .nk-ibr__small .nk-ibr__flag--urgent { color: color-mix(in srgb, var(--color-status-error) 60%, var(--color-on-card)); }
+.nk-ibr__small .nk-ibr__flag--urgent { color: var(--color-on-card-error); }
 .nk-ibr__fresh { color: var(--color-accent-primary); }
 /* Open. The words of the closed row lie below the ones of the open one, and one sees them only while it moves. */
 .nk-ibr__face--large { padding: 0; }

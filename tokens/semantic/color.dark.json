@@ -49,6 +49,11 @@
       "$type": "color",
       "$value": "#a0a0a0"
     },
+    "onCardError": {
+      "$type": "color",
+      "$value": "#ec8f8d",
+      "$description": "Red words on a card: statusError with 40 % of the ink, a contrast of 5.5. A red sign, an edge or a ground stays statusError."
+    },
     "cardHairline": {
       "$type": "color",
       "$value": "#ffffff14",
@@ -174,6 +179,11 @@
       "$type": "color",
       "$value": "#0cc0df29",
       "$description": "Brand cyan at 16%."
+    },
+    "onAccentPrimarySoft": {
+      "$type": "color",
+      "$value": "#43cae1",
+      "$description": "Cyan words on accentPrimarySoft: accentPrimary with 25 % of the ink, a contrast of 5 on a card."
     },
     "accentWarmSoft": {
       "$type": "color",
@@ -301,6 +311,11 @@
       "$type": "color",
       "$value": "#181b20",
       "$description": "The FacetedBackground's GROUND tone: the named intent the facet primitive reads (was implicitly bound to chatBg; same value, now its own token so native clients adopt it directly)."
+    },
+    "surfaceFacetField": {
+      "$type": "color",
+      "$value": "#111317",
+      "$description": "The ground of a field that stands on the triangles. In the dark it is the one of every field, canvasAlt."
     },
     "code": {
       "$description": "The words of code, on canvasAlt, the box that code stands in. A highlighter takes them by these names. Every one has a contrast of 4.5 or more there, also on a highlighted, an added and a removed line.",

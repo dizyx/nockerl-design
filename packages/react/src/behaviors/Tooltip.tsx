@@ -19,6 +19,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { hasRing } from '../opening.js';
 import { beside, passOn } from '../passOn.js';
 import { follow, place as findPlace, type Side } from '../place.js';
@@ -87,7 +88,7 @@ export interface NockerlTooltipProps {
 export const NOCKERL_TOOLTIP_STYLES = `
 /* the TOOLTIP: an INVERTED, lit-from-above bubble (page text color becomes the
    surface; page bg becomes the text), neutral drop shadow + a top catch-light. */
-.nk-tt-tip { position: absolute; z-index: 30; max-width: var(--nk-tt-w, var(--size-container-sm)); width: max-content; box-sizing: border-box; pointer-events: none; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); color: var(--color-canvas); background: var(--color-on-canvas); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) 60%, transparent); transform: scale(.92); opacity: 0; transform-origin: var(--nk-tt-origin, top center); transition: transform .13s var(--motion-easing-standard), opacity .1s ease; }
+.nk-tt-tip { ${IS_SOLID} position: absolute; z-index: 30; max-width: var(--nk-tt-w, var(--size-container-sm)); width: max-content; box-sizing: border-box; pointer-events: none; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); color: var(--color-canvas); background: var(--color-on-canvas); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) 60%, transparent); transform: scale(.92); opacity: 0; transform-origin: var(--nk-tt-origin, top center); transition: transform .13s var(--motion-easing-standard), opacity .1s ease; }
 .nk-tt-tip[data-shown="true"] { transform: scale(1); opacity: 1; }
 .nk-tt-tip--multi { white-space: normal; }
 /* the ARROW/nub is a small square wearing the bubble's SAME inverted surface, so it reads as a

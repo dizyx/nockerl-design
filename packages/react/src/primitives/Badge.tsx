@@ -37,6 +37,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { ON_TRIANGLES } from '../onTriangles.js';
 import { softInk } from '../softInk.js';
 import { unseen } from '../unseen.js';
 
@@ -145,7 +146,8 @@ export const NOCKERL_BADGE_STYLES = `
   box-shadow: ${dropShadow('level1')},
               inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
-.nk-badge--soft { box-shadow: none; }
+/* On the triangles, its wash lies on their plain gray, so no edge of one goes through its words. */
+.nk-badge--soft { --nk-badge-ground: ${ON_TRIANGLES} var(--color-chat-bg); box-shadow: none; }
 
 /* ── anchoring: a host (icon / avatar) with a badge pinned to a corner ── */
 .nk-badge-anchor { position: relative; display: inline-flex; }
@@ -229,7 +231,7 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
     variant === 'solid'
       ? { background: color ?? SOLID[tone].bg, color: color ? 'var(--color-on-accent)' : SOLID[tone].fg }
       : {
-          background: `color-mix(in srgb, ${hue} 16%, transparent)`,
+          background: `color-mix(in srgb, ${hue} 16%, var(--nk-badge-ground, transparent))`,
           color: color ? softInk(color) : softWords(tone),
           borderColor: `color-mix(in srgb, ${hue} 30%, transparent)`,
         };

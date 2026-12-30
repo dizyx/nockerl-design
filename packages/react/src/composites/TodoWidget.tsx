@@ -25,6 +25,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
 
@@ -52,6 +53,7 @@ export interface NockerlTodoWidgetProps {
 
 export const NOCKERL_TODO_WIDGET_STYLES = `
 .nk-tw {
+  ${IS_SOLID}
   box-sizing: border-box; overflow-wrap: break-word;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);

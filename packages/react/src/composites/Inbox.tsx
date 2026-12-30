@@ -21,6 +21,7 @@ import { isQuiet, nothingOf, wordsOf, type NockerlInboxEntry, type NockerlInboxF
 import { useInboxPlace } from '../inboxPlace.js';
 import { arrives, isOther, listOf, marks, NOTHING_YET, opens, released, type InboxView } from '../inboxView.js';
 import { spend } from '../layers.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -32,7 +33,7 @@ import { NockerlEmptyState } from './EmptyState.js';
 
 export const NOCKERL_INBOX_STYLES = `
 /* As high as what is in it, and never higher than the room around it. Then the rows scroll, and the head stays. */
-.nk-ib { box-sizing: border-box; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 100%; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
+.nk-ib { ${IS_SOLID} box-sizing: border-box; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 100%; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
   background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); color: var(--color-on-card); font-family: var(--font-family-sans); text-align: start; }
 /* The rows are as wide as the card without its edges, also when a scroll bar lies over the free space beside them. */
 .nk-ib__room { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; container-type: inline-size; }

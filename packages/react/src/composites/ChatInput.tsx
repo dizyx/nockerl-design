@@ -44,6 +44,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { focusIsLost } from '../opening.js';
 
 /** What the round button does instead of sending or recording. */
@@ -114,6 +115,7 @@ export interface NockerlChatInputProps {
 // motion tokens, frozen under reduced motion.
 export const NOCKERL_CHAT_INPUT_STYLES = `
 .nk-ci {
+  ${IS_SOLID}
   /* The CONCENTRIC gap: at the single-line rest height (6 + 48 + 6 = 60)
      the 48px action circle keeps an EQUAL 6px gap against the pill's rounded end-cap
      (and top/bottom): the circle sits concentric with the end-cap. Leading stays 12
