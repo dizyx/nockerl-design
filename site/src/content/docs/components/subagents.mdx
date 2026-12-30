@@ -376,8 +376,9 @@ the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
-- **Any other content:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
-  `resultContent` beside `result`, and the same for the other two. The first lines are always the text.
+- **Any other content:** on the web, `prompt`, `result` and `error` can be anything. A text keeps its line breaks there, and
+  between paragraphs, lists and headings a line break is only a space. On Kotlin, there is `resultContent` beside `result`, and the
+  same for the other two. The first lines are always the text.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
 - **Swift:** has no card for subagents, because Nockerl Voice has no chat.
 - **Two old cards,** `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, are still there on Kotlin and in Swift. They go

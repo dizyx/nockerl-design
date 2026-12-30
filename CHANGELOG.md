@@ -12,10 +12,11 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 
 ## 2.12.0
 
-The page of a project has a part of its own on the web. On the line two pages can stand beside each other there, and its projects can get another order.
+Released 2026-12-31. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
 
 ### React
 
+- **A row of a `NockerlInbox` can list the messages that it stands for,** with `each`. One of them opens at a time, in its place, and `onOpenEach` hears which one, so that an app can load its words. From five on, a line above them shows when they came: a peak for each part of the time, and cyan where a new one is in it. Eight stand there, and the rest is behind "Show all 15".
 - **New, and an early version: `NockerlProjectPage`,** the page of one project: its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. In a smaller window those stand at the end of the pill, and a click there brings the same thing from below. On a phone the pill makes room while somebody reads on. What one can do with it will still change.
 - **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
 - **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
@@ -28,8 +29,8 @@ The page of a project has a part of its own on the web. On the line two pages ca
 - **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
 - **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command.** Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. A screen reader hears it in every width.
 - **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, with a contrast of 4.9 in place of 3.7 for the red one.
-
-## 2.11.1
+- **"Show the whole prompt" only stands there when something of it is hidden.** With two short paragraphs, a `NockerlSubagentCard` had the button although all of it could be seen, because the room between them counted as a line. The same goes for its `result` and its `error`.
+- **Between two paragraphs of a parser there is no empty line any more** in the `prompt`, the `result` and the `error` of a `NockerlSubagentCard`. A text still keeps its line breaks.
 
 ### Android
 
