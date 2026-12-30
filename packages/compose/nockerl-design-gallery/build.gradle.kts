@@ -50,6 +50,9 @@ android {
             // module's bundled Outfit font, M3 resources), so merged resources +
             // assets must be on the unit-test classpath.
             isIncludeAndroidResources = true
+            // All tests share one process. Each one opens a screen of its own, and many read whole pictures of it.
+            // Without a number of its own, Gradle gives them 512 MB, and with about a thousand tests that ran out.
+            all { it.maxHeapSize = "1536m" }
         }
     }
 }
