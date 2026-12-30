@@ -47,7 +47,7 @@ export function useReadsOn(isAsked: boolean): ReadsOn {
       way.current = Math.sign(by) === Math.sign(way.current) ? way.current + by : by;
     }
     if (way.current > FAR_ENOUGH) setIsAway(true);
-    else if (way.current < -FAR_ENOUGH || (isAtBeginning && at >= 0 && by < 0)) setIsAway(false);
+    else if (way.current < -FAR_ENOUGH || (isAtBeginning && by < 0)) setIsAway(false);
   };
   return {
     isAway: isAway && isAsked,

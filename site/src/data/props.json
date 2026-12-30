@@ -459,6 +459,13 @@
           "description": "Its title. A screen reader says it when the sheet opens."
         },
         {
+          "name": "head",
+          "type": "React.ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands at its top in place of the title, like a few words to choose from. The title is then only for a screen reader."
+        },
+        {
           "name": "subtitle",
           "type": "string",
           "optional": true,
@@ -477,7 +484,7 @@
           "type": "SheetDetent",
           "optional": true,
           "default": "'half'",
-          "description": "How high it gets: <code>half</code> is at most 58 percent of the window, and <code>full</code> 92. With less in it, it is lower."
+          "description": "How high it gets: <code>half</code> is at most 58 percent of the window, <code>most</code> 80, and <code>full</code> 92. With less in it, it is lower."
         },
         {
           "name": "grip",
@@ -3664,6 +3671,83 @@
         }
       ]
     },
+    "NockerlPane": {
+      "file": "packages/react/src/composites/Pane.tsx",
+      "propsType": "NockerlPaneProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "pages",
+          "type": "readonly NockerlTool[]",
+          "optional": false,
+          "default": null,
+          "description": "Its pages, each with a word at the top. These are the <code>tools</code> of a <code>NockerlSessionChipsBar</code>, so that both show the same ones."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to another one, with its <code>id</code>."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody puts it away, with the x. Without this, there is none."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open page is open itself, like one task. This word stands in place of all others then, and leads back: \"Tasks\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More buttons in front of the x, like a plus."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The page for an <code>id</code>."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the card."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style, like how wide it is."
+        }
+      ]
+    },
     "NockerlPhotoViewer": {
       "file": "packages/react/src/composites/PhotoViewer.tsx",
       "propsType": "NockerlPhotoViewerProps",
@@ -3938,6 +4022,125 @@
           "optional": true,
           "default": null,
           "description": "Something else on the bar. With <code>indeterminate</code>, it takes the place of the piece that runs."
+        }
+      ]
+    },
+    "NockerlProjectPage": {
+      "file": "packages/react/src/composites/ProjectPage.tsx",
+      "propsType": "NockerlProjectPageProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the project. It stands in the upper edge of the pill, unless all names of a <code>NockerlNavLine</code> stand beside the page."
+        },
+        {
+          "name": "sessions",
+          "type": "readonly NockerlSession[]",
+          "optional": false,
+          "default": null,
+          "description": "All sessions of the project, in the order in which they stand in the pill."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody goes to a session, with its <code>id</code>. Also to the open one."
+        },
+        {
+          "name": "onAdd",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "The plus behind the last session, for a new one. Without this, there is none."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, or the menu key."
+        },
+        {
+          "name": "tools",
+          "type": "readonly NockerlTool[]",
+          "optional": true,
+          "default": "NO_TOOLS",
+          "description": "What belongs to the whole project, like its tasks and its files."
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the open one of them. In a window from 1240 on it stands in a pane beside the chat. A smaller window shows it only when somebody asks for it: not in the beginning, and not when a window gets smaller."
+        },
+        {
+          "name": "onTool",
+          "type": "(id: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody wants to see this one. Without an <code>id</code> he has put it away."
+        },
+        {
+          "name": "toolPage",
+          "type": "(id: string) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the pane, for the <code>id</code> of a tool."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open tool is open itself, like one task. This word stands in the head of the pane then, and leads back: \"Tasks\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More buttons in the head of the pane, like a plus for a new task."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | ((top: number) => ReactNode)",
+          "optional": false,
+          "default": null,
+          "description": "The chat with the open session. A function hears how much room the pill takes at the top, so that the first message can begin below it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the page."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style. By itself, it takes all the room that its parent has."
         }
       ]
     },
@@ -4476,14 +4679,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The name of the project. It stands in the upper edge of the pill."
+          "description": "The name of the project. It stands in the upper edge of the pill, unless all names of a <code>NockerlNavLine</code> stand beside the page."
         },
         {
           "name": "onTitle",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "A click on that name. Without it, it only says something."
+          "description": "A click on that name. Without it, it brings all names of the <code>NockerlNavLine</code> around it. Where there is none, it only says something."
         },
         {
           "name": "onAdd",
@@ -4510,7 +4713,7 @@
           "name": "tools",
           "type": "readonly NockerlTool[]",
           "optional": true,
-          "default": "[]",
+          "default": "NOTHING",
           "description": "What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don't scroll. In a window below 600 only their signs are there."
         },
         {

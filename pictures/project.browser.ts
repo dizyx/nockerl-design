@@ -125,7 +125,7 @@ test('in a smaller window the same comes from below, but only when somebody asks
   await tool('Tasks').click();
   await rests();
   const { y, height } = await box('.nk-bs-panel');
-  expect([await heard(), await sheet(page).getByRole('tab').count(), y + height, height <= 640]).toEqual([['tool tasks'], 2, 800, true]);
+  expect([await heard(), await page.getByRole('dialog', { name: 'Tasks' }).getByRole('tab').count(), y + height, height <= 640]).toEqual([['tool tasks'], 2, 800, true]);
   await sheet(page).getByRole('tab', { name: 'Files' }).click();
   await page.keyboard.press('Escape');
   await rests();
