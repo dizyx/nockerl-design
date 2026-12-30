@@ -3,9 +3,10 @@
  */
 import { Component, type ReactNode, type RefObject } from 'react';
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
-import { scrollerOf, viewOf } from './unfolds.js';
+import { isInto, scrollerOf, viewOf } from './unfolds.js';
 
-const SLIDES: Spring = { stiffness: 380, damping: 0.9 };
+/** Whatever goes to another place goes a little too far and comes back. */
+export const SLIDES: Spring = { stiffness: 380, damping: 0.9 };
 /** A row that passes others steps back while it does, or nobody could read any of them. */
 const INK: Spring = { stiffness: 900, damping: 1 };
 const PASSING = 0.25;
@@ -83,10 +84,9 @@ export class Slides extends Component<SlidesProps> {
    */
   private readOn(places: Place[]): number {
     const list = this.props.list.current;
-    if (!list) return 0;
+    if (!list || !isInto(list)) return 0;
     const scroller = scrollerOf(list);
     const { top, bottom } = viewOf(scroller);
-    if (list.getBoundingClientRect().top >= top) return 0;
     const before = scroller.scrollTop;
     scroller.scrollBy({ top: mostly(places.filter(({ was, high }) => was !== undefined && was + high > top && was < bottom)), behavior: 'instant' });
     return scroller.scrollTop - before;

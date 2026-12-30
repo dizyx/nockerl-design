@@ -22,6 +22,7 @@ import {
   NockerlFileExplorer,
   NockerlIcon,
   NockerlIconButton,
+  NockerlInbox,
   NockerlJobRow,
   NockerlKeyValue,
   NockerlListItem,
@@ -49,6 +50,7 @@ import {
   NockerlTodoWidget,
   NockerlToolCard,
   NockerlTree,
+  type NockerlInboxEntry,
 } from '../packages/react/src/index';
 import { fonts } from './look';
 
@@ -66,6 +68,8 @@ function Stage({ children }: { children: (stage: HTMLElement | null) => ReactNod
     </div>
   );
 }
+
+const MESSAGE: NockerlInboxEntry = { id: 'open', name: LONG, state: 'new', flag: 'urgent', outcome: LONG, from: LONG, ago: LONG, at: LONG, fresh: LONG, found: LONG, words: <p>{LONG}</p> };
 
 const PARTS: Record<string, ReactNode> = {
   callout: <NockerlCallout title={LONG}>{LONG}</NockerlCallout>,
@@ -89,6 +93,8 @@ const PARTS: Record<string, ReactNode> = {
   stepper: <NockerlStepper orientation="vertical" current={0} steps={[{ label: LONG, description: LONG }]} />,
   'approval content': <NockerlApprovalContent title={LONG} subtitle={LONG} />,
   task: <NockerlTaskRow task={{ id: 'a', name: LONG, state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: LONG, note: LONG }} onOpen={nothing} />,
+  inbox: <NockerlInbox firstOpen="open" count={1204} entries={[MESSAGE, { ...MESSAGE, id: 'closed' }]} onShow={nothing} onRead={nothing} onArchive={nothing} onSearch={nothing} onClose={nothing} hasFailed onRetry={nothing} />,
+  'search in an inbox': <NockerlInbox entries={[]} search={LONG} onSearch={nothing} filters={[{ id: 'a', name: 'Project', chosen: 'b', choices: [{ id: 'b', name: LONG }] }]} />,
   'to-do list': <NockerlTodoWidget title={LONG} items={[{ label: LONG, state: 'running', detail: LONG }]} />,
   tabs: <NockerlTabs label="x" tabs={[{ value: 'a', label: 'One', panel: LONG }]} value="a" />,
   dialog: (
