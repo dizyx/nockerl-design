@@ -21,6 +21,24 @@ export interface NockerlInboxAction {
   href?: string | undefined;
 }
 
+/** One of several messages that share a row. */
+export interface NockerlInboxOne {
+  /** `onOpenEach` is called with it. */
+  id: string;
+  /** What this one is about, like the branch or the file. The row has said the rest. */
+  name: string;
+  /** How long ago it came, as the app writes it: "2 hours". */
+  ago: string;
+  /** The moment, for the line above the list. Only when all of them have one, there is a line. */
+  when?: Date | number | undefined;
+  /** Nobody has seen it yet. It has white words and a cyan dot until somebody folds up the row. */
+  isNew?: boolean | undefined;
+  /** What is in it. While the app still loads it, it stays away, and three gray lines stand there. With `null` there is nothing more to say, and nobody can open it. */
+  words?: ReactNode;
+  /** What one can do about it. */
+  action?: NockerlInboxAction | undefined;
+}
+
 export interface NockerlInboxEntry {
   /** `onOpen`, `onRead` and `onArchive` are called with it. */
   id: string;
@@ -46,6 +64,8 @@ export interface NockerlInboxEntry {
   words?: ReactNode;
   /** What one can do about it. */
   action?: NockerlInboxAction | undefined;
+  /** For a row that stands for several messages: each of them, the newest first. They stand in place of its own `words` and `action`. */
+  each?: readonly NockerlInboxOne[] | undefined;
   /** For a search whose words are not in the name: the piece of the text around them. */
   found?: string | undefined;
 }
