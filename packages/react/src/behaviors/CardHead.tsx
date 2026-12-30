@@ -11,7 +11,7 @@
  * tool and its command do not break. They are cut off, and because whatever is cut off has to open in full, `onCut`
  * says what.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -91,7 +91,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
 /* The three dots have the color of the box that cuts. So the box has the one of the line, as long as the name has room. */
-.nk-head__name--line { color: var(--color-on-card-muted); }
+.nk-head__name--line:not([data-cut]) { color: var(--color-on-card-muted); }
 .nk-head__name--line > .nk-head__first { color: var(--color-on-card); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
@@ -148,7 +148,6 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
   const [lineGoesOn, secondGoesOn] = [goesOn(line), goesOn(secondLine?.text)];
-  const [nameCut, setNameCut] = useState(false);
   useLayoutEffect(() => {
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-label')];
@@ -163,10 +162,11 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
+      // At once, and not when React draws the next time, or the dots would have the wrong color until then.
+      name.toggleAttribute('data-cut', cut.name);
       const next = JSON.stringify(cut);
       if (next !== known.current) onCut?.(cut);
       known.current = next;
-      setNameCut(cut.name);
     };
     look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
@@ -184,7 +184,7 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
           {icon}
         </span>
         <span ref={words} className="nk-head__words">
-          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && !nameCut && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
+          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
             <span className="nk-head__first">{unseen(name)}</span>
             {line && ' '}
             {line && (
