@@ -28,10 +28,18 @@ export interface NavHoldOptions {
 interface Press {
   id: string;
   pointer: number;
+  isMouse: boolean;
+  /** Where that was, and where he is now. */
+  from: { x: number; y: number };
   x: number;
   y: number;
   timer: ReturnType<typeof setTimeout>;
 }
+
+/** What a finger feels, in milliseconds, on a device that can do that: it has the project, it has passed a place, and it has left the line or come back. */
+const COMES_UP = 16;
+const PASSES = 7;
+const LEAVES = 12;
 
 export function useNavHold({ box, line, movement, room, isMirrored, projects, isOut, onMove, onClose }: NavHoldOptions) {
   const ids = useMemo(() => projects.map(({ id }) => id), [projects]);
@@ -52,7 +60,12 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
       const [along, away] = room.isSide ? [down, across - room.base] : [across, down - room.base];
       const isOff = !!onClose && isOffAt(away);
       const order = onMove || isOff ? orderAt(ids, room.at, id, along, isOff) : ids;
+      const before = held.current;
       movement.current?.hold((held.current = { id, along, away, order, isOff }));
+      if (press.current?.isMouse !== false) return;
+      if (!before) navigator.vibrate?.(COMES_UP);
+      else if (before.isOff !== isOff) navigator.vibrate?.(LEAVES);
+      else if (before.order.join() !== order.join()) navigator.vibrate?.(PASSES);
     };
   });
 
@@ -95,7 +108,7 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
     isClick.current = true;
     const id = (event.target as HTMLElement).closest<HTMLElement>('[data-sign]')?.dataset['sign'];
     if (!canHold || event.button !== 0 || id === undefined || !ids.includes(id)) return;
-    const { pointerId: pointer, clientX: x, clientY: y } = event;
+    const { pointerId: pointer, pointerType, clientX: x, clientY: y } = event;
     clearTimeout(press.current?.timer);
     const comesUp = (): void => {
       isClick.current = false;
@@ -108,17 +121,15 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
       setHeldId(id);
       holds.current(id, press.current!.x, press.current!.y);
     };
-    press.current = { id, pointer, x, y, timer: setTimeout(comesUp, HOLDS_AFTER) };
+    press.current = { id, pointer, isMouse: pointerType === 'mouse', from: { x, y }, x, y, timer: setTimeout(comesUp, HOLDS_AFTER) };
   };
   const onPointerMove = ({ pointerId, clientX: x, clientY: y }: PointerEvent<HTMLElement>): void => {
     const now = press.current;
     if (now?.pointer !== pointerId) return;
-    if (held.current) {
-      Object.assign(now, { x, y });
-      return holds.current(now.id, x, y);
-    }
+    Object.assign(now, { x, y });
+    if (held.current) holds.current(now.id, x, y);
     // A finger never lies quite still. Farther than that, he wants something else.
-    if (Math.hypot(x - now.x, y - now.y) > STILL) letGo();
+    else if (Math.hypot(x - now.from.x, y - now.from.y) > STILL) letGo();
   };
   const onPointerUp = ({ pointerId }: PointerEvent<HTMLElement>): void => {
     if (press.current?.pointer !== pointerId) return;
@@ -132,6 +143,10 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
   };
   const onPointerCancel = ({ pointerId }: PointerEvent<HTMLElement>): void => {
     if (press.current?.pointer === pointerId) cancel();
+  };
+  /** The browser needs the finger for something else, and says no more than that. What the sign itself loses when it comes up does not count. */
+  const onLostPointerCapture = ({ target, currentTarget, pointerId }: PointerEvent<HTMLElement>): void => {
+    if (target === currentTarget && press.current?.pointer === pointerId) cancel();
   };
   /** A mouse that has left the line before anything came up says nothing any more. */
   const onPointerLeave = (): void => {
@@ -175,10 +190,13 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
       onPointerMove,
       onPointerUp,
       onPointerCancel,
+      onLostPointerCapture,
       onPointerLeave,
       onClickCapture,
       /** A link or a picture would go on a journey of its own. */
-      onDragStart: (event: DragEvent<HTMLElement>): void => event.preventDefault(),
+      onDragStart: (event: DragEvent<HTMLElement>): void => {
+        if (press.current) event.preventDefault();
+      },
       /** A phone brings the menu of a link when somebody stays on it. */
       onContextMenu: (event: MouseEvent<HTMLElement>): void => {
         if (press.current) event.preventDefault();

@@ -164,6 +164,8 @@ test('the line bends after it, and far away from the line, letting go takes it o
   expect((await signs())['pond']).toEqual([264, 276]); // it goes where it was let go
   await rests();
   expect([await heard(), 'pond' in (await signs()), await hint()]).toEqual([['closes pond'], false, '']);
+  // The mouse is not at the line any more, so nothing there is larger, and nothing of that is left.
+  expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.nk-nl__signs > li')].filter((one) => one.style.zIndex || one.querySelector<HTMLElement>('.nk-ns')!.style.transform).length)).toBe(0);
 });
 
 test('the open one takes its peak along, and leaves it at the line when it is off', async () => {
@@ -188,6 +190,15 @@ test('Escape puts it back, and so does an app that does not take the new order',
   await hold(44, 228);
   await page.mouse.move(60, 84, { steps: 4 });
   await page.keyboard.press('Escape');
+  await rests();
+  expect([await heldOne(), await inOrder()]).toEqual([undefined, PROJECTS.join(' ')]);
+  await page.mouse.up();
+  expect(await heard()).toEqual([]);
+  // The browser takes the mouse away, for something of its own.
+  await hold(44, 228);
+  await page.mouse.move(60, 84, { steps: 4 });
+  await page.evaluate(() => document.querySelector('.nk-nl__line')!.releasePointerCapture(1));
+  await page.mouse.move(62, 84);
   await rests();
   expect([await heldOne(), await inOrder()]).toEqual([undefined, PROJECTS.join(' ')]);
   await page.mouse.up();
@@ -275,6 +286,11 @@ test('with a finger it is the same, also on the line across the top', async () =
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: [number, number][]): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y]) => ({ x, y })) });
   await show(undefined, 411);
   const at = await signs();
+  const ticks = await page.evaluateHandle(() => {
+    const all: number[] = [];
+    navigator.vibrate = (time) => all.push(Number(time)) > 0;
+    return all;
+  });
   await touch('touchStart', at['watering'] as [number, number]);
   await page.waitForSelector('[data-held]');
   const [x, y] = at['weather'] as [number, number];
@@ -284,6 +300,8 @@ test('with a finger it is the same, also on the line across the top', async () =
   await touch('touchEnd');
   await rests();
   expect(await heard()).toEqual(['moves greenhouse voice weather watering pond kitchen sails seeds']);
+  // It feels when it has the project, and each place that it passes.
+  expect(await ticks.evaluate((all) => all.splice(0))).toEqual([16, 7, 7]);
   // Far below the line it is off, and the hint stays inside of the window.
   await touch('touchStart', (await signs())['greenhouse'] as [number, number]);
   await page.waitForSelector('[data-held]');
@@ -293,7 +311,7 @@ test('with a finger it is the same, also on the line across the top', async () =
   expect([await hint(), box.x, box.y]).toEqual(['Let go to close it', 8, 177 + 44]);
   await touch('touchEnd');
   await rests();
-  expect(await heard()).toEqual(['closes greenhouse']);
+  expect([await heard(), await ticks.evaluate((all) => all)]).toEqual([['closes greenhouse'], [16, 12]]);
   await cdp.detach();
 });
 
@@ -310,6 +328,19 @@ test('with the keyboard, Alt with up and down puts it one place on, and a screen
   await page.keyboard.press('Alt+ArrowUp'); // it is the first one already
   await rests();
   expect([(await heard()).length, await inOrder(), await said()]).toEqual([2, 'watering greenhouse voice weather pond kitchen sails seeds', 'Watering, 1 of 8']);
+  // Also with the names, beside their signs and in the list below the top.
+  for (const [width, what] of [[1280, 'sign'], [411, 'name']] as const) {
+    await show(undefined, width);
+    await page.mouse.click(width === 411 ? 105 : 10, width === 411 ? 50 : 108);
+    await page.locator(`[data-${what}="pond"] .nk-nl-stop`).focus();
+    await rests();
+    await heard();
+    await page.keyboard.press('Alt+ArrowDown');
+    await rests();
+    const [pond, kitchen] = await Promise.all(['pond', 'kitchen'].map(async (id) => (await page.locator(`[data-${what}="${id}"]`).boundingBox())!.y));
+    const isAt = await page.evaluate((name) => document.activeElement!.closest(`[data-${name}]`)!.getAttribute(`data-${name}`), what);
+    expect([await heard(), await said(), isAt, Math.round(pond! - kitchen!)]).toEqual([['moves greenhouse watering voice weather kitchen pond sails seeds'], 'Pond, 6 of 8', 'pond', 48]);
+  }
   // Without onMove the browser keeps its keys.
   await show({});
   await page.locator('[data-sign="watering"] .nk-nl-stop').focus();
