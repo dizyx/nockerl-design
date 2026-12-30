@@ -14,12 +14,14 @@ A chat can show a message that came neither from the user nor from the agent: fr
 
 ### React
 
+- **New: `NockerlInbox`,** the messages that reach somebody while he does something else. What waits for an answer stands at the top with a yellow hand, below it what is new, and in gray what has been read. One at a time opens in its place, with a large name, all of its words and what one can do about it. A row that somebody has read keeps its place until he looks away, the row under the finger stays there while another one folds up, and whoever has scrolled down reads on when something new comes. Its head turns into a field for a search, with filters below it, and behind three dots stands what else there is. The app says which messages there are and in which order, and hundreds of them cost little.
 - **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
 - **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
 - **New: a window for a file,** `NockerlFileViewer`. It grows out of the name of the file in a reply, or out of its row in a list, and goes back into it. It shows a page to read, code, or a picture, and "Preview" and "Code" for a file that has both. While a file loads, there are gray lines, and one that can't be shown says why. With less than 600 of room it takes all of it, and a finger pulls it down.
 - **New: the name of a file in a text,** `NockerlFileLink`, in cyan and with the sign of its language. `nockerlFileName` says whether a word in a reply can be one, and at which line: `src/line.ts:31` can, and `v2.8.0`, a path outside of the project and `credentials.json` can't.
 - **New: a page to read,** `density="page"` of a `NockerlProse`: letters of 18, thin headings up to 36 and more room, for a Markdown file that somebody sits down to read. `comfortable` is for a text among other things, and `compact` for a chat, as before.
 - **New: a whole file,** `size="page"` of a `NockerlCodeBlock`: from edge to edge, with larger letters, as high as its place, and it begins at the first of its `highlightLines`.
+- **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
 
 ### Android
 

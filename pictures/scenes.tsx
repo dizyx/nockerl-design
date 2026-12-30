@@ -13,6 +13,7 @@ import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
+import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
@@ -240,4 +241,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

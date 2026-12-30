@@ -89,6 +89,10 @@
         "slug": "components/task-list"
       },
       {
+        "label": "Inbox",
+        "slug": "components/inbox"
+      },
+      {
         "label": "Row",
         "slug": "components/list-item"
       },
