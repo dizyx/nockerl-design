@@ -25,7 +25,7 @@ const WEB = [
 const ANDROID = ['file-viewer', 'inbox', 'task-list', 'tree'];
 
 /** They are there to try, and will still change. */
-const EARLY = ['nav-line'];
+const EARLY = ['nav-line', 'project-page'];
 
 export interface Unfinished {
   /** The name that the package does not have yet, or only early. */

@@ -15,6 +15,10 @@
         "slug": "components/nav-line"
       },
       {
+        "label": "Project page",
+        "slug": "components/project-page"
+      },
+      {
         "label": "Sessions",
         "slug": "components/sessions"
       },

@@ -1,0 +1,157 @@
+---
+title: Project page
+description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. An early version, on the web.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import ProjectPageDemo from '../../../components/demos/ProjectPageDemo.tsx';
+import PaneDemo from '../../../components/demos/PaneDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+**This is an early version,** as the [line](/components/nav-line/) is that it belongs to. It is there to try, and not ready for an
+app yet.
+
+<Example caption="Live · web">
+  <ProjectPageDemo client:visible />
+</Example>
+
+Everything that belongs to one project stands on it: the chat with the open session, [the pill](/components/sessions/) with all of
+them, and a pane with the tasks and the files. An app only says what there is. The page knows what has room, and the same thing never
+stands there twice.
+
+<DocCallout tone="tip" title="What has room">
+- **From a width of 1240 on, the pane stands beside the chat,** with 400, and with 440 from 1440 on. Its words are not in the pill
+  then.
+- **In a smaller window, the tasks and the files stand at the end of the pill,** and a click there brings the same thing from below.
+- **On a screen that is narrower than 600,** the pill makes room while somebody reads on. It comes back on his way up, and when a
+  session waits for an answer.
+- **The chat keeps at least 480.** The pane gives way first, for example when the names of the line come out.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlProjectPage, type NockerlSession, type NockerlTool } from '@dizyx/nockerl-react';
+
+const sessions: NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.34 },
+  { id: 'pm', name: 'PM', state: 'new', context: 0.12 },
+];
+const tools: NockerlTool[] = [
+  { id: 'tasks', label: 'Tasks', icon: tasksIcon, count: 5 },
+  { id: 'files', label: 'Files', icon: filesIcon },
+];
+
+// It takes all the room that its parent has.
+function Greenhouse() {
+  const [open, setOpen] = useState('main');
+  const [tool, setTool] = useState<string | undefined>('tasks');
+
+  return (
+    <NockerlProjectPage
+      name="Greenhouse"
+      sessions={sessions}
+      open={open}
+      onOpen={setOpen}
+      onAdd={createSession}
+      tools={tools}
+      tool={tool}
+      onTool={setTool}
+      toolPage={(id) => (id === 'tasks' ? <Tasks /> : <Files />)}
+    >
+      {/* The first message begins below the pill. */}
+      {(top) => <Chat of={open} style={{ paddingTop: top }} />}
+    </NockerlProjectPage>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Beside a line
+
+A `NockerlNavLine` around it changes three things, and an app does nothing for that:
+
+- **The name of the project is a button.** It brings all names of the line. While those stand beside the page, it is gone, because it
+  stands there already.
+- **The width of the whole window counts,** and not what the names leave of it. So the pane stays when somebody brings them out.
+- **On a phone the line lies across the top,** and its peak leads to the pill.
+
+## The pane alone
+
+`NockerlPane` is the card at the side, for a page of another kind. It is as wide as its place and as high as what is in it, and with
+more than has room it scrolls.
+
+<Example caption="Live · web">
+  <PaneDemo client:visible />
+</Example>
+
+- **The open word is large,** and a click on another one goes there. With a single page, its word is a heading.
+- **Something open in there has a way back.** With `back`, the word that leads back stands in place of all others.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlPane, type NockerlTool } from '@dizyx/nockerl-react';
+
+function Beside({ pages, onDismiss }: { pages: NockerlTool[]; onDismiss: () => void }) {
+  const [page, setPage] = useState('tasks');
+  const [task, setTask] = useState<string>();
+
+  return (
+    <NockerlPane
+      pages={pages}
+      open={page}
+      onOpen={setPage}
+      back={task === undefined ? undefined : 'Tasks'}
+      onBack={() => setTask(undefined)}
+      onDismiss={onDismiss}
+    >
+      {(id) => (id === 'files' ? <Files /> : task === undefined ? <Tasks onOpen={setTask} /> : <Task id={task} />)}
+    </NockerlPane>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlProjectPage" of="NockerlProjectPage" />
+
+What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/components/sessions/).
+
+<PropsTable nameLabel="Prop" component="NockerlPane" of="NockerlPane" />
+
+</Fragment>
+</DocTabs>
+
+## In every situation
+
+- **The pane comes from the edge of the window,** and the chat makes room for it. Nothing lies above anything else, and nothing in it
+  breaks into other lines on the way.
+- **From below it only comes when somebody asks for it.** A tool that is open in the beginning is only seen where it has room, and a
+  window that gets smaller puts it away.
+- **Another session** changes the chat, and the pill stays where it is.
+- **With a keyboard,** a tool in the pill leads to its word in the pane, and the x leads back to the pill. Between the words of the
+  pane, left and right go from one to the next.
+- **Whoever wants less motion** has everything there at once.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Kotlin:** has no such page yet. An app puts [the pill](/components/sessions/) above its chat, inside of a
+  [line](/components/nav-line/).
+- **Swift:** has none.
+</DocCallout>

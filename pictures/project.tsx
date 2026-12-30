@@ -1,0 +1,78 @@
+/**
+ * project.tsx: an app with two projects, and the page of each. project.browser.ts says what it has, and asks what somebody did there.
+ */
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { NockerlNavLine, NockerlProjectPage, type NockerlProjectPageProps, type NockerlSession } from '../packages/react/src/index';
+import { fonts } from './look';
+import { GROUPS, PLACES, PROJECTS } from './scenes-navline';
+import { Talk } from './scenes-project';
+import { SESSIONS, TOOLS } from './scenes-sessions';
+
+const place = document.getElementById('picture')!;
+place.style.cssText = 'padding: 0; height: 100vh';
+const root = createRoot(place);
+let heard: string[] = [];
+
+/** What a test can change: whether there is a line around it, what is open in the beginning, how long the chat is, and what a session does now. */
+export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
+  alone?: boolean;
+  tool?: string;
+  long?: number;
+  state?: NockerlSession['state'];
+}
+
+function Page({ id, tool: first, long = 0, state, back }: Shown & { id: string }) {
+  const [open, setOpen] = useState('main');
+  const [tool, setTool] = useState(first);
+  return (
+    <NockerlProjectPage
+      name={PROJECTS.find((one) => one.id === id)!.name}
+      sessions={SESSIONS.map((one) => ({ ...one, state: one.id === 'main' ? state ?? 'works' : one.id === 'b2' ? 'rests' : one.state }))}
+      open={open}
+      onOpen={(one) => {
+        heard.push(`opens ${one}`);
+        setOpen(one);
+      }}
+      tools={TOOLS}
+      tool={tool}
+      onTool={(one) => {
+        heard.push(`tool ${one}`);
+        setTool(one);
+      }}
+      toolPage={(one) => (
+        <div style={{ height: one === 'tasks' ? 300 : 120 }}>
+          <button type="button">In {one}</button>
+        </div>
+      )}
+      back={back}
+      onBack={() => void heard.push('back')}
+    >
+      {(top) => (
+        <div data-top={top} data-session={open} style={{ height: '100%' }}>
+          <Talk top={top} long={long} />
+        </div>
+      )}
+    </NockerlProjectPage>
+  );
+}
+
+function App({ alone = false, ...page }: Shown) {
+  const [open, setOpen] = useState('greenhouse');
+  if (alone) return <Page id="greenhouse" {...page} />;
+  return (
+    <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open={open} onOpen={setOpen} onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')} animateBackground={false}>
+      {(id) => <Page id={id} {...page} />}
+    </NockerlNavLine>
+  );
+}
+
+let app = 0;
+/** `isNew` starts from the beginning. Otherwise only what the app says is different. */
+async function show(what: Shown, isNew: boolean): Promise<void> {
+  await fonts;
+  if (isNew) app += 1;
+  flushSync(() => root.render(<App key={app} {...what} />));
+}
+Object.assign(globalThis, { show, heard: () => heard.splice(0) });

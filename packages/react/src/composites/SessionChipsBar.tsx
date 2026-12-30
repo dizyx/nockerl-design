@@ -5,7 +5,7 @@
  * A session that comes grows into the row, and one that goes makes room for the others. With more sessions than have room, they scroll. The open one never leaves: the browser holds it at the edge, and the others go by behind it.
  * useSessionRow.ts knows who waits for an answer out of view, and then a yellow hand stands at that edge.
  */
-import { useRef } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { EdgeLabel } from '../behaviors/EdgeLabel.js';
 import { useSessionRow } from '../behaviors/useSessionRow.js';
@@ -13,6 +13,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { NavFrameContext } from '../navFrame.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -22,6 +23,9 @@ import { NockerlSessionChip, type NockerlSessionChipDot } from './SessionChip.js
 const DOT: Record<NockerlSessionState, NockerlSessionChipDot> = { asks: 'attention', failed: 'failed', works: 'streaming', new: 'unread', rests: 'idle' };
 const TONE = { low: 'var(--color-status-warning)', empty: 'var(--color-status-error)' };
 const NOBODY: readonly NockerlSession[] = [];
+const NOTHING: readonly NockerlTool[] = [];
+/** The thin line in front of the tools comes and goes with them. */
+const RULE: NockerlTool = { id: 'nockerl:rule', label: '', icon: undefined };
 
 /** How far a label reaches out of the pill, and how much of it is free inside where one hangs into it. */
 const LABEL_OUT = 'calc(var(--space-3) - var(--space-px))';
@@ -40,10 +44,13 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 /* A label lies on the edge, so half of it stands out of the pill, and the other half needs room in it. */
+.nk-scb, .nk-scb__scroll { transition: padding var(--motion-duration-base) var(--motion-easing-standard), margin var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
+/* Its name stands beside the page, so nothing hangs into it. Its edge stays where it is. */
+.nk-scb--named-beside { margin-top: ${LABEL_OUT}; }
 .nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
 /* The sessions reach to the edge of the pill and have its round end, so that nothing in them ever covers the edge. */
-.nk-scb__sessions { position: relative; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
+.nk-scb__sessions { position: relative; box-sizing: border-box; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
 .nk-scb--tools > .nk-scb__sessions { margin-inline-end: calc(-1 * var(--space-1)); }
 /* What goes on fades. */
 .nk-scb__scroll {
@@ -68,6 +75,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb__waits--end { inset-inline-end: var(--nk-scb-held-end, 0px); justify-content: flex-end; }
 .nk-scb__waits svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
 .nk-scb__waits:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+.nk-scb__tools { flex: 0 0 auto; display: flex; align-items: center; }
 .nk-scb__rule { flex: 0 0 auto; width: var(--space-px); height: var(--space-6); margin-inline: var(--space-2) var(--space-0-5); background: var(--color-divider); }
 .nk-scb__tool { all: unset; box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--space-10); padding: 0 calc(var(--space-3) - var(--space-px));
   border: var(--border-width-selection) solid transparent; border-radius: var(--radius-pill); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: nowrap; cursor: pointer; }
@@ -78,7 +86,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 /* The open one has an outline, as whatever is chosen. */
 .nk-scb__tool[aria-pressed="true"] { border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-scb__tool[aria-pressed="true"], .nk-scb__tool[aria-pressed="true"] .nk-scb__count { color: var(--color-accent-primary); }
-@media (prefers-reduced-motion: reduce) { .nk-scb__scroll { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll { scroll-behavior: auto; transition: none; } }
 /* A phone: the pill is as wide as it can be, tools are only signs, and nothing stands in the lower edge as long as there is enough of the budget. */
 @media (width < 600px) {
   .nk-scb { width: 100%; }
@@ -101,9 +109,9 @@ export interface NockerlSessionChipsBarProps {
   open?: string | undefined;
   /** Somebody goes to a session, with its `id`. Also to the open one. A click that opens a new tab stays with the browser. */
   onOpen?: ((id: string) => void) | undefined;
-  /** The name of the project. It stands in the upper edge of the pill. */
+  /** The name of the project. It stands in the upper edge of the pill, unless all names of a `NockerlNavLine` stand beside the page. */
   title?: string | undefined;
-  /** A click on that name. Without it, it only says something. */
+  /** A click on that name. Without it, it brings all names of the `NockerlNavLine` around it. Where there is none, it only says something. */
   onTitle?: (() => void) | undefined;
   /** The plus behind the last session, for a new one. Without it, there is none. */
   onAdd?: (() => void) | undefined;
@@ -127,18 +135,22 @@ export interface NockerlSessionChipsBarProps {
   style?: CSSProperties | undefined;
 }
 
-export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title, onTitle, onAdd, addLabel = 'New session', onHold, tools = [], tool, onTool, children, ariaLabel = 'Sessions', className, style }: NockerlSessionChipsBarProps) {
+export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title, onTitle, onAdd, addLabel = 'New session', onHold, tools = NOTHING, tool, onTool, children, ariaLabel = 'Sessions', className, style }: NockerlSessionChipsBarProps) {
   const box = useRef<HTMLDivElement>(null);
   const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
   const { waits, bringsToMiddle } = useSessionRow(box, seen, open, children);
+  const its = useRef<HTMLSpanElement>(null);
+  const seenTools = useComesAndGoes(useMemo(() => (tools.length > 0 ? [RULE, ...tools] : NOTHING), [tools]), { elements: () => its.current?.children, across: true });
+  const frame = useContext(NavFrameContext);
+  const isBeside = !!frame?.hasNames;
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const warning = runsOn && warningOf(runsOn);
-  const classes = ['nk-scb', title && 'nk-scb--named', runsOn && 'nk-scb--runs', runsOn && !warning && 'nk-scb--enough', tools.length > 0 && 'nk-scb--tools', className];
+  const classes = ['nk-scb', title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'), runsOn && 'nk-scb--runs', runsOn && !warning && 'nk-scb--enough', seenTools.length > 0 && 'nk-scb--tools', className];
   const waiting = waits && seen[waits.at]?.item;
   return (
     <div className={classes.filter(Boolean).join(' ')} style={style} role="group" aria-label={ariaLabel}>
       {title && (
-        <EdgeLabel edge="upper" onClick={onTitle}>
+        <EdgeLabel edge="upper" onClick={onTitle ?? frame?.toggleNames} isAway={isBeside}>
           {title}
         </EdgeLabel>
       )}
@@ -168,14 +180,21 @@ export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title,
           </button>
         )}
       </div>
-      {tools.length > 0 && <span className="nk-scb__rule" />}
-      {tools.map(({ id, label, icon, count = 0 }) => (
-        <button key={id} type="button" className="nk-scb__tool" aria-pressed={id === tool} aria-label={count > 0 ? `${label}, ${count}` : label} onClick={() => onTool?.(id)}>
-          {icon}
-          <span className="nk-scb__word">{label}</span>
-          {count > 0 && <span className="nk-scb__count">{count}</span>}
-        </button>
-      ))}
+      {seenTools.length > 0 && (
+        <span className="nk-scb__tools" ref={its}>
+          {seenTools.map(({ item, gone }) => {
+            if (item === RULE) return <span key={item.id} className="nk-scb__rule" />;
+            const { id, label, icon, count = 0 } = item;
+            return (
+              <button key={id} type="button" className="nk-scb__tool" data-tool={id} aria-pressed={id === tool} aria-label={count > 0 ? `${label}, ${count}` : label} inert={gone} onClick={() => onTool?.(id)}>
+                {icon}
+                <span className="nk-scb__word">{label}</span>
+                {count > 0 && <span className="nk-scb__count">{count}</span>}
+              </button>
+            );
+          })}
+        </span>
+      )}
       {runsOn && (
         <EdgeLabel edge="lower" quiet sign={runsOn.icon} tone={warning && TONE[warning.tone]} onClick={onHold && open !== undefined ? () => onHold(open) : undefined}>
           {[runsOn.model, runsOn.account].filter(Boolean).join(' · ')}

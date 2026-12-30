@@ -1,6 +1,7 @@
 /**
- * NavPages holds the page beside the line at the side of an app. When another one opens, the old one goes first, so that nobody reads two at once. The new
- * one comes after the line, from the side to which its peak has pointed. It is an inner part, and it is not published.
+ * NavPages holds the page beside the line at the side of an app, and the chat with a session on the page of a project. When another one opens, the old one
+ * goes first, so that nobody reads two at once. The new one comes after that, from the side to which the peak of the line has pointed. It is an inner part,
+ * and it is not published.
  *
  * The old one keeps what it has drawn last. The app has nothing to say about it any more, and perhaps its project is gone already.
  */
@@ -13,14 +14,14 @@ export interface NavPagesProps {
   open: string;
   /** The page for an id. */
   children: (id: string) => ReactNode;
-  ref: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** So long the old one needs to go, in thousandths of a second. The new one waits for it. */
 const GOES = 170;
 
 export const NAV_PAGES_STYLES = `
-.nk-np { --nk-np-way: 1; position: absolute; z-index: 0; inset: 0; inset-inline-start: 76px; }
+.nk-np { --nk-np-way: 1; position: absolute; z-index: 0; inset: 0; }
 .nk-np:dir(rtl) { --nk-np-way: -1; }
 .nk-np__page { position: absolute; inset: 0; overflow: auto; }
 .nk-np__page--comes { animation: nk-np-comes .24s var(--motion-easing-standard) ${GOES}ms backwards; }
