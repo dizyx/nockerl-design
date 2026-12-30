@@ -10,6 +10,7 @@ import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import type { Kept } from '../kept.js';
 import { countText, PLUS, type NavSign as Sign, type NockerlNavMark, type NockerlNavStop } from '../navLine.js';
+import { PEAK_LINE } from '../navPull.js';
 import { LIST_HEAD, LIST_PLACES, NAMES, NAV_PITCH, type NavRoom } from '../navRoom.js';
 import { NockerlLogo } from '../primitives/Logo.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -73,7 +74,7 @@ export const NAV_NAMES_STYLES = `
 /* The names in the peak. Where one stands and how large it is says navMovement.ts. */
 .nk-nn__in-peak :is(b, small) { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; opacity: 0; white-space: nowrap; }
 .nk-nn__in-peak :is(b, small):dir(rtl) { transform-origin: 100% 0; }
-.nk-nn__in-peak b { color: var(--color-accent-primary); font: var(--font-weight-extralight) var(--font-size-32)/38px var(--font-family-sans); }
+.nk-nn__in-peak b { color: var(--color-accent-primary); font: var(--font-weight-extralight) var(--font-size-32)/${PEAK_LINE}px var(--font-family-sans); }
 .nk-nn__in-peak small { color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 `;
 

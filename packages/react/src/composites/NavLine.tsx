@@ -6,7 +6,7 @@
  * It is an early version. What one can do with it will still change, and its options with it.
  *
  * What stands where says navRoom.ts, what the line looks like navShape.ts, and navMovement.ts moves all of it. useNavLine.ts knows what is open and who
- * has room.
+ * has room. useNavPull.ts hears somebody who pulls the line, and useNavHold.ts one who holds a project.
  */
 import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
