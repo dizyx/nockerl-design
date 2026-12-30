@@ -136,6 +136,10 @@ declare function send(): void;
 declare function stop(): void;
 declare function createNote(): void;
 
+// == inbox
+declare function markAsRead(id: string): void;
+declare function archive(id: string): void;
+
 // == job-row
 declare function openMessage(): void;
 
