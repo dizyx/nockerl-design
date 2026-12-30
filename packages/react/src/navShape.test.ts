@@ -36,7 +36,7 @@ test('a sign gets large when the mouse comes, and its neighbors a little', () =>
 
 test('what was there before goes first', () => {
   const seen = (out: number, isSide: boolean, isBeside: boolean): number[] => {
-    const { solid, ground, gaps, names, ends, signs } = seenAt(out, { isSide, isBeside });
+    const { solid, ground, gaps, names, ends, signs } = seenAt(out, 0, { isSide, isBeside });
     return [solid, ground, gaps, names, ends, signs].map((one) => Math.round(one * 100));
   };
   const table: [number, boolean, boolean, number[]][] = [

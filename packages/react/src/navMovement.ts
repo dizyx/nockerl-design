@@ -7,7 +7,7 @@
  */
 import type { Kept } from './kept.js';
 import type { NavSign, NavSignKind } from './navLine.js';
-import { NAV_PITCH, placeOf, type NavRoom } from './navRoom.js';
+import { leadsToAll, NAV_PITCH, placeOf, type NavRoom } from './navRoom.js';
 import { largeAt, lineWithPeaks, peakAt, seenAt, type NavPoint } from './navShape.js';
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
 
@@ -19,6 +19,8 @@ export interface NavWanted {
   open: string;
   /** All names are there. */
   isOut: boolean;
+  /** The list with all projects is there. */
+  isAll: boolean;
   /** From right to left, all of it is mirrored. */
   isMirrored: boolean;
 }
@@ -49,8 +51,8 @@ const AROUND_RING = 20;
 const GROWS = 0.3;
 const GROWS_FROM = 0.6;
 
-/** Around the open one there is only a ring when its name stands beside it. Without that, its peak says enough. */
-export const hasRing = ({ id, stop }: NavSign, { room, open, isOut }: Pick<NavWanted, 'room' | 'open' | 'isOut'>): boolean => !!stop.works && (id !== open || (isOut && room.isSide));
+/** Around the open one there is only a ring when the line is not at its sign. Otherwise, its peak says enough. */
+export const hasRing = ({ id, stop }: NavSign, { room, open, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'isOut' | 'isAll'>): boolean => !!stop.works && (id !== open || ((isOut || isAll) && room.isSide));
 
 /** Where a sign is, how much of it is there, and how much of its ring. */
 interface Stands {
@@ -73,7 +75,7 @@ interface Drawn {
 }
 
 export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => void): NavMovement {
-  const [peak, out, end, near] = [still(0), still(0), still(0), still(0)];
+  const [peak, out, all, end, near] = [still(0), still(0), still(0), still(0), still(0)];
   const stands = new Map<string, Stands>();
   let wanted: NavWanted;
   let moves: Move[] = [];
@@ -98,10 +100,11 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
 
   /** Where everything belongs. */
   function aim(): void {
-    const { room, signs, open, isOut } = wanted;
+    const { room, signs, open, isOut, isAll } = wanted;
     moves = [
-      [peak, placeOf(room, chosen ?? open), RUNS_ALONG, 1],
+      [peak, placeOf(room, isAll ? leadsToAll(room) : (chosen ?? open)), RUNS_ALONG, 1],
       [out, Number(isOut), STAYS_OUT, room.outBase - room.base],
+      [all, Number(isAll), STAYS_OUT, room.allBase - room.base],
       [end, room.outBase, RUNS_ALONG, 1],
       [near, Number(mouse !== undefined), RUNS_ALONG, NAV_PITCH],
     ];
@@ -118,11 +121,13 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
 
   /** One picture. */
   function draw(): void {
-    const { room, signs, isOut, isMirrored } = wanted;
+    const { room, signs, isOut, isAll, isMirrored } = wanted;
     const { isSide, isBeside, width, height } = room;
-    const part = Math.max(0, out.at);
-    const seen = seenAt(part, room);
-    const base = sharp(room.base + (end.at - room.base) * part - thick / 2) + thick / 2;
+    const [part, allPart] = [Math.max(0, out.at), Math.max(0, all.at)];
+    const seen = seenAt(part, allPart, room);
+    /** Where the line would be with the names alone. The page makes room for those, and the list with all projects lies above it. */
+    const nameBase = room.base + (end.at - room.base) * part;
+    const base = sharp(nameBase + (room.allBase - nameBase) * allPart - thick / 2) + thick / 2;
     const sizeAt = (along: number): number => 1 + GROWS * largeAt(along - (mouse ?? lastMouse)) * Math.max(0, near.at);
     const way = isMirrored ? -1 : 1;
     const toScreen = ([along, away]: NavPoint): [number, number] => {
@@ -153,17 +158,18 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       if (seen.solid > 0) set(name, 'd', `${pathOf(ground)}Z`);
       styles(name)?.setProperty('opacity', `${seen.solid}`);
     }
-    Object.assign(styles('ground') ?? {}, { width: `${base}px`, opacity: `${seen.ground}` });
-    // Nothing of the names is seen beyond the line.
-    Object.assign(styles('names') ?? {}, {
-      visibility: isOut || part > 0.001 ? 'visible' : '',
-      clipPath: `polygon(${ground.map((point) => toScreen(point).map((one) => `${one.toFixed(2)}px`).join(' ')).join(',')})`,
-    });
+    Object.assign(styles('ground') ?? {}, { width: `${nameBase}px`, opacity: `${seen.ground}` });
+    // Nothing of the names is seen beyond the line, and nothing of the list with all projects.
+    const clipPath = `polygon(${ground.map((point) => toScreen(point).map((one) => `${one.toFixed(2)}px`).join(' ')).join(',')})`;
+    const isThereAt = (is: boolean): string => (is ? 'visible' : '');
+    Object.assign(styles('names') ?? {}, { visibility: isThereAt((isOut || part > 0.001) && seen.beside > 0), opacity: `${isSide ? seen.beside : seen.names}`, clipPath });
+    Object.assign(styles('all') ?? {}, { visibility: isThereAt(isAll || allPart > 0.001), opacity: `${seen.all}`, clipPath });
     line.style.setProperty('--nk-nl-names', `${seen.names}`);
     line.style.setProperty('--nk-nl-ends', `${seen.ends}`);
+    line.style.setProperty('--nk-nl-crosses', `${seen.crosses}`);
     const [x, y] = isSide ? [way * base, peak.at] : [way * peak.at, base];
     styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
-    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? base - thick / 2 - sharp(room.base - thick / 2) : 0)}px` : '';
+    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? sharp(nameBase - thick / 2) - sharp(room.base - thick / 2) : 0)}px` : '';
 
     for (const { id, sign, grows, ring, row } of drawn) {
       const its = stands.get(id);
@@ -173,7 +179,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       sign.style.transform = isSide ? `translateY(${at}px)` : `translateX(${way * at}px)`;
       sign.style.opacity = there * seen.signs === 1 ? '' : `${there * seen.signs}`;
       // Behind the list with all names, neither the keyboard nor a screen reader finds them.
-      sign.style.visibility = !isSide && isOut && seen.signs === 0 ? 'hidden' : '';
+      sign.style.visibility = !isSide && (isOut || isAll) && seen.signs === 0 ? 'hidden' : '';
       grows.style.transform = Math.abs(size - 1) < 0.0005 ? '' : `scale(${size.toFixed(4)})`;
       if (ring) ring.style.opacity = `${Math.max(0, its.ring.at)}`;
       if (row) Object.assign(row.style, { transform: `translateY(${at}px)`, opacity: there === 1 ? '' : `${there}` });
