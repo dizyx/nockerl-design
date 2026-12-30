@@ -292,7 +292,6 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   /** Where a mouse is, the signs are larger. It does not have to press anything for that. */
   const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
     hearsHold.onPointerMove(event);
-    hearsPull.onPointerMove(event);
     if (!room || event.pointerType !== 'mouse') return;
     const { left, right, top } = box.current!.getBoundingClientRect();
     movement.current?.mouseAt(room.isSide ? event.clientY - top : size!.isMirrored ? right - event.clientX : event.clientX - left);
@@ -338,8 +337,8 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
     hears: {
       ...{ onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
       onPointerDown: hearBoth(hearsHold.onPointerDown, hearsPull.onPointerDown),
-      onPointerUp: hearBoth(hearsHold.onPointerUp, hearsPull.onPointerUp),
-      onPointerCancel: hearBoth(hearsHold.onPointerCancel, hearsPull.onPointerCancel),
+      onPointerUp: hearsHold.onPointerUp,
+      onPointerCancel: hearsHold.onPointerCancel,
       onLostPointerCapture: hearBoth(hearsHold.onLostPointerCapture, hearsPull.onLostPointerCapture),
       onClickCapture: hearBoth(hearsHold.onClickCapture, hearsPull.onClickCapture),
       onDragStart: hearBoth(hearsHold.onDragStart, hearsPull.onDragStart),

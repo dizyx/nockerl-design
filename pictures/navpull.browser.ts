@@ -33,7 +33,7 @@ const rests = (): Promise<unknown> =>
 const edge = (): Promise<[number, number][]> =>
   page.evaluate(() => document.querySelector('.nk-nl__edge')!.getAttribute('d')!.match(/-?[\d.]+ -?[\d.]+/g)!.map((one) => one.split(' ').map(Number) as [number, number]));
 /** Its tip: the point that is farthest away from the side, or from the top. A sharp line stands half a pixel farther away. */
-const tip = async (isSide = true): Promise<number[]> => (await edge()).reduce((far, one) => (one[isSide ? 0 : 1] > far[isSide ? 0 : 1] ? one : far)).map((one) => Math.round(one - 0.1));
+const tip = async (isSide = true): Promise<number[]> => (await edge()).reduce((far, one) => (one[isSide ? 0 : 1] > far[isSide ? 0 : 1] ? one : far)).map((one, i) => Math.round(isSide === (i === 0) ? one - 0.1 : one));
 /** Every name that one can see at the side, with its size in pixels and whether it is cyan. */
 const names = (): Promise<Record<string, [number, boolean]>> =>
   page.evaluate(() => {

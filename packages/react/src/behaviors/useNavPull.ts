@@ -45,6 +45,7 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
   const press = useRef<Press>(undefined);
   /** Whoever has pulled the line and lets go has not clicked on it. */
   const isClick = useRef(true);
+  const [isPressed, setIsPressed] = useState(false);
   const [isPulled, setIsPulled] = useState(false);
   /** Everything that a finger can go to. There is no page behind the logo. */
   const signs = useMemo(() => new Map([...(room?.at ?? [])].filter(([id]) => id !== LOGO.id)), [room]);
@@ -60,6 +61,7 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
   const cancel = useCallback((): void => {
     const does = press.current?.does;
     press.current = undefined;
+    setIsPressed(false);
     setIsPulled(false);
     if (does === 'pulls' || does === 'slides') movement.current?.letsGo(false);
     if (does === 'pushes') movement.current?.push(undefined);
@@ -85,6 +87,7 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
     isClick.current = true;
     press.current = undefined;
     if (!room || event.button !== 0) return;
+    setIsPressed(true);
     press.current = { pointer: event.pointerId, isMouse: event.pointerType === 'mouse', from: { x: event.clientX, y: event.clientY }, does: 'waits', sign: undefined, by: 0 };
   };
 
@@ -101,10 +104,10 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
     line.current?.setPointerCapture(now.pointer);
     setIsPulled(!isOut);
   };
-  const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
+  const onMove = (event: globalThis.PointerEvent): void => {
     const now = press.current;
     if (now?.pointer !== event.pointerId || !room) return;
-    if (isHolding()) return void (press.current = undefined);
+    if (isHolding()) return cancel();
     const at = onLine({ x: event.clientX, y: event.clientY });
     if (now.does === 'waits') decide(now, at);
     if (now.does === 'pushes') movement.current?.push((now.by = Math.max(0, onLine(now.from).away - at.away)));
@@ -117,35 +120,44 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
     now.sign = sign;
     movement.current?.pullTo(now.does === 'slides' ? { along: at.along, away: out } : at, sign);
   };
-  const onPointerUp = (event: PointerEvent<HTMLElement>): void => {
+  const onUp = (event: globalThis.PointerEvent): void => {
     const now = press.current;
     if (now?.pointer !== event.pointerId) return;
-    if (now.does === 'pushes') {
-      cancel();
-      if (now.by >= LEAST_PUSH) onBack();
-    } else if (room && (now.does === 'pulls' || now.does === 'slides')) {
-      const wants = letsGoAt(onLine({ x: event.clientX, y: event.clientY }), now.sign, open, { isSide: room.isSide, slides: now.does === 'slides' });
+    const isPull = now.does === 'pulls' || now.does === 'slides';
+    const wants = room && isPull ? letsGoAt(onLine({ x: event.clientX, y: event.clientY }), now.sign, open, { isSide: room.isSide, slides: now.does === 'slides' }) : 'nothing';
+    if (wants === 'names') {
+      // The line goes on to where the names end, and does not swing back.
       press.current = undefined;
-      setIsPulled(false);
-      movement.current?.letsGo(wants === 'names');
-      if (wants === 'names') onNames();
-      else if (wants === 'sign') onSign(now.sign!);
-    } else press.current = undefined;
+      movement.current?.letsGo(true);
+    }
+    cancel();
+    if (wants === 'names') onNames();
+    else if (wants === 'sign') onSign(now.sign!);
+    else if (now.does === 'pushes' && now.by >= LEAST_PUSH) onBack();
   };
-  const onPointerCancel = ({ pointerId }: PointerEvent<HTMLElement>): void => {
+  const onLost = ({ pointerId }: { pointerId: number }): void => {
     if (press.current?.pointer === pointerId) cancel();
   };
+  // A quick mouse is beside the line before that hears anything of it. So as long as somebody presses, the whole window counts.
+  const hearing = useRef({ onMove, onUp, onLost });
+  useLayoutEffect(() => {
+    hearing.current = { onMove, onUp, onLost };
+  });
+  useLayoutEffect(() => {
+    if (!isPressed) return;
+    const all = { pointermove: 'onMove', pointerup: 'onUp', pointercancel: 'onLost' } as const;
+    const stop = new AbortController();
+    for (const [name, what] of Object.entries(all)) window.addEventListener(name, (event) => hearing.current[what](event as globalThis.PointerEvent), { capture: true, signal: stop.signal });
+    return () => stop.abort();
+  }, [isPressed]);
 
   return {
     isPulled,
     hears: {
       onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
       /** The browser needs the finger for something else. */
       onLostPointerCapture: (event: PointerEvent<HTMLElement>): void => {
-        if (event.target === event.currentTarget) onPointerCancel(event);
+        if (event.target === event.currentTarget) onLost(event);
       },
       onClickCapture: (event: MouseEvent<HTMLElement>): void => {
         if (isClick.current || event.detail === 0) return;
