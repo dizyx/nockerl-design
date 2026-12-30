@@ -30,6 +30,9 @@ internal val TriangleSign: ImageVector =
 /** Something to read, because it did not go as somebody wanted. */
 internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
 
+/** The same for a coin that is round and red already. So there is no circle around it. */
+internal val MarkSign: ImageVector = sign("Mark", "M12 5v8M12 18.5h.01", thick = 2.6f)
+
 /** Somebody has stopped it. The square is empty. */
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
