@@ -179,6 +179,7 @@ declare function openChat(id: string): void;
 declare function BookIcon(): ReactNode;
 
 // == nav-line
+declare const folderIcon: ReactNode;
 declare const inboxIcon: ReactNode;
 declare const pond: import('@dizyx/nockerl-react').NockerlNavStop;
 declare function Page(props: { id: string }): ReactNode;

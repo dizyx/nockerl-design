@@ -6,9 +6,10 @@
  * What moves is found by its name: `data-part` for what belongs to the line itself, `data-sign` for each sign, and `data-row` for the name beside it.
  */
 import type { Kept } from './kept.js';
+import { bendAt, HELD_GROWS, placesIn, type NavHeld } from './navHold.js';
 import type { NavSign, NavSignKind } from './navLine.js';
-import { leadsToAll, NAV_PITCH, placeOf, type NavRoom } from './navRoom.js';
-import { largeAt, lineWithPeaks, peakAt, seenAt, type NavPoint } from './navShape.js';
+import { AROUND_SECOND, leadsToAll, NAV_PITCH, placeOf, secondWidth, signsAt, type NavRoom } from './navRoom.js';
+import { largeAt, lineWithPeaks, PEAK_DEEP, peakAt, peakBeside, seenAt, type NavPeak, type NavPoint } from './navShape.js';
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
 
 /** What the app and the user want right now. */
@@ -17,6 +18,8 @@ export interface NavWanted {
   /** Everything with a sign, also what is on its way out. */
   signs: readonly Kept<NavSign>[];
   open: string;
+  /** The page on the card beside that one. It has a peak of its own. */
+  second: string | undefined;
   /** All names are there. */
   isOut: boolean;
   /** The list with all projects is there. */
@@ -32,6 +35,10 @@ export interface NavMovement {
   choose: (id: string) => void;
   /** A mouse is there, along the line, or it has gone. */
   mouseAt: (along: number | undefined) => void;
+  /** Somebody holds a sign, and his finger is there. */
+  hold: (held: NavHeld) => void;
+  /** He has let go. Everybody goes to his place in this `order`, and stays there when the app takes it. */
+  letGo: (order: readonly string[] | undefined) => void;
   stop: () => void;
 }
 
@@ -51,12 +58,19 @@ const AROUND_RING = 20;
 const GROWS = 0.3;
 const GROWS_FROM = 0.6;
 
-/** Around the open one there is only a ring when the line is not at its sign. Otherwise, its peak says enough. */
-export const hasRing = ({ id, stop }: NavSign, { room, open, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'isOut' | 'isAll'>): boolean => !!stop.works && (id !== open || ((isOut || isAll) && room.isSide));
+/** So far from the middle of a sign that somebody holds, the hint stands that letting go closes it. */
+const BESIDE_HELD = 48;
+const BELOW_HELD = 44;
 
-/** Where a sign is, how much of it is there, and how much of its ring. */
+/** Around an open one there is only a ring when the line is not at its sign. Otherwise, its peak says enough. */
+export const hasRing = ({ id, stop }: NavSign, { room, open, second, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'second' | 'isOut' | 'isAll'>): boolean =>
+  !!stop.works && ((id !== open && id !== second) || ((isOut || isAll) && room.isSide));
+
+/** Where a sign is, how much of it is there, and how much of its ring. In somebody's hand it is `away` from the other signs, and has come `up`. */
 interface Stands {
   along: Moving;
+  away: Moving;
+  up: Moving;
   part: Moving;
   ring: Moving;
 }
@@ -74,19 +88,35 @@ interface Drawn {
   row: HTMLElement | undefined;
 }
 
+/** Who stands on the line, in which order. */
+const idsOf = ({ signs }: NavWanted): string => signs.flatMap(({ item, gone }) => (gone ? [] : [item.id])).join(' ');
+
 export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => void): NavMovement {
   const [peak, out, all, end, near] = [still(0), still(0), still(0), still(0), still(0)];
+  /** How deep the peak is, and the same for the line behind a sign that somebody holds. That one has its place, too. */
+  const [deep, bend, bendsAt] = [still(PEAK_DEEP), still(0), still(0)];
+  /** How much of the second page is there, and where its peak stands. While it goes, that is still at its sign. */
+  const [two, secondAt] = [still(0), still(0)];
+  let secondId: string | undefined;
+  /** From where a sign was to the finger, in the first moment. */
+  const caught = { part: still(0), along: 0, away: 0 };
   const stands = new Map<string, Stands>();
   let wanted: NavWanted;
   let moves: Move[] = [];
   let chosen: string | undefined;
   let mouse: number | undefined;
   let lastMouse = 0;
+  let held: NavHeld | undefined;
+  /** The order that somebody wants, until the app has it. */
+  let order: readonly string[] | undefined;
   let stopClock: (() => void) | undefined;
   /** How thick the line is, and how many pixels of the screen are one of the page. */
   let [thick, dense] = [1.5, 1];
   let parts = new Map<string, HTMLElement | SVGElement>();
   let drawn: Drawn[] = [];
+  /** The card with the second page, and the page itself. */
+  let cards: HTMLElement[] = [];
+  let hintSize = { width: 0, height: 0 };
 
   /** Finds the elements again after React has drawn something. */
   function look(): void {
@@ -96,22 +126,41 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       const id = sign.dataset['sign']!;
       return { id, sign, grows: sign.querySelector<HTMLElement>('.nk-ns')!, ring: sign.querySelector<HTMLElement>('.nk-ns__around'), row: rows.get(id) };
     });
+    const before = cards;
+    cards = [...page.querySelectorAll<HTMLElement>(':scope > [data-second]')];
+    // A page that has gone from the card to the first place is as wide as that.
+    for (const one of before) if (!cards.includes(one)) one.style.width = '';
   }
 
   /** Where everything belongs. */
   function aim(): void {
-    const { room, signs, open, isOut, isAll } = wanted;
+    const { room, signs, open, second, isOut, isAll } = wanted;
+    const places = order ? placesIn(order, room.at) : room.at;
+    // A second page comes at its sign. When it takes the place of another one, its peak goes there.
+    if (second !== undefined && secondId === undefined) Object.assign(secondAt, still(placeOf({ at: places }, second)));
+    secondId = second ?? secondId;
+    const isOpenHeld = held?.id === open;
+    const far = held ? bendAt(held.away) : 0;
+    // The peak goes with its sign. When that one is off, there is nothing to point from, and the others have its place already.
     moves = [
-      [peak, placeOf(room, isAll ? leadsToAll(room) : (chosen ?? open)), RUNS_ALONG, 1],
+      ...(isOpenHeld && held?.isOff ? [] : [[peak, placeOf({ at: places }, isAll ? leadsToAll(room) : (chosen ?? open)), RUNS_ALONG, 1] satisfies Move]),
+      [deep, isOpenHeld ? (held!.isOff ? far : Math.max(PEAK_DEEP, far)) : PEAK_DEEP, RUNS_ALONG, 1],
+      [bend, isOpenHeld ? 0 : far, RUNS_ALONG, 1],
+      ...(held && !held.isOff ? [[bendsAt, places.get(held.id) ?? bendsAt.at, RUNS_ALONG, 1] satisfies Move] : []),
+      [caught.part, 0, RUNS_ALONG, NAV_PITCH],
+      ...(secondId !== undefined && !(held?.id === secondId && held.isOff) ? [[secondAt, placeOf({ at: places }, secondId), RUNS_ALONG, 1] satisfies Move] : []),
+      [two, Number(second !== undefined), STAYS_OUT, room.width / 2],
       [out, Number(isOut), STAYS_OUT, room.outBase - room.base],
       [all, Number(isAll), STAYS_OUT, room.allBase - room.base],
       [end, room.outBase, RUNS_ALONG, 1],
-      [near, Number(mouse !== undefined), RUNS_ALONG, NAV_PITCH],
+      [near, Number(mouse !== undefined && !held), RUNS_ALONG, NAV_PITCH],
     ];
     for (const { item, gone } of signs) {
-      const { along, part, ring } = stands.get(item.id)!;
-      const at = room.at.get(item.id);
-      if (!gone && at !== undefined) moves.push([along, at, RUNS_ALONG, 1]);
+      const { along, away, up, part, ring } = stands.get(item.id)!;
+      const [at, isHeld] = [places.get(item.id), held?.id === item.id];
+      // Whoever leaves goes where he is, also when somebody has pulled him off.
+      if (!gone && !isHeld && at !== undefined) moves.push([along, at, RUNS_ALONG, 1], [away, 0, RUNS_ALONG, 1]);
+      moves.push([up, Number(isHeld), COMES, NAV_PITCH]);
       moves.push([part, gone ? 0 : 1, gone ? GOES : COMES, NAV_PITCH], [ring, Number(hasRing(item, wanted)), COMES, NAV_PITCH]);
     }
   }
@@ -142,14 +191,18 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
 
     // The line, with a gap at each sign, and its peak.
     const long = isSide ? height : width;
-    const peaks = [peakAt(peak.at)];
+    const first: NavPeak = { ...peakAt(peak.at), deep: deep.at };
+    const bent: NavPeak = { ...peakAt(bendsAt.at), deep: bend.at };
+    const second = peakBeside(peakBeside(peakAt(secondAt.at), first, Math.max(0, two.at)), bent, 1);
+    const peaks = [first, ...(second.deep > 0.3 ? [second] : []), ...(bend.at > 0.5 ? [bent] : [])];
     const gaps =
       seen.gaps === 0
         ? []
         : signs.map(({ item: { id, kind, stop } }) => {
-            const { along, part: its, ring } = stands.get(id)!;
+            const { along, up, part: its, ring } = stands.get(id)!;
             const own = stop.picture ? AROUND_PICTURE : FREE[kind];
-            const free = its.at * (own + ring.at * (AROUND_RING - own)) * sizeAt(along.at) * seen.gaps;
+            // Behind the one that somebody holds, the line is whole again.
+            const free = its.at * (1 - Math.min(1, up.at)) * (own + ring.at * (AROUND_RING - own)) * sizeAt(along.at) * seen.gaps;
             return { from: along.at - free, to: along.at + free };
           });
     set('edge', 'd', lineWithPeaks(long, gaps, peaks).map(pathOf).join(''));
@@ -169,23 +222,53 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     line.style.setProperty('--nk-nl-names', `${seen.names}`);
     line.style.setProperty('--nk-nl-ends', `${seen.ends}`);
     line.style.setProperty('--nk-nl-crosses', `${seen.crosses}`);
+    const hint = styles('lets-go');
+    if (hint && held) {
+      // Beside the sign, or below it. There it stays inside of the window.
+      const [along, away] = [stands.get(held.id)!.along.at, signsAt(room) + stands.get(held.id)!.away.at];
+      const [x, y] = isSide ? [away + BESIDE_HELD, along - hintSize.height / 2] : [Math.max(8, Math.min(width - hintSize.width - 8, along - hintSize.width / 2)), away + BELOW_HELD];
+      hint.transform = `translate(${way * sharp(x)}px, ${sharp(y)}px)`;
+    }
+    if (hint) hint.opacity = held?.isOff ? '1' : '';
     const [x, y] = isSide ? [way * base, peak.at] : [way * peak.at, base];
     styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
-    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0)}px` : '';
+    const from = room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0);
+    page.style.insetInlineStart = isSide ? `${from}px` : '';
+    // The card comes from the other side, and the first page makes room for it. It stands beside that one, so it only has to know how wide it is.
+    const wide = sharp(secondWidth(width, from));
+    page.style.insetInlineEnd = two.at === 0 ? '' : `${sharp((wide + 2 * AROUND_SECOND) * Math.max(0, two.at))}px`;
+    for (const one of cards) if (one.style.width !== `${wide}px`) one.style.width = `${wide}px`;
 
     for (const { id, sign, grows, ring, row } of drawn) {
       const its = stands.get(id);
       if (!its) continue;
-      const [at, there] = [sharp(its.along.at), Math.min(1, Math.max(0, its.part.at))];
-      const size = (GROWS_FROM + (1 - GROWS_FROM) * its.part.at) * sizeAt(its.along.at);
-      sign.style.transform = isSide ? `translateY(${at}px)` : `translateX(${way * at}px)`;
+      const [at, away, there] = [sharp(its.along.at), sharp(its.away.at), Math.min(1, Math.max(0, its.part.at))];
+      const up = Math.min(1, Math.max(0, its.up.at));
+      const size = (GROWS_FROM + (1 - GROWS_FROM) * its.part.at) * sizeAt(its.along.at) * (1 + HELD_GROWS * its.up.at);
+      if (away === 0) sign.style.transform = isSide ? `translateY(${at}px)` : `translateX(${way * at}px)`;
+      else sign.style.transform = isSide ? `translate(${way * away}px, ${at}px)` : `translate(${way * at}px, ${away}px)`;
+      // It lies above all others, as long as anything of that can be seen.
+      sign.style.zIndex = up === 0 && away === 0 ? '' : '1';
+      if (up === 0) sign.style.removeProperty('--nk-nl-up');
+      else sign.style.setProperty('--nk-nl-up', `${up}`);
       sign.style.opacity = there * seen.signs === 1 ? '' : `${there * seen.signs}`;
       // Behind the list with all names, neither the keyboard nor a screen reader finds them.
       sign.style.visibility = !isSide && (isOut || isAll) && seen.signs === 0 ? 'hidden' : '';
       grows.style.transform = Math.abs(size - 1) < 0.0005 ? '' : `scale(${size.toFixed(4)})`;
-      if (ring) ring.style.opacity = `${Math.max(0, its.ring.at)}`;
+      if (ring) ring.style.opacity = `${Math.max(0, its.ring.at) * (1 - up)}`;
       if (row) Object.assign(row.style, { transform: `translateY(${at}px)`, opacity: there === 1 ? '' : `${there}` });
     }
+  }
+
+  /** How far the finger is away from where the signs stand, and not from the line. */
+  const fromSigns = ({ away }: NavHeld): number => wanted.room.base + away - signsAt(wanted.room);
+
+  /** The one that somebody holds is where his finger is. */
+  function follow(): void {
+    if (!held) return;
+    const { along, away } = stands.get(held.id)!;
+    Object.assign(along, still(held.along + caught.part.at * caught.along));
+    Object.assign(away, still(fromSigns(held) + caught.part.at * caught.away));
   }
 
   /** Everything is where it belongs. */
@@ -193,9 +276,12 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     stopClock?.();
     stopClock = undefined;
     for (const [one, to] of moves) Object.assign(one, still(to));
-    // When the app has not opened that page until now, the peak goes back to the open one.
-    const isLate = chosen !== undefined && chosen !== wanted.open;
+    follow();
+    // When the app has not opened that page until now, the peak goes back to the open one, and so does a project that it has not moved.
+    const isLate = (chosen !== undefined && chosen !== wanted.open) || (order !== undefined && !held);
     chosen = undefined;
+    if (!held) order = undefined;
+    if (wanted.second === undefined) secondId = undefined;
     draw();
     onRest();
     if (isLate) go();
@@ -206,10 +292,12 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
   function go(): void {
     aim();
     if (wantsLessMotion() || isThere()) return rest();
+    follow();
     draw();
     stopClock ??= play(
       () => {
         for (const [one, to, spring] of moves) pull(one, to, spring);
+        follow();
         return isThere();
       },
       draw,
@@ -221,11 +309,14 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     show(next) {
       const before = wanted as NavWanted | undefined;
       wanted = next;
-      const { room, signs, open, isMirrored } = next;
-      if (before?.open !== open) chosen = undefined;
+      const { room, signs, open, second, isMirrored } = next;
+      if (before?.open !== open || before.second !== second) chosen = undefined;
+      // The app has an order of its own now. When it has taken the one that somebody wanted, nobody moves.
+      if (!held && before && idsOf(before) !== idsOf(next)) order = undefined;
       // A new sign grows where it stands, and the others make room for it.
-      for (const { item } of signs) if (!stands.has(item.id)) stands.set(item.id, { along: still(room.at.get(item.id) ?? 0), part: still(0), ring: still(0) });
+      for (const { item } of signs) if (!stands.has(item.id)) stands.set(item.id, { along: still(room.at.get(item.id) ?? 0), away: still(0), up: still(0), part: still(0), ring: still(0) });
       const ids = new Set(signs.map(({ item }) => item.id));
+      if (held && !ids.has(held.id)) held = order = undefined;
       for (const id of stands.keys()) if (!ids.has(id)) stands.delete(id);
       look();
       if (before?.room.width === room.width && before.room.height === room.height && before.isMirrored === isMirrored) return go();
@@ -240,6 +331,25 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     },
     choose(id) {
       chosen = id;
+      go();
+    },
+    hold(next) {
+      const its = stands.get(next.id);
+      if (!its) return;
+      if (held?.id !== next.id) {
+        // It comes to the finger, and does not jump there.
+        Object.assign(caught, { part: still(1), along: its.along.at - next.along, away: its.away.at - fromSigns(next) });
+        if (bend.at < 0.5) Object.assign(bendsAt, still(its.along.at));
+        const hint = parts.get('lets-go') as HTMLElement | undefined;
+        if (hint) hintSize = { width: hint.offsetWidth, height: hint.offsetHeight };
+      }
+      held = next;
+      order = next.order;
+      go();
+    },
+    letGo(next) {
+      held = undefined;
+      order = next;
       go();
     },
     mouseAt(along) {

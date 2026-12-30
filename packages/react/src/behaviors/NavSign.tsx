@@ -25,8 +25,8 @@ export interface NavSignProps {
 }
 
 export const NAV_SIGN_STYLES = `
-/* The middle of a mark is 17 beside the one of its sign, and 17 above it. There the ring stops, and goes on behind it. With the names, the mark goes to the end of the row. */
-.nk-ns { --nk-ns-way: 1; --nk-ns-beside: 17px; --nk-ns-hole: calc(9.5px * (1 - var(--nk-nl-names, 0)));
+/* The middle of a mark is 17 beside the one of its sign, and 17 above it. There the ring stops, and goes on behind it. With the names, the mark goes to the end of the row, and a sign that somebody holds has none. */
+.nk-ns { --nk-ns-way: 1; --nk-ns-beside: 17px; --nk-ns-gone: max(var(--nk-nl-names, 0), var(--nk-nl-up, 0)); --nk-ns-hole: calc(9.5px * (1 - var(--nk-ns-gone)));
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--space-12); height: var(--space-12); color: var(--nk-ns-ink, var(--color-on-canvas)); transition: color var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-ns:dir(rtl) { --nk-ns-way: -1; }
 .nk-ns--start { --nk-ns-beside: -17px; }
@@ -48,7 +48,7 @@ export const NAV_SIGN_STYLES = `
 .nk-ns__around:not([data-on]) svg { animation-play-state: paused; }
 .nk-ns__around circle { stroke: var(--color-divider); }
 .nk-ns__around circle + circle { stroke: var(--color-accent-primary); stroke-linecap: round; stroke-dasharray: 43 114.67; }
-.nk-ns__mark, .nk-ns__count { position: absolute; opacity: calc(1 - var(--nk-nl-names, 0)); }
+.nk-ns__mark, .nk-ns__count { position: absolute; opacity: calc(1 - var(--nk-ns-gone)); }
 .nk-ns__mark { top: 7px; left: calc(50% + var(--nk-ns-beside) * var(--nk-ns-way)); transform: translate(-50%, -50%); color: var(--color-status-warning); }
 .nk-ns__mark svg { width: 15px; height: 15px; }
 .nk-ns__mark--failed { color: var(--color-status-error); }
