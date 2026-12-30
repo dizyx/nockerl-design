@@ -14,10 +14,13 @@ import {
 import { codeColors } from '../packages/react/src/codeColors';
 import EXAMPLES from '../packages/compose/nockerl-design-components/src/test/resources/code-examples.txt' with { type: 'text' };
 
+const nothing = (): void => {};
 const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
 const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
 const LONG =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
+
+const UP = <NockerlIcon path="M12 19V5M5 12l7-7 7 7" />;
 
 const message: Scene = {
   name: 'message',
@@ -40,6 +43,9 @@ const message: Scene = {
       </NockerlMessage>
       <NockerlMessage from="agent" onCopy={() => {}} meta={['10:28 AM', 'Large 2.1', '4s']}>
         Yes, all 48.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" statusText="Had arrived already, at 10:28 AM" actions={[{ label: 'Show it', icon: UP, onClick: nothing }]}>
+        Do the tests pass?
       </NockerlMessage>
       <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
         Then write a short note for the others about what you changed and why, and how they can try it on their own machines.
@@ -131,7 +137,7 @@ const clock = (
 );
 const ASK = 'Look whether the tests on main are done, and go on with the list.';
 const POINTS = Array.from({ length: 40 }, (_, i) => `${i + 1}. What is still missing on the page about lists`).join('\n');
-/** The line with more to say: closed, with nothing to open, and open. On a phone its words are cut off, and in the tablet they have room. */
+/** The line with more to say: closed, with nothing to open, with a state, and open. On a phone its words are cut off, and in the tablet they have room. */
 const systemLineOpens: Scene = {
   name: 'system-line-opens',
   widths: [411, 850],
@@ -143,13 +149,16 @@ const systemLineOpens: Scene = {
       <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" time="3:30 PM" />
       <NockerlSystemLine text="Session resumed" time="3:31 PM" />
       <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" />
-      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:40 PM" fullText={`${ASK}\n\nWhen something is red, say which test it is.\n    Change nothing\u200b before you have answered.`} defaultExpanded />
+      <NockerlSystemLine text="Job done" status="done" line="Run all tests: 48 passed" time="3:35 PM" fullText="48 passed" />
+      <NockerlSystemLine text="Job failed" status="failed" line="Write down the times for the lamps" time="3:36 PM" fullText="The file is open in another session." />
+      <NockerlSystemLine text="Job runs" status="running" line="Look at the weather of the week" time="4m 12s" />
+      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:40 PM" fullText={`${ASK}\n\nWhen something is red, say which test it is.\n    Change nothing\u200b before you have answered.`} onCopy={nothing} defaultExpanded />
       <NockerlSystemLine text="From another session, with a name that is too long for a folded phone" line={ASK} time="3:41 PM" defaultExpanded>
         <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
           Any other part
         </NockerlSurface>
       </NockerlSystemLine>
-      <NockerlSystemLine text="Context compacted" icon={compact} line="Forty points" time="3:45 PM" fullText={POINTS} defaultExpanded />
+      <NockerlSystemLine text="Context compacted" icon={compact} line="Forty points" time="3:45 PM" fullText={POINTS} onCopy={nothing} defaultExpanded />
       <NockerlMessage from="user">Then commit it.</NockerlMessage>
     </>
   ),

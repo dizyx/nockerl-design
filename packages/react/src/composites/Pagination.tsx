@@ -1,16 +1,15 @@
 /**
  * NockerlPagination: the Tier-3 numeric page-navigation primitive. ONE home for the windowed
  * page bar the dashboard + any list endpoint needs, so page navigation can never drift.
- * It COMPOSES the real controls: NockerlIconButton (prev/next), NockerlButton (page cells + the
- * current page, which is off and so has a gray ground). The rows-per-page Select + the "showing X-Y of Z"
+ * It COMPOSES the real controls: NockerlIconButton (prev/next) and NockerlButton (page cells). The rows-per-page Select + the "showing X-Y of Z"
  * summary stay with the consumer (they speak the limit/offset/total vocabulary the apps
  * use); NockerlPagination owns only the control row.
  *
  * Design laws encoded here (do not re-derive in a demo):
  *   - every cell is the house control (12px radius, static fill, flash-free feedback).
  *     It is a NockerlButton, so that rule lives in ONE place.
- *   - the CURRENT page is a button that is off, so its ground is gray, with
- *     aria-current="page"; prev/next disable at the bounds (still SEEN).
+ *   - the CURRENT page has the outline of whatever is chosen, cyan words and aria-current="page". Nothing
+ *     happens when somebody presses it, but it keeps the focus; prev/next disable at the bounds (still SEEN).
  *   - ellipsis is a non-interactive truncation gap, never a button.
  *   - focus is an OUTLINE ring (from the composed NockerlButton/NockerlIconButton).
  *
@@ -18,7 +17,7 @@
  * prev/next) · 'prev-next' (a labelled Prev/Next pair). ArrowLeft/Right + Home/End move a
  * page while the bar is focused.
  */
-import { forwardRef } from 'react';
+import { forwardRef, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlButton } from '../primitives/Button.js';
@@ -54,6 +53,8 @@ export const NOCKERL_PAGINATION_STYLES = `
 .nk-pg__list { display: flex; align-items: center; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
 /* the composed page-cell NockerlButton, constrained to an equal square cell (tabular digits). */
 .nk-pg__cell.nk-btn { min-width: var(--space-10); padding-inline: var(--space-2); font-variant-numeric: tabular-nums; }
+/* the open page: chosen is an outline and cyan words, never a fill. */
+.nk-pg__cell--open.nk-btn, .nk-pg__cell--open.nk-btn:is(:hover, :active):not(:disabled) { background: none; color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); transform: none; cursor: default; }
 /* ellipsis, a non-interactive truncation gap (not a button). */
 .nk-pg__gap { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-6);
   height: var(--space-10); color: var(--color-on-card-muted); font-size: var(--font-size-14); user-select: none; }
@@ -88,7 +89,7 @@ export function pageTokens(current: number, total: number, siblings = 1): Array<
 
 /**
  * The Nockerl pagination control is a <nav> landmark composing NockerlIconButton (prev/next) +
- * NockerlButton (page cells; current = primary cyan, aria-current="page"). Arrow/Home/End move a
+ * NockerlButton (page cells; the open one has a cyan outline and aria-current="page"). Arrow/Home/End move a
  * page while focused.
  */
 export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>(function NockerlPagination({
@@ -102,7 +103,19 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
   className,
   ...rest
 }, ref) {
-  const go = (p: number) => onChange(Math.min(Math.max(p, 1), pageCount));
+  /** The bar, after an arrow key in it. The focus goes along to the page that opens, because the button where it was can be gone. */
+  const goesAlong = useRef<HTMLElement | null>(null);
+  const go = (p: number, bar: HTMLElement | null = null) => {
+    const next = Math.min(Math.max(p, 1), pageCount);
+    if (next === page) return;
+    goesAlong.current = bar;
+    onChange(next);
+  };
+  useLayoutEffect(() => {
+    const bar = goesAlong.current;
+    goesAlong.current = null;
+    if (bar && (document.activeElement === document.body || bar.contains(document.activeElement))) bar.querySelector<HTMLElement>('button[aria-current="page"]')?.focus();
+  }, [page]);
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     let to: number;
     if (e.key === 'ArrowLeft') to = page - 1;
@@ -111,7 +124,7 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
     else if (e.key === 'End') to = pageCount;
     else return;
     e.preventDefault();
-    go(to);
+    go(to, e.currentTarget);
   };
 
   const prevDisabled = page <= 1;
@@ -133,12 +146,11 @@ export const NockerlPagination = forwardRef<HTMLElement, NockerlPaginationProps>
             ) : (
               <li key={tok}>
                 <NockerlButton
-                  className="nk-pg__cell"
-                  variant={tok === page ? 'primary' : 'ghost'}
+                  className={tok === page ? 'nk-pg__cell nk-pg__cell--open' : 'nk-pg__cell'}
+                  variant="ghost"
                   size="md"
                   text={String(tok)}
                   onClick={() => go(tok)}
-                  disabled={tok === page}
                   ariaLabel={tok === page ? `Page ${tok}, current page` : `Go to page ${tok}`}
                   {...(tok === page ? { 'aria-current': 'page' as const } : {})}
                 />

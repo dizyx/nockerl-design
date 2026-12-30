@@ -30,12 +30,14 @@ import {
   NockerlLanguageBadge,
   NockerlLockup,
   NockerlLogo,
+  NockerlPagination,
   NockerlProductMark,
   NockerlSegmentedControl,
   NockerlSurface,
   NockerlTabs,
 } from '../packages/react/src/index';
 
+const nothing = (): void => {};
 const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
 const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
   <div className="row" {...(style && { style })}>
@@ -117,6 +119,20 @@ const label: Scene = {
         <NockerlLanguageBadge language="kotlin" />
         <NockerlLanguageBadge language="typescript" />
       </Row>
+    </Column>
+  ),
+};
+
+/** The open page has the outline of whatever is chosen. */
+const pagination: Scene = {
+  name: 'pagination',
+  widths: [560],
+  show: () => (
+    <Column>
+      <NockerlPagination page={2} pageCount={5} onChange={nothing} />
+      <NockerlPagination page={6} pageCount={24} onChange={nothing} />
+      <NockerlPagination page={3} pageCount={12} onChange={nothing} variant="compact" />
+      <NockerlPagination page={1} pageCount={12} onChange={nothing} variant="prev-next" />
     </Column>
   ),
 };
@@ -223,4 +239,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

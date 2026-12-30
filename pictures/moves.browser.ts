@@ -173,6 +173,23 @@ test('the words of a job unfold from their first line, and its sign does not jum
   expect(await style('.nk-job__line')).toEqual([null]);
 });
 
+test.each([['alone', 37], ['in a group', 20]] as const)('why a subagent goes on unfolds below its title, and folds up with its words: %s', async (where, high) => {
+  const why = 'Could not be stopped. The gateway did not answer.';
+  const words = (): Promise<string[]> => page.locator('.nk-sub__why').allInnerTexts();
+  await show('subagent', where);
+  expect(await words()).toEqual([]);
+  isSmooth(await way('.nk-sub__latest', 'top', () => change(where, why)), high);
+  expect([await words(), await style('.nk-sub__why')]).toEqual([[why], [null]]);
+  isSmooth(
+    await way('.nk-sub__latest', 'top', async () => {
+      await change(where);
+      expect(await words()).toEqual([why]);
+    }),
+    -high,
+  );
+  expect(await words()).toEqual([]);
+});
+
 test('the list of a select goes back into its field', async () => {
   await show('select');
   const pop = '.nk-sel__pop';
