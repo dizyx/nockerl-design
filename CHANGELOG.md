@@ -41,6 +41,9 @@ What to look at in an app that updates:
 - **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
 - **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
 - **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
+- **What went well is gray, as on the web:** a `NockerlToast` and a `NockerlBanner` with `SUCCESS`, a `NockerlJobRow` that is done, and a soft `NockerlBadge` like "Passed". `NockerlAlertIntent` says the same to an app that asks it for a color.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `SUCCESS` is cyan, also in a `NockerlNodeCell`. The check at "Pasted" in a `NockerlRecordingHud` is cyan, too, as on the web and on the Mac.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
 - **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.

@@ -169,7 +169,7 @@
     "thinking": {
       "$type": "color",
       "$value": "{color.core.categorical.purple400}",
-      "$description": "What an agent thinks before it answers. Only for that: the tile, the wash and the edge of the thinking card. It is bright in both themes, so a sign on it is dark in both."
+      "$description": "A purple that no part uses any more: what an agent thinks before it answers is as gray as every other card. It is bright in both themes, so a sign on it is dark in both."
     },
     "accentPrimaryHi": {
       "$type": "color",

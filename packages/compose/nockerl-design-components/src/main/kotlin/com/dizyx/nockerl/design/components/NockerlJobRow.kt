@@ -179,7 +179,7 @@ private fun NockerlJobState.mark(
     colors: com.dizyx.nockerl.design.tokens.NockerlColors,
 ): Pair<ImageVector, androidx.compose.ui.graphics.Color> =
     when (this) {
-        NockerlJobState.SUCCESS -> Icons.Filled.Check to colors.statusSuccess
+        NockerlJobState.SUCCESS -> Icons.Filled.Check to colors.onCardMuted
         NockerlJobState.WARNING -> Icons.Filled.Warning to colors.statusWarning
         else -> Icons.Filled.Close to colors.statusError
     }
