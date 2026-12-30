@@ -50,6 +50,9 @@ android {
             // module's bundled Outfit font, M3 resources), so merged resources +
             // assets must be on the unit-test classpath.
             isIncludeAndroidResources = true
+            // A picture that differs is drawn beside the old one. For a tall one, the half gigabyte that
+            // a test gets otherwise isn't enough, and then it says "out of memory" in place of what differs.
+            all { it.maxHeapSize = "1g" }
         }
     }
 }
