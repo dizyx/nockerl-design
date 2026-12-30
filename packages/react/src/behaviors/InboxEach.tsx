@@ -18,7 +18,6 @@ import { PEAKS } from '../primitives/TaskSign.js';
 import { useRow, useRows, type Row } from '../rows.js';
 import { useUnfolds } from '../unfolds.js';
 import { useWide } from '../useWide.js';
-import type { InboxCalls } from './InboxRow.js';
 import { InboxWords } from './InboxWords.js';
 import { Unfolds } from './Unfolds.js';
 
@@ -27,7 +26,7 @@ const LOW = HIGH + 2;
 
 export const INBOX_EACH_STYLES = `
 /* It begins where the row has its sign, so that a dot is in the line that it belongs to. */
-.nk-ibe { --nk-ibe-words: calc(24px + var(--space-3)); box-sizing: border-box; margin-inline-start: calc(-1 * var(--nk-ibe-words)); padding-bottom: var(--space-2); color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); }
+.nk-ibe { --nk-ibe-words: calc(var(--space-6) + var(--space-3)); box-sizing: border-box; margin-inline-start: calc(-1 * var(--nk-ibe-words)); padding-bottom: var(--space-2); color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-ibe__day { box-sizing: border-box; padding-top: var(--space-5); padding-inline-start: var(--nk-ibe-words); }
 .nk-ibe__line { height: ${LOW + 2}px; }
 .nk-ibe__line svg { display: block; overflow: visible; fill: none; stroke: var(--color-on-card-muted); stroke-width: 1.5; stroke-linecap: round; }
@@ -39,20 +38,20 @@ export const INBOX_EACH_STYLES = `
 button.nk-ibe__head { cursor: pointer; }
 .nk-ibe__head:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 /* Without an arrow, the time still stands below the other ones. */
-div.nk-ibe__head { padding-inline-end: calc(16px + var(--space-3)); }
+div.nk-ibe__head { padding-inline-end: calc(var(--icon-md) + var(--space-3)); }
 .nk-ibe__name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .12s; }
 .nk-ibe__one--new .nk-ibe__name, button.nk-ibe__head:hover .nk-ibe__name { color: var(--color-on-card); }
-.nk-ibe__dot { position: absolute; inset-block-start: calc(50% - 4px); inset-inline-start: 8px; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-accent-primary); }
+.nk-ibe__dot { position: absolute; inset-block-start: calc(50% - var(--space-1)); inset-inline-start: var(--space-2); width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-primary); }
 .nk-ibe__said { ${ONLY_SAID} }
 .nk-ibe__ago { flex: none; font-size: var(--font-size-14); }
-.nk-ibe__head svg { display: block; flex: none; width: 16px; height: 16px; stroke-width: 1.5; transition: transform var(--motion-duration-fast); }
+.nk-ibe__head svg { display: block; flex: none; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; transition: transform var(--motion-duration-fast); }
 .nk-ibe__head[aria-expanded="true"] svg { transform: rotate(180deg); }
 .nk-ibe__inside { box-sizing: border-box; padding-inline-start: var(--nk-ibe-words); padding-bottom: var(--space-4); }
 .nk-ibe__inside .nk-ibw.nk-ibw { padding-top: 0; }
 .nk-ibe__does { box-sizing: border-box; padding-top: var(--space-3); }
 .nk-ibe__more { box-sizing: border-box; padding-top: var(--space-1); padding-inline-start: var(--nk-ibe-words); padding-bottom: var(--space-1); }
 .nk-ibe .nk-ibe__more .nk-more { margin-bottom: 0; color: var(--color-on-card-muted); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
-.nk-ibe .nk-ibe__more .nk-more svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.nk-ibe .nk-ibe__more .nk-more svg { width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
 @media (prefers-reduced-motion: reduce) { .nk-ibe__name, .nk-ibe__head svg { transition: none; } }
 `;
 
@@ -169,12 +168,20 @@ function endOf(list: HTMLElement): number {
   return first ? first.getBoundingClientRect().top - list.getBoundingClientRect().top : list.offsetHeight;
 }
 
+/** What it asks the inbox for. */
+export interface EachCalls {
+  /** In the row with this `id`, somebody has pressed the line of a message. That one opens, or with nothing in place of its own `id`, it closes. */
+  onEach: (id: string, one: string | undefined, line: HTMLElement) => void;
+  /** It calls what draws a movement, and holds the line in its place that somebody has touched. */
+  around: (draw: () => void) => void;
+}
+
 export interface InboxEachProps {
   /** The `id` of the row, and its name. */
   id: string;
   about: string;
   each: readonly NockerlInboxOne[];
-  calls: RefObject<InboxCalls>;
+  calls: RefObject<EachCalls>;
 }
 
 export function InboxEach({ id, about, each, calls }: InboxEachProps) {

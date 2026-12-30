@@ -15,7 +15,7 @@ import { SIGNS } from '../primitives/SignChip.js';
 import { useRow } from '../rows.js';
 import { rises } from '../spring.js';
 import { useUnfolds } from '../unfolds.js';
-import { InboxEach } from './InboxEach.js';
+import { InboxEach, type EachCalls } from './InboxEach.js';
 import { InboxWords } from './InboxWords.js';
 import { FLAG } from './TaskRow.js';
 import { Unfolds } from './Unfolds.js';
@@ -217,16 +217,12 @@ function grow(box: HTMLElement, at: number | undefined): void {
 }
 
 /** What a row asks the inbox for. */
-export interface InboxCalls {
+export interface InboxCalls extends EachCalls {
   onToggle: (id: string, row: HTMLElement) => void;
   onLater: (id: string) => void;
   /** Without them, nobody can do that, and there is no button for it. */
   onRead: ((id: string) => void) | undefined;
   onArchive: ((id: string) => void) | undefined;
-  /** In a row for several messages, somebody has pressed the line of one. It has opened, or with nothing in place of its `id`, it closes. */
-  onEach: (id: string, one: string | undefined, line: HTMLElement) => void;
-  /** It calls what draws a movement, and holds the row in its place that somebody has touched. */
-  around: (draw: () => void) => void;
 }
 
 export interface InboxRowProps {
