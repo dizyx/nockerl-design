@@ -10,12 +10,12 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 import { PNG } from 'pngjs';
 import { compile } from 'tailwindcss';
 import { compare } from './compare';
 import type { Scene } from './scene';
-import { serve } from './serve';
+import { openCamera, serve } from './serve';
 import { seeAll, WINDOW } from './whole';
 
 const PARTS = join(import.meta.dir, '../packages/react/src');
@@ -58,7 +58,7 @@ async function openPage(css?: string): Promise<Page> {
 
 beforeAll(async () => {
   server = await serve('reset.tsx');
-  browser = await chromium.launch();
+  browser = await openCamera();
   [alone, inApp, backwards] = await Promise.all([openPage(), openPage(await tailwind()), openPage()]);
 });
 afterAll(async () => {
