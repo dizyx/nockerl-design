@@ -69,6 +69,9 @@ internal class LinesInside {
 internal interface Lines {
     /** The middle of the last one that has so much [room], or `null` when not even the first one has it. */
     fun lastMiddle(room: Float): Float?
+
+    /** The [first ones][most] that have letters in them: which line it is, and from where to where it goes. */
+    fun first(most: Int): List<IndexedValue<ClosedFloatingPointRange<Float>>>
 }
 
 /** So many lines below each other, all of them equally high. */
@@ -81,14 +84,25 @@ internal data class EvenLines(
         if (count == 0 || room < half) return null
         return half + ((room - half) / height).toInt().coerceAtMost(count - 1) * height
     }
+
+    override fun first(most: Int) =
+        List(minOf(count, most)) { IndexedValue(it, (it * height).toFloat()..((it + 1) * height).toFloat()) }
 }
 
 /** The lines of a text as it was laid out. */
 internal data class TextLines(
-    private val text: TextLayoutResult,
+    val text: TextLayoutResult,
 ) : Lines {
     override fun lastMiddle(room: Float): Float? =
         (0..<text.lineCount).map { (text.getLineTop(it) + text.getLineBottom(it)) / 2 }.lastOrNull { it <= room }
+
+    override fun first(most: Int) =
+        (0..<text.lineCount)
+            .asSequence()
+            .filter { text.getLineRight(it) - text.getLineLeft(it) >= 1f }
+            .take(most)
+            .map { IndexedValue(it, text.getLineTop(it)..text.getLineBottom(it)) }
+            .toList()
 }
 
 /** Only what scrolls inside of something that nobody sees all of at once asks for them. */
@@ -96,7 +110,11 @@ internal val LocalLinesInside = compositionLocalOf<LinesInside?> { null }
 
 /** Says where the [lines] of this text are, to whoever cuts a part of it off. */
 @Composable
-internal fun Modifier.saysItsLines(lines: () -> Lines?): Modifier {
+internal fun Modifier.saysItsLines(lines: () -> Lines?): Modifier =
+    saysItsFirstLines(lines).saysItsLinesToAScroll(lines)
+
+@Composable
+private fun Modifier.saysItsLinesToAScroll(lines: () -> Lines?): Modifier {
     val inside = LocalLinesInside.current ?: return this
     val who = remember { Any() }
     DisposableEffect(inside, who) { onDispose { inside.forget(who) } }
