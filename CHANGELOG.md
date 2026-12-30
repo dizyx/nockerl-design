@@ -33,6 +33,7 @@ What to look at in an app that updates:
 - **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` is one red line below its title, it is read out, and "Stop" is there for another try.
 - **New: a notice at the message box that opens.** With a `fullText` on the `notice` of a `NockerlChatInput`, two or three words stand on its tag, and a click shows all of it in the box. A narrow screen cut the reason off until now. It never opens by itself, and `expanded` with `onExpandedChange` is for an app that keeps track of it.
 - **A photo that has not loaded can be tried again.** A `NockerlPhotos` said "No longer stored" about it until now. It keeps its place, says "Not loaded", and a click creates its `content` once more. An app that loads its photos itself has `hasFailed` and `onRetry` for that. `isGone` is for a photo that no longer exists.
+- **A `NockerlFacetedBackground` paints ten times a second,** and no longer with every picture of the screen, so 60 or 120 times. Nobody sees a difference, because no triangle changes by even half of one of the 255 steps of a color in that time. A page that stays open all day has a lot less to do.
 - **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
 
 ### Android
@@ -47,6 +48,7 @@ What to look at in an app that updates:
 - **The same thing has the same sign in every part, and the same one as on the web.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x: a message, a session, a project on a `NockerlNavLine`, a job, a step of a `NockerlStepper` and a field with an `errorText`, unless that one has a `trailingIcon`. The button that stops something has a full square.
 - **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still.
 - **All words of a `NockerlJobRow` begin at the same place.** Beside a ring and a clock they stood 2 further to the left.
+- **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
   - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
