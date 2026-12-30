@@ -27,9 +27,9 @@ export function withFiles(): void {
   });
 }
 
-export type OnPage = { show: (late: string[], isStrict: boolean) => Promise<void>; called: string[]; code: (lines: number) => string; give: (path: string, content?: NockerlFileContent) => void; push: (height: number) => void; take: () => void };
-export const show = async (late: string[] = [], isStrict = false): Promise<void> => {
-  await page.evaluate(([all, strict]) => (globalThis as unknown as OnPage).show(all, strict), [late, isStrict] as const);
+export type OnPage = { show: (late: string[], goesTo?: string) => Promise<void>; called: string[]; code: (lines: number) => string; give: (path: string, content?: NockerlFileContent) => void; push: (height: number) => void; take: () => void };
+export const show = async (late: string[] = [], goesTo?: string): Promise<void> => {
+  await page.evaluate(([all, next]) => (globalThis as unknown as OnPage).show(all, next), [late, goesTo] as const);
   await page.evaluate(() => scrollTo(0, 0));
 };
 export const give = (path: string, content?: NockerlFileContent): Promise<void> => page.evaluate(([where, what]) => (globalThis as unknown as OnPage).give(where, what), [path, content] as const);

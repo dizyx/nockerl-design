@@ -33,6 +33,7 @@ test('out of a name over two lines, it grows from the longer piece', async () =>
   await show();
   await hold();
   const link = name('wheel.md');
+  await link.scrollIntoViewIfNeeded();
   const pieces = await link.evaluate((one) => [...one.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height })));
   const longer = pieces.reduce((a, b) => (b.width > a.width ? b : a));
   expect([pieces.length > 1, longer === pieces[0]]).toEqual([true, false]);
@@ -76,8 +77,8 @@ test('without a name that somebody can see, it comes and goes where it stands', 
   await page.evaluate(() => scrollTo(0, 900));
   await name('notes/pump.md').dispatchEvent('click');
   await wait(16);
-  const { box, all, edge } = await drawn();
-  expect([box.x > 24 && box.x < 44, box.width > 910 && box.width < 952, all < 0.3, edge]).toEqual([true, true, true, 0]);
+  const { box, all, edge, dark } = await drawn();
+  expect([box.x > 24 && box.x < 44, box.width > 910 && box.width < 952, all < 0.3, edge, dark < 0.3]).toEqual([true, true, true, 0, true]);
   await wait(1500);
   expect(await drawn()).toMatchObject({ box: { x: 24, y: 24, width: 952, height: 652 }, ...THERE });
   await press('Escape');
@@ -166,6 +167,13 @@ test('on a phone, a finger pulls it down at its head', async () => {
   for (const [type, y] of [['pointerdown', 30], ['pointermove', 400], ['pointerup', 400]] as const) await touch(type, y, 'mouse');
   expect((await drawn()).box.y).toBe(0);
   await press('Escape');
+  // In a large window there is a cross, and no finger pulls.
+  await page.setViewportSize(WINDOW);
+  await name('notes/pump.md').click();
+  await pull(400);
+  expect((await drawn()).box.y).toBe(24);
+  await press('Escape');
+  await page.setViewportSize(PHONE);
   // Nobody closes it by pushing it up, and one that the browser takes away does nothing.
   await name('notes/pump.md').click();
   await pull(-25);
@@ -189,6 +197,20 @@ test('a window that a finger has let go of goes on from there into the name, as 
   expect(near(all.at(-1)!.box, place, 4)).toBe(true);
 });
 
+test('another name opens a window of its own, also while the first one still goes away', async () => {
+  await show();
+  await hold();
+  await name('notes/pump.md').click();
+  await wait(1500);
+  await press('Escape');
+  await wait(48);
+  const from = around(await boxOf('.nk-fl >> nth=4'));
+  await name('pictures/gone.png').dispatchEvent('click');
+  expect(near((await drawn()).box, from)).toBe(true);
+  await wait(1500);
+  expect(await drawn()).toMatchObject(THERE);
+});
+
 test('with less motion, it is there and gone at once', async () => {
   await show();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
@@ -198,8 +220,8 @@ test('with less motion, it is there and gone at once', async () => {
   expect(await isOpen()).toBe(false);
 });
 
-test('it grows out of a row in a list as well, and React may try everything twice', async () => {
-  await show([], true);
+test('it grows out of a row in a list as well', async () => {
+  await show();
   await page.evaluate(() => document.getElementById('list')!.scrollIntoView({ block: 'center' }));
   await hold();
   const row = await boxOf('#list button');

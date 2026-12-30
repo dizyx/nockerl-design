@@ -2,7 +2,7 @@
  * file.tsx: a chat with names of files in it, and a list of files, for file.browser.ts. A click opens the window. What is in the files is made up.
  */
 import { fonts } from './look';
-import { Fragment, StrictMode, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlFileLink, NockerlFileViewer, NockerlListItem, NockerlMessage, NockerlProse, type NockerlFile, type NockerlFileContent, type NockerlFileName } from '../packages/react/src/index';
@@ -19,6 +19,13 @@ Element.prototype.setPointerCapture = function (id) {
 const code = (lines: number): string => `${Array.from({ length: lines }, (_, i) => `export const pump${i + 1} = { liters: ${i * 3}, name: 'The pump number ${i + 1}' };`).join('\n')}\n`;
 const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#34d399"/></svg>')}`;
 
+/** Something in a page that has to know how much room it has, like a chart. */
+function Measures() {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => void called.push(`${box.current!.clientWidth} wide`), []);
+  return <div ref={box} />;
+}
+
 /** A page to read, as a parser makes it. */
 const Page = ({ open }: { open: (name: NockerlFileName, from: HTMLElement) => void }) => (
   <>
@@ -32,6 +39,7 @@ const Page = ({ open }: { open: (name: NockerlFileName, from: HTMLElement) => vo
         <p>First comes the lid. It has four screws, and one of them is short, so it is best to put them down in the order in which they came out. Then the wheel can be lifted, and the old seal comes with it.</p>
       </Fragment>
     ))}
+    <Measures />
     <details>
       <summary>Where it came from</summary>
       <a href="#there">The one who has built it</a>
@@ -51,6 +59,7 @@ const FILES = (open: (name: NockerlFileName, from: HTMLElement) => void): Record
   'src/pump.ts': { kind: 'text', text: code(120) },
   'src/pumps.ts': { kind: 'text', text: code(30_000) },
   'pictures/pump.png': { kind: 'picture', src: PICTURE, bytes: 214_000 },
+  'pictures/slow.png': { kind: 'picture', src: '/slow.png' },
   'pictures/gone.png': { kind: 'picture', src: 'data:image/png;base64,AAAA' },
   'notes/empty.txt': { kind: 'text', text: '\n' },
   'fonts/pump.woff2': { kind: 'other', what: 'a font' },
@@ -63,6 +72,7 @@ const NAMES: NockerlFileName[] = [
   { path: 'src/pumps.ts', line: 15_000, lastLine: 15_003 },
   { path: 'pictures/pump.png' },
   { path: 'pictures/gone.png' },
+  { path: 'pictures/slow.png' },
   { path: 'notes/empty.txt' },
   { path: 'fonts/pump.woff2' },
   { path: 'logs/pump.log' },
@@ -77,6 +87,8 @@ let give = (_path: string, _content: NockerlFileContent | undefined): void => {}
 /** Puts words above the chat, so that all names move down. */
 let push = (_height: number): void => {};
 let take = (): void => {};
+/** What the app gives the focus to when somebody closes the window. By itself, that is the name. */
+let next: string | undefined;
 
 /** What is in the files of `late` still loads. */
 function App({ late }: { late: string[] }) {
@@ -105,16 +117,23 @@ function App({ late }: { late: string[] }) {
       <div id="list">
         <NockerlListItem ref={row} primary="pump.md" secondary="notes" onSelect={() => show({ path: 'notes/pump.md' }, row.current!)} />
       </div>
-      <NockerlFileViewer file={open && { ...open, content: files[open.path] }} from={open?.from} onDismiss={() => setOpen(undefined)} />
+      <NockerlFileViewer
+        file={open && { ...open, content: files[open.path] }}
+        from={open?.from}
+        onDismiss={() => {
+          setOpen(undefined);
+          if (next) document.querySelector<HTMLElement>(next)!.focus();
+        }}
+      />
     </div>
   );
 }
 
 let shown = 0;
-async function show(late: string[] = [], isStrict = false): Promise<void> {
+async function show(late: string[] = [], goesTo?: string): Promise<void> {
   await fonts;
   called.length = 0;
-  const app = <App key={++shown} late={late} />;
-  flushSync(() => root.render(isStrict ? <StrictMode>{app}</StrictMode> : app));
+  next = goesTo;
+  flushSync(() => root.render(<App key={++shown} late={late} />));
 }
 Object.assign(globalThis, { show, called, code, give: (path: string, content: NockerlFileContent | undefined) => give(path, content), push: (height: number) => push(height), take: () => take() });

@@ -64,8 +64,9 @@ test('whoever draws the mouse over it can copy it, and it does not open', async 
   await page.mouse.up();
   const marked = await page.evaluate(() => getSelection()!.toString());
   expect([marked.length > 5 && 'notes/pump.md'.includes(marked), await opened()]).toEqual([true, []]);
-  // Something else on the page is still marked, and that is no reason.
-  await page.locator('.nk-fl').nth(2).click();
+  // Something else on the page is still marked, and somebody opens it without a mouse.
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('p')!));
+  await page.locator('.nk-fl').nth(2).dispatchEvent('click');
   expect(await opened()).toEqual(['src/pumps/the-one-in-the-garden/pump.test.ts']);
 });
 

@@ -67,7 +67,7 @@ export function NockerlFileViewer({ file, from, onDismiss }: NockerlFileViewerPr
     setLast({ file: file ?? last.file, from: file ? from : last.from, isOpen: file !== undefined, times: last.times + (isNew ? 1 : 0) });
   }
   if (!last.file) return null;
-  return <Viewer key={last.times} file={last.file} from={last.from} isOpen={file !== undefined} onDismiss={onDismiss} onGone={() => setLast((now) => (now.isOpen ? now : { ...now, file: undefined }))} />;
+  return <Viewer key={last.times} file={last.file} from={last.from} isOpen={file !== undefined} onDismiss={onDismiss} onGone={() => setLast((now) => ({ ...now, file: undefined }))} />;
 }
 
 interface ViewerProps extends NockerlFileViewerProps {

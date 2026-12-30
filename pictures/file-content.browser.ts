@@ -88,11 +88,49 @@ test('the keyboard opens it, reads in it, goes around in it, and is back at the 
   expect(back).toEqual(AROUND.toReversed());
   await press('Escape');
   expect([await isOpen(), await focused()]).toEqual([false, 'notes/pump.md, open the file, with its ring']);
+  // Nobody is at any of them after a click on its head.
+  await name('notes/pump.md').click();
+  await page.mouse.click(500, 40);
+  await press('Shift+Tab');
+  expect(await focused()).toBe('Where it came from, with its ring');
+  await press('Escape');
   // With the mouse there is no ring, here and there.
   await name('src/pump.ts').click();
   expect(await focused()).toBe('pump.ts');
   await press('Escape');
   expect(await focused()).toBe('src/pump.ts:60, open the file');
+});
+
+test('an app can give the focus to something else when it closes', async () => {
+  await show([], '#list button');
+  await name('notes/pump.md').click();
+  await press('Escape');
+  expect(await page.evaluate(() => document.activeElement === document.querySelector('#list button'))).toBe(true);
+});
+
+test('from 600 on, a line comes below the head as soon as somebody scrolls. Everything else always has one', async () => {
+  const hasLine = (): Promise<boolean> => page.locator('.nk-fv__head').evaluate((one) => one.matches('[data-line]'));
+  await show();
+  await name('notes/pump.md').click();
+  const before = await hasLine();
+  await page.locator('.nk-fv__scroll').evaluate((one) => one.scrollTo(0, 20));
+  await page.waitForFunction(() => document.querySelector('.nk-fv__head[data-line]'));
+  // The next page stands at its beginning.
+  await page.locator('.nk-fv .nk-fl').click();
+  expect([before, await hasLine()]).toEqual([false, false]);
+  await press('Escape');
+  await name('src/pump.ts').click();
+  expect(await hasLine()).toBe(true);
+  await press('Escape');
+  await page.setViewportSize(PHONE);
+  await name('notes/pump.md').click();
+  expect(await hasLine()).toBe(true);
+});
+
+test('what is in a page can ask for its size at once', async () => {
+  await show();
+  await name('notes/pump.md').click();
+  expect(await page.evaluate(() => (globalThis as unknown as OnPage).called)).toEqual(['720 wide']);
 });
 
 test('a click beside it closes it, and so do the x and the arrow. The page behind it is asleep only as long as it is open', async () => {
@@ -167,6 +205,8 @@ test('"Preview" and "Code" keep their places, and so does a text that somebody c
   await page.locator('.nk-fv__scroll').evaluate((one) => one.scrollTo(0, 700));
   await page.getByRole('radio', { name: 'Code' }).click();
   expect(await page.locator('.nk-fv__pane[data-shown] .nk-code').count()).toBe(1);
+  // So long that nothing of the page would be left.
+  await page.waitForTimeout(400);
   await page.getByRole('radio', { name: 'Preview' }).click();
   expect(await scrolled('.nk-fv__scroll')).toBe(700);
   await press('Escape');
@@ -204,6 +244,21 @@ test('while a file loads, there is nothing for a moment, and then gray lines. Th
   // For a picture, nobody knows its shape.
   await name('pictures/pump.png').click();
   expect([await comes('.nk-fv__picture .nk-spin'), await page.locator('.nk-fv__lines').count()]).toEqual([['0', '0.3s'], 0]);
+});
+
+test('a picture that needs a while has something that turns, until it is there', async () => {
+  let come = (): void => {};
+  await page.route('**/slow.png', async (route) => {
+    await new Promise<void>((done) => (come = done));
+    await route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"/>' });
+  });
+  await show();
+  await name('pictures/slow.png').click();
+  const turns = (): Promise<number> => page.locator('.nk-fv__picture .nk-spin').count();
+  expect(await turns()).toBe(1);
+  come();
+  await page.locator('.nk-fv__picture img[data-loaded]').waitFor();
+  expect([await turns(), await page.locator('.nk-fv__folder').innerText()]).toEqual([0, '40 × 30']);
 });
 
 test('a picture says how large it is, and one that has not come says so, too', async () => {

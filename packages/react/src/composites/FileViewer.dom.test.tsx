@@ -121,6 +121,38 @@ test('a picture that does not come says so, and nobody hears how large it would 
   expect([one('.nk-es')!.textContent, one('.nk-fv__folder')!.textContent, buttons()]).toEqual(["It can't be openedCopy its path", 'pictures', ['Close', 'Copy its path']]);
 });
 
+test('the next picture has nothing to do with the one before it', async () => {
+  await show({ path: 'pictures/pump.png', content: { kind: 'picture', src: 'pump.png' } });
+  expect(one('.nk-es')!.textContent).toBe("It can't be openedCopy its path");
+  await show({ path: 'pictures/lid.png' });
+  expect(one('.nk-fv__pane[data-shown] .nk-spin') !== null).toBe(true);
+});
+
+test('React may do everything twice at the beginning, and it still moves', async () => {
+  window.matchMedia = (() => ({ matches: false })) as unknown as typeof matchMedia;
+  const { requestAnimationFrame: request, cancelAnimationFrame: cancel } = window;
+  const waiting = new Map<number, FrameRequestCallback>();
+  let [asked, now] = [0, 0];
+  Object.assign(globalThis, { requestAnimationFrame: (run: FrameRequestCallback) => (waiting.set(++asked, run), asked), cancelAnimationFrame: (which: number) => void waiting.delete(which) });
+  root = createRoot(document.body.appendChild(document.createElement('div')));
+  await act(() =>
+    root!.render(
+      <React.StrictMode>
+        <NockerlFileViewer file={{ path: 'a.ts', content: TEXT }} onDismiss={() => {}} />
+      </React.StrictMode>,
+    ),
+  );
+  const before = one('.nk-fv__window')!.style.opacity;
+  for (let i = 0; i < 90; i++) {
+    now += 16;
+    const due = [...waiting.values()];
+    waiting.clear();
+    await act(() => due.forEach((run) => run(now)));
+  }
+  expect([before, one('.nk-fv__window')!.style.opacity]).toEqual(['0', '1']);
+  Object.assign(globalThis, { requestAnimationFrame: request, cancelAnimationFrame: cancel });
+});
+
 test('while it loads, that is said once', async () => {
   await show({ path: 'src/pump.ts' });
   expect([...document.querySelectorAll('.nk-fv [role=status]')].map((place) => place.textContent)).toEqual(['Loading pump.ts']);
