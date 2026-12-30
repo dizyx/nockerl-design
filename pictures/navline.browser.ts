@@ -26,7 +26,7 @@ const change = (what: Shown): Promise<void> => page.evaluate((one) => (globalThi
 const rests = (): Promise<unknown> =>
   page.evaluate(async () => {
     const look = (): string =>
-      [...document.querySelectorAll<HTMLElement>('.nk-nl__edge, .nk-nl__signs *, .nk-nn, .nk-np')].map((one) => `${one.getAttribute('d')}${one.style.cssText}`).join('') +
+      [...document.querySelectorAll<HTMLElement>('.nk-nl__edge, .nk-nl__signs *, .nk-nn, .nk-nl__all, .nk-np')].map((one) => `${one.getAttribute('d')}${one.style.cssText}`).join('') +
       document.querySelectorAll('.nk-np__page').length;
     for (let still = 0, before = ''; still < 6; ) {
       await new Promise((done) => requestAnimationFrame(done));
@@ -65,6 +65,12 @@ const middleOf = async (name: string) => {
 /** All that stands on the line, in its order. */
 const names = (): Promise<string[]> => page.locator('.nk-nl__signs > li:not([inert]) .nk-nl-stop').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.split(',')[0]!));
 const areOut = (): Promise<boolean> => page.locator('.nk-nl--out').count().then((many) => many > 0);
+/** The list with all projects is there, and what stands in it: the name, and the organization when it is not clear by itself. */
+const areAll = (): Promise<boolean> => page.locator('.nk-nl__all:not([inert])').count().then((many) => many > 0);
+const rows = (): Promise<string[]> => page.locator('.nk-na__row').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.nk-na__name, small')].map((words) => words.textContent).join(' ')));
+const row = (name: string) => page.locator('.nk-na').getByRole('button', { name: new RegExp(`^${name}`) });
+/** Every x that one sees. */
+const crosses = (): Promise<string[]> => page.locator('.nk-nx').evaluateAll((all) => all.filter((one) => getComputedStyle(one).opacity === '1').map((one) => one.getAttribute('aria-label')!));
 const focused = (): Promise<string | undefined> => page.evaluate(() => (document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '').split(',')[0]);
 const press = async (...keys: string[]): Promise<void> => {
   for (const key of keys) await page.keyboard.press(key);
@@ -217,11 +223,121 @@ test('with too little room some stand behind the dots, and those say what waits 
   await show({}, 1280, 500);
   // Whoever sleeps goes first, and the open one stays.
   expect(await names()).toEqual(['Greenhouse', 'Watering', 'Voice', 'Pond', 'More projects', 'Inbox', 'Tasks', 'Files', 'Cluster', 'Settings']);
+  // They stand above the projects of the open organization.
   await sign('More projects').click();
-  expect(await page.getByRole('menuitem').allTextContents()).toEqual(['Weather', 'Kitchen', 'Sails', 'Seeds']);
-  await page.getByRole('menuitem', { name: 'Seeds' }).click();
   await rests();
-  expect([await heard(), await names()]).toEqual([['opens seeds'], ['Greenhouse', 'Voice', 'Pond', 'Seeds', 'More projects', 'Inbox', 'Tasks', 'Files', 'Cluster', 'Settings']]);
+  expect([await rows(), (await tip())![1]]).toEqual([['Weather Garden', 'Kitchen House', 'Sails Boat', 'Seeds Garden', 'Compost', 'Bees', 'Tools', 'Shop', 'Greenhouse', 'Watering', 'Pond'], (await middleOf('More projects')).y]);
+  await row('Seeds').click();
+  await rests();
+  expect([await heard(), await areAll(), await names()]).toEqual([['opens seeds'], false, ['Greenhouse', 'Voice', 'Pond', 'Seeds', 'More projects', 'Inbox', 'Tasks', 'Files', 'Cluster', 'Settings']]);
+});
+
+test('the plus leads to all projects, and a search finds one in every organization', async () => {
+  await show({ adds: true });
+  expect((await names()).slice(8, 10)).toEqual(['Seeds', 'Add a project']);
+  await sign('Add a project').click();
+  await rests();
+  // The peak is at the plus now, and the page stays where it is.
+  expect([await tip(), await pageAt(), await areAll()]).toEqual([[469.5, 468], 76, true]);
+  expect(await rows()).toEqual(['Compost', 'Bees', 'Tools', 'Shop', 'Greenhouse', 'Watering', 'Weather', 'Pond', 'Seeds']);
+  await page.getByRole('button', { name: 'House', exact: true }).click();
+  expect(await rows()).toEqual(['Roof', 'Heating', 'Windows', 'Voice', 'Kitchen']);
+  await page.getByRole('searchbox').fill('in');
+  // Whoever begins with it comes first, also among those that are on the line.
+  expect(await rows()).toEqual(['Heating House', 'Windows House', 'Engine Boat', 'Inbox', 'Watering Garden', 'Settings']);
+  expect(await page.locator('[aria-pressed="true"]').count()).toBe(0);
+  await page.getByRole('searchbox').fill('eng');
+  await press('Enter');
+  await rests();
+  expect([await heard(), await areAll(), await focused(), (await names())[9]]).toEqual([['adds engine'], false, 'Engine', 'Engine']);
+  expect(await page.locator('.nk-np__page').allTextContents()).toEqual(['Page of engine']);
+});
+
+test('whoever has a mouse can write there at once. A finger would get a keyboard that hides half of the list', async () => {
+  await show({ adds: true });
+  await sign('Add a project').click();
+  await rests();
+  expect(await focused()).toBe('Add a project');
+  const desk = await open('navline.tsx');
+  try {
+    await desk.page.evaluate((one) => (globalThis as unknown as OnPage).show(one, true), { adds: true });
+    await desk.page.getByRole('button', { name: 'Add a project' }).click();
+    await desk.page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Find a project', undefined, { timeout: 2000 });
+  } finally {
+    await desk.close();
+  }
+});
+
+test('in that list the arrows go through the rows, and Escape goes one step back', async () => {
+  await show({ adds: true, defaultOut: true });
+  await sign('Add a project').focus();
+  await press('Enter');
+  await rests();
+  // The names have gone, but not the room that the page has left for them.
+  expect([await areAll(), await areOut(), await pageAt(), await focused()]).toEqual([true, false, 400, 'Find a project']);
+  await press('ArrowDown', 'ArrowDown');
+  expect(await focused()).toBe('Bees');
+  await press('ArrowUp', 'ArrowUp');
+  expect(await focused()).toBe('Find a project');
+  await press('Escape');
+  await rests();
+  expect([await areAll(), await areOut(), await focused(), await tip()]).toEqual([false, true, 'Add a project', [395.5, 84]]);
+  await press('Escape');
+  await rests();
+  expect([await areOut(), await focused(), await heard()]).toEqual([false, 'Add a project', ['in']]);
+  // A click beside it closes only the list, too.
+  await sign('Add a project').click();
+  await rests();
+  await page.mouse.click(900, 400);
+  await rests();
+  expect([await areAll(), await heard()]).toEqual([false, []]);
+});
+
+test('with the names, the open one has an x, and so has the one at the mouse', async () => {
+  await show({ closes: true });
+  expect(await crosses()).toEqual([]);
+  await page.mouse.click(44, 500);
+  await page.mouse.move(1000, 700);
+  await rests();
+  expect(await crosses()).toEqual(['Close Greenhouse']);
+  await page.mouse.move(200, 228);
+  await page.waitForTimeout(300);
+  expect(await crosses()).toEqual(['Close Greenhouse', 'Close Weather']);
+  const { x, y, width, height } = (await page.getByRole('button', { name: 'Close Weather' }).boundingBox())!;
+  expect([x, y, width, height]).toEqual([318, 206, 44, 44]);
+  await page.mouse.click(x + 22, y + 22);
+  await rests();
+  expect([await heard(), (await names()).slice(1, 6)]).toEqual([['out', 'closes weather'], ['Greenhouse', 'Watering', 'Voice', 'Pond', 'Kitchen']]);
+  // A finger there means the row, because it sees no x.
+  await page.touchscreen.tap(x + 22, 324);
+  await rests();
+  expect(await heard()).toEqual(['opens sails']);
+  await sign('Greenhouse').click();
+  // The app opens another one in place of the open one, and the keyboard is there.
+  await sign('Greenhouse').focus();
+  await press('Tab');
+  expect(await focused()).toBe('Close Greenhouse');
+  await press('Enter');
+  await rests();
+  expect([await heard(), await focused(), await tip()]).toEqual([['opens greenhouse', 'closes greenhouse'], 'Watering', [395.5, 84]]);
+});
+
+test('the Delete key takes a project off the line, but never the last one, and no place', async () => {
+  await show({ closes: true, only: ['greenhouse', 'watering', 'pond'] });
+  await sign('Watering').focus();
+  await press('Delete');
+  await rests();
+  expect([await heard(), await focused()]).toEqual([['closes watering'], 'Greenhouse']);
+  await sign('Inbox').focus();
+  await press('Delete');
+  await sign('Greenhouse').focus();
+  await press('Backspace');
+  await rests();
+  expect([await heard(), await focused()]).toEqual([['closes greenhouse'], 'Pond']);
+  await press('Delete');
+  await page.mouse.click(44, 500);
+  await rests();
+  expect([await heard(), await page.locator('.nk-nx').count()]).toEqual([['out'], 0]);
 });
 
 test('on a phone the line lies across the top, and the dots lead to all names', async () => {
@@ -242,6 +358,31 @@ test('on a phone the line lies across the top, and the dots lead to all names', 
   await page.touchscreen.tap(200, 700);
   await rests();
   expect([await heard(), await areOut()]).toEqual([[], false]);
+});
+
+test('there, the plus is the last of the names, and all projects take nearly the whole window', async () => {
+  const list = page.locator('.nk-nn--list');
+  await show({ adds: true, closes: true }, 411);
+  await sign('All names').tap();
+  await rests();
+  expect(await crosses()).toEqual(['Close Greenhouse']);
+  await list.getByRole('button', { name: 'Add a project' }).tap();
+  await rests();
+  expect([await areAll(), await areOut(), (await pieces())[0]![0]]).toEqual([true, false, [0, 752.5]]);
+  expect(await rows()).toEqual(['Compost', 'Bees', 'Tools', 'Shop', 'Greenhouse', 'Watering', 'Weather', 'Pond', 'Seeds']);
+  await page.touchscreen.tap(200, 780);
+  await rests();
+  expect([await areAll(), await areOut()]).toEqual([false, true]);
+  await list.getByRole('button', { name: 'Add a project' }).tap();
+  await rests();
+  await row('Bees').tap();
+  await rests();
+  expect([await heard(), await areAll(), await areOut(), (await names()).includes('Bees')]).toEqual([['adds bees'], false, false, true]);
+  await sign('All names').tap();
+  await rests();
+  await page.getByRole('button', { name: 'Close Bees' }).tap();
+  await rests();
+  expect([await heard(), await areOut()]).toEqual([['closes bees'], true]);
 });
 
 test('there, the keyboard goes along with the names, and comes back', async () => {

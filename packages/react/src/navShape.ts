@@ -81,18 +81,30 @@ export interface NavSeen {
   /** Of what comes with the names: their organizations, and at the end of a row what goes on there. Across the top, all of the list. */
   names: number;
   ends: number;
+  /** Of the names beside their signs, and of the list with all projects, which takes their place. */
+  beside: number;
+  all: number;
+  /** Of the x at the end of a row. The line has to be beyond it before. */
+  crosses: number;
   /** Of the signs across the top. They go before their names come. */
   signs: number;
 }
 
-/** How much one sees of what when the line is so far `out`, from 0, at rest, to 1, with all names. What was there before goes first. */
-export function seenAt(out: number, { isSide, isBeside }: { isSide: boolean; isBeside: boolean }): NavSeen {
+/**
+ * How much one sees of what when the line is so far `out`, from 0, at rest, to 1, with all names, and so far on its way to the list with `all` projects.
+ * What was there before goes first.
+ */
+export function seenAt(out: number, all: number, { isSide, isBeside }: { isSide: boolean; isBeside: boolean }): NavSeen {
+  const [far, beside] = [Math.max(out, all), 1 - rises(all, 0, 0.35)];
   return {
-    solid: !isSide ? 1 : isBeside ? 0 : rises(out, 0, 0.4),
+    solid: !isSide ? 1 : rises(isBeside ? all : far, 0, 0.4),
     ground: isBeside ? rises(out, 0, 0.3) : 0,
-    gaps: isSide ? 1 - rises(out, 0, 0.12) : 0,
-    names: rises(out, 0.35, 1),
-    ends: rises(out, 0.6, 1),
-    signs: isSide ? 1 : 1 - rises(out, 0, 0.35),
+    gaps: isSide ? 1 - rises(far, 0, 0.12) : 0,
+    names: rises(out, 0.35, 1) * beside,
+    ends: rises(out, 0.6, 1) * beside,
+    beside,
+    all: rises(all, 0.35, 1),
+    crosses: rises(out, 0.95, 1) * beside,
+    signs: isSide ? 1 : 1 - rises(far, 0, 0.35),
   };
 }

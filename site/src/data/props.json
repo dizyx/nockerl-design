@@ -3311,7 +3311,21 @@
           "type": "readonly NockerlNavGroup[]",
           "optional": true,
           "default": "NO_GROUPS",
-          "description": "Every organization with all of its projects. Its name stands below each project."
+          "description": "Every organization with all of its projects. Its name stands below each project, and the list behind the plus shows all of them."
+        },
+        {
+          "name": "onAdd",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody wants to have this project on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus."
+        },
+        {
+          "name": "onClose",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody takes this project off the line, with the x at the end of its row or with the Delete key. The app then opens another one. Without this, nobody can. The last one has no x."
         },
         {
           "name": "defaultOut",

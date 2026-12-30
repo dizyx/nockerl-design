@@ -1,14 +1,15 @@
 /**
- * useNavLine.ts: what the line at the side of an app knows about itself: how much room it has, who stands on it, whether all names are there, and where the
- * keyboard is. navMovement.ts moves all of it.
+ * useNavLine.ts: what the line at the side of an app knows about itself: how much room it has, who stands on it, whether all names or all projects are
+ * there, and where the keyboard is. navMovement.ts moves all of it.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { keepGone, type Kept } from '../kept.js';
 import { lift, spend } from '../layers.js';
+import type { NavFound } from '../navFind.js';
 import { DOTS, dotsFor, LOGO, PLUS, signsOf, type NavSign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
 import { navMovement, type NavMovement } from '../navMovement.js';
-import { roomOn, WIDE_FOR_BOTH, type NavRoom } from '../navRoom.js';
+import { leadsToAll, roomOn, WIDE_FOR_BOTH, type NavRoom } from '../navRoom.js';
 import { focusIsLost } from '../opening.js';
 
 export interface NavLineOptions {
@@ -17,6 +18,8 @@ export interface NavLineOptions {
   groups: readonly NockerlNavGroup[];
   open: string;
   onOpen: (id: string) => void;
+  onAdd: ((id: string) => void) | undefined;
+  onClose: ((id: string) => void) | undefined;
   defaultOut: boolean | undefined;
   onOutChange: ((isOut: boolean) => void) | undefined;
 }
@@ -32,7 +35,7 @@ function whoStands({ projects, places }: { projects: readonly NavSign[]; places:
   return [LOGO, ...projects, dotsFor(room.hidden, !room.isSide), PLUS, ...places].filter(({ id }) => room.at.has(id));
 }
 
-export function useNavLine({ projects, places, groups, open, onOpen, defaultOut, onOutChange }: NavLineOptions) {
+export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, defaultOut, onOutChange }: NavLineOptions) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -43,6 +46,8 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
   /** Beside the page the names stay for as long as somebody wants that, and above it only for a moment. */
   const [stays, setStays] = useState(defaultOut);
   const [isAbove, setIsAbove] = useState(false);
+  /** The list with all projects is there. It always lies above the page, and goes back to where it came from. */
+  const [isAll, setIsAll] = useState(false);
   useLayoutEffect(() => {
     const one = box.current!;
     const look = (): void => {
@@ -61,13 +66,15 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
   if (wasWide !== width) {
     setWasWide(width);
     setIsAbove(false);
+    setIsAll(false);
   }
 
-  const on = useMemo(() => signsOf(projects, places, groups), [projects, places, groups]);
+  const [canAdd, canClose] = [!!onAdd, !!onClose];
+  const on = useMemo(() => signsOf(projects, places, groups, { add: canAdd, close: canClose }), [projects, places, groups, canAdd, canClose]);
   const room = useMemo(() => size && size.width > 0 && size.height > 0 ? roomOn(on, size.width, size.height, open) : undefined, [on, size, open]);
   const isOut = !!room && (room.isBeside ? (stays ?? room.width >= WIDE_FOR_BOTH) : isAbove);
-  /** The names lie above the page. */
-  const liesAbove = isOut && !room.isBeside;
+  /** The names lie above the page, or the list with all projects does. */
+  const liesAbove = !!room && (isAll || (isOut && !room.isBeside));
 
   const goOut = useCallback(
     (next: boolean): void => {
@@ -79,38 +86,75 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
     [room, isOut, onOutChange],
   );
 
-  // Who is seen. Whoever goes is still there for a moment.
+  // Who is seen. Whoever goes is still there for a moment, and so is the list with all projects.
   const stands = useMemo(() => (room ? whoStands(on, room) : []), [on, room]);
-  const [state, setState] = useState<{ stands: readonly NavSign[]; seen: readonly Kept<NavSign>[] }>({ stands, seen: [] });
-  let { seen } = state;
-  if (state.stands !== stands) setState({ stands, seen: (seen = keepGone(seen, stands)) });
+  const [state, setState] = useState<{ stands: readonly NavSign[]; seen: readonly Kept<NavSign>[]; hasAll: boolean }>({ stands, seen: [], hasAll: false });
+  let { seen, hasAll } = state;
+  if (state.stands !== stands || (isAll && !hasAll)) setState({ stands, seen: (seen = keepGone(seen, stands)), hasAll: (hasAll ||= isAll) });
 
+  const isAllNow = useRef(isAll);
   useLayoutEffect(() => {
+    isAllNow.current = isAll;
     if (!room) return;
     movement.current ??= navMovement(line.current!, page.current!, () =>
-      setState((now) => (now.seen.some(({ gone }) => gone) ? { ...now, seen: now.seen.filter(({ gone }) => !gone) } : now)),
+      setState((now) => {
+        const isDone = now.hasAll === isAllNow.current && !now.seen.some(({ gone }) => gone);
+        return isDone ? now : { ...now, seen: now.seen.filter(({ gone }) => !gone), hasAll: isAllNow.current };
+      }),
     );
-    movement.current.show({ room, signs: seen, open, isOut, isMirrored: size!.isMirrored });
+    movement.current.show({ room, signs: seen, open, isOut, isAll, isMirrored: size!.isMirrored });
   });
   useEffect(() => () => movement.current?.stop(), []);
+
+  /** One step back: from all projects to where they came from, and from the names to the page. */
+  const pushBack = (): void => (isAll ? setIsAll(false) : goOut(false));
+  /** Nothing lies above the page any more. It has done its work. */
+  const clear = (): void => {
+    setIsAll(false);
+    if (!room?.isBeside) goOut(false);
+  };
 
   /** A click on a sign, or on a name in the list. At the open one there is nowhere to go, so the names come, or they go. */
   const go = (sign: NavSign): void => {
     if (!room) return;
-    if (sign.kind !== 'project' && sign.kind !== 'place') return goOut(!isOut);
-    if (sign.id !== open) {
-      movement.current?.choose(sign.id);
-      onOpen(sign.id);
+    const { kind, id } = sign;
+    if (kind === 'plus' || (kind === 'dots' && room.isSide)) return setIsAll(!isAll);
+    if (isAll && (id === open || kind === 'logo')) return setIsAll(false);
+    if (kind === 'logo' || kind === 'dots') return goOut(!isOut);
+    if (id !== open) {
+      movement.current?.choose(id);
+      onOpen(id);
     } else if (!isOut) return goOut(true);
-    // Whatever lies above the page has done its work with that.
-    if (!room.isBeside) goOut(false);
+    clear();
   };
 
-  const close = useRef(() => {});
+  /** A click in the list with all projects. Whoever is not on the line yet comes there, and the app opens it. */
+  const choose = ({ sign: { id }, kind }: NavFound): void => {
+    if (kind === 'new') onAdd?.(id);
+    else if (id !== open) {
+      movement.current?.choose(id);
+      onOpen(id);
+    }
+    clear();
+  };
+
+  /** Takes one off the line. The app then opens another one. Whoever has done that with the keyboard is there then. */
+  const isClosing = useRef(false);
+  const close = ({ id }: NavSign): void => {
+    isClosing.current = true;
+    onClose?.(id);
+  };
+  useEffect(() => {
+    if (!isClosing.current) return;
+    isClosing.current = false;
+    if (focusIsLost()) line.current?.querySelector<HTMLElement>('.nk-nl__signs [tabindex="0"], .nk-nn--list [aria-current]')?.focus({ preventScroll: true });
+  }, [on]);
+
+  const back = useRef(() => {});
   useLayoutEffect(() => {
-    close.current = () => goOut(false);
+    back.current = pushBack;
   });
-  useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => close.current(), isDialog: false }) : undefined), [liesAbove]);
+  useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => back.current(), isDialog: false }) : undefined), [liesAbove]);
 
   // ── The keyboard. Tab comes to the line once, to the sign with the peak, and the next one leads into the page. From there the arrows go along the line ──
   const [reached, setReached] = useState<string>();
@@ -118,8 +162,18 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
   /** Whether Tab comes to this sign. When the one where the keyboard was has gone, it comes to the open one again. */
   const isReached = (id: string): boolean => id === (reached !== undefined && room?.at.has(reached) ? reached : first);
 
+  // The keyboard comes back from the list with all projects to the sign that leads there, or to the open one when somebody has chosen a project.
+  const comesBackTo = useRef<string>(undefined);
+  useEffect(() => {
+    if (isAll) return;
+    const id = comesBackTo.current;
+    comesBackTo.current = undefined;
+    const to = id === undefined ? undefined : `[data-sign="${id}"] .nk-nl-stop`;
+    if (focusIsLost()) line.current?.querySelector<HTMLElement>(`.nk-nl__signs ${to ?? '[tabindex="0"]'}`)?.focus({ preventScroll: true });
+  }, [isAll]);
+
   // Across the top the names have links of their own. The keyboard goes there with them, and comes back.
-  const hasList = liesAbove && !room.isSide;
+  const hasList = !!room && !room.isSide && isOut && !isAll;
   const hadList = useRef(false);
   useEffect(() => {
     if (hasList === hadList.current) return;
@@ -132,8 +186,9 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (!room || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'Escape') {
-      if (!isOut) return;
-      goOut(false);
+      if (!isOut && !isAll) return;
+      if (isAll) comesBackTo.current = leadsToAll(room);
+      pushBack();
       return spend(event);
     }
     const around = line.current!.querySelector(hasList ? '.nk-nn--list' : '.nk-nl__signs')!;
@@ -144,12 +199,18 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
     const isDown = room.isSide || hasList;
     const [next, before] = isDown ? ['ArrowDown', 'ArrowUp'] : [forward, backward];
     const [toPage, away] = room.isSide ? [forward, backward] : ['ArrowDown', 'ArrowUp'];
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      const sign = on.projects.find(({ id }) => id === (document.activeElement as HTMLElement).closest<HTMLElement>('[data-sign], [data-name]')?.dataset[hasList ? 'name' : 'sign']);
+      if (!sign || !on.hasCrosses) return;
+      event.preventDefault();
+      return close(sign);
+    }
     const to = { [next!]: at + 1, [before!]: at - 1, Home: 0, End: stops.length - 1 }[event.key];
     // In the list, the upward arrow pushes the line back from the first name.
     if (to !== undefined && !(hasList && to < 0)) stops[to]?.focus();
     else if (event.key === toPage) goOut(true);
     else if (event.key === away) {
-      if (!event.repeat) goOut(false);
+      if (!event.repeat) pushBack();
     } else return;
     event.preventDefault();
   };
@@ -160,7 +221,7 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
     if (to instanceof Node && line.current!.contains(to)) return;
     setReached(undefined);
     // Whatever lies above the page closes when somebody goes on to that.
-    if (to && liesAbove) goOut(false);
+    if (to && liesAbove) clear();
   };
 
   /** Where a mouse is, the signs are larger. It does not have to press anything for that. */
@@ -179,13 +240,19 @@ export function useNavLine({ projects, places, groups, open, onOpen, defaultOut,
       room,
       seen,
       isOut,
+      isAll,
+      hasAll,
       liesAbove,
       isMirrored: size!.isMirrored,
-      /** So far from the side the page begins, when it has room beside the line. */
-      pageAt: room.strip + (isOut ? room.outBase - room.base : 0),
+      /** So far from the side somebody can click on the line itself: as far as the page begins, when it has room beside the line. */
+      pageAt: room.strip + (isOut && !isAll ? room.outBase - room.base : 0),
     },
     go,
-    goOut,
+    choose,
+    close,
+    /** A click on the line itself, or on its peak. */
+    toggle: () => (isAll || isOut ? pushBack() : goOut(true)),
+    pushBack,
     isReached,
     hears: { onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
   };

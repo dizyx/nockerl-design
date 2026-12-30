@@ -13,29 +13,59 @@ place.style.cssText = 'padding: 0; height: 100vh';
 const root = createRoot(place);
 let heard: string[] = [];
 
-/** What a test can change: who stands on the line, what is different about some of them, whether they are links, and whether the app does not listen. */
+/**
+ * What a test can change: who stands on the line, what is different about some of them, whether they are links, whether the app does not listen, and whether
+ * somebody can put a project on the line and take one off.
+ */
 export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
   open?: string;
   only?: string[];
   others?: Record<string, Partial<NockerlNavStop>>;
   links?: boolean;
   deaf?: boolean;
+  adds?: boolean;
+  closes?: boolean;
 }
 
-function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, ...props }: Shown) {
+const ALL = GROUPS.flatMap(({ projects }) => projects);
+
+function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, ...props }: Shown) {
   const [open, setOpen] = useState(first);
+  const [added, setAdded] = useState<string[]>([]);
+  const [closed, setClosed] = useState<string[]>([]);
   const linked = ({ id }: NockerlNavStop) => ({ ...others[id], ...(links && { href: `#${id}` }) });
   const opens = (id: string): void => {
     heard.push(`opens ${id}`);
     if (!deaf) setOpen(id);
   };
+  const projects = [...PROJECTS.filter(({ id }) => !only || only.includes(id)), ...added.map((id) => ALL.find((one) => one.id === id)!)].filter(({ id }) => !closed.includes(id));
   return (
     <NockerlNavLine
-      projects={PROJECTS.filter(({ id }) => !only || only.includes(id)).map((one) => ({ ...one, ...linked(one) }))}
+      projects={projects.map((one) => ({ ...one, ...linked(one) }))}
       places={PLACES.map((one) => ({ ...one, ...linked(one) }))}
       groups={GROUPS}
       open={open}
       onOpen={opens}
+      onAdd={
+        adds
+          ? (id) => {
+              heard.push(`adds ${id}`);
+              setAdded([...added, id]);
+              setOpen(id);
+            }
+          : undefined
+      }
+      onClose={
+        closes
+          ? (id) => {
+              heard.push(`closes ${id}`);
+              setClosed([...closed, id]);
+              // The one below comes in its place, or the last one.
+              const at = projects.findIndex((one) => one.id === id);
+              if (id === open) setOpen((projects[at + 1] ?? projects[at - 1]!).id);
+            }
+          : undefined
+      }
       onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')}
       animateBackground={false}
       {...props}
