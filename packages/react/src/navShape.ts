@@ -48,7 +48,12 @@ export const peakAt = (at: number): NavPeak => ({ at, deep: PEAK_DEEP, before: P
  * too.
  */
 export function lineWithPeaks(length: number, gaps: readonly NavPiece[], peaks: readonly NavPeak[]): NavPoint[][] {
-  const spans = peaks.map(({ at, before, after }) => ({ from: at - before, to: at + after }));
+  const spans = peaks.map(({ at, before, after }) => ({ at, from: at - before, to: at + after }));
+  // Two that come close share a foot, or the line would go back along itself there.
+  [...spans].sort((one, other) => one.at - other.at).forEach((next, i, all) => {
+    const last = all[i - 1];
+    if (last && next.from < last.to) next.from = last.to = (next.from + last.to) / 2;
+  });
   const straight = straightPieces(length, [...gaps, ...spans]).map(({ from, to }): NavPoint[] => [[from, 0], [to, 0]]);
   const pointed = peaks.map(({ at, deep }, i): NavPoint[] => [[spans[i]!.from, 0], [at, deep], [spans[i]!.to, 0]]);
   const pieces: NavPoint[][] = [];
