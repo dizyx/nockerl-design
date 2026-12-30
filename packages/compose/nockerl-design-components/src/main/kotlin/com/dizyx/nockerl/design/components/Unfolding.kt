@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 
 /**
@@ -38,6 +39,9 @@ internal class Unfolding(
     /** How high the rest is, in pixels. Whatever it stands in knows that. */
     var rest = 0
 
+    /** How much higher something else gets with it, in pixels: a button that is only there together with the rest. */
+    var button = 0
+
     /** So much of [rest] is not there yet, or not any more. */
     fun hidden(
         rest: Int = this.rest,
@@ -49,20 +53,29 @@ internal class Unfolding(
     private suspend fun open() {
         if (part == 1f) return
         place.willChange()
-        animate(part, 1f, animationSpec = OPENING) { next, _ -> showsMore(next) }
-        // With the animations of the system off, there was only one picture, and it has not shown more than one pixel.
+        var isFirst = true
+        animate(part, 1f, animationSpec = OPENING) { next, _ ->
+            // Nothing would be new in the first picture. One pixel in it already tells which end of a list stays.
+            val pixel = 1f / maxOf(1, rest + button)
+            showsMore(if (isFirst) maxOf(next, minOf(1f, part + pixel)) else next)
+            isFirst = false
+        }
+        // With the animations of the system off that was the only picture, and it has not shown more than the pixel.
         while (part < 1f) withFrameNanos { showsMore(1f) }
     }
 
     /** All that is new comes below the lines that are there already, so for a list it opens below them. */
     private fun showsMore(next: Float) {
-        val more = hidden() - hidden(part = next)
+        val more = height(next) - height(part)
         if (more <= 0) {
             part = next
         } else {
-            place.growBelow(more) { part = if (it == more) next else part + it / rest.toFloat() }
+            place.growBelow(more) { part = if (it == more) next else part + it / (rest + button).toFloat() }
         }
     }
+
+    /** How high all that comes and goes is at that point. */
+    private fun height(part: Float): Int = rest - hidden(part = part) + (button * part).roundToInt()
 
     private suspend fun close() {
         if (part == 0f) return
@@ -88,7 +101,8 @@ internal class Unfolding(
         Modifier
             .layout { measurable, space ->
                 this@Unfolding.rest = rest
-                val all = measurable.measure(space)
+                // In a row that is only as high as this is right now, all of it still needs its own height.
+                val all = measurable.measure(if (part < 1f) space.copy(maxHeight = Constraints.Infinity) else space)
                 layout(all.width, maxOf(0, all.height - hidden())) { all.place(0, 0) }
             }.then(clip(free))
 }

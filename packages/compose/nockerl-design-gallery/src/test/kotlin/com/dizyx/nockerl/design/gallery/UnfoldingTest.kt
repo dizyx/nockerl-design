@@ -76,7 +76,7 @@ class UnfoldingTest {
         when (name) {
             "a diff" -> hasContentDescription("Copy code")
             "a text" -> hasText("prompt")
-            "a text in a group" -> hasText("One")
+            "a text in a group" -> hasContentDescription("One", substring = true)
             else -> (hasText("Output") or hasContentDescription("PM", substring = true)) and !hasClickAction()
         }
 
@@ -182,7 +182,7 @@ class UnfoldingTest {
             showInChat(content = {
                 Row(
                     Modifier.testTag(BOX).then(if (isAsked) Modifier.height(IntrinsicSize.Min) else Modifier),
-                ) { card() }
+                ) { Box(Modifier.testTag(CARD)) { card() } }
             }) {
                 mainClock.autoAdvance = false
                 then(isAsked)
@@ -204,6 +204,8 @@ class UnfoldingTest {
                 mainClock.advanceTimeByFrame()
                 waitForIdle()
                 heights += height()
+                val own = onNodeWithTag(CARD).fetchSemanticsNode().place.height
+                assertEquals("as high as the row around it: $heights", heights.last(), own, 1f)
             }
         }
         return heights
@@ -211,6 +213,7 @@ class UnfoldingTest {
 
     private companion object {
         const val BOX = "box"
+        const val CARD = "card"
         private val Says = listOf("Show", "word").map { hasContentDescription(it, substring = true) }
         val Button = hasClickAction() and (hasText("Show", substring = true) or Says.first() or Says.last())
         val LINES = (1..30).joinToString("\n") { "line $it" }

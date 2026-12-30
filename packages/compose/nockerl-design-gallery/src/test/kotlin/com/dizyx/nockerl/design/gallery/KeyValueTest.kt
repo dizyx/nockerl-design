@@ -454,7 +454,7 @@ class KeyValueTest {
                 NockerlCodeBlock("All green.", filename = "Output")
             }
         }) {
-            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true) and IS_BUTTON)
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true))
             val (command, line, box, output) = buttons.fetchSemanticsNodes().map { it.place.center.x }
             assertEquals("the ones in the list", box, line, 0f)
             // The signs in a normal box are 2 larger, and stand 1 further in.
@@ -470,7 +470,7 @@ class KeyValueTest {
         val values = listOf("/a/b.txt", "compose", "one\ntwo", "quick", "main")
         val facts = values.mapIndexed { i, it -> NockerlKeyValueItem("fact $i", it, mono = true, copyText = it) }
         show(COMPACT, ALIGNED, 387, *facts.toTypedArray()) {
-            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true) and IS_BUTTON)
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true))
             val signs = buttons.fetchSemanticsNodes().map { it.place.center }.sortedBy { it.y }
             assertEquals("$signs", values.size, signs.size)
             assertEquals("22 from one to the next", 22f, signs[1].y - signs[0].y, 0f)

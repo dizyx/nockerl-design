@@ -158,7 +158,7 @@ class MessageOthersUseTest {
     }
 
     @Test
-    fun `a link in the last line gets the finger that is on it, although "Show less" is right below`() {
+    fun `a link in the last line gets the finger that is on it, although the button is right below`() {
         // Six lines of its own, so that the link is the last thing above the button, and above its words.
         val text =
             buildAnnotatedString {
