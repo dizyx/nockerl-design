@@ -130,6 +130,8 @@ A card that an app has drawn by itself has to say it, too. It gets the class `nk
 `--nk-on-triangles: initial`. Without that, a button in it looks as if it lay on the triangles.
 
 ```tsx
+import { NockerlButton } from '@dizyx/nockerl-react';
+
 <aside className="sidebar nk-on-card">
   <NockerlButton text="New project" variant="tertiary" />
 </aside>
@@ -138,6 +140,8 @@ A card that an app has drawn by itself has to say it, too. It gets the class `nk
 With `bare`, the triangles say it to everything in the element that they fill. So they and the page belong into the same one:
 
 ```tsx
+import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react';
+
 <div style={{ position: 'relative' }}>
   <NockerlFacetedBackground bare />
   <main style={{ position: 'relative' }}>

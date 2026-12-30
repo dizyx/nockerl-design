@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { open } from './serve';
 
-interface OfThePage { chosen: () => string[]; put: (next: { waits: string | undefined; statusText?: string }) => void }
+interface OfThePage { chosen: () => string[]; put: (next: { waits: string | undefined; waitsReason?: string }) => void }
 /** After a change, a click counts again from this moment on. */
 const COUNTS_AGAIN = 600;
 
@@ -13,8 +13,8 @@ beforeAll(async () => void ({ page, close } = await open('waits.tsx')));
 afterAll(() => close());
 
 const chosen = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OfThePage).chosen());
-const put = (waits: string | undefined, statusText?: string): Promise<void> =>
-  page.evaluate(([when, text]) => (globalThis as unknown as OfThePage).put({ waits: when, ...(text && { statusText: text }) }), [waits, statusText] as const);
+const put = (waits: string | undefined, waitsReason?: string): Promise<void> =>
+  page.evaluate(([when, why]) => (globalThis as unknown as OfThePage).put({ waits: when, ...(why && { waitsReason: why }) }), [waits, waitsReason] as const);
 const button = (name: string) => page.getByRole('button', { name });
 /** Which button has the focus, or what else. */
 const focused = (): Promise<string> => page.evaluate(() => (document.activeElement?.tagName === 'BUTTON' ? document.activeElement.textContent!.split(':')[0]! : document.activeElement!.tagName));
@@ -61,7 +61,7 @@ test('after "Now", the focus is on the message, with a ring around its bubble, a
   await page.keyboard.press('Enter');
   expect([await focused(), await ring(), (await page.evaluate(() => scrollY)) - before]).toEqual(['ARTICLE', ['none', 'solid'], 0]);
   // It could not be done. The next Tab leads to the first button again.
-  await put('nextStep', 'Next step, subagents still work');
+  await put('nextStep', 'subagents still work');
   await page.keyboard.press('Tab');
   expect(await focused()).toBe('Now');
 });
@@ -104,7 +104,7 @@ test('the dot pulses only until it is read', async () => {
 // 160 is a narrow phone where everything is twice as large.
 test.each([160, 320, 411, 850])('every word has its room in a window of %i', async (width) => {
   await page.setViewportSize({ width, height: 900 });
-  for (const [when, reason] of [['nextStep'], ['whenDone'], ['now'], ['nextStep', 'Next step, subagents still work']] as const) {
+  for (const [when, reason] of [['nextStep'], ['whenDone'], ['now'], ['nextStep', 'subagents still work']] as const) {
     await put(when, reason);
     const { rows, cut, over, broken, ends } = await page.evaluate(() => {
       const box = document.querySelector('.nk-msg')!.getBoundingClientRect();

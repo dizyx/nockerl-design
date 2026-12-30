@@ -3152,7 +3152,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Other words for <code>status</code> or <code>waits</code>, such as \"Not sent: no connection\". For <code>waits</code>, they can say why \"Now\" is not possible."
+          "description": "Other words for <code>status</code> or <code>waits</code>, such as \"Not sent: no connection\"."
         },
         {
           "name": "waits",
@@ -3165,6 +3165,13 @@
             "whenDone",
             "now"
           ]
+        },
+        {
+          "name": "waitsReason",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Why it can't be read earlier, in a few words that begin small, such as \"subagents still work\". They stand behind the word of <code>waits</code>: \"Next step: subagents still work\". With <code>now</code> they don't."
         },
         {
           "name": "onWaitsChange",
