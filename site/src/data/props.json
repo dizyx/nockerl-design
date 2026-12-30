@@ -1948,6 +1948,48 @@
         }
       ]
     },
+    "NockerlFileLink": {
+      "file": "packages/react/src/primitives/FileLink.tsx",
+      "propsType": "NockerlFileLinkProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, NockerlFileName",
+      "props": [
+        {
+          "name": "onOpen",
+          "type": "(from: HTMLElement) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with a click, with Enter and with Space. <code>from</code> is the name itself, so a <code>NockerlFileViewer</code> can grow out of it."
+        }
+      ]
+    },
+    "NockerlFileViewer": {
+      "file": "packages/react/src/composites/FileViewer.tsx",
+      "propsType": "NockerlFileViewerProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "file",
+          "type": "NockerlFile",
+          "optional": true,
+          "default": null,
+          "description": "The file that is open. Without it, the window is closed. As long as it has no <code>content</code>, it still loads."
+        },
+        {
+          "name": "from",
+          "type": "HTMLElement | null",
+          "optional": true,
+          "default": null,
+          "description": "What the window grows out of and goes back into: the name of the file in a text, or its row in a list. Without it, the window comes and goes where it stands."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody closes it: with the x or the arrow, with Escape, with a click beside it, or by pulling it down."
+        }
+      ]
+    },
     "NockerlGauge": {
       "file": "packages/react/src/primitives/Gauge.tsx",
       "propsType": "NockerlGaugeProps",
@@ -6644,6 +6686,48 @@
           "optional": true,
           "default": null,
           "description": "Its number in the new text."
+        }
+      ]
+    },
+    "NockerlFile": {
+      "file": "packages/react/src/file.ts",
+      "propsType": "NockerlFile",
+      "extendsClause": "NockerlFileName",
+      "props": [
+        {
+          "name": "content",
+          "type": "NockerlFileContent",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. Without it, the file still loads."
+        }
+      ]
+    },
+    "NockerlFileName": {
+      "file": "packages/react/src/fileName.ts",
+      "propsType": "NockerlFileName",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "From the folder of the project on, like <code>packages/react/src/line.ts</code>."
+        },
+        {
+          "name": "line",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The line it is about, or the first of several."
+        },
+        {
+          "name": "lastLine",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The last of them."
         }
       ]
     },

@@ -42,14 +42,14 @@ const TEXT: NockerlFileContent = { kind: 'text', text: '# The pump\n', page: <h1
 
 test('without a file there is nothing, and after it has closed there is nothing again', async () => {
   await show(undefined);
-  expect(document.querySelector('.nk-fv')).toBeNull();
+  expect(document.querySelectorAll('.nk-fv').length).toBe(0);
   await show({ path: 'notes/pump.md', content: TEXT });
   expect([one('.nk-fv__window')!.getAttribute('role'), one('.nk-fv__window')!.getAttribute('aria-modal'), one('.nk-fv__window')!.getAttribute('aria-label')]).toEqual(['dialog', 'true', 'pump.md, notes']);
   await press('Close');
   // Only the app closes it.
   expect([heard, one('.nk-fv__window') !== null]).toEqual([['closed'], true]);
   await show(undefined);
-  expect(document.querySelector('.nk-fv')).toBeNull();
+  expect(document.querySelectorAll('.nk-fv').length).toBe(0);
 });
 
 const failed: NockerlFileContent = { kind: 'failed', why: 'The project does not answer.', onRetry: () => void heard.push('again') };
