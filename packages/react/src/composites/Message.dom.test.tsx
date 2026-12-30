@@ -38,6 +38,37 @@ test('a message says who wrote it, and whether it is chosen', () => {
   expect(article().getAttribute('aria-label')).toBe('Ada, selected');
 });
 
+test('one from somewhere else says who has written it, and a click opens the chat of whoever it was', () => {
+  let opened = 0;
+  const { host, article, render } = mount(<NockerlMessage from="other" sender={{ name: 'Releases', of: 'Bookshop', onOpen: () => void opened++ }}>It is out.</NockerlMessage>);
+  expect([article().getAttribute('aria-label'), host.querySelector('.nk-from')!.textContent]).toEqual(['Message from Releases, Bookshop', 'ReleasesBookshop']);
+  void act(() => button(host, 'Open the chat of Releases, Bookshop').click());
+  expect(opened).toBe(1);
+  // A chat that is gone, or a script.
+  render(<NockerlMessage from="other" sender={{ name: 'A script' }}>It is out.</NockerlMessage>);
+  expect([article().getAttribute('aria-label'), host.querySelectorAll('button, a').length]).toEqual(['Message from A script', 0]);
+  render(<NockerlMessage from="other">It is out.</NockerlMessage>);
+  expect([article().getAttribute('aria-label'), host.querySelector('.nk-from') === null]).toEqual(['Message from somewhere else', true]);
+  render(<NockerlMessage from="other" fromLabel="A note" sender={{ name: 'Releases' }} selected>It is out.</NockerlMessage>);
+  expect(article().getAttribute('aria-label')).toBe('A note, selected');
+});
+
+test('with an address the name is a link, and a click with a key held down is for the browser', () => {
+  let opened = 0;
+  const { host } = mount(<NockerlMessage from="other" sender={{ name: 'Releases', href: '#releases', onOpen: () => void opened++ }}>It is out.</NockerlMessage>);
+  const link = host.querySelector('a')!;
+  expect([link.getAttribute('href'), link.getAttribute('aria-label')]).toEqual(['#releases', 'Open the chat of Releases']);
+  const click = (more: MouseEventInit): boolean => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...more }));
+  expect([click({ metaKey: true }), opened, click({}), opened]).toEqual([true, 0, false, 1]);
+});
+
+test('in a run only the first one has the name', () => {
+  const names = (['alone', 'first', 'middle', 'last'] as const).map((position) => mount(<NockerlMessage from="other" position={position} sender={{ name: 'Releases' }}>It is out.</NockerlMessage>).host.querySelectorAll('.nk-from').length);
+  expect(names).toEqual([1, 1, 0, 0]);
+  // And nobody else has one.
+  expect(mount(<NockerlMessage from="user" sender={{ name: 'Releases' }}>It is out.</NockerlMessage>).host.querySelector('.nk-from') === null).toBe(true);
+});
+
 test.each([
   ['sending', 'Sending'],
   ['sent', 'Sent'],
@@ -113,6 +144,9 @@ test('without the function one only sees what will happen, the actions of the ap
   expect([...host.querySelectorAll('button')].map((one) => one.textContent)).toEqual([NOW, DONE, 'Take it back']);
   render(<NockerlMessage from="agent" status="working" waits="nextStep" onWaitsChange={() => {}} />);
   expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual(['Working', 0]);
+  // One from somewhere else does.
+  render(<NockerlMessage from="other" sender={{ name: 'Releases' }} waits="nextStep" onWaitsChange={() => {}} />);
+  expect([...host.querySelectorAll('button')].map((one) => one.textContent)).toEqual([NOW, DONE]);
 });
 
 test('a double click counts once, also when the app does not answer at once', () => {
@@ -326,7 +360,12 @@ test('the words of every status can be read on the ground of a chat', () => {
   }
 });
 
-test('they can be read on every facet of the background, and so can the gray words', () => {
+test('one from somewhere else can be read, and so can its name and "Show all"', () => {
+  const warm = /--nk-msg-warm: (.+?);/.exec(NOCKERL_MESSAGE_STYLES)![1]!;
+  for (const color of ['var(--color-on-other-card)', warm]) expect(lowest({ color, background: 'transparent' }, ['color-other-card', 'color-other-card2', 'color-chrome-surface'])).toBeGreaterThan(4.5);
+});
+
+test('the words of every status can be read on every facet of the background, and so can the gray words', () => {
   // In NockerlFacetedBackground, a facet is up to 0.05 (the wave) and 0.022 (the grain) darker or lighter than the ground.
   const furthest = 0.05 + 0.022;
   const inks = [...NOCKERL_MESSAGE_STYLES.matchAll(/--nk-msg-word: (.+?);/g)].map(([, word]) => word!);

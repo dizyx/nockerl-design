@@ -109,7 +109,7 @@ internal fun CutText(
                         // Below a quiet text it is only there to close it, and goes away together with the rest.
                         val words = if (isOpen || isQuiet) "Show less" else opens
                         val seen = if (isQuiet) Modifier.graphicsLayer { alpha = unfolding.part } else Modifier
-                        Box(seen) { MoreButton(words, "$words: $about", isOpen, here, toggle) }
+                        Box(seen) { MoreButton(words, "$words: $about", isOpen, here, onClick = toggle) }
                     }
                 },
                 // This may have room for all of it without a tap. A longer text has not, also on the largest screen.

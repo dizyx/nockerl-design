@@ -108,6 +108,8 @@ class DefaultTextColorTest {
                 NockerlColors::chromeSurface to NockerlColors::onChrome,
                 NockerlColors::userCard to NockerlColors::onUserCard,
                 NockerlColors::userCard2 to NockerlColors::onUserCard,
+                NockerlColors::otherCard to NockerlColors::onOtherCard,
+                NockerlColors::otherCard2 to NockerlColors::onOtherCard,
             )
         for ((ground, text) in fills) {
             check(ground, text) { NockerlSurface(color = ground(LocalNockerlColors.current)) { it() } }
