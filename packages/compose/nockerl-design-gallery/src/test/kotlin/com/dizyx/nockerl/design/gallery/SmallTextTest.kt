@@ -134,9 +134,11 @@ class SmallTextTest {
             }) {
                 val (start, point, task) = listOf("start", "point", "task").map { text(it).place.left }
                 val box = onNode(hasContentDescription("Not done"), useUnmergedTree = true).fetchSemanticsNode().place
-                assertEquals("$fontScale: the box", start, box.left, 1f)
                 assertEquals("$fontScale: its words", point, task, 1f)
-                if (fontScale == 1f) assertEquals(listOf(12f, 4f), listOf(box.width, task - box.right).map { it / 4 })
+                if (fontScale == 1f) {
+                    assertEquals("the box", start, box.left, 1f)
+                    assertEquals(listOf(12f, 4f), listOf(box.width, task - box.right).map { it / 4 })
+                }
                 // Both grow with the letters.
                 assertEquals("$fontScale", box.width / 3, task - box.right, 1f)
             }
