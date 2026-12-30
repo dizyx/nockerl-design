@@ -156,6 +156,7 @@ export const NOCKERL_TOAST_STYLES = `
 .nk-to__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--to-c); }
 .nk-to--success .nk-to__title { color: var(--color-on-card); }
+.nk-to--error .nk-to__title { color: var(--color-on-card-error); }
 .nk-to__msg { color: var(--color-on-card); word-break: break-word; }
 .nk-to--titled .nk-to__msg { color: var(--color-on-card-muted); }
 .nk-to__msg :is(b, strong) { color: var(--color-on-card); font-weight: var(--font-weight-medium); }
@@ -269,7 +270,7 @@ export function NockerlToast({
       level={4}
       role={INTENT_ASSERTIVE[intent] ? 'alert' : 'status'}
       aria-live={INTENT_ASSERTIVE[intent] ? 'assertive' : 'polite'}
-      className={['nk-to', title ? 'nk-to--titled' : '', intent === 'success' ? 'nk-to--success' : ''].filter(Boolean).join(' ')}
+      className={['nk-to', title ? 'nk-to--titled' : '', intent === 'success' || intent === 'error' ? `nk-to--${intent}` : ''].filter(Boolean).join(' ')}
       style={{ ['--to-c' as string]: INTENT_COLOR[intent] }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}

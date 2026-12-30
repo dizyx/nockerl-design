@@ -12,6 +12,7 @@ import { forwardRef, useRef } from 'react';
 import type { HTMLAttributes, TableHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { useScrollsSideways } from '../scrollsSideways.js';
 
 /** How large the letters are, and how much space there is between them. */
@@ -35,7 +36,7 @@ const PART = ':scope :is([class^="nk-"], [class*=" nk-"])';
 /** What stands as a box of its own between two lines of text. */
 const BOX = ':where(.nk-code, .nk-prose-table, pre, table, blockquote)';
 const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")`;
-const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas-alt);
+const SUNKEN = `${IS_SOLID} border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas-alt);
     box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-shadow-tint) 35%, transparent);`;
 const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin;';
 

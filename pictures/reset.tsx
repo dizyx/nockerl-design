@@ -5,6 +5,7 @@
 import './page';
 import type { Scene } from './scene';
 import { SCENES } from './scenes';
+import { ON_TRIANGLES } from '../packages/react/src/onTriangles';
 import {
   NockerlBottomSheet,
   NockerlCalendar,
@@ -256,7 +257,8 @@ function read(): { lines: number; missing: string[] } {
           last.set(element, of);
           const style = getComputedStyle(element);
           for (const line of lines) {
-            const missing = [...line.matchAll(/var\((--[\w-]+)\)/g)].some(([, name]) => style.getPropertyValue(name!) === '');
+            // What asks for the triangles is left out everywhere else, and that is what it is for.
+            const missing = [...line.replace(ON_TRIANGLES, '').matchAll(/var\((--[\w-]+)\)/g)].some(([, name]) => style.getPropertyValue(name!) === '');
             of.set((own.match(EXTRA)?.join('') ?? '') + line.slice(0, line.indexOf(':')), missing ? `${own} { ${line} }` : '');
           }
         }

@@ -26,6 +26,7 @@ import { MessageSender, nameOf, type NockerlMessageSender } from '../behaviors/M
 import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -94,7 +95,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 /* Half of the name lies above the box, and half of it in there. */
 .nk-msg--other:is(.nk-msg--alone, .nk-msg--first) { --nk-msg-top: calc(var(--space-4) + var(--space-0-5)); padding-top: calc(var(--space-6) + var(--space-0-5)); }
 
-.nk-msg__bubble { box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
+.nk-msg__bubble { ${IS_SOLID} box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
   padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
   /* the smallest one is as high as one with a single line of text */
   min-height: calc(var(--type-body-medium-line-height) + 2 * var(--space-3) + 2 * var(--space-px));

@@ -29,6 +29,7 @@ import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export type NockerlCalloutTone = 'note' | 'tip' | 'important' | 'warning' | 'caution' | 'notice' | 'quote';
 
@@ -113,6 +114,7 @@ export const NOCKERL_CALLOUT_STYLES = `
    The canvas-alt ground + a NEUTRAL inner top shadow (the catch-light, inverted).
    Never an outer drop shadow, never a glow, never a status wash. */
 .nk-co {
+  ${IS_SOLID}
   box-sizing: border-box;
   position: relative;
   display: flex;

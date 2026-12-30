@@ -18,6 +18,7 @@ import { asLink, LINK_AS_BUTTON, type LinkAttributes } from '../asLink.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID, ON_TRIANGLES } from '../onTriangles.js';
 
 export type NockerlButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'destructive';
 export type NockerlButtonSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -68,8 +69,10 @@ export interface NockerlButtonProps
 
 /** The .nk-btn recipe - the canonical ladder, in one place. */
 export const NOCKERL_BUTTON_STYLES = `
+@property --nk-btn-wash { syntax: "<color>"; inherits: false; initial-value: transparent; }
 .nk-btn {
   box-sizing: border-box;
+  background-color: var(--nk-btn-wash);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-light);
   letter-spacing: var(--font-tracking-normal);
@@ -83,7 +86,7 @@ export const NOCKERL_BUTTON_STYLES = `
   justify-content: center;
   gap: var(--space-2);
   color: var(--color-on-card);
-  transition: transform .12s var(--motion-easing-standard), background-color .12s, box-shadow .12s, border-color .12s, filter .12s;
+  transition: transform .12s var(--motion-easing-standard), --nk-btn-wash .12s, box-shadow .12s, border-color .12s, filter .12s;
 }
 :where(a).nk-btn { ${LINK_AS_BUTTON} }
 /* leading-icon + spinner slot: a fixed 1em box so a glyph can never exceed the
@@ -105,25 +108,33 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn--primary:active:not(:disabled) { filter: brightness(.9); transform: translateY(0) scale(.985);
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent); }
 .nk-btn--primary:disabled { background: var(--color-card-surface1); color: var(--color-on-card-muted); box-shadow: none; }
+/* On the triangles each of these is solid like a card, and lies on them. On a card it is only its edge and its wash. */
+.nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn.is-pressed {
+  background-image: ${ON_TRIANGLES} linear-gradient(var(--nk-btn-wash), var(--nk-btn-wash)), linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1));
+  background-origin: border-box; }
+.nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn.is-pressed:not(.nk-btn--primary) {
+  box-shadow: ${ON_TRIANGLES} ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+.nk-btn:is(.nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn--ghost):disabled { box-shadow: none; }
+:where(.nk-btn:is(.nk-btn--primary, .nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .is-pressed)) > * { ${IS_SOLID} }
 /* secondary - cyan-soft + thin cyan border (semantic accent adapts per theme) */
-.nk-btn--secondary { background: var(--color-accent-primary-soft); color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 28%, transparent); }
-.nk-btn--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent-primary) 24%, transparent); transform: translateY(-1px); }
-.nk-btn--secondary:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-accent-primary) 12%, transparent); }
-.nk-btn--secondary:disabled { background: color-mix(in srgb, var(--color-on-card) 4%, transparent); color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
+.nk-btn--secondary { --nk-btn-wash: var(--color-accent-primary-soft); color: var(--color-on-accent-primary-soft); border-color: color-mix(in srgb, var(--color-accent-primary) 28%, transparent); }
+.nk-btn--secondary:hover:not(:disabled) { --nk-btn-wash: color-mix(in srgb, var(--color-accent-primary) 24%, transparent); transform: translateY(-1px); }
+.nk-btn--secondary:active:not(:disabled) { transform: scale(.985); --nk-btn-wash: color-mix(in srgb, var(--color-accent-primary) 12%, transparent); }
+.nk-btn--secondary:disabled { --nk-btn-wash: color-mix(in srgb, var(--color-on-card) 4%, transparent); color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
 /* tertiary - outlined cyan (semantic accent adapts per theme) */
-.nk-btn--tertiary { background: transparent; color: var(--color-accent-primary); border-color: var(--color-accent-primary); }
-.nk-btn--tertiary:hover:not(:disabled) { background: var(--color-accent-primary-soft); transform: translateY(-1px); }
-.nk-btn--tertiary:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-accent-primary) 10%, transparent); }
+.nk-btn--tertiary { color: var(--color-accent-primary); border-color: var(--color-accent-primary); }
+.nk-btn--tertiary:hover:not(:disabled) { --nk-btn-wash: var(--color-accent-primary-soft); transform: translateY(-1px); }
+.nk-btn--tertiary:active:not(:disabled) { transform: scale(.985); --nk-btn-wash: color-mix(in srgb, var(--color-accent-primary) 10%, transparent); }
 .nk-btn--tertiary:disabled { color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
 /* ghost - text only */
-.nk-btn--ghost { background: transparent; color: var(--color-on-card); }
-.nk-btn--ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
-.nk-btn--ghost:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-on-card) 3%, transparent); }
+.nk-btn--ghost { color: var(--color-on-card); }
+.nk-btn--ghost:hover:not(:disabled) { --nk-btn-wash: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
+.nk-btn--ghost:active:not(:disabled) { transform: scale(.985); --nk-btn-wash: color-mix(in srgb, var(--color-on-card) 3%, transparent); }
 .nk-btn--ghost:disabled { color: var(--color-on-card-muted); }
 /* destructive - outline red (fill reserved for the final confirm only) */
-.nk-btn--destructive { background: transparent; color: var(--color-status-error); border-color: color-mix(in srgb, var(--color-status-error) 50%, transparent); }
-.nk-btn--destructive:hover:not(:disabled) { background: color-mix(in srgb, var(--color-status-error) 12%, transparent); transform: translateY(-1px); }
-.nk-btn--destructive:active:not(:disabled) { transform: scale(.985); background: color-mix(in srgb, var(--color-status-error) 6%, transparent); }
+.nk-btn--destructive { color: var(--color-on-card-error); border-color: color-mix(in srgb, var(--color-status-error) 50%, transparent); }
+.nk-btn--destructive:hover:not(:disabled) { --nk-btn-wash: color-mix(in srgb, var(--color-status-error) 12%, transparent); transform: translateY(-1px); }
+.nk-btn--destructive:active:not(:disabled) { transform: scale(.985); --nk-btn-wash: color-mix(in srgb, var(--color-status-error) 6%, transparent); }
 .nk-btn--destructive:disabled { color: var(--color-on-card-muted); border-color: var(--color-card-hairline); }
 /* xs - a button among small words in a card. It has this one look, and none of the variants. */
 .nk-btn--xs { position: relative; flex: 0 0 auto; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 var(--space-2); border-color: var(--color-card-hairline); border-radius: var(--radius-small);
@@ -141,7 +152,8 @@ export const NOCKERL_BUTTON_STYLES = `
    converts, and the border already existed, so the box is unchanged. Sits after the variant
    rules so it still wins the treatment for whatever variant hosts the toggle. Hover keeps the
    lift only, rather than deepening a tint that is no longer there. */
-.nk-btn.is-pressed { background: none; color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
+.nk-btn.is-pressed { --nk-btn-wash: transparent; color: var(--color-accent-primary); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
+.nk-btn--primary.is-pressed { background-color: transparent; }
 .nk-btn.is-pressed:hover:not(:disabled) { filter: none; transform: translateY(-1px); }
 .nk-btn.is-pressed:active:not(:disabled) { transform: scale(.985); }
 /* None of the smallest size moves, so this one does not either. */
