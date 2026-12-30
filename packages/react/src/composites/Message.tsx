@@ -207,7 +207,7 @@ const WORTH_HEARING: NockerlMessageStatus[] = ['unsure', 'notSent', 'needsAnswer
 export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(function NockerlMessage({
   from,
   sender,
-  fromLabel = from === 'user' ? 'You' : from === 'agent' ? 'Reply' : `Message from ${sender ? nameOf(sender) : 'somewhere else'}`,
+  fromLabel,
   position = 'alone',
   status: given,
   statusText,
@@ -256,8 +256,9 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
 
   const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, firstWord.isThere ? 'nk-msg--first-word' : '', waits || status === 'sending' ? 'nk-msg--sending' : '', status === 'needsAnswer' ? 'nk-msg--asks' : '', selected ? 'nk-msg--selected' : '', className];
   const about = !!state || meta.length > 0;
+  const said = fromLabel ?? (from === 'user' ? 'You' : from === 'agent' ? 'Reply' : `Message from ${sender ? nameOf(sender) : 'somewhere else'}`);
   return (
-    <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
+    <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${said}, selected` : said}>
       {firstWord.isThere && <FirstLine lineRef={firstWord.line} />}
       <div {...bubbleProps} ref={bubble} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
         {from === 'other' && sender && (position === 'alone' || position === 'first') && <MessageSender sender={sender} />}
