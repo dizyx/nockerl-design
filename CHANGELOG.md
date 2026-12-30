@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.12.0
 
-The page of a project has a part of its own on the web. On the line two pages can stand beside each other there, and its projects can get another order.
+The page of a project has a part of its own on the web. The line can be pulled there, two pages can stand beside each other on it, and its projects can get another order.
 
 ### React
 
@@ -13,6 +13,7 @@ The page of a project has a part of its own on the web. On the line two pages ca
 - **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
 - **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
 - **A `NockerlNavLine` can show two pages beside each other,** with `beside`, as on Android. The second one comes from the edge of the window on a card, the first one makes room for it, and each of them has a peak of its own. A second click on its sign closes it. In a window that is narrower than 1000, it stands there alone.
+- **A `NockerlNavLine` can be pulled,** with a finger or with a mouse, as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. A click still does all of it.
 - **The projects of a `NockerlNavLine` can get another order,** with `onMove`. Whoever stays on one for a moment has it in his hand, with a mouse or with a finger, and along the line the others make room for it. With the keyboard, Alt with up or down puts it one place on. In an app with `onClose`, letting go far away from the line closes it.
 - **The three dots of a cut line have the color of the words that they cut:** gray behind a command and white behind an address in the row of a `NockerlToolCard`. In a step of a subagent it is the one of its name when that has no room.
 - **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
