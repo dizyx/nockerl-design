@@ -319,6 +319,7 @@ var haptics by mutableStateOf(false)
 // == system-line
 val summary = ""
 val reason = ""
+fun copy(text: String) {}
 
 // == table
 data class Session(val id: String, val name: String, val tokens: String)
@@ -343,6 +344,7 @@ val codeError: String? = null
 val thoughts = ""
 val words = 0
 val answer = ""
+fun copy(text: String) {}
 
 // == toast
 var showsToast by mutableStateOf(true)
