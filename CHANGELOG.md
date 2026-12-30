@@ -2,6 +2,25 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.11.0
+
+A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. What to look at in an app that updates:
+
+- **Android:** `NockerlMessageFrom` has a third value, `OTHER`. An app with a `when` over it that has no `else` needs a case for that. And `NockerlColors` has three more colors, for an app that makes one of its own.
+
+### Every platform
+
+- **New colors for a message from somewhere else:** `--color-other-card`, `--color-other-card2` and `--color-on-other-card` on the web, and `otherCard`, `otherCard2` and `onOtherCard` in Kotlin and Swift.
+
+### React
+
+- **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
+- **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
+
+### Android
+
+- **New: a message from somewhere else,** as on the web, with `NockerlMessageFrom.OTHER` and a `NockerlMessageSender`. The last of its three lines ends with dots when its text is a `NockerlProseText`. Any other text fades out there.
+
 ## 2.10.0
 
 What to look at in an app that updates:

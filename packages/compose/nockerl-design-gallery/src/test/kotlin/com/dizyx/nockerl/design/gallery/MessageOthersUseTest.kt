@@ -73,10 +73,10 @@ class MessageOthersUseTest {
                 NockerlMessage(OTHER, sender = pm, meta = listOf("2:36 PM"), onCopy = {}, bubbleModifier = bubble) {
                     NockerlProseText(LONG)
                 }
-                NockerlMessage(OTHER, sender = pm, bubbleModifier = bubble) { Yes() }
+                NockerlMessage(OTHER, sender = NockerlMessageSender("Tests"), bubbleModifier = bubble) { Yes() }
             }) {
                 val message = { words: String -> if (isOne) listOf("$who, $words") else listOf(who, words) }
-                val next = message("Yes.") + open
+                val next = if (isOne) listOf("Message from Tests, Yes.") else listOf("Message from Tests", "Yes.")
                 assertEquals(message(LONG.text) + "Show all: PM" + line + next, readingOrder())
                 onNode(hasContentDescription("Show all: PM") and hasStateDescription("Collapsed")).performClick()
                 waitForIdle()

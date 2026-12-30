@@ -194,7 +194,8 @@ private class NoteLayout(
         if (rest == 0) return IntSize(text.width, text.height)
         val end = if (text.isReal) text.height else text.height - unfolding.hidden(rest)
         more.fit(width).at(0, end)
-        return IntSize(text.width, end + more.height)
+        // Short lines are no wider than the button, and in less room its words would break.
+        return IntSize(maxOf(text.width, more.width), end + more.height)
     }
 
     /**

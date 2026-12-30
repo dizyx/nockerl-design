@@ -166,6 +166,9 @@ declare function retry(): void;
 declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
+declare const note: { text: string; sender: string };
+declare function openChat(id: string): void;
+declare function BookIcon(): ReactNode;
 
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
