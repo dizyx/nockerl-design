@@ -45,7 +45,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { awake } from '../layers.js';
 import { dropShadow } from '../dropShadow.js';
 
-export type SheetDetent = 'half' | 'full';
+export type SheetDetent = 'half' | 'most' | 'full';
 
 export interface NockerlBottomSheetProps {
   /** Whether it is open. */
@@ -54,11 +54,13 @@ export interface NockerlBottomSheetProps {
   onDismiss: () => void;
   /** Its title. A screen reader says it when the sheet opens. */
   title: string;
+  /** What stands at its top in place of the title, like a few words to choose from. The title is then only for a screen reader. */
+  head?: React.ReactNode | undefined;
   /** A smaller line below the title. */
   subtitle?: string | undefined;
   /** An icon in front of the title, like a gear for "Settings". */
   leadingIcon?: React.ReactNode | undefined;
-  /** How high it gets: `half` is at most 58 percent of the window, and `full` 92. With less in it, it is lower. */
+  /** How high it gets: `half` is at most 58 percent of the window, `most` 80, and `full` 92. With less in it, it is lower. */
   detent?: SheetDetent | undefined;
   /** The small bar at the top. It is only a sign, and nothing can be pulled there. */
   grip?: boolean | undefined;
@@ -96,6 +98,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 }
 .nk-bs-panel[data-shown="true"] { transform: translateY(0); }
 .nk-bs-panel[data-detent="half"] { max-height: 58%; }
+.nk-bs-panel[data-detent="most"] { max-height: 80%; }
 .nk-bs-panel[data-detent="full"] { max-height: 92%; }
 
 /* GRIP: a short rounded bar, muted on-plane token (Compose: 42×5, alpha .4). It is
@@ -103,6 +106,10 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-grip { box-sizing: border-box; display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
 .nk-bs-grip::after { content: ""; width: 42px; height: 5px; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-on-card-alt-muted) 40%, transparent); }
+/* A head of the app begins at the very top, and the grip lies over it. It has the same sides as what stands below it. */
+.nk-bs-grip--over { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 0; pointer-events: none; }
+.nk-bs-own { box-sizing: border-box; flex: 0 0 auto; padding-inline: var(--space-3); }
+.nk-bs-own + .nk-bs-body { padding-inline: var(--space-3); }
 /* HEADER: title + optional subtitle; the close (X) is OPT-IN (Material canon: no X by
    default; the grip + scrim-tap + Esc dismiss). When present it sits at the trailing edge. */
 .nk-bs-head {
@@ -173,7 +180,7 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
  * dismiss (Material canon).
  */
 export function NockerlBottomSheet({
-  open, onDismiss, title, subtitle, leadingIcon, detent = 'half', grip = true, showClose = false, stage,
+  open, onDismiss, title, head, subtitle, leadingIcon, detent = 'half', grip = true, showClose = false, stage,
   footer, onBack, backLabel = 'Back', children,
 }: NockerlBottomSheetProps) {
   const titleId = useId();
@@ -215,48 +222,52 @@ export function NockerlBottomSheet({
           data-detent={detent}
           role="dialog"
           aria-modal="true"
-          aria-labelledby={titleId}
+          {...(head ? { 'aria-label': title } : { 'aria-labelledby': titleId })}
           {...panelProps}
         >
-          {grip && <div className="nk-bs-grip" aria-hidden="true" />}
-          <div className={`nk-bs-head${grip ? '' : ' nk-bs-head--nogrip'}${scrolled ? ' nk-bs-head--scrolled' : ''}`}>
-            {/* The nested-sheet BACK affordance leads the header; view
-                swapping stays with the host (swap title/children on your own state). */}
-            {onBack && (
-              <NockerlIconButton
-                icon={<NockerlIcon path="m15 18-6-6 6-6" />}
-                label={backLabel}
-                onClick={onBack}
-                variant="plain"
-                size={32}
-                className="nk-bs-back"
-              />
-            )}
-            {/* OPTIONAL leading icon beside the title (a plain on-plane glyph; not a
-                status disc, not cyan). Decorative: the title still carries the a11y name. */}
-            {leadingIcon && (
-              <span className="nk-bs-head__icon" aria-hidden="true">
-                {leadingIcon}
-              </span>
-            )}
-            <div className="nk-bs-head__txt">
-              <h2 className="nk-bs-title" id={titleId}>
-                {title}
-              </h2>
-              {subtitle && <span className="nk-bs-sub">{subtitle}</span>}
+          {grip && <div className={`nk-bs-grip${head ? ' nk-bs-grip--over' : ''}`} aria-hidden="true" />}
+          {head ? (
+            <div className="nk-bs-own">{head}</div>
+          ) : (
+            <div className={`nk-bs-head${grip ? '' : ' nk-bs-head--nogrip'}${scrolled ? ' nk-bs-head--scrolled' : ''}`}>
+              {/* The nested-sheet BACK affordance leads the header; view
+                  swapping stays with the host (swap title/children on your own state). */}
+              {onBack && (
+                <NockerlIconButton
+                  icon={<NockerlIcon path="m15 18-6-6 6-6" />}
+                  label={backLabel}
+                  onClick={onBack}
+                  variant="plain"
+                  size={32}
+                  className="nk-bs-back"
+                />
+              )}
+              {/* OPTIONAL leading icon beside the title (a plain on-plane glyph; not a
+                  status disc, not cyan). Decorative: the title still carries the a11y name. */}
+              {leadingIcon && (
+                <span className="nk-bs-head__icon" aria-hidden="true">
+                  {leadingIcon}
+                </span>
+              )}
+              <div className="nk-bs-head__txt">
+                <h2 className="nk-bs-title" id={titleId}>
+                  {title}
+                </h2>
+                {subtitle && <span className="nk-bs-sub">{subtitle}</span>}
+              </div>
+              {/* Material canon: NO X by default. The drag handle + scrim-tap + Esc are the
+                  dismissal; the X is opt-in via `showClose` for the rare persistent-affordance case. */}
+              {showClose && (
+                <NockerlIconButton
+                  icon={IconClose}
+                  label="Close"
+                  onClick={() => awake(onDismiss)}
+                  variant="plain"
+                  size={32}
+                />
+              )}
             </div>
-            {/* Material canon: NO X by default. The drag handle + scrim-tap + Esc are the
-                dismissal; the X is opt-in via `showClose` for the rare persistent-affordance case. */}
-            {showClose && (
-              <NockerlIconButton
-                icon={IconClose}
-                label="Close"
-                onClick={() => awake(onDismiss)}
-                variant="plain"
-                size={32}
-              />
-            )}
-          </div>
+          )}
           <div
             className={`nk-bs-body${footer ? ' nk-bs-body--footed' : ''}`}
             onScroll={(e) => syncScrollCues(e.currentTarget)}

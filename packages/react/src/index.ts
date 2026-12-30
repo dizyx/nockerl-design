@@ -46,6 +46,7 @@ export type { NockerlMessageSender } from './behaviors/MessageSender.js';
 export type { NockerlMessageWaits } from './behaviors/MessageWaits.js';
 export { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageAction, type NockerlMessageFrom, type NockerlMessagePosition, type NockerlMessageProps, type NockerlMessageStatus } from './composites/Message.js';
 export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, type NockerlNodeMetric } from './composites/NodeCell.js';
+export { NOCKERL_PANE_STYLES, NockerlPane, type NockerlPaneProps } from './composites/Pane.js';
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
@@ -54,6 +55,7 @@ export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.
 export type { NockerlPhoto } from './photo.js';
 export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
+export { NOCKERL_PROJECT_PAGE_STYLES, NockerlProjectPage, type NockerlProjectPageProps } from './composites/ProjectPage.js';
 export { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable, type NockerlProseDensity, type NockerlProseProps, type NockerlProseTableProps } from './composites/Prose.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioOption, type RadioSize } from './composites/RadioGroup.js';
 export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordingHudPhase, type NockerlRecordingHudProps } from './composites/RecordingHud.js';

@@ -17,12 +17,15 @@ export interface EdgeLabelProps {
   tone?: string | undefined;
   /** Without it, the label is no button and only says something. */
   onClick?: (() => void) | undefined;
+  /** Its words stand somewhere else right now, so it fades and nobody finds it. */
+  isAway?: boolean | undefined;
   children: ReactNode;
 }
 
 export const EDGE_LABEL_STYLES = `
 /* A row that ends where the pill begins to get round. So its label stands exactly in the middle, on whole pixels. */
-.nk-edge { position: absolute; z-index: 2; left: calc(var(--space-8) + var(--space-0-5)); right: calc(var(--space-8) + var(--space-0-5)); display: flex; justify-content: center; pointer-events: none; }
+.nk-edge { position: absolute; z-index: 2; left: calc(var(--space-8) + var(--space-0-5)); right: calc(var(--space-8) + var(--space-0-5)); display: flex; justify-content: center; pointer-events: none; transition: opacity var(--motion-duration-base) var(--motion-easing-standard), visibility var(--motion-duration-base); }
+.nk-edge--away { visibility: hidden; opacity: 0; }
 .nk-edge--upper { top: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
 .nk-edge--lower { bottom: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
 .nk-edge__label { border: 0; margin: 0; min-width: 0; ${TAG_LOOK} pointer-events: auto; }
@@ -40,10 +43,10 @@ button.nk-edge__label::before { content: ""; position: absolute; inset: calc(-1 
 .nk-edge--lower > button.nk-edge__label::before { top: calc(-1 * var(--space-1) - var(--space-0-5)); bottom: calc(-1 * var(--space-5)); }
 `;
 
-export function EdgeLabel({ edge, sign, quiet = false, tone, onClick, children }: EdgeLabelProps) {
+export function EdgeLabel({ edge, sign, quiet = false, tone, onClick, isAway = false, children }: EdgeLabelProps) {
   const Label = onClick ? 'button' : 'span';
   return (
-    <span className={`nk-edge nk-edge--${edge}`}>
+    <span className={`nk-edge nk-edge--${edge}${isAway ? ' nk-edge--away' : ''}`}>
       <Label {...(onClick && { type: 'button', onClick: () => onClick() })} className={quiet ? 'nk-edge__label nk-edge__label--quiet' : 'nk-edge__label'} style={{ '--nk-edge-tone': tone } as React.CSSProperties}>
         {sign && <span className="nk-edge__sign">{sign}</span>}
         <span className="nk-edge__words">{children}</span>
