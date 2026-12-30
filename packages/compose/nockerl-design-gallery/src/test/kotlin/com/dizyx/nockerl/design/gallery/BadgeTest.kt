@@ -69,6 +69,17 @@ class BadgeTest {
         }) { ground -> assertTrue(groundOf("tone") != ground) }
 
     @Test
+    fun `a gray one says with its ink how much it matters`() {
+        val (full, quiet) = NockerlBadgeTone.entries.filter { it !in NEEDED }.partition { it in FULL }
+        inBothThemes({ for (tone in full + quiet) Tagged(tone.name) { NockerlBadge("release", tone) } }) {
+            val picture = screenshot()
+            val (loud, soft) = listOf(full, quiet).map { tones -> tones.map { picture.contrastIn(middleOf(it.name)) } }
+            assertTrue("$full $loud, $quiet $soft", loud.min() > soft.max() * 1.3f)
+            assertTrue("$quiet $soft", soft.min() >= 4.5f)
+        }
+    }
+
+    @Test
     fun `with too little room, its words end with dots`() =
         showInChat(content = {
             Box(Modifier.width(60.dp)) { NockerlBadge("release candidate", NockerlBadgeTone.NEUTRAL) }
@@ -116,6 +127,12 @@ class BadgeTest {
 
     private companion object {
         val OWN = Color(0xFF8957E5)
+
+        /** They keep their color, because somebody has to look at them. */
+        val NEEDED = setOf(NockerlBadgeTone.WARNING, NockerlBadgeTone.DANGER)
+
+        /** They were cyan, blue and orange. What they say still counts. */
+        val FULL = setOf(NockerlBadgeTone.ACCENT, NockerlBadgeTone.INFO, NockerlBadgeTone.AGENT)
         val COLORS =
             mapOf(
                 "bug" to Color(0xFFD73A4A),

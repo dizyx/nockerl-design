@@ -201,6 +201,7 @@ fun GalleryRecordingHud() {
  * Recording HUD · Error: the failed phase, a warn triangle + error text
  * (color + icon + text, never color alone), and the §2 border rides statusWarning
  * (the web canon: warning, not error-red). No dot / timer / meter in this phase.
+ * A long one breaks, and "Cancel" keeps its room beside it.
  */
 @ShowkaseComposable(name = "RecordingHud · Error", group = GROUP)
 @Preview
@@ -211,6 +212,13 @@ fun GalleryRecordingHudError() {
             phase = NockerlRecordingHudPhase.ERROR,
             errorMessage = "Couldn't reach the transcription service.",
             animate = false,
+        )
+        NockerlRecordingHud(
+            phase = NockerlRecordingHudPhase.ERROR,
+            errorMessage =
+                "Couldn't reach the transcription service. The recording is still there, so nothing of it is lost.",
+            animate = false,
+            showCancel = true,
         )
     }
 }

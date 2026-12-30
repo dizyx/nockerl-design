@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.gallery
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.dizyx.nockerl.design.components.NockerlAlertIntent
 import com.dizyx.nockerl.design.components.NockerlBadge
@@ -22,6 +23,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentStatus
 import com.dizyx.nockerl.design.components.NockerlSubagentStep
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
+import com.dizyx.nockerl.design.components.NockerlSystemLine
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToast
 import com.dizyx.nockerl.design.components.NockerlToolStatus
@@ -54,7 +56,41 @@ class FewColorsTest {
         only("the coin of both") { NockerlStatusDisc(SUCCESS) }
         only("a coin that is sunk") { NockerlStatusDisc(SUCCESS, inset = true) }
         only("a job that is done") { NockerlJobRow(title = "Backup", state = NockerlJobState.SUCCESS) }
-        only("a soft badge") { NockerlBadge("Passed", NockerlBadgeTone.SUCCESS) }
+        only("a line about a job that is done") {
+            NockerlSystemLine("Job done", status = NockerlToolStatus.DONE, line = "Run all tests")
+        }
+    }
+
+    @Test
+    fun `a soft badge only has a color when somebody is needed`() {
+        for (tone in NockerlBadgeTone.entries) {
+            val color =
+                when (tone) {
+                    NockerlBadgeTone.WARNING -> YELLOW
+                    NockerlBadgeTone.DANGER -> RED
+                    else -> null
+                }
+            only("$tone", *listOfNotNull(color).toTypedArray()) { NockerlBadge("Draft", tone) }
+        }
+        // One of its own stays, because it says whose it is.
+        only("a color of its own", "purple") { NockerlBadge("Docs", color = Color(0xFF8957E5)) }
+    }
+
+    @Test
+    fun `in a line about a job, only its sign has a color`() {
+        val tones =
+            mapOf(
+                NockerlToolStatus.RUNNING to CYAN,
+                NockerlToolStatus.FAILED to RED,
+                NockerlToolStatus.NEEDS_ANSWER to YELLOW,
+            )
+        for ((status, tone) in tones) {
+            only("$status", tone) { NockerlSystemLine("Job", status = status) }
+            only(
+                "$status, with more to say",
+                tone,
+            ) { NockerlSystemLine("Job", status = status, line = "Run the tests") }
+        }
     }
 
     @Test
@@ -112,8 +148,10 @@ class FewColorsTest {
         return when (turned) {
             in 90f..160f -> GREEN
             in 170f..210f -> CYAN
-            in 250f..300f -> "purple"
-            in 10f..35f -> "orange"
+            in 240f..300f -> "purple"
+            in 0f..12f, in 345f..360f -> RED
+            in 12f..30f -> "orange"
+            in 30f..60f -> YELLOW
             else -> "at $turned degrees"
         }
     }
@@ -122,6 +160,8 @@ class FewColorsTest {
         const val STRONG = 32
         const val CYAN = "cyan"
         const val GREEN = "green"
+        const val RED = "red"
+        const val YELLOW = "yellow"
         val SUCCESS = NockerlAlertIntent.SUCCESS
     }
 }
