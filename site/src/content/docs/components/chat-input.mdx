@@ -559,6 +559,36 @@ What a `question` takes:
 
 A screen reader hears "Question: Run this command?" once, and the focus stays where it is. The answers come right before the field.
 
+### The chat ends above it
+
+The box opens over the chat and pushes nothing away. But the last words often say what the question is about. So on the web, `onOpenHeight` says how much
+higher the box gets, and the chat gets as much more room at its end:
+
+```tsx
+import { useState, type ReactNode } from 'react';
+import { NockerlChatInput, type NockerlChatInputProps } from '@dizyx/nockerl-react';
+
+export function Chat({ messages, ...composer }: NockerlChatInputProps & { messages: ReactNode }) {
+  const [higher, setHigher] = useState(0);
+  return (
+    <>
+      <div className="chat">
+        {messages}
+        {/* The pill with the edge below it is 78 high here, and the last message ends 32 above that. */}
+        <div style={{ height: 78 + 32 + higher, transition: 'height .32s var(--motion-easing-standard)' }} />
+      </div>
+      <NockerlChatInput {...composer} onOpenHeight={setHigher} />
+    </>
+  );
+}
+```
+
+- **Whoever stands at the end of the chat stays there, and whoever reads further up is not moved.** That is up to the app, because the chat belongs to it.
+- **It is called once at the beginning of a movement,** with the height at its end, and with 0 when the box closes. So the chat can move at the same time.
+- **It is called again when something else changes the height:** another question, one job more in the list, or a narrower window. And right at the
+  beginning, when a question is there from the start.
+- **It says the same for a list and for a notice.** Somebody has opened those himself, so an app can leave them out.
+
 ## A notice, and another action
 
 What somebody should know before he goes on stands on the line, too, as a `notice`: a recording that gave no text, or that there is no
@@ -688,6 +718,9 @@ The example shows all of it at once. It lies over the messages, from the bottom 
 3. **The [recording](/components/recording-hud/),** only while somebody records: the logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
 4. **The pictures,** only while some of them wait to be sent.
+
+**The last message ends 32 above the line.** A tag stands 11 above it, and a finger hits that tag up to 16 further above. With less room, somebody who wants a
+button of the last message stops the reply.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Enter:** sends on the web, and Shift+Enter begins a new line. On Android it begins a new line. With `keyboardSends`, the keyboard on

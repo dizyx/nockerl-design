@@ -935,6 +935,13 @@
           "description": "Somebody has stopped the reply, and it has not answered yet. The button is off then, and says \"Stopping\"."
         },
         {
+          "name": "onOpenHeight",
+          "type": "(height: number) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with how much higher the pill gets when something opens on its line, and with 0 when that closes. So the chat can end above a question. It is called once at the beginning of the movement, with the height at its end, and again when another question or a narrower window changes that."
+        },
+        {
           "name": "maxLines",
           "type": "number",
           "optional": true,
