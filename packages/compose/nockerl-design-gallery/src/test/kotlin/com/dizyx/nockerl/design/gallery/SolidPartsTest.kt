@@ -14,7 +14,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Every page of the gallery, as if it stood on the triangles. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-mdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h4000dp-mdpi")
 class SolidPartsTest {
     /** An endless animation would keep the test from ever ending. */
     @Before
