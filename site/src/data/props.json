@@ -6632,7 +6632,7 @@
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing, as a sign, a word and a color.",
+          "description": "How the call is doing, as a sign, a word and a color. On a card that is narrower than 480, \"Running\" and \"Failed\" leave their room to the command when there is a <code>time</code>.",
           "words": [
             "waiting",
             "running",

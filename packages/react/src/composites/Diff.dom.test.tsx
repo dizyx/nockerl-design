@@ -135,7 +135,7 @@ test('it says when it did not compare, and when only the ends of the lines are d
   expect([words('.nk-diff__band'), rows(), words('.nk-diff__counts')]).toEqual([['More than 5,000 lines are not compared. This is the new text.'], ['   1  |b'], []]);
 });
 
-test('every word can be read: on the wash of its row, on the stronger one of a changed word, the place on its own, and the folder in the head', () => {
+test('every word can be read: on the wash of its row, on the stronger one of a changed word, the place on its own, and the folder and the two numbers in the head', () => {
   const css = (pattern: RegExp): string => pattern.exec(NOCKERL_DIFF_STYLES)![1]!;
   const strong = Number(css(/nk-diff__word \{ background: color-mix\(in srgb, var\(--nk-diff-tone\) (\d+)%/));
   for (const theme of THEMES) {
@@ -149,7 +149,9 @@ test('every word can be read: on the wash of its row, on the stronger one of a c
     }
     const [, place, ground] = /nk-diff__place \{.*? color: (color-mix\(.+?\)\)); background: (color-mix\(.+? transparent\));/.exec(NOCKERL_DIFF_STYLES)!;
     expect(contrast(place!, ground!, 'color-canvas-alt', theme), `place ${theme}`).toBeGreaterThan(4.5);
-    const folder = css(/nk-diff__folder \{ color: (.+?); \}/);
-    for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(folder, 'transparent', ground, theme), `folder ${ground} ${theme}`).toBeGreaterThan(4.5);
+    for (const one of ['folder', 'new', 'old']) {
+      const ink = css(new RegExp(`nk-diff__${one} \\{ color: (.+?); \\}`));
+      for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(ink, 'transparent', ground, theme), `${one} ${ground} ${theme}`).toBeGreaterThan(4.5);
+    }
   }
 });
