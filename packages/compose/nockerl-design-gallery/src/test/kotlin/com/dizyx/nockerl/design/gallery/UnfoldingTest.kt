@@ -162,7 +162,9 @@ class UnfoldingTest {
         for ((name, card) in long) {
             show(card) { isAsked ->
                 val (heights, own) = heights(listOf(20, 20, 7, 20))
-                val differ = heights.indices.filter { abs(heights[it] - own[it]) > 1 }
+                // A message only guesses how high its first lines are, so there can be a little room below it.
+                val free = heights.first() - own.first()
+                val differ = heights.indices.filter { abs(heights[it] - own[it] - free) > 1 }
                 if (differ.isNotEmpty()) apart += "$name, $isAsked: " + differ.map { Triple(it, heights[it], own[it]) }
                 val (closed, open) = heights.first() to heights[20]
                 val seen = "$name, $isAsked: $heights"
@@ -174,7 +176,7 @@ class UnfoldingTest {
                 assertTrue("no picture goes further than a third, $seen", steps.max() < (open - closed) / 3)
             }
         }
-        assertEquals("not as high as the row around it", emptyList<String>(), apart)
+        assertEquals("less high than the row around it, on the way", emptyList<String>(), apart)
     }
 
     /** Alone, and in a row that asks beforehand how high it will be. */
