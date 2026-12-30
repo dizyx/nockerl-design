@@ -35,9 +35,8 @@ import com.dizyx.nockerl.design.tokens.softInk
  * `NockerlBadge`:
  * - [NockerlBadge] (count): a solid pill carrying an unread count, capped "99+".
  * - [NockerlBadgeDot]: a bare 8dp disc for unseen-but-uncounted activity.
- * - [NockerlBadge] (label): a tonal pill naming a state; soft (tone at the fixed
- *   0.15 wash + a label half in the tone, half in the card's ink) or solid (tone
- *   fill + contrast-picked ink).
+ * - [NockerlBadge] (label): a pill naming a state; soft (gray, and only what needs
+ *   somebody has a color) or solid (tone fill + contrast-picked ink).
  *
  * Tones map 1:1 onto semantic palette slots via [NockerlBadgeTone]. Something that has a
  * color of its own passes that instead. Count/dot default to [NockerlBadgeTone.DANGER]: the unread hue is
@@ -91,10 +90,13 @@ fun NockerlBadge(
 }
 
 /**
- * The tonal **label pill** form names a state ("Draft", "CI").
+ * The **label pill** form names a state ("Draft", "CI").
+ *
+ * A soft one is gray, because nobody can tap it, and a cyan one would look like a [NockerlChip]. Only
+ * [NockerlBadgeTone.WARNING] and [NockerlBadgeTone.DANGER] have a color there.
  *
  * @param text the pill label (also the accessible name).
- * @param tone the semantic hue.
+ * @param tone what it means. A solid one has its color.
  * @param modifier outer modifier.
  * @param variant soft (default) or solid fill.
  * @param mono render the label in the monospace family for a code / file-type /
@@ -110,9 +112,16 @@ fun NockerlBadge(
     mono: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
-    // Nobody has to look at what went well, so a soft one is gray.
-    val isGray = tone == NockerlBadgeTone.SUCCESS && variant == NockerlBadgeVariant.SOFT
-    NockerlBadge(text, if (isGray) colors.onCardMuted else tone.color(colors), modifier, variant, mono)
+    val needsSomebody = tone == NockerlBadgeTone.WARNING || tone == NockerlBadgeTone.DANGER
+    if (variant == NockerlBadgeVariant.SOLID || needsSomebody) {
+        NockerlBadge(text, tone.color(colors), modifier, variant, mono)
+    } else {
+        // Without any color, a label that says something still stands out from one that only stands beside something.
+        val isBeside = tone == NockerlBadgeTone.NEUTRAL || tone == NockerlBadgeTone.SUCCESS
+        val gray = colors.onCardMuted
+        val ink = if (isBeside) colors.softInk(gray) else colors.onCard
+        LabelPill(text, gray.copy(alpha = BADGE_SOFT_WASH_ALPHA), ink, mono, modifier)
+    }
 }
 
 /**
@@ -128,14 +137,29 @@ fun NockerlBadge(
     mono: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
-    val solid = variant == NockerlBadgeVariant.SOLID
+    if (variant == NockerlBadgeVariant.SOLID) {
+        LabelPill(text, color, colors.inkOn(color), mono, modifier)
+    } else {
+        LabelPill(text, color.copy(alpha = BADGE_SOFT_WASH_ALPHA), colors.softInk(color), mono, modifier)
+    }
+}
+
+/** A few words on their [ground]. */
+@Composable
+private fun LabelPill(
+    text: String,
+    ground: Color,
+    ink: Color,
+    mono: Boolean,
+    modifier: Modifier,
+) {
     val label = remember(text) { AnnotatedString(text).withLabels() }
     Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(if (solid) color else color.copy(alpha = BADGE_SOFT_WASH_ALPHA)),
+                .background(ground),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -143,7 +167,7 @@ fun NockerlBadge(
             style = MaterialTheme.typography.labelSmall.let { if (mono) it.nockerlMono() else it },
             // The letters for code have only one weight.
             fontWeight = if (mono) null else NockerlLabelWeight,
-            color = if (solid) colors.inkOn(color) else colors.softInk(color),
+            color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             inlineContent = labelsIn(label, MaterialTheme.typography.labelSmall.fontSize),
@@ -192,7 +216,10 @@ fun NockerlBadgeDot(
     )
 }
 
-/** The semantic tone ladder, mirroring the Swift `NockerlBadgeTone` 1:1. */
+/**
+ * The semantic tone ladder, mirroring the Swift `NockerlBadgeTone` 1:1. On a soft label only [WARNING] and [DANGER] have
+ * their color, and all others are gray.
+ */
 enum class NockerlBadgeTone {
     /** Brand cyan (`accentPrimary`). */
     ACCENT,
@@ -200,7 +227,7 @@ enum class NockerlBadgeTone {
     /** Neutral role/meta label in muted card ink (react parity). */
     NEUTRAL,
 
-    /** Status green (`statusSuccess`), and gray on a soft label. */
+    /** Status green (`statusSuccess`). */
     SUCCESS,
 
     /** Status amber (`statusWarning`). */
@@ -232,8 +259,8 @@ enum class NockerlBadgeTone {
 /** Fill treatment of the label-pill form. */
 enum class NockerlBadgeVariant {
     /**
-     * Tone at the fixed low-alpha wash with a label in the same tone, mixed with the
-     * card's ink so that it can be read (the quiet default).
+     * The quiet default: gray, or its color at the fixed low-alpha wash when it needs
+     * somebody, with words that are mixed with the card's ink so that they can be read.
      */
     SOFT,
 

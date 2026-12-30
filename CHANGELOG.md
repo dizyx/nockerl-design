@@ -24,6 +24,12 @@ A chat can show a message that came neither from the user nor from the agent: fr
 ### Android
 
 - **New: a message from somewhere else,** as on the web, with `NockerlMessageFrom.OTHER` and a `NockerlMessageSender`. The last of its three lines ends with dots when its text is a `NockerlProseText`. Any other text fades out there.
+- **A label that nobody can press is gray, as on the web.** A soft `NockerlBadge` is cyan or orange no longer, because it looked like a chip. Only `WARNING` and `DANGER` still have their color, and one of its own with `color`. The number in a `NockerlJobRow` is full cyan now, with dark letters.
+- **A list of tasks in a message stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
+- **New: a `NockerlSystemLine` says how a job went,** as on the web. With a `status` its sign is a ring, a gray check or a red x.
+- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
+- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
+- **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
 
 ## 2.10.0
 

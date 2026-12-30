@@ -12,8 +12,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,8 +65,9 @@ import kotlin.math.ln
  * (spinner → "Transcribing…") · error (warn triangle → text; border → statusWarning).
  *
  * **Phase motion:** HEIGHT IS CONSTANT across all phases (the content rides a
- * fixed 24.dp band); only WIDTH animates ([Modifier.animateContentSize]): a smooth
- * grow/shrink to each phase's content, never vertical movement. The OPT-IN
+ * 24.dp band); only WIDTH animates ([Modifier.animateContentSize]): a smooth
+ * grow/shrink to each phase's content. Only an error that needs more than one
+ * line makes the pill higher, because nothing of it is cut off. The OPT-IN
  * entrance/exit is host-owned (the compose idiom, law §9): wrap the HUD in
  * `AnimatedVisibility(visible, enter = slideInVertically { it } + fadeIn(), exit =
  * slideOutVertically { it } + fadeOut())`: it pops up from / shoots down to the
@@ -77,7 +80,7 @@ import kotlin.math.ln
  * @param phase the dictation phase (drives the morphing content + border tone).
  * @param elapsedLabel the pre-formatted elapsed time (recording / paused).
  * @param amplitudes per-bar levels (0..1) for the equalizer (recording / paused).
- * @param errorMessage the failure text (the error phase).
+ * @param errorMessage the failure text (the error phase). A long one breaks.
  * @param transcribingLabel the transcribing status word.
  * @param pausedLabel the paused status word.
  * @param pasted RESULT phase: pasted-vs-copied, picks the success word.
@@ -118,16 +121,20 @@ fun NockerlRecordingHud(
         color = colors.chromeSurface,
         shape = NockerlPillShape,
         border = BorderStroke(NockerlFloatingBorderWidth, borderColor),
-        // Height is constant (the content Box below), so this animates only
-        // the WIDTH: a smooth grow/shrink as the phase content changes.
+        // Height is constant (the content Box below) unless an error breaks, so this
+        // animates only the WIDTH: a smooth grow/shrink as the phase content changes.
         modifier =
             modifier.animateContentSize().nockerlShadow(
                 elevation = NockerlElevation.Level3,
                 shape = NockerlPillShape,
             ),
     ) {
+        // An error can be a whole sentence. It breaks, and "Cancel" keeps its room beside it. For that, the row knows
+        // beforehand how wide it wants to be.
+        val isError = phase == NockerlRecordingHudPhase.ERROR
+        val row = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = if (isError) row.width(IntrinsicSize.Max) else row,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -145,7 +152,8 @@ fun NockerlRecordingHud(
             }
             // A CONSTANT content band (24.dp = the divider height) so EVERY
             // phase renders at the same pill height; only WIDTH varies.
-            Box(modifier = Modifier.height(24.dp), contentAlignment = Alignment.CenterStart) {
+            val band = if (isError) Modifier.weight(1f, fill = false) else Modifier
+            Box(modifier = band.heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {
                 HudContent(
                     phase = phase,
                     elapsedLabel = elapsedLabel,
@@ -266,12 +274,7 @@ private fun HudContent(
                     tint = colors.statusWarning,
                     modifier = Modifier.size(16.dp),
                 )
-                Text(
-                    text = errorMessage,
-                    fontSize = 12.sp,
-                    color = colors.onChrome,
-                    maxLines = 1,
-                )
+                Text(text = errorMessage, style = MaterialTheme.typography.bodySmall, color = colors.onChrome)
             }
         }
 

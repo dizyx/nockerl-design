@@ -136,7 +136,7 @@ A badge with a count:
   rows={[
     { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color: <code>ACCENT</code> and <code>INFO</code> are cyan, <code>SUCCESS</code> is green and with <code>SOFT</code> gray, <code>WARNING</code> yellow, <code>DANGER</code> red, <code>NEUTRAL</code> gray and <code>AGENT</code> orange.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color: <code>ACCENT</code> and <code>INFO</code> are cyan, <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>DANGER</code> red, <code>NEUTRAL</code> gray and <code>AGENT</code> orange. A word with <code>SOFT</code> is gray, apart from <code>WARNING</code> and <code>DANGER</code>.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says, like "3 unread". With <code>null</code> it is only the number.' },
   ]}
 />
@@ -193,8 +193,8 @@ A badge with text:
 <DocCallout tone="note" title="Where the platforms differ">
 - **What it looks like by itself:** on the web full and cyan. On Kotlin and Swift a number is red, and a word is soft and needs a
   `tone`.
-- **A soft one:** on the web only `warning` and `danger` have a color, and all others are gray. On Kotlin, `SUCCESS` is gray, too, and on
-  Swift each `tone` has its own color.
+- **A soft one:** on the web and on Kotlin only `warning` and `danger` have a color, and all others are gray. On Swift each `tone` has
+  its own color.
 - **The dot:** `dot` on the web, a [status dot](/components/status-dot/) on Kotlin, `NockerlBadge.dot(…)` on Swift.
 - **The language:** `NockerlLanguageBadge` on the web and on Kotlin, `NockerlBadge.language(…)` on Swift.
 - **On a corner:** only the web puts it there by itself, with `anchored`.

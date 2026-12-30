@@ -73,6 +73,7 @@ export function Conversation() {
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlToolStatus
 
 LazyColumn {
     item {
@@ -81,19 +82,30 @@ LazyColumn {
         }
     }
     item {
-        // With more to say. The app formats the time.
+        // With more to say. The app formats the time, and writes to the clipboard.
         NockerlSystemLine(
             text = "Context compacted",
             icon = Icons.Filled.CloseFullscreen,
             line = "Earlier conversation summarized",
             time = "3:12 PM",
             fullText = summary,
+            onCopy = { copy(summary) },
         )
     }
     item {
         NockerlMessage(from = NockerlMessageFrom.USER) {
             Text("Then commit it.")
         }
+    }
+    item {
+        // How a job went. The status takes the place of the icon.
+        NockerlSystemLine(
+            text = "Job failed",
+            status = NockerlToolStatus.FAILED,
+            line = "Write down the times for the lamps",
+            time = "3:16 PM",
+            fullText = reason,
+        )
     }
     item { NockerlSystemLine(text = "Context cleared", icon = Icons.Filled.CleaningServices) }
 }
@@ -125,6 +137,8 @@ LazyColumn {
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether it is open, when the app keeps track of it.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether it is open in the beginning.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it.' },
+    { name: 'status', type: 'NockerlToolStatus?', default: 'null', description: 'How something is doing, like a job that runs in the background. Its sign takes the place of the <code>icon</code>, and only that has a color. So the words have to say it, too: "Job failed".' },
+    { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a button at the top end in the box, and is called after a tap on it. Write to the clipboard there.' },
     { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Anything else in the box, below the <code>fullText</code>. Without anything to show, pass <code>null</code>, so that there is no arrow.' },
   ]}
 />
@@ -147,6 +161,5 @@ wants less motion gets the open box at once.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** `NockerlSystemLine` looks the same and moves the same. On Kotlin, a finger can hit it 48 dp high.
-- **Only on the web so far:** `status` and `onCopy`.
 - **Swift:** has no system line, because Nockerl Voice has no chat.
 </DocCallout>

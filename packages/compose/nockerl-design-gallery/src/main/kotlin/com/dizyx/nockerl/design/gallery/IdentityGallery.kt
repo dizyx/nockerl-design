@@ -87,6 +87,7 @@ fun GalleryBadges() {
         ) {
             NockerlBadge(text = "Draft", tone = NockerlBadgeTone.INFO)
             NockerlBadge(text = "CI failing", tone = NockerlBadgeTone.DANGER)
+            NockerlBadge(text = "Low", tone = NockerlBadgeTone.WARNING)
             NockerlBadge(text = "Ready", tone = NockerlBadgeTone.SUCCESS)
             NockerlBadge(
                 text = "Agent",

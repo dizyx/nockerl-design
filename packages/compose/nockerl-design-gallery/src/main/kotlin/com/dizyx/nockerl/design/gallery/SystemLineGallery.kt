@@ -13,6 +13,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlToolStatus
 
 /** Lines from the system between messages: with a sign, without one, and one that is too long for a phone. */
 @ShowkaseComposable(name = "SystemLine · Between messages", group = GROUP)
@@ -45,7 +46,7 @@ private fun LinesBetweenMessages() {
     }
 }
 
-/** Lines with more to say: closed, and as the box that they become. */
+/** Lines with more to say: closed, with how a job is doing, and as the box that they become. */
 @ShowkaseComposable(name = "SystemLine · Opens", group = GROUP)
 @Preview
 @Composable
@@ -67,6 +68,20 @@ private fun LinesThatOpen() {
             time = "3:12 PM",
             fullText = "The first half of the list is done, and two pull requests are open.",
         )
+        NockerlSystemLine(text = "Job done", status = NockerlToolStatus.DONE, line = "Run all tests", time = "3:15 PM")
+        NockerlSystemLine(
+            text = "Job failed",
+            status = NockerlToolStatus.FAILED,
+            line = "Write down the times for the lamps",
+            time = "3:16 PM",
+            fullText = "The file is open in another session.",
+        )
+        NockerlSystemLine(
+            text = "Job runs",
+            status = NockerlToolStatus.RUNNING,
+            line = "Look at the weather",
+            time = "4m",
+        )
         NockerlSystemLine(
             text = "Check-in",
             icon = Icons.Filled.Schedule,
@@ -74,12 +89,14 @@ private fun LinesThatOpen() {
             time = "3:30 PM",
             fullText = "$CHECK_IN\n\nWhen something is red, say which test it is.",
             defaultExpanded = true,
+            onCopy = {},
         )
         NockerlSystemLine(text = "Session resumed", line = "On another machine", time = "3:41 PM")
         NockerlSystemLine(
             text = "Log",
             fullText = (1..40).joinToString("\n") { "Line $it of a text that is long" },
             defaultExpanded = true,
+            onCopy = {},
         )
         NockerlSystemLine(text = "Context cleared", icon = Icons.Filled.CleaningServices)
     }
