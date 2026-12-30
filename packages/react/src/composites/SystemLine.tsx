@@ -13,6 +13,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { CopyCorner } from '../behaviors/CopyCorner.js';
 import { CutText } from '../behaviors/CutText.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
@@ -22,12 +23,15 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { spokenTime } from '../spokenTime.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Moving, type Spring } from '../spring.js';
 import { unseen, unseenSaid } from '../unseen.js';
+import { MUTED, TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 
-export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'> {
   /** What happened, in normal words. */
   text: string;
   /** A small sign in front of the text, an svg. */
   icon?: ReactNode;
+  /** How something is doing, like a job that runs in the background: a ring, a gray check, a red x. It takes the place of `icon`, and only this sign has a color. So the words have to say it, too: "Job failed". */
+  status?: NockerlToolStatus | undefined;
   /** A few words about it, behind the text. When they have no room they end with "…", and the box has all of them. */
   line?: string | undefined;
   /** When it was, ready to read: "3:12 PM". */
@@ -40,6 +44,8 @@ export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivEleme
   defaultExpanded?: boolean | undefined;
   /** Called when somebody opens or closes it. */
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
+  /** Shows a button at the top right in the box, and is called when somebody clicks on it. Write to the clipboard here. */
+  onCopy?: (() => void | Promise<void>) | undefined;
   /** Anything else in the box, below the full text. It is only created while the box is open. */
   children?: ReactNode;
 }
@@ -107,6 +113,9 @@ export const NOCKERL_SYSTEM_LINE_STYLES = `
   color: var(--color-on-canvas); font: var(--font-weight-light) calc(var(--font-size-12) + var(--space-px))/var(--font-line-height-20) var(--font-family-sans); }
 .nk-sys__in > * { min-width: 0; }
 .nk-sys__full { margin: 0; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
+/* Without a text of its own, the button that copies stands beside whatever comes first. */
+.nk-sys__own { display: flow-root; }
+.nk-sys__own > .nk-copies ~ * + * { margin-top: var(--space-2); }
 /* After "Show less", one sees the line again, too. */
 .nk-sys__in .nk-cut { scroll-margin-top: var(--space-10); }
 @media (prefers-reduced-motion: reduce) { .nk-sys__kind, .nk-sys__what, .nk-sys__time, .nk-sys__arrow { transition: none; } }
@@ -199,15 +208,19 @@ const classes = (...names: (string | false | undefined)[]): string => names.filt
 /** A text of nothing but spaces is as good as none. */
 const filled = (text: string | undefined): string | undefined => (text?.trim() ? text : undefined);
 
-const Sign = ({ icon }: { icon: ReactNode }) =>
-  icon && (
-    <span className="nk-sys__sign" aria-hidden="true">
-      {icon}
-    </span>
+function Sign({ icon, status }: { icon: ReactNode; status: NockerlToolStatus | undefined }) {
+  const { tone, sign = icon } = status ? TOOL_STATUS[status] : { tone: MUTED };
+  return (
+    sign && (
+      <span className="nk-sys__sign" style={tone === MUTED ? undefined : { color: tone }} aria-hidden="true">
+        {sign}
+      </span>
+    )
   );
+}
 
 /** A line with more to say. */
-const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ text, icon, line, time, fullText, expanded, defaultExpanded = false, onExpandedChange, className, children, ...rest }, ref) {
+const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ text, icon, status, line, time, fullText, expanded, defaultExpanded = false, onExpandedChange, onCopy, className, children, ...rest }, ref) {
   const kind = useRef<HTMLSpanElement>(null);
   const what = useRef<HTMLSpanElement>(null);
   const [cut, setCut] = useState({ text: false, line: false });
@@ -236,13 +249,16 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
   const repeats = useMemo(() => beginsWith(fullText, line), [fullText, line]);
   const leaves = there && (repeats || cut.line);
   const said = unseenSaid([text, line && firstLine(line), time && spokenTime(time)].filter(Boolean).join(', '));
+  /** What stands above the full text, because it has no room in the line. */
+  const texts = [...(cut.text ? [['text', text] as const] : []), ...(cut.line && !repeats ? [['line', line!] as const] : [])];
+  const copies = onCopy && <CopyCorner about={text} onCopy={onCopy} />;
 
   return (
     <div {...rest} ref={ref} className={classes('nk-sys', className)}>
       <div className="nk-sys__frame">
         <div ref={row} className={classes('nk-sys__row', open && 'nk-sys__row--open', leaves && 'nk-sys__row--leaves', !more && 'nk-sys__row--flat', !more && !time && 'nk-sys__row--through')}>
           {more ? <button type="button" className="nk-sys__all" aria-expanded={open} aria-label={said} onClick={toggle} /> : <span className="nk-sys__said">{said}</span>}
-          <Sign icon={icon} />
+          <Sign icon={icon} status={status} />
           <span ref={kind} className="nk-sys__kind" aria-hidden="true">
             {unseen(text)}
           </span>
@@ -269,14 +285,25 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
         {there && (
           <div ref={box} inert={!open}>
             <div className="nk-sys__in">
-              {cut.text && <p className="nk-sys__full">{unseen(text)}</p>}
-              {cut.line && !repeats && <p className="nk-sys__full">{unseen(line!)}</p>}
+              {texts.map(([name, words], i) => (
+                <p key={name} className="nk-sys__full">
+                  {i === 0 && copies}
+                  {unseen(words)}
+                </p>
+              ))}
               {fullText && (
-                <CutText lines={LINES} more={(count) => `Show all ${count.toLocaleString('en-US')} lines`} about={unseenSaid(text)}>
+                <CutText lines={LINES} more={(count) => `Show all ${count.toLocaleString('en-US')} lines`} about={unseenSaid(text)} corner={texts.length === 0 && copies}>
                   {unseen(fullText)}
                 </CutText>
               )}
-              {children}
+              {copies && !fullText && texts.length === 0 ? (
+                <div className="nk-sys__own">
+                  {copies}
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
             </div>
           </div>
         )}
@@ -292,22 +319,23 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
  * @example
  * <NockerlSystemLine text="Context cleared" icon={<EraserIcon />} />
  * <NockerlSystemLine text="Check-in" icon={<ClockIcon />} line="Look whether the tests are done" time="3:30 PM" fullText={prompt} />
+ * <NockerlSystemLine text="Job failed" status="failed" line="Write down the times" time="3:06 PM" fullText={reason} />
  */
 export const NockerlSystemLine = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function NockerlSystemLine(
-  { text, icon, line, time, fullText, expanded, defaultExpanded, onExpandedChange, className, children, ...rest },
+  { text, icon, status, line, time, fullText, expanded, defaultExpanded, onExpandedChange, onCopy, className, children, ...rest },
   ref,
 ) {
   const says = { line: filled(line), time: filled(time), fullText: filled(fullText) };
   if (says.line || says.time || says.fullText || isFilled(children))
     return (
-      <Row {...rest} {...says} ref={ref} text={text} icon={icon} expanded={expanded} defaultExpanded={defaultExpanded} onExpandedChange={onExpandedChange} className={className}>
+      <Row {...rest} {...says} ref={ref} text={text} icon={icon} status={status} expanded={expanded} defaultExpanded={defaultExpanded} onExpandedChange={onExpandedChange} onCopy={onCopy} className={className}>
         {children}
       </Row>
     );
   return (
     <div {...rest} ref={ref} className={classes('nk-sys nk-sys--middle', className)}>
       <span className="nk-sys__words">
-        <Sign icon={icon} />
+        <Sign icon={icon} status={status} />
         {unseen(text)}
       </span>
       <ComponentStyles name="system-line" css={NOCKERL_SYSTEM_LINE_STYLES} />

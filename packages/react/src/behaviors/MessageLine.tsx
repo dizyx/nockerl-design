@@ -19,6 +19,7 @@ import { hasRing } from '../opening.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { unseenSaid } from '../unseen.js';
+import { LineNotice, type NockerlNotice } from './LineNotice.js';
 import { LineQuestion, type NockerlQuestion } from './LineQuestion.js';
 import { LineTag, type LineTagProps } from './LineTag.js';
 import { RunningJob, type NockerlRunningJob } from './RunningJob.js';
@@ -36,18 +37,6 @@ export interface NockerlRunning {
   expanded?: boolean | undefined;
   /** Called when somebody opens or closes the list, and when it closes because the last job is gone. */
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
-}
-
-/** Something that somebody should know before he goes on, like a recording that gave no text. */
-export interface NockerlNotice {
-  /** In a few words: "The recording gave no text". */
-  line: string;
-  /** Its sign, an svg. An error has one of its own. */
-  icon?: ReactNode;
-  /** Something went wrong. Its tag is red then. */
-  isError?: boolean | undefined;
-  /** Shows a small cross, and is called when somebody clicks on it. */
-  onDismiss?: (() => void) | undefined;
 }
 
 export interface MessageLineProps {
@@ -99,14 +88,17 @@ export const MESSAGE_LINE_STYLES = `
 `;
 
 /** The tags that open something. */
-type Opener = 'question' | 'running';
+type Opener = 'question' | 'notice' | 'running';
 type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener | undefined; onRight?: boolean | undefined };
+
+/** Whether there is more to say than what stands on the tag. */
+const saysMore = (notice: NockerlNotice | undefined): boolean => !!notice?.fullText?.trim();
 
 /** All tags in their order. What went wrong counts more than what still runs, so a notice takes its place. */
 function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children'>, toggle: (id: Opener) => void): Tag[] {
   const tags: Tag[] = [];
   if (question) tags.push({ id: 'question', opens: 'question', tone: 'question', sign: SIGNS.hand, words: question.line, said: `${question.line}: ${question.title}`, onClick: () => toggle('question') });
-  if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, onDismiss: notice.onDismiss });
+  if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
   else if (running && running.jobs.length > 0) {
     const { line, time, jobs } = running;
     const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
@@ -126,6 +118,7 @@ const hasCome = (before: NockerlQuestion | undefined, now: NockerlQuestion | und
 export function MessageLine({ children, ...props }: MessageLineProps) {
   const { running, question, notice, onStop, stopping } = props;
   const isListed = !notice && !!running && running.jobs.length > 0;
+  const opensNotice = saysMore(notice);
 
   // It opens by itself for a question. Otherwise somebody opens it, and only one tag at a time has it.
   const [own, setOwn] = useState<Opener | undefined>(question && 'question');
@@ -134,10 +127,10 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
     setAsked(question);
     if (hasCome(asked, question)) setOwn('question');
   }
-  const isOpen = { question: !!question && (question.expanded ?? own === 'question'), running: isListed && (running.expanded ?? own === 'running') };
-  const open: Opener | undefined = isOpen.question ? 'question' : isOpen.running ? 'running' : undefined;
-  // An app often takes a question or the list away together with its function. It hears all the same that the box has closed.
-  const given = useRef({ question, running });
+  const isOpen = { question: !!question && (question.expanded ?? own === 'question'), notice: opensNotice && (notice!.expanded ?? own === 'notice'), running: isListed && (running.expanded ?? own === 'running') };
+  const open: Opener | undefined = (['question', 'notice', 'running'] as const).find((id) => isOpen[id]);
+  // An app often takes a question, a notice or the list away together with its function. It hears all the same that the box has closed.
+  const given = useRef({ question, notice, running });
   const say = (id: Opener, next: boolean): void => (props[id] ?? given.current[id])?.onExpandedChange?.(next);
   const change = (id: Opener, next: boolean): void => {
     setOwn((now) => (next ? id : now === id ? undefined : now));
@@ -149,11 +142,11 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
   const [wantedContents, jobs] = [open ? [{ id: open }] : [], isListed ? running.jobs : []];
   const next = { running, question, notice, onStop, stopping, open };
   // What is gone is seen until it has gone, with what it had. The rows of a list that closes stay as they are.
-  const [seen, setSeen] = useState({ ...next, last: question, tags: keepGone([], wantedTags), contents: keepGone([], wantedContents), rows: keepGone([], jobs) });
+  const [seen, setSeen] = useState({ ...next, last: { question, notice }, tags: keepGone([], wantedTags), contents: keepGone([], wantedContents), rows: keepGone([], jobs) });
   if ((Object.keys(next) as (keyof typeof next)[]).some((one) => seen[one] !== next[one]))
     setSeen({
       ...next,
-      last: question ?? seen.last,
+      last: { question: question ?? seen.last.question, notice: opensNotice ? notice : seen.last.notice },
       tags: keepGone(seen.tags, wantedTags),
       contents: keepGone(seen.contents, wantedContents),
       rows: isListed ? keepGone(seen.contents.some(({ item }) => item.id === 'running') ? seen.rows : [], jobs) : seen.rows,
@@ -163,24 +156,26 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
 
   const host = useRef<HTMLDivElement>(null);
   const isShown = (id: Opener): boolean => contents.some(({ item }) => item.id === id);
-  const allRows = [...(isShown('question') ? [{ item: { id: 'question', of: 'question' }, gone: false }] : []), ...(isShown('running') ? rows.map(({ item, gone }) => ({ item: { id: `job ${item.id}`, of: 'running' }, gone })) : [])];
+  const alone = (['question', 'notice'] as const).filter(isShown).map((id) => ({ item: { id: `${id}`, of: `${id}` }, gone: false }));
+  const allRows = [...alone, ...(isShown('running') ? rows.map(({ item, gone }) => ({ item: { id: `job ${item.id}`, of: 'running' }, gone })) : [])];
   useLineMovement(host, { open, tags, contents, rows: allRows }, () => {
     if ([...tags, ...contents, ...rows].some(({ gone }) => gone))
       setSeen((was) => ({ ...was, tags: was.tags.filter(({ gone }) => !gone), contents: was.contents.filter(({ gone }) => !gone), rows: was.rows.filter(({ gone }) => !gone) }));
   });
 
-  // When a question comes, the caller hears that the box opens for it, and closes for the list. When the question is answered, or the last job is gone, the
-  // box closes. And the list stays closed when the next job comes.
-  const was = useRef<{ question: NockerlQuestion | undefined; open: Opener | undefined; isListed: boolean }>({ question: undefined, open: undefined, isListed });
+  // When a question comes, the caller hears that the box opens for it, and closes for whatever was in it. When the question is answered, or the notice or the
+  // last job is gone, the box closes. And it stays closed when the next one of them comes.
+  const was = useRef<{ question: NockerlQuestion | undefined; open: Opener | undefined; opensNotice: boolean; isListed: boolean }>({ question: undefined, open: undefined, opensNotice, isListed });
   useLayoutEffect(() => {
     const before = was.current;
-    was.current = { question, open, isListed };
+    was.current = { question, open, opensNotice, isListed };
     if (hasCome(before.question, question) && before.open !== 'question') {
       say('question', true);
-      if (before.open === 'running') say('running', false);
+      if (before.open) say(before.open, false);
     } else if (before.question && !question && before.open === 'question') change('question', false);
+    if (before.opensNotice && !opensNotice && ((notice ?? given.current.notice)?.expanded ?? own === 'notice')) change('notice', false);
     if (before.isListed && !isListed && ((running ?? given.current.running)?.expanded ?? own === 'running')) change('running', false);
-    given.current = { question, running };
+    given.current = { question, notice, running };
   });
 
   const announce = useAnnounce();
@@ -199,7 +194,7 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
     const box = host.current!;
     if (!at || !box.contains(at) || !hasRing(at) || !at.closest('.nk-ci-line [inert]')) return;
     const content = at.closest<HTMLElement>('.nk-ci-line__content')?.dataset['content'];
-    const tag = content && box.querySelector<HTMLElement>(`.nk-ci-tag[data-tag=${content}]:not([inert])`);
+    const tag = content && box.querySelector<HTMLElement>(`button:is([data-tag=${content}], [data-tag=${content}] > *):not([inert], [inert] > *)`);
     (tag || box.querySelector<HTMLElement>('.nk-ci__field'))?.focus({ preventScroll: true });
   });
 
@@ -249,9 +244,9 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
                   ))}
                 </ul>
               ) : (
-                <div key="question" id={`${id}question`} className="nk-ci-line__content" data-content="question" inert={gone}>
-                  <div className="nk-ci-line__row" data-row="question">
-                    {last && <LineQuestion {...last} isOpen={open === 'question'} />}
+                <div key={item.id} id={`${id}${item.id}`} className="nk-ci-line__content" data-content={item.id} inert={gone}>
+                  <div className="nk-ci-line__row" data-row={item.id}>
+                    {item.id === 'question' ? last.question && <LineQuestion {...last.question} isOpen={open === 'question'} /> : last.notice && <LineNotice {...last.notice} />}
                   </div>
                 </div>
               ),

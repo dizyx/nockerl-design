@@ -33,7 +33,7 @@ import com.dizyx.nockerl.design.tokens.NockerlCard
 /** Gallery entries for **facts about one thing**. The content is the same as in the pictures of the web. */
 
 /** What two tools were given. On a phone, the labels stand above the values. */
-@ShowkaseComposable(name = "KeyValue · In a card", group = GROUP)
+@ShowkaseComposable(name = "KeyValue · In a card", group = GROUP, heightDp = 1000)
 @Preview
 @Composable
 fun GalleryValues() = ValuesInCards()

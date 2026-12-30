@@ -17,6 +17,9 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **It is closed at first.** Whoever wants to know why an agent answered like that can open it.
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
 - **It is as gray as the card of a tool.** A brain and the title say what it is, so nobody takes it for the answer.
+- **The text can come from a parser,** in a [`NockerlProse`](/components/prose/) with bold words and lists. It is small in there, and the
+  points of a list are gray.
+- **`onCopy` shows a button that copies,** at the top right in the open card.
 - **Without a text there is nothing to open,** and then there is no arrow.
 - **`label` changes the title,** for example when the model calls it reasoning.
 </DocCallout>
@@ -27,13 +30,22 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlMessage, NockerlThinking } from '@dizyx/nockerl-react';
+import { NockerlMessage, NockerlProse, NockerlThinking } from '@dizyx/nockerl-react';
+import Markdown from 'react-markdown';
 
 export function Reply() {
   return (
     <NockerlMessage from="agent" status="working">
-      {/* `text` may still be growing. The app counts the words. */}
-      <NockerlThinking detail={`${words} words`} text={thoughts} />
+      {/* `text` may still be growing. The app counts the words, and its parser finds the bold ones. */}
+      <NockerlThinking
+        detail={`${words} words`}
+        text={
+          <NockerlProse density="compact">
+            <Markdown>{thoughts}</Markdown>
+          </NockerlProse>
+        }
+        onCopy={() => navigator.clipboard.writeText(thoughts)}
+      />
       {answer}
     </NockerlMessage>
   );
@@ -97,5 +109,6 @@ NockerlMessage(
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and an app can keep track of it with
   `expanded` and `onExpandedChange`.
+- **Only on the web so far:** `onCopy`, and a text that comes from a parser.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

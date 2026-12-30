@@ -185,8 +185,9 @@ const recordingHud: Scene = {
 const again = <NockerlIcon path="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />;
 const offline = <NockerlIcon path="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" />;
 const NO_TEXT = { line: 'The recording gave no text', isError: true, onDismiss: nothing };
+const UNSURE = { line: 'May not have sent', fullText: 'The gateway did not answer. Look in the chat whether the message is there, before you send it again.', isError: true, onDismiss: nothing };
 
-/** Something that somebody should know, and what the round button does then: finish a recording, or try again. */
+/** Something that somebody should know, closed and open, and what the round button does then: finish a recording, or try again. */
 const messageBoxNotice: Scene = {
   name: 'message-box-notice',
   widths: [411, 850],
@@ -197,6 +198,13 @@ const messageBoxNotice: Scene = {
       <Box notice={NO_TEXT} action={{ icon: again, label: 'Try again', onClick: nothing }} />
       <Box notice={{ line: 'No connection', icon: offline }} running={RUNNING} />
       <Box notice={{ line: 'The new version is there' }} onStop={nothing} />
+      <Box notice={UNSURE} />
+      <Below above={90}>
+        <Box notice={{ ...UNSURE, expanded: true }} />
+      </Below>
+      <Below above={70}>
+        <Box notice={{ line: 'No connection', icon: offline, fullText: 'What you write stays here, and goes out as soon as the connection is back.', expanded: true }} onStop={nothing} />
+      </Below>
       <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />
       <div style={{ width: 340 }}>
         <Box notice={NO_TEXT} question={{ ...COMMAND, expanded: false }} onStop={nothing} />

@@ -23,7 +23,7 @@ export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'>
   className?: string;
   /** What Nockerl asks, and how many lines each command has. An answer takes the first one away, as in a real app. */
   questions?: { id: string; lines?: number; risk?: string }[];
-  notice?: { line: string; isError?: boolean; goes?: boolean };
+  notice?: { line: string; fullText?: string; isError?: boolean; goes?: boolean };
   /** The name of what the round button does. */
   action?: string;
   jobs: { id: string; line: string; time?: string; stops?: boolean; opens?: boolean }[];

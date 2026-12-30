@@ -124,15 +124,33 @@ const PARTS: Record<string, ReactNode> = {
   'empty file explorer': <NockerlFileExplorer title={LONG} nodes={[]} expandedIds={new Set()} emptyTitle={LONG} emptyMessage={LONG} />,
   tree: <NockerlTree nodes={[{ id: 'a', kind: 'file', name: LONG }]} expandedIds={new Set()} ariaLabel="x" />,
   message: <NockerlMessage from="agent" status="failed" statusText={LONG} meta={[LONG]}>{LONG}</NockerlMessage>,
+  'notice at the message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} notice={{ line: LONG, fullText: LONG, isError: true, expanded: true, onDismiss: nothing }} />,
   'message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} running={{ line: LONG, time: '3:30 PM', expanded: true, jobs: [{ id: 'a', icon, line: LONG, time: '4m 12s', onStop: nothing }] }} />,
   'system line': <NockerlSystemLine text={LONG} />,
-  'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} defaultExpanded />,
-  thinking: <NockerlThinking defaultExpanded label={LONG} detail={LONG} text={LONG} />,
+  'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} onCopy={nothing} defaultExpanded />,
+  'system line with a status': <NockerlSystemLine status="failed" text="Job failed" line={LONG} time="3:12 PM" fullText={LONG} onCopy={nothing} defaultExpanded />,
+  thinking: <NockerlThinking defaultExpanded label={LONG} detail={LONG} text={LONG} onCopy={nothing} />,
+  'thinking from a parser': (
+    <NockerlThinking
+      defaultExpanded
+      text={
+        <NockerlProse density="compact">
+          <ul>
+            <li>{LONG}</li>
+            <li>
+              <input type="checkbox" disabled readOnly /> {LONG}
+            </li>
+          </ul>
+        </NockerlProse>
+      }
+      onCopy={nothing}
+    />
+  ),
   'tool card': <NockerlToolCard icon={icon} name={LONG} line={LONG} labels={[LONG]} secondLine={LONG} status="done" time="2s" defaultExpanded />,
   facts: <NockerlKeyValue items={[{ label: LONG, value: LONG }]} />,
   diff: <NockerlDiff path={LONG} before="a" after={LONG} wrap />,
   'code block': <NockerlCodeBlock filename={LONG} code={LONG} wrap />,
-  subagent: <NockerlSubagentCard title={LONG} type={LONG} model={LONG} place={LONG} id={LONG} status="done" time="1s" tokens={LONG} prompt={LONG} result={LONG} error={LONG} stepsLabel="Steps" stepsFact={LONG} steps="x" />,
+  subagent: <NockerlSubagentCard title={LONG} type={LONG} model={LONG} place={LONG} id={LONG} status="done" time="1s" tokens={LONG} prompt={LONG} result={LONG} error={LONG} stepsLabel="Steps" stepsFact={LONG} steps="x" onStop={nothing} stopError={LONG} />,
   'subagent group': <NockerlSubagentGroup title={LONG} label={LONG} facts={LONG} />,
   'subagent tool': <NockerlSubagentTool icon={icon} name={LONG} input={LONG} result={LONG} status="done" />,
   'subagent call': <NockerlSubagentCall name={LONG} line={LONG} facts={LONG} when="2:03 PM" status="done" />,

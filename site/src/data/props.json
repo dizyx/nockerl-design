@@ -274,7 +274,7 @@
           "type": "NockerlBadgeTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green and with <code>soft</code> gray, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray."
+          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray. With <code>soft</code>, only <code>warning</code> and <code>danger</code> have one, and all others are gray."
         },
         {
           "name": "variant",
@@ -3424,6 +3424,13 @@
           "description": "Called with the <code>id</code> of a photo when somebody clicks on it. Without it, the photo opens as large as the window."
         },
         {
+          "name": "onRetry",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a photo that could not be loaded, when somebody wants to try it again. Its <code>content</code> is created once more by itself, so an <code>&lt;img&gt;</code> loads again."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -4938,6 +4945,13 @@
           "optional": true,
           "default": "false",
           "description": "It is stopping already. Then there is nothing to press."
+        },
+        {
+          "name": "stopError",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Why it goes on although somebody has stopped it: \"Could not be stopped. The gateway did not answer.\" It stands in one red line below the title, and \"Stop\" is there for another try."
         }
       ]
     },
@@ -5218,7 +5232,7 @@
     "NockerlSystemLine": {
       "file": "packages/react/src/composites/SystemLine.tsx",
       "propsType": "NockerlSystemLineProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "text",
@@ -5233,6 +5247,23 @@
           "optional": true,
           "default": null,
           "description": "A small sign in front of the text, an svg."
+        },
+        {
+          "name": "status",
+          "type": "NockerlToolStatus",
+          "optional": true,
+          "default": null,
+          "description": "How something is doing, like a job that runs in the background: a ring, a gray check, a red x. It takes the place of <code>icon</code>, and only this sign has a color. So the words have to say it, too: \"Job failed\".",
+          "words": [
+            "waiting",
+            "running",
+            "done",
+            "failed",
+            "stopped",
+            "needsAnswer",
+            "denied",
+            "unknown"
+          ]
         },
         {
           "name": "line",
@@ -5275,6 +5306,13 @@
           "optional": true,
           "default": null,
           "description": "Called when somebody opens or closes it."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button at the top right in the box, and is called when somebody clicks on it. Write to the clipboard here."
         },
         {
           "name": "children",
@@ -5846,7 +5884,7 @@
     "NockerlThinking": {
       "file": "packages/react/src/composites/Thinking.tsx",
       "propsType": "NockerlThinkingProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "label",
@@ -5864,10 +5902,10 @@
         },
         {
           "name": "text",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
-          "default": "''",
-          "description": "What it thinks, as plain text. Without it there is nothing to open."
+          "default": null,
+          "description": "What it thinks, as plain text or as any other content, like a <code>NockerlProse</code> with bold words and lists. Without it there is nothing to open."
         },
         {
           "name": "expanded",
@@ -5889,6 +5927,13 @@
           "optional": true,
           "default": null,
           "description": "Called when somebody opens or closes the card."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button at the top right in the open card, and is called when somebody clicks on it. Write to the clipboard here."
         }
       ]
     },
@@ -6735,7 +6780,7 @@
       ]
     },
     "NockerlNotice": {
-      "file": "packages/react/src/behaviors/MessageLine.tsx",
+      "file": "packages/react/src/behaviors/LineNotice.tsx",
       "propsType": "NockerlNotice",
       "extendsClause": null,
       "props": [
@@ -6745,6 +6790,13 @@
           "optional": false,
           "default": null,
           "description": "In a few words: \"The recording gave no text\"."
+        },
+        {
+          "name": "fullText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "All of it: what has happened, and what somebody can do now. With it, a click on the tag opens the box, and there it stands."
         },
         {
           "name": "icon",
@@ -6765,7 +6817,21 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Shows a small cross, and is called when somebody clicks on it."
+          "description": "Shows a small cross, and is called when somebody clicks on it. While the box is open for it, an arrow stands in that place."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the box is open for it, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the box opens or closes for it, also when it closes because the notice is gone."
         }
       ]
     },
@@ -6842,7 +6908,14 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "It is no longer stored. A photo that cannot be loaded says the same by itself."
+          "description": "It is no longer stored. Its place says so, and there is nothing to try again."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It could not be loaded. Its place says so, and a click tries it again. An <code>&lt;img&gt;</code> that does not arrive says that by itself, so this is for any other <code>content</code>."
         }
       ]
     },
