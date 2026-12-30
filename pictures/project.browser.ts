@@ -100,6 +100,15 @@ test('the chat always keeps 480, so the pane gives way when the names come out',
   expect([await heard(), await sides('.nk-pp__first'), await sides('.nk-pane')]).toEqual([['out'], [400, 880], [896, 1264]]);
 });
 
+test('a second page beside it needs its room, so the pane goes, and its words stand in the pill', async () => {
+  await show({ tool: 'tasks', beside: 'weather' }, 1680);
+  expect([await inPane(), await inPill()]).toEqual([[], ['tasks', 'files', 'tasks', 'files']]);
+  const both = await page.locator('.nk-pp__first').evaluateAll((all) => all.map((one) => [one.getBoundingClientRect().left, one.getBoundingClientRect().right]));
+  expect(both).toEqual([[400, 1088], [1105, 1663]]);
+  // On its card, the second one is as small as on a phone.
+  expect(await page.locator('.nk-pp__pill').count()).toBe(2);
+});
+
 test('the name of the project brings all names, and is gone while they stand beside the page', async () => {
   const name = page.locator('.nk-edge--upper');
   const isSeen = (): Promise<boolean> => name.evaluate((one) => getComputedStyle(one).visibility === 'visible');
