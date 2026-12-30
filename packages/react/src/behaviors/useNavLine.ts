@@ -14,6 +14,7 @@ import { AROUND_SECOND, hasTwoPages, leadsToAll, roomOn, secondWidth, WIDE_FOR_B
 import { seenOf } from '../navHold.js';
 import { focusIsLost } from '../opening.js';
 import { useNavHold } from './useNavHold.js';
+import { useNavPull } from './useNavPull.js';
 
 export interface NavLineOptions {
   projects: readonly NockerlNavStop[];
@@ -173,11 +174,24 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   }, [open, second]);
 
   /** Somebody can hold a project, as long as the line is where it belongs. */
-  const { heldId, said, moves, hears } = useNavHold({
+  const { heldId, isHolding, said, moves, hears: hearsHold } = useNavHold({
     ...{ box, line, movement, room, projects: on.projects, onMove },
     isMirrored: !!size?.isMirrored,
     isOut: isOut || isAll,
     onClose: on.hasCrosses ? (id) => close({ id }) : undefined,
+  });
+
+  const { isPulled, hears: hearsPull } = useNavPull({
+    ...{ box, line, movement, room, isHolding },
+    isMirrored: !!size?.isMirrored,
+    isOut: isOut || isAll,
+    open: [open, second],
+    onSign: (id) => {
+      const sign = stands.find((one) => one.id === id);
+      if (sign) go(sign);
+    },
+    onNames: () => goOut(true),
+    onBack: pushBack,
   });
 
   /** A click on the line itself, on its peak, or on the name of the open project above its page. */
@@ -277,14 +291,19 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
 
   /** Where a mouse is, the signs are larger. It does not have to press anything for that. */
   const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
-    hears.onPointerMove(event);
+    hearsHold.onPointerMove(event);
     if (!room || event.pointerType !== 'mouse') return;
     const { left, right, top } = box.current!.getBoundingClientRect();
     movement.current?.mouseAt(room.isSide ? event.clientY - top : size!.isMirrored ? right - event.clientX : event.clientX - left);
   };
   const onPointerLeave = (): void => {
-    hears.onPointerLeave();
+    hearsHold.onPointerLeave();
     movement.current?.mouseAt(undefined);
+  };
+  /** Holding and pulling begin in the same way, so both hear all of it. */
+  const hearBoth = <E,>(one: (event: E) => void, other: (event: E) => void) => (event: E): void => {
+    one(event);
+    other(event);
   };
 
   return {
@@ -313,7 +332,17 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
     frames,
     isReached,
     heldId,
+    isPulled,
     said,
-    hears: { ...hears, onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
+    hears: {
+      ...{ onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
+      onPointerDown: hearBoth(hearsHold.onPointerDown, hearsPull.onPointerDown),
+      onPointerUp: hearsHold.onPointerUp,
+      onPointerCancel: hearsHold.onPointerCancel,
+      onLostPointerCapture: hearBoth(hearsHold.onLostPointerCapture, hearsPull.onLostPointerCapture),
+      onClickCapture: hearBoth(hearsHold.onClickCapture, hearsPull.onClickCapture),
+      onDragStart: hearBoth(hearsHold.onDragStart, hearsPull.onDragStart),
+      onContextMenu: hearsHold.onContextMenu,
+    },
   };
 }

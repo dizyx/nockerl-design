@@ -48,7 +48,12 @@ export const peakAt = (at: number): NavPeak => ({ at, deep: PEAK_DEEP, before: P
  * too.
  */
 export function lineWithPeaks(length: number, gaps: readonly NavPiece[], peaks: readonly NavPeak[]): NavPoint[][] {
-  const spans = peaks.map(({ at, before, after }) => ({ from: at - before, to: at + after }));
+  const spans = peaks.map(({ at, before, after }) => ({ at, from: at - before, to: at + after }));
+  // Two that come close share a foot, or the line would go back along itself there.
+  [...spans].sort((one, other) => one.at - other.at).forEach((next, i, all) => {
+    const last = all[i - 1];
+    if (last && next.from < last.to) next.from = last.to = (next.from + last.to) / 2;
+  });
   const straight = straightPieces(length, [...gaps, ...spans]).map(({ from, to }): NavPoint[] => [[from, 0], [to, 0]]);
   const pointed = peaks.map(({ at, deep }, i): NavPoint[] => [[spans[i]!.from, 0], [at, deep], [spans[i]!.to, 0]]);
   const pieces: NavPoint[][] = [];
@@ -103,12 +108,12 @@ export interface NavSeen {
 
 /**
  * How much one sees of what when the line is so far `out`, from 0, at rest, to 1, with all names, and so far on its way to the list with `all` projects.
- * What was there before goes first.
+ * What was there before goes first. When somebody has `pulled` the line, also from 0 to 1, the names lie above the page.
  */
-export function seenAt(out: number, all: number, { isSide, isBeside }: { isSide: boolean; isBeside: boolean }): NavSeen {
+export function seenAt(out: number, all: number, { isSide, isBeside }: { isSide: boolean; isBeside: boolean }, pulled = 0): NavSeen {
   const [far, beside] = [Math.max(out, all), 1 - rises(all, 0, 0.35)];
   return {
-    solid: !isSide ? 1 : rises(isBeside ? all : far, 0, 0.4),
+    solid: !isSide ? 1 : Math.max(pulled, rises(isBeside ? all : far, 0, 0.4)),
     ground: isBeside ? rises(out, 0, 0.3) : 0,
     gaps: isSide ? 1 - rises(far, 0, 0.12) : 0,
     names: rises(out, 0.35, 1) * beside,

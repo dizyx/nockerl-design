@@ -6,13 +6,13 @@
  * It is an early version. What one can do with it will still change, and its options with it.
  *
  * What stands where says navRoom.ts, what the line looks like navShape.ts, and navMovement.ts moves all of it. useNavLine.ts knows what is open and who
- * has room.
+ * has room. useNavPull.ts hears somebody who pulls the line, and useNavHold.ts one who holds a project.
  */
 import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavAll } from '../behaviors/NavAll.js';
 import { NavClose } from '../behaviors/NavClose.js';
-import { NavList, NavNames } from '../behaviors/NavNames.js';
+import { NavInPeak, NavList, NavNames } from '../behaviors/NavNames.js';
 import { NavPages } from '../behaviors/NavPages.js';
 import { NavSign } from '../behaviors/NavSign.js';
 import { NavStop } from '../behaviors/NavStop.js';
@@ -36,7 +36,7 @@ const FALLS = 'color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-
 export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 240px; overflow: clip; isolation: isolate; color: var(--color-on-canvas); }
 .nk-nl--top { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
-.nk-nl--above { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
+.nk-nl--above, .nk-nl--pulled { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
 .nk-nl > .nk-np { inset-inline-start: 76px; }
 .nk-nl--top > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; --nk-np-from: 24px; }
 /* Only what stands on the line can be clicked. All between that belongs to the page. */
@@ -51,7 +51,7 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl__ground { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--color-surface-translucency-sidebar); }
 .nk-nl--top .nk-nl__ground { display: none; }
 /* The line itself, everything between two signs, and its peak. The open sign does the same for the keyboard. */
-.nk-nl__strip, .nk-nl__peak { all: unset; position: absolute; pointer-events: auto; cursor: pointer; }
+.nk-nl__strip, .nk-nl__peak { all: unset; position: absolute; pointer-events: auto; cursor: pointer; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .nk-nl__strip { inset-block: 0; inset-inline-start: 0; }
 .nk-nl--top .nk-nl__strip { inset-inline: 0; inset-block: 0 auto; height: ${NAV_HEAD}px; }
 .nk-nl__peak { inset-block-start: calc(-1 * var(--space-6)); inset-inline-start: calc(-1 * var(--space-1)); width: 36px; height: var(--space-12); }
@@ -70,7 +70,9 @@ export const NOCKERL_NAV_LINE_STYLES = `
 /* The list with all projects. Nothing of it is seen beyond the line. */
 .nk-nl__all { position: absolute; inset: 0; visibility: hidden; }
 /* Somebody holds a sign. It has come up on a disc of its own, and nothing says any more what goes on there. */
-.nk-nl--held, .nk-nl--held .nk-nl-stop { cursor: grabbing; }
+.nk-nl--held, .nk-nl--held .nk-nl-stop, .nk-nl--pulled { cursor: grabbing; }
+.nk-nl__signs > [data-lit] .nk-ns { color: var(--color-accent-primary); }
+.nk-nl__signs > [data-lit] .nk-ns__picture { opacity: 1; }
 .nk-nl__signs > [style*="--nk-nl-up"] .nk-ns { isolation: isolate; }
 .nk-nl--held [data-held] .nk-ns { color: var(--color-on-chrome); }
 .nk-nl--held [data-held] .nk-ns__picture { opacity: 1; }
@@ -132,13 +134,13 @@ export interface NockerlNavLineProps {
 }
 
 export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, defaultOut, onOutChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
-  const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange });
+  const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, isPulled, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange });
   /** The row with the mouse on it. */
   const [pointed, setPointed] = useState<string>();
   const { room, isOut = false, isAll = false, liesAbove = false } = now ?? {};
   /** One can click on the names. */
   const hasNames = isOut && !isAll;
-  const classes = ['nk-nl', room && (room.isSide ? 'nk-nl--side' : 'nk-nl--top'), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', heldId !== undefined && 'nk-nl--held', className];
+  const classes = ['nk-nl', room && (room.isSide ? 'nk-nl--side' : 'nk-nl--top'), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', heldId !== undefined && 'nk-nl--held', isPulled && 'nk-nl--pulled', className];
   const besideSign = now?.isMirrored ? 'left' : 'right';
   const rowWidth = room && { '--nk-nl-row': `${room.outBase - 24}px` };
   /** The sign with the peak. */
@@ -173,6 +175,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
             <svg aria-hidden="true">
               <path className="nk-nl__edge" data-part="edge" />
             </svg>
+            {isPulled && !now.room.isSide && <NavInPeak signs={now.seen} />}
             {(now.room.isSide || !liesAbove) && <button type="button" className="nk-nl__strip" style={now.room.isSide ? { width: now.pageAt } : undefined} tabIndex={-1} aria-hidden="true" onClick={toggle} />}
             <button type="button" className="nk-nl__peak" data-part="peak" tabIndex={-1} aria-hidden="true" onClick={toggle} />
             <ul className="nk-nl__signs" style={rowWidth as CSSProperties}>
@@ -181,7 +184,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                 const leadsToList = kind === 'plus' || (kind === 'dots' && now.room.isSide);
                 return (
                   <li key={id} data-sign={id} data-held={id === heldId || undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
-                    <NockerlTooltip text={liesAbove || isOut || heldId !== undefined ? undefined : kind === 'logo' ? 'All names' : stop.name} place={now.room.isSide ? besideSign : 'bottom'}>
+                    <NockerlTooltip text={liesAbove || isOut || isPulled || heldId !== undefined ? undefined : kind === 'logo' ? 'All names' : stop.name} place={now.room.isSide ? besideSign : 'bottom'}>
                       <NavStop
                         sign={item}
                         isOpen={isOpen(id)}
