@@ -2,6 +2,13 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.11.0
+
+### React
+
+- **New: `NockerlInbox`,** the messages that reach somebody while he does something else. What waits for an answer stands at the top with a yellow hand, below it what is new, and in gray what has been read. One at a time opens in its place, with a large name, all of its words and what one can do about it. A row that somebody has read keeps its place until he looks away, the row under the finger stays there while another one folds up, and whoever has scrolled down reads on when something new comes. Its head turns into a field for a search, with filters below it, and behind three dots stands what else there is. The app says which messages there are and in which order, and hundreds of them cost little.
+- **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
+
 ## 2.10.0
 
 What to look at in an app that updates:

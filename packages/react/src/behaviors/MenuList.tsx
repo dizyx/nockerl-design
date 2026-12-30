@@ -5,7 +5,7 @@
  * The focus is always on one entry, and that one is marked. Only when somebody opens the menu with the mouse, it is on the
  * list itself, and nothing is marked yet.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 import type { ComposeContract } from '../compose-contract.js';
 import { spend } from '../layers.js';
@@ -24,6 +24,8 @@ export interface MenuItem {
   icon?: ReactNode;
   /** The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself. */
   shortcut?: string | undefined;
+  /** A number at the end of the entry, like how many there are. It is cyan. */
+  count?: number | undefined;
   /** `checkbox` and `radio` have a check in front of them. After a click on a `checkbox`, the menu stays open. */
   kind?: ItemKind | undefined;
   /** For whom the radio entries of a menu belong together. */
@@ -41,6 +43,9 @@ export interface MenuItem {
   /** A line above it. */
   dividerAbove?: boolean | undefined;
 }
+
+/** For a menu in which no entry has both: its checks and its signs stand in one column. */
+export const OneColumn = createContext(false);
 
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
 const IconChevR = <NockerlIcon path="m9 6 6 6-6 6" />;
@@ -159,6 +164,7 @@ export function MenuList({ listRef, id, name, items, parent, byKey, shown, check
   // The words of all entries stand in line, also when only some of them have a check or a sign.
   const hasChecks = current != null || items.some((one) => one.kind === 'checkbox' || one.kind === 'radio');
   const hasIcons = items.some((one) => !!one.icon);
+  const shares = useContext(OneColumn);
 
   const entry = (it: MenuItem, i: number): ReactNode => {
     const isChecked = it.kind === 'radio' ? radio === it.id : it.kind === 'checkbox' ? !!checks?.[it.id] : current === it.id;
@@ -192,9 +198,10 @@ export function MenuList({ listRef, id, name, items, parent, byKey, shown, check
     };
     const inside = (
       <>
-        {hasChecks && <span className="nk-mn-item__check">{isChecked ? IconCheck : null}</span>}
-        {hasIcons && <span className="nk-mn-item__ico">{it.icon ?? null}</span>}
+        {hasChecks && !(shares && it.icon) && <span className="nk-mn-item__check">{isChecked ? IconCheck : null}</span>}
+        {hasIcons && !(shares && !it.icon) && <span className="nk-mn-item__ico">{it.icon ?? null}</span>}
         <span className="nk-mn-item__lbl">{it.label}</span>
+        {it.count !== undefined && <span className="nk-mn-item__count">{it.count.toLocaleString('en-US')}</span>}
         {it.shortcut && <span className="nk-mn-item__kbd">{it.shortcut}</span>}
         {it.submenu && <span className="nk-mn-item__chev">{IconChevR}</span>}
       </>
