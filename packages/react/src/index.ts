@@ -49,6 +49,8 @@ export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, t
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
+export { NOCKERL_NAV_LINE_STYLES, NockerlNavLine, type NockerlNavLineProps } from './composites/NavLine.js';
+export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.js';
 export type { NockerlPhoto } from './photo.js';
 export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';

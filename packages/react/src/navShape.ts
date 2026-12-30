@@ -1,0 +1,98 @@
+/**
+ * navShape.ts: what the line at the side of an app looks like in each moment. It is a string: at the open page it goes in a peak with straight sides that
+ * points at the page, and at each sign it has a gap.
+ *
+ * Everything here is in pixels, along the line and away from it, toward the page. So it is the same for a line at the side of a wide window and for one
+ * across the top of a small one. Android has the same numbers, and both have the same tests.
+ */
+import { NAV_PITCH } from './navRoom.js';
+import { rises } from './spring.js';
+
+/** The peak at rest: how far its tip is away from the line, and how far its feet are away from the tip, along the line. */
+export const PEAK_DEEP = 27;
+export const PEAK_HALF = 24;
+
+/** A piece of the line, from where to where. */
+export interface NavPiece {
+  from: number;
+  to: number;
+}
+
+/** What is left of a line that is `length` long, when there is a gap for each sign. */
+export function straightPieces(length: number, gaps: readonly NavPiece[]): NavPiece[] {
+  const pieces: NavPiece[] = [];
+  let from = 0;
+  for (const gap of [...gaps].sort((one, other) => one.from - other.from)) {
+    if (gap.from > from) pieces.push({ from, to: Math.min(gap.from, length) });
+    from = Math.max(from, gap.to);
+    if (from >= length) return pieces;
+  }
+  return [...pieces, { from, to: length }];
+}
+
+/** A point of the line: how far along it, and how far away from it, toward the page. */
+export type NavPoint = readonly [along: number, away: number];
+
+/** A peak of the line: where its tip is, how far that is away, and how far the foot in front of the tip and the one behind it are away from that. */
+export interface NavPeak {
+  at: number;
+  deep: number;
+  before: number;
+  after: number;
+}
+
+export const peakAt = (at: number): NavPeak => ({ at, deep: PEAK_DEEP, before: PEAK_HALF, after: PEAK_HALF });
+
+/**
+ * The line from point to point, in as many pieces as it has. What it goes out of and into beside a peak is one piece with it, so that its feet are corners,
+ * too.
+ */
+export function lineWithPeaks(length: number, gaps: readonly NavPiece[], peaks: readonly NavPeak[]): NavPoint[][] {
+  const spans = peaks.map(({ at, before, after }) => ({ from: at - before, to: at + after }));
+  const straight = straightPieces(length, [...gaps, ...spans]).map(({ from, to }): NavPoint[] => [[from, 0], [to, 0]]);
+  const pointed = peaks.map(({ at, deep }, i): NavPoint[] => [[spans[i]!.from, 0], [at, deep], [spans[i]!.to, 0]]);
+  const pieces: NavPoint[][] = [];
+  for (const next of [...straight, ...pointed].sort((one, other) => one[0]![0] - other[0]![0])) {
+    const [last, first] = [pieces.at(-1), next[0]!];
+    const end = last?.at(-1);
+    if (last && end && end[0] === first[0] && end[1] === first[1]) last.push(...next.slice(1));
+    else pieces.push([...next]);
+  }
+  return pieces;
+}
+
+/** The neighbors of what the mouse is at are larger than the other signs, so that one sees where it goes. */
+const NEIGHBOR = 0.25;
+
+/** How large something is, from 0, as in a list, to 1, when the mouse is right at it. Its neighbors are a quarter of the way. */
+export function largeAt(away: number): number {
+  const steps = Math.abs(away) / NAV_PITCH;
+  return steps < 1 ? 1 - (1 - NEIGHBOR) * rises(steps, 0, 1) : NEIGHBOR * (1 - rises(steps, 1, 2));
+}
+
+/** How much one sees of what, each from 0 to 1. */
+export interface NavSeen {
+  /** Of the solid ground with the names. Beside the page, the triangles go through. */
+  solid: number;
+  /** Of the ground that lets them through. */
+  ground: number;
+  /** Of the gap at each sign. As soon as the line leaves the signs, it needs no room for them any more. */
+  gaps: number;
+  /** Of what comes with the names: their organizations, and at the end of a row what goes on there. Across the top, all of the list. */
+  names: number;
+  ends: number;
+  /** Of the signs across the top. They go before their names come. */
+  signs: number;
+}
+
+/** How much one sees of what when the line is so far `out`, from 0, at rest, to 1, with all names. What was there before goes first. */
+export function seenAt(out: number, { isSide, isBeside }: { isSide: boolean; isBeside: boolean }): NavSeen {
+  return {
+    solid: !isSide ? 1 : isBeside ? 0 : rises(out, 0, 0.4),
+    ground: isBeside ? rises(out, 0, 0.3) : 0,
+    gaps: isSide ? 1 - rises(out, 0, 0.12) : 0,
+    names: rises(out, 0.35, 1),
+    ends: rises(out, 0.6, 1),
+    signs: isSide ? 1 : 1 - rises(out, 0, 0.35),
+  };
+}
