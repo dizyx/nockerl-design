@@ -4,10 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.10.0
 
-What to look at in an app that updates:
+Released 2026-12-30. In the browser, the tasks of a project have a list of their own, and one pill has all of its sessions, as on Android. On Android, a tap puts a project on the line and takes it off again. In a chat, one sees from which side a message comes. The same thing has the same sign in every part, and what goes away folds up. What to look at in an app that updates:
 
 - **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
 - **Android:** `NockerlMessageStatus` and `NockerlJobState` have one value more, `NEEDS_ANSWER`. A `when` over all of them needs a line for it.
+- **Android:** a `NockerlNavLine` has a plus only with `onAdd`.
+- **Web:** the `isGone` of a photo is only for one that no longer exists. One that has not loaded says so by itself, and can be tried again.
 
 ### Every platform
 
