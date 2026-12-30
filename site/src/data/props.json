@@ -1562,7 +1562,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The file. Its folder is gray, and its name is not."
+          "description": "The file. Its folder is gray, and its name is not. The sign behind it copies it."
         },
         {
           "name": "language",
@@ -6632,14 +6632,14 @@
           "type": "string | NockerlToolSecondLine",
           "optional": true,
           "default": null,
-          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link."
+          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link. What has no room there stands inside in full, and a button copies it, or its <code>copyText</code>."
         },
         {
           "name": "status",
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing, as a sign, a word and a color.",
+          "description": "How the call is doing, as a sign, a word and a color. On a card that is narrower than 480, \"Running\" and \"Failed\" leave their room to the command when there is a <code>time</code>.",
           "words": [
             "waiting",
             "running",

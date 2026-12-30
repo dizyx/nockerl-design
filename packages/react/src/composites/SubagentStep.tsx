@@ -10,7 +10,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { Opened } from '../behaviors/OpeningRow.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { cutOff, cutsTheFirst, firstLine, goesOn } from '../oneLine.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -51,9 +51,12 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); }
 .nk-step__sign svg { display: block; width: 100%; height: auto; }
 .nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
+/* The three dots have the color of the box that cuts. When the name itself has no room, that is the one of the name. */
+.nk-step__words--name { color: var(--color-on-card); }
 .nk-step__words--all { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-step__name, .nk-step__line { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-step__name { color: var(--color-on-card); }
+.nk-step__line, .nk-step__text { color: var(--color-on-card-muted); }
 .nk-step__name + .nk-step__text { margin-left: var(--space-2); }
 .nk-step__word { flex: 0 0 auto; margin-left: auto; }
 .nk-step__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
@@ -124,12 +127,17 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   const inFull = useContext(Opened);
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
+  const [nameCut, setNameCut] = useState(false);
   const { there, box: words } = useUnfolds<HTMLSpanElement>(open, { closed: oneLine });
   const all = inFull || there;
   const more = goesOn(line) || (typeof text === 'string' && goesOn(text));
   useLayoutEffect(() => {
     if (all) return;
-    const look = (): void => setCut(more || cutOff(words.current!));
+    const look = (): void => {
+      const box = words.current!;
+      setCut(more || cutOff(box));
+      setNameCut(cutsTheFirst(box, box.querySelector('.nk-step__name')));
+    };
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(words.current!);
@@ -149,7 +157,7 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
       <span className="nk-step__sign" aria-hidden="true" style={{ '--nk-step-tone': tone } as React.CSSProperties}>
         {sign}
       </span>
-      <span ref={words} className={all ? 'nk-step__words nk-step__words--all' : 'nk-step__words'} aria-hidden={own ? undefined : true}>
+      <span ref={words} className={['nk-step__words', all ? 'nk-step__words--all' : nameCut && 'nk-step__words--name'].filter(Boolean).join(' ')} aria-hidden={own ? undefined : true}>
         {name && <span className="nk-step__name">{unseen(name)}</span>}
         {line && <span className="nk-step__line"> {shown(line)}</span>}
         {text && <span className="nk-step__text">{typeof text === 'string' ? shown(text) : text}</span>}

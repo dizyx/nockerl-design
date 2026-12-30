@@ -55,6 +55,25 @@ test('the head has the file, whether it is new, and the counts, which take the p
   expect([words('.nk-code__name'), words('.nk-code__tools')]).toEqual([['+1-11 new line, 1 old line'], ['']]);
 });
 
+test('a button behind the path copies all of it, and the other one still copies the new text', async () => {
+  const { words, render, click } = await mount({ path: 'src/net/wait.test.ts', before: 'a', after: 'b' });
+  const [path, code] = ['button[aria-label="Copy the path"]', 'button[aria-label="Copy code"]'];
+  await click(path);
+  await click(code);
+  expect(copied).toEqual(['src/net/wait.test.ts', 'b']);
+  // What stands there is still the path, and nothing else. Its ending holds the button.
+  expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([['src/net/wait.test.ts'], ['.test.ts']]);
+  // Without an ending, or with a long one, it is the last letter, also when that is no simple one.
+  for (const [name, last] of [['Dockerfile', 'e'], ['notes/🌱', '🌱'], ['gradle.properties', 's']] as const) {
+    await render({ path: name, before: 'a', after: 'b' });
+    expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([[name], [last]]);
+  }
+  for (const none of [undefined, '']) {
+    await render({ path: none, before: 'a', after: 'b' });
+    expect(words(path)).toEqual([]);
+  }
+});
+
 test('the words that changed are marked', async () => {
   const { words } = await mount({ before: 'let wait = 1000;', after: 'let wait = 3000;' });
   expect([words('del .nk-diff__word'), words('ins .nk-diff__word')]).toEqual([['1000'], ['3000']]);
@@ -116,7 +135,7 @@ test('it says when it did not compare, and when only the ends of the lines are d
   expect([words('.nk-diff__band'), rows(), words('.nk-diff__counts')]).toEqual([['More than 5,000 lines are not compared. This is the new text.'], ['   1  |b'], []]);
 });
 
-test('every word can be read: on the wash of its row, on the stronger one of a changed word, the place on its own, and the folder in the head', () => {
+test('every word can be read: on the wash of its row, on the stronger one of a changed word, the place on its own, and the folder and the two numbers in the head', () => {
   const css = (pattern: RegExp): string => pattern.exec(NOCKERL_DIFF_STYLES)![1]!;
   const strong = Number(css(/nk-diff__word \{ background: color-mix\(in srgb, var\(--nk-diff-tone\) (\d+)%/));
   for (const theme of THEMES) {
@@ -130,7 +149,9 @@ test('every word can be read: on the wash of its row, on the stronger one of a c
     }
     const [, place, ground] = /nk-diff__place \{.*? color: (color-mix\(.+?\)\)); background: (color-mix\(.+? transparent\));/.exec(NOCKERL_DIFF_STYLES)!;
     expect(contrast(place!, ground!, 'color-canvas-alt', theme), `place ${theme}`).toBeGreaterThan(4.5);
-    const folder = css(/nk-diff__folder \{ color: (.+?); \}/);
-    for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(folder, 'transparent', ground, theme), `folder ${ground} ${theme}`).toBeGreaterThan(4.5);
+    for (const one of ['folder', 'new', 'old']) {
+      const ink = css(new RegExp(`nk-diff__${one} \\{ color: (.+?); \\}`));
+      for (const ground of ['color-card-surface3', 'color-canvas-alt']) expect(contrast(ink, 'transparent', ground, theme), `${one} ${ground} ${theme}`).toBeGreaterThan(4.5);
+    }
   }
 });

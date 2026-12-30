@@ -14,6 +14,12 @@ The page of a project has a part of its own on the web. On the line two pages ca
 - **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
 - **A `NockerlNavLine` can show two pages beside each other,** with `beside`, as on Android. The second one comes from the edge of the window on a card, the first one makes room for it, and each of them has a peak of its own. A second click on its sign closes it. In a window that is narrower than 1000, it stands there alone.
 - **The projects of a `NockerlNavLine` can get another order,** with `onMove`. Whoever stays on one for a moment has it in his hand, with a mouse or with a finger, and along the line the others make room for it. With the keyboard, Alt with up or down puts it one place on. In an app with `onClose`, letting go far away from the line closes it.
+- **The three dots of a cut line have the color of the words that they cut:** gray behind a command and white behind an address in the row of a `NockerlToolCard`. In a step of a subagent it is the one of its name when that has no room.
+- **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
+- **What has no room in the second line of a `NockerlToolCard` can be copied** where all of it stands in the open card. A link gives its whole address, or the `copyText` of the second line, which is new.
+- **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
+- **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command.** Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. A screen reader hears it in every width.
+- **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, with a contrast of 4.9 in place of 3.7 for the red one.
 
 ## 2.11.0
 
