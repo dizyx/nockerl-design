@@ -4,10 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.13.0
 
-More languages have colors in a code block, on the web and on Android.
+The line with all projects can be pulled in a browser, too, with a finger or with a mouse. And more languages have colors in a code block, on the web and on Android.
 
 ### React
 
+- **A `NockerlNavLine` can be pulled,** as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. Nothing has to change in an app, and a click still does all of it.
 - **More languages have colors in a `NockerlCodeBlock`:** TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 
 ### Android

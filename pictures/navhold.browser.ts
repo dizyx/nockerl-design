@@ -128,15 +128,18 @@ test('a click stays a click, and whoever goes on at once holds nothing', async (
   await page.mouse.move(44, 290, { steps: 3 });
   await page.waitForTimeout(450);
   expect(await heldOne()).toBeUndefined();
+  await page.keyboard.press('Escape');
   await page.mouse.up();
-  await heard();
-  // Pressed on the line, and gone into the page.
+  await rests();
+  // Pressed on the line, and gone into the page. That pulls the line.
   await page.mouse.move(44, 276);
   await page.mouse.down();
   await page.mouse.move(300, 276);
   await page.waitForTimeout(450);
   expect(await heldOne()).toBeUndefined();
+  await page.keyboard.press('Escape');
   await page.mouse.up();
+  expect(await heard()).toEqual([]);
   // One that was in his hand is not opened, also when it is back at its place.
   await rests();
   await heard();

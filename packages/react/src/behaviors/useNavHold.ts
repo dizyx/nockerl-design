@@ -128,8 +128,8 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
     if (now?.pointer !== pointerId) return;
     Object.assign(now, { x, y });
     if (held.current) holds.current(now.id, x, y);
-    // A finger never lies quite still. Farther than that, he wants something else.
-    else if (Math.hypot(x - now.from.x, y - now.from.y) > STILL) letGo();
+    // A finger never lies quite still. When it goes so far, he wants something else.
+    else if (Math.hypot(x - now.from.x, y - now.from.y) >= STILL) letGo();
   };
   const onPointerUp = ({ pointerId }: PointerEvent<HTMLElement>): void => {
     if (press.current?.pointer !== pointerId) return;
@@ -183,6 +183,7 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
 
   return {
     heldId,
+    isHolding: (): boolean => held.current !== undefined,
     said,
     moves,
     hears: {
