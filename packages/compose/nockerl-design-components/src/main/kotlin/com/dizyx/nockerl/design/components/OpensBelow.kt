@@ -94,7 +94,7 @@ private class Opening(
         height: Int,
         place: KeepsItsPlace,
     ) {
-        if (height != shown) shown += place.willGrowBelow(height - shown)
+        if (height != shown) place.growBelow(height - shown) { shown += it }
     }
 }
 
