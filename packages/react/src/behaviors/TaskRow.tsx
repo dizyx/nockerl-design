@@ -3,8 +3,9 @@
  * so it stands on the card of a pane as well as on a page.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { isPlainClick } from '../asLink.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { passOn } from '../passOn.js';
@@ -74,8 +75,6 @@ function Hand({ waits }: { waits: boolean }) {
   const { size = 0 } = useFollows({ size: { at: waits ? 1 : 0 } }, PEAKS, { pixels: 18 });
   return size > 0 && <span className="nk-tr__hand" style={size === 1 ? undefined : { transform: `scale(${size})`, opacity: size }}>{SIGNS.hand}</span>;
 }
-/** Whoever wants a new tab or a new window asks for it with a key, or with another button. */
-const isPlain = (event: MouseEvent): boolean => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /**
  * One task. In a list, `NockerlTaskList` does this for all of them.
@@ -141,7 +140,7 @@ export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(funct
       ref={ref as Ref<HTMLAnchorElement>}
       href={href}
       onClick={(event) => {
-        if (!onOpen || !isPlain(event)) return;
+        if (!onOpen || !isPlainClick(event)) return;
         event.preventDefault();
         onOpen(id);
       }}

@@ -84,6 +84,9 @@ internal class FirstWord {
     var words by mutableDoubleStateOf(1.0)
         private set
 
+    /** Whether the reply waits for somebody. Then the peak stands still where it is. */
+    var asks by mutableStateOf(false)
+
     /** For so many seconds the peak has wandered. With the animations of the system off, it stands still in the middle. */
     private var wandered by mutableDoubleStateOf(0.0)
     private var isStill by mutableStateOf(false)
@@ -139,7 +142,7 @@ internal class FirstWord {
                 ran = softly(time, 0.0, RUNS)
                 up = softly(time, RISES, STANDS)
                 words = softly(time, WORDS_COME, WORDS_STAND)
-                wandered = time
+                if (!asks) wandered = time
             }
             // On its own, because a test stops everything that never ends.
             launch { wander() }
@@ -153,6 +156,10 @@ internal class FirstWord {
                 isStill = true
                 snapshotFlow { scale.scaleFactor }.first { it > 0f }
                 isStill = false
+                last = null
+            }
+            if (asks) {
+                snapshotFlow { asks }.first { !it }
                 last = null
             }
             withInfiniteAnimationFrameNanos { now ->

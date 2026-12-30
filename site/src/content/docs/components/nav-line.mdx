@@ -29,7 +29,7 @@ for the page. An app with a few fixed places takes a [sidebar](/components/sideb
   [the pill](/components/sessions/). At the lower end stand the places that belong to no project, like the inbox.
 - **A project has letters,** like "Gr" for "Greenhouse" and "LM" for "Local Models", or a picture of its own. The line makes the
   letters by itself, and no two are the same. The name of the organization does not count for them.
-- **A ring turns around whatever works.** A yellow hand waits for an answer, a red sign has failed, and a cyan number says how much
+- **A ring turns around whatever works.** A yellow hand waits for an answer, a red x has failed, and a cyan number says how much
   there is to read. A project in which nothing goes on is gray.
 - **The peak stands at the open page** and points at it. Two peaks are two pages beside each other.
 - **Everything stands in the order of the app,** and nobody changes his place by himself. When somebody comes, the line opens
@@ -50,7 +50,7 @@ line snaps back. Whoever brings the finger back takes everything back.
 - **The sign at the finger gets larger,** and its neighbors a little, as in a dock.
 - **At the open page, a line that is pulled stays out** with all names. So does a tap on the open sign, on the logo, or between two
   signs. Below each name stands its organization, and at the end of its row what goes on there: how many subagents run, how much there
-  is to read, and the hand or the red sign.
+  is to read, and the hand or the red x.
 - **From 1000dp on, the page stands beside the names,** and gets narrower. On a smaller screen they lie above it until somebody has
   chosen one.
 - **On a screen that is narrower than 600dp,** the same line lies across the top, and one pulls it down. The name of the sign at the
@@ -221,7 +221,7 @@ Each sign is a `NockerlNavStop`:
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign in place of letters, for a place.' },
     { name: 'picture', type: '(@Composable () -> Unit)?', default: 'null', description: 'A picture in place of letters, at most 30dp large: the sign of a product, or a photo that is cut round.' },
     { name: 'works', type: 'Boolean', default: 'false', description: 'Something runs there right now.' },
-    { name: 'mark', type: 'NockerlNavMark?', default: 'null', description: '<code>ASKS</code> waits for an answer, and <code>FAILED</code> went wrong.' },
+    { name: 'mark', type: 'NockerlNavMark?', default: 'null', description: '<code>ASKS</code> waits for an answer and has a yellow hand, and <code>FAILED</code> went wrong and has a red x.' },
     { name: 'count', type: 'Int', default: '0', description: 'How many of its sessions wait to be read, or how many things are new in a place like the inbox.' },
     { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run there. The number stands beside its name.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: 'Whether somebody can go there. If not, it is pale.' },

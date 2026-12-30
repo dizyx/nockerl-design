@@ -4,16 +4,33 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.11.0
 
+A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. What to look at in an app that updates:
+
+- **Android:** `NockerlMessageFrom` has a third value, `OTHER`. An app with a `when` over it that has no `else` needs a case for that. And `NockerlColors` has three more colors, for an app that makes one of its own.
+
+### Every platform
+
+- **New colors for a message from somewhere else:** `--color-other-card`, `--color-other-card2` and `--color-on-other-card` on the web, and `otherCard`, `otherCard2` and `onOtherCard` in Kotlin and Swift.
+
 ### React
 
 - **New: `NockerlInbox`,** the messages that reach somebody while he does something else. What waits for an answer stands at the top with a yellow hand, below it what is new, and in gray what has been read. One at a time opens in its place, with a large name, all of its words and what one can do about it. A row that somebody has read keeps its place until he looks away, the row under the finger stays there while another one folds up, and whoever has scrolled down reads on when something new comes. Its head turns into a field for a search, with filters below it, and behind three dots stands what else there is. The app says which messages there are and in which order, and hundreds of them cost little.
+- **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
+- **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
 - **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
+
+### Android
+
+- **New: a message from somewhere else,** as on the web, with `NockerlMessageFrom.OTHER` and a `NockerlMessageSender`. The last of its three lines ends with dots when its text is a `NockerlProseText`. Any other text fades out there.
 
 ## 2.10.0
 
-What to look at in an app that updates:
+Released 2026-12-30. In the browser, the tasks of a project have a list of their own, and one pill has all of its sessions, as on Android. On Android, a tap puts a project on the line and takes it off again. In a chat, one sees from which side a message comes. The same thing has the same sign in every part, and what goes away folds up. What to look at in an app that updates:
 
 - **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
+- **Android:** `NockerlMessageStatus` and `NockerlJobState` have one value more, `NEEDS_ANSWER`. A `when` over all of them needs a line for it.
+- **Android:** a `NockerlNavLine` has a plus only with `onAdd`.
+- **Web:** the `isGone` of a photo is only for one that no longer exists. One that has not loaded says so by itself, and can be tried again.
 
 ### Every platform
 
@@ -48,6 +65,12 @@ What to look at in an app that updates:
 - **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
 - **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
 - **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
+- **What went well is gray, as on the web:** a `NockerlToast` and a `NockerlBanner` with `SUCCESS`, a `NockerlJobRow` that is done, and a soft `NockerlBadge` like "Passed". `NockerlAlertIntent` says the same to an app that asks it for a color.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `SUCCESS` is cyan, also in a `NockerlNodeCell`. The check at "Pasted" in a `NockerlRecordingHud` is cyan, too, as on the web and on the Mac.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
+- **The same thing has the same sign in every part, and the same one as on the web.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x: a message, a session, a project on a `NockerlNavLine`, a job, a step of a `NockerlStepper` and a field with an `errorText`, unless that one has a `trailingIcon`. The button that stops something has a full square.
+- **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still.
+- **All words of a `NockerlJobRow` begin at the same place.** Beside a ring and a clock they stood 2 further to the left.
 - **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.

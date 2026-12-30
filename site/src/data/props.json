@@ -3043,18 +3043,26 @@
           "type": "NockerlMessageFrom",
           "optional": false,
           "default": null,
-          "description": "Who wrote it.",
+          "description": "Who wrote it. With <code>other</code> it needs a <code>sender</code>, too.",
           "words": [
             "user",
-            "agent"
+            "agent",
+            "other"
           ]
+        },
+        {
+          "name": "sender",
+          "type": "NockerlMessageSender",
+          "optional": true,
+          "default": null,
+          "description": "Only for <code>other</code>: who has written it, as <code>{ name, of, icon, href, onOpen }</code>. It stands in the upper edge of the first message of a run, and a click opens the chat of whoever it was."
         },
         {
           "name": "fromLabel",
           "type": "string",
           "optional": true,
-          "default": "from === 'user' ? 'You' : 'Reply'",
-          "description": "What a screen reader says before the message, such as the name of the agent. By default \"You\" or \"Reply\"."
+          "default": null,
+          "description": "What a screen reader says before the message, such as the name of the agent. By default \"You\", \"Reply\", or \"Message from\" and the name of the <code>sender</code>."
         },
         {
           "name": "position",
@@ -3074,7 +3082,7 @@
           "type": "NockerlMessageStatus",
           "optional": true,
           "default": null,
-          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>needsAnswer</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box, and it stays there with <code>needsAnswer</code>."
+          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, and for the agent <code>working</code>, <code>needsAnswer</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box, and it stays there with <code>needsAnswer</code>."
         },
         {
           "name": "statusText",
@@ -3088,7 +3096,7 @@
           "type": "NockerlMessageWaits",
           "optional": true,
           "default": null,
-          "description": "Only for the user: it has not been read yet, because a reply is still being written, and this is when it will be. It stands in the place of <code>status</code>. With <code>now</code>, its dot pulses until the message has been read.",
+          "description": "Not for a reply: it has not been read yet, because one is still being written, and this is when it will be. It stands in the place of <code>status</code>. With <code>now</code>, its dot pulses until the message has been read.",
           "words": [
             "nextStep",
             "whenDone",
@@ -3149,7 +3157,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box."
+          "description": "The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box. From <code>other</code>, one sees three lines of it, and a button that shows the rest."
         }
       ]
     },
@@ -7077,6 +7085,48 @@
           "optional": true,
           "default": null,
           "description": "It cannot be used right now."
+        }
+      ]
+    },
+    "NockerlMessageSender": {
+      "file": "packages/react/src/behaviors/MessageSender.tsx",
+      "propsType": "NockerlMessageSender",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the other chat, like \"PM\". When nobody knows it, say what it is: \"A script\"."
+        },
+        {
+          "name": "of",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The project that it belongs to, when that is another one."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in front of the name, 16px large, such as the one of its project."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its chat. The name is a link then."
+        },
+        {
+          "name": "onOpen",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Opens its chat."
         }
       ]
     },

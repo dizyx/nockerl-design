@@ -108,7 +108,12 @@ fun NockerlBadge(
     modifier: Modifier = Modifier,
     variant: NockerlBadgeVariant = NockerlBadgeVariant.SOFT,
     mono: Boolean = false,
-) = NockerlBadge(text, tone.color(LocalNockerlColors.current), modifier, variant, mono)
+) {
+    val colors = LocalNockerlColors.current
+    // Nobody has to look at what went well, so a soft one is gray.
+    val isGray = tone == NockerlBadgeTone.SUCCESS && variant == NockerlBadgeVariant.SOFT
+    NockerlBadge(text, if (isGray) colors.onCardMuted else tone.color(colors), modifier, variant, mono)
+}
 
 /**
  * The same with a [color] of your own, for something that has one, like a label that somebody has made. The words on a
@@ -195,7 +200,7 @@ enum class NockerlBadgeTone {
     /** Neutral role/meta label in muted card ink (react parity). */
     NEUTRAL,
 
-    /** Status green (`statusSuccess`). */
+    /** Status green (`statusSuccess`), and gray on a soft label. */
     SUCCESS,
 
     /** Status amber (`statusWarning`). */

@@ -73,7 +73,7 @@ enum class NockerlToolStatus(
 
     internal val isWorthHearing: Boolean get() = this == FAILED || this == NEEDS_ANSWER
 
-    /** `null` for the one that has a dot, because something is going on, and for the one without any sign. */
+    /** `null` for the one that has a ring, because it is going on, and for the one without any sign. */
     internal val sign: ImageVector?
         get() =
             when (this) {

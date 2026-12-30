@@ -81,7 +81,7 @@ internal fun NockerlMessageLine(
         }
         val hasWord = waits != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
-            val rows = if (side == Alignment.End) AtEnd else AtStart
+            val rows = remember(side) { LineRows(side) }
             InRows(rows.things) {
                 if (hasWord || meta.isNotEmpty()) {
                     // One stop for a screen reader: "Sent, 10:25 AM".
@@ -102,17 +102,14 @@ internal fun NockerlMessageLine(
 
 /** How what stands in the line breaks into rows, on the side of the one who wrote the message. */
 private class LineRows(
-    atEnd: Boolean,
+    side: Alignment.Horizontal,
 ) {
     /** What belongs together, like a word with a time, or one button. */
-    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, atEnd, fills = false)
+    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, side, fills = false)
 
     /** A word, and what else there is to say. */
-    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, atEnd, fills = false)
+    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, side, fills = false)
 }
-
-private val AtStart = LineRows(atEnd = false)
-private val AtEnd = LineRows(atEnd = true)
 
 /** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
 @Composable
@@ -131,16 +128,15 @@ private fun StatusWord(
     ) {
         // As high as one line, so that the sign stays beside the first one when the words break.
         Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
-            when (val sign = status.sign) {
-                // A dot has the pure tone. It pulses, because something is going on.
-                null ->
-                    NockerlStatusDot(
-                        color = tone,
-                        contentDescription = null,
-                        size = STATUS_DOT.grown(),
-                        pulse = true,
-                    )
-                else -> LineSign(sign, ink)
+            val sign = status.sign
+            if (status == NockerlMessageStatus.WORKING) {
+                RunningSign(SIGN.grown())
+            } else if (sign == null) {
+                // It pulses until the message has arrived.
+                NockerlStatusDot(tone, contentDescription = null, size = STATUS_DOT.grown(), pulse = true)
+            } else {
+                // The hand is what somebody has to find, so it has all of its yellow.
+                LineSign(sign, if (status == NockerlMessageStatus.NEEDS_ANSWER) tone else ink)
             }
         }
         Text(
@@ -262,6 +258,7 @@ internal val NockerlMessageStatus?.isWorthHearing: Boolean
         when (this) {
             NockerlMessageStatus.UNSURE,
             NockerlMessageStatus.NOT_SENT,
+            NockerlMessageStatus.NEEDS_ANSWER,
             NockerlMessageStatus.STOPPED,
             NockerlMessageStatus.FAILED,
             -> true
@@ -269,22 +266,23 @@ internal val NockerlMessageStatus?.isWorthHearing: Boolean
             else -> false
         }
 
-private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
+internal fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
     when (this) {
         NockerlMessageStatus.SENDING, NockerlMessageStatus.SENT, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
-        NockerlMessageStatus.UNSURE -> colors.statusWarning
+        NockerlMessageStatus.UNSURE, NockerlMessageStatus.NEEDS_ANSWER -> colors.statusWarning
         NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> colors.statusError
         NockerlMessageStatus.WORKING -> colors.accentPrimary
     }
 
-/** The sign for a status, or `null` for the two that have a dot because something is going on. */
-private val NockerlMessageStatus.sign: ImageVector?
+/** The sign for a status, or `null` for the one that is on its way and has a dot, and for the one with the ring. */
+internal val NockerlMessageStatus.sign: ImageVector?
     get() =
         when (this) {
             NockerlMessageStatus.SENDING, NockerlMessageStatus.WORKING -> null
             NockerlMessageStatus.SENT -> CheckSign
             NockerlMessageStatus.UNSURE -> TriangleSign
-            NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> AlertSign
+            NockerlMessageStatus.NEEDS_ANSWER -> HandSign
+            NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> CrossSign
             NockerlMessageStatus.STOPPED -> SquareSign
         }
 

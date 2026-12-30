@@ -100,7 +100,7 @@ With a status:
   of="NockerlStatusDot"
   nameLabel="Parameter"
   rows={[
-    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'How it is doing: <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>ERROR</code> red, <code>INFO</code> cyan and <code>NEUTRAL</code> gray.' },
+    { name: 'status', type: 'NockerlStatusDotStatus', required: true, description: 'How it is doing: <code>SUCCESS</code> and <code>INFO</code> are cyan, <code>WARNING</code> yellow, <code>ERROR</code> red and <code>NEUTRAL</code> gray.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says. Without it, that is the name of the status, like "Success".' },
     { name: 'size', type: 'Dp', default: 'NockerlStatusDotDefaults.LoudSize', description: '<code>LoudSize</code> of <code>NockerlStatusDotDefaults</code> is 8 dp, and <code>QuietSize</code> 6.' },
@@ -157,7 +157,7 @@ With a color:
 <DocCallout tone="note" title="Where the platforms differ">
 - **Words beside the dot:** `label` on the web and on Swift. On Kotlin, `contentDescription` is only for a screen reader, so put a
   `Text` beside the dot.
-- **Something that is online:** its dot, with the status `success`, is cyan on the web, and green on Kotlin and Swift.
+- **Something that is online:** its dot, with the status `success`, is cyan on the web and on Kotlin, and green on Swift.
 - **A dot alone:** Kotlin and Swift say the name of the status to a screen reader. On the web it says nothing without `ariaLabel`.
 - **A hollow dot, a ring that grows out of it, and `surface`:** only on the web.
 </DocCallout>

@@ -200,12 +200,13 @@ data class NockerlNavGroup(
 enum class NockerlNavMark(
     /** What a screen reader says. */
     internal val said: String,
+    internal val sign: ImageVector,
 ) {
-    /** Something went wrong. A red sign. */
-    FAILED("failed"),
+    /** Something went wrong. A red x. */
+    FAILED("failed", CrossSign),
 
     /** It waits for an answer. A yellow hand. */
-    ASKS("waits for an answer"),
+    ASKS("waits for an answer", HandSign),
 }
 
 /** The signs grow with the letters of the system, but only so much, or there would be too few of them. */

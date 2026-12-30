@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -14,10 +15,15 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.AnnotatedString
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.OTHER
+import com.dizyx.nockerl.design.components.NockerlMessageSender
+import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import org.junit.Assert.assertEquals
@@ -44,6 +50,15 @@ class UnfoldingTest {
             "a text" to { NockerlKeyValue(listOf(NockerlKeyValueItem("prompt", WORDS)), maxLines = 4) },
             // There the text itself is the button, and "Show less" stands below it.
             "a text in a group" to { NockerlSubagentGroup("Group") { NockerlSubagentCard("One", result = WORDS) } },
+            "a message from somewhere else" to
+                {
+                    NockerlMessage(
+                        OTHER,
+                        sender = NockerlMessageSender("PM"),
+                    ) { NockerlProseText(AnnotatedString(WORDS)) }
+                },
+            "one that an app draws by itself" to
+                { NockerlMessage(OTHER, sender = NockerlMessageSender("PM")) { Text(WORDS) } },
         )
 
     @Before

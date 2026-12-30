@@ -58,7 +58,7 @@ enum class NockerlSubagentStatus(
                 QUEUED, RUNNING, DONE, ABORTED, STOPPED_BY_YOU, TRUNCATED, UNKNOWN -> false
             }
 
-    /** `null` for the one that has a dot, because something is going on, and for the one without any sign. */
+    /** `null` for the one that has a ring, because it is going on, and for the one without any sign. */
     internal val sign: ImageVector?
         get() =
             when (this) {
