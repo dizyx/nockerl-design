@@ -103,8 +103,8 @@ const STYLES = `
 }
 /* The chat scrolls below the pill, and each message brings the space above it along. */
 .nk-cid__feed { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 var(--space-4); }
-/* The pill with its place is 78 high, and the last message ends 32 above its line. While something is open there, it ends above that. */
-.nk-cid__room { height: calc(110px + var(--nk-cid-higher)); transition: height var(--motion-duration-slow) var(--motion-easing-standard); }
+/* The pill is 62 high and stands 16 above the edge, and the last message ends 32 above its line. While something is open there, it ends above that. */
+.nk-cid__room { height: calc(var(--space-16) - var(--space-0-5) + var(--space-4) + var(--space-8) + var(--nk-cid-higher)); transition: height var(--motion-duration-slow) var(--motion-easing-standard); }
 @media (prefers-reduced-motion: reduce) { .nk-cid__room { transition: none; } }
 /* the floating INPUT positioner, a centered COLUMN on the float layer: the pending
    attachments ride directly ABOVE the pill (the native integration = one small gap),
