@@ -2234,6 +2234,13 @@
           "description": "Called with the <code>id</code> of the message that somebody has opened, so that the app marks it as read. Not for the one that is open by itself."
         },
         {
+          "name": "onOpenEach",
+          "type": "(id: string, one: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a row for several messages, and with the one of the message in it that somebody has opened, so that the app loads its words."
+        },
+        {
           "name": "onRead",
           "type": "(id: string) => void",
           "optional": true,
@@ -7395,6 +7402,13 @@
           "description": "What one can do about it."
         },
         {
+          "name": "each",
+          "type": "readonly NockerlInboxOne[]",
+          "optional": true,
+          "default": null,
+          "description": "For a row that stands for several messages: each of them, the newest first. They stand in place of its own <code>words</code> and <code>action</code>."
+        },
+        {
           "name": "found",
           "type": "string",
           "optional": true,
@@ -7421,6 +7435,62 @@
           "optional": false,
           "default": null,
           "description": ""
+        }
+      ]
+    },
+    "NockerlInboxOne": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxOne",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpenEach</code> is called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What this one is about, like the branch or the file. The row has said the rest."
+        },
+        {
+          "name": "ago",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "How long ago it came, as the app writes it: \"2 hours\"."
+        },
+        {
+          "name": "when",
+          "type": "Date | number",
+          "optional": true,
+          "default": null,
+          "description": "The moment, for the line above the list. Only when all of them have one, there is a line."
+        },
+        {
+          "name": "isNew",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Nobody has seen it yet. It has white words and a cyan dot until somebody folds up the row."
+        },
+        {
+          "name": "words",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. While the app still loads it, it stays away, and three gray lines stand there. With <code>null</code> there is nothing more to say, and nobody can open it."
+        },
+        {
+          "name": "action",
+          "type": "NockerlInboxAction",
+          "optional": true,
+          "default": null,
+          "description": "What one can do about it."
         }
       ]
     },

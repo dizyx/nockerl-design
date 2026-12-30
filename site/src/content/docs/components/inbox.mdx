@@ -45,7 +45,7 @@ their places, and moves what changes.
 - **It opens the first one that waits by itself.** That does not count as read, and `onOpen` is not called for it. With `firstOpen` it opens that
   one, like after a tap on a notification.
 - **Many messages about the same thing are one row,** like "Checks have failed 15 times". The app puts them together. When one more comes, it
-  moves the row up again and says so in `fresh`.
+  moves the row up again and says so in `fresh`. [What stands in such a row](#a-row-for-many) has a part of its own below.
 - **A search is up to the app.** The words are cyan in the names by themselves. For a word that is only in the text, `found` is the piece
   around it.
 - **Without a callback there is no button for it.** An inbox without `onSearch` has no magnifier.
@@ -112,6 +112,66 @@ export function Inbox() {
 The card is as high as what is in it, and never higher than the room that it gets. Then the rows scroll, and the head stays. So whatever
 stands around it needs a height, or a largest one, and `display: flex` with a column.
 
+## A row for many
+
+With `each`, a row lists the messages that it stands for, the newest first. A tap opens one of them, and the one that was open folds up. The
+first eight stand there, and "Show all 15" unfolds the rest.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlInbox, type NockerlInboxOne } from '@dizyx/nockerl-react';
+
+const HOUR = 3_600_000;
+const EACH: NockerlInboxOne[] = [
+  {
+    id: 'lake',
+    name: 'The lake',
+    ago: '20 minutes',
+    when: Date.now() - HOUR / 3,
+    isNew: true,
+    words: <p>No number came from there.</p>,
+    action: { label: 'Open the report', href: '/reports/lake' },
+  },
+  {
+    id: 'forest',
+    name: 'The forest',
+    ago: '5 hours',
+    when: Date.now() - 5 * HOUR,
+    // Nothing more to say, so nobody can open it.
+    words: null,
+  },
+];
+
+export const Reports = () => (
+  <NockerlInbox
+    entries={[
+      {
+        id: 'reports',
+        name: 'The snow report has failed 2 times',
+        state: 'new',
+        kind: 'failed',
+        from: 'Cable car',
+        ago: '20 minutes',
+        at: 'Today, 2:40 PM',
+        fresh: '1 new',
+        each: EACH,
+      },
+    ]}
+  />
+);
+```
+
+</Fragment>
+</DocTabs>
+
+- **From five messages on, a line above them shows when they came.** It goes from the first one to now, and where some have come, there is a
+  peak: the more at once, the higher. Cyan is where a new one is in it. For that, each of them needs `when`. When all of them came at the same
+  moment, there is no line.
+- **What was new stays white until somebody folds up the row,** also when the app has marked all of it as read in between.
+- **`onOpenEach` says which one somebody has opened,** so an app can load its words then. Until they are there, three gray lines are.
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -120,6 +180,8 @@ stands around it needs a height, or a largest one, and `display: flex` with a co
 <PropsTable nameLabel="Prop" component="NockerlInbox" of="NockerlInbox" />
 
 <PropsTable nameLabel="Field" component="NockerlInboxEntry" of="NockerlInboxEntry" />
+
+<PropsTable nameLabel="Field" component="NockerlInboxOne" of="NockerlInboxOne" />
 
 <PropsTable nameLabel="Field" component="NockerlInboxAction" of="NockerlInboxAction" />
 

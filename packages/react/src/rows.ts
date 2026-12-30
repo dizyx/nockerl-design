@@ -54,10 +54,12 @@ interface Coming extends Pick<Row<unknown>, 'comes' | 'goes'> {
   id: string;
   /** It has come or gone, and there is nothing more to see of that. */
   onDone: (id: string) => void;
+  /** It calls this with what it draws, for each picture, as `useUnfolds` does. */
+  around?: ((draw: () => void) => void) | undefined;
 }
 
 /** One row, and in it a box around all that it has, which unfolds and folds up. The row stays an empty element until the list takes it out. */
-export function useRow({ id, comes, goes, onDone }: Coming): { row: RefObject<HTMLLIElement | null>; box: RefObject<HTMLDivElement | null>; there: boolean } {
+export function useRow({ id, comes, goes, onDone, around }: Coming): { row: RefObject<HTMLLIElement | null>; box: RefObject<HTMLDivElement | null>; there: boolean } {
   const row = useRef<HTMLLIElement>(null);
   const [here, setHere] = useState(!comes);
   useLayoutEffect(() => {
@@ -65,7 +67,7 @@ export function useRow({ id, comes, goes, onDone }: Coming): { row: RefObject<HT
     if ((comes || goes) && isAbove(row.current!)) onDone(id);
     else setHere(!goes);
   }, [comes, goes, id, onDone]);
-  const { there, box } = useUnfolds<HTMLDivElement>(here);
+  const { there, box } = useUnfolds<HTMLDivElement>(here, { around });
   useEffect(() => {
     if (goes && !there) onDone(id);
   }, [goes, there, id, onDone]);

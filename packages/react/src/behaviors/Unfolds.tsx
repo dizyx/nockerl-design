@@ -12,12 +12,14 @@ export interface UnfoldsProps {
   can?: boolean | undefined;
   /** A name for what is in it, when that can become something else, like rows that had to load first. */
   holds?: string | undefined;
+  /** It calls this with what it draws, for each picture, as `useUnfolds` does. */
+  around?: ((draw: () => void) => void) | undefined;
   /** What is in it. It is only asked for while it is there. */
   children: () => ReactNode;
 }
 
-export function Unfolds({ open, can, holds, children }: UnfoldsProps) {
-  const { there, box } = useUnfolds<HTMLDivElement>(open, { can, holds });
+export function Unfolds({ open, can, holds, around, children }: UnfoldsProps) {
+  const { there, box } = useUnfolds<HTMLDivElement>(open, { can, holds, around });
   if (!there) return null;
   // While it goes away, nobody can click on something in it. And its own margins belong to its height.
   return (

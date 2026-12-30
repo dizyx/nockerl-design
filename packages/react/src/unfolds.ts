@@ -96,8 +96,6 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
       const part = (high.current - closed(one)) / (one.offsetHeight - closed(one)) || 0;
       moving.current = { at: moving.current.at * part, speed: moving.current.speed * part };
     }
-    const atOnce = wantsLessMotion();
-    if (atOnce) moving.current = { at: to, speed: 0 };
     const draw = (): void => {
       one.style.removeProperty('height');
       const { at } = moving.current;
@@ -111,7 +109,13 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
       const room = view + ABOVE + topOf(last) - topOf(one.parentElement!) - way * at;
       scroller.scrollBy({ top: topOf(last) - place - Math.max(0, room - place) * (1 - at), behavior: 'instant' });
     };
-    around(draw);
+    // React has put all of it there already. This is how it was before, so whoever holds something in its place begins from there.
+    draw();
+    const atOnce = wantsLessMotion();
+    if (atOnce) {
+      moving.current = { at: to, speed: 0 };
+      around(draw);
+    }
     if (atOnce || !(way > 0)) return end(); // nothing to see, for example in a tab that is hidden
     const step = (): boolean => {
       pull(moving.current, to, UNFOLDS);

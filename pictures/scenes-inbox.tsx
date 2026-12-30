@@ -3,7 +3,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { NockerlInbox, type NockerlInboxEntry } from '../packages/react/src/index';
-import { ARCHIVE, FILTERS, MESSAGES, SNOW } from './inbox-messages';
+import { ARCHIVE, FILTERS, MESSAGES, REPORTS, SNOW } from './inbox-messages';
 import type { Scene } from './scene';
 
 const nothing = (): void => undefined;
@@ -11,6 +11,22 @@ const does = { count: 4, onShow: nothing, onOpen: nothing, onRead: nothing, onAr
 
 const opens: Scene = { name: 'inbox', widths: [443, 400], show: () => <NockerlInbox {...does} entries={MESSAGES} /> };
 const one: Scene = { name: 'inbox-open', widths: [443, 400], show: () => <NockerlInbox {...does} entries={MESSAGES.slice(0, 5)} firstOpen="snow" /> };
+
+/** A row for several messages, and the first of them is open. */
+function First({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current!.querySelector<HTMLElement>('.nk-ibe__head')!.click(), []);
+  return <div ref={box}>{children}</div>;
+}
+const each: Scene = {
+  name: 'inbox-each',
+  widths: [443, 400],
+  show: () => (
+    <First>
+      <NockerlInbox {...does} entries={[REPORTS, ...MESSAGES.slice(3, 5)]} firstOpen="reports" />
+    </First>
+  ),
+};
 
 /** Presses the three dots, like a mouse. */
 function Dots({ children }: { children: ReactNode }) {
@@ -74,4 +90,4 @@ const signs: Scene = {
   ),
 };
 
-export const INBOX: Scene[] = [opens, one, menu, search, mouse, signs];
+export const INBOX: Scene[] = [opens, one, each, menu, search, mouse, signs];
