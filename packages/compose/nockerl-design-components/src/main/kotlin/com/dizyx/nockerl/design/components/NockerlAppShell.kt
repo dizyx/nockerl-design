@@ -70,34 +70,36 @@ fun NockerlAppShell(
         // 1) The praised signature ground: opaque, behind everything.
         NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = animateBackground)
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            // 2) Optional top chrome (Android preset). Never carries the brand
-            //    here. The nav below owns it (brand-placement rule).
-            if (topBarTitle != null) {
-                NockerlTopBar(title = topBarTitle, actions = topBarActions)
-            }
-
-            Row(modifier = Modifier.fillMaxSize()) {
-                // 3) The nav region: translucent over the facet by default, or
-                //    the opaque option: headed by the REAL brand lockup
-                //    (nav owns the brand).
-                NockerlNavSurface(width = layout.navWidth, surface = navSurface) {
-                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-                        // RAIL shows the mark alone (no room for the wordmark);
-                        // EXPANDED shows the full lockup with the product word.
-                        if (layout == NockerlAppShellLayout.RAIL) {
-                            LeadingMark(word = product, size = 24.dp, named = true)
-                        } else {
-                            NockerlLockup(product = product, size = 22.dp)
-                        }
-                    }
-                    nav()
+        OnTriangles {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // 2) Optional top chrome (Android preset). Never carries the brand
+                //    here. The nav below owns it (brand-placement rule).
+                if (topBarTitle != null) {
+                    NockerlTopBar(title = topBarTitle, actions = topBarActions)
                 }
 
-                // 4) The content region, on the facet ground beside the nav.
-                Box(modifier = Modifier.weight(1f).padding(16.dp)) {
-                    CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCanvas) {
-                        content()
+                Row(modifier = Modifier.fillMaxSize()) {
+                    // 3) The nav region: translucent over the facet by default, or
+                    //    the opaque option: headed by the REAL brand lockup
+                    //    (nav owns the brand).
+                    NockerlNavSurface(width = layout.navWidth, surface = navSurface) {
+                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                            // RAIL shows the mark alone (no room for the wordmark);
+                            // EXPANDED shows the full lockup with the product word.
+                            if (layout == NockerlAppShellLayout.RAIL) {
+                                LeadingMark(word = product, size = 24.dp, named = true)
+                            } else {
+                                NockerlLockup(product = product, size = 22.dp)
+                            }
+                        }
+                        nav()
+                    }
+
+                    // 4) The content region, on the facet ground beside the nav.
+                    Box(modifier = Modifier.weight(1f).padding(16.dp)) {
+                        CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCanvas) {
+                            content()
+                        }
                     }
                 }
             }

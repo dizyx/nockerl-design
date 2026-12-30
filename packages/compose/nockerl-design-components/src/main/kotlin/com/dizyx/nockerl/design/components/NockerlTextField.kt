@@ -21,7 +21,7 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
  * recolors client #1 re-derives (text-field spec; "cards lift, fields sink",
  * design-laws §2).
  *
- * Treatment (RATIFIED): the field SINKS into a `canvasAlt` inset well on
+ * Treatment (RATIFIED): the field SINKS into an inset well ([fieldGround]) on
  * the 12dp control radius with a hairline resting border; focus = the accent
  * border at M3's 2dp focused thickness (the ratified 2px outline focus); error
  * swaps the family to `statusError`, colors the supporting line, and puts a red x
@@ -78,8 +78,8 @@ fun NockerlTextField(
         placeholder = placeholder?.let { { Text(it) } },
         supportingText = supporting?.let { { Text(it) } },
         isError = errorText != null,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon ?: failed,
+        leadingIcon = leadingIcon?.let { { OnSolid(it) } },
+        trailingIcon = (trailingIcon ?: failed)?.let { { OnSolid(it) } },
         singleLine = singleLine,
         maxLines = maxLines,
         visualTransformation = visualTransformation,
@@ -101,21 +101,22 @@ private fun FailedSign() =
     )
 
 /**
- * The shared field color mapping: the recessed `canvasAlt` well, hairline resting
+ * The shared field color mapping: the recessed well ([fieldGround]), hairline resting
  * border, accent focus border, and status-red error family. Internal: the search
  * field rides the same treatment so every input well in the system matches.
  */
 @Composable
 internal fun nockerlFieldColors(): TextFieldColors {
     val colors = LocalNockerlColors.current
+    val ground = fieldGround()
     return OutlinedTextFieldDefaults.colors(
         focusedTextColor = colors.onCard,
         unfocusedTextColor = colors.onCard,
         disabledTextColor = colors.onCardMuted.copy(alpha = DISABLED_ALPHA),
-        focusedContainerColor = colors.canvasAlt,
-        unfocusedContainerColor = colors.canvasAlt,
-        disabledContainerColor = colors.canvasAlt.copy(alpha = DISABLED_ALPHA),
-        errorContainerColor = colors.canvasAlt,
+        focusedContainerColor = ground,
+        unfocusedContainerColor = ground,
+        disabledContainerColor = fieldGround(faint = true),
+        errorContainerColor = ground,
         cursorColor = colors.accentPrimary,
         errorCursorColor = colors.statusError,
         focusedBorderColor = colors.accentPrimary,
@@ -126,14 +127,14 @@ internal fun nockerlFieldColors(): TextFieldColors {
         focusedLabelColor = colors.accentPrimary,
         unfocusedLabelColor = colors.onCardMuted,
         disabledLabelColor = colors.onCardMuted.copy(alpha = DISABLED_ALPHA),
-        errorLabelColor = colors.statusError,
+        errorLabelColor = colors.onCardError,
         focusedPlaceholderColor = colors.onCardMuted,
         unfocusedPlaceholderColor = colors.onCardMuted,
         disabledPlaceholderColor = colors.onCardMuted.copy(alpha = DISABLED_ALPHA),
         focusedSupportingTextColor = colors.onCardMuted,
         unfocusedSupportingTextColor = colors.onCardMuted,
         disabledSupportingTextColor = colors.onCardMuted.copy(alpha = DISABLED_ALPHA),
-        errorSupportingTextColor = colors.statusError,
+        errorSupportingTextColor = colors.onCardError,
         focusedLeadingIconColor = colors.onCardMuted,
         unfocusedLeadingIconColor = colors.onCardMuted,
         focusedTrailingIconColor = colors.onCardMuted,

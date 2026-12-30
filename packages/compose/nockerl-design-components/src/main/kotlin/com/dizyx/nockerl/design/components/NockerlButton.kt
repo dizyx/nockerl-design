@@ -98,7 +98,7 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
         NockerlButtonVariant.SECONDARY ->
             VariantColors(
                 fill = colors.accentPrimarySoft,
-                content = colors.accentPrimary,
+                content = colors.onAccentPrimarySoft,
                 border = colors.accentPrimary,
             )
 
@@ -119,7 +119,7 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
         NockerlButtonVariant.DESTRUCTIVE ->
             VariantColors(
                 fill = Color.Transparent,
-                content = colors.statusError,
+                content = colors.onCardError,
                 border = colors.statusError,
             )
     }
@@ -231,6 +231,8 @@ private fun ButtonWithLook(
         // Ratified: the solid primary wears the top catch-light (enabled only,
         // a dimmed disabled fill stays flat).
         litHighlight = isLit && enabled,
+        // Everything with an edge. The primary one is solid anyway, and a ghost has no ground at all.
+        isSolid = v.border != null,
         // Touch floor: the visual box may be 32dp (SM); the interactive area keeps
         // the platform minimum (48dp on Android, law §14).
         modifier = modifier.minimumInteractiveComponentSize(),

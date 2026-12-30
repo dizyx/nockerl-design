@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 
 /**
  * The **top bar**: the app's top chrome strip on the `chromeSurface` plane with
@@ -82,7 +83,10 @@ fun NockerlTopBar(
         }
         Box(modifier = Modifier.weight(1f))
         if (actions != null) {
-            CompositionLocalProvider(LocalContentColor provides colors.onChrome) {
+            CompositionLocalProvider(
+                LocalContentColor provides colors.onChrome,
+                LocalNockerlOnTriangles provides false,
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

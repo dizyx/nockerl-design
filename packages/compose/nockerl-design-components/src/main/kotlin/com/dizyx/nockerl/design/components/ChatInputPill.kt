@@ -136,69 +136,71 @@ internal fun ChatInputPill(
     }
 
     val lifted = Modifier.nockerlHardShadow(elevation = NockerlElevation.Level3, shape = NockerlPillShape)
-    Surface(
-        color = if (isBare) Color.Transparent else colors.chromeSurface,
-        shape = NockerlPillShape,
-        // The thick cyan edge says that this lies above what scrolls below it.
-        border = if (isBare) null else BorderStroke(NockerlFloatingBorderWidth, accent),
-        modifier = Modifier.fillMaxWidth().then(if (isBare) Modifier else lifted),
-    ) {
-        Row(
-            // The pill's rounded ends eat horizontal space, so the trailing circle
-            // gets a touch more inset (15) than the leading glyph (12).
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 15.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    OnSolid {
+        Surface(
+            color = if (isBare) Color.Transparent else colors.chromeSurface,
+            shape = NockerlPillShape,
+            // The thick cyan edge says that this lies above what scrolls below it.
+            border = if (isBare) null else BorderStroke(NockerlFloatingBorderWidth, accent),
+            modifier = Modifier.fillMaxWidth().then(if (isBare) Modifier else lifted),
         ) {
-            // Precedence: leadingAccessory REPLACES the built-in attach.
-            if (leadingAccessory != null) {
-                leadingAccessory()
-            } else if (onAttach != null) {
-                NockerlIconButton(
-                    icon = attachIcon,
-                    contentDescription = attachContentDescription,
-                    onClick = onAttach,
-                    // What a finger can hit is larger than this and lies over the empty edge
-                    // of the field. The field comes later, so without the index it would win.
-                    modifier = Modifier.zIndex(1f).size(36.dp),
+            Row(
+                // The pill's rounded ends eat horizontal space, so the trailing circle
+                // gets a touch more inset (15) than the leading glyph (12).
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 15.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Precedence: leadingAccessory REPLACES the built-in attach.
+                if (leadingAccessory != null) {
+                    leadingAccessory()
+                } else if (onAttach != null) {
+                    NockerlIconButton(
+                        icon = attachIcon,
+                        contentDescription = attachContentDescription,
+                        onClick = onAttach,
+                        // What a finger can hit is larger than this and lies over the empty edge
+                        // of the field. The field comes later, so without the index it would win.
+                        modifier = Modifier.zIndex(1f).size(36.dp),
+                        enabled = enabled,
+                        tint = colors.onChromeMuted,
+                        size = 36.dp,
+                    )
+                }
+
+                DraftField(
+                    draft = draft,
+                    placeholder = placeholder,
                     enabled = enabled,
-                    tint = colors.onChromeMuted,
-                    size = 36.dp,
+                    maxLines = maxLines,
+                    onKey = sendWithKey.takeIf { keyboardSends },
+                    modifier = Modifier.weight(1f).focusRequester(focus),
+                )
+
+                Spacer(modifier = Modifier.width(4.dp))
+
+                // All three are always there, and one of them is taken. With a choice in between, Compose would make a new
+                // button when that changes, and somebody with a keyboard would lose his place.
+                val record = {
+                    onHaptic(NockerlChatInputHapticEvent.MIC)
+                    onMic()
+                }
+                val changeOver = {
+                    onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
+                    byHand = ByHand(!sendMode, words)
+                }
+                val own =
+                    NockerlChatAction(
+                        icon = if (sendMode) Icons.AutoMirrored.Filled.Send else NockerlMicIcon,
+                        contentDescription = if (sendMode) sendContentDescription else micContentDescription,
+                        onClick = if (sendMode) send else record,
+                    )
+                RoundButton(
+                    action = action ?: own,
+                    size = if (action == null) 24.dp else 20.dp,
+                    enabled = enabled,
+                    onHold = changeOver.takeIf { action == null },
                 )
             }
-
-            DraftField(
-                draft = draft,
-                placeholder = placeholder,
-                enabled = enabled,
-                maxLines = maxLines,
-                onKey = sendWithKey.takeIf { keyboardSends },
-                modifier = Modifier.weight(1f).focusRequester(focus),
-            )
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            // All three are always there, and one of them is taken. With a choice in between, Compose would make a new
-            // button when that changes, and somebody with a keyboard would lose his place.
-            val record = {
-                onHaptic(NockerlChatInputHapticEvent.MIC)
-                onMic()
-            }
-            val changeOver = {
-                onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
-                byHand = ByHand(!sendMode, words)
-            }
-            val own =
-                NockerlChatAction(
-                    icon = if (sendMode) Icons.AutoMirrored.Filled.Send else NockerlMicIcon,
-                    contentDescription = if (sendMode) sendContentDescription else micContentDescription,
-                    onClick = if (sendMode) send else record,
-                )
-            RoundButton(
-                action = action ?: own,
-                size = if (action == null) 24.dp else 20.dp,
-                enabled = enabled,
-                onHold = changeOver.takeIf { action == null },
-            )
         }
     }
 }

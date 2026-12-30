@@ -120,7 +120,7 @@ fun NockerlBadge(
         val isBeside = tone == NockerlBadgeTone.NEUTRAL || tone == NockerlBadgeTone.SUCCESS
         val gray = colors.onCardMuted
         val ink = if (isBeside) colors.softInk(gray) else colors.onCard
-        LabelPill(text, gray.copy(alpha = BADGE_SOFT_WASH_ALPHA), ink, mono, modifier)
+        LabelPill(text, gray.copy(alpha = BADGE_SOFT_WASH_ALPHA).asWash(), ink, mono, modifier)
     }
 }
 
@@ -140,7 +140,7 @@ fun NockerlBadge(
     if (variant == NockerlBadgeVariant.SOLID) {
         LabelPill(text, color, colors.inkOn(color), mono, modifier)
     } else {
-        LabelPill(text, color.copy(alpha = BADGE_SOFT_WASH_ALPHA), colors.softInk(color), mono, modifier)
+        LabelPill(text, color.copy(alpha = BADGE_SOFT_WASH_ALPHA).asWash(), colors.softInk(color), mono, modifier)
     }
 }
 

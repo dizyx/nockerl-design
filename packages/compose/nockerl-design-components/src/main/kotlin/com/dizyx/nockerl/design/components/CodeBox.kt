@@ -142,7 +142,7 @@ internal class CodeHead(
     val titleColor: Color
         @Composable get() =
             LocalNockerlColors.current.let {
-                if (isError) it.statusError.copy(alpha = 0.78f).compositeOver(it.onCard) else color
+                if (isError) it.onCardError.copy(alpha = 0.78f).compositeOver(it.onCard) else color
             }
 
     /** What a screen reader calls the box. Red is no word. */
@@ -225,8 +225,10 @@ internal fun CodeFrame(
         if (head.isError && head.isEmpty) Box(Modifier.size(FINGER).semantics { contentDescription = head.label })
         Column(modifier = Modifier.padding(EDGE)) {
             val inner = radius - EDGE
-            if (!head.isEmpty) Head(head, name, inner, facts, copyText)
-            body(inner)
+            OnSolid {
+                if (!head.isEmpty) Head(head, name, inner, facts, copyText)
+                body(inner)
+            }
         }
         if (head.isEmpty) Corner(head, copyText, Modifier.align(Alignment.TopEnd))
     }

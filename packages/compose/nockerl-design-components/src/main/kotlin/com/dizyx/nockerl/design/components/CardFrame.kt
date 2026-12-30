@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
@@ -106,7 +107,8 @@ internal fun CardGround(
             Box(Modifier.padding(EDGE)) { content() }
         }
     } else {
-        CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCard) {
+        val ink = LocalNockerlColors.current.onCard
+        CompositionLocalProvider(LocalContentColor provides ink, LocalNockerlOnTriangles provides false) {
             val flat = group.clip(shape).background(look.ground)
             Box(flat.border(EDGE, look.edge, shape).padding(EDGE)) { content() }
         }

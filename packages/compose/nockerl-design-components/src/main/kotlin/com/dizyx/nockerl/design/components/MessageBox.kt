@@ -73,36 +73,45 @@ internal fun MessageBox(
         // A tag that is just going opens nothing any more.
         if (state.tagOf(content).isWanted) onOpenChange(content.takeUnless(state::isOpenFor))
     }
-    Layout(
-        contents =
-            listOf(
-                // Behind what is in the box, so that a finger beside it does not reach the chat.
-                { if (isOpen) Spacer(Modifier.pointerInput(Unit) {}) },
-                { if (state.shows(BoxContent.QUESTION)) QuestionInBox(state, state.isOpenFor(BoxContent.QUESTION)) },
-                { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state, state.isOpenFor(BoxContent.NOTICE)) },
-                { if (state.shows(BoxContent.JOBS)) JobRows(state, state.isOpenFor(BoxContent.JOBS)) },
-                { row(state.hasEdge) },
-                { if (state.hasEdge) Spacer(Modifier.edge(state)) },
-                { if (state.question.exists) QuestionTag(state) { tap(BoxContent.QUESTION) } },
-                { if (state.running.exists) RunningTag(state) { tap(BoxContent.JOBS) } },
-                { if (state.notice.exists) NoticeTag(state) { tap(BoxContent.NOTICE) } },
-                { if (state.stop.exists) StopTag(state) },
-            ),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics { isTraversalGroup = true }
-                .onKeyEvent {
-                    val closes = isOpen && it.key == Key.Escape
-                    if (closes && it.type == KeyEventType.KeyDown) onOpenChange(null)
-                    closes
-                }.ground(state),
-        measurePolicy =
-            remember(state, window, keyboard, isOpen) {
-                // As much of the window as one sees.
-                BoxLayout(state, Reach.of(isOpen)) { window.containerSize.height - keyboard.getBottom(this) }
-            },
-    )
+    OnSolid {
+        Layout(
+            contents =
+                listOf(
+                    // Behind what is in the box, so that a finger beside it does not reach the chat.
+                    { if (isOpen) Spacer(Modifier.pointerInput(Unit) {}) },
+                    {
+                        if (state.shows(
+                                BoxContent.QUESTION,
+                            )
+                        ) {
+                            QuestionInBox(state, state.isOpenFor(BoxContent.QUESTION))
+                        }
+                    },
+                    { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state, state.isOpenFor(BoxContent.NOTICE)) },
+                    { if (state.shows(BoxContent.JOBS)) JobRows(state, state.isOpenFor(BoxContent.JOBS)) },
+                    { row(state.hasEdge) },
+                    { if (state.hasEdge) Spacer(Modifier.edge(state)) },
+                    { if (state.question.exists) QuestionTag(state) { tap(BoxContent.QUESTION) } },
+                    { if (state.running.exists) RunningTag(state) { tap(BoxContent.JOBS) } },
+                    { if (state.notice.exists) NoticeTag(state) { tap(BoxContent.NOTICE) } },
+                    { if (state.stop.exists) StopTag(state) },
+                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics { isTraversalGroup = true }
+                    .onKeyEvent {
+                        val closes = isOpen && it.key == Key.Escape
+                        if (closes && it.type == KeyEventType.KeyDown) onOpenChange(null)
+                        closes
+                    }.ground(state),
+            measurePolicy =
+                remember(state, window, keyboard, isOpen) {
+                    // As much of the window as one sees.
+                    BoxLayout(state, Reach.of(isOpen)) { window.containerSize.height - keyboard.getBottom(this) }
+                },
+        )
+    }
     LaunchedEffect(state) { state.live() }
     GoesBack(isOpen) { onOpenChange(null) }
 }

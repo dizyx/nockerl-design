@@ -148,7 +148,7 @@ private fun MenuEntry(
     val ink =
         when {
             !item.enabled -> colors.onCardMuted
-            item.danger -> colors.statusError
+            item.danger -> colors.onCardError
             else -> colors.onCard
         }
     val signInk =

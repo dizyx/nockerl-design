@@ -179,7 +179,7 @@ fun NockerlBottomSheet(
                         .background(brush = sheetGradient),
             ) {
                 NockerlSheetGrip()
-                content()
+                OnSolid { content() }
             }
         }
     }

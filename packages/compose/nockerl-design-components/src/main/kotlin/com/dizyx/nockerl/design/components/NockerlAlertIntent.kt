@@ -67,7 +67,12 @@ enum class NockerlAlertIntent {
         }
 
     /** The ink of a title in this intent. What went well has a title like any other heading. */
-    internal fun titleInk(colors: NockerlColors): Color = if (this == SUCCESS) colors.onCard else color(colors)
+    internal fun titleInk(colors: NockerlColors): Color =
+        when (this) {
+            SUCCESS -> colors.onCard
+            DANGER -> colors.onCardError
+            else -> color(colors)
+        }
 
     /**
      * The intent's soft wash: the dedicated soft token where one exists

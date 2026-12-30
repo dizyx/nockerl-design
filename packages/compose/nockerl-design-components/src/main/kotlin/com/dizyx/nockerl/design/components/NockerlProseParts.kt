@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
@@ -79,7 +80,11 @@ fun NockerlProseQuote(
             style = MaterialTheme.typography.headlineMedium,
             color = colors.accentPrimary.copy(alpha = QUOTE_MARK),
         )
-        CompositionLocalProvider(LocalContentColor provides colors.onCardMuted, LocalStrongInk provides colors.onCard) {
+        CompositionLocalProvider(
+            LocalContentColor provides colors.onCardMuted,
+            LocalStrongInk provides colors.onCard,
+            LocalNockerlOnTriangles provides false,
+        ) {
             Column(
                 modifier =
                     Modifier.padding(

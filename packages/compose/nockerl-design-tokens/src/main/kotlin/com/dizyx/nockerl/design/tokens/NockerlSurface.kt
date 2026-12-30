@@ -411,8 +411,12 @@ fun NockerlSurface(
     // app-wide here rather than per-call-site.
     val lit = bordered.nockerlLitSurface(shape = shape)
     val textColor = textColorOn(color, gradient) ?: LocalContentColor.current
+    val isSolid = gradient != null || color.alpha == 1f
     Box(modifier = lit) {
-        CompositionLocalProvider(LocalContentColor provides textColor) { content() }
+        CompositionLocalProvider(
+            LocalContentColor provides textColor,
+            LocalNockerlOnTriangles provides (LocalNockerlOnTriangles.current && !isSolid),
+        ) { content() }
     }
 }
 
