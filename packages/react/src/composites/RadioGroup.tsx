@@ -217,7 +217,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 
 /* ── The group error message: color + icon + text (never color alone) ───────── */
 .nk-rg__err { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
-  font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error); }
+  font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-error); }
 .nk-rg__err-mark { box-sizing: border-box; display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
   border-radius: var(--radius-pill); border: var(--space-px) solid currentColor;
   font-size: var(--font-size-10); font-weight: var(--font-weight-label); line-height: 1; }
@@ -225,7 +225,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
 .nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-card); margin: 0 0 var(--space-3); }
-.nk-rg__req { color: var(--color-status-error); margin-left: var(--space-1); }
+.nk-rg__req { color: var(--color-on-card-error); margin-left: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
   .nk-ro__circle, .nk-ro__circle::before, .nk-ro__circle::after, .nk-ro--card { transition: none; }

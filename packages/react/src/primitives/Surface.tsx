@@ -26,6 +26,7 @@ import type { AllHTMLAttributes, CSSProperties, ElementType, ReactNode } from 'r
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export type NockerlSurfaceVariant = 'card' | 'panel';
 export type NockerlSurfaceLevel = 1 | 2 | 3 | 4;
@@ -36,7 +37,7 @@ const SURFACE_CSS = `
   overflow-wrap: break-word;   /* a long path breaks and never runs out of the card */
   background: var(--color-card-surface1);
   border-radius: var(--radius-card);
-  border: var(--space-px) solid var(--color-card-hairline);
+  border: var(--space-px) solid var(--color-card-hairline); ${IS_SOLID}
   --nk-surface-sheen: inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-surface--panel{ border-radius: var(--radius-panel); }

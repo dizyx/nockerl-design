@@ -122,7 +122,7 @@ export interface NockerlTextAreaProps
 export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 .nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
-.nk-field__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
+.nk-field__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 .nk-field__input {
   box-sizing: border-box;
   flex: 1 1 auto; min-width: 0;
@@ -138,7 +138,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
 .nk-field__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
 /* The x stands in the field, so the words below it have none. */
-.nk-field__help.is-error { color: var(--color-status-error); }
+.nk-field__help.is-error { color: var(--color-on-card-error); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-field__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
@@ -146,7 +146,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
 .nk-field__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-field__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
+.nk-field__count.is-error { color: var(--color-on-card-error); font-weight: var(--font-weight-label); }
 `;
 
 // The recessed WELL recipe (fill / border / radius / inner shadow / focus OUTLINE /
@@ -156,7 +156,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 .nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
-.nk-area__req { color: var(--color-status-error); margin-left: var(--space-0-5); }
+.nk-area__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 .nk-area__input {
   /* Nothing at its sides, so that its words begin where the ones of every other field begin. */
   display: block; width: 100%; box-sizing: border-box; padding: var(--space-0-5) 0;
@@ -169,14 +169,14 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 /* the footer row, when there is something in it: helper / error on the left, counter on the right. */
 .nk-area__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-area__help { overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
-.nk-area__help.is-error { color: var(--color-status-error); display: flex; align-items: center; gap: var(--space-1); }
+.nk-area__help.is-error { color: var(--color-on-card-error); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help > span { flex: 0 0 auto; }
 .nk-area__help svg { display: block; }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__count { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nk-area__count.is-error { color: var(--color-status-error); font-weight: var(--font-weight-label); }
+.nk-area__count.is-error { color: var(--color-on-card-error); font-weight: var(--font-weight-label); }
 `;
 
 /** The sign of a field: an x when it is wrong, a check when it is right, and a triangle when somebody should be careful. */

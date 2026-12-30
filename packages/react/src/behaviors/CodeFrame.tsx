@@ -80,7 +80,7 @@ export const CODE_FRAME_STYLES = `
 /* With very little room, or very large letters, the sign alone says which language it is. */
 .nk-code__head { container: nk-code-head / inline-size; }
 @container nk-code-head (width < 12rem) { .nk-code__name--signed ~ .nk-code__tools > .nk-badge { display: none; } }
-.nk-code__name--error { color: color-mix(in srgb, var(--color-status-error) 78%, var(--color-on-card)); }
+.nk-code__name--error { color: color-mix(in srgb, var(--color-on-card-error) 78%, var(--color-on-card)); }
 .nk-code__tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); height: var(--font-line-height-20); }
 /* The sign takes only its own room, and what a mouse or a finger hits is larger. */
 .nk-ico.nk-code__copy { flex: 0 0 auto; margin: 0 calc(-1 * var(--nk-code-hit)); }

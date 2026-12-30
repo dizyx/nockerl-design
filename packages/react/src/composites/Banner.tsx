@@ -143,6 +143,7 @@ export const NOCKERL_BANNER_STYLES = `
 .nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
 .nk-bn--success .nk-bn__title { color: var(--color-on-card); }
+.nk-bn--error .nk-bn__title { color: var(--color-on-card-error); }
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
@@ -219,7 +220,7 @@ export function NockerlBanner({
     <div
       ref={root}
       role={INTENT_ROLE[intent]}
-      className={['nk-bn', title ? 'nk-bn--titled' : '', intent === 'success' ? 'nk-bn--success' : ''].filter(Boolean).join(' ')}
+      className={['nk-bn', title ? 'nk-bn--titled' : '', intent === 'success' || intent === 'error' ? `nk-bn--${intent}` : ''].filter(Boolean).join(' ')}
       style={{ ['--bn-c' as string]: INTENT_COLOR[intent] }}
     >
       {icon && (

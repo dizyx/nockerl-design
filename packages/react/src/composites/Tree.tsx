@@ -42,6 +42,7 @@ import { Unfolds } from '../behaviors/Unfolds.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { softInk } from '../softInk.js';
+import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 
 // ─── File-type tint ramp: the categorical data tokens (NEVER the brand cyan) ──
 export type NockerlTreeFileType = 'folder' | 'typescript' | 'kotlin' | 'json' | 'css' | 'image' | 'default';
@@ -97,16 +98,16 @@ export const NOCKERL_TREE_STYLES = `
   min-height: calc(var(--space-6) + var(--space-1)); padding-right: var(--space-3);   /* 28: dense tree row */
   background: transparent; color: var(--color-on-card); cursor: pointer; user-select: none;
   transition: background-color .12s, filter .12s, transform .12s var(--motion-easing-standard); }
-.nk-tree__row:hover:not(.nk-tree__row--disabled) { background: var(--color-surface-highlight); }
+.nk-tree__row:hover:not(.nk-tree__row--disabled) { background: ${UNDER_THE_MOUSE}; }
 .nk-tree__row:active:not(.nk-tree__row--disabled) { transform: scale(.995);
-  background: color-mix(in srgb, var(--color-surface-highlight) 50%, transparent); }
+  background: ${PRESSED}; }
 .nk-tree__row:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 /* SELECTED: a thin cyan ring + the selected file's own icon/label cyan. NO wash, no left
    rail (LAW 6, reduce-fills: selection reads by outline + ink, never a fill and never a
    vertical stripe). The ring is an INSET box-shadow at the selection weight, so it costs no
-   layout box and the row never shifts. Hover keeps the neutral surface highlight. */
+   layout box and the row never shifts. Under the mouse it has the same ground as any other row. */
 .nk-tree__row--selected { box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
-.nk-tree__row--selected:hover:not(.nk-tree__row--disabled) { background: var(--color-surface-highlight); }
+.nk-tree__row--selected:hover:not(.nk-tree__row--disabled) { background: ${UNDER_THE_MOUSE}; }
 .nk-tree__row--disabled { cursor: not-allowed; opacity: .5; }    /* inert but still legible */
 
 /* Indent rails: one cell per ancestor depth, each a vertical GUIDE LINE on the divider. */
