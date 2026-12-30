@@ -13,6 +13,7 @@ import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { nockerlLanguageLabel } from '../languageLabel.js';
 import { languageSign } from '../languageSign.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlLanguageBadge } from '../primitives/LanguageBadge.js';
@@ -54,7 +55,7 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
 export const CODE_FRAME_STYLES = `
 /* gutter: the room for what stands in front of the lines. start: where a line begins. bar: the small space in the bars at the top
    and at the bottom. hit: how far the copy button reaches beyond its sign. */
-.nk-code { --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt);
+.nk-code { ${IS_SOLID} --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt);
   --nk-code-gutter: var(--space-0); --nk-code-start: var(--nk-code-side); --nk-code-bar: 6px; --nk-code-hit: 6px;
   position: relative; box-sizing: border-box; width: 100%; min-width: 0; overflow: clip; scroll-margin: var(--space-4);
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);

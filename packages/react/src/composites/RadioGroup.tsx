@@ -50,6 +50,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export type RadioSize = 'sm' | 'md';
 
@@ -186,6 +187,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 
 /* ── CARD variant: the same circle, lifted into a selectable card ───────────── */
 .nk-ro--card {
+  ${IS_SOLID}
   align-items: flex-start; gap: var(--space-3);
   padding: var(--space-4); border-radius: var(--radius-card);
   background: var(--color-card-surface1);

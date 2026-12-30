@@ -27,6 +27,7 @@ import { NockerlProgressTrack, type ProgressTone } from '../primitives/ProgressT
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export interface NockerlNodeMetric {
   /** What is measured, like "Memory". */
@@ -62,6 +63,7 @@ const pressureTone = (ratio: number): ProgressTone => (ratio >= 0.85 ? 'error' :
 // A lifted card cell. Status stays in the dot; the card surface is neutral.
 export const NOCKERL_NODE_CELL_STYLES = `
 .nk-nc {
+  ${IS_SOLID}
   box-sizing: border-box;
   display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
   background: var(--color-card-surface1);

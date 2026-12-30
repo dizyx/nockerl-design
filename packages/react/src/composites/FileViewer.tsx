@@ -15,6 +15,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { isShort, lookOf, pictureSaid, type NockerlFile } from '../file.js';
 import { IF_WIDE, PAGE_HEIGHT, PAGE_WIDTH, WIDE } from '../fileWindow.js';
 import { awake } from '../layers.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { focusIsLost, hasRing } from '../opening.js';
 import type { Room } from '../photoZoom.js';
 import { unseenSaid } from '../unseen.js';
@@ -35,7 +36,7 @@ export interface NockerlFileViewerProps {
 export const NOCKERL_FILE_VIEWER_STYLES = `
 .nk-fv { container: nk-fv / size; position: absolute; inset: 0; overflow: hidden; }
 .nk-fv__dark { position: absolute; inset: 0; background: var(--color-scrim); opacity: 0; }
-.nk-fv__window { position: absolute; top: 0; left: 0; outline: 0; color: var(--color-on-card-alt); }
+.nk-fv__window { ${IS_SOLID} position: absolute; top: 0; left: 0; outline: 0; color: var(--color-on-card-alt); }
 .nk-fv__ground { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--color-card-alt), var(--color-canvas-alt)); }
 .nk-fv__edge { box-sizing: border-box; position: absolute; z-index: 1; inset: 0; border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: inherit; pointer-events: none; }
 .nk-fv__inside { position: absolute; inset: 0; overflow: clip; isolation: isolate; border-radius: inherit; }
