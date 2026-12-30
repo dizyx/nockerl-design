@@ -42,18 +42,29 @@ data class NockerlQuestion(
 /**
  * **Something short to know,** on the line of a [NockerlChatInput]: that a recording gave no text, or that there is no
  * connection. It takes the place of what still runs, until it is gone.
+ *
+ * With a [fullText], a tap on it opens the box, and there stands all of it. It never opens by itself.
  */
 @Immutable
 data class NockerlNotice(
-    /** The words: "The recording gave no text". */
+    /** The words: "The recording gave no text". With a [fullText], two or three are enough. */
     val line: String,
     /** The sign in front of them. An error has one of its own. */
     val icon: ImageVector? = null,
     /** Whether something went wrong. Then it is red. */
     val isError: Boolean = false,
-    /** Shows a small cross, and is called when somebody taps on it. */
+    /** Shows a small cross, and is called when somebody taps on it. While the box is open for it, an arrow stands there. */
     val onDismiss: (() -> Unit)? = null,
-)
+    /** All of it: what has happened, and what somebody can do now. */
+    val fullText: String? = null,
+    /** Whether the box is open for it, when the app keeps track of that. */
+    val expanded: Boolean? = null,
+    /** Called when somebody opens or closes it, and with `false` when it is gone while the box is open for it. */
+    val onExpandedChange: ((Boolean) -> Unit)? = null,
+) {
+    /** Whether there is something to open. */
+    internal val saysMore: Boolean get() = !fullText.isNullOrBlank()
+}
 
 /**
  * **What the round button of a [NockerlChatInput] does,** when that is neither the microphone nor "Send": a check that

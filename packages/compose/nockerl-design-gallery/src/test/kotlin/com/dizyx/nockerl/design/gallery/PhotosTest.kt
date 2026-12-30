@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -18,17 +19,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
@@ -43,6 +53,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** The photos of a message in one strip: where each of them is, and what a finger does. One dp is one pixel. */
 @OptIn(ExperimentalTestApi::class)
@@ -52,6 +63,7 @@ import org.robolectric.annotation.GraphicsMode
 class PhotosTest {
     private var photos by mutableStateOf(Photos.of(Photos.TEN))
     private val opened = mutableListOf<String>()
+    private val tried = mutableListOf<String>()
 
     @Before
     fun host() = declareHostActivity()
@@ -196,6 +208,81 @@ class PhotosTest {
     }
 
     @Test
+    fun `one that has not loaded keeps its place, and a tap tries it again`() {
+        show(470) {
+            val before = pieces()
+            photos = photos.mapIndexed { i, photo -> photo.copy(hasFailed = i == 1) }
+            waitForIdle()
+            assertEquals("all others stand where they stood", before - 1, pieces())
+            assertTrue("in cyan", screenshot().cyanIn(photo(1)) > 20)
+            strip { click(Offset(170f, 60f)) }
+            assertEquals("it does not open", emptyList<String>() to listOf("1"), opened to tried)
+
+            photos = photos.map { it.copy(isLoading = it.hasFailed) }
+            waitForIdle()
+            assertEquals("a gray shape stands there meanwhile", before - 1, pieces())
+            assertEquals("and no words", 0, screenshot().cyanIn(photo(1)))
+            photos = photos.map { it.copy(isLoading = false, hasFailed = false) }
+            waitForIdle()
+            assertEquals("and now it is there", before, pieces())
+        }
+    }
+
+    @Test
+    fun `when another try fails, that is read out, and the first time it is not`() {
+        fun fail(isLoading: Boolean) {
+            photos = Photos.of(Photos.TEN.take(3)) { it.copy(hasFailed = it.id == "1", isLoading = isLoading) }
+        }
+        fail(isLoading = false)
+        show(470) {
+            val place = onNode(hasContentDescription("Photo 1, not loaded, 2 of 3"))
+            place.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+            assertEquals("Try again", place.fetchSemanticsNode().config[SemanticsActions.OnClick].label)
+            place.performClick()
+            fail(isLoading = true)
+            waitForIdle()
+            onNode(hasContentDescription("Photo 1, 2 of 3")).assertExists()
+            fail(isLoading = false)
+            waitForIdle()
+            place.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        }
+    }
+
+    @Test
+    fun `its words have room in each place, or the sign stands there alone`() {
+        val shapes = listOf(Photos.PHONE, 600 to 600, 1080 to 8000)
+        photos = Photos.of(shapes) { it.copy(hasFailed = true) }
+        show(470) {
+            val picture = screenshot()
+            val cyan = shapes.indices.map { picture.cyanIn(photo(it)) > 20 }
+            assertEquals("only the wide one says what a tap does", listOf(false, true, false), cyan)
+            for (i in shapes.indices) assertTrue("$i says what has happened", picture.inkIn(photo(i)).height > 40)
+        }
+    }
+
+    @Test
+    fun `in a low place the words stand beside the sign`() {
+        photos = Photos.of(listOf(1200 to 60)) { it.copy(hasFailed = true) }
+        show(470) {
+            val place = photo(0)
+            assertEquals("44 high, with its edge", 40f, place.height, 0f)
+            val ink = screenshot().inkIn(place)
+            assertTrue("all of it has room: $ink in $place", ink.top > place.top && ink.bottom < place.bottom)
+            assertTrue("a sign and the words: $ink", ink.width > 70)
+            assertTrue("in cyan", screenshot().cyanIn(place) > 20)
+        }
+    }
+
+    @Test
+    fun `when nobody can try it again, it only says what has happened`() {
+        photos = Photos.of(Photos.TEN.take(3)) { it.copy(hasFailed = it.id == "1") }
+        showInChat(content = { NockerlPhotos(photos, Modifier.testTag(STRIP)) }) {
+            onNode(hasContentDescription("Photo 1, not loaded, 2 of 3")).assertIsNotEnabled()
+            assertEquals(0, screenshot().cyanIn(photo(1)))
+        }
+    }
+
+    @Test
     fun `a screen reader hears what each of them shows, and which one it is`() {
         turnScreenReaderOn()
         photos = Photos.of(Photos.TEN.take(3))
@@ -237,8 +324,27 @@ class PhotosTest {
     @androidx.compose.runtime.Composable
     private fun Strip(wide: Int) =
         Box(Modifier.padding(start = 20.dp).widthIn(max = wide.dp)) {
-            NockerlPhotos(photos, Modifier.testTag(STRIP), onOpen = { opened += it })
+            NockerlPhotos(photos, Modifier.testTag(STRIP), onOpen = { opened += it }, onRetry = { tried += it })
         }
+
+    /** The place of one of them, without its edge. */
+    private fun ComposeUiTest.photo(index: Int) =
+        onNode(hasContentDescription("Photo $index", substring = true)).fetchSemanticsNode().place.deflate(2f)
+
+    private fun Bitmap.cyanIn(area: Rect): Int = colors(area).count { Color(it).run { blue - red > 0.35f } }
+
+    /** Where something is written, on a ground that is the same everywhere. */
+    private fun Bitmap.inkIn(area: Rect): Rect {
+        val ground = Color(getPixel(area.left.toInt() + 2, area.center.y.toInt()))
+        val seen =
+            (area.top.toInt() until area.bottom.toInt()).flatMap { y ->
+                (area.left.toInt() until area.right.toInt())
+                    .filter { x ->
+                        abs(Color(getPixel(x, y)).luminance() - ground.luminance()) > 0.06f
+                    }.map { x -> Offset(x.toFloat(), y.toFloat()) }
+            }
+        return Rect(seen.minOf { it.x }, seen.minOf { it.y }, seen.maxOf { it.x } + 1, seen.maxOf { it.y } + 1)
+    }
 
     private fun ComposeUiTest.strip() = onNodeWithTag(STRIP).fetchSemanticsNode().place
 

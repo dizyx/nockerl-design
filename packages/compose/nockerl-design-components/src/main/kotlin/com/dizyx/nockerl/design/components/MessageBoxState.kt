@@ -42,8 +42,10 @@ internal class MessageBoxState(
     /** The jobs in the list, also the ones that are just going. */
     val rows = mutableStateListOf<JobState>()
 
-    /** How high the question is. The next one can be higher, or lower. */
+    /** How high the question is, and all of the notice. The next one can be higher, or lower. */
     val asked = Measured()
+    val told = Measured()
+    private val alone = listOf(asked, told)
 
     /** What it should be open for. */
     private var open by mutableStateOf(open.takeIf(says::has))
@@ -144,9 +146,14 @@ internal class MessageBoxState(
             else -> 0.0
         }
 
-    fun tagOf(content: BoxContent): TagState<*> = if (content == BoxContent.QUESTION) question else running
+    fun tagOf(content: BoxContent): TagState<*> =
+        when (content) {
+            BoxContent.QUESTION -> question
+            BoxContent.NOTICE -> notice
+            BoxContent.JOBS -> running
+        }
 
-    /** How far the box is open for a tag, from 0 to 1. An arrow stands in the place of its time then. */
+    /** How far the box is open for a tag, from 0 to 1. An arrow stands in the place of its time or its cross then. */
     fun isUpFor(tag: TagState<*>): Double =
         heights.tag.at * (BoxContent.entries.firstOrNull { tagOf(it) === tag }?.let(::part) ?: 0.0)
 
@@ -242,7 +249,7 @@ internal class MessageBoxState(
         for (tag in tags) tag.step(waits = tag === tagOf(content) && closes)
         for (row in rows) row.step(isThere = row.isThere || !hasJobs && closes)
         heights.step(isOpen)
-        asked.step()
+        alone.forEach { it.step() }
         change.step(1.0, COMES)
     }
 
@@ -252,7 +259,7 @@ internal class MessageBoxState(
     private fun isStill(): Boolean =
         heights.isStill(isOpen) &&
             change.isStill(1.0) &&
-            asked.isStill(0.5) &&
+            alone.all { it.isStill(0.5) } &&
             tags.all { it.isStill() } &&
             rows.all { it.isStill() }
 
@@ -261,13 +268,13 @@ internal class MessageBoxState(
         heights.rest(isOpen)
         change.rest(1.0)
         before = null
-        asked.rest()
+        alone.forEach { it.rest() }
         tags.forEach { it.rest() }
         rows.removeAll { !it.isThere }
         rows.forEach { it.rest() }
         changed()
         if (hasContent) return
-        asked.forget()
+        alone.forEach { it.forget() }
         rows.forEach { it.forget() }
     }
 
@@ -279,7 +286,8 @@ internal class MessageBoxState(
 
     /** Whatever can start a movement. */
     private fun goals(): List<Any?> =
-        listOf(open, content, asked.goal) + tags.map { it.goals } + rows.map { Triple(it, it.isThere, it.high.goal) }
+        listOf(open, content) + alone.map { it.goal } + tags.map { it.goals } +
+            rows.map { Triple(it, it.isThere, it.high.goal) }
 
     private companion object {
         /** So low the peak is when its tag begins to go. */

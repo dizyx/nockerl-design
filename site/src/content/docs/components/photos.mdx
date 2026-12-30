@@ -73,11 +73,12 @@ fun MessageWithPhotos(pictures: List<Picture>) {
             width = picture.width,
             height = picture.height,
             isLoading = picture.isLoading,
+            hasFailed = picture.hasFailed,
         ) {
             Image(picture.painter, contentDescription = null, contentScale = ContentScale.Crop)
         }
     }
-    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos) }) {
+    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos, onRetry = ::loadAgain) }) {
         Text("Look at the second one first.")
     }
 }
@@ -192,6 +193,7 @@ Each photo:
     { name: 'photos', type: 'List<NockerlPhoto>', required: true, description: 'The photos, from the first to the last.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'onOpen', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a photo when somebody taps on it. Without it, the photo opens as large as the screen.' },
+    { name: 'onRetry', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a photo that has not loaded, when somebody wants to try it again. Without it, its place only says that it has not loaded.' },
   ]}
 />
 
@@ -206,7 +208,8 @@ Each photo:
     { name: 'width', type: 'Int?', default: 'null', description: 'How wide it is in pixels. With both, nothing moves when the photo arrives. Without them, its place is square until the app knows them.' },
     { name: 'height', type: 'Int?', default: 'null', description: 'How high it is in pixels.' },
     { name: 'isLoading', type: 'Boolean', default: 'false', description: 'It is still on its way. A gray shape stands in its place.' },
-    { name: 'isGone', type: 'Boolean', default: 'false', description: 'It is no longer stored, or it could not be loaded.' },
+    { name: 'isGone', type: 'Boolean', default: 'false', description: 'It is no longer stored. Its place says so, and there is nothing to try again.' },
+    { name: 'hasFailed', type: 'Boolean', default: 'false', description: 'It could not be loaded. Its place says so, and a tap tries it again, with <code>onRetry</code>. As soon as it is on its way again, it is <code>isLoading</code>.' },
     { name: 'content', type: '@Composable () -> Unit', required: true, description: 'The picture itself, as an <code>Image</code> with <code>ContentScale.Crop</code>. It gets the size that it has to fill: a small one in its place, and a large one for the screen.' },
   ]}
 />
@@ -240,8 +243,8 @@ Each photo:
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Moving the strip:** on the web two round buttons, a trackpad and the arrow keys. On Kotlin a swipe, and a number says how many photos there are.
-- **While a photo loads,** the web sees that by itself. On Kotlin, the app says it with `isLoading`.
-- **One that has not loaded** can be tried again only on the web so far. On Kotlin, `isGone` stands for it as well.
+- **While a photo loads, and when it has not loaded,** the web sees that by itself. On Kotlin, the app says it with `isLoading` and
+  `hasFailed`, and loads it again when `onRetry` is called. Without `onRetry`, a place only says "Not loaded".
 - **The place that a photo grows out of:** `placeOf` on the web, `nockerlPhotoPlace` on Kotlin.
 - **With the keyboard,** the strip is one stop on the web. On Kotlin, each photo is one.
 - **Swift** has neither of the two yet.

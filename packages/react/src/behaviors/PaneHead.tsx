@@ -30,7 +30,7 @@ export const PANE_HEAD_STYLES = `
 .nk-pnh { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; height: 72px; padding-inline-start: var(--space-3); color: var(--color-on-card-muted); }
 /* The ring of the keyboard has some room around a word. */
 .nk-pnh__words { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: var(--space-2); margin: 0; margin-inline-start: calc(-1 * var(--space-1)); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
-.nk-pnh__word { all: unset; padding-inline: var(--space-1); border-radius: var(--radius-control); font: var(--font-weight-light) var(--font-size-20)/var(--font-line-height-36) var(--font-family-sans); }
+.nk-pnh__word { all: unset; box-sizing: border-box; padding-inline: var(--space-1); border-radius: var(--radius-control); font: var(--font-weight-light) var(--font-size-20)/var(--font-line-height-36) var(--font-family-sans); }
 button.nk-pnh__word { cursor: pointer; }
 .nk-pnh__word--on { color: var(--color-accent-primary); font-size: var(--font-size-32); font-weight: var(--font-weight-extralight); }
 .nk-pnh__word small { margin-inline-start: var(--space-2); color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
