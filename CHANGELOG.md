@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.12.0
 
-Released 2026-12-31. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
+Released 2026-12-30. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
 
 ### React
 
