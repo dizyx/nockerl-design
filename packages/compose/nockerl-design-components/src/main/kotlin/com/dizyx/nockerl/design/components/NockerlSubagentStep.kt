@@ -217,8 +217,7 @@ private fun toneOf(
     colors: NockerlColors,
 ): Color =
     when {
-        kind == NockerlSubagentStepKind.THOUGHT -> signInk(colors.thinking, part = 0.6f, colors)
-        tool == NockerlSubagentStepStatus.DONE -> colors.onCardMuted
+        kind == NockerlSubagentStepKind.THOUGHT || tool == NockerlSubagentStepStatus.DONE -> colors.onCardMuted
         tool == NockerlSubagentStepStatus.FAILED -> colors.statusError
         else -> colors.accentPrimary
     }

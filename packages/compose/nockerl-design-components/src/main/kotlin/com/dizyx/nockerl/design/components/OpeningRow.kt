@@ -81,7 +81,7 @@ internal fun OpeningRow(
                 imageVector = sign,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp.grownWith(LETTERS)),
-                tint = signInk(colors.family.agent, part = 0.65f, colors),
+                tint = colors.onCardMuted,
             )
             Text(text = word, style = small, fontWeight = FontWeight.Normal, color = colors.onCard)
             if (fact == null) {

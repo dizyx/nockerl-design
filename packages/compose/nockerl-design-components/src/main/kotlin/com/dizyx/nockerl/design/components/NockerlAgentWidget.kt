@@ -94,10 +94,7 @@ fun NockerlAgentWidget(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    NockerlStatusDot(
-                        status = status.dotStatus,
-                        pulse = animate && status == NockerlSpawnStatus.RUNNING,
-                    )
+                    SpawnDot(status, animate)
                     Text(
                         text = statusLabel ?: status.label,
                         style = MaterialTheme.typography.labelSmall,

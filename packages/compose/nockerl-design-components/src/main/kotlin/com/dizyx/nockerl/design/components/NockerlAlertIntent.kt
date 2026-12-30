@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -33,14 +35,15 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * - Cyan is reserved for [INFO] ONLY (design-laws §10): the canonized info
  *   mapping on every platform is `accentPrimary` (Voice uses the same accent
  *   slot; there is no separate info-status token by design).
+ * - [SUCCESS] is gray (`onCardMuted`): nobody has to look at what went well.
  * - [NOTICE] is the sanctioned warm accent (`accentWarm`), a non-status tone.
- * - All other warms are status signals ([SUCCESS] / [WARNING] / [DANGER]).
+ * - [WARNING] and [DANGER] are the status signals.
  */
 enum class NockerlAlertIntent {
     /** Informational: brand cyan (`accentPrimary`). */
     INFO,
 
-    /** Success: `statusSuccess`. */
+    /** It went well: gray (`onCardMuted`). */
     SUCCESS,
 
     /** Warning: `statusWarning`. */
@@ -57,11 +60,14 @@ enum class NockerlAlertIntent {
     fun color(colors: NockerlColors): Color =
         when (this) {
             INFO -> colors.accentPrimary
-            SUCCESS -> colors.statusSuccess
+            SUCCESS -> colors.onCardMuted
             WARNING -> colors.statusWarning
             DANGER -> colors.statusError
             NOTICE -> colors.accentWarm
         }
+
+    /** The ink of a title in this intent. What went well has a title like any other heading. */
+    internal fun titleInk(colors: NockerlColors): Color = if (this == SUCCESS) colors.onCard else color(colors)
 
     /**
      * The intent's soft wash: the dedicated soft token where one exists
@@ -72,7 +78,7 @@ enum class NockerlAlertIntent {
         when (this) {
             INFO -> colors.accentPrimarySoft
             NOTICE -> colors.accentWarmSoft
-            SUCCESS -> colors.statusSuccess.copy(alpha = ALERT_SOFT_WASH_ALPHA)
+            SUCCESS -> colors.onCardMuted.copy(alpha = ALERT_SOFT_WASH_ALPHA)
             WARNING -> colors.statusWarning.copy(alpha = ALERT_SOFT_WASH_ALPHA)
             DANGER -> colors.statusError.copy(alpha = ALERT_SOFT_WASH_ALPHA)
         }
@@ -103,6 +109,9 @@ internal const val ALERT_SOFT_WASH_ALPHA = 0.16f
  * CANVAS ink (the dark ground), a whisper of neutral drop shadow below and a
  * stronger top catch-light above, a small dimensional coin.
  *
+ * What went well ([NockerlAlertIntent.SUCCESS]) has no color. Its coin is as gray
+ * as the tile of a tool, with a light sign, raised or sunk.
+ *
  * Decorative by design: the HOST alert carries the semantic text, so the disc
  * itself exposes no accessibility content.
  *
@@ -115,7 +124,7 @@ internal const val ALERT_SOFT_WASH_ALPHA = 0.16f
  *
  * @param intent the alert intent (drives fill + glyph).
  * @param modifier outer modifier.
- * @param color override the fill (defaults to the intent hue).
+ * @param color override the fill. Without one it is the hue of the [intent].
  * @param inset render as the recessed well (glyph carries the color) instead of
  *   the raised filled coin.
  */
@@ -123,10 +132,12 @@ internal const val ALERT_SOFT_WASH_ALPHA = 0.16f
 fun NockerlStatusDisc(
     intent: NockerlAlertIntent,
     modifier: Modifier = Modifier,
-    color: Color = intent.color(LocalNockerlColors.current),
+    color: Color = Color.Unspecified,
     inset: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
+    val isGray = intent == NockerlAlertIntent.SUCCESS && color.isUnspecified
+    val hue = color.takeOrElse { intent.color(colors) }
     if (inset) {
         // The RECESSED well: wash + whisper border + inner top shade; the intent
         // hue rides the GLYPH. No drop shadow, no catch-light. It sinks.
@@ -135,15 +146,15 @@ fun NockerlStatusDisc(
                 modifier
                     .size(DISC_SIZE)
                     .nockerlRecessedSurface(shape = CircleShape)
-                    .background(color = intent.softColor(colors), shape = CircleShape)
-                    .border(1.dp, color.copy(alpha = INSET_BORDER_ALPHA), CircleShape),
+                    .background(if (isGray) colors.cardSurface3 else intent.softColor(colors), CircleShape)
+                    .border(1.dp, hue.copy(alpha = INSET_BORDER_ALPHA), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = intent.icon,
                 contentDescription = null, // decorative: the host carries the text
                 modifier = Modifier.size(DISC_ICON_SIZE),
-                tint = color,
+                tint = if (isGray) colors.onCard else hue,
             )
         }
         return
@@ -154,7 +165,7 @@ fun NockerlStatusDisc(
                 .size(DISC_SIZE)
                 .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
                 // The intent fill…
-                .background(color = color, shape = CircleShape)
+                .background(color = if (isGray) colors.cardSurface3 else hue, shape = CircleShape)
                 // …then the coin's catch-light on top: STRONGER than a card's, the
                 // core-white primitive at the canon 28% mix (clips to the circle).
                 .nockerlLitSurface(
@@ -167,7 +178,7 @@ fun NockerlStatusDisc(
             imageVector = intent.icon,
             contentDescription = null, // decorative: the host alert carries the text
             modifier = Modifier.size(DISC_ICON_SIZE),
-            tint = colors.canvas,
+            tint = if (isGray) colors.onCard else colors.canvas,
         )
     }
 }

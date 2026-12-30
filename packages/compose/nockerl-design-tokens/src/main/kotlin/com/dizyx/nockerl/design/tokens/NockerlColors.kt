@@ -210,8 +210,8 @@ data class NockerlColors(
     /** Low-alpha [accentWarm] tint (the notice wash). */
     val accentWarmSoft: Color,
     /**
-     * What an agent thinks before it answers: purple, the same in both themes. Only for that, so
-     * that nobody takes it for a subagent (orange) or for something that waits (amber).
+     * A purple, the same in both themes. No part uses it any more: what an agent thinks before it
+     * answers is as gray as every other card.
      */
     val thinking: Color,
     // ── Engine / harness identity ────────────────────────────────────────────

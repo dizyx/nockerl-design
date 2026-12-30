@@ -273,9 +273,9 @@ fun GalleryRecordingHudPhaseHeights() {
 }
 
 /**
- * Recording HUD · Result: the SUCCESS phase, a statusSuccess checkmark +
- * "Pasted" (or "Copied"), dropping the dot/timer/meter (like transcribing); the §2
- * accent edge stays. Constant-height band; only width differs.
+ * Recording HUD · Result: the SUCCESS phase, a cyan checkmark + "Pasted" (or
+ * "Copied"), dropping the dot/timer/meter (like transcribing); the §2 accent
+ * edge stays. Constant-height band; only width differs.
  */
 @ShowkaseComposable(name = "RecordingHud · Result", group = GROUP)
 @Preview

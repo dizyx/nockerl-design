@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -25,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlThinking
-import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -145,7 +143,7 @@ class ThinkingTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxxhdpi")
-    fun `it is purple, and its words can be read`() {
+    fun `it is as gray as a tool, and its words can be read`() {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
             showInChat(mode, density = 4f, content = {
                 NockerlThinking(detail = "42 words", text = "Hm, hm", defaultExpanded = true)
@@ -160,10 +158,9 @@ class ThinkingTest {
                 ) = Rect(left * 4f, top * 4f, right * 4f, bottom * 4f)
                 // The sign is in the middle of the tile, and that is round and 24 dp wide.
                 val (tile, sign) = picture.groundAndInk(area(17, 17, 31, 31))
-                assertEquals("$mode", listOf(colors.thinking, NockerlDarkColors.canvas), listOf(tile, sign))
+                assertEquals("$mode", listOf(colors.cardSurface3, colors.onCard), listOf(tile, sign))
                 val (ground, ink) = picture.groundAndInk(area(46, 14, 98, 34))
-                val wash = colors.thinking.copy(alpha = 0.08f).compositeOver(colors.cardAlt)
-                assertEquals("$mode", wash, ground)
+                assertEquals("$mode", colors.cardAlt, ground)
                 assertTrue("$mode, title: ${contrast(ground, ink)}", contrast(ground, ink) > 7f)
                 // The gray of the dark theme has 4.4 here.
                 val detail = picture.contrastIn(area(104, 14, 150, 34))
