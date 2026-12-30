@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -42,7 +41,8 @@ import com.dizyx.nockerl.design.tokens.Space
 
 /**
  * Some words with an arrow, above or below what they open: "Show the whole result". What shows a touch reaches a little
- * further than the words, and what feels it further still. None of it takes any room, apart from [AROUND] above them.
+ * further than the words. A finger that comes close to them is enough, as for everything small on Android, unless it is
+ * on something else, like a link in the line above. None of it takes any room, apart from [AROUND] above them.
  *
  * @param said what a screen reader says instead of the [words].
  * @param button for what feels the touch, for example to bring the keyboard there.
@@ -96,7 +96,6 @@ internal fun MoreButton(
             modifier =
                 button
                     .matchParentSize()
-                    .requiredSizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .semantics {
                         contentDescription = said
                         stateDescription = if (isOpen) "Expanded" else "Collapsed"

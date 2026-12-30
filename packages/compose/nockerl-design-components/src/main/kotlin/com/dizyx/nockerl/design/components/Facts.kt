@@ -327,13 +327,15 @@ private fun FactContent(
             Text(if (value == null) "Not set" else "Empty", style = look.words, color = colors.onCardMuted)
 
         kind == FactValue.BOX ->
-            NockerlCodeBlock(
-                code = value,
-                wrap = true,
-                maxLines = maxLines,
-                copyText = item.copyText,
-                size = NockerlCodeBlockSize.SLIM,
-            )
+            CompositionLocalProvider(LocalOthersAreNear provides true) {
+                NockerlCodeBlock(
+                    code = value,
+                    wrap = true,
+                    maxLines = maxLines,
+                    copyText = item.copyText,
+                    size = NockerlCodeBlockSize.SLIM,
+                )
+            }
 
         else ->
             CutText(
@@ -360,13 +362,15 @@ private fun FactCopy(
     if (kind == FactValue.BOX || kind != FactValue.OWN && value.isNullOrEmpty()) return
     val own = value?.takeIf { !look.isCompact && (kind == FactValue.CODE || it.length > LONG) }
     val text = item.copyText ?: own ?: return
-    CopySign(
-        text = { text },
-        name = "Copy ${item.label}",
-        color = LocalNockerlColors.current.onCardMuted,
-        sign = look.sign,
-        size = look.button,
-    )
+    CompositionLocalProvider(LocalOthersAreNear provides true) {
+        CopySign(
+            text = { text },
+            name = "Copy ${item.label}",
+            color = LocalNockerlColors.current.onCardMuted,
+            sign = look.sign,
+            size = look.button,
+        )
+    }
 }
 
 /** From here on, somebody may want to copy a text. */

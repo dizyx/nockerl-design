@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -17,8 +18,10 @@ import kotlin.math.roundToInt
 
 /**
  * For "Show all" at the end of something long: the rest of it unfolds above the button, as fast as everything else opens,
- * and folds up again. All of it exists from the tap that opens it until it is closed again. While it closes, the button
- * stays below the finger.
+ * and folds up again. All of it exists from the tap that opens it until it is closed again.
+ *
+ * While it opens, what somebody has read stays where it is, and the rest comes below it, in every kind of list. While it
+ * closes, the button stays below the finger.
  */
 @Stable
 internal class Unfolding(
@@ -41,12 +44,31 @@ internal class Unfolding(
         part: Float = this.part,
     ): Int = (rest * (1 - part)).roundToInt()
 
-    suspend fun goTo(isOpen: Boolean) {
-        val goal = if (isOpen) 1f else 0f
-        if (part == goal) return
-        if (isOpen) place.willChange() else place.willCloseAbove()
-        animate(part, goal, animationSpec = OPENING) { next, _ ->
-            if (!isOpen) place.closesAbove(less = hidden(part = next) - hidden())
+    suspend fun goTo(isOpen: Boolean) = if (isOpen) open() else close()
+
+    private suspend fun open() {
+        if (part == 1f) return
+        place.willChange()
+        animate(part, 1f, animationSpec = OPENING) { next, _ -> showsMore(next) }
+        // With the animations of the system off, there was only one picture, and it has not shown more than one pixel.
+        while (part < 1f) withFrameNanos { showsMore(1f) }
+    }
+
+    /** All that is new comes below the lines that are there already, so for a list it opens below them. */
+    private fun showsMore(next: Float) {
+        val more = hidden() - hidden(part = next)
+        if (more <= 0) {
+            part = next
+        } else {
+            place.growBelow(more) { part = if (it == more) next else part + it / rest.toFloat() }
+        }
+    }
+
+    private suspend fun close() {
+        if (part == 0f) return
+        place.willCloseAbove()
+        animate(part, 0f, animationSpec = OPENING) { next, _ ->
+            place.closesAbove(less = hidden(part = next) - hidden())
             part = next
         }
     }

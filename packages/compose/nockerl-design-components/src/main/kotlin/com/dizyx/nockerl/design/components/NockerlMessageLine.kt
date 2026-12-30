@@ -9,20 +9,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -105,7 +110,7 @@ private class LineRows(
     side: Alignment.Horizontal,
 ) {
     /** What belongs together, like a word with a time, or one button. */
-    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, side, fills = false)
+    val things = RowsLayout(gap = Space.space4, betweenRows = BETWEEN_ROWS, side, fills = false)
 
     /** A word, and what else there is to say. */
     val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, side, fills = false)
@@ -172,7 +177,8 @@ internal fun ActionWord(
     val colors = LocalNockerlColors.current
     val ink = if (action.enabled) colors.onCanvas else colors.onCanvas.copy(alpha = DISABLED_ALPHA)
     val touches = remember { MutableInteractionSource() }
-    Box {
+    var isBelowOthers by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.onPlaced { isBelowOthers = it.positionInParent().y > 0f }) {
         Row(
             modifier = Modifier.padding(vertical = LINE_ROOM).clearAndSetSemantics {},
             horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -197,7 +203,7 @@ internal fun ActionWord(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
+                    .forAFinger(isBelowOthers)
                     .semantics { text = AnnotatedString(said) }
                     .clickable(
                         interactionSource = touches,
@@ -221,6 +227,19 @@ private fun LineSign(
     // The word beside it says the same.
     Icon(imageVector = sign, contentDescription = null, modifier = Modifier.size(SIGN.grown()), tint = color)
 }
+
+/**
+ * As large as a finger needs it, around the middle of the place it was given. When the line breaks into rows, there are
+ * other words above. Then it begins half way to them, so that a finger on one of them never hits what is below it.
+ */
+private fun Modifier.forAFinger(isBelowOthers: Boolean): Modifier =
+    layout { measurable, place ->
+        val beside = maxOf(0, FINGER.roundToPx() - place.maxWidth) / 2
+        val below = maxOf(0, FINGER.roundToPx() - place.maxHeight) / 2
+        val above = if (isBelowOthers) minOf(below, BETWEEN_ROWS.roundToPx() / 2) else below
+        val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * beside, place.maxHeight + above + below))
+        layout(place.maxWidth, place.maxHeight) { larger.place(-beside, -above) }
+    }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
 internal fun Modifier.beyond(
@@ -300,6 +319,8 @@ internal val LINE_ROOM = 2.dp
 private val SIGN = 13.dp
 
 internal val STATUS_DOT = 7.dp
+
+private val BETWEEN_ROWS = Space.space2
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp

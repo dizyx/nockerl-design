@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +58,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -433,6 +436,31 @@ class KeyValueTest {
                 button("Show all").performTouchInput { click(center + away) }
                 waitForIdle()
                 button("Show less").assertExists()
+            }
+        }
+    }
+
+    @Test
+    fun `where copy signs are close to each other, the one that is nearest to the finger copies`() {
+        val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
+        // The third one stands in a box, which has a sign of its own.
+        val values = listOf("/a/b.txt", "compose", "one\ntwo", "quick", "main")
+        val facts = values.mapIndexed { i, it -> NockerlKeyValueItem("fact $i", it, mono = true, copyText = it) }
+        show(COMPACT, ALIGNED, 387, *facts.toTypedArray()) {
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true) and IS_BUTTON)
+            val signs = buttons.fetchSemanticsNodes().map { it.place.center }.sortedBy { it.y }
+            assertEquals("$signs", values.size, signs.size)
+            assertEquals("22 from one to the next", 22f, signs[1].y - signs[0].y, 0f)
+            for (y in signs.first().y.toInt() - 20..signs.last().y.toInt() + 20) {
+                val far = signs.map { abs(it.y - y) }
+                val (nearest, second) = far.sorted()
+                // Half way between two of them, both are right.
+                if (second - nearest <= 2) continue
+                clipboard.setPrimaryClip(ClipData.newPlainText("", "nothing"))
+                onRoot().performTouchInput { click(Offset(signs.first().x, y.toFloat())) }
+                waitForIdle()
+                val copied = clipboard.primaryClip?.getItemAt(0)?.text.toString()
+                assertEquals("at $y of ${signs.map { it.y }}", values[far.indexOf(nearest)], copied)
             }
         }
     }
