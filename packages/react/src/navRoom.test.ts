@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { DOTS, LOGO, PLUS, signsOf, type NockerlNavStop } from './navLine.js';
-import { acrossTheTop, downTheSide, placeOf, roomOn } from './navRoom.js';
+import { acrossTheTop, downTheSide, hasTwoPages, placeOf, roomOn, secondWidth } from './navRoom.js';
 
 const stops = (...names: string[]): NockerlNavStop[] => names.map((name) => ({ id: name.toLowerCase(), name }));
 
@@ -125,4 +125,19 @@ test('whoever has no sign of his own is behind the dots, or behind the plus', ()
   const few = roomOn({ ...signsOf(stops('Greenhouse')), hasPlus: true }, 1280, 800, 'pond');
   expect(placeOf(few, 'pond')).toBe(few.at.get(PLUS.id)!);
   expect(placeOf({ at: new Map() }, 'pond')).toBe(34);
+});
+
+test('two pages share what is beside the line, and the first one keeps more of it for as long as that goes', () => {
+  // The window, where the first page begins, how wide the second one is, and how much is left for the first one.
+  const table = [[1680, 76, 560, 1012], [1440, 400, 528, 480], [1280, 76, 560, 612], [1280, 400, 368, 480], [1152, 400, 360, 360], [1000, 76, 412, 480]];
+  for (const [width, from, second, first] of table) expect([width, from, secondWidth(width!, from!), width! - from! - secondWidth(width!, from!) - 32]).toEqual([width, from, second, first]);
+  const few = { ...signsOf(stops('Greenhouse', 'Inbox')), hasPlus: true };
+  const fits = (width: number, isOut: boolean): boolean => hasTwoPages(roomOn(few, width, 800, 'greenhouse', 'inbox'), isOut);
+  expect([[999, false], [1000, false], [1000, true], [1151, true], [1152, true]].map(([width, isOut]) => fits(width as number, isOut as boolean))).toEqual([false, true, false, false, true]);
+});
+
+test('neither the open page nor the one beside it leaves the line', () => {
+  const beds = signsOf(Array.from({ length: 40 }, (_, i) => ({ id: `${i}`, name: `Bed ${i}` })));
+  const { at } = roomOn({ ...beds, hasPlus: true }, 1280, 800, '38', '39');
+  expect([at.has('38'), at.has('39')]).toEqual([true, true]);
 });

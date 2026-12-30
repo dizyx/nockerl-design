@@ -11,11 +11,11 @@
 import { appendFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 import { compare } from './compare';
 import type { Scene } from './scene';
 import { SCENES } from './scenes';
-import { serve } from './serve';
+import { openCamera, serve } from './serve';
 import { seeAll, WINDOW } from './whole';
 
 export const APPROVED = join(import.meta.dir, 'approved');
@@ -84,7 +84,7 @@ if (import.meta.main) {
   await Promise.all(['before', 'after', 'difference'].map((folder) => mkdir(join(OUT, folder), { recursive: true })));
 
   const server = await serve('page.tsx');
-  const browser = await chromium.launch();
+  const browser = await openCamera();
   const found: { file: string; what: string }[] = [];
   const waiting = [...shots];
   await Promise.all(

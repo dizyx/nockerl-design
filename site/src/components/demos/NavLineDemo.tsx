@@ -1,5 +1,6 @@
 /**
  * NavLineDemo: the frame of an app with six projects. A click on a sign opens its page, one on the line brings all names, and one on the plus all projects.
+ * Whoever stays on a project can put it somewhere else.
  */
 import { useState } from 'react';
 import {
@@ -95,7 +96,7 @@ export default function NavLineDemo() {
   };
   return (
     <div className="nk-nld__stage">
-      <NockerlNavLine projects={onLine.map((id) => isSeen(ALL.find((one) => one.id === id)!))} places={PLACES.map(isSeen)} groups={GROUPS} open={open} onOpen={go} onAdd={add} onClose={close}>
+      <NockerlNavLine projects={onLine.map((id) => isSeen(ALL.find((one) => one.id === id)!))} places={PLACES.map(isSeen)} groups={GROUPS} open={open} onOpen={go} onAdd={add} onClose={close} onMove={setOnLine}>
         {(id) => <Page id={id} />}
       </NockerlNavLine>
       <style>{STYLES}</style>

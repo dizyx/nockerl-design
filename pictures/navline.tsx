@@ -25,26 +25,38 @@ export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
   deaf?: boolean;
   adds?: boolean;
   closes?: boolean;
+  /** Somebody can change the order, and whether the app takes it. */
+  moves?: boolean | 'deaf';
+  /** A place opens beside what is open, and goes with a second click. This one is there from the beginning. */
+  beside?: string;
+  opensBeside?: boolean;
 }
 
 const ALL = GROUPS.flatMap(({ projects }) => projects);
 
-function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, ...props }: Shown) {
+function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, beside: other, opensBeside = false, ...props }: Shown) {
   const [open, setOpen] = useState(first);
+  const [beside, setBeside] = useState(other);
   const [added, setAdded] = useState<string[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>([]);
   const linked = ({ id }: NockerlNavStop) => ({ ...others[id], ...(links && { href: `#${id}` }) });
   const opens = (id: string): void => {
     heard.push(`opens ${id}`);
-    if (!deaf) setOpen(id);
+    if (deaf) return;
+    if (opensBeside && PLACES.some((one) => one.id === id)) return setBeside(id === beside ? undefined : id);
+    setOpen(id);
+    setBeside(undefined);
   };
-  const projects = [...PROJECTS.filter(({ id }) => !only || only.includes(id)), ...added.map((id) => ALL.find((one) => one.id === id)!)].filter(({ id }) => !closed.includes(id));
+  const all = [...PROJECTS.filter(({ id }) => !only || only.includes(id)), ...added.map((id) => ALL.find((one) => one.id === id)!)].filter(({ id }) => !closed.includes(id));
+  const projects = [...order.flatMap((id) => all.filter((one) => one.id === id)), ...all.filter(({ id }) => !order.includes(id))];
   return (
     <NockerlNavLine
       projects={projects.map((one) => ({ ...one, ...linked(one) }))}
       places={PLACES.map((one) => ({ ...one, ...linked(one) }))}
       groups={GROUPS}
       open={open}
+      beside={beside}
       onOpen={opens}
       onAdd={
         adds
@@ -63,6 +75,14 @@ function App({ open: first = 'greenhouse', only, others = {}, links = false, dea
               // The one below comes in its place, or the last one.
               const at = projects.findIndex((one) => one.id === id);
               if (id === open) setOpen((projects[at + 1] ?? projects[at - 1]!).id);
+            }
+          : undefined
+      }
+      onMove={
+        moves
+          ? (ids) => {
+              heard.push(`moves ${ids.join(' ')}`);
+              if (moves !== 'deaf') setOrder(ids);
             }
           : undefined
       }

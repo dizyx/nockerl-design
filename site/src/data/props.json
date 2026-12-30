@@ -3342,11 +3342,18 @@
           "description": "The <code>id</code> of the open project, or of a place."
         },
         {
+          "name": "beside",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of a second page. It stands beside the open one on a card, and has a peak of its own. That needs a window from 1000 on. In a smaller one it stands there alone, because it came later."
+        },
+        {
           "name": "onOpen",
           "type": "(id: string) => void",
           "optional": false,
           "default": null,
-          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>. A click that opens a new tab stays with the browser."
+          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>, or <code>beside</code>. The page that stands beside another one goes with a second click on its sign, and the app hears its <code>id</code> once more for that. A click that opens a new tab stays with the browser."
         },
         {
           "name": "places",
@@ -3374,7 +3381,14 @@
           "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Somebody takes this project off the line, with the x at the end of its row or with the Delete key. The app then opens another one. Without this, nobody can. The last one has no x."
+          "description": "Somebody takes this project off the line, with the x at the end of its row, with the Delete key, or by holding its sign and letting it go far away from the line. The app then opens another one. Without this, nobody can. The last one has no x."
+        },
+        {
+          "name": "onMove",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody has put a project at another place: he has held its sign, or pressed Alt with up or down. It hears the <code>id</code> of every project in the new order, and the app keeps that. Without this, nobody can."
         },
         {
           "name": "defaultOut",

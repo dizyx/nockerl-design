@@ -8,7 +8,7 @@
  * What stands where says navRoom.ts, what the line looks like navShape.ts, and navMovement.ts moves all of it. useNavLine.ts knows what is open and who
  * has room.
  */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavAll } from '../behaviors/NavAll.js';
 import { NavClose } from '../behaviors/NavClose.js';
@@ -24,6 +24,7 @@ import { saidOfSign, type NavSign as Sign, type NockerlNavGroup, type NockerlNav
 import { NavFrameContext } from '../navFrame.js';
 import { hasRing } from '../navMovement.js';
 import { leadsToAll, NAV_HEAD } from '../navRoom.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlFacetedBackground } from '../primitives/FacetedBackground.js';
 
 const NOBODY: readonly NockerlNavStop[] = [];
@@ -55,7 +56,7 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl--top .nk-nl__strip { inset-inline: 0; inset-block: 0 auto; height: ${NAV_HEAD}px; }
 .nk-nl__peak { inset-block-start: calc(-1 * var(--space-6)); inset-inline-start: calc(-1 * var(--space-1)); width: 36px; height: var(--space-12); }
 .nk-nl--top .nk-nl__peak { inset-block-start: calc(-1 * var(--space-1)); inset-inline-start: calc(-1 * var(--space-6)); width: var(--space-12); height: 36px; }
-.nk-nl__signs { margin: 0; padding: 0; list-style: none; }
+.nk-nl__signs { margin: 0; padding: 0; list-style: none; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .nk-nl__signs > li { position: absolute; inset-block-start: calc(-1 * var(--space-6)); inset-inline-start: var(--space-5); margin: 0; padding: 0; }
 .nk-nl--top .nk-nl__signs > li { inset-block-start: calc(${NAV_HEAD / 2}px - var(--space-6)); inset-inline-start: calc(-1 * var(--space-6)); }
 .nk-nl__signs .nk-ns__around { transition: none; }
@@ -68,6 +69,14 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl__cross { position: absolute; inset-block-start: var(--space-0-5); inset-inline-start: calc(var(--nk-nl-row) - 46px); width: 44px; height: 44px; opacity: var(--nk-nl-crosses, 0); }
 /* The list with all projects. Nothing of it is seen beyond the line. */
 .nk-nl__all { position: absolute; inset: 0; visibility: hidden; }
+/* Somebody holds a sign. It has come up on a disc of its own, and nothing says any more what goes on there. */
+.nk-nl--held, .nk-nl--held .nk-nl-stop { cursor: grabbing; }
+.nk-nl__signs > [style*="--nk-nl-up"] .nk-ns { isolation: isolate; }
+.nk-nl--held [data-held] .nk-ns { color: var(--color-on-chrome); }
+.nk-nl--held [data-held] .nk-ns__picture { opacity: 1; }
+.nk-nl__signs .nk-ns::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-pill); outline: var(--border-width-floating) solid var(--color-accent-primary); background: var(--color-chrome-surface); opacity: var(--nk-nl-up, 0); }
+.nk-nl__lets-go { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-on-canvas); color: var(--color-canvas); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: nowrap; opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+.nk-nl__said { ${ONLY_SAID} }
 /* The names lie above the page, and a click beside them only closes them. */
 .nk-nl__beside { position: absolute; z-index: 1; inset: 0; }
 `;
@@ -77,7 +86,15 @@ export interface NockerlNavLineProps {
   projects: readonly NockerlNavStop[];
   /** The `id` of the open project, or of a place. */
   open: string;
-  /** Somebody goes to a page, with its `id`. The app then changes `open`. A click that opens a new tab stays with the browser. */
+  /**
+   * The `id` of a second page. It stands beside the open one on a card, and has a peak of its own. That needs a window from 1000 on. In a smaller one it
+   * stands there alone, because it came later.
+   */
+  beside?: string | undefined;
+  /**
+   * Somebody goes to a page, with its `id`. The app then changes `open`, or `beside`. The page that stands beside another one goes with a second click on its
+   * sign, and the app hears its `id` once more for that. A click that opens a new tab stays with the browser.
+   */
   onOpen: (id: string) => void;
   /** Pages that belong to no project, like the inbox. They stand at the lower end, and in a small window below all names. */
   places?: readonly NockerlNavStop[] | undefined;
@@ -86,10 +103,15 @@ export interface NockerlNavLineProps {
   /** Somebody wants to have this project on the line. The app puts it at the end of `projects` and opens it. Without this, there is no plus. */
   onAdd?: ((id: string) => void) | undefined;
   /**
-   * Somebody takes this project off the line, with the x at the end of its row or with the Delete key. The app then opens another one. Without this, nobody
-   * can. The last one has no x.
+   * Somebody takes this project off the line, with the x at the end of its row, with the Delete key, or by holding its sign and letting it go far away from
+   * the line. The app then opens another one. Without this, nobody can. The last one has no x.
    */
   onClose?: ((id: string) => void) | undefined;
+  /**
+   * Somebody has put a project at another place: he has held its sign, or pressed Alt with up or down. It hears the `id` of every project in the new order,
+   * and the app keeps that. Without this, nobody can.
+   */
+  onMove?: ((ids: string[]) => void) | undefined;
   /**
    * Whether the names stand beside the page in the beginning. That is only so in a window that is wide enough for both, from 1000 on. Without it, they do
    * from 1440 on.
@@ -109,20 +131,24 @@ export interface NockerlNavLineProps {
   style?: CSSProperties | undefined;
 }
 
-export function NockerlNavLine({ projects, open, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, defaultOut, onOutChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
-  const { refs, now, go, choose, close, toggle, pushBack, frame, isReached, hears } = useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, defaultOut, onOutChange });
+export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, defaultOut, onOutChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
+  const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange });
   /** The row with the mouse on it. */
   const [pointed, setPointed] = useState<string>();
   const { room, isOut = false, isAll = false, liesAbove = false } = now ?? {};
   /** One can click on the names. */
   const hasNames = isOut && !isAll;
-  const classes = ['nk-nl', room && (room.isSide ? 'nk-nl--side' : 'nk-nl--top'), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', className];
+  const classes = ['nk-nl', room && (room.isSide ? 'nk-nl--side' : 'nk-nl--top'), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', heldId !== undefined && 'nk-nl--held', className];
   const besideSign = now?.isMirrored ? 'left' : 'right';
   const rowWidth = room && { '--nk-nl-row': `${room.outBase - 24}px` };
   /** The sign with the peak. */
   const lit = room && isAll ? leadsToAll(room) : open;
+  const isOpen = (id: string): boolean => id === open || id === second;
+  const hasPeak = (id: string): boolean => id === lit || id === second;
   const hasCross = ({ kind }: Sign): boolean => !!now?.on.hasCrosses && hasNames && kind === 'project';
-  const isCrossed = (sign: Sign): boolean => hasCross(sign) && (sign.id === open || sign.id === pointed);
+  const isCrossed = (sign: Sign): boolean => hasCross(sign) && (isOpen(sign.id) || sign.id === pointed);
+  /** Each page knows how much room it has beside the line. */
+  const pageOf = useCallback((id: string) => <NavFrameContext value={id === second ? frames?.second : frames?.first}>{children(id)}</NavFrameContext>, [children, second, frames]);
   return (
     <div className={classes.filter(Boolean).join(' ')} style={style} ref={refs.box}>
       <NockerlFacetedBackground bare reduced={!animateBackground} />
@@ -135,7 +161,7 @@ export function NockerlNavLine({ projects, open, onOpen, places = NOBODY, groups
               <path className="nk-nl__sheet" data-part="sheet" />
             </svg>
             {now.room.isSide ? (
-              <NavNames signs={now.seen} open={open} room={now.room} isCrossed={isCrossed} />
+              <NavNames signs={now.seen} isOpen={isOpen} room={now.room} isCrossed={isCrossed} />
             ) : (
               <NavList {...now.on} open={open} room={now.room} isOut={hasNames} onGo={go} onClose={now.on.hasCrosses ? close : undefined} />
             )}
@@ -154,38 +180,42 @@ export function NockerlNavLine({ projects, open, onOpen, places = NOBODY, groups
                 const { id, kind, stop } = item;
                 const leadsToList = kind === 'plus' || (kind === 'dots' && now.room.isSide);
                 return (
-                  <li key={id} data-sign={id} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
-                    <NockerlTooltip text={liesAbove || isOut ? undefined : kind === 'logo' ? 'All names' : stop.name} place={now.room.isSide ? besideSign : 'bottom'}>
+                  <li key={id} data-sign={id} data-held={id === heldId || undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
+                    <NockerlTooltip text={liesAbove || isOut || heldId !== undefined ? undefined : kind === 'logo' ? 'All names' : stop.name} place={now.room.isSide ? besideSign : 'bottom'}>
                       <NavStop
                         sign={item}
-                        isOpen={id === open}
+                        isOpen={isOpen(id)}
                         onGo={go}
                         tabIndex={isReached(id) ? 0 : -1}
                         aria-label={kind === 'logo' ? 'Nockerl, all names' : saidOfSign(item)}
                         {...(kind !== 'project' && kind !== 'place' && { 'aria-expanded': leadsToList ? isAll : isOut })}
                       >
                         {/* The peak of the open one is where its mark would be. */}
-                        <NavSign sign={item} isOpen={id === lit} hasRing={hasRing(item, { room: now.room, open, isOut, isAll })} isMarkAtStart={id === lit && now.room.isSide} />
+                        <NavSign sign={item} isOpen={hasPeak(id)} hasRing={hasRing(item, { room: now.room, open, second, isOut, isAll })} isMarkAtStart={hasPeak(id) && now.room.isSide} />
                       </NavStop>
                     </NockerlTooltip>
                     {now.room.isSide && hasCross(item) && (
                       <span className="nk-nl__cross">
-                        <NavClose sign={item} isOpen={id === open} isShown={isCrossed(item)} onClose={close} />
+                        <NavClose sign={item} isOpen={isOpen(id)} isShown={isCrossed(item)} onClose={close} />
                       </span>
                     )}
                   </li>
                 );
               })}
             </ul>
+            <span className="nk-nl__lets-go" data-part="lets-go" aria-hidden="true">
+              Let go to close it
+            </span>
+            <span className="nk-nl__said" role="status">
+              {said}
+            </span>
           </>
         )}
       </nav>
       {liesAbove && <div className="nk-nl__beside" onClick={pushBack} />}
-      <NavFrameContext value={frame}>
-        <NavPages open={open} ref={refs.page}>
-          {children}
-        </NavPages>
-      </NavFrameContext>
+      <NavPages open={open} beside={second} hasCard={!!now?.hasSecond} isNew={!now} ref={refs.page}>
+        {pageOf}
+      </NavPages>
       <ComponentStyles name="nav-line" css={NOCKERL_NAV_LINE_STYLES} />
     </div>
   );

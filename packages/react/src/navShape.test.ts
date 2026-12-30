@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { largeAt, lineWithPeaks, peakAt, seenAt, straightPieces, type NavPiece } from './navShape.js';
+import { largeAt, lineWithPeaks, peakAt, peakBeside, seenAt, straightPieces, type NavPiece } from './navShape.js';
 
 const gapsOf = (...gaps: [number, number][]): NavPiece[] => gaps.map(([from, to]) => ({ from, to }));
 const pieces = (...gaps: [number, number][]): number[][] => straightPieces(200, gapsOf(...gaps)).map(({ from, to }) => [from, to]);
@@ -78,4 +78,16 @@ test('the names go before the list with all projects comes, and one never sees t
   for (const [out, all, isSide, isBeside, expected] of table) expect([out, all, ...seen(out, all, isSide, isBeside)]).toEqual([out, all, ...expected]);
   // The x comes last, when the line is beyond it.
   expect([0.9, 0.95, 1].map((out) => seenAt(out, 0, { isSide: true, isBeside: true }).crosses)).toEqual([0, 0, 1]);
+});
+
+test('a second peak makes room when the first one comes by, and grows again behind it', () => {
+  const second = peakAt(300);
+  const left = (first: number, part = 1): number => Math.round(peakBeside(second, peakAt(first), part).deep * 10) / 10;
+  expect([100, 252, 264, 276, 300, 336, 400].map((first) => left(first))).toEqual([27, 27, 13.5, 0, 0, 13.5, 27]);
+  expect(left(100, 0.5)).toBe(13.5); // while it comes
+  // Only the foot on its side counts.
+  const leaning = { at: 100, deep: 60, before: 30, after: 190 };
+  expect([302, 46].map((at) => Math.round(peakBeside(peakAt(at), leaning, 1).deep * 10) / 10)).toEqual([13.5, 27]);
+  // One that is flat needs no room.
+  expect(peakBeside(second, { ...peakAt(300), deep: 0 }, 1)).toEqual(second);
 });

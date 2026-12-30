@@ -2,7 +2,7 @@
  * serve.ts: puts a page of this folder together and serves it to the browser.
  */
 import { join } from 'node:path';
-import { chromium, firefox, webkit, type BrowserContextOptions } from 'playwright-core';
+import { chromium, firefox, webkit, type Browser, type BrowserContextOptions } from 'playwright-core';
 
 export async function serve(page: string) {
   const built = await Bun.build({
@@ -22,6 +22,12 @@ export async function serve(page: string) {
     },
   });
 }
+
+/**
+ * The browser that takes the pictures. When something moves, a browser copies what stays and draws only the rest anew. At the edge of that, the finest line of a sign
+ * comes out a little differently, and where the edge is depends on how quick the machine was. So this one draws everything itself each time.
+ */
+export const openCamera = (): Promise<Browser> => chromium.launch({ args: ['--disable-partial-raster'] });
 
 /** The browser of the tests. It is Chromium on GitHub, and `BROWSER=firefox` or `webkit` tries the same in another one. */
 function launch(args: string[]) {

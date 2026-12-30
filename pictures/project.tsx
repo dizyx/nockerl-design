@@ -18,6 +18,8 @@ let heard: string[] = [];
 /** What a test can change: whether there is a line around it, what is open in the beginning, how long the chat is, and what a session does now. */
 export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
   alone?: boolean;
+  /** The project that is open beside this one. */
+  beside?: string;
   tool?: string;
   long?: number;
   state?: NockerlSession['state'];
@@ -58,11 +60,11 @@ function Page({ id, tool: first, long = 0, state, back }: Shown & { id: string }
   );
 }
 
-function App({ alone = false, ...page }: Shown) {
+function App({ alone = false, beside, ...page }: Shown) {
   const [open, setOpen] = useState('greenhouse');
   if (alone) return <Page id="greenhouse" {...page} />;
   return (
-    <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open={open} onOpen={setOpen} onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')} animateBackground={false}>
+    <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open={open} beside={beside} onOpen={setOpen} onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')} animateBackground={false}>
       {(id) => <Page id={id} {...page} />}
     </NockerlNavLine>
   );
