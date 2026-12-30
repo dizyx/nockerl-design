@@ -50,7 +50,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb--named-beside { margin-top: ${LABEL_OUT}; }
 .nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
 /* The sessions reach to the edge of the pill and have its round end, so that nothing in them ever covers the edge. */
-.nk-scb__sessions { position: relative; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
+.nk-scb__sessions { position: relative; box-sizing: border-box; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
 .nk-scb--tools > .nk-scb__sessions { margin-inline-end: calc(-1 * var(--space-1)); }
 /* What goes on fades. */
 .nk-scb__scroll {
