@@ -69,3 +69,175 @@ test('the tip of the line is where the mouse is, and the names come with it', as
   expect(await heard()).toEqual(['opens weather']);
   expect(await tip()).toEqual([71, 228]);
 });
+
+test('at the open one, or at nothing, all names stay', async () => {
+  await show();
+  await pull([44, 200], [180, 90]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await tip(), await page.locator('.nk-nl--out').count()]).toEqual([[], [395, 84], 1]);
+  // Above the page, a click beside them closes them.
+  await page.mouse.click(700, 400);
+  await rests();
+  expect([await tip(), await page.locator('.nk-nl--out').count()]).toEqual([[71, 84], 0]);
+  // Below the last sign there is nothing, so no name is large.
+  await pull([44, 480], [200, 520]);
+  expect(Object.values(await names()).filter(([, isCyan]) => isCyan)).toEqual([]);
+  await page.mouse.up();
+  await rests();
+  expect(await page.locator('.nk-nl--out').count()).toBe(1);
+});
+
+test('a short pull means nothing, and neither does one that is taken back', async () => {
+  await show();
+  await pull([44, 228], [44 + 39, 232]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await tip(), await page.locator('.nk-nl--out').count()]).toEqual([[], [71, 84], 0]);
+  await pull([44, 228], [300, 232]);
+  await page.mouse.move(60, 232, { steps: 6 });
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await tip()]).toEqual([[], [71, 84]]);
+  await pull([44, 228], [300, 232]);
+  await page.keyboard.press('Escape');
+  await rests();
+  expect(await tip()).toEqual([71, 84]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl--out').count()]).toEqual([[], 0]);
+});
+
+test('whoever slides along the line stays at it, and the tip comes out by itself', async () => {
+  await show();
+  await pull([44, 90], [46, 276]);
+  expect(await tip()).toEqual([364, 276]);
+  expect((await names())['pond']![1]).toBe(true);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await tip()]).toEqual([['opens pond'], [71, 276]]);
+  // Back at the open one, nothing has happened.
+  await page.mouse.move(44, 372);
+  await page.mouse.down();
+  await page.mouse.move(44, 320, { steps: 4 });
+  await page.mouse.move(44, 276, { steps: 4 });
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl--out').count()]).toEqual([[], 0]);
+});
+
+test('letting go at the plus brings the list with all projects', async () => {
+  await show();
+  const plus = await page.locator('[data-sign="nockerl:plus"]').boundingBox();
+  await pull([44, 200], [200, plus!.y + 24]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl__all input').count()]).toEqual([[], 1]);
+});
+
+/** The name in the peak across the top: what it says, how large it is, and where its middle and its upper edge are. */
+const inPeak = (): Promise<[string, number, number, number] | undefined> =>
+  page.evaluate(() => {
+    const one = [...document.querySelectorAll<HTMLElement>('[data-in-peak] b')].find((name) => Number(name.style.opacity) > 0);
+    if (!one) return undefined;
+    const { x, y, width, height } = one.getBoundingClientRect();
+    return [one.textContent!, Math.round((height / 38) * 32), Math.round(x + width / 2), Math.round(y)];
+  });
+
+test('across the top one name stands in the peak, and the pill of the open project is gone', async () => {
+  await show(undefined, 411);
+  const at = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>('.nk-nl__signs > li')].map((one) => { const { x, width } = one.getBoundingClientRect(); return [one.dataset['sign']!, Math.round(x + width / 2)]; })));
+  const x = at['pond']!;
+  await pull([x, 27], [x + 4, 54 + 86]);
+  expect(await tip(false)).toEqual([x + 4, 140]);
+  expect((await inPeak())![0]).toBe('Pond');
+  // It is large, and stands right above the finger.
+  const [, size, middle, top] = (await inPeak())!;
+  expect(size).toBeGreaterThan(28);
+  expect([middle, top]).toEqual([x + 4, 63]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await inPeak(), await tip(false)]).toEqual([['opens pond'], undefined, [x, 81]]);
+  // A thumb that only slides along the line has the name below it.
+  await page.mouse.move(at['voice']!, 27);
+  await page.mouse.down();
+  await page.mouse.move(at['watering']!, 30, { steps: 6 });
+  await rests();
+  expect([await tip(false), (await inPeak())!.slice(0, 2)]).toEqual([[at['watering']!, 212], ['Watering', 32]]);
+  await page.mouse.up();
+  await rests();
+  expect(await heard()).toEqual(['opens watering']);
+  // At the dots, all names come.
+  await pull([at['voice']!, 27], [at['nockerl:dots']!, 140]);
+  expect((await inPeak())![0]).toBe('All names');
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl--out').count()]).toEqual([[], 1]);
+});
+
+test('the names can be pushed back, and stay when that was too short', async () => {
+  await show({}, 1500, 800);
+  expect(await tip()).toEqual([395, 84]);
+  await pull([300, 500], [270, 502]);
+  expect(await tip()).toEqual([365, 84]);
+  await page.mouse.up();
+  await rests();
+  expect([await tip(), await heard()]).toEqual([[395, 84], []]);
+  await pull([300, 228], [200, 232]);
+  await page.mouse.up();
+  await rests();
+  // The page has all the room again, and nobody has clicked on the name below the mouse.
+  expect([await tip(), await heard(), await page.evaluate(() => Math.round(document.querySelector('.nk-np')!.getBoundingClientRect().x))]).toEqual([[71, 84], [], 76]);
+});
+
+test('with a finger it is the same, and it feels each sign that it passes', async () => {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: [number, number][]): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y]) => ({ x, y })) });
+  await show(undefined, 800);
+  const ticks = await page.evaluateHandle(() => {
+    const all: number[] = [];
+    navigator.vibrate = (time) => all.push(Number(time)) > 0;
+    return all;
+  });
+  await touch('touchStart', [44, 90]);
+  for (let i = 1; i <= 12; i++) await touch('touchMove', [44 + 14 * i, 90 + 12 * i]);
+  await rests();
+  expect(await tip()).toEqual([212, 234]);
+  await touch('touchEnd');
+  await rests();
+  expect([await heard(), await tip()]).toEqual([['opens weather'], [71, 228]]);
+  // One, and each of the three behind it.
+  expect(await ticks.evaluate((all) => all.splice(0))).toEqual([7, 7, 7, 7]);
+  // Across the top, pushed up again.
+  await show(undefined, 411);
+  await page.locator('[data-sign="nockerl:dots"] .nk-nl-stop').click();
+  await rests();
+  const [, low] = await tip(false);
+  await touch('touchStart', [200, 200]);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', [200, 200 - 12 * i]);
+  await rests();
+  expect(await tip(false)).toEqual([(await tip(false))[0]!, low! - 72]);
+  await touch('touchEnd');
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl--out').count()]).toEqual([[], 0]);
+});
+
+test('from right to left it is mirrored, and with less motion everything is there at once', async () => {
+  await show(undefined, 800, 800, 'rtl');
+  await pull([800 - 44, 300], [800 - 260, 232]);
+  const left = (await edge()).reduce((far, one) => (one[0] < far[0] ? one : far));
+  expect(left.map(Math.round)).toEqual([540, 232]);
+  expect((await names())['weather']![1]).toBe(true);
+  await page.mouse.up();
+  await rests();
+  expect(await heard()).toEqual(['opens weather']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await show();
+  await page.mouse.move(44, 300);
+  await page.mouse.down();
+  await page.mouse.move(260, 232, { steps: 2 });
+  expect(await tip()).toEqual([260, 232]);
+  await page.mouse.up();
+  expect([await heard(), await tip()]).toEqual([['opens weather'], [71, 228]]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+});
