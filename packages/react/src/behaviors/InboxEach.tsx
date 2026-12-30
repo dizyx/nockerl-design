@@ -50,8 +50,8 @@ div.nk-ibe__head { padding-inline-end: calc(16px + var(--space-3)); }
 .nk-ibe__inside { box-sizing: border-box; padding-inline-start: var(--nk-ibe-words); padding-bottom: var(--space-4); }
 .nk-ibe__inside .nk-ibw.nk-ibw { padding-top: 0; }
 .nk-ibe__does { box-sizing: border-box; padding-top: var(--space-3); }
-.nk-ibe__more { box-sizing: border-box; padding-inline-start: var(--nk-ibe-words); padding-bottom: var(--space-2); }
-.nk-ibe .nk-ibe__more .nk-more { margin-top: calc(-1 * var(--space-1)); margin-bottom: 0; color: var(--color-on-card-muted); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+.nk-ibe__more { box-sizing: border-box; padding-top: var(--space-1); padding-inline-start: var(--nk-ibe-words); padding-bottom: var(--space-1); }
+.nk-ibe .nk-ibe__more .nk-more { margin-bottom: 0; color: var(--color-on-card-muted); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-ibe .nk-ibe__more .nk-more svg { width: 16px; height: 16px; stroke-width: 1.5; }
 @media (prefers-reduced-motion: reduce) { .nk-ibe__name, .nk-ibe__head svg { transition: none; } }
 `;
