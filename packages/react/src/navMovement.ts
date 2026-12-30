@@ -125,9 +125,11 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     const { isSide, isBeside, width, height } = room;
     const [part, allPart] = [Math.max(0, out.at), Math.max(0, all.at)];
     const seen = seenAt(part, allPart, room);
+    /** The middle of a line that is sharp, as close to `at` as it gets. */
+    const lineAt = (at: number): number => sharp(at - thick / 2) + thick / 2;
     /** Where the line would be with the names alone. The page makes room for those, and the list with all projects lies above it. */
     const nameBase = room.base + (end.at - room.base) * part;
-    const base = sharp(nameBase + (room.allBase - nameBase) * allPart - thick / 2) + thick / 2;
+    const base = lineAt(nameBase + (room.allBase - nameBase) * allPart);
     const sizeAt = (along: number): number => 1 + GROWS * largeAt(along - (mouse ?? lastMouse)) * Math.max(0, near.at);
     const way = isMirrored ? -1 : 1;
     const toScreen = ([along, away]: NavPoint): [number, number] => {
@@ -158,7 +160,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       if (seen.solid > 0) set(name, 'd', `${pathOf(ground)}Z`);
       styles(name)?.setProperty('opacity', `${seen.solid}`);
     }
-    Object.assign(styles('ground') ?? {}, { width: `${nameBase}px`, opacity: `${seen.ground}` });
+    Object.assign(styles('ground') ?? {}, { width: `${lineAt(nameBase)}px`, opacity: `${seen.ground}` });
     // Nothing of the names is seen beyond the line, and nothing of the list with all projects.
     const clipPath = `polygon(${ground.map((point) => toScreen(point).map((one) => `${one.toFixed(2)}px`).join(' ')).join(',')})`;
     const isThereAt = (is: boolean): string => (is ? 'visible' : '');
@@ -169,7 +171,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     line.style.setProperty('--nk-nl-crosses', `${seen.crosses}`);
     const [x, y] = isSide ? [way * base, peak.at] : [way * peak.at, base];
     styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
-    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? sharp(nameBase - thick / 2) - sharp(room.base - thick / 2) : 0)}px` : '';
+    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0)}px` : '';
 
     for (const { id, sign, grows, ring, row } of drawn) {
       const its = stands.get(id);
