@@ -30,7 +30,7 @@ export const NAV_ALL_STYLES = `
 .nk-na { position: absolute; inset-block-start: 0; inset-inline: var(--space-4); box-sizing: border-box; display: flex; flex-direction: column; padding-top: var(--space-2); color: var(--color-on-chrome); pointer-events: auto; }
 .nk-na--side { inset-inline: ${ALL_NAMES}px auto; }
 /* All organizations stand on one line, also when none of them is large. More than there is room for scroll sideways. */
-.nk-na__groups { flex: 0 0 auto; display: flex; gap: var(--space-5); align-items: baseline; height: var(--space-12); padding-inline: var(--space-3); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
+.nk-na__groups { box-sizing: border-box; flex: 0 0 auto; display: flex; gap: var(--space-5); align-items: baseline; height: var(--space-12); padding-inline: var(--space-3); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
 .nk-na__groups::before { content: "\\200b"; margin-inline-end: calc(-1 * var(--space-5)); font: var(--font-weight-extralight) var(--font-size-32)/var(--space-12) var(--font-family-sans); }
 .nk-na__group { all: unset; cursor: pointer; border-radius: var(--radius-control); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-20)/var(--space-12) var(--font-family-sans); }
 .nk-na__group[aria-pressed="true"] { color: var(--color-accent-primary); font-size: var(--font-size-32); font-weight: var(--font-weight-extralight); }
@@ -40,7 +40,7 @@ export const NAV_ALL_STYLES = `
 .nk-na__field > input { all: unset; flex: 1 1 0; min-width: 0; color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24) var(--font-family-sans); }
 .nk-na__field > input::placeholder { color: var(--color-on-chrome-muted); opacity: 1; }
 .nk-na__field > input::-webkit-search-cancel-button { display: none; }
-.nk-na__rows { flex: 1 1 0; min-height: 0; margin: 0; padding: 0 0 var(--space-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; list-style: none; }
+.nk-na__rows { box-sizing: border-box; flex: 1 1 0; min-height: 0; margin: 0; padding: 0 0 var(--space-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; list-style: none; }
 .nk-na__rows > li { margin: 0; padding: 0; }
 .nk-na__rows > .nk-na__next { margin-top: var(--space-3); }
 .nk-nl-stop.nk-na__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: var(--space-12); padding-inline: var(--space-3); border-radius: var(--radius-control); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); }
@@ -54,7 +54,7 @@ export const NAV_ALL_STYLES = `
 .nk-na__row small { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-na__name, .nk-na__row small { white-space: nowrap; }
 /* Whoever is on the line already is gray here, because the line itself says what goes on there. */
-.nk-na__row--on { color: var(--color-on-chrome-muted); }
+.nk-nl-stop.nk-na__row--on { color: var(--color-on-chrome-muted); }
 .nk-na__row--on .nk-na__sign > span { opacity: .62; }
 .nk-na__check { flex: 0 0 auto; display: block; color: var(--color-accent-primary); }
 `;
