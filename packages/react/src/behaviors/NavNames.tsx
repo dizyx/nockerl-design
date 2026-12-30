@@ -28,6 +28,13 @@ export const NAV_NAMES_STYLES = `
 .nk-nn__who > small { position: absolute; top: 100%; inset-inline: 0; opacity: var(--nk-nl-names, 0); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-nn__who:has(> small) { transform: translateY(calc(-1 * var(--space-2) * var(--nk-nl-names, 0))); }
 .nk-nn__row--open .nk-nn__who > b { color: var(--color-accent-primary); }
+/* Somebody pulls the line, and only the name at his finger is cyan. It gets large there, and large letters are thin. */
+.nk-nn__who > b { transform-origin: 0 50%; }
+.nk-nn__who > b:dir(rtl) { transform-origin: 100% 50%; }
+.nk-nl--pulled .nk-nn__row--open .nk-nn__who > b { color: inherit; }
+.nk-nn .nk-nn__row[data-lit] .nk-nn__who > b { color: var(--color-accent-primary); }
+.nk-nn__row[data-large] .nk-nn__who > b { width: max-content; margin-block: calc(-1 * var(--space-2)); font: var(--font-weight-extralight) var(--font-size-32)/var(--font-line-height-36) var(--font-family-sans); }
+.nk-nn__row[data-large] .nk-nn__who > small { width: max-content; }
 .nk-nn__row--quiet .nk-nn__who > b { color: var(--color-on-chrome-muted); }
 .nk-nn__row--logo .nk-nn__who > b, .nk-nn__head { font: var(--font-weight-extralight) var(--font-size-24)/var(--font-line-height-28) var(--font-family-sans); }
 /* Each thing that goes on has a column of its own, so that one can go down it. */
@@ -59,6 +66,12 @@ export const NAV_NAMES_STYLES = `
 .nk-nl-stop.nk-nn__item { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: 100%; height: var(--space-12); padding-inline: var(--space-5) var(--space-3); }
 .nk-nn__item[aria-current] .nk-nn__who > b { color: var(--color-accent-primary); }
 .nk-nn__item--quiet .nk-nn__who > b { color: var(--color-on-chrome-muted); }
+
+/* The names in the peak. Where one stands and how large it is says navMovement.ts. */
+.nk-nn__in-peak :is(b, small) { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; opacity: 0; white-space: nowrap; }
+.nk-nn__in-peak :is(b, small):dir(rtl) { transform-origin: 100% 0; }
+.nk-nn__in-peak b { color: var(--color-accent-primary); font: var(--font-weight-extralight) var(--font-size-32)/38px var(--font-family-sans); }
+.nk-nn__in-peak small { color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 `;
 
 /** The hand of somebody who waits, or the red x. */
@@ -119,6 +132,21 @@ export function NavNames({ signs, isOpen, room, isCrossed }: NavNamesProps) {
           <Who sign={item} />
           <GoesOn stop={item.stop} />
         </div>
+      ))}
+      <ComponentStyles name="nav-names" css={NAV_NAMES_STYLES} />
+    </div>
+  );
+}
+
+/** The names for the peak of a line that somebody pulls down from the top. Only the one at his finger is seen. */
+export function NavInPeak({ signs }: { signs: readonly Kept<Sign>[] }) {
+  return (
+    <div className="nk-nn__in-peak" aria-hidden="true">
+      {signs.map(({ item: { id, stop, group } }) => (
+        <span key={id} data-in-peak={id}>
+          <b>{stop.name}</b>
+          {group && <small>{group}</small>}
+        </span>
       ))}
       <ComponentStyles name="nav-names" css={NAV_NAMES_STYLES} />
     </div>
