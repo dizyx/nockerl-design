@@ -178,6 +178,11 @@ declare const note: { text: string; sender: string };
 declare function openChat(id: string): void;
 declare function BookIcon(): ReactNode;
 
+// == nav-line
+declare const inboxIcon: ReactNode;
+declare const pond: import('@dizyx/nockerl-react').NockerlNavStop;
+declare function Page(props: { id: string }): ReactNode;
+
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }

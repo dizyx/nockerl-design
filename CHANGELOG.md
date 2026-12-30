@@ -21,7 +21,9 @@ A chat can show a message that came neither from the user nor from the agent: fr
 - **New: the name of a file in a text,** `NockerlFileLink`, in cyan and with the sign of its language. `nockerlFileName` says whether a word in a reply can be one, and at which line: `src/line.ts:31` can, and `v2.8.0`, a path outside of the project and `credentials.json` can't.
 - **New: a page to read,** `density="page"` of a `NockerlProse`: letters of 18, thin headings up to 36 and more room, for a Markdown file that somebody sits down to read. `comfortable` is for a text among other things, and `compact` for a chat, as before.
 - **New: a whole file,** `size="page"` of a `NockerlCodeBlock`: from edge to edge, with larger letters, as high as its place, and it begins at the first of its `highlightLines`.
+- **New, and an early version: `NockerlNavLine`,** the frame of a whole app, as on Android. In place of a bar or a menu there is one thin line with a sign for each project, and at the open one it goes in a peak that points at the page. The signs say what goes on: a ring turns where something works, a yellow hand waits for an answer, a red x has failed, and a number says how much there is to read. A click on the line brings all names, with their organizations. In a wide window they stand beside the page, and in a small one above it. On a phone the line lies across the top. What one can do with it will still change.
 - **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
+- **A `NockerlTooltip` that says what a button is called already is no longer heard twice,** also when the name of the button says more than that: "Greenhouse, 2 to read".
 
 ### Android
 

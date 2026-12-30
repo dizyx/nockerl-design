@@ -1,0 +1,248 @@
+/**
+ * navMovement.ts: moves the line at the side of an app: its peak, its signs, the names beside them, and the page that makes room for those. **One clock
+ * moves all of it,** and each picture is written by hand onto what React has made once. So nothing is drawn anew and nothing is measured meanwhile, and
+ * the clock only runs while something has to move.
+ *
+ * What moves is found by its name: `data-part` for what belongs to the line itself, `data-sign` for each sign, and `data-row` for the name beside it.
+ */
+import type { Kept } from './kept.js';
+import type { NavSign, NavSignKind } from './navLine.js';
+import { NAV_PITCH, placeOf, type NavRoom } from './navRoom.js';
+import { largeAt, lineWithPeaks, peakAt, seenAt, type NavPoint } from './navShape.js';
+import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
+
+/** What the app and the user want right now. */
+export interface NavWanted {
+  room: NavRoom;
+  /** Everything with a sign, also what is on its way out. */
+  signs: readonly Kept<NavSign>[];
+  open: string;
+  /** All names are there. */
+  isOut: boolean;
+  /** From right to left, all of it is mirrored. */
+  isMirrored: boolean;
+}
+
+export interface NavMovement {
+  /** Goes to what is wanted now. In another window everything is there at once. */
+  show: (wanted: NavWanted) => void;
+  /** Somebody has clicked on this sign. The peak goes there at once, and not only when the app has opened that page. */
+  choose: (id: string) => void;
+  /** A mouse is there, along the line, or it has gone. */
+  mouseAt: (along: number | undefined) => void;
+  stop: () => void;
+}
+
+/** The peak runs along the line to another sign, and the signs make room. The line goes out with the names. */
+const RUNS_ALONG: Spring = { stiffness: 420, damping: 0.9 };
+const STAYS_OUT: Spring = { stiffness: 380, damping: 0.9 };
+/** A sign that comes or goes, and its ring. */
+const COMES: Spring = { stiffness: 300, damping: 0.92 };
+const GOES: Spring = { stiffness: 420, damping: 1 };
+
+/** So much of the line is free on both sides of the middle of a sign. A picture and a ring need more than letters. */
+const FREE: Record<NavSignKind, number> = { logo: 20, project: 16, place: 16, dots: 12, plus: 13 };
+const AROUND_PICTURE = 19;
+const AROUND_RING = 20;
+
+/** So much larger a sign is at the mouse, and so small it is when it comes. */
+const GROWS = 0.3;
+const GROWS_FROM = 0.6;
+
+/** Around the open one there is only a ring when its name stands beside it. Without that, its peak says enough. */
+export const hasRing = ({ id, stop }: NavSign, { room, open, isOut }: Pick<NavWanted, 'room' | 'open' | 'isOut'>): boolean => !!stop.works && (id !== open || (isOut && room.isSide));
+
+/** Where a sign is, how much of it is there, and how much of its ring. */
+interface Stands {
+  along: Moving;
+  part: Moving;
+  ring: Moving;
+}
+const still = (at: number): Moving => ({ at, speed: 0 });
+
+/** One that moves, where to, how, and how many pixels that is from 0 to 1. */
+type Move = [one: Moving, to: number, spring: Spring, pixels: number];
+
+/** The elements of one sign: all of it, what gets larger, its ring, and the row with its name. */
+interface Drawn {
+  id: string;
+  sign: HTMLElement;
+  grows: HTMLElement;
+  ring: HTMLElement | null;
+  row: HTMLElement | undefined;
+}
+
+export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => void): NavMovement {
+  const [peak, out, end, near] = [still(0), still(0), still(0), still(0)];
+  const stands = new Map<string, Stands>();
+  let wanted: NavWanted;
+  let moves: Move[] = [];
+  let chosen: string | undefined;
+  let mouse: number | undefined;
+  let lastMouse = 0;
+  let stopClock: (() => void) | undefined;
+  /** How thick the line is, and how many pixels of the screen are one of the page. */
+  let [thick, dense] = [1.5, 1];
+  let parts = new Map<string, HTMLElement | SVGElement>();
+  let drawn: Drawn[] = [];
+
+  /** Finds the elements again after React has drawn something. */
+  function look(): void {
+    parts = new Map([...line.querySelectorAll<HTMLElement | SVGElement>('[data-part]')].map((one) => [one.dataset['part']!, one]));
+    const rows = new Map([...line.querySelectorAll<HTMLElement>('[data-row]')].map((one) => [one.dataset['row']!, one]));
+    drawn = [...line.querySelectorAll<HTMLElement>('[data-sign]')].map((sign) => {
+      const id = sign.dataset['sign']!;
+      return { id, sign, grows: sign.querySelector<HTMLElement>('.nk-ns')!, ring: sign.querySelector<HTMLElement>('.nk-ns__around'), row: rows.get(id) };
+    });
+  }
+
+  /** Where everything belongs. */
+  function aim(): void {
+    const { room, signs, open, isOut } = wanted;
+    moves = [
+      [peak, placeOf(room, chosen ?? open), RUNS_ALONG, 1],
+      [out, Number(isOut), STAYS_OUT, room.outBase - room.base],
+      [end, room.outBase, RUNS_ALONG, 1],
+      [near, Number(mouse !== undefined), RUNS_ALONG, NAV_PITCH],
+    ];
+    for (const { item, gone } of signs) {
+      const { along, part, ring } = stands.get(item.id)!;
+      const at = room.at.get(item.id);
+      if (!gone && at !== undefined) moves.push([along, at, RUNS_ALONG, 1]);
+      moves.push([part, gone ? 0 : 1, gone ? GOES : COMES, NAV_PITCH], [ring, Number(hasRing(item, wanted)), COMES, NAV_PITCH]);
+    }
+  }
+
+  /** Whole pixels of the screen, or letters and lines are not sharp. */
+  const sharp = (at: number): number => Math.round(at * dense) / dense;
+
+  /** One picture. */
+  function draw(): void {
+    const { room, signs, isOut, isMirrored } = wanted;
+    const { isSide, isBeside, width, height } = room;
+    const part = Math.max(0, out.at);
+    const seen = seenAt(part, room);
+    const base = sharp(room.base + (end.at - room.base) * part - thick / 2) + thick / 2;
+    const sizeAt = (along: number): number => 1 + GROWS * largeAt(along - (mouse ?? lastMouse)) * Math.max(0, near.at);
+    const way = isMirrored ? -1 : 1;
+    const toScreen = ([along, away]: NavPoint): [number, number] => {
+      const [x, y] = isSide ? [base + away, along] : [along, base + away];
+      return [isMirrored ? width - x : x, y];
+    };
+    const pathOf = (points: readonly NavPoint[]): string => `M${points.map((point) => toScreen(point).map((one) => one.toFixed(2)).join(' ')).join('L')}`;
+    const set = (name: string, attribute: string, value: string): void => parts.get(name)?.setAttribute(attribute, value);
+    const styles = (name: string): CSSStyleDeclaration | undefined => parts.get(name)?.style;
+
+    // The line, with a gap at each sign, and its peak.
+    const long = isSide ? height : width;
+    const peaks = [peakAt(peak.at)];
+    const gaps =
+      seen.gaps === 0
+        ? []
+        : signs.map(({ item: { id, kind, stop } }) => {
+            const { along, part: its, ring } = stands.get(id)!;
+            const own = stop.picture ? AROUND_PICTURE : FREE[kind];
+            const free = its.at * (own + ring.at * (AROUND_RING - own)) * sizeAt(along.at) * seen.gaps;
+            return { from: along.at - free, to: along.at + free };
+          });
+    set('edge', 'd', lineWithPeaks(long, gaps, peaks).map(pathOf).join(''));
+    // What lies behind it reaches as far as the line. Outside of the window, nobody sees its other edges.
+    const whole = lineWithPeaks(long + 40, [], peaks.map((one) => ({ ...one, at: one.at + 20 })))[0]!.map(([along, away]): NavPoint => [along - 20, away]);
+    const ground: NavPoint[] = [...whole, [long + 20, -base - 20], [-20, -base - 20]];
+    for (const name of ['sheet', 'falls']) {
+      if (seen.solid > 0) set(name, 'd', `${pathOf(ground)}Z`);
+      styles(name)?.setProperty('opacity', `${seen.solid}`);
+    }
+    Object.assign(styles('ground') ?? {}, { width: `${base}px`, opacity: `${seen.ground}` });
+    // Nothing of the names is seen beyond the line.
+    Object.assign(styles('names') ?? {}, {
+      visibility: isOut || part > 0.001 ? 'visible' : '',
+      clipPath: `polygon(${ground.map((point) => toScreen(point).map((one) => `${one.toFixed(2)}px`).join(' ')).join(',')})`,
+    });
+    line.style.setProperty('--nk-nl-names', `${seen.names}`);
+    line.style.setProperty('--nk-nl-ends', `${seen.ends}`);
+    const [x, y] = isSide ? [way * base, peak.at] : [way * peak.at, base];
+    styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
+    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? base - thick / 2 - sharp(room.base - thick / 2) : 0)}px` : '';
+
+    for (const { id, sign, grows, ring, row } of drawn) {
+      const its = stands.get(id);
+      if (!its) continue;
+      const [at, there] = [sharp(its.along.at), Math.min(1, Math.max(0, its.part.at))];
+      const size = (GROWS_FROM + (1 - GROWS_FROM) * its.part.at) * sizeAt(its.along.at);
+      sign.style.transform = isSide ? `translateY(${at}px)` : `translateX(${way * at}px)`;
+      sign.style.opacity = there * seen.signs === 1 ? '' : `${there * seen.signs}`;
+      // Behind the list with all names, neither the keyboard nor a screen reader finds them.
+      sign.style.visibility = !isSide && isOut && seen.signs === 0 ? 'hidden' : '';
+      grows.style.transform = Math.abs(size - 1) < 0.0005 ? '' : `scale(${size.toFixed(4)})`;
+      if (ring) ring.style.opacity = `${Math.max(0, its.ring.at)}`;
+      if (row) Object.assign(row.style, { transform: `translateY(${at}px)`, opacity: there === 1 ? '' : `${there}` });
+    }
+  }
+
+  /** Everything is where it belongs. */
+  function rest(): void {
+    stopClock?.();
+    stopClock = undefined;
+    for (const [one, to] of moves) Object.assign(one, still(to));
+    // When the app has not opened that page until now, the peak goes back to the open one.
+    const isLate = chosen !== undefined && chosen !== wanted.open;
+    chosen = undefined;
+    draw();
+    onRest();
+    if (isLate) go();
+  }
+
+  const isThere = (): boolean => moves.every(([one, to, , pixels]) => isStill(one, to, pixels));
+
+  function go(): void {
+    aim();
+    if (wantsLessMotion() || isThere()) return rest();
+    draw();
+    stopClock ??= play(
+      () => {
+        for (const [one, to, spring] of moves) pull(one, to, spring);
+        return isThere();
+      },
+      draw,
+      rest,
+    );
+  }
+
+  return {
+    show(next) {
+      const before = wanted as NavWanted | undefined;
+      wanted = next;
+      const { room, signs, open, isMirrored } = next;
+      if (before?.open !== open) chosen = undefined;
+      // A new sign grows where it stands, and the others make room for it.
+      for (const { item } of signs) if (!stands.has(item.id)) stands.set(item.id, { along: still(room.at.get(item.id) ?? 0), part: still(0), ring: still(0) });
+      const ids = new Set(signs.map(({ item }) => item.id));
+      for (const id of stands.keys()) if (!ids.has(id)) stands.delete(id);
+      look();
+      if (before?.room.width === room.width && before.room.height === room.height && before.isMirrored === isMirrored) return go();
+      dense = window.devicePixelRatio || 1;
+      // A browser makes an edge as wide as whole pixels of the screen allow, and so does the line.
+      const edge = parts.get('edge')!;
+      edge.style.strokeWidth = '';
+      thick = Math.max(1, Math.floor((parseFloat(getComputedStyle(edge).strokeWidth) || 1.5) * dense)) / dense;
+      edge.style.strokeWidth = `${thick}px`;
+      aim();
+      rest();
+    },
+    choose(id) {
+      chosen = id;
+      go();
+    },
+    mouseAt(along) {
+      if (along === mouse) return;
+      lastMouse = along ?? mouse ?? lastMouse;
+      mouse = along;
+      if (wanted) go();
+    },
+    stop() {
+      stopClock?.();
+      stopClock = undefined;
+    },
+  };
+}

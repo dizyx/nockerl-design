@@ -1,0 +1,52 @@
+import { expect, test } from 'bun:test';
+import { countText, dotsFor, DOTS, isQuiet, LOGO, PLUS, saidOfSign, signsOf, weightOf, type NavSign, type NockerlNavStop } from './navLine.js';
+
+const stops = (...names: string[]): NockerlNavStop[] => names.map((name) => ({ id: name.toLowerCase(), name }));
+const sign = (stop: Partial<NockerlNavStop> = {}, more: Partial<NavSign> = {}): NavSign => ({ kind: 'project', id: 'pond', stop: { id: 'pond', name: 'Pond', ...stop }, ...more });
+
+test('a sign keeps its letters, whoever stands beside it', () => {
+  const groups = [{ name: 'Garden', projects: stops('Wall', 'Greenhouse', 'Garden Shop', 'Water') }];
+  const alone = signsOf(stops('Water'), stops('Inbox', 'Files'), groups);
+  expect(alone.projects.map(({ letters }) => letters)).toEqual(['Wt']); // the wall is older
+  expect(alone.places.map(({ letters }) => letters)).toEqual(['In', 'Fi']);
+  const all = signsOf(stops('Water', 'Garden Shop', 'Greenhouse', 'Wall', 'Roof'), [], groups);
+  expect(all.projects.map(({ letters }) => letters)).toEqual(['Wt', 'Sh', 'Gr', 'Wa', 'Ro']);
+});
+
+test('each project knows its organization, and on the line it says what goes on there', () => {
+  const groups = [{ name: 'Garden', projects: stops('Pond', 'Greenhouse') }, { name: 'House', projects: stops('Roof') }];
+  const works = { id: 'roof', name: 'Roof', works: true };
+  const signs = signsOf([works, ...stops('Pond', 'Path')], stops('Inbox'), groups);
+  expect(signs.projects.map(({ group }) => group)).toEqual(['House', 'Garden', undefined]);
+  expect(signs.projects[0]!.stop).toEqual(works);
+  expect(signs.places[0]!.group).toBeUndefined(); // a place belongs to nobody
+});
+
+test('whoever waits says most, and whoever sleeps says nothing', () => {
+  const states: Partial<NockerlNavStop>[] = [{}, { count: 2 }, { works: true, count: 2 }, { works: true, mark: 'failed' }, { works: true, mark: 'asks', count: 2 }];
+  expect(states.map((state) => weightOf(sign(state)))).toEqual([0, 1, 2, 3, 4]);
+});
+
+test('only a project that sleeps is gray, and the plus', () => {
+  expect([sign(), sign({}, { kind: 'place' }), LOGO, DOTS, PLUS, sign({ count: 1 })].map(isQuiet)).toEqual([true, false, false, false, true, false]);
+});
+
+test('the dots have the strongest mark of all that are behind them, and say how much is new there', () => {
+  const its = (...all: Partial<NockerlNavStop>[]) => dotsFor(all.map((stop) => sign(stop)), false).stop;
+  expect([its({ mark: 'failed' }, { mark: 'asks' }, {}).mark, its({ mark: 'failed' }, {}).mark, its({}).mark]).toEqual(['asks', 'failed', undefined]);
+  expect(its({ count: 2 }, {}, { count: 3 }).count).toBe(5);
+  expect([dotsFor([], false), dotsFor([], true)].map(saidOfSign)).toEqual(['More projects', 'All names']);
+});
+
+test('what a screen reader says', () => {
+  const busy = { works: true, count: 2, subagents: 1, mark: 'asks' } as const;
+  expect(saidOfSign(sign(busy, { group: 'Garden' }))).toBe('Pond, Garden, works, 2 to read, 1 subagent, waits for an answer');
+  expect(saidOfSign(sign())).toBe('Pond');
+  expect(saidOfSign(sign({ count: 3 }, { kind: 'place' }))).toBe('Pond, 3 new');
+  expect(saidOfSign(sign({ works: true, subagents: 4 }))).toBe('Pond, works, 4 subagents');
+  expect(saidOfSign(sign({ mark: 'failed' }))).toBe('Pond, failed');
+});
+
+test('a large number has room, too', () => {
+  expect([1, 99, 100, 4000].map(countText)).toEqual(['1', '99', '99+', '99+']);
+});

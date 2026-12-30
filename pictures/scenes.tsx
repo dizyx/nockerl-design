@@ -15,6 +15,7 @@ import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
+import { NAV_LINE_SCENES } from './scenes-navline';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
 import { SESSION_SCENES } from './scenes-sessions';
@@ -241,4 +242,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
