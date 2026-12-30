@@ -35,7 +35,6 @@ import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import com.dizyx.nockerl.design.tokens.NockerlTheme
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,6 +44,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** "Show all" of everything that has it, picture by picture. One dp is one pixel here. */
 @OptIn(ExperimentalTestApi::class)
@@ -85,7 +85,14 @@ class UnfoldingTest {
 
     @Test
     fun `what somebody has read stays where it is, and the rest comes below it, in every kind of list`() {
-        for ((name, card) in long) staysBelowTheFinger(Button, rounds = listOf("opens"), what = above(name), card = card)
+        for ((name, card) in long) {
+            staysBelowTheFinger(
+                Button,
+                rounds = listOf("opens"),
+                what = above(name),
+                card = card,
+            )
+        }
     }
 
     @Test

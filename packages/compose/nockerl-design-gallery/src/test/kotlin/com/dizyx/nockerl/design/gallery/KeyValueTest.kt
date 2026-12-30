@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout
@@ -58,7 +59,6 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -69,6 +69,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** Facts about one thing: what stands there, where, and what can be copied. One dp is one pixel here. */
 @OptIn(ExperimentalTestApi::class)
@@ -441,6 +442,28 @@ class KeyValueTest {
     }
 
     @Test
+    fun `in a card, the copy signs of a list stand in one line with the ones of the code boxes around it`() {
+        val facts =
+            listOf("one line", "one\nand another").map {
+                NockerlKeyValueItem(it.take(3), it, mono = true, copyText = it)
+            }
+        showInChat(content = {
+            Column(Modifier.width(300.dp)) {
+                NockerlCodeBlock("make test", filename = "Command")
+                NockerlKeyValue(facts, size = COMPACT)
+                NockerlCodeBlock("All green.", filename = "Output")
+            }
+        }) {
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true) and IS_BUTTON)
+            val (command, line, box, output) = buttons.fetchSemanticsNodes().map { it.place.center.x }
+            assertEquals("the ones in the list", box, line, 0f)
+            // The signs in a normal box are 2 larger, and stand 1 further in.
+            assertEquals("above it", command, line, 2f)
+            assertEquals("below it", output, line, 2f)
+        }
+    }
+
+    @Test
     fun `where copy signs are close to each other, the one that is nearest to the finger copies`() {
         val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
         // The third one stands in a box, which has a sign of its own.
@@ -459,7 +482,11 @@ class KeyValueTest {
                 clipboard.setPrimaryClip(ClipData.newPlainText("", "nothing"))
                 onRoot().performTouchInput { click(Offset(signs.first().x, y.toFloat())) }
                 waitForIdle()
-                val copied = clipboard.primaryClip?.getItemAt(0)?.text.toString()
+                val copied =
+                    clipboard.primaryClip
+                        ?.getItemAt(0)
+                        ?.text
+                        .toString()
                 assertEquals("at $y of ${signs.map { it.y }}", values[far.indexOf(nearest)], copied)
             }
         }

@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.11.1
+
+### Android
+
+- **"Show all" leaves what somebody has read where it is,** and the rest comes in below it, as on the web. In a list that grows from below, like a chat, it came in above, and the lines were gone. That goes for a `NockerlCodeBlock`, a `NockerlDiff`, the results in a `NockerlToolCard`, a long value and a message from somewhere else. "Show less" still stays below the finger.
+- **A finger gets the copy sign that is nearest to it.** In a compact `NockerlKeyValue` the lines are close to each other, and a tap on the lower half of a sign copied the line below. A link right above "Show less" is easier to hit, too, and so are the words below a message when they need two rows.
+- **The copy signs of a compact `NockerlKeyValue` stand in one line with the ones of the code boxes** above and below it, as in a tool card that is open. They were 12dp further right.
+
 ## 2.11.0
 
 Released 2026-12-30. A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. The web has an inbox, a window that opens a file right out of its name, and an early version of the line with all projects that Android has. What to look at in an app that updates:

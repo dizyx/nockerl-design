@@ -110,7 +110,7 @@ private class LineRows(
     side: Alignment.Horizontal,
 ) {
     /** What belongs together, like a word with a time, or one button. */
-    val things = RowsLayout(gap = Space.space4, betweenRows = BETWEEN_ROWS, side, fills = false)
+    val things = RowsLayout(gap = Space.space4, betweenRows = BETWEEN_LINES, side, fills = false)
 
     /** A word, and what else there is to say. */
     val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, side, fills = false)
@@ -236,7 +236,7 @@ private fun Modifier.forAFinger(isBelowOthers: Boolean): Modifier =
     layout { measurable, place ->
         val beside = maxOf(0, FINGER.roundToPx() - place.maxWidth) / 2
         val below = maxOf(0, FINGER.roundToPx() - place.maxHeight) / 2
-        val above = if (isBelowOthers) minOf(below, BETWEEN_ROWS.roundToPx() / 2) else below
+        val above = if (isBelowOthers) minOf(below, BETWEEN_LINES.roundToPx() / 2) else below
         val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * beside, place.maxHeight + above + below))
         layout(place.maxWidth, place.maxHeight) { larger.place(-beside, -above) }
     }
@@ -320,7 +320,7 @@ private val SIGN = 13.dp
 
 internal val STATUS_DOT = 7.dp
 
-private val BETWEEN_ROWS = Space.space2
+private val BETWEEN_LINES = Space.space2
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp

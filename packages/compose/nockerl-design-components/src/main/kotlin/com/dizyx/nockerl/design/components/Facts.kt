@@ -57,6 +57,8 @@ internal class FactLook(
     /** The copy sign, and how large its button looks. */
     val sign: Dp,
     val button: Dp,
+    /** Free behind the copy sign. In a card it stands in one line with the ones of the code boxes around it. */
+    val end: Dp,
     /** So much lower a label begins than the value beside it. Then the letters of both stand on one line. */
     val besideWords: Dp,
     val besideCode: Dp,
@@ -94,6 +96,8 @@ internal fun rememberFactLook(
                 val widths = shown.map { measurer.measure(it.breakingBetweenWords(), label).size.width }
                 return minOf(most, (widths.maxOrNull() ?: 0).toDp())
             }
+            val sign = (if (isCompact) 14.dp else 16.dp) * grown
+            val button = (if (isCompact) 24.dp else 28.dp) * grown
             FactLook(
                 isCompact = isCompact,
                 layout = layout,
@@ -105,8 +109,9 @@ internal fun rememberFactLook(
                 side = if (isCompact) 0.dp else Space.space4,
                 narrow = 360.dp * grown,
                 line = letter(words).size.height.toDp(),
-                sign = (if (isCompact) 14.dp else 16.dp) * grown,
-                button = (if (isCompact) 24.dp else 28.dp) * grown,
+                sign = sign,
+                button = button,
+                end = if (isCompact) BEHIND_COPY + (button - sign) / 2 else Space.space4,
                 besideWords = feet(words) - feet(label),
                 besideCode = feet(code) - feet(label),
                 // In a slim box without a name, the code begins 8 below the edge.
@@ -205,7 +210,8 @@ private class FactLayout(
         val inner = width.without(2 * side)
         val column = look.column.roundToPx()
         val left = if (isStacked) 0 else column + Space.space4.roundToPx()
-        val right = if (copy == null) 0 else copy.fit(inner).width + Space.space2.roundToPx()
+        val end = look.end.roundToPx()
+        val right = if (copy == null) 0 else copy.fit(inner).width + Space.space2.roundToPx() + end - side
         label.fit(if (isStacked) inner else column)
         value.fit(inner.without(left + right))
 
@@ -218,7 +224,7 @@ private class FactLayout(
         val all = if (width == Constraints.Infinity) 2 * side + wished else width
         label.at(side, labelAt)
         value.at(side + left, valueAt)
-        copy?.at(all - side - copy.width, valueAt + (look.line.roundToPx() - copy.height) / 2)
+        copy?.at(all - end - copy.width, valueAt + (look.line.roundToPx() - copy.height) / 2)
         val bottom =
             if (kind == FactValue.OWN && !isStacked) {
                 // Nobody knows beforehand where its letters stand. So they only move the label, and not what is below.

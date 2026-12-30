@@ -395,7 +395,7 @@ private fun Corner(
     Box(
         modifier =
             modifier
-                .padding(top = EDGE + Space.space1, end = EDGE + 6.dp)
+                .padding(top = EDGE + Space.space1, end = BEHIND_COPY)
                 .size(size)
                 .background(LocalNockerlColors.current.canvasAlt, RoundedCornerShape(Radius.small)),
         contentAlignment = Alignment.Center,
@@ -508,6 +508,9 @@ internal fun SemanticsPropertyReceiver.group(index: Float) {
 }
 
 internal val EDGE = 1.dp
+
+/** Free behind the copy button in the corner of a box. */
+internal val BEHIND_COPY = EDGE + 6.dp
 
 /** Free above and below the words in the bars at the top and at the bottom. */
 private val BAR = 6.dp
