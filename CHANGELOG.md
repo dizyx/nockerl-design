@@ -4,6 +4,16 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.10.0
 
+What to look at in an app that updates:
+
+- **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
+- **Android:** `NockerlMessageStatus` and `NockerlJobState` have one value more, `NEEDS_ANSWER`. A `when` over all of them needs a line for it.
+
+### Every platform
+
+- **One sees from which side a message comes.** A reply begins at the left and stops short of the right, and what the user wrote ends at the right and stops short of the left. It takes 92 % of the chat now, up to the width it had before: 730 on the web and 760 on Android. Until now, a long one went from one side to the other, whoever had written it. The message box is as wide as the whole chat.
+- **`size.chat.columnMax` is as wide as a chat gets,** 794 on the web and in Swift, and 826 on Android. That is a message, and what is free at its side. It was 1040, and no part used it.
+
 ### React
 
 - **New: `NockerlTaskList`,** the tasks of a project. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. A task that waits for somebody has a yellow line, and a yellow hand at the end of its row. Above the list, the whole project is one line, with a mountain for each task that is done and a peak for each one that somebody works on. A row that gets another place slides there, a new one unfolds, and whoever has scrolled down reads on. `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange` are its parts, for an app that wants only one of them.
@@ -13,6 +23,16 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The `onDismiss` of a `NockerlBanner` comes when it has folded up,** a quarter of a second after the click. Until the app takes it away it stays closed, also without an `onDismiss`, and it is there again as soon as it says something else.
 - **The same thing has the same sign in every part.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x, also below a message, in a row, in a field and in a stepper. What stops something is a full square, and what somebody has stopped an empty one. The words below a field that is wrong have no sign in front of them any more, because the x stands in the field.
 - **New: something that waits for an answer.** A `NockerlMessage` has the status `needsAnswer`, and a `NockerlJobRow` the state `needsAnswer`. Both show a yellow hand, as a tool does. An app that wrote "Waits for you" beside `working` or `warning` takes these now.
+- **The button at the end of a strip of photos is there in full,** also when less than 30 pixels are hidden. It was half transparent then.
+- **A label that nobody can press is gray.** A soft `NockerlBadge` is cyan no longer, because it looked like a chip. Only `warning` and `danger` still have their color, and one of its own with `color`.
+- **The open page in a `NockerlPagination` has the outline of everything that is chosen,** and cyan words. It was a gray field that was off. It keeps the focus now, and with the arrow keys the focus goes along to the page that opens.
+- **A list of tasks in a `NockerlProse` stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
+- **New: a `NockerlSystemLine` says how a job went.** With a `status` its sign is a ring, a gray check or a red x, in place of a colored box around the whole line.
+- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top right in what has opened, where a box with code has it.
+- **The `text` of a `NockerlThinking` can come from a parser,** in a `NockerlProse` with bold words and lists. Plain text stays as it is.
+- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` is one red line below its title, it is read out, and "Stop" is there for another try.
+- **New: a notice at the message box that opens.** With a `fullText` on the `notice` of a `NockerlChatInput`, two or three words stand on its tag, and a click shows all of it in the box. A narrow screen cut the reason off until now. It never opens by itself, and `expanded` with `onExpandedChange` is for an app that keeps track of it.
+- **A photo that has not loaded can be tried again.** A `NockerlPhotos` said "No longer stored" about it until now. It keeps its place, says "Not loaded", and a click creates its `content` once more. An app that loads its photos itself has `hasFailed` and `onRetry` for that. `isGone` is for a photo that no longer exists.
 - **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
 
 ### Android
@@ -25,7 +45,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `SUCCESS` is cyan, also in a `NockerlNodeCell`. The check at "Pasted" in a `NockerlRecordingHud` is cyan, too, as on the web and on the Mac.
 - **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
 - **The same thing has the same sign in every part, and the same one as on the web.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x: a message, a session, a project on a `NockerlNavLine`, a job, a step of a `NockerlStepper` and a field with an `errorText`, unless that one has a `trailingIcon`. The button that stops something has a full square.
-- **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still. A `when` over all states needs one line more.
+- **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still.
 - **All words of a `NockerlJobRow` begin at the same place.** Beside a ring and a clock they stood 2 further to the left.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.

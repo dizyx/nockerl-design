@@ -28,7 +28,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     const name = content.dataset['content']!;
     const rows = [...content.querySelectorAll<HTMLElement>('.nk-ci-line__row')].map((row) => ({ row, id: row.dataset['row']!, high: (row.firstElementChild as HTMLElement).offsetHeight }));
     const full = rows.reduce((sum, { id, high }) => sum + high * partOf(id), TOP);
-    return { content, rows, full, high: name === 'running' ? Math.min(full, mostOfList(size.height)) : full, part: share(name) };
+    return { content, rows, full, high: name === 'question' ? full : Math.min(full, mostOfList(size.height)), part: share(name) };
   });
   const above = [...host.parentElement!.children].filter((other): other is HTMLElement => other !== host && other instanceof HTMLElement && other.tagName !== 'STYLE');
 

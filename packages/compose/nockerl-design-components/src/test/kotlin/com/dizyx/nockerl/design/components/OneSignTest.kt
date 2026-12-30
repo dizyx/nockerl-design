@@ -61,7 +61,8 @@ class OneSignTest {
     @Test
     fun `the hand is yellow and the x is red`() {
         for (colors in listOf(DarkColors, LightColors)) {
-            val waits = listOf(NockerlJobState.NEEDS_ANSWER.tone(colors), NockerlMessageStatus.NEEDS_ANSWER.tone(colors))
+            val waits =
+                listOf(NockerlJobState.NEEDS_ANSWER.tone(colors), NockerlMessageStatus.NEEDS_ANSWER.tone(colors))
             val failed = listOf(NockerlJobState.ERROR.tone(colors), NockerlMessageStatus.NOT_SENT.tone(colors))
             assertEquals(listOf(colors.statusWarning, colors.statusError), (waits.distinct() + failed.distinct()))
         }

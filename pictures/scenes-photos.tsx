@@ -12,6 +12,7 @@ const PHONE = [390, 844] as const;
 const WINDOW = [1280, 800] as const;
 const LONG = [1080, 6000] as const;
 const LINE = [1200, 90] as const;
+const SQUARE = [800, 800] as const;
 const photo = (i: number, [width, height]: readonly [number, number], more: Partial<NockerlPhoto> = {}, ground?: string): NockerlPhoto => ({ id: `${i}`, alt: `Photo ${i + 1}`, width, height, content: <img src={drawn(i, width, height, ground)} alt="" />, ...more });
 const TEN = [PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE].map((size, i) => photo(i, size, {}, i % 3 === 1 ? '#f4f5f7' : undefined));
 
@@ -25,7 +26,7 @@ const photos: Scene = {
         Ten of them.
       </NockerlMessage>
       <NockerlMessage from="agent" media={<NockerlPhotos photos={TEN.slice(0, 3)} />}>
-        Three, with room for all of them.
+        Three of them.
       </NockerlMessage>
       <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[photo(1, WINDOW)]} />}>
         One of a window.
@@ -34,6 +35,13 @@ const photos: Scene = {
       <NockerlMessage from="agent" media={<NockerlPhotos photos={[photo(3, PHONE), photo(4, WINDOW, { isGone: true }), photo(5, PHONE)]} />}>
         One is no longer stored.
       </NockerlMessage>
+      <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[photo(3, PHONE), photo(4, SQUARE, { hasFailed: true }), photo(5, SQUARE, { isGone: true })]} />}>
+        The roof, the pump and the tank.
+      </NockerlMessage>
+      <NockerlMessage from="agent" media={<NockerlPhotos photos={[photo(3, PHONE, { hasFailed: true }), photo(4, PHONE, { hasFailed: true }), photo(5, LONG, { hasFailed: true })]} />}>
+        Narrow ones that have not loaded.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[photo(9, LINE, { hasFailed: true })]} />} />
       <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[photo(6, LONG), photo(7, LINE), photo(8, PHONE)]} />}>
         A long page and a line of text keep their shape.
       </NockerlMessage>

@@ -5,7 +5,12 @@
       "bubbleMax": {
         "$type": "dimension",
         "$value": "760px",
-        "$description": "Max width of a chat message AND of the chat-input pill on a tablet or an unfolded screen."
+        "$description": "Max width of a chat message on a tablet or an unfolded screen."
+      },
+      "columnMax": {
+        "$type": "dimension",
+        "$value": "826px",
+        "$description": "Max width of a whole chat there, the message box too."
       }
     }
   }

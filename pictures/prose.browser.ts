@@ -88,7 +88,7 @@ test('points, numbers, a picture in a sentence and a heading in a quote are the 
   await reset.evaluate((sheet) => (sheet as unknown as { remove: () => void }).remove());
 });
 
-test.each(['compact', 'comfortable'] as const)('the box of a task stands at 24, and its words 8 behind it. What is done is struck out, but no list below it: %s', async (density) => {
+test.each(['compact', 'comfortable'] as const)('the words of a task begin where those of every other point do, and its box stands 8 in front of them. What is done is struck out, but no list below it: %s', async (density) => {
   await show('showTasks', density);
   const points = await page.evaluate(() => {
     const { left } = document.querySelector('.nk-prose > ul')!.getBoundingClientRect();
@@ -102,11 +102,11 @@ test.each(['compact', 'comfortable'] as const)('the box of a task stands at 24, 
   });
   expect(points).toEqual([
     { words: 28, struck: false },
-    { box: 24, words: 48, struck: true },
-    { box: 24, words: 48, struck: true },
+    { box: 4, words: 28, struck: true },
+    { box: 4, words: 28, struck: true },
     // Its own words are only gray, because the line would go through the list, too.
-    { box: 24, words: 48, struck: false },
-    { box: 72, words: 96, struck: false },
+    { box: 4, words: 28, struck: false },
+    { box: 32, words: 56, struck: false },
   ]);
 });
 

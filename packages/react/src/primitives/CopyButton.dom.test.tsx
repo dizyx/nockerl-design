@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlCodeBlock } from '../composites/CodeBlock.js';
 import { NockerlKeyValue } from '../composites/KeyValue.js';
 import { NockerlMessage } from '../composites/Message.js';
+import { NockerlSystemLine } from '../composites/SystemLine.js';
+import { NockerlThinking } from '../composites/Thinking.js';
 import { NockerlCopyButton } from './CopyButton.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -66,6 +68,8 @@ test('it is the same sign everywhere', () => {
     <NockerlCodeBlock filename="Input" size="slim" code="bun test" />,
     <NockerlMessage from="agent" onCopy={nothing}>Hm</NockerlMessage>,
     <NockerlKeyValue items={[{ label: 'Session', value: 'sess_3k', mono: true }]} />,
+    <NockerlThinking text="Read it first." onCopy={nothing} defaultExpanded />,
+    <NockerlSystemLine text="Check-in" line="Look at it" fullText="Look at it, and go on" onCopy={nothing} defaultExpanded />,
   ];
   expect(all.flatMap(signs)).toEqual(all.map(() => alone!));
 });

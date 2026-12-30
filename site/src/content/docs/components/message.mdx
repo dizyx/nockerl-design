@@ -17,9 +17,11 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="The words always stay">
 - **Everything about a message stands below it,** outside of the bubble: whether it arrived, when, by which
   model, and what can be done about it. So the words stay where they are, also when something went wrong.
-- **A reply has one width,** for text and for code, from its first word on: the whole column, up to
+- **One sees from which side it comes.** A reply begins at the left and stops short of the right. What the
+  user wrote ends at the right and stops short of the left, however long it is.
+- **A reply has one width,** for text and for code, from its first word on: 92 % of the chat, up to
   `--size-chat-bubble-max`. Nothing moves while it is written. A message of the user is only as wide as
-  its words.
+  its words, up to the same width.
 - **A message takes any parts:** [text](/components/prose/), [code](/components/code-block/), a
   [tool](/components/tool-card/), text again. The page [Chat](/components/chat/) says which part is for what.
 - **It brings its space along,** 16 above it, or 8 inside a run. So the list around it leaves nothing free
@@ -188,6 +190,9 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 
 A reply that is done needs no status. Its time, its model and how long it took say enough.
 
+**When somebody sends a message twice,** because nobody knew whether it had arrived, the second one can lead to the first: `sent` with the words
+"Had arrived already, at 12:05 PM" as its `statusText`, and "Show it" as the only one of its `actions`.
+
 **Until the first word of a reply comes,** there is no empty box. A thin line stands in its place, and a small peak wanders along it. With
 the first word, the line becomes the upper edge of the box. A message with `working` does that by itself as long as nothing is in it: no
 text, or a `NockerlProse` without a text. So a placeholder or an empty paragraph has no place there. With `needsAnswer` the line stays, and
@@ -261,7 +266,7 @@ NockerlMessage(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Width:** up to 730 on the web and 760 on Android.
+- **Width:** up to 730 on the web and 760 on Android. A chat needs 794 and 826 for that.
 - **"Nothing in it":** on Kotlin, that is everything without a height or a width, so also `Text("")`.
 - **The bubble alone:** `bubbleProps` on web, `bubbleModifier` on Kotlin. Both are for a menu that opens on a
   right click or a long press.

@@ -41,9 +41,9 @@ const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius
 
 export const NOCKERL_PROSE_STYLES = `
 /* gap: between two blocks. chapter: over a h1 and a h2. above: over the other headings. item: between two points of a list. in: how far a list is set in.
-   beside: between a point and its words. */
+   beside: between a point and its words. box: how large the box of a task is, and box-gap: between it and its words. */
 .nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-chapter: var(--space-6); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2);
-  --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
+  --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-box: var(--space-4); --nk-prose-box-gap: var(--space-2); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
   --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
   --nk-prose-h1: var(--font-weight-medium) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-medium) var(--font-size-20)/var(--font-line-height-28);
@@ -140,17 +140,17 @@ export const NOCKERL_PROSE_STYLES = `
   th:not([align]) { text-align: left; }
   table:not(.nk-prose-table > table) { ${FRAME} display: block; width: fit-content; max-width: 100%; }
 
-  /* A list of tasks. The box stands where the words of another point would begin, and looks like a small NockerlCheckbox. It is only a sign, so nobody
-     can click on it. What is done is struck out, but never a list below it: that has boxes of its own. */
-  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; padding-left: calc(var(--space-4) + var(--space-2)); }
+  /* A list of tasks. The box stands where another list has its number, so the words of both begin at the same place. It looks like a small NockerlCheckbox,
+     with an edge as gray as those numbers. It is only a sign, so nobody can click on it. What is done is struck out, but never a list below it: that has boxes of its own. */
+  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) { list-style: none; position: relative; }
   li:has(> input:checked, > p > input:checked) { color: var(--color-on-card-muted); }
   li:has(> input:checked):not(:has(> :is(ul, ol))), li > p:has(> input:checked) { text-decoration: line-through; }
-  :is(li, li > p) > input[type="checkbox"] { appearance: none; box-sizing: border-box; width: var(--space-4); height: var(--space-4); margin: 0; opacity: 1;
-    position: absolute; left: 0; top: calc((var(--nk-prose-line) - var(--space-4)) / 2); border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-track);
+  :is(li, li > p) > input[type="checkbox"] { appearance: none; box-sizing: border-box; width: var(--nk-prose-box); height: var(--nk-prose-box); margin: 0; opacity: 1;
+    position: absolute; left: calc(var(--nk-prose-beside) - var(--nk-prose-box) - var(--nk-prose-box-gap)); top: calc((var(--nk-prose-line) - var(--nk-prose-box)) / 2); border: var(--space-px) solid var(--nk-prose-point-ink); border-radius: var(--radius-track);
     background: var(--color-card-surface3); box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
   :is(li, li > p) > input:checked { border: 0; background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
     box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight), inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 68%, var(--color-shadow-tint)); }
-  :is(li, li > p) > input:checked::before { content: ""; display: block; height: 100%; background: var(--color-on-accent); mask: ${CHECK} center / var(--icon-xs) no-repeat; }
+  :is(li, li > p) > input:checked::before { content: ""; display: block; height: 100%; background: var(--color-on-accent); mask: ${CHECK} center / 75% no-repeat; }
 } }
 `;
 

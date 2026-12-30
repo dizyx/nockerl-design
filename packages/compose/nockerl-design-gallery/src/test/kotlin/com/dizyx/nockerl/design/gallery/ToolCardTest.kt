@@ -117,10 +117,10 @@ class ToolCardTest {
         val inMessage: @Composable () -> Unit = { NockerlMessage(from = AGENT) { alone() } }
         val sizes =
             listOf(
-                // The message is 760 wide at most, and has 12 free at both sides.
+                // The message takes 92 % of the chat, 760 at most, and has 12 free at both sides.
                 Triple(1280, inMessage, 736f),
                 Triple(1280, alone, 560f),
-                Triple(387, inMessage, 363f),
+                Triple(387, inMessage, 332f),
                 Triple(387, alone, 387f),
             )
         for ((room, content, wide) in sizes) {

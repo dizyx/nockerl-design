@@ -114,6 +114,11 @@ check('web --size-chat-bubble-max', cssVar(':root','--size-chat-bubble-max'), '7
 check('kt NockerlSize.chatBubbleMax', ktDim('NockerlSize','chatBubbleMax'), '760.dp');
 check('swift NockerlSize.chatBubbleMax',
   swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let chatBubbleMax: CGFloat = ([0-9.]+)/)?.[1], '730');
+// The chat around it has room for the message, which takes 92 % of it.
+check('web --size-chat-column-max', cssVar(':root','--size-chat-column-max'), '794px');
+check('kt NockerlSize.chatColumnMax', ktDim('NockerlSize','chatColumnMax'), '826.dp');
+check('swift NockerlSize.chatColumnMax',
+  swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let chatColumnMax: CGFloat = ([0-9.]+)/)?.[1], '794');
 
 console.log('--- Width of a sheet from the bottom (one for all) ---');
 check('web --size-sheet-max', cssVar(':root','--size-sheet-max'), '640px');

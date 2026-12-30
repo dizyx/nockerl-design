@@ -212,6 +212,52 @@ test('the cross of a notice comes together with its words', async () => {
   expect([...new Set(comes.map(({ end }) => end))]).toEqual([11]);
 });
 
+const UNSURE = { line: 'May not have sent', fullText: 'The gateway did not answer. Look in the chat whether the message is there, before it goes out again.', isError: true, goes: true };
+
+test('a notice with more to say opens like the list: its cross turns into the arrow, the tag rides on the line, and the text stands in the box', async () => {
+  await show({ jobs: [], notice: UNSURE });
+  // Closed, it is as wide as one without more to say.
+  const closed = await boxOf('[data-tag=notice]');
+  await change({ jobs: [], notice: { ...UNSURE, fullText: '' } });
+  expect((await boxOf('[data-tag=notice]')).width).toBe(closed.width);
+  await change({ jobs: [], notice: UNSURE });
+  await hold();
+  await click('notice');
+  const opens = await each(60, () =>
+    page.evaluate(() => {
+      const [words, cross, arrow, tag] = ['.nk-ci-tag__words', '.nk-ci-tag__cross', '.nk-ci-tag__arrow', '.nk-ci-tag'].map((one) => document.querySelector(one)!);
+      const [line, ends] = [words!.getBoundingClientRect(), tag!.getBoundingClientRect()];
+      const seen = (one: Element | undefined): number => (getComputedStyle(one!).display === 'none' ? 0 : Number(getComputedStyle(one!).opacity));
+      const under = (one: Element | undefined): boolean => seen(one) > 0.1 && one!.getBoundingClientRect().left < line.right - 0.1;
+      return { cross: seen(cross), arrow: seen(arrow), hidden: under(cross) || under(arrow), from: ends.left, wide: ends.width };
+    }),
+  );
+  // Never both, never one of them on the words, and the tag stays where it begins.
+  expect(opens.filter(({ cross, arrow, hidden }) => hidden || (cross > 0.3 && arrow > 0.3))).toEqual([]);
+  expect([opens[0]!.cross > 0.9, opens.at(-1)!.cross, opens.at(-1)!.arrow, new Set(opens.map(({ from }) => Math.round(from))).size, Math.round(opens.at(-1)!.wide - closed.width)]).toEqual([true, 0, 1, 1, 4]);
+  // The first line of the text stands beside the middle of its coin.
+  const [coin, line] = await page.evaluate(() => {
+    const words = document.createRange();
+    words.selectNodeContents(document.querySelector('.nk-ci-note__text')!);
+    return [document.querySelector('.nk-ci-note__coin')!.getBoundingClientRect(), words.getClientRects()[0]!].map(({ top, bottom }) => (top + bottom) / 2);
+  });
+  expect(Math.abs(coin! - line!)).toBeLessThan(1);
+  expect(await called()).toEqual([]);
+  // A click anywhere on the tag closes it again, also where the cross was.
+  const tag = await boxOf('[data-tag=notice]');
+  await page.mouse.click(tag.x + tag.width - 14, tag.y + 11);
+  await page.clock.runFor(1000);
+  expect([await count('.nk-ci-note'), await called()]).toEqual([0, []]);
+});
+
+test('of a very long notice one sees as much as of the list, and the rest scrolls', async () => {
+  await show({ jobs: [], notice: { ...UNSURE, fullText: Array(40).fill(UNSURE.fullText).join('\n') } });
+  await click('notice');
+  await drawn();
+  const [seen, all, scrolls] = await page.locator('.nk-ci-line__content').evaluate((box) => [box.clientHeight, box.scrollHeight, getComputedStyle(box).overflowY]);
+  expect([seen, Number(all) > 1000, scrolls]).toEqual([252, true, 'auto']);
+});
+
 test('while the box closes behind an answer, one still sees what was asked', async () => {
   await show(ONE);
   await hold();

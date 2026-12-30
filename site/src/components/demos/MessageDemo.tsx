@@ -24,6 +24,7 @@ const STYLES = `
 const act = (label: string, icon: ReactNode, onClick: () => void = () => {}): NockerlMessageAction => ({ label, icon, onClick });
 const RETRY = <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />;
 const DISCARD = <NockerlIcon name="x" />;
+const UP = <NockerlIcon path="M12 19V5M5 12l7-7 7 7" />;
 
 const Stage = ({ isWriting = false, children }: { isWriting?: boolean; children: ReactNode }) => (
   <div className={`nk-msgd__stage${isWriting ? ' nk-msgd__stage--writing' : ''}`}>
@@ -132,6 +133,9 @@ export default function MessageDemo() {
             Use exponential backoff.
           </NockerlMessage>
           <NockerlMessage from="user" status="sent" meta={['10:26 AM']}>
+            Use exponential backoff.
+          </NockerlMessage>
+          <NockerlMessage from="user" status="sent" statusText="Had arrived already, at 10:24 AM" actions={[act('Show it', UP)]}>
             Use exponential backoff.
           </NockerlMessage>
           <NockerlMessage from="user" status="unsure" actions={[act('Retry', RETRY), act('Discard', DISCARD)]}>

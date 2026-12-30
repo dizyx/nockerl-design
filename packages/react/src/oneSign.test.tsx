@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { RunningJob } from './behaviors/RunningJob.js';
 import {
   NockerlChatInput, NockerlJobRow, NockerlListItem, NockerlMessage, NockerlRecordingHud, NockerlSessionChip, NockerlStepper, NockerlSubagentCall, NockerlSubagentCard, NockerlSubagentGroup, NockerlSubagentStep, NockerlSubagentTool,
-  NockerlTextArea, NockerlTextField, NockerlTodoWidget, NockerlToolCard,
+  NockerlSystemLine, NockerlTextArea, NockerlTextField, NockerlTodoWidget, NockerlToolCard,
 } from './index.js';
 import { ICONS } from './primitives/Icon.js';
 import { SIGNS } from './primitives/SignChip.js';
@@ -33,6 +33,7 @@ test.each([
   ['a call of a model', <NockerlSubagentCall name="coder-small" status="running" />],
   ['a reply', <NockerlMessage from="agent" status="working">I look at it.</NockerlMessage>],
   ['a job', <NockerlJobRow title="Night check" state="running" />],
+  ['a line from the system', <NockerlSystemLine text="Job runs" status="running" />],
   ['a session', chip('streaming')],
   ['a step of a plan', <NockerlTodoWidget items={[{ label: 'Water it', state: 'running' }]} />],
   ['a recording that becomes text', <NockerlRecordingHud phase="transcribing" />],
@@ -45,6 +46,7 @@ test.each([
   ['a tool of a subagent', <NockerlSubagentTool name="grep" icon={null} status="needsAnswer" />],
   ['a reply', <NockerlMessage from="agent" status="needsAnswer">May I push it?</NockerlMessage>],
   ['a job', <NockerlJobRow title="Night check" state="needsAnswer" />],
+  ['a line from the system', <NockerlSystemLine text="Job waits" status="needsAnswer" />],
   ['a session', chip('attention')],
 ])('%s that waits for somebody has the hand', (_name, part) => {
   expect(signsIn(part)).toEqual(['hand']);
@@ -57,6 +59,7 @@ test.each([
   ['a message that was not sent', <NockerlMessage from="user" status="notSent">Try it again.</NockerlMessage>],
   ['a reply', <NockerlMessage from="agent" status="failed">I look at it.</NockerlMessage>],
   ['a job', <NockerlJobRow title="Night check" state="error" />],
+  ['a line from the system', <NockerlSystemLine text="Job failed" status="failed" />],
   ['a row', <NockerlListItem primary="Night check" status="error" />],
   ['a session', chip('failed')],
   ['a field', <NockerlTextField label="Name" value="PM" errorText="There is one already" />],
@@ -74,6 +77,7 @@ test('what stops something is a full square, and what has stopped an empty one',
   expect(signsIn(<NockerlToolCard name="Bash" icon={null} status="stopped" />)).toEqual(['empty']);
   expect(signsIn(<NockerlSubagentCard title="Look around" status="stoppedByYou" />)).toEqual(['empty']);
   expect(signsIn(<NockerlMessage from="agent" status="stopped">I look at it.</NockerlMessage>)).toEqual(['empty']);
+  expect(signsIn(<NockerlSubagentCard title="Look around" status="running" stopError="The gateway did not answer." onStop={nothing} />)).toEqual(['ring', 'x', 'full']);
 });
 
 test('the ring beside a word says nothing, because the word does, and alone it does', () => {

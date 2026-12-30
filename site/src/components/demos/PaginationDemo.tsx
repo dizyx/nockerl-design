@@ -7,9 +7,8 @@
  *   • every page cell + prev/next control is the house control: 12px control
  *     radius (NEVER a pill), a STATIC fill, flash-free feedback (brightness +
  *     transform + a NEUTRAL shadow only, never a fill/gradient tween).
- *   • the CURRENT page reuses the button-primary SELECTED treatment: a filled
- *     cyan gradient lit from above (catch-light, NOT a glow), label in
- *     `var(--color-on-accent)`, marked `aria-current="page"`.
+ *   • the CURRENT page has the outline of whatever is chosen: a thin cyan edge
+ *     and cyan words, no fill, marked `aria-current="page"`.
  *   • prev/next at the bounds reuse the button-disabled treatment: muted +
  *     inert, but still clearly SEEN (never faded to invisible).
  *   • focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
@@ -25,9 +24,8 @@
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
  * `var(--token)` (docs/demo-token-contract.md). The dark stage resolves them to
- * the dark palette; change a token and this demo moves with everything else. The
- * contrast label on the cyan fill is `var(--color-on-accent)`. Literals remain
- * only for pure geometry (icon box sizes, transition curves).
+ * the dark palette; change a token and this demo moves with everything else.
+ * Literals remain only for pure geometry (icon box sizes, transition curves).
  *
  * Keyboard: the bar is a <nav> landmark; every control is a real <button> (Tab
  * order, focus-visible ring). With the numbered bar focused, ArrowLeft/ArrowRight
@@ -39,9 +37,7 @@ import { NockerlButton, NockerlIcon, NockerlPagination, NockerlSelect } from '@d
 // House stroke chevron using currentColor, so the load-more control tints with its state.
 const IconRefresh = <NockerlIcon path="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" />;
 
-// One control radius (--radius-control) on every cell; the current page reuses
-// the button-primary cyan fill (static, since feedback animates brightness/transform/
-// shadow only). Every visual value is a token; the dark stage resolves the accent.
+// Every visual value is a token; the dark stage resolves the accent.
 const STYLES = `
 .nk-pg-demo { font-family: var(--font-family-sans); }
 
