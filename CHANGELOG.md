@@ -2,6 +2,13 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.11.0
+
+### React
+
+- **New, and an early version: `NockerlNavLine`,** the frame of a whole app, as on Android. In place of a bar or a menu there is one thin line with a sign for each project, and at the open one it goes in a peak that points at the page. The signs say what goes on: a ring turns where something works, a yellow hand waits for an answer, a red x has failed, and a number says how much there is to read. A click on the line brings all names, with their organizations. In a wide window they stand beside the page, and in a small one above it. On a phone the line lies across the top. What one can do with it will still change.
+- **A `NockerlTooltip` that says what a button is called already is no longer heard twice,** also when the name of the button says more than that: "Greenhouse, 2 to read".
+
 ## 2.10.0
 
 What to look at in an app that updates:

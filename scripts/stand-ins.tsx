@@ -167,6 +167,11 @@ declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
 
+// == nav-line
+declare const inboxIcon: ReactNode;
+declare const pond: import('@dizyx/nockerl-react').NockerlNavStop;
+declare function Page(props: { id: string }): ReactNode;
+
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }

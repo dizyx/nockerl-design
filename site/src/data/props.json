@@ -3118,6 +3118,97 @@
         }
       ]
     },
+    "NockerlNavLine": {
+      "file": "packages/react/src/composites/NavLine.tsx",
+      "propsType": "NockerlNavLineProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "What stands on the line, in the order of the app. Nobody changes his place by himself."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open project, or of a place."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>. A click that opens a new tab stays with the browser."
+        },
+        {
+          "name": "places",
+          "type": "readonly NockerlNavStop[]",
+          "optional": true,
+          "default": "NOBODY",
+          "description": "Pages that belong to no project, like the inbox. They stand at the lower end, and in a small window below all names."
+        },
+        {
+          "name": "groups",
+          "type": "readonly NockerlNavGroup[]",
+          "optional": true,
+          "default": "NO_GROUPS",
+          "description": "Every organization with all of its projects. Its name stands below each project."
+        },
+        {
+          "name": "defaultOut",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the names stand beside the page in the beginning. That is only so in a window that is wide enough for both, from 1000 on. Without it, they do from 1440 on."
+        },
+        {
+          "name": "onOutChange",
+          "type": "(isOut: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody lets the names stand there, or pushes them back, so that the app can remember it."
+        },
+        {
+          "name": "animateBackground",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "<code>false</code> holds the ground still."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Projects'",
+          "description": "What the line is, for a screen reader."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The page for an <code>id</code>. It has all the room beside the line, and scrolls when it is longer."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for all of it."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style."
+        }
+      ]
+    },
     "NockerlNodeCell": {
       "file": "packages/react/src/composites/NodeCell.tsx",
       "propsType": "NockerlNodeCellProps",
@@ -6741,6 +6832,111 @@
           "optional": true,
           "default": null,
           "description": "It cannot be used right now."
+        }
+      ]
+    },
+    "NockerlNavGroup": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavGroup",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name stands below the one of each of its projects."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "All of its projects, also the ones on the line. Those have the same <code>id</code> here."
+        }
+      ]
+    },
+    "NockerlNavStop": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavStop",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. Nothing else on the line has the same one."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters on the line. Without them, the line makes some from the <code>name</code>, so that no two are the same. Whoever stands first gets the ones that say most."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters, for a place."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product, which looks best 22 large. Nothing gets larger than 30."
+        },
+        {
+          "name": "works",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something runs there right now. A ring turns around it."
+        },
+        {
+          "name": "mark",
+          "type": "NockerlNavMark",
+          "optional": true,
+          "default": null,
+          "description": "Why somebody should go there: <code>asks</code> is a yellow hand, and <code>failed</code> a red x."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many of its sessions wait to be read, or how many things are new in a place like the inbox."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run there. The number stands beside its name."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Nobody can go there right now, and it is pale."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the sign is a link, so the middle button of the mouse opens it in a new tab."
         }
       ]
     },

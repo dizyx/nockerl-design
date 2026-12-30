@@ -1,0 +1,108 @@
+/**
+ * scenes-navline.tsx: the frame of an app, with its projects on a line. The Android package has the same example, "Greenhouse".
+ */
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  NockerlChatInput,
+  NockerlIcon,
+  NockerlMessage,
+  NockerlNavLine,
+  NockerlProductMark,
+  NockerlSessionChipsBar,
+  NockerlToolCard,
+  type NockerlNavGroup,
+  type NockerlNavLineProps,
+  type NockerlNavStop,
+} from '../packages/react/src/index';
+import type { Scene } from './scene';
+import { SESSIONS, TOOLS } from './scenes-sessions';
+
+const nothing = (): void => undefined;
+const thin = (path: string): ReactNode => <NockerlIcon size={22} strokeWidth={1.5} path={path} />;
+
+const terminal = <NockerlIcon path="m4 17 6-6-6-6M12 19h8" />;
+
+export const PROJECTS: NockerlNavStop[] = [
+  { id: 'greenhouse', name: 'Greenhouse', works: true, subagents: 2 },
+  { id: 'watering', name: 'Watering', works: true, count: 3, subagents: 1 },
+  { id: 'voice', name: 'Voice', picture: <NockerlProductMark product="voice" size={22} ariaLabel={null} />, mark: 'asks', count: 1 },
+  { id: 'weather', name: 'Weather' },
+  { id: 'pond', name: 'Pond', mark: 'failed' },
+  { id: 'kitchen', name: 'Kitchen', works: true },
+  { id: 'sails', name: 'Sails' },
+  { id: 'seeds', name: 'Seeds', count: 2 },
+];
+const group = (name: string, ...projects: string[]): NockerlNavGroup => ({
+  name,
+  projects: projects.map((one) => PROJECTS.find((stop) => stop.name === one) ?? { id: one.toLowerCase(), name: one }),
+});
+export const GROUPS: NockerlNavGroup[] = [
+  group('Garden', 'Greenhouse', 'Watering', 'Weather', 'Pond', 'Seeds', 'Compost', 'Bees', 'Tools', 'Shop'),
+  group('House', 'Voice', 'Kitchen', 'Roof', 'Heating', 'Windows'),
+  group('Boat', 'Sails', 'Engine'),
+];
+export const PLACES: NockerlNavStop[] = [
+  { id: 'inbox', name: 'Inbox', icon: thin('M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'), count: 3 },
+  { id: 'tasks', name: 'Tasks', icon: thin('m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8') },
+  { id: 'files', name: 'Files', icon: thin('M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z') },
+  { id: 'cluster', name: 'Cluster', icon: thin('M17 16h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM3 16h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM10 2h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8') },
+  { id: 'settings', name: 'Settings', icon: thin('M14 17H5M19 7h-9M20 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z') },
+];
+
+/** The chat with a session of the open project, at its end. The other sessions stand above it, in their pill. */
+const Chat = () => (
+  <div style={{ position: 'relative', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+    <div style={{ width: '100%', maxWidth: 'var(--size-chat-column-max)', margin: '0 auto', padding: '0 12px 96px', boxSizing: 'border-box' }}>
+      <NockerlMessage from="user" status="sent" meta={['3:12 PM']}>
+        The heating came on at noon yesterday. Can you look?
+      </NockerlMessage>
+      <NockerlMessage from="agent" onCopy={nothing} meta={['3:13 PM', 'Large 2.1', '41s']}>
+        <p>I look at the log of yesterday first.</p>
+        <NockerlToolCard icon={terminal} name="Bash" line="bun run log --day yesterday" status="done" time="4.2s" />
+        <p>The sensor at the door said -40 for two minutes, and the heating believed it. One wrong value is enough today. Shall it wait for three in a row?</p>
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" meta={['3:17 PM']}>
+        Yes. And write a test for it.
+      </NockerlMessage>
+      <NockerlMessage from="agent" status="working">
+        <p>It waits for three in a row now, and throws away everything below -30.</p>
+        <NockerlToolCard icon={terminal} name="Bash" line="bun test heating" status="running" time="6s" />
+      </NockerlMessage>
+    </div>
+    <div style={{ position: 'absolute', insetInline: 12, bottom: 16, maxWidth: 'var(--size-chat-column-max)', margin: '0 auto' }}>
+      <NockerlChatInput value="" onValueChange={nothing} onSend={nothing} onMic={nothing} onAttach={nothing} onStop={nothing} placeholder="Message Main" />
+    </div>
+    <div style={{ position: 'absolute', insetInline: 12, top: 27, display: 'flex', justifyContent: 'center' }}>
+      <NockerlSessionChipsBar sessions={SESSIONS} open="main" title="Greenhouse" tools={TOOLS} onTitle={nothing} onOpen={nothing} onAdd={nothing} />
+    </div>
+  </div>
+);
+
+export const Greenhouse = (props: Partial<NockerlNavLineProps>) => (
+  <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open="greenhouse" onOpen={nothing} animateBackground={false} {...props}>
+    {() => <Chat />}
+  </NockerlNavLine>
+);
+
+/** The whole window. `names` takes a click on the line, for a window in which they lie above the page. */
+function Window({ names = false, height = 800, children }: { names?: boolean; height?: number; children: ReactNode }) {
+  const own = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The line comes as soon as it knows how much room it has. The keyboard goes along with the names, but nobody has touched one here.
+    if (!names) return;
+    requestAnimationFrame(() => {
+      own.current?.querySelector<HTMLElement>('.nk-nl__strip')?.click();
+      setTimeout(() => (document.activeElement as HTMLElement).blur());
+    });
+  }, [names]);
+  return (
+    <div ref={own} style={{ height, margin: -16 }}>
+      {children}
+    </div>
+  );
+}
+
+export const NAV_LINE_SCENES: Scene[] = [
+  { name: 'nav-line', widths: [411, 850, 1280, 1680], show: () => <Window><Greenhouse /></Window> },
+  { name: 'nav-line-names', widths: [411, 850, 1280], waitFor: '.nk-nl--out', show: () => <Window names><Greenhouse /></Window> },
+];
