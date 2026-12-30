@@ -219,10 +219,11 @@ class MessageBoxNoticeTest {
             onNode(Tag).performTouchInput { click(Offset(40f, height / 2f)) }
             waitForIdle()
             assertEquals(listOf(LINE, ALL), readingOrder().take(2))
-            box.notice = null
             mainClock.autoAdvance = false
-            frame()
-            assertEquals("while it goes it is not read", 0, readingOrder().count { it == ALL })
+            box.notice = null
+            repeat(3) { frame() }
+            assertEquals("one still sees it go", 1, count(Text))
+            assertEquals("and it is not read any more", 0, readingOrder().count { it == ALL })
         }
     }
 

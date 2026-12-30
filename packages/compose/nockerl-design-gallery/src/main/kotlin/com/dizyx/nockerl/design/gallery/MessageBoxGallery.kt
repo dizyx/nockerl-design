@@ -175,9 +175,9 @@ fun GalleryChatInputTellsFoldable() = BoxesThatTell()
 private fun BoxesThatTell() {
     ChatStage {
         Box(above = 16, notice = Unsure)
-        Box(above = 100, notice = Unsure.copy(expanded = true))
-        Box(above = 80, notice = Offline, running = Running, stops = true)
-        Box(above = 270, notice = Offline.copy(fullText = List(9) { Offline.fullText }.joinToString(" ")))
+        Box(above = 124, notice = Unsure.copy(expanded = true))
+        Box(above = 104, notice = Offline, running = Running, stops = true)
+        Box(above = 290, notice = Offline.copy(fullText = List(9) { Offline.fullText }.joinToString(" ")))
     }
 }
 

@@ -111,8 +111,7 @@ private fun Says(
     photos: List<NockerlPhoto>,
     onRetry: ((String) -> Unit)? = null,
 ) = Box(Modifier.padding(top = 16.dp)) {
-    val media = @Composable { NockerlPhotos(photos, onRetry = onRetry) }
-    NockerlMessage(from = NockerlMessageFrom.USER, media = media) { Text(words) }
+    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos, onRetry = onRetry) }) { Text(words) }
 }
 
 internal val PhoneScreen = 390 to 844
