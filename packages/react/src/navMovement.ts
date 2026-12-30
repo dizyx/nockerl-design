@@ -8,8 +8,8 @@
 import type { Kept } from './kept.js';
 import { bendAt, HELD_GROWS, placesIn, type NavHeld } from './navHold.js';
 import type { NavSign, NavSignKind } from './navLine.js';
-import { leadsToAll, NAV_PITCH, placeOf, signsAt, type NavRoom } from './navRoom.js';
-import { largeAt, lineWithPeaks, PEAK_DEEP, peakAt, seenAt, type NavPoint } from './navShape.js';
+import { AROUND_SECOND, leadsToAll, NAV_PITCH, placeOf, secondWidth, signsAt, type NavRoom } from './navRoom.js';
+import { largeAt, lineWithPeaks, PEAK_DEEP, peakAt, peakBeside, seenAt, type NavPeak, type NavPoint } from './navShape.js';
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
 
 /** What the app and the user want right now. */
@@ -18,6 +18,8 @@ export interface NavWanted {
   /** Everything with a sign, also what is on its way out. */
   signs: readonly Kept<NavSign>[];
   open: string;
+  /** The page on the card beside that one. It has a peak of its own. */
+  second: string | undefined;
   /** All names are there. */
   isOut: boolean;
   /** The list with all projects is there. */
@@ -60,8 +62,9 @@ const GROWS_FROM = 0.6;
 const BESIDE_HELD = 48;
 const BELOW_HELD = 44;
 
-/** Around the open one there is only a ring when the line is not at its sign. Otherwise, its peak says enough. */
-export const hasRing = ({ id, stop }: NavSign, { room, open, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'isOut' | 'isAll'>): boolean => !!stop.works && (id !== open || ((isOut || isAll) && room.isSide));
+/** Around an open one there is only a ring when the line is not at its sign. Otherwise, its peak says enough. */
+export const hasRing = ({ id, stop }: NavSign, { room, open, second, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'second' | 'isOut' | 'isAll'>): boolean =>
+  !!stop.works && ((id !== open && id !== second) || ((isOut || isAll) && room.isSide));
 
 /** Where a sign is, how much of it is there, and how much of its ring. In somebody's hand it is `away` from the other signs, and has come `up`. */
 interface Stands {
@@ -92,6 +95,9 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
   const [peak, out, all, end, near] = [still(0), still(0), still(0), still(0), still(0)];
   /** How deep the peak is, and the same for the line behind a sign that somebody holds. That one has its place, too. */
   const [deep, bend, bendsAt] = [still(PEAK_DEEP), still(0), still(0)];
+  /** How much of the second page is there, and where its peak stands. While it goes, that is still at its sign. */
+  const [two, secondAt] = [still(0), still(0)];
+  let secondId: string | undefined;
   /** From where a sign was to the finger, in the first moment. */
   const caught = { part: still(0), along: 0, away: 0 };
   const stands = new Map<string, Stands>();
@@ -108,6 +114,8 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
   let [thick, dense] = [1.5, 1];
   let parts = new Map<string, HTMLElement | SVGElement>();
   let drawn: Drawn[] = [];
+  /** The card with the second page, and the page itself. */
+  let cards: HTMLElement[] = [];
   let hintSize = { width: 0, height: 0 };
 
   /** Finds the elements again after React has drawn something. */
@@ -118,12 +126,19 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       const id = sign.dataset['sign']!;
       return { id, sign, grows: sign.querySelector<HTMLElement>('.nk-ns')!, ring: sign.querySelector<HTMLElement>('.nk-ns__around'), row: rows.get(id) };
     });
+    const before = cards;
+    cards = [...page.querySelectorAll<HTMLElement>(':scope > [data-second]')];
+    // A page that has gone from the card to the first place is as wide as that.
+    for (const one of before) if (!cards.includes(one)) one.style.width = '';
   }
 
   /** Where everything belongs. */
   function aim(): void {
-    const { room, signs, open, isOut, isAll } = wanted;
+    const { room, signs, open, second, isOut, isAll } = wanted;
     const places = order ? placesIn(order, room.at) : room.at;
+    // A second page comes at its sign. When it takes the place of another one, its peak goes there.
+    if (second !== undefined && secondId === undefined) Object.assign(secondAt, still(placeOf({ at: places }, second)));
+    secondId = second ?? secondId;
     const isOpenHeld = held?.id === open;
     const far = held ? bendAt(held.away) : 0;
     // The peak goes with its sign. When that one is off, there is nothing to point from, and the others have its place already.
@@ -133,6 +148,8 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       [bend, isOpenHeld ? 0 : far, RUNS_ALONG, 1],
       ...(held && !held.isOff ? [[bendsAt, places.get(held.id) ?? bendsAt.at, RUNS_ALONG, 1] satisfies Move] : []),
       [caught.part, 0, RUNS_ALONG, NAV_PITCH],
+      ...(secondId !== undefined && !(held?.id === secondId && held.isOff) ? [[secondAt, placeOf({ at: places }, secondId), RUNS_ALONG, 1] satisfies Move] : []),
+      [two, Number(second !== undefined), STAYS_OUT, room.width / 2],
       [out, Number(isOut), STAYS_OUT, room.outBase - room.base],
       [all, Number(isAll), STAYS_OUT, room.allBase - room.base],
       [end, room.outBase, RUNS_ALONG, 1],
@@ -174,7 +191,10 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
 
     // The line, with a gap at each sign, and its peak.
     const long = isSide ? height : width;
-    const peaks = [{ ...peakAt(peak.at), deep: deep.at }, ...(bend.at > 0.5 ? [{ ...peakAt(bendsAt.at), deep: bend.at }] : [])];
+    const first: NavPeak = { ...peakAt(peak.at), deep: deep.at };
+    const bent: NavPeak = { ...peakAt(bendsAt.at), deep: bend.at };
+    const second = peakBeside(peakBeside(peakAt(secondAt.at), first, Math.max(0, two.at)), bent, 1);
+    const peaks = [first, ...(second.deep > 0.3 ? [second] : []), ...(bend.at > 0.5 ? [bent] : [])];
     const gaps =
       seen.gaps === 0
         ? []
@@ -212,7 +232,12 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     if (hint) hint.opacity = held?.isOff ? '1' : '';
     const [x, y] = isSide ? [way * base, peak.at] : [way * peak.at, base];
     styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
-    page.style.insetInlineStart = isSide ? `${room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0)}px` : '';
+    const from = room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0);
+    page.style.insetInlineStart = isSide ? `${from}px` : '';
+    // The card comes from the other side, and the first page makes room for it. It stands beside that one, so it only has to know how wide it is.
+    const wide = sharp(secondWidth(width, from));
+    page.style.insetInlineEnd = two.at === 0 ? '' : `${sharp((wide + 2 * AROUND_SECOND) * Math.max(0, two.at))}px`;
+    for (const one of cards) if (one.style.width !== `${wide}px`) one.style.width = `${wide}px`;
 
     for (const { id, sign, grows, ring, row } of drawn) {
       const its = stands.get(id);
@@ -256,6 +281,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     const isLate = (chosen !== undefined && chosen !== wanted.open) || (order !== undefined && !held);
     chosen = undefined;
     if (!held) order = undefined;
+    if (wanted.second === undefined) secondId = undefined;
     draw();
     onRest();
     if (isLate) go();
@@ -283,8 +309,8 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     show(next) {
       const before = wanted as NavWanted | undefined;
       wanted = next;
-      const { room, signs, open, isMirrored } = next;
-      if (before?.open !== open) chosen = undefined;
+      const { room, signs, open, second, isMirrored } = next;
+      if (before?.open !== open || before.second !== second) chosen = undefined;
       // The app has an order of its own now. When it has taken the one that somebody wanted, nobody moves.
       if (!held && before && idsOf(before) !== idsOf(next)) order = undefined;
       // A new sign grows where it stands, and the others make room for it.

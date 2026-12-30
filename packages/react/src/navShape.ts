@@ -61,6 +61,17 @@ export function lineWithPeaks(length: number, gaps: readonly NavPiece[], peaks: 
   return pieces;
 }
 
+/**
+ * What is left of a peak when another one is close, like the one of a second page when the first one comes by. It makes room for that, and grows again
+ * behind it. `part` says how much of it there is anyway.
+ */
+export function peakBeside(peak: NavPeak, other: NavPeak, part: number): NavPeak {
+  const foot = peak.at < other.at ? other.before : other.after;
+  const isThere = Math.min(1, Math.max(0, other.deep) / PEAK_DEEP);
+  const left = part * (1 - isThere * (1 - rises(Math.abs(peak.at - other.at), foot, foot + PEAK_HALF)));
+  return { at: peak.at, deep: peak.deep * left, before: peak.before * left, after: peak.after * left };
+}
+
 /** The neighbors of what the mouse is at are larger than the other signs, so that one sees where it goes. */
 const NEIGHBOR = 0.25;
 

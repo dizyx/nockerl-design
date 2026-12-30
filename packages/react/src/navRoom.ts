@@ -40,11 +40,14 @@ const FIRST_ACROSS = 30;
 
 type Places = Pick<NavRoom, 'at' | 'hidden'>;
 
-/** Whoever says least leaves first, and of those the last one. The open one stays, however little room there is. */
-function whoStays(all: readonly NavSign[], open: string, hasRoom: (signs: number) => boolean): NavSign[] {
+/** The open page, or both when there is one beside it. */
+type OpenPages = readonly string[];
+
+/** Whoever says least leaves first, and of those the last one. The open one stays, however little room there is, and so does the page beside it. */
+function whoStays(all: readonly NavSign[], open: OpenPages, hasRoom: (signs: number) => boolean): NavSign[] {
   const stay = [...all];
   while (!hasRoom(stay.length)) {
-    const others = stay.filter(({ id }) => id !== open);
+    const others = stay.filter(({ id }) => !open.includes(id));
     const least = Math.min(...others.map(weightOf));
     const next = others.filter((one) => weightOf(one) === least).at(-1);
     if (!next) break;
@@ -57,7 +60,7 @@ function whoStays(all: readonly NavSign[], open: string, hasRoom: (signs: number
  * The line at the side of a wide window, `length` high. From the top: the logo, the projects and the plus. From the lower end: the places. With too little
  * room the logo leaves first, and then whoever says least. The dots stand for them. In a very low window the places stand behind them, too.
  */
-export function downTheSide({ projects, places, hasPlus }: OnNavLine, length: number, open: string): Places {
+export function downTheSide({ projects, places, hasPlus }: OnNavLine, length: number, ...open: string[]): Places {
   const firstPlace = length - FIRST - (places.length - 1) * NAV_PITCH;
   const hasPlaces = places.length > 0 && FIRST + LEAST * NAV_PITCH + BEFORE_PLACES <= firstPlace;
   const end = hasPlaces ? firstPlace - BEFORE_PLACES : length - FIRST;
@@ -82,7 +85,7 @@ export function downTheSide({ projects, places, hasPlus }: OnNavLine, length: nu
  * The line across the top of a small window, `length` wide: the projects, and at the end the dots, which lead to all names. All of them are equally far
  * from each other. There is no logo, no plus and no place, because those stand with the names.
  */
-export function acrossTheTop({ projects, places }: OnNavLine, length: number, open: string): Places {
+export function acrossTheTop({ projects, places }: OnNavLine, length: number, ...open: string[]): Places {
   const steps = Math.max(1, Math.floor((length - 2 * FIRST_ACROSS) / NAV_PITCH));
   const step = (length - 2 * FIRST_ACROSS) / steps;
   const stay = whoStays(projects, open, (signs) => signs <= steps);
@@ -113,16 +116,31 @@ export const NAV_HEAD = 54;
 export const LIST_HEAD = 60;
 export const LIST_PLACES = 64;
 
-/** A wide window has the line at its side, and a small one across its top. The `open` page never leaves it. */
-export function roomOn(on: OnNavLine, width: number, height: number, open: string): NavRoom {
+/** A wide window has the line at its side, and a small one across its top. An `open` page never leaves it. */
+export function roomOn(on: OnNavLine, width: number, height: number, ...open: string[]): NavRoom {
   if (width >= WIDE_ENOUGH) {
     const [outBase, allBase] = [NAMES + WITH_NAMES, WITH_ALL].map((far) => Math.min(far, width - NAV_PITCH)) as [number, number];
-    return { isSide: true, width, height, base: FROM_SIDE, strip: FROM_SIDE + BESIDE, outBase, isBeside: width >= WIDE_FOR_NAMES, allBase, ...downTheSide(on, height, open) };
+    return { isSide: true, width, height, base: FROM_SIDE, strip: FROM_SIDE + BESIDE, outBase, isBeside: width >= WIDE_FOR_NAMES, allBase, ...downTheSide(on, height, ...open) };
   }
   // The list with all names goes down as far as it needs, but one always sees some of the page.
   const list = LIST_HEAD + (on.projects.length + Number(on.hasPlus)) * NAV_PITCH + LIST_PLACES;
   const outBase = Math.max(NAV_HEAD, Math.min(list, height - 2 * NAV_PITCH));
-  return { isSide: false, width, height, base: NAV_HEAD, strip: NAV_HEAD, outBase, isBeside: false, allBase: height - NAV_PITCH, ...acrossTheTop(on, width, open) };
+  return { isSide: false, width, height, base: NAV_HEAD, strip: NAV_HEAD, outBase, isBeside: false, allBase: height - NAV_PITCH, ...acrossTheTop(on, width, ...open) };
+}
+
+/** The card with a second page has so much free around it. The first page keeps at least so much, as long as the second one can give it. */
+export const AROUND_SECOND = 16;
+const LEAST_FIRST = 480;
+const LEAST_SECOND = 360;
+const WIDEST_SECOND = 560;
+
+/** How wide the second page is, when the first one begins so far from the side. */
+export const secondWidth = (width: number, from: number): number => Math.max(LEAST_SECOND, Math.min(WIDEST_SECOND, width - from - LEAST_FIRST - 2 * AROUND_SECOND));
+
+/** Whether there is room for two pages beside each other, with the names or without them. The first one is not narrower than a second one can be. */
+export function hasTwoPages({ isBeside, width, strip, outBase, base }: Omit<NavRoom, 'at' | 'hidden'>, isOut: boolean): boolean {
+  const from = strip + (isOut ? outBase - base : 0);
+  return isBeside && width - from - secondWidth(width, from) - 2 * AROUND_SECOND >= LEAST_SECOND;
 }
 
 /** So far from the side, or from the top, the signs stand: at the side on the line, and across the top above it. */

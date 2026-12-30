@@ -99,21 +99,21 @@ const Who = ({ sign: { stop, group } }: { sign: Sign }) => (
 
 export interface NavNamesProps {
   signs: readonly Kept<Sign>[];
-  open: string;
+  isOpen: (id: string) => boolean;
   room: NavRoom;
   /** Whether an x stands at the end of this row, in the place of what goes on there. */
   isCrossed: (sign: Sign) => boolean;
 }
 
 /** All names beside their signs. The sign is what somebody clicks and what a screen reader hears, so nobody finds these. */
-export function NavNames({ signs, open, room, isCrossed }: NavNamesProps) {
+export function NavNames({ signs, isOpen, room, isCrossed }: NavNamesProps) {
   return (
     <div className="nk-nn" data-part="names" aria-hidden="true">
       {signs.map(({ item }) => (
         <div
           key={item.id}
           data-row={item.id}
-          className={['nk-nn__row', item.id === open && 'nk-nn__row--open', item.kind === 'plus' && 'nk-nn__row--quiet', item.kind === 'logo' && 'nk-nn__row--logo', isCrossed(item) && 'nk-nn__row--crossed'].filter(Boolean).join(' ')}
+          className={['nk-nn__row', isOpen(item.id) && 'nk-nn__row--open', item.kind === 'plus' && 'nk-nn__row--quiet', item.kind === 'logo' && 'nk-nn__row--logo', isCrossed(item) && 'nk-nn__row--crossed'].filter(Boolean).join(' ')}
           style={{ width: room.outBase - NAMES - BEFORE_LINE }}
         >
           <Who sign={item} />
