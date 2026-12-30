@@ -242,3 +242,49 @@ test('from right to left it is mirrored, and with less motion everything is ther
   expect([await heard(), await tip()]).toEqual([['opens weather'], [71, 228]]);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
+
+test('nothing jumps: the tip comes to the finger, and the line swings back from where it was let go', async () => {
+  await show();
+  /** Where the tip is in each of the next pictures, and how far it goes at most from one to the next. */
+  const film = (): Promise<{ first: number; last: number; least: number; step: number }> =>
+    page.evaluate(async () => {
+      const at = (): [number, number] => document.querySelector('.nk-nl__edge')!.getAttribute('d')!.match(/-?[\d.]+ -?[\d.]+/g)!.map((one) => one.split(' ').map(Number) as [number, number]).reduce((far, one) => (one[0] > far[0] ? one : far));
+      const all = [at()];
+      for (let i = 0; i < 45; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        all.push(at());
+      }
+      const away = all.map(([one]) => one);
+      return { first: Math.round(away[0]!), last: Math.round(away.at(-1)!), least: Math.min(...away), step: Math.max(...all.slice(1).map(([x, y], i) => Math.hypot(x - all[i]![0], y - all[i]![1]))) };
+    });
+  // The peak is at the open one, far above the finger. It runs there, while the finger already pulls it.
+  await page.mouse.move(44, 380);
+  await page.mouse.down();
+  const [comes] = await Promise.all([film(), page.mouse.move(60, 384)]);
+  expect(comes.first).toBe(72);
+  expect(comes.step).toBeLessThan(90);
+  await page.mouse.move(240, 372, { steps: 10 });
+  await rests();
+  const [goes] = await Promise.all([film(), page.mouse.up()]);
+  expect(goes.last).toBe(72);
+  // It is a string: it swings back a little too far, and comes to rest.
+  expect(goes.least).toBeLessThan(71);
+  expect(goes.step).toBeLessThan(80);
+});
+
+test('with a second page, its peak makes room for the one at the finger', async () => {
+  await show({ beside: 'inbox', opensBeside: true, defaultOut: false }, 1280);
+  const deep = async (): Promise<number[]> => (await edge()).filter(([x]) => x > 60).map(([x]) => Math.round(x - 0.1));
+  expect(await deep()).toEqual([71, 71]);
+  const inbox = (await page.locator('[data-sign="inbox"]').boundingBox())!.y + 24;
+  // Far away from it, both are there, and close to it only the one at the finger.
+  await pull([44, 200], [110, 180]);
+  expect(await deep()).toEqual([110, 71]);
+  await page.mouse.move(200, inbox - 30, { steps: 6 });
+  await rests();
+  expect(await deep()).toEqual([200]);
+  // Both pages are there already, so all names stay.
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await page.locator('.nk-nl--out').count()]).toEqual([['out'], 1]);
+});
