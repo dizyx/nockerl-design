@@ -51,3 +51,6 @@ export function contrast(words: string, wash: string, ground: string, theme: The
 /** The lowest contrast on these grounds, over both themes. */
 export const lowest = (look: { color: string; background: string }, grounds: string[]): number =>
   Math.min(...THEMES.flatMap((theme) => grounds.map((ground) => contrast(look.color, look.background, ground, theme))));
+
+/** What a text can stand on: a reply, a card, a message of the user or from somewhere else, a quote, the page. */
+export const TEXT_GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'other-card', 'other-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);

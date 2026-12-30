@@ -1251,10 +1251,10 @@
         },
         {
           "name": "size",
-          "type": "'regular' | 'slim'",
+          "type": "'regular' | 'slim' | 'page'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent."
+          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. <code>page</code> is a whole file. It has no bar and no edge, larger letters, and is as high as the place it stands in. It begins at the first of its <code>highlightLines</code>."
         },
         {
           "name": "tone",
@@ -3657,7 +3657,7 @@
           "type": "NockerlProseDensity",
           "optional": true,
           "default": "'comfortable'",
-          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a page."
+          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a text among other things, and <code>page</code> for a whole page that somebody sits down to read."
         }
       ]
     },

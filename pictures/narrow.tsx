@@ -20,6 +20,7 @@ import {
   NockerlDrawer,
   NockerlEmptyState,
   NockerlFileExplorer,
+  NockerlFileLink,
   NockerlIcon,
   NockerlIconButton,
   NockerlJobRow,
@@ -154,6 +155,11 @@ const PARTS: Record<string, ReactNode> = {
   'subagent group': <NockerlSubagentGroup title={LONG} label={LONG} facts={LONG} />,
   'subagent tool': <NockerlSubagentTool icon={icon} name={LONG} input={LONG} result={LONG} status="done" />,
   'subagent call': <NockerlSubagentCall name={LONG} line={LONG} facts={LONG} when="2:03 PM" status="done" />,
+  'name of a file': (
+    <p>
+      It stands in <NockerlFileLink path={LONG} line={120} lastLine={140} onOpen={nothing} />, and nobody has looked at it.
+    </p>
+  ),
   text: (
     <NockerlProse>
       <h2>{LONG}</h2>
