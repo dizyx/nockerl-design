@@ -2,6 +2,17 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.12.0
+
+The page of a project has a part of its own on the web.
+
+### React
+
+- **New, and an early version: `NockerlProjectPage`,** the page of one project: its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. In a smaller window those stand at the end of the pill, and a click there brings the same thing from below. On a phone the pill makes room while somebody reads on. What one can do with it will still change.
+- **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
+- **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
+- **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
+
 ## 2.11.0
 
 A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. In the browser, the name of a file in a reply opens the file. What to look at in an app that updates:
@@ -23,10 +34,6 @@ A chat can show a message that came neither from the user nor from the agent: fr
 - **New: a whole file,** `size="page"` of a `NockerlCodeBlock`: from edge to edge, with larger letters, as high as its place, and it begins at the first of its `highlightLines`.
 - **New, and an early version: `NockerlNavLine`,** the frame of a whole app, as on Android. In place of a bar or a menu there is one thin line with a sign for each project, and at the open one it goes in a peak that points at the page. The signs say what goes on: a ring turns where something works, a yellow hand waits for an answer, a red x has failed, and a number says how much there is to read. A click on the line brings all names, with their organizations. In a wide window they stand beside the page, and in a small one above it. On a phone the line lies across the top. What one can do with it will still change.
 - **It has a plus with `onAdd`, and an x with `onClose`.** The plus shows all projects of all organizations, and a click puts one at the end of the line and opens it. A search finds one by its name or by its letters, and Enter takes the first. What has no room on the line stands above them. With the names, an x stands at the end of the open row and of the one under the mouse, and the Delete key does the same.
-- **New, and an early version: `NockerlProjectPage`,** the page of one project: its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. In a smaller window those stand at the end of the pill, and a click there brings the same thing from below. On a phone the pill makes room while somebody reads on. What one can do with it will still change.
-- **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
-- **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
-- **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
 - **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
 - **A `NockerlTooltip` that says what a button is called already is no longer heard twice,** also when the name of the button says more than that: "Greenhouse, 2 to read".
 
