@@ -127,6 +127,8 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub__why { display: flex; gap: calc(var(--space-2) - var(--space-px)); overflow-wrap: anywhere; }
 .nk-sub--small .nk-sub__why { margin-top: var(--space-0-5); }
 .nk-sub__why > svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: calc(var(--space-0-5) + .5px); }
+/* A text keeps its line breaks. Between two paragraphs of an app there is a break as well, and that is no empty line. */
+.nk-sub__own:has(p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6) { white-space: normal; }
 .nk-sub__own :is(p, ul, ol) { margin-block: 0; }${smallProse('nk-sub__own')}
 
 /* Alone: one part below the other, each with a line above it. */

@@ -221,6 +221,7 @@ private class CutLayout(
         }
         val end = if (isThere) text.height - unfolding.hidden(rest) else text.height
         more.fit(width).at(0, end)
+        if (isQuiet && more.isReal) unfolding.button = more.height
         val button = if (isQuiet) (more.height * unfolding.part).roundToInt() else more.height
         return IntSize(maxOf(wide, more.width), end + button)
     }
