@@ -45,8 +45,9 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
   const press = useRef<Press>(undefined);
   /** Whoever has pulled the line and lets go has not clicked on it. */
   const isClick = useRef(true);
-  const [isPressed, setIsPressed] = useState(false);
   const [isPulled, setIsPulled] = useState(false);
+  /** Ends what the window hears for one press. */
+  const hearsWindow = useRef<AbortController>(undefined);
   /** Everything that a finger can go to. There is no page behind the logo. */
   const signs = useMemo(() => new Map([...(room?.at ?? [])].filter(([id]) => id !== LOGO.id)), [room]);
 
@@ -61,7 +62,7 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
   const cancel = useCallback((): void => {
     const does = press.current?.does;
     press.current = undefined;
-    setIsPressed(false);
+    hearsWindow.current?.abort();
     setIsPulled(false);
     if (does === 'pulls' || does === 'slides') movement.current?.letsGo(false);
     if (does === 'pushes') movement.current?.push(undefined);
@@ -85,9 +86,10 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
     // A second finger changes nothing.
     if (!event.isPrimary) return;
     isClick.current = true;
-    press.current = undefined;
-    if (!room || event.button !== 0) return;
-    setIsPressed(true);
+    cancel();
+    // In the list with all projects somebody writes and scrolls.
+    if (!room || event.button !== 0 || (event.target as Element).closest('[data-part="all"]')) return;
+    hears();
     press.current = { pointer: event.pointerId, isMouse: event.pointerType === 'mouse', from: { x: event.clientX, y: event.clientY }, does: 'waits', sign: undefined, by: 0 };
   };
 
@@ -142,18 +144,17 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
   const onLost = ({ pointerId }: { pointerId: number }): void => {
     if (press.current?.pointer === pointerId) cancel();
   };
-  // A quick mouse is beside the line before that hears anything of it. So as long as somebody presses, the whole window counts.
-  const hearing = useRef({ onMove, onUp, onLost });
+  const latest = useRef({ onMove, onUp, onLost });
   useLayoutEffect(() => {
-    hearing.current = { onMove, onUp, onLost };
+    latest.current = { onMove, onUp, onLost };
   });
-  useLayoutEffect(() => {
-    if (!isPressed) return;
-    const all = { pointermove: 'onMove', pointerup: 'onUp', pointercancel: 'onLost' } as const;
-    const stop = new AbortController();
-    for (const [name, what] of Object.entries(all)) window.addEventListener(name, (event) => hearing.current[what](event as globalThis.PointerEvent), { capture: true, signal: stop.signal });
-    return () => stop.abort();
-  }, [isPressed]);
+  /** A quick mouse is beside the line before that hears anything of it. So as long as somebody presses, the whole window counts. */
+  function hears(): void {
+    const { signal } = (hearsWindow.current = new AbortController());
+    window.addEventListener('pointermove', (event) => latest.current.onMove(event), { capture: true, signal });
+    window.addEventListener('pointerup', (event) => latest.current.onUp(event), { capture: true, signal });
+    window.addEventListener('pointercancel', (event) => latest.current.onLost(event), { capture: true, signal });
+  }
 
   return {
     isPulled,

@@ -133,6 +133,20 @@ test('letting go at the plus brings the list with all projects', async () => {
   await page.mouse.up();
   await rests();
   expect([await heard(), await page.locator('.nk-nl__all input').count()]).toEqual([[], 1]);
+  // Somebody marks what he has written there, and pushes nothing back with that.
+  const base = (await tip())[0]! - 27;
+  const field = (await page.locator('.nk-nl__all input').boundingBox())!;
+  await pull([field.x + 120, field.y + field.height / 2], [field.x + 4, field.y + field.height / 2]);
+  expect((await tip())[0]).toBe(base + 27);
+  await page.mouse.up();
+  await rests();
+  expect(await page.locator('.nk-nl__all input').count()).toBe(1);
+  // At the line it goes back, one step at a time.
+  await pull([44, 500], [2, 500]);
+  expect((await tip())[0]).toBe(base + 27 - 42);
+  await page.mouse.up();
+  await rests();
+  expect([await tip(), await page.locator('.nk-nl__all input').count()]).toEqual([[71, 84], 0]);
 });
 
 /** The name in the peak across the top: what it says, how large it is, and where its middle and its upper edge are. */
