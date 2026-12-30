@@ -622,6 +622,20 @@ NockerlChatInput(
         onClick = viewModel::startRecording,
     ),
 )
+
+// With more to say than what stands on the tag:
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    notice = NockerlNotice(
+        line = "May not have sent",
+        fullText = "The gateway did not answer. Look in the chat whether the message is there, before you send it again.",
+        isError = true,
+        onDismiss = viewModel::forget,
+    ),
+)
 ```
 
 </Fragment>
@@ -641,10 +655,13 @@ NockerlChatInput(
   of="NockerlNotice"
   nameLabel="Parameter"
   rows={[
-    { name: 'line', type: 'String', required: true, description: 'In a few words: "The recording gave no text".' },
+    { name: 'line', type: 'String', required: true, description: 'The words: "The recording gave no text". With a <code>fullText</code>, two or three are enough.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Its sign. An error has one of its own.' },
     { name: 'isError', type: 'Boolean', default: 'false', description: 'Something went wrong. Its tag is red then.' },
-    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows a small cross, and is called when somebody taps on it.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Shows a small cross, and is called when somebody taps on it. While the box is open for it, an arrow stands there.' },
+    { name: 'fullText', type: 'String?', default: 'null', description: 'All of it: what has happened, and what somebody can do now. With it, a tap on the tag opens the box.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the box is open for it, when the app keeps track of that.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes it, and with <code>false</code> when it is gone while the box is open for it.' },
   ]}
 />
 
@@ -677,6 +694,5 @@ The example shows all of it at once. It lies over the messages, from the bottom 
   the screen has a key in its place that sends.
 - **A long press on the round button:** works on both, with a finger and with a mouse. With the keyboard, the button always does
   what fits the text.
-- **A notice that opens:** only on the web so far, with `fullText`, `expanded` and `onExpandedChange`.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

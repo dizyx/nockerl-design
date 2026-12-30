@@ -5,19 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,11 +34,12 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -52,7 +47,6 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -64,30 +58,37 @@ import kotlin.math.roundToInt
  * A swipe moves them, and comes to rest with a whole photo at the start. A tap makes a photo as large as the screen. It
  * grows out of its place and goes back into it. One photo alone may be larger, and does not move.
  *
+ * One that has not loaded keeps its place, and a tap on it tries it again. While that one is on its way, a gray shape
+ * stands there, and nothing around it moves.
+ *
  * It belongs into the `media` of a [NockerlMessage].
  *
  * @param photos from the first to the last.
  * @param modifier outer modifier.
  * @param onOpen called with the `id` of a photo when somebody taps on it. Without it, the photo opens by itself.
+ * @param onRetry called with the `id` of a photo that [hasFailed][NockerlPhoto.hasFailed], when somebody wants to try it
+ *   again. Without it, its place only says that it has not loaded.
  */
 @Composable
 fun NockerlPhotos(
     photos: List<NockerlPhoto>,
     modifier: Modifier = Modifier,
     onOpen: ((String) -> Unit)? = null,
+    onRetry: ((String) -> Unit)? = null,
 ) {
     if (photos.isEmpty()) return
     var large by rememberSaveable { mutableStateOf<String?>(null) }
     StaysInItsList(isNeeded = large != null)
     val places = rememberNockerlPhotoPlaces()
     val open = onOpen ?: { id -> large = id }
+    val taps = remember(open, onRetry) { PhotoTaps(open, onRetry) }
     if (photos.size == 1) {
-        PhotoAlone(photos.single(), places, open, modifier)
+        PhotoAlone(photos.single(), places, taps, modifier)
     } else {
-        PhotoStrip(photos, places, open, modifier)
+        PhotoStrip(photos, places, taps, modifier)
     }
     NockerlPhotoViewer(
-        photos = photos.filter { !it.isGone },
+        photos = photos.filter { !it.isGone && !it.isNotLoaded },
         shown = large,
         onShow = { large = it },
         onDismiss = { large = null },
@@ -108,7 +109,25 @@ private fun StaysInItsList(isNeeded: Boolean) {
     }
 }
 
-/** How large the place of a photo is. One that is no longer stored has room for the words that say it. */
+/** What a tap on the place of a photo does. */
+@Immutable
+internal class PhotoTaps(
+    private val onOpen: (String) -> Unit,
+    private val onRetry: ((String) -> Unit)?,
+) {
+    /** `null` when there is nothing that a tap could do. */
+    fun on(photo: NockerlPhoto): ((String) -> Unit)? =
+        when {
+            photo.isGone -> null
+            photo.isNotLoaded -> onRetry
+            else -> onOpen
+        }
+}
+
+/**
+ * How large the place of a photo is. One that is no longer stored has room for the words that say it. One that can still
+ * arrive has the place that it has then.
+ */
 internal fun NockerlPhoto.room(isAlone: Boolean): PhotoRoom =
     if (isGone) PhotoRoom(GONE_WIDE, PHOTO_HIGH, Extent(GONE_WIDE, PHOTO_HIGH)) else roomFor(size, isAlone)
 
@@ -117,12 +136,12 @@ internal fun NockerlPhoto.room(isAlone: Boolean): PhotoRoom =
 private fun PhotoAlone(
     photo: NockerlPhoto,
     places: NockerlPhotoPlaces,
-    onOpen: (String) -> Unit,
+    taps: PhotoTaps,
     modifier: Modifier,
 ) {
     val room = photo.room(isAlone = true)
     Layout(
-        content = { PhotoInPlace(photo, room, said = photo.said(), places, onOpen, Modifier.clip(PhotoCorners)) },
+        content = { PhotoInPlace(photo, room, said = photo.said(), places, taps, Modifier.clip(PhotoCorners)) },
         modifier = modifier,
         measurePolicy = remember(room) { KeepsItsShape(room) },
     )
@@ -171,7 +190,12 @@ private class KeepsItsShape(
 
 /** What a screen reader says for a photo. */
 internal fun NockerlPhoto.said(place: String? = null): String =
-    listOfNotNull(contentDescription, "no longer stored".takeIf { isGone }, place).joinToString()
+    listOfNotNull(
+        contentDescription,
+        "no longer stored".takeIf { isGone },
+        "not loaded".takeIf { isNotLoaded },
+        place,
+    ).joinToString()
 
 /**
  * A photo in its place, and all of that is one button. While it is as large as the screen, its place is empty.
@@ -184,32 +208,41 @@ internal fun PhotoInPlace(
     room: PhotoRoom,
     said: String,
     places: NockerlPhotoPlaces,
-    onOpen: (String) -> Unit,
+    taps: PhotoTaps,
     modifier: Modifier = Modifier,
     piece: (Density.() -> Pair<Float, Float>)? = null,
 ) {
     val colors = LocalNockerlColors.current
     val touches = remember { MutableInteractionSource() }
+    val onTap = taps.on(photo)
+    var isTriedAgain by remember(photo.id) { mutableStateOf(false) }
     val ground = colors.onCard.copy(alpha = 0.05f)
     Box(
         modifier =
             modifier
                 .photoPlace(places, photo.id, room, piece)
-                .semantics { contentDescription = said }
-                .clickable(
+                .semantics {
+                    contentDescription = said
+                    // Whoever has tried it again and does not see it hears that it has not worked.
+                    if (isTriedAgain && photo.isNotLoaded) liveRegion = LiveRegionMode.Polite
+                }.clickable(
                     interactionSource = touches,
                     indication = null,
-                    enabled = !photo.isGone,
-                    onClickLabel = "Make it large",
+                    enabled = onTap != null,
+                    onClickLabel = if (photo.isNotLoaded) "Try again" else "Make it large",
                     role = Role.Button,
-                ) { onOpen(photo.id) }
-                .photoEdge(touches, piece)
+                ) {
+                    isTriedAgain = photo.isNotLoaded
+                    onTap?.invoke(photo.id)
+                }.photoEdge(touches, piece)
                 .background(ground)
                 .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         if (photo.isGone) {
             PhotoIsGone()
+        } else if (photo.isNotLoaded) {
+            PhotoHasNotLoaded(canRetry = onTap != null)
         } else {
             FillsItsPlace(room) { photo.content() }
             if (photo.isLoading) Spacer(Modifier.fillMaxSize().pulsing())
@@ -265,25 +298,6 @@ private fun DrawScope.mirrored(piece: Pair<Float, Float>): Pair<Float, Float> =
     } else {
         size.width - piece.second to size.width - piece.first
     }
-
-@Composable
-private fun PhotoIsGone() {
-    val gray = LocalNockerlColors.current.onCardMuted
-    Column(
-        modifier = Modifier.padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(PhotoOffSign, contentDescription = null, modifier = Modifier.size(20.dp), tint = gray)
-        Text(
-            text = "No longer stored",
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = NockerlLabelWeight,
-            color = gray,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
 
 /** The corners of a photo in its place. */
 internal val PHOTO_CORNER = 10.dp

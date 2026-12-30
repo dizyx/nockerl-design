@@ -26,6 +26,8 @@ A chat can show a message that came neither from the user nor from the agent: fr
 - **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
 - **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
 - **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
+- **New: a notice that opens,** as on the web. With a `fullText`, a tap on the tag of a `NockerlNotice` unfolds the message box, and all of it stands there: what has happened, and what to do now. `expanded` and `onExpandedChange` are for an app that keeps track of that.
+- **New: a photo that has not loaded can be tried again.** With `hasFailed`, its place says so and stays as large as it is, and a tap calls the `onRetry` of a `NockerlPhotos`. `isGone` is only for one that is no longer stored.
 
 ## 2.10.0
 

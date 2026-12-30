@@ -54,6 +54,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
+import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -224,6 +225,8 @@ class AskedBeforehandTest {
             "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
+            "one photo that has not loaded" to
+                { NockerlPhotos(Photos.of(listOf(Photos.WINDOW)) { it.copy(hasFailed = true) }) },
             "answers" to {
                 NockerlApprovalActions(
                     "Allow",
@@ -236,6 +239,10 @@ class AskedBeforehandTest {
             "a message box that asks something" to {
                 val question = NockerlQuestion("1", "1 question", "Run this?", actions = {}, content = { Text(SCRIPT) })
                 NockerlChatInput("A text", {}, {}, {}, question = question, onStop = {})
+            },
+            "a message box whose notice is open" to {
+                val notice = NockerlNotice(SCRIPT, fullText = REASON, expanded = true)
+                NockerlChatInput("A text", {}, {}, {}, notice = notice)
             },
             "a message box with its text in a state" to
                 { NockerlChatInput(remember { TextFieldState("A text") }, {}, {}) },

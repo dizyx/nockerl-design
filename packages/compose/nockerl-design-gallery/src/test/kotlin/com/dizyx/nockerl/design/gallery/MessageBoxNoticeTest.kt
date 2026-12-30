@@ -111,7 +111,12 @@ class MessageBoxNoticeTest {
                     }
                 val there = seen.takeWhile { it != null }.map { it!! }
                 assertTrue("not at once: $seen", there.size > 5)
-                assertTrue("down behind the message: $seen", there.zipWithNext().all { (one, next) -> next >= one - 0.5f })
+                assertTrue(
+                    "down behind the message: $seen",
+                    there.zipWithNext().all { (one, next) ->
+                        next >= one - 0.5f
+                    },
+                )
                 assertTrue("and then it is gone: $seen", seen.drop(there.size).all { it == null })
                 mainClock.autoAdvance = true
                 waitForIdle()
