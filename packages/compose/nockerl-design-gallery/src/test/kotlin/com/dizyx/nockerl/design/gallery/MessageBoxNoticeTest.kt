@@ -222,7 +222,8 @@ class MessageBoxNoticeTest {
             mainClock.autoAdvance = false
             box.notice = null
             repeat(3) { frame() }
-            assertEquals("one still sees it go", 1, count(Text))
+            val seen = onAllNodes(Text, useUnmergedTree = true).fetchSemanticsNodes()
+            assertEquals("one still sees it go", 1, seen.size)
             assertEquals("and it is not read any more", 0, readingOrder().count { it == ALL })
         }
     }
