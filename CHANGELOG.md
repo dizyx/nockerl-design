@@ -17,6 +17,8 @@ The page of a project has a part of its own on the web, and the projects on the 
 - **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
 - **What has no room in the second line of a `NockerlToolCard` can be copied** where all of it stands in the open card. A link gives its whole address, or the `copyText` of the second line, which is new.
 - **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
+- **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command.** Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. A screen reader hears it in every width.
+- **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, with a contrast of 4.9 in place of 3.7 for the red one.
 
 ## 2.11.0
 
