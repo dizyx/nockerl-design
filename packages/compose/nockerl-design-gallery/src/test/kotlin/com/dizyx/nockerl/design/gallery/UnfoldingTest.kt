@@ -76,7 +76,7 @@ class UnfoldingTest {
         when (name) {
             "a diff" -> hasContentDescription("Copy code")
             "a text" -> hasText("prompt")
-            "a text in a group" -> hasContentDescription("One", substring = true)
+            "a text in a group" -> hasContentDescription("One", substring = true) and !hasClickAction()
             else -> (hasText("Output") or hasContentDescription("PM", substring = true)) and !hasClickAction()
         }
 
@@ -158,9 +158,12 @@ class UnfoldingTest {
 
     @Test
     fun `the rest unfolds and folds up again, and turns around on the way, and nothing jumps`() {
+        val apart = mutableListOf<String>()
         for ((name, card) in long) {
             show(card) { isAsked ->
-                val heights = heights(listOf(20, 20, 7, 20))
+                val (heights, own) = heights(listOf(20, 20, 7, 20))
+                val differ = heights.indices.filter { abs(heights[it] - own[it]) > 1 }
+                if (differ.isNotEmpty()) apart += "$name, $isAsked: " + differ.map { Triple(it, heights[it], own[it]) }
                 val (closed, open) = heights.first() to heights[20]
                 val seen = "$name, $isAsked: $heights"
                 assertTrue(seen, open > closed + 200)
@@ -171,6 +174,7 @@ class UnfoldingTest {
                 assertTrue("no picture goes further than a third, $seen", steps.max() < (open - closed) / 3)
             }
         }
+        assertEquals("not as high as the row around it", emptyList<String>(), apart)
     }
 
     /** Alone, and in a row that asks beforehand how high it will be. */
@@ -190,11 +194,11 @@ class UnfoldingTest {
         }
     }
 
-    private fun ComposeUiTest.height(): Float = onNodeWithTag(BOX).fetchSemanticsNode().place.height
+    private fun ComposeUiTest.height(tag: String = BOX): Float = onNodeWithTag(tag).fetchSemanticsNode().place.height
 
-    /** Taps on the button, and looks at so many pictures after each tap. */
-    private fun ComposeUiTest.heights(taps: List<Int>): List<Float> {
-        val heights = mutableListOf(height())
+    /** Taps on the button, and looks at so many pictures after each tap: how high the row is, and what is in it. */
+    private fun ComposeUiTest.heights(taps: List<Int>): Pair<List<Float>, List<Float>> {
+        val (heights, own) = mutableListOf(height()) to mutableListOf(height(CARD))
         for (pictures in taps) {
             onNode(Button).performTouchInput {
                 down(Offset(centerX, centerY))
@@ -204,11 +208,10 @@ class UnfoldingTest {
                 mainClock.advanceTimeByFrame()
                 waitForIdle()
                 heights += height()
-                val own = onNodeWithTag(CARD).fetchSemanticsNode().place.height
-                assertEquals("as high as the row around it: $heights", heights.last(), own, 1f)
+                own += height(CARD)
             }
         }
-        return heights
+        return heights to own
     }
 
     private companion object {

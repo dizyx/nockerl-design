@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -237,8 +236,9 @@ private fun Modifier.forAFinger(isBelowOthers: Boolean): Modifier =
         val beside = maxOf(0, FINGER.roundToPx() - place.maxWidth) / 2
         val below = maxOf(0, FINGER.roundToPx() - place.maxHeight) / 2
         val above = if (isBelowOthers) minOf(below, BETWEEN_LINES.roundToPx() / 2) else below
-        val larger = measurable.measure(Constraints.fixed(place.maxWidth + 2 * beside, place.maxHeight + above + below))
-        layout(place.maxWidth, place.maxHeight) { larger.place(-beside, -above) }
+        // When somebody only asks how large it would be, there is no end to the place.
+        val larger = measurable.measure(place.offset(2 * beside, above + below))
+        layout(larger.width.without(2 * beside), larger.height.without(above + below)) { larger.place(-beside, -above) }
     }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
