@@ -21,6 +21,7 @@ internal data class OnLine(
     fun has(content: BoxContent?): Boolean =
         when (content) {
             BoxContent.QUESTION -> question != null
+            BoxContent.NOTICE -> notice?.saysMore == true
             BoxContent.JOBS -> jobs.isNotEmpty()
             null -> false
         }
@@ -33,8 +34,8 @@ internal data class StopReply(
     val onStop: () -> Unit,
 )
 
-/** What the box can open for. */
-internal enum class BoxContent { QUESTION, JOBS }
+/** What the box can open for. When it should be open for several of them, the first one counts. */
+internal enum class BoxContent { QUESTION, NOTICE, JOBS }
 
 /**
  * A tag on the line, and what it [says]. It grows out of the line, first as a point, and goes back into it in the same

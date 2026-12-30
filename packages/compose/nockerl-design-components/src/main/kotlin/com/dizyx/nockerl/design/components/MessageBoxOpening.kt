@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalView
  * Remembers what the message box is open for, when the app does not do that. Only one thing is open at a time, and a
  * question comes first.
  *
- * It opens by itself when a question comes, and closes when there is nothing left to show.
+ * It opens by itself when a question comes, and never for anything else. It closes when there is nothing left to show.
  */
 @Composable
 internal fun rememberMessageBox(says: OnLine): Pair<MessageBoxState, (BoxContent?) -> Unit> {
@@ -28,12 +28,18 @@ internal fun rememberMessageBox(says: OnLine): Pair<MessageBoxState, (BoxContent
         content: BoxContent,
         line: OnLine,
     ): Boolean = line.expanded(content) ?: (openHere == content)
-    val open = listOf(BoxContent.QUESTION, BoxContent.JOBS).firstOrNull { says.has(it) && isWanted(it, says) }
+    val open = BoxContent.entries.firstOrNull { says.has(it) && isWanted(it, says) }
     val state = remember { MessageBoxState(says, open) }
     SideEffect { state.show(says, open) }
 
     // An app that takes something away hears that it has closed, too.
-    val last by rememberUpdatedState(OnLine(says.question ?: state.question.says, says.running ?: state.running.says))
+    val last by rememberUpdatedState(
+        OnLine(
+            question = says.question ?: state.question.says,
+            running = says.running ?: state.running.says,
+            notice = says.notice ?: state.notice.says,
+        ),
+    )
     val now by rememberUpdatedState(open)
     val change = { to: BoxContent? ->
         val before = now
@@ -80,6 +86,7 @@ internal fun Modifier.passesFocusOn(
 private fun OnLine.expanded(content: BoxContent): Boolean? =
     when (content) {
         BoxContent.QUESTION -> question?.expanded
+        BoxContent.NOTICE -> notice?.expanded
         BoxContent.JOBS -> running?.expanded
     }
 
@@ -88,6 +95,7 @@ private fun OnLine.tell(
     isOpen: Boolean,
 ) = when (content) {
     BoxContent.QUESTION -> question?.onExpandedChange?.invoke(isOpen)
+    BoxContent.NOTICE -> notice?.onExpandedChange?.invoke(isOpen)
     BoxContent.JOBS -> running?.onExpandedChange?.invoke(isOpen)
 }
 
