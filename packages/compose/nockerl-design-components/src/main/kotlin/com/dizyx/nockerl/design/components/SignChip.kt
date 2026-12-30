@@ -29,7 +29,7 @@ import com.dizyx.nockerl.design.tokens.softInk
  * one sentence.
  *
  * @param tone the color of the wash. The words have half of it, so that they can be read.
- * @param sign the sign, unless something is going on. Then there is a dot, and it pulses.
+ * @param sign the sign, unless it is going on right now. Then a ring turns there.
  * @param time ready to read: "6s".
  */
 @Composable
@@ -51,10 +51,11 @@ internal fun RowScope.SignChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val size = 13.dp.grownWith(12.sp)
         if (isGoingOn) {
-            NockerlStatusDot(color = tone, contentDescription = null, size = 7.dp.grownWith(12.sp), pulse = true)
+            RunningSign(size)
         } else if (sign != null) {
-            Icon(sign, contentDescription = null, modifier = Modifier.size(13.dp.grownWith(12.sp)), tint = ink)
+            Icon(sign, contentDescription = null, modifier = Modifier.size(size), tint = ink)
         }
         if (word != null) {
             Text(

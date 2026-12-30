@@ -8,12 +8,14 @@ import kotlin.math.roundToInt
 enum class NockerlSessionState(
     /** What a screen reader says. */
     internal val said: String?,
+    /** The drawing. A ring and a dot are none. */
+    internal val sign: ImageVector? = null,
 ) {
     /** It waits for an answer. A yellow hand. */
-    ASKS("waits for an answer"),
+    ASKS("waits for an answer", HandSign),
 
-    /** Something went wrong. A red sign. */
-    FAILED("failed"),
+    /** Something went wrong. A red x. */
+    FAILED("failed", CrossSign),
 
     /** It works right now. A thin ring that turns. */
     WORKS("works"),
