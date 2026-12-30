@@ -1,11 +1,15 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -29,6 +33,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param expanded whether the card is open, when the app keeps track of it.
  * @param defaultExpanded whether the card is open in the beginning.
  * @param onExpandedChange called when somebody opens or closes the card.
+ * @param onCopy shows a button at the top end in the open card, and is called after a tap on it. Write to the clipboard
+ *   there.
  */
 @Composable
 fun NockerlThinking(
@@ -39,6 +45,7 @@ fun NockerlThinking(
     expanded: Boolean? = null,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+    onCopy: (() -> Unit)? = null,
 ) = ThinkingCard(
     label = label,
     modifier = modifier,
@@ -48,6 +55,7 @@ fun NockerlThinking(
     expanded = expanded,
     defaultExpanded = defaultExpanded,
     onExpandedChange = onExpandedChange,
+    onCopy = onCopy,
 )
 
 /** The call until 2.5.0. It works until 3.0. A screen reader says "Expanded" or "Collapsed" now. */
@@ -96,6 +104,7 @@ private fun ThinkingCard(
     expanded: Boolean?,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)?,
+    onCopy: (() -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     CardFrame(
@@ -117,7 +126,16 @@ private fun ThinkingCard(
         },
     ) {
         // Most of it stays as it is while the text is growing, and only the last part has to be laid out again.
-        Column { for (part in partsOf(text.orEmpty().trim())) Text(part) }
+        Column {
+            partsOf(text.orEmpty().trim()).forEachIndexed { index, part ->
+                if (index == 0 && onCopy != null) {
+                    val words = remember(part) { AnnotatedString(part) }
+                    WordsAround(words, LocalTextStyle.current, LocalContentColor.current) { CopyCorner(label, onCopy) }
+                } else {
+                    Text(part)
+                }
+            }
+        }
     }
 }
 

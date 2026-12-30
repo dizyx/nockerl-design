@@ -65,8 +65,12 @@ NockerlMessage(
     from = NockerlMessageFrom.AGENT,
     status = NockerlMessageStatus.WORKING,
 ) {
-    // `text` may still be growing. The app counts the words.
-    NockerlThinking(detail = "$words words", text = thoughts)
+    // `text` may still be growing. The app counts the words, and writes to the clipboard.
+    NockerlThinking(
+        detail = "$words words",
+        text = thoughts,
+        onCopy = { copy(thoughts) },
+    )
     Text(answer)
 }
 ```
@@ -95,6 +99,7 @@ NockerlMessage(
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the card is open, when the app keeps track of it.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the card is open in the beginning.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the card.' },
+    { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a button at the top end in the open card, and is called after a tap on it. Write to the clipboard there.' },
   ]}
 />
 
@@ -109,6 +114,6 @@ NockerlMessage(
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and an app can keep track of it with
   `expanded` and `onExpandedChange`.
-- **Only on the web so far:** `onCopy`, and a text that comes from a parser.
+- **Only on the web so far:** a text that comes from a parser.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>
