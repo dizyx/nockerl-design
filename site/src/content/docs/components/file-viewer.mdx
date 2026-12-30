@@ -1,0 +1,152 @@
+---
+title: File
+description: The window in which a file opens, right out of its name in a reply or out of its row in a list. It shows a page to read, code, or a picture.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import FileViewerDemo from '../../../components/demos/FileViewerDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<Example caption="Live · web">
+  <FileViewerDemo client:visible />
+</Example>
+
+An agent that has made a file writes its name, and a click opens it. It is for a quick look, and not for writing.
+
+<DocCallout tone="tip" title="It grows out of its name, and goes back into it">
+- **The name is cyan like every link,** has the letters of [code in a line](/components/prose/), and the sign of its language in front.
+- **The window goes back to where the name is now,** also when a new message has moved it. When nobody can see the name any more, the window
+  comes and goes where it stands.
+- **It can turn around at any moment.** Nobody has to wait until it stands there.
+- **A Markdown file opens as a page to read.** With a line behind its name it opens as code, because a page has no lines.
+- **While a file loads,** there is nothing for 0.3 seconds, and then gray lines. Most files are there before.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useMemo, useState } from 'react';
+import { NockerlFileLink, NockerlFileViewer, nockerlFileName, NockerlMessage, NockerlProse, type NockerlFile } from '@dizyx/nockerl-react';
+import Markdown, { type Components } from 'react-markdown';
+
+export function Reply({ text }: { text: string }) {
+  const [open, setOpen] = useState<NockerlFile & { from: HTMLElement }>();
+  // Nothing as long as it loads.
+  const content = useContentOf(open?.path);
+
+  // Once, and not anew with every change. Otherwise the window has nothing to grow out of.
+  const components: Components = useMemo(
+    () => ({
+      code: ({ children }) => {
+        const name = nockerlFileName(String(children));
+        // Only the app knows which files there are.
+        return name && isInTheProject(name.path) ? (
+          <NockerlFileLink {...name} onOpen={(from) => setOpen({ ...name, from })} />
+        ) : (
+          <code>{children}</code>
+        );
+      },
+    }),
+    [],
+  );
+
+  return (
+    <>
+      <NockerlMessage from="agent">
+        <NockerlProse density="compact">
+          <Markdown components={components}>{text}</Markdown>
+        </NockerlProse>
+      </NockerlMessage>
+      <NockerlFileViewer
+        file={open && { ...open, content }}
+        from={open?.from}
+        onDismiss={() => setOpen(undefined)}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+- **`from` is what the window grows out of:** the name, or any other element, such as a [row in a list](/components/list-item/). It has to stay
+  on the page. When a parser gets its `components` anew with every change, React makes every name anew, too, and the window comes out of the
+  middle.
+- **One window is enough for a whole page.** A name in the file opens the next file in the same window, and at the end it goes back into the first
+  name.
+- **The way back of the browser belongs to the app.** When it writes the open file into the address, "back" closes it.
+
+## Which words are files
+
+`nockerlFileName` says whether a word in a reply can be the name of a file, and at which line. Whether there is such a file, only the app knows.
+
+| The word | What it is |
+| --- | --- |
+| `research/wide-screens.md`, `Dockerfile` | a file |
+| `src/line.ts:31` | line 31 of it |
+| `src/line.ts:31-40`, `src/line.ts#L31-L40` | lines 31 to 40 |
+| `/tmp/screens.txt`, `~/notes.md`, `../other/a.ts` | nothing: they lie outside of the project |
+| `.env`, `credentials.json`, `server.key` | nothing: hidden, or called like a key |
+| `useState`, `v2.8.0`, `example.com` | nothing: no file |
+
+It keeps a secret from looking like something to click on, and that is all. **A server has to refuse such a file by itself,** because anybody can write
+an address.
+
+## What it shows
+
+| `content` | What somebody sees |
+| --- | --- |
+| nothing yet | Gray lines, in the shape of what comes |
+| `{ kind: 'text', text }` | [Code](/components/code-block/#a-whole-file). The lines that it is about stand out, and the first one stands at a third of the height |
+| `{ kind: 'text', text, page }` | "Preview" and "Code". The `page` is what a parser has made out of the text, for a [page to read](/components/prose/#three-densities) |
+| `{ kind: 'picture', src, width, height, bytes }` | The picture, and how large it is |
+| `{ kind: 'large', bytes, most }` | "Too large to show", with both numbers |
+| `{ kind: 'other', what }` | "Nothing to read", and "This file is a font." for `what="a font"` |
+| `{ kind: 'failed', why, onRetry }` | "It can't be opened", the reason, and "Try again" |
+
+- **A long file costs little.** Only what is near the screen is drawn, and the window moves as easily with 30,000 lines as with 20.
+- **When the text changes meanwhile,** nobody loses the place where he reads.
+- **"Copy" takes the text of the file,** also while its page is shown. Where nothing can be shown, "Copy its path" stands in its place.
+- **A long name** is cut in front of its ending, and its folder at its beginning.
+
+## How much room it takes
+
+What counts is the room that there is, and not the device.
+
+| | From 600 on | Below 600 |
+| --- | --- | --- |
+| Its place | 24 are free on every side, and it is never wider than 1280 | all of it |
+| Its head | The sign, a large name, and the folder beside it | An arrow back, the name, and the folder below it |
+| A page to read | 720 wide, in the middle | 20 are free at both sides |
+| Closing it | The cross, a click beside it, <kbd>Esc</kbd> | The arrow, <kbd>Esc</kbd>, or a finger that pulls it down at its head |
+
+## Props
+
+<PropsTable nameLabel="Prop" component="NockerlFileViewer" of="NockerlFileViewer" />
+
+The `file` has a `content`, as in the table above, and what `nockerlFileName` finds out about it:
+
+<PropsTable nameLabel="Field" component="NockerlFileName" of="NockerlFileName" />
+
+The name in a text takes the same three, and one more:
+
+<PropsTable nameLabel="Prop" component="NockerlFileLink" of="NockerlFileLink" />
+
+## With the keyboard, and for a screen reader
+
+- **The name is a button,** called "research/wide-screens.md, open the file". <kbd>Enter</kbd> and <kbd>Space</kbd> open it.
+- **The window is a dialog** with the name of the file. The focus is on what scrolls in it, so the arrow keys, <kbd>Space</kbd> and
+  <kbd>Page Down</kbd> work at once. <kbd>Tab</kbd> goes around in it.
+- **At the end, the focus is back** on the name.
+- **While a file loads,** a screen reader hears "Loading pump.md" once, and nothing about the gray lines.
+- **With less motion,** the window is there and gone at once.
+
+<DocCallout tone="note" title="Only on the web so far">
+Kotlin gets the same window, with the same names. Swift does not need it, because Nockerl Voice shows no files.
+</DocCallout>

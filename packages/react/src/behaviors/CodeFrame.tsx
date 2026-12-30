@@ -31,6 +31,8 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** Stands between the language and the copy button. */
   facts?: ReactNode;
   slim: boolean;
+  /** A whole file: without a head and an edge, and as high as its place. */
+  page?: boolean | undefined;
   error?: boolean | undefined;
   /** Only the parts near the screen are drawn. */
   long: boolean;
@@ -38,7 +40,7 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   columns?: number | undefined;
   /** The text for the clipboard. */
   copy: () => string;
-  /** The box that scrolls sideways. */
+  /** The box that scrolls: sideways, and with `page` also down. */
   scroller: RefObject<HTMLPreElement | null>;
   /** The words of the button below, when not everything is shown at first. */
   more?: string | undefined;
@@ -126,11 +128,17 @@ export const CODE_FRAME_STYLES = `
 .nk-code--slim .nk-code__corner { color: var(--color-on-card-muted); }
 .nk-code--slim .nk-code__more { padding-block: var(--space-1); }
 
+/* A whole file. What it stands in is its edge, and only the shadow at its top stays, above the lines that run below it. It scrolls down by itself as well, so the bar for the long
+   lines is always in view, and not only at the end of the file. */
+.nk-code--page { --nk-code-line: calc(var(--font-line-height-20) + var(--space-0-5)); display: flex; flex-direction: column; height: 100%; border: 0; border-radius: 0; box-shadow: none; font-size: var(--font-size-14); }
+.nk-code--page::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--space-px); background: color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); pointer-events: none; }
+.nk-code.nk-code--page .nk-code__scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+
 @media (prefers-reduced-motion: reduce) { .nk-code__more, .nk-code__more svg { transition: none; } }
 `;
 
 export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function CodeFrame(
-  { said, name, language, file, facts, slim, error = false, long, columns = 0, copy, scroller, more, open, there, onToggle, className, children, ...rest },
+  { said, name, language, file, facts, slim, page = false, error = false, long, columns = 0, copy, scroller, more, open, there, onToggle, className, children, ...rest },
   ref,
 ) {
   const frame = useRef<HTMLDivElement>(null);
@@ -142,9 +150,9 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
   // A command is no language. Only its colors go by it, and the head does not name it.
   const label = known === 'command' ? null : known;
   const title = name || label;
-  const head = Boolean(title) || Boolean(facts);
+  const head = !page && (Boolean(title) || Boolean(facts));
   const path = slim || !title ? undefined : languageSign(label, file);
-  const look = { slim, long, error, bare: !head };
+  const look = { slim, page, long, error, bare: !head };
   const button = <NockerlCopyButton className="nk-code__copy" size={slim ? 24 : 28} iconSize={slim ? 14 : 16} label="Copy code" onCopy={() => navigator.clipboard.writeText(copy())} />;
   return (
     <div {...rest} ref={frame} className={['nk-code', ...Object.entries(look).map(([part, on]) => (on ? `nk-code--${part}` : '')), className].filter(Boolean).join(' ')}>
@@ -176,7 +184,7 @@ export const CodeFrame = forwardRef<HTMLDivElement, CodeFrameProps>(function Cod
       ) : (
         <span className="nk-code__corner">{button}</span>
       )}
-      <pre ref={scroller} className="nk-code__scroll" role="group" aria-label={unseenSaid(`${said}${error ? ', error' : ''}`)} tabIndex={scrolls ? 0 : undefined}>
+      <pre ref={scroller} className="nk-code__scroll" role="group" aria-label={unseenSaid(`${said}${error ? ', error' : ''}`)} tabIndex={scrolls || page ? 0 : undefined}>
         <code className="nk-code__lines" style={{ '--nk-code-columns': columns } as CSSProperties}>
           {children}
         </code>

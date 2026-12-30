@@ -1,7 +1,7 @@
 // What the frame around a text does, and that its words can be read. How it looks is in the pictures.
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { contrast, THEMES } from '../../../../scripts/contrast';
+import { contrast, TEXT_GROUNDS, THEMES } from '../../../../scripts/contrast';
 import { NOCKERL_LINK_STYLES } from '../primitives/Link.js';
 import { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable } from './Prose.js';
 
@@ -40,17 +40,15 @@ test('a plain table has no frame, and its words can be read', () => {
   for (const theme of THEMES) for (const ground of ['color-card-surface1', 'color-card-surface2']) expect(contrast('var(--color-on-card-muted)', 'transparent', ground, theme)).toBeGreaterThan(4.4);
 });
 
-/** What text can stand on: a reply, a card, a message of the user or from somewhere else, a quote, the page. */
-const GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'other-card', 'other-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);
 const INKS = ['on-card', 'on-card-muted'].map((name) => `var(--color-${name})`);
 
 test('links can be read on every ground, in normal and in gray text', () => {
   const link = /--nk-lnk-ink: (.+?);/.exec(NOCKERL_PROSE_STYLES)![1]!;
   expect(NOCKERL_LINK_STYLES).toContain('var(--nk-lnk-ink,');
-  for (const theme of THEMES) for (const ground of GROUNDS) for (const ink of INKS) expect(contrast(link.replace('currentColor', ink), 'transparent', ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
+  for (const theme of THEMES) for (const ground of TEXT_GROUNDS) for (const ink of INKS) expect(contrast(link.replace('currentColor', ink), 'transparent', ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
 });
 
 test('so can code in a line, on its wash', () => {
   const [, words, wash] = / code \{.*? color: (.+?); background: (.+?);/.exec(NOCKERL_PROSE_STYLES)!;
-  for (const theme of THEMES) for (const ground of GROUNDS) for (const ink of INKS) expect(contrast(words!.replace('currentColor', ink), wash!.replace('currentColor', ink), ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
+  for (const theme of THEMES) for (const ground of TEXT_GROUNDS) for (const ink of INKS) expect(contrast(words!.replace('currentColor', ink), wash!.replace('currentColor', ink), ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
 });

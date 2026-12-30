@@ -2,12 +2,13 @@
 // tone. Computed from what the components really write and from the built tokens.
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { contrast, lowest, resolve } from '../../../scripts/contrast';
+import { contrast, lowest, resolve, TEXT_GROUNDS } from '../../../scripts/contrast';
 import { NockerlBadge, NockerlLanguageBadge, type NockerlBadgeTone } from './index.js';
 import { NOCKERL_NAV_ITEM_STYLES } from './behaviors/NavItem.js';
 import { NOCKERL_TABS_STYLES } from './composites/Tabs.js';
 import { NOCKERL_TREE_STYLES } from './composites/Tree.js';
 import { NOCKERL_CHIP_STYLES } from './primitives/Chip.js';
+import { NOCKERL_FILE_LINK_STYLES } from './primitives/FileLink.js';
 
 const declared = (css: string, property: string): string => new RegExp(`(?:^|[;{\\s])${property}:\\s*([^;}]+)`).exec(css)![1]!.trim();
 const inline = (element: React.ReactElement): { color: string; background: string } => {
@@ -46,4 +47,10 @@ test.each([
   ['the count that wants attention in the navigation', NOCKERL_NAV_ITEM_STYLES, '.nk-nav__count--attention', ['color-chrome-surface', ...CARDS]],
 ])('%s', (_name, sheet, selector, grounds) => {
   expect(lowest(rule(sheet, selector), grounds)).toBeGreaterThan(4.5);
+});
+
+test.each(['.nk-fl', '.nk-fl:hover'])('the name of a file in a text, %s', (selector) => {
+  const { color, background } = rule(NOCKERL_FILE_LINK_STYLES, selector);
+  expect(background).toContain('currentColor');
+  expect(lowest({ color, background: background.replace('currentColor', color) }, TEXT_GROUNDS)).toBeGreaterThan(4.5);
 });

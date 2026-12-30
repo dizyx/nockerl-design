@@ -1251,10 +1251,10 @@
         },
         {
           "name": "size",
-          "type": "'regular' | 'slim'",
+          "type": "'regular' | 'slim' | 'page'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent."
+          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. <code>page</code> is a whole file. It has no bar and no edge, larger letters, and is as high as the place it stands in. It begins at the first of its <code>highlightLines</code>."
         },
         {
           "name": "tone",
@@ -1945,6 +1945,48 @@
           "optional": true,
           "default": null,
           "description": "A class for the element around all of it."
+        }
+      ]
+    },
+    "NockerlFileLink": {
+      "file": "packages/react/src/primitives/FileLink.tsx",
+      "propsType": "NockerlFileLinkProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, NockerlFileName",
+      "props": [
+        {
+          "name": "onOpen",
+          "type": "(from: HTMLElement) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with a click, with Enter and with Space. <code>from</code> is the name itself, so a <code>NockerlFileViewer</code> can grow out of it."
+        }
+      ]
+    },
+    "NockerlFileViewer": {
+      "file": "packages/react/src/composites/FileViewer.tsx",
+      "propsType": "NockerlFileViewerProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "file",
+          "type": "NockerlFile",
+          "optional": true,
+          "default": null,
+          "description": "The file that is open. Without it, the window is closed. As long as it has no <code>content</code>, it still loads."
+        },
+        {
+          "name": "from",
+          "type": "HTMLElement | null",
+          "optional": true,
+          "default": null,
+          "description": "What the window grows out of and goes back into: the name of the file in a text, or its row in a list. Without it, the window comes and goes where it stands."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody closes it: with the x or the arrow, with Escape, with a click beside it, or by pulling it down."
         }
       ]
     },
@@ -3909,7 +3951,7 @@
           "type": "NockerlProseDensity",
           "optional": true,
           "default": "'comfortable'",
-          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a page."
+          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a text among other things, and <code>page</code> for a whole page that somebody sits down to read."
         }
       ]
     },
@@ -6903,6 +6945,48 @@
           "optional": true,
           "default": null,
           "description": "Its number in the new text."
+        }
+      ]
+    },
+    "NockerlFile": {
+      "file": "packages/react/src/file.ts",
+      "propsType": "NockerlFile",
+      "extendsClause": "NockerlFileName",
+      "props": [
+        {
+          "name": "content",
+          "type": "NockerlFileContent",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. Without it, the file still loads."
+        }
+      ]
+    },
+    "NockerlFileName": {
+      "file": "packages/react/src/fileName.ts",
+      "propsType": "NockerlFileName",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "From the folder of the project on, like <code>packages/react/src/line.ts</code>."
+        },
+        {
+          "name": "line",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The line it is about, or the first of several."
+        },
+        {
+          "name": "lastLine",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The last of them."
         }
       ]
     },

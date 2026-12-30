@@ -209,6 +209,12 @@ test('the sign of the language stands before the name, and only in the large hea
   }
 });
 
+test('a whole file has no head, and its name is only said. The keyboard always reaches it, because it scrolls by itself', async () => {
+  const { all, box, colors } = await mount({ code: 'const a = 1;', filename: 'wait.ts', size: 'page', highlightLines: [1] });
+  expect([all('.nk-code__head').length, all('.nk-code__scroll')[0]!.getAttribute('aria-label'), all('.nk-code__scroll')[0]!.tabIndex]).toEqual([0, 'wait.ts', 0]);
+  expect([box().className, colors()[0], all('button').map((one) => one.getAttribute('aria-label'))]).toEqual(['nk-code nk-code--page nk-code--bare', ['keyword', 'const'], ['Copy code']]);
+});
+
 test('something that went wrong has a sign before its name, and a screen reader hears it as before', async () => {
   const { all, render } = await mount({ code: 'a', filename: 'Result', tone: 'error' });
   const seen = (): unknown[] => [all('.nk-code__name--error').map((one) => one.textContent), all('.nk-code__name--error > svg').map((one) => one.getAttribute('aria-hidden')), all('pre')[0]!.getAttribute('aria-label')];
