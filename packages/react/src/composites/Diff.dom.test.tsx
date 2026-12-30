@@ -55,6 +55,25 @@ test('the head has the file, whether it is new, and the counts, which take the p
   expect([words('.nk-code__name'), words('.nk-code__tools')]).toEqual([['+1-11 new line, 1 old line'], ['']]);
 });
 
+test('a button behind the path copies all of it, and the other one still copies the new text', async () => {
+  const { words, render, click } = await mount({ path: 'src/net/wait.test.ts', before: 'a', after: 'b' });
+  const [path, code] = ['button[aria-label="Copy the path"]', 'button[aria-label="Copy code"]'];
+  await click(path);
+  await click(code);
+  expect(copied).toEqual(['src/net/wait.test.ts', 'b']);
+  // What stands there is still the path, and nothing else. Its ending holds the button.
+  expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([['src/net/wait.test.ts'], ['.test.ts']]);
+  // Without an ending, or with a long one, it is the last letter, also when that is no simple one.
+  for (const [name, last] of [['Dockerfile', 'e'], ['notes/🌱', '🌱'], ['gradle.properties', 's']] as const) {
+    await render({ path: name, before: 'a', after: 'b' });
+    expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([[name], [last]]);
+  }
+  for (const none of [undefined, '']) {
+    await render({ path: none, before: 'a', after: 'b' });
+    expect(words(path)).toEqual([]);
+  }
+});
+
 test('the words that changed are marked', async () => {
   const { words } = await mount({ before: 'let wait = 1000;', after: 'let wait = 3000;' });
   expect([words('del .nk-diff__word'), words('ins .nk-diff__word')]).toEqual([['1000'], ['3000']]);

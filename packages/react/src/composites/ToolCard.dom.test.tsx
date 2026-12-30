@@ -154,6 +154,32 @@ test('of a command with several lines the row shows the first, and all of them s
   expect([document.querySelector('.nk-head__second')!.textContent, box()]).toEqual(['cd site …', `${script}\n`]);
 });
 
+test('what has no room in the second line can be copied where all of it stands', async () => {
+  const copied: string[] = [];
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void copied.push(text) } });
+  // Two lines never have room in the row.
+  const text = 'Which Node does it need,\nand since when?';
+  const { body, render } = mount({ secondLine: text, defaultExpanded: true });
+  const buttons = () => [...body()!.querySelectorAll('button')].map((one) => one.getAttribute('aria-label'));
+  const copy = async (): Promise<string | undefined> => {
+    act(() => body()!.querySelector<HTMLElement>('.nk-tool__copy')!.click());
+    await Promise.resolve();
+    return copied.at(-1);
+  };
+  expect([buttons(), body()!.querySelector('p')!.textContent, await copy()]).toEqual([['Copy these words'], text, text]);
+  // Of a link, the address counts and not the words, and a part in code belongs to the words.
+  render({ secondLine: { text, href: 'https://example.com/node' }, expanded: true });
+  expect([buttons(), await copy()]).toEqual([['Copy the address'], 'https://example.com/node']);
+  render({ secondLine: { text, code: 'v22' }, expanded: true });
+  expect(await copy()).toBe(`${text} v22`);
+  // The app can say something else, for an address that only works on its own page.
+  render({ secondLine: { text, href: '/files/7', copyText: 'https://example.com/7' }, expanded: true });
+  expect(await copy()).toBe('https://example.com/7');
+  // A command has a box, and that has its own button.
+  render({ secondLine: { text, mono: true }, expanded: true });
+  expect(buttons()).toEqual(['Copy code']);
+});
+
 test('the caller can keep track of whether it is open', () => {
   const asked: boolean[] = [];
   const props = { children: 'Output', onExpandedChange: (open: boolean) => void asked.push(open) };

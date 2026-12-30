@@ -1555,7 +1555,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The file. Its folder is gray, and its name is not."
+          "description": "The file. Its folder is gray, and its name is not. The sign behind it copies it."
         },
         {
           "name": "language",
@@ -6415,7 +6415,7 @@
           "type": "string | NockerlToolSecondLine",
           "optional": true,
           "default": null,
-          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link."
+          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link. What has no room there stands inside in full, and a button copies it, or its <code>copyText</code>."
         },
         {
           "name": "status",
