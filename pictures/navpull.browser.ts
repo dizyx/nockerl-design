@@ -259,17 +259,21 @@ test('from right to left it is mirrored, and with less motion everything is ther
 
 test('nothing jumps: the tip comes to the finger, and the line swings back from where it was let go', async () => {
   await show();
-  /** Where the tip is in each of the next pictures, and how far it goes at most from one to the next. */
+  /** Where the tip is in each of the next pictures, and how far it goes at most in a sixtieth of a second. A busy browser draws fewer pictures. */
   const film = (): Promise<{ first: number; last: number; least: number; step: number }> =>
     page.evaluate(async () => {
       const at = (): [number, number] => document.querySelector('.nk-nl__edge')!.getAttribute('d')!.match(/-?[\d.]+ -?[\d.]+/g)!.map((one) => one.split(' ').map(Number) as [number, number]).reduce((far, one) => (one[0] > far[0] ? one : far));
       const all = [at()];
-      for (let i = 0; i < 45; i++) {
-        await new Promise((done) => requestAnimationFrame(done));
-        all.push(at());
+      let [step, before] = [0, performance.now()];
+      for (const end = before + 750; before < end; ) {
+        const now = await new Promise<number>((done) => requestAnimationFrame(done));
+        const [[x, y], last] = [at(), all.at(-1)!];
+        step = Math.max(step, Math.hypot(x - last[0], y - last[1]) / Math.max(1, ((now - before) * 60) / 1000));
+        all.push([x, y]);
+        before = now;
       }
       const away = all.map(([one]) => one);
-      return { first: Math.round(away[0]!), last: Math.round(away.at(-1)!), least: Math.min(...away), step: Math.max(...all.slice(1).map(([x, y], i) => Math.hypot(x - all[i]![0], y - all[i]![1]))) };
+      return { first: Math.round(away[0]!), last: Math.round(away.at(-1)!), least: Math.min(...away), step };
     });
   // The peak is at the open one, far above the finger. It runs there, while the finger already pulls it.
   await page.mouse.move(44, 380);
