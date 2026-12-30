@@ -198,6 +198,41 @@ test('the three dots of a link have its color, also under the mouse', async () =
   await page.mouse.move(0, 0);
 });
 
+test('on a narrow card, "Running" and "Failed" leave their room to the command, and no other word does', async () => {
+  const seen = () => page.evaluate(() => [...document.querySelectorAll('.nk-tool')].map((card) => [...card.querySelectorAll('.nk-sign > span')].filter((one) => one.getClientRects().length > 0).map((one) => one.textContent).filter(Boolean).join(' ')));
+  // As wide as it has to be for the card. The window is large all the time, because only the card counts.
+  const wide = (width: number) =>
+    page.evaluate(async (to) => {
+      const [bubble, card] = ['.nk-msg__bubble', '.nk-tool'].map((one) => document.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement];
+      Object.assign(bubble.style, { maxWidth: 'none', width: `${to + bubble.offsetWidth - card.offsetWidth}px` });
+      await (globalThis as unknown as { drawn: () => Promise<void> }).drawn();
+      return card.offsetWidth;
+    }, width);
+  const line = 'bun test src/wait';
+  await show(
+    WIDE,
+    { name: 'Bash', line, status: 'running', time: '12s' },
+    { name: 'Bash', line, status: 'failed', time: '2m 03s' },
+    // Without a time, only the sign would be left.
+    { name: 'Bash', line, status: 'failed' },
+    { name: 'Bash', line, status: 'failed', statusText: 'Exit code 1', time: '2s' },
+    { name: 'Bash', line, status: 'stopped', time: '4s' },
+    { name: 'Bash', line, status: 'done', time: '18s' },
+  );
+  const [all, others] = [['Running 12s', 'Failed 2m 03s'], ['Failed', 'Exit code 1 2s', 'Stopped 4s', '18s']];
+  expect([await wide(480), await seen()]).toEqual([480, [...all, ...others]]);
+  expect([await wide(479), await seen()]).toEqual([479, ['12s', '2m 03s', ...others]]);
+  // Somebody who does not see it hears the word, in every width.
+  expect(await page.locator('.nk-head__said').first().textContent()).toBe('Bash, bun test src/wait, Running, 12 seconds');
+  expect([await wide(700), await seen()]).toEqual([700, [...all, ...others]]);
+});
+
+test('a command that has room without the word is not cut off, and there is nothing to open', async () => {
+  const line = 'bun test src/wait';
+  await show(NARROW, { name: 'Bash', line, status: 'running', time: '12s' }, { name: 'Bash', line, status: 'running', statusText: 'Running', time: '12s' });
+  expect(await page.evaluate(() => [...document.querySelectorAll('.nk-head__arrow')].map((one) => one.childElementCount))).toEqual([0, 1]);
+});
+
 test('labels without room go below the name, and the name, the status and the arrow stay in the row', async () => {
   await show(NARROW, { name: 'Web research', labels: ['3 rounds', '12 pages', 'in German'], secondLine: 'Which Node does Astro 7 need?', status: 'needsAnswer', children: 'Output' });
   const top = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())!.y);

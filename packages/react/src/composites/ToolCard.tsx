@@ -43,7 +43,7 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   labels?: string[] | undefined;
   /** Below the name: words, or `{ text, mono, href }` for a command or a link. What has no room there stands inside in full, and a button copies it, or its `copyText`. */
   secondLine?: string | NockerlToolSecondLine | undefined;
-  /** How the call is doing, as a sign, a word and a color. */
+  /** How the call is doing, as a sign, a word and a color. On a card that is narrower than 480, "Running" and "Failed" leave their room to the command when there is a `time`. */
   status?: NockerlToolStatus | undefined;
   /** Another word for the status. */
   statusText?: string | undefined;
@@ -65,6 +65,9 @@ export interface NockerlToolCardProps extends Omit<HTMLAttributes<HTMLElement>, 
 
 /** A change to one of these is read out. The others can wait until somebody comes by. */
 const WORTH_HEARING: NockerlToolStatus[] = ['failed', 'needsAnswer'];
+
+/** Their sign and their color say it already. "Stopped" and the others are too rare for that, and an own text of the app says more. */
+const SIGN_SAYS_IT: NockerlToolStatus[] = ['running', 'failed'];
 
 /** An address can be opened somewhere else only when all of it is there, and a row shows it without its beginning. */
 const copyOf = ({ text, href, code, copyText }: CardSecondLine): string => copyText ?? href ?? [text, code].filter(Boolean).join(' ');
@@ -128,7 +131,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
         line,
         labels,
         secondLine: second,
-        end: (sign || shownWord || time) && <SignChip tone={tone} sign={sign} word={shownWord} time={time} />,
+        end: (sign || shownWord || time) && <SignChip tone={tone} sign={sign} word={shownWord} wordCanGo={Boolean(time) && !statusText && SIGN_SAYS_IT.includes(status)} time={time} />,
         said: sentence,
       }}
       // A full text that only says the line again is nothing to see, as long as the whole line is there.

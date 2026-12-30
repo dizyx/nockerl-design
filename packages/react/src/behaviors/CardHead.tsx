@@ -46,6 +46,8 @@ export interface CardCut {
   labels: string[];
   secondLine: boolean;
 }
+/** Below this width of the card itself, a word at the right that its sign says already leaves its room to the words at the left. */
+const NARROW = 480;
 export const NOTHING_CUT: CardCut = { name: false, line: false, labels: [], secondLine: false };
 
 export interface CardHeadProps {
@@ -107,6 +109,7 @@ export const CARD_HEAD_STYLES = `
 
 /* The room of the arrow stays when there is none, so that what is at the right stands in one column in every card. */
 .nk-head__end { flex: 0 0 auto; max-width: 100%; margin-left: auto; display: flex; align-items: center; gap: var(--nk-head-gap); }
+.nk-head[data-narrow] .nk-sign__can-go { display: none; }
 .nk-head__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-on-card-muted); }
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
@@ -150,7 +153,10 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-label')];
     const second = words.current!.querySelector('.nk-head__second');
+    const head = words.current!.closest<HTMLElement>('.nk-head')!;
     const look = (): void => {
+      // This comes first, because it makes room. It is no container query: a card in one would no longer be as wide as its words where nobody gives it a width.
+      head.toggleAttribute('data-narrow', head.parentElement!.offsetWidth < NARROW);
       const cut: CardCut = {
         name: cutsTheFirst(name, name.firstElementChild),
         line: cutOff(name) || lineGoesOn,
@@ -165,7 +171,7 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
     look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
     const sizes = new ResizeObserver(look);
-    for (const one of [name, ...labels, second]) if (one) sizes.observe(one);
+    for (const one of [head, name, ...labels, second]) if (one) sizes.observe(one);
     return () => sizes.disconnect();
   }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
