@@ -165,13 +165,18 @@ private fun Modifier.chipGround(
 internal fun SessionSign(state: NockerlSessionState) {
     val colors = LocalNockerlColors.current
     val size = SIGN.grownWith(12.sp)
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    val tone =
         when (state) {
-            NockerlSessionState.ASKS -> Icon(HandSign, null, Modifier.size(size), tint = colors.statusWarning)
-            NockerlSessionState.FAILED -> Icon(AlertSign, null, Modifier.size(size), tint = colors.statusError)
-            NockerlSessionState.WORKS -> SmallRing(size)
-            NockerlSessionState.NEW -> Dot(colors.accentPrimary)
-            NockerlSessionState.RESTS -> Dot(colors.dotIdle)
+            NockerlSessionState.ASKS -> colors.statusWarning
+            NockerlSessionState.FAILED -> colors.statusError
+            NockerlSessionState.WORKS, NockerlSessionState.NEW -> colors.accentPrimary
+            NockerlSessionState.RESTS -> colors.dotIdle
+        }
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        when {
+            state.sign != null -> Icon(state.sign, null, Modifier.size(size), tint = tone)
+            state == NockerlSessionState.WORKS -> SmallRing(size)
+            else -> Dot(tone)
         }
     }
 }

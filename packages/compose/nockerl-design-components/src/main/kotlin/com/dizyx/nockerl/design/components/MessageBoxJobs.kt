@@ -217,7 +217,7 @@ private fun StopJob(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(SquareSign, contentDescription = null, Modifier.size(11.dp.grownWith(12.sp)), tint = ink)
+        Icon(FullSquareSign, contentDescription = null, Modifier.size(11.dp.grownWith(12.sp)), tint = ink)
         Text(
             text = word,
             modifier = Modifier.clearAndSetSemantics {},

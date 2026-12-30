@@ -60,7 +60,7 @@ fun GalleryMessageConversationFoldable() = Conversation()
 @Composable
 fun GalleryMessageConversationTablet() = Conversation()
 
-/** Every state, with what an app says beside it. The dots stand still in a picture. */
+/** Every state, with what an app says beside it. The dot and the ring stand still in a picture. */
 @ShowkaseComposable(name = "Message · Every state", group = GROUP)
 @Preview
 @Composable
@@ -86,6 +86,9 @@ fun GalleryMessageStates() {
         NockerlMessage(from = AGENT, status = NockerlMessageStatus.WORKING, meta = listOf("12s")) {
             Text("I look at the reconnect loop first.")
         }
+        NockerlMessage(from = AGENT, status = NockerlMessageStatus.NEEDS_ANSWER, meta = listOf("2m 10s")) {
+            Text("The branch is ready. May I push it?")
+        }
         NockerlMessage(from = AGENT, status = NockerlMessageStatus.STOPPED, meta = listOf("10:30 AM")) {
             Text("I look at the reconnect loop first.")
         }
@@ -101,7 +104,7 @@ fun GalleryMessageStates() {
     }
 }
 
-/** Replies without a single word: one that is still being written, one below another reply, and one that has failed. */
+/** Replies without a single word: one that is written, one below another reply, one that waits, and one that has failed. */
 @ShowkaseComposable(name = "Message · Before the first word", group = GROUP)
 @Preview
 @Composable
@@ -111,6 +114,7 @@ fun GalleryMessageBeforeTheFirstWord() {
         NockerlMessage(from = AGENT, status = NockerlMessageStatus.WORKING, meta = listOf("4s")) {}
         NockerlMessage(from = AGENT, position = FIRST) { Text("Yes, all 48 of them.") }
         NockerlMessage(from = AGENT, position = LAST, status = NockerlMessageStatus.WORKING) {}
+        NockerlMessage(from = AGENT, status = NockerlMessageStatus.NEEDS_ANSWER) {}
         NockerlMessage(from = AGENT, status = NockerlMessageStatus.FAILED, actions = listOf(Retry)) {}
     }
 }
