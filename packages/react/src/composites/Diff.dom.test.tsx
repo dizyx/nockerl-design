@@ -63,8 +63,8 @@ test('a button behind the path copies all of it, and the other one still copies 
   expect(copied).toEqual(['src/net/wait.test.ts', 'b']);
   // What stands there is still the path, and nothing else. Its ending holds the button.
   expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([['src/net/wait.test.ts'], ['.test.ts']]);
-  // Without an ending it is the last letter, also when that one is no simple letter.
-  for (const [name, last] of [['Dockerfile', 'e'], ['notes/🌱', '🌱'], ['a.averylongending', 'g']] as const) {
+  // Without an ending, or with a long one, it is the last letter, also when that is no simple one.
+  for (const [name, last] of [['Dockerfile', 'e'], ['notes/🌱', '🌱'], ['gradle.properties', 's']] as const) {
     await render({ path: name, before: 'a', after: 'b' });
     expect([words('.nk-code__name'), words('.nk-diff__last')]).toEqual([[name], [last]]);
   }

@@ -78,6 +78,23 @@ test('a name that has no room stands in full above the command', async () => {
   expect(await count('.nk-frame__body > *')).toBe(1);
 });
 
+test('the three dots take the place of the last letters, so a name that just has room is cut off as well', async () => {
+  const name = 'mcp__nockerl__list_models';
+  await show(WIDE, { name, line: 'openrouter', fullText: 'provider: openrouter', status: 'needsAnswer' });
+  await page.locator('.nk-head__all').click();
+  const row = page.locator('.nk-head__name');
+  /** Leaves so much room behind the name, and says whether its dots are as bright as the name and whether all of it stands inside. */
+  const at = async (free: number) => {
+    const wide = await row.evaluate((box, more) => box.firstElementChild!.getBoundingClientRect().width + more, free);
+    const style = await page.addStyleTag({ content: `.nk-head .nk-head__words > .nk-head__name { max-width: ${wide}px; }` });
+    await resize(WIDE);
+    const look = await row.evaluate((box) => [getComputedStyle(box).color === getComputedStyle(box.firstElementChild!).color, document.querySelector('.nk-tool__full--name') !== null]);
+    await style.evaluate((one) => (one as Element).remove());
+    return look;
+  };
+  expect([await at(-8), await at(5), await at(30)]).toEqual([[true, true], [true, true], [false, false]]);
+});
+
 test('a command stands in the row with every space', async () => {
   await show(WIDE, { name: 'Bash', line: 'echo "a   b"  >  c.txt', secondLine: { text: 'tail  -f  run.log', mono: true }, status: 'needsAnswer' });
   expect([await page.locator('.nk-head__line').innerText(), await page.locator('.nk-head__second').innerText()]).toEqual(['echo "a   b"  >  c.txt', 'tail  -f  run.log']);
@@ -157,11 +174,13 @@ test('in an open card, all signs that copy stand in one column, and none makes a
       const middle = (one: Element) => one.getBoundingClientRect().x + one.getBoundingClientRect().width / 2;
       const signs = [...document.querySelectorAll('.nk-frame__body .nk-copy')].map((one) => [one.getAttribute('aria-label'), Math.round(middle(one) - middle(document.querySelector('.nk-code__copy')!))]);
       const [row, words] = ['.nk-tool__second', '.nk-tool__second > p'].map((one) => document.querySelector(one)?.getBoundingClientRect().height);
-      return { signs, row, words, line: parseFloat(getComputedStyle(document.querySelector('.nk-frame__body')!).lineHeight) };
+      const line = parseFloat(getComputedStyle(document.querySelector('.nk-frame__body')!).lineHeight);
+      const [sign, first] = ['.nk-tool__copy', '.nk-tool__second > p'].map((one) => document.querySelector(one)?.getBoundingClientRect());
+      return { signs, row, words, line, below: sign && first ? sign.y + sign.height / 2 - first.y - line / 2 : 0 };
     });
     const address = width === NARROW ? [['Copy the address', 0]] : [];
     expect(look.signs).toEqual([['Copy code', 0], ...address, ['Copy Reason', 0], ['Copy code', 0]]);
-    expect(look.row).toBe(look.words);
+    expect([look.row, look.below]).toEqual([look.words, 0]);
     if (width === NARROW) expect((look.words ?? 0) / look.line).toBe(3);
   }
 });
