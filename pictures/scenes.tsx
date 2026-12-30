@@ -24,6 +24,7 @@ import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
 import { TASKS } from './scenes-tasks';
 import { TOOLS } from './scenes-tools';
+import { TRIANGLES } from './scenes-triangles';
 import { UNSEEN } from './scenes-unseen';
 import {
   NockerlBadge,
@@ -243,4 +244,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...TRIANGLES];

@@ -14,6 +14,7 @@ import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlLogo } from '../primitives/Logo.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -64,7 +65,7 @@ export function barHeight(level: number): number {
 }
 
 export const NOCKERL_RECORDING_HUD_STYLES = `
-.nk-hud { box-sizing: border-box; display: inline-flex; padding: var(--space-2) var(--space-4); overflow: hidden;
+.nk-hud { ${IS_SOLID} box-sizing: border-box; display: inline-flex; padding: var(--space-2) var(--space-4); overflow: hidden;
   border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
   box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); text-align: left; transition: border-color .2s; }
 .nk-hud--error { border-color: var(--color-status-warning); }

@@ -15,6 +15,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { endsAWord } from '../composing.js';
 import { keepGone } from '../kept.js';
 import { hasLayers, spend } from '../layers.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { hasRing } from '../opening.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
@@ -70,7 +71,7 @@ export const MESSAGE_LINE_STYLES = `
 
 /* What stands in the box comes out behind the row where somebody writes. Nothing of it is seen below the upper edge of that row. */
 .nk-ci-line__slot { position: absolute; left: 0; right: 0; bottom: 100%; overflow: clip; pointer-events: none; }
-.nk-ci-line__content { box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
+.nk-ci-line__content { ${IS_SOLID} box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
 .nk-ci-line__row { position: relative; margin: 0; padding: 0; }
 .nk-ci-line__row::before, .nk-ci-line__above { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-px); background: var(--color-card-hairline); }
 .nk-ci-line__row::before { opacity: var(--nk-ci-hair, 1); }
