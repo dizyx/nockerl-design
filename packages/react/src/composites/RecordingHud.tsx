@@ -90,7 +90,9 @@ export const NOCKERL_RECORDING_HUD_STYLES = `
 /* An error can be a whole sentence. It breaks, and nothing of it is cut off. */
 .nk-hud--error .nk-hud__end { flex: 0 1 auto; min-width: 0; font-weight: var(--font-weight-light); white-space: normal; overflow-wrap: anywhere; }
 .nk-hud--error .nk-hud__end > svg { color: var(--color-status-warning); }
-.nk-hud__cancel { flex: 0 0 auto; }
+/* For a finger it is as high as the pill. */
+.nk-hud__cancel { flex: 0 0 auto; position: relative; }
+.nk-hud__cancel::before { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
 @media (prefers-reduced-motion: reduce) {
   .nk-hud, .nk-hud__bars rect { transition: none; }
   .nk-hud__content, .nk-hud__dot { animation: none; }

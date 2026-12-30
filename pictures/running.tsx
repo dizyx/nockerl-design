@@ -5,7 +5,7 @@ import { fonts } from './look';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
-import { NockerlApprovalActions, NockerlChatInput, NockerlCodeBlock, NockerlIcon, NockerlMessage, type NockerlRunning } from '../packages/react/src/index';
+import { NockerlApprovalActions, NockerlChatInput, NockerlCodeBlock, NockerlIcon, NockerlMessage, NockerlRecordingHud, type NockerlRunning } from '../packages/react/src/index';
 
 const root = createRoot(document.getElementById('picture')!);
 document.getElementById('picture')!.className = 'chat';
@@ -14,9 +14,11 @@ let shown = 0;
 
 /** Without functions, so that a test can send it. What was called stands in `called`. */
 export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'> {
-  /** Whether something stands above the box: a chip in its middle, or a picture at its left. */
+  /** Whether something stands above the box: a chip in its middle, a picture at its left or three of them, or a recording. */
   chip?: boolean;
   picture?: boolean;
+  three?: boolean;
+  recording?: boolean;
   /** Whether a reply is written, or somebody has stopped it. */
   reply?: 'runs' | 'stopping';
   /** A class of the app. */
@@ -69,7 +71,8 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
       <div>
         <NockerlMessage from="agent">This one stands right above the box.</NockerlMessage>
         <div style={{ height: 24 }} />
-        <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} onStop={given?.reply ? () => void called.push('stop the reply') : undefined} stopping={given?.reply === 'stopping'} attachments={given?.picture ? PICTURE : undefined} contextAccessory={given?.chip ? 'Reply to: the tests' : undefined} className={given?.className}
+        <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} onStop={given?.reply ? () => void called.push('stop the reply') : undefined} stopping={given?.reply === 'stopping'} attachments={given?.three ? [...PICTURE, ...PICTURE, ...PICTURE] : given?.picture ? PICTURE : undefined} onRemoveAttachment={() => void called.push('picture')}
+          contextAccessory={given?.recording ? <NockerlRecordingHud phase="recording" elapsedLabel="0:12" onCancel={() => void called.push('cancel')} /> : given?.chip ? 'Reply to: the tests' : undefined} className={given?.className}
           onOpenHeight={(height) => void heights.push(height)} question={question} notice={notice} action={given?.action ? { icon, label: given.action, onClick: () => void called.push(given.action!) } : undefined} />
       </div>
     </div>
