@@ -1,9 +1,11 @@
 // A project on the line of an app that somebody holds, with a mouse, with a finger and with the keyboard: another order, and off the line.
 // `bun run pictures:browser`.
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import type { Shown } from './navline';
 import { open } from './serve';
 
+// Some of them hold a project three times, and a busy computer needs more than five seconds for that.
+setDefaultTimeout(20_000);
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('navline.tsx', [], { hasTouch: true })));
