@@ -243,7 +243,8 @@ test('the plus leads to all projects, and a search finds one in every organizati
   await page.getByRole('button', { name: 'House', exact: true }).click();
   expect(await rows()).toEqual(['Roof', 'Heating', 'Windows', 'Voice', 'Kitchen']);
   await page.getByRole('searchbox').fill('in');
-  expect(await rows()).toEqual(['Heating House', 'Windows House', 'Engine Boat', 'Watering Garden', 'Inbox', 'Settings']);
+  // Whoever begins with it comes first, also among those that are on the line.
+  expect(await rows()).toEqual(['Heating House', 'Windows House', 'Engine Boat', 'Inbox', 'Watering Garden', 'Settings']);
   expect(await page.locator('[aria-pressed="true"]').count()).toBe(0);
   await page.getByRole('searchbox').fill('eng');
   await press('Enter');
