@@ -12,6 +12,10 @@ The page of a project has a part of its own on the web.
 - **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
 - **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
 - **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
+- **The three dots of a cut line have the color of the words that they cut:** gray behind a command and white behind an address in the row of a `NockerlToolCard`. In a step of a subagent it is the one of its name when that has no room.
+- **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
+- **What has no room in the second line of a `NockerlToolCard` can be copied** where all of it stands in the open card. A link gives its whole address, or the `copyText` of the second line, which is new.
+- **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
 
 ## 2.11.0
 

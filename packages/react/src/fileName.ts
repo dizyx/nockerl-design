@@ -15,6 +15,14 @@ export interface NockerlFileName {
   lastLine?: number | undefined;
 }
 
+/** An ending can have two parts: `.test.tsx`. */
+const WITH_ENDING = /^(.+?)((?:\.[a-z]{1,10})?\.[A-Za-z\d]{1,12})$/;
+/** The name of a file, and how it ends: `backoff` and `.test.ts`. Without an ending, the second one is empty. */
+export function stemAndEnding(name: string): [stem: string, ending: string] {
+  const [, stem = name, ending = ''] = WITH_ENDING.exec(name) ?? [];
+  return [stem, ending];
+}
+
 const words = (all: string): ReadonlySet<string> => new Set(all.trim().split(/\s+/));
 
 /** How files end that have code in them. */

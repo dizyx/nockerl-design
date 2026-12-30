@@ -44,6 +44,27 @@ test.each([300, 1000])('both numbers stand in front of a line, with a thin line 
   }
 });
 
+test('the sign that copies the path stands right behind its last letter, at every width, and makes no line higher', async () => {
+  const wrong: string[] = [];
+  let lines = 0;
+  for (const path of ['src/net/backoff.ts', 'packages/website/src/components/reconnect/BackoffWithJitter.test.tsx', 'Dockerfile']) {
+    for (let width = 260; width < 760; width += 9) {
+      await show(width, { path, language: 'typescript', before: 'a', after: 'b' });
+      const { behind, middle, high, free } = await page.evaluate(() => {
+        const [name, end, sign, tools] = ['.nk-code__name > :last-child', '.nk-diff__last', '.nk-diff__copy svg', '.nk-code__tools'].map((one) => document.querySelector(one)!);
+        const letters = document.createRange();
+        letters.selectNodeContents(end!.firstChild!);
+        const [last, its, right] = [letters.getBoundingClientRect(), sign!.getBoundingClientRect(), tools!.getBoundingClientRect()];
+        return { behind: its.left - last.right, middle: (its.top + its.bottom - last.top - last.bottom) / 2, high: name!.getBoundingClientRect().height / 20, free: its.top > right.bottom ? 99 : right.left - its.right };
+      });
+      lines = Math.max(lines, high);
+      if (behind < 4 || behind > 8 || Math.abs(middle) > 2 || high % 1 !== 0 || free < 4) wrong.push(`${path} at ${width}: ${[behind, middle, high, free].join(', ')}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+  expect(lines).toBeGreaterThan(2);
+}, 60_000);
+
 test('there is one thin line between two bands, and none at the edge of the box', async () => {
   await show(700, { before: BEFORE, after: AFTER });
   const lines = await page.evaluate(() => [...document.querySelectorAll('.nk-diff__band')].map((band) => [getComputedStyle(band).borderTopWidth, getComputedStyle(band).borderBottomWidth].join(' ')));

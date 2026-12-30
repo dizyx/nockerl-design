@@ -5,6 +5,7 @@
 import type { DOMAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { stemAndEnding } from '../fileName.js';
 import { IF_WIDE } from '../fileWindow.js';
 import { FileSign } from '../primitives/FileSign.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
@@ -66,8 +67,6 @@ const VIEWS = [
   { value: 'preview', label: 'Preview' },
   { value: 'code', label: 'Code' },
 ];
-/** A name is cut in front of its ending, and that can have two parts: `a-very-long-na….test.tsx`. */
-const WITH_ENDING = /^(.+?)((?:\.[a-z]{1,10})?\.[A-Za-z\d]{1,12})$/;
 
 /** The name of a file, and the folder in which it is. */
 export function namesOf(path: string): { name: string; folder: string } {
@@ -77,7 +76,8 @@ export function namesOf(path: string): { name: string; folder: string } {
 
 export function FileHead({ path, facts, isWide, hasLine, view, onView, onCopy, onClose, hands }: FileHeadProps) {
   const { name, folder } = namesOf(path);
-  const [, stem = name, ending = ''] = WITH_ENDING.exec(name) ?? [];
+  // A name is cut in front of its ending: `a-very-long-na….test.tsx`.
+  const [stem, ending] = stemAndEnding(name);
   const below = facts ?? folder;
   return (
     <div className="nk-fv__head" data-line={hasLine || undefined} {...(!isWide && hands)}>
