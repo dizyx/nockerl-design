@@ -1,9 +1,11 @@
 ---
 title: Line
-description: The frame of a whole app as one thin line. Each project has a sign on it, and one pulls the line to get to another one. An early version, and only on Kotlin so far.
+description: The frame of a whole app as one thin line. Each project has a sign on it, and at the open one the line points at the page. An early version, on the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import NavLineDemo from '../../../components/demos/NavLineDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import atRestDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-1280dp.png';
@@ -15,8 +17,12 @@ import projectsLight from '../../../../../packages/compose/nockerl-design-galler
 import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-two-pages-1280dp.png';
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
-**This is an early version.** What one can do with the line will still change, and its parameters with it. So it is there to try, and
-not ready for an app yet.
+**This is an early version.** What one can do with the line will still change, and its options with it. So it is there to try, and not
+ready for an app yet. The web has the first half of it: the line, its signs and all names.
+
+<Example caption="Live · web">
+  <NavLineDemo client:visible />
+</Example>
 
 For an app with many projects in which something goes on at the same time. There is no bar and no menu, so nearly the whole screen is
 for the page. An app with a few fixed places takes a [sidebar](/components/sidebar/).
@@ -37,9 +43,21 @@ for the page. An app with a few fixed places takes a [sidebar](/components/sideb
 - **What has no room leaves,** and whoever says least leaves first. The dots say what waits among all that.
 </DocCallout>
 
+## All names
+
+**A click or a tap between two signs, on the logo or on the open sign** lets the line go out, and all names stand beside their signs.
+Below each one stands its organization, and at the end of its row what goes on there: how many subagents run, how much there is to
+read, and the hand or the red x.
+
+- **From a width of 1000 on, the page stands beside the names,** and gets narrower. On a smaller screen they lie above it until
+  somebody has chosen one.
+- **In a browser window of 1440 or more they stand there from the beginning.** An app that remembers what somebody wants says it with
+  `defaultOut`.
+- **On a screen that is narrower than 600,** the same line lies across the top. It goes down like a blind, and all names stand above it.
+
 ## Pulling it
 
-The line is a string. A finger pulls it at any place, and the tip of its peak is where the finger is. The names stand beside their
+Only on Kotlin so far. The line is a string there. A finger pulls it at any place, and the tip of its peak is where the finger is. The names stand beside their
 signs then, and the one at the finger is large, with its organization below it. Where the finger lets go, that page opens, and the
 line snaps back. Whoever brings the finger back takes everything back.
 
@@ -48,19 +66,45 @@ line snaps back. Whoever brings the finger back takes everything back.
 <img class="dark:sl-hidden" src={pulledLight.src} alt="A finger has pulled the line far into the page. The names of all signs stand beside them, and the one at the finger is large and cyan, with its organization below it" style="border-radius: 12px;" />
 
 - **The sign at the finger gets larger,** and its neighbors a little, as in a dock.
-- **At the open page, a line that is pulled stays out** with all names. So does a tap on the open sign, on the logo, or between two
-  signs. Below each name stands its organization, and at the end of its row what goes on there: how many subagents run, how much there
-  is to read, and the hand or the red x.
-- **From 1000dp on, the page stands beside the names,** and gets narrower. On a smaller screen they lie above it until somebody has
-  chosen one.
-- **On a screen that is narrower than 600dp,** the same line lies across the top, and one pulls it down. The name of the sign at the
-  finger stands in the peak, as large as it has room there. A pull that is too short to read it changes nothing. With a tap the line
-  goes down like a blind, and all names stand above it.
+- **At the open page, a line that is pulled stays out** with all names.
+- **Across the top, one pulls it down.** The name of the sign at the finger stands in the peak, as large as it has room there. A pull
+  that is too short to read it changes nothing.
 - **A swipe that begins at the edge of the screen** still means "Back". The line stands a little farther in.
 
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlNavLine, type NockerlNavStop } from '@dizyx/nockerl-react';
+
+const greenhouse: NockerlNavStop = { id: 'greenhouse', name: 'Greenhouse', works: true, subagents: 2 };
+const watering: NockerlNavStop = { id: 'watering', name: 'Watering', mark: 'asks', count: 1 };
+
+function App() {
+  const [open, setOpen] = useState('greenhouse');
+
+  // It takes all the room that its parent has.
+  return (
+    <div style={{ height: '100dvh' }}>
+      <NockerlNavLine
+        projects={[greenhouse, watering]}
+        open={open}
+        onOpen={setOpen}
+        places={[{ id: 'inbox', name: 'Inbox', icon: inboxIcon, count: 3 }]}
+        // The name of the organization stands below each project.
+        groups={[{ name: 'Garden', projects: [greenhouse, watering, pond] }]}
+      >
+        {(id) => <Page id={id} />}
+      </NockerlNavLine>
+    </div>
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -90,7 +134,7 @@ NockerlNavLine(
 
 ## One more project, or one less
 
-The plus shows all projects of all organizations. **One tap puts a project at the end of the line and opens it.** Whoever is there
+Only on Kotlin so far. The plus shows all projects of all organizations. **One tap puts a project at the end of the line and opens it.** Whoever is there
 already stands below the others, in gray and with a check, and a tap only opens it.
 
 <img class="light:sl-hidden" src={projectsDark.src} alt="The line stands farther out, and its peak is at the plus. Behind it are the organizations in one row, a search, and the projects of the first one. The ones on the line are gray and have a check" style="border-radius: 12px;" />
@@ -138,9 +182,10 @@ NockerlNavLine(
 
 </Fragment>
 </DocTabs>
+
 ## Two pages beside each other
 
-With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
+Only on Kotlin so far. With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
 peak of its own.
 
 <img class="light:sl-hidden" src={twoPagesDark.src} alt="A chat and the inbox beside each other. The line has two peaks, one at the sign of the chat and one at the inbox" style="border-radius: 12px;" />
@@ -186,6 +231,19 @@ NockerlNavLine(
 ## Parameters
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlNavLine" of="NockerlNavLine" />
+
+Each sign is a `NockerlNavStop`:
+
+<PropsTable nameLabel="Field" component="NockerlNavStop" of="NockerlNavStop" />
+
+What belongs together is a `NockerlNavGroup`:
+
+<PropsTable nameLabel="Field" component="NockerlNavGroup" of="NockerlNavGroup" />
+
+</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -235,22 +293,29 @@ A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has
 
 ## In every situation
 
+- **With a keyboard,** Tab comes to the line once, to the open sign, and the next one leads into the page. Up and down go along the
+  line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
+  and down brings the names.
+- **Under a mouse,** a sign gets larger, and its name stands beside it.
+- **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer".
+- **Whoever wants less motion** has everything there at once. On Kotlin the line still follows the finger.
+- **A page that opens** comes from the side to which the peak has pointed, as soon as the old one is gone.
+- **When an app does not open the page** that somebody has clicked on, the peak goes back.
+
+On Kotlin:
+
 - **The page gets what is left of the insets.** So `Modifier.safeDrawingPadding()` is right in there. Across the top, the peak
   reaches 27dp into the page.
 - **While a finger is on the line,** nobody comes and nobody goes, and a second finger changes nothing. When somebody folds the
   device meanwhile, nothing has happened.
 - **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
-- **With a keyboard,** Tab comes to the line once, to the open sign, and the next one leads into the page. Up and down go along the
-  line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
-  and down brings the names. With them, the next Tab comes to the x first.
-- **Under a mouse,** a sign gets larger, and its name stands beside it.
+- **With the names, the next Tab comes to the x first.** A screen reader can close each project, also without the names.
 - **"Back" takes one step at a time:** the list of all projects, the names, whatever is open in a page, and the second page.
-- **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer". It can
-  close each project, also without the names.
-- **Without animations** the line still follows the finger. Everything else is there at once.
 - **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin:** ships `NockerlNavLine`.
-- **Web and Swift:** have none yet. There, a [sidebar](/components/sidebar/) shows the places of an app.
+- **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The peak of the line reaches
+  27 pixels into a page below it. There is no pulling, no plus, no x and no second page yet.
+- **Kotlin:** ships all of it.
+- **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>

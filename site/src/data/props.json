@@ -2144,6 +2144,153 @@
         }
       ]
     },
+    "NockerlInbox": {
+      "file": "packages/react/src/composites/Inbox.tsx",
+      "propsType": "NockerlInboxProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "entries",
+          "type": "readonly NockerlInboxEntry[]",
+          "optional": false,
+          "default": null,
+          "description": "The messages, in the order in which they should stand: what waits, what is new, what has been read."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many wait or are new, also the ones that <code>entries</code> does not have. Without it, the inbox counts the ones that it has."
+        },
+        {
+          "name": "show",
+          "type": "NockerlInboxShow",
+          "optional": true,
+          "default": "'open'",
+          "description": "Which ones they are: <code>open</code> for everything that is not in the archive, <code>new</code>, <code>archived</code>, or <code>all</code>."
+        },
+        {
+          "name": "onShow",
+          "type": "(show: NockerlInboxShow) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody chooses something else behind the three dots."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the message that somebody has opened, so that the app marks it as read. Not for the one that is open by itself."
+        },
+        {
+          "name": "onRead",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Mark as read\", which a new message has."
+        },
+        {
+          "name": "onArchive",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Archive\". The row folds up as soon as <code>entries</code> has the message no more."
+        },
+        {
+          "name": "onReadAll",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Mark all as read\", behind the three dots."
+        },
+        {
+          "name": "onArchiveRead",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Archive all that is read\", behind the three dots."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What somebody searches for. An empty text is the empty field, and without it nobody searches."
+        },
+        {
+          "name": "onSearch",
+          "type": "(search: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with each letter, and with nothing when the search is over. With it, there is a magnifier in the head."
+        },
+        {
+          "name": "filters",
+          "type": "readonly NockerlInboxFilter[]",
+          "optional": true,
+          "default": "[]",
+          "description": "What somebody can search by, below the field."
+        },
+        {
+          "name": "onFilter",
+          "type": "(filter: string, choice: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a filter and the one of a choice, or without a choice when somebody takes it away."
+        },
+        {
+          "name": "more",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "There are more than these."
+        },
+        {
+          "name": "onMore",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called before somebody reaches the last one of them."
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "The app is still asking. The rows that are there stay, and without any there are gray ones after a moment."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "The app has no answer. That stands above the rows."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Try again\"."
+        },
+        {
+          "name": "firstOpen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the message that is open at the beginning, like the one that a notification on a phone has led to. Without it, the first one that waits is."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the x in the head. Without it, there is none."
+        }
+      ]
+    },
     "NockerlJobRow": {
       "file": "packages/react/src/composites/JobRow.tsx",
       "propsType": "NockerlJobRowProps",
@@ -3123,6 +3270,97 @@
           "optional": true,
           "default": null,
           "description": "What a screen reader says instead of the name."
+        }
+      ]
+    },
+    "NockerlNavLine": {
+      "file": "packages/react/src/composites/NavLine.tsx",
+      "propsType": "NockerlNavLineProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "What stands on the line, in the order of the app. Nobody changes his place by himself."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open project, or of a place."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>. A click that opens a new tab stays with the browser."
+        },
+        {
+          "name": "places",
+          "type": "readonly NockerlNavStop[]",
+          "optional": true,
+          "default": "NOBODY",
+          "description": "Pages that belong to no project, like the inbox. They stand at the lower end, and in a small window below all names."
+        },
+        {
+          "name": "groups",
+          "type": "readonly NockerlNavGroup[]",
+          "optional": true,
+          "default": "NO_GROUPS",
+          "description": "Every organization with all of its projects. Its name stands below each project."
+        },
+        {
+          "name": "defaultOut",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the names stand beside the page in the beginning. That is only so in a window that is wide enough for both, from 1000 on. Without it, they do from 1440 on."
+        },
+        {
+          "name": "onOutChange",
+          "type": "(isOut: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody lets the names stand there, or pushes them back, so that the app can remember it."
+        },
+        {
+          "name": "animateBackground",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "<code>false</code> holds the ground still."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Projects'",
+          "description": "What the line is, for a screen reader."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The page for an <code>id</code>. It has all the room beside the line, and scrolls when it is longer."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for all of it."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style."
         }
       ]
     },
@@ -6402,6 +6640,13 @@
           "description": "The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself."
         },
         {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number at the end of the entry, like how many there are. It is cyan."
+        },
+        {
           "name": "kind",
           "type": "ItemKind",
           "optional": true,
@@ -6682,6 +6927,188 @@
         }
       ]
     },
+    "NockerlInboxAction": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxAction",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the button says."
+        },
+        {
+          "name": "onSelect",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody presses it. With an <code>href</code>, <code>event.preventDefault()</code> leaves it to a router."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes a real link of it."
+        }
+      ]
+    },
+    "NockerlInboxChoice": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxChoice",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlInboxEntry": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxEntry",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code>, <code>onRead</code> and <code>onArchive</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is about, in a few words."
+        },
+        {
+          "name": "state",
+          "type": "NockerlInboxState",
+          "optional": false,
+          "default": null,
+          "description": "Whether it waits for an answer, is new, has been read, or lies in the archive. The sign before the name shows it.",
+          "words": [
+            "waits",
+            "new",
+            "read",
+            "archived"
+          ]
+        },
+        {
+          "name": "kind",
+          "type": "NockerlInboxKind",
+          "optional": true,
+          "default": null,
+          "description": "Changes its sign: a red x for something that has failed, an alarm clock for a timer.",
+          "words": [
+            "failed",
+            "timer"
+          ]
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Who it is from."
+        },
+        {
+          "name": "ago",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "How long ago it came, as the app writes it: \"14 hours\"."
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "When exactly, for the one that is open: \"Today, 12:20 AM\"."
+        },
+        {
+          "name": "flag",
+          "type": "NockerlInboxFlag",
+          "optional": true,
+          "default": null,
+          "description": "One that matters more than others.",
+          "words": [
+            "important",
+            "urgent"
+          ]
+        },
+        {
+          "name": "fresh",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "How many are new in a row that stands for several, when somebody has read the others already: \"1 new\"."
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What has become of a question: \"Allowed\"."
+        },
+        {
+          "name": "words",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. While the app still loads it, it stays away, and three gray lines stand there."
+        },
+        {
+          "name": "action",
+          "type": "NockerlInboxAction",
+          "optional": true,
+          "default": null,
+          "description": "What one can do about it."
+        },
+        {
+          "name": "found",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For a search whose words are not in the name: the piece of the text around them."
+        }
+      ]
+    },
+    "NockerlInboxFilter": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxFilter",
+      "extendsClause": "NockerlInboxChoice",
+      "props": [
+        {
+          "name": "chosen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of what is chosen."
+        },
+        {
+          "name": "choices",
+          "type": "readonly NockerlInboxChoice[]",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
     "NockerlKeyValueItem": {
       "file": "packages/react/src/composites/KeyValue.tsx",
       "propsType": "NockerlKeyValueItem",
@@ -6791,6 +7218,111 @@
           "optional": true,
           "default": null,
           "description": "Opens its chat."
+        }
+      ]
+    },
+    "NockerlNavGroup": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavGroup",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name stands below the one of each of its projects."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "All of its projects, also the ones on the line. Those have the same <code>id</code> here."
+        }
+      ]
+    },
+    "NockerlNavStop": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavStop",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. Nothing else on the line has the same one."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters on the line. Without them, the line makes some from the <code>name</code>, so that no two are the same. Whoever stands first gets the ones that say most."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters, for a place."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product, which looks best 22 large. Nothing gets larger than 30."
+        },
+        {
+          "name": "works",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something runs there right now. A ring turns around it."
+        },
+        {
+          "name": "mark",
+          "type": "NockerlNavMark",
+          "optional": true,
+          "default": null,
+          "description": "Why somebody should go there: <code>asks</code> is a yellow hand, and <code>failed</code> a red x."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many of its sessions wait to be read, or how many things are new in a place like the inbox."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run there. The number stands beside its name."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Nobody can go there right now, and it is pale."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the sign is a link, so the middle button of the mouse opens it in a new tab."
         }
       ]
     },

@@ -6,7 +6,7 @@ import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlMenu, type MenuTriggerApi, type NockerlMenuProps } from './Menu.js';
-import type { MenuItem } from './MenuList.js';
+import { OneColumn, type MenuItem } from './MenuList.js';
 import { NockerlTooltip } from './Tooltip.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -257,6 +257,22 @@ test('entries that change while it is open, and lists beside lists', async () =>
   expect([lists().length, focused()]).toEqual([3, 'C']);
   await press('ArrowLeft', 'Escape');
   expect([lists().length, focused()]).toEqual([1, 'A']);
+});
+
+test('a number at the end of an entry, and checks that share their column with signs', async () => {
+  const items: MenuItem[] = [
+    { id: 'new', label: 'Only new', kind: 'radio', group: 'show', count: 1204 },
+    { id: 'none', label: 'Important', kind: 'radio', group: 'show', count: 0 },
+    { id: 'all', label: 'Mark all as read', icon: <svg />, dividerAbove: true },
+  ];
+  const columns = (): string[] => rows().map((row) => [...row.children].map((one) => one.className.replace('nk-mn-item__', '')).join(' '));
+  const menu = <NockerlMenu items={items}><NockerlButton id="more" text="More" /></NockerlMenu>;
+  await draw(menu);
+  await click(button());
+  expect([columns(), rows().map((row) => row.textContent)]).toEqual([['check ico lbl count', 'check ico lbl count', 'check ico lbl'], ['Only new1,204', 'Important0', 'Mark all as read']]);
+  await draw(<OneColumn.Provider value>{menu}</OneColumn.Provider>);
+  await click(button());
+  expect(columns()).toEqual(['check lbl count', 'check lbl count', 'ico lbl']);
 });
 
 test('a tooltip may stand around the same button, and is silent while the menu is open', async () => {

@@ -49,6 +49,8 @@ export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, t
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
+export { NOCKERL_NAV_LINE_STYLES, NockerlNavLine, type NockerlNavLineProps } from './composites/NavLine.js';
+export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.js';
 export type { NockerlPhoto } from './photo.js';
 export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
@@ -63,6 +65,8 @@ export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, typ
 export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './composites/SystemLine.js';
 export { NOCKERL_TABLE_STYLES, NockerlTable, type NockerlTableProps, type NockerlTableColumn, type NockerlTableSort, type NockerlTableAlign, type NockerlTableSortDir, type NockerlTableDensity } from './composites/Table.js';
 export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProps, type NockerlTabsSize, type NockerlTabsVariant } from './composites/Tabs.js';
+export { NOCKERL_INBOX_STYLES, NockerlInbox, type NockerlInboxProps } from './composites/Inbox.js';
+export type { NockerlInboxAction, NockerlInboxChoice, NockerlInboxEntry, NockerlInboxFilter, NockerlInboxFlag, NockerlInboxKind, NockerlInboxShow, NockerlInboxState } from './inbox.js';
 export { NOCKERL_TASK_LIST_STYLES, NockerlTaskList, type NockerlTaskListProps } from './composites/TaskList.js';
 export type { NockerlTask, NockerlTaskCounts, NockerlTaskState, NockerlTaskSteps } from './tasks.js';
 export type { NockerlHoldPlace } from './useHold.js';

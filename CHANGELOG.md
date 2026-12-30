@@ -14,8 +14,12 @@ A chat can show a message that came neither from the user nor from the agent: fr
 
 ### React
 
+- **New: `NockerlInbox`,** the messages that reach somebody while he does something else. What waits for an answer stands at the top with a yellow hand, below it what is new, and in gray what has been read. One at a time opens in its place, with a large name, all of its words and what one can do about it. A row that somebody has read keeps its place until he looks away, the row under the finger stays there while another one folds up, and whoever has scrolled down reads on when something new comes. Its head turns into a field for a search, with filters below it, and behind three dots stands what else there is. The app says which messages there are and in which order, and hundreds of them cost little.
 - **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
 - **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
+- **New, and an early version: `NockerlNavLine`,** the frame of a whole app, as on Android. In place of a bar or a menu there is one thin line with a sign for each project, and at the open one it goes in a peak that points at the page. The signs say what goes on: a ring turns where something works, a yellow hand waits for an answer, a red x has failed, and a number says how much there is to read. A click on the line brings all names, with their organizations. In a wide window they stand beside the page, and in a small one above it. On a phone the line lies across the top. What one can do with it will still change.
+- **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
+- **A `NockerlTooltip` that says what a button is called already is no longer heard twice,** also when the name of the button says more than that: "Greenhouse, 2 to read".
 
 ### Android
 

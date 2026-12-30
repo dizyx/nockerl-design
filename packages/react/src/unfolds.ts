@@ -16,6 +16,10 @@ interface Folds<T> {
    * goes down just as far as the beginning needs, and nobody ends up somewhere far below it.
    */
   button?: ((box: T) => Element | null) | undefined;
+  /** For whatever moves along with it: how far it is open in this picture, from 0 to 1, and nothing when it has come to rest. */
+  along?: ((box: T, at: number | undefined) => void) | undefined;
+  /** It calls this with what it draws, for each picture. So somebody who knows more of the page can hold something in its place meanwhile. */
+  around?: ((draw: () => void) => void) | undefined;
 }
 
 export interface Unfolding<T extends HTMLElement> {
@@ -44,11 +48,14 @@ export function viewOf(scroller: Element): { top: number; bottom: number } {
   return scroller === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
 }
 
+/** Whether somebody has scrolled into a list. A pixel or two may lie above the window from the beginning, like the place of a line. */
+export const isInto = (list: Element): boolean => list.getBoundingClientRect().top < viewOf(scrollerOf(list)).top - 2;
+
 /**
  * For a button that opens something below itself. It unfolds from there and folds up again, and whoever changes his mind in between sees it turn
  * around. Open from the beginning, it is simply there.
  */
-export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, closed = () => 0, holds, button }: Folds<T> = {}): Unfolding<T> {
+export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, closed = () => 0, holds, button, along, around = (draw) => draw() }: Folds<T> = {}): Unfolding<T> {
   const [there, setThere] = useState(open);
   if (open && !there) setThere(true);
   const box = useRef<T>(null);
@@ -71,10 +78,11 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
     const end = (): void => {
       moving.current = { at: to, speed: 0 };
       // React takes the rest away a moment later. Without its height, all of it would be there until then.
-      if (open) atRest(one);
-      else setThere(false);
+      if (!open) return setThere(false);
+      atRest(one);
+      if (one) along?.(one, undefined);
     };
-    if (!one || !can || !before.can || wantsLessMotion()) return end();
+    if (!one || !can || !before.can) return end();
 
     const topOf = (element: Element): number => element.getBoundingClientRect().top;
     const scroller = !open && button ? scrollerOf(one) : undefined;
@@ -88,9 +96,13 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
       const part = (high.current - closed(one)) / (one.offsetHeight - closed(one)) || 0;
       moving.current = { at: moving.current.at * part, speed: moving.current.speed * part };
     }
+    const atOnce = wantsLessMotion();
+    if (atOnce) moving.current = { at: to, speed: 0 };
     const draw = (): void => {
       one.style.removeProperty('height');
-      const [least, at] = [closed(one), moving.current.at];
+      const { at } = moving.current;
+      along?.(one, at);
+      const least = closed(one);
       high.current = one.offsetHeight;
       way = high.current - least;
       one.style.height = `${least + way * at}px`;
@@ -99,18 +111,20 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
       const room = view + ABOVE + topOf(last) - topOf(one.parentElement!) - way * at;
       scroller.scrollBy({ top: topOf(last) - place - Math.max(0, room - place) * (1 - at), behavior: 'instant' });
     };
-    draw();
-    if (!(way > 0)) return end(); // nothing to see, for example in a tab that is hidden
+    around(draw);
+    if (atOnce || !(way > 0)) return end(); // nothing to see, for example in a tab that is hidden
     const step = (): boolean => {
       pull(moving.current, to, UNFOLDS);
       return isStill(moving.current, to, way);
     };
-    stop.current = play(step, draw, end);
+    stop.current = play(step, () => around(draw), end);
     // Only when it opens or closes. Everything else it reads from the page.
   }, [open, can, holds]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    if (!there) atRest(box.current);
-  }, [there]);
+    if (there) return;
+    atRest(box.current);
+    if (box.current) along?.(box.current, undefined);
+  }, [there]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stop.current?.(), []);
 
   return { there: there || open, box };
@@ -120,4 +134,22 @@ export function useUnfolds<T extends HTMLElement>(open: boolean, { can = true, c
 export function linesHigh(box: HTMLElement, most: number, text: Element = box): number {
   const line = parseFloat(getComputedStyle(text).lineHeight);
   return box.offsetHeight - (text as HTMLElement).offsetHeight + most * line;
+}
+
+/** Where so many lines of a text end, also when it has paragraphs, lists and code in it. Nothing, when it does not have more of them. */
+export function endOfLine(text: HTMLElement, most: number): number | undefined {
+  const all = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let [lines, end, next] = [0, 0, -Infinity];
+  for (let one = all.nextNode(); one; one = all.nextNode()) {
+    range.selectNodeContents(one);
+    for (const { top, bottom, width, height } of range.getClientRects()) {
+      // Something else in the same line begins above the middle of it.
+      if (width === 0 || (top + bottom) / 2 < next) continue;
+      if (++lines > most) return end;
+      next = bottom;
+      end = bottom + Math.max(0, (parseFloat(getComputedStyle(one.parentElement!).lineHeight) || height) - height) / 2 - text.getBoundingClientRect().top;
+    }
+  }
+  return undefined;
 }
