@@ -239,7 +239,8 @@ val total = 5
 fun loadMore() {}
 
 // == photos
-data class Picture(val id: String, val words: String, val width: Int, val height: Int, val isLoading: Boolean, val painter: Painter)
+data class Picture(val id: String, val words: String, val width: Int, val height: Int, val isLoading: Boolean, val hasFailed: Boolean, val painter: Painter)
+fun loadAgain(id: String) {}
 
 // == progress-bar
 val done = 1

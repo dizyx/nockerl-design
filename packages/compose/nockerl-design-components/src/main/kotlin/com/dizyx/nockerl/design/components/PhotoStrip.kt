@@ -140,7 +140,7 @@ internal class StripState(
 internal fun PhotoStrip(
     photos: List<NockerlPhoto>,
     places: NockerlPhotoPlaces,
-    onOpen: (String) -> Unit,
+    taps: PhotoTaps,
     modifier: Modifier,
 ) {
     val strip = rememberSaveable(saver = StripState.Saver) { StripState(0.0) }
@@ -169,7 +169,7 @@ internal fun PhotoStrip(
                         room = rooms[i],
                         said = photo.said("${i + 1} of ${photos.size}"),
                         places = places,
-                        onOpen = onOpen,
+                        taps = taps,
                         modifier = Modifier.onFocusChanged { if (it.isFocused) show(i) },
                         piece = { strip.place(i).seen(this) },
                     )
